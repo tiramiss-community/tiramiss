@@ -81,6 +81,16 @@ test('normal listening HTTP CRUD compares saved attributes, list rendering and a
 	expect(await resources.dataSource.getRepository(MiAd).count()).toBe(0);
 });
 
+test('create ignores untrusted extra fields and preserves database false default', async () => {
+	const response = await call('create', { ...attributes, id: 'injected', unknown: true });
+	expect(response.status).toBe(200);
+	const created = await response.json();
+	expect(created.id).not.toBe('injected');
+	expect(created.isSensitive).toBe(false);
+	expect(created).not.toHaveProperty('unknown');
+	expect((await logs())[0].info.ad).toEqual(created);
+});
+
 for (const [actor, expected] of [['root', 200], ['administrator', 200], ['moderator', 200], ['ordinary', 403], ['expired', 403], ['suspended', 403], ['invalid', 401]] as const) {
 	test(`real token and persisted role gate: ${actor}`, async () => {
 		const response = await call('list', {}, seed.actors[actor].token);

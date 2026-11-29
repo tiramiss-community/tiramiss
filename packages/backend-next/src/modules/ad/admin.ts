@@ -77,8 +77,11 @@ export function createAdAdmin(ports: AdAdminPorts) {
 		async create(access: AccessRequest, input: unknown, atMs: number) {
 			const actorId = await authorize(access, atMs);
 			const params = createInput(input);
-			const row = await ports.insert({ id: ports.newId(atMs), ...Object.fromEntries(Object.keys(attributes).filter(key => Object.hasOwn(params, key)).map(key => [key, params[key as keyof Attributes]])) as Attributes,
-				expiresAt: new Date(params.expiresAt), startsAt: new Date(params.startsAt) });
+			const row = await ports.insert({
+				id: ports.newId(atMs), expiresAt: new Date(params.expiresAt), startsAt: new Date(params.startsAt),
+				dayOfWeek: params.dayOfWeek, isSensitive: params.isSensitive, url: params.url, imageUrl: params.imageUrl,
+				priority: params.priority, ratio: params.ratio, place: params.place, memo: params.memo,
+			});
 			ports.audit({ actorId, type: 'createAd', occurredAtMs: atMs, info: { adId: row.id, ad: row } });
 			return render(row);
 		},

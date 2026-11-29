@@ -22,7 +22,7 @@ function fixture() {
 test('creation accepts pinned unrestricted attributes, stores dates and logs saved defaults', async () => {
 	const { app, ports, access } = fixture();
 	await expect(app.create(access(), attributes, 100)).resolves.toMatchObject({ startsAt: '1969-12-31T23:59:59.000Z', isSensitive: false });
-	expect(ports.insert).toHaveBeenCalledWith({ ...attributes, id: 'ad', expiresAt: new Date(1000), startsAt: new Date(-1000) });
+	expect(ports.insert).toHaveBeenCalledWith({ ...attributes, id: 'ad', isSensitive: undefined, expiresAt: new Date(1000), startsAt: new Date(-1000) });
 	expect(ports.audit).toHaveBeenCalledWith(expect.objectContaining({ type: 'createAd', info: { adId: 'ad', ad: await ports.insert.mock.results[0].value } }));
 });
 

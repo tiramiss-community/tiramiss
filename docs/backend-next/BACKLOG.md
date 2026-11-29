@@ -102,3 +102,7 @@ inventoryの `implementationCommit` 記録後のdevelop追従はmerge、PRの最
 実装するagentはPRで対象の作業子を閉じ、自分のinventory行と親の残作業・証跡を更新する。親は固有の完了条件を確認して閉じる。Refs、担当割当、子一覧への追加、基盤の完成から親を自動closeしない。既存の閉鎖済み範囲と保留を新しい切替blockerにしない。
 
 2,119契約・1,432監査行の割当にはmissing/unknownがないが、source上の対応事実であり、新しいruntime parityや全3,551行の独立実行を意味しない。S1の一部ID配列は先行対応表から継承して機械照合したもの。既存の限定実測・source-method/doubles・未検証を分け、元inventoryを昇格させない。最終9指摘と2 command依存修正は適用済みで、patch一致・依存検査で追跡した。元レビューのMUST_FIXは修正前の履歴であり、全体の形式的APPROVEDや新テスト成功を主張しない。
+
+## 広告管理 #540 の実装・検証（2026-11-29）
+
+#305 の共通一覧契約を使い、admin/ad の4 API・3種監査ログを実装し、単体31・実HTTP/PG26、別実行のmigration/schema6・既存HTTP2を確認した。[有限比較と再実行](../superpowers/compatibility/ad-admin/README.md)。本段落は実装ブランチの成果で、元snapshotのwaiting件数・GitHub Issue状態を再集計しない。公開metaの広告選択、親 #194/#193/#114 と残る管理sliceは未完了。
