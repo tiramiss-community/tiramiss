@@ -35,5 +35,13 @@
     "OS/systeminformation are fixed doubles for both callbacks and new HTTP.",
     "Pinned literal callbacks use real PG/Redis; full upstream Nest HTTP server is not booted.",
     "Authentication uses existing new shared gate with real tokens; upstream gate itself is not re-executed here."
-  ]
+  ],
+  "cleanupRegressionRun": {
+    "command": "BACKEND_NEXT_TEST_DB_PORT=56444 BACKEND_NEXT_TEST_REDIS_PORT=57444 pnpm --filter backend-next test:integration test/integration/admin-stats.test.ts",
+    "passed": 33,
+    "exitCode": 0,
+    "logSha256": "27cbb2237f56d2a1c20be432ccc742b3ea2775859d4b1c060ddc2f20eeb971e4",
+    "input": "packages/backend-next/test/integration/admin-stats.test.ts",
+    "inputSha256": "1a942cf46e352c72be22dc6fcfaf8552f8e20fb6ad2725c1cdb71ab1d08fa74b"
+  }
 }

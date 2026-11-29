@@ -43,9 +43,17 @@ beforeAll(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
-	await closeHttp(server);
-	await resources?.close();
-	await database?.close();
+	try {
+		if (server) {
+			await closeHttp(server);
+		}
+	} finally {
+		try {
+			await resources?.close();
+		} finally {
+			await database?.close();
+		}
+	}
 });
 
 function post(endpoint: string, token: string | null = seed.actors.root.token, body: unknown = {}, bearer?: string) {
@@ -116,8 +124,8 @@ test('real PostgreSQL permission denial agrees with pinned table callback', asyn
 	const role = `stats_${randomUUID().replaceAll('-', '')}`;
 	await resources.dataSource.query(`CREATE ROLE "${role}"`);
 	const runner = resources.dataSource.createQueryRunner();
-	await runner.connect();
 	try {
+		await runner.connect();
 		await runner.startTransaction();
 		await runner.query('REVOKE EXECUTE ON FUNCTION pg_total_relation_size(regclass) FROM PUBLIC');
 		await runner.query(`SET LOCAL ROLE "${role}"`);
@@ -135,8 +143,11 @@ test('real PostgreSQL permission denial agrees with pinned table callback', asyn
 		if (runner.isTransactionActive) {
 			await runner.rollbackTransaction();
 		}
-		await runner.release();
-		await resources.dataSource.query(`DROP ROLE "${role}"`);
+		try {
+			await runner.release();
+		} finally {
+			await resources.dataSource.query(`DROP ROLE "${role}"`);
+		}
 	}
 });
 
