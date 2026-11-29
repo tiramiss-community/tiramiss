@@ -13882,10 +13882,10 @@
         "DB/システム情報取得失敗と GET/cache の扱いを確認する"
       ],
       "validation": [
-        "固定時刻とシステム情報の明示入力、実 DB/HTTP 比較。今回は未実行"
+        "公開3 API: 固定本家callback/metadata、明示時刻/システム情報、unit/composition47・実PG/Redis/listening HTTP7 PASS。docs/superpowers/compatibility/public-status/README.md。MIME配信consumer未実装/未検証のため#529未完了。"
       ],
       "readiness": "waiting",
-      "readiness_reason": "公開応答とMIME利用証跡が必要。ノート長は既存投稿比較を継承する。",
+      "readiness_reason": "公開3 APIとonline/active境界は限定比較済み。ノート長は既存投稿比較を継承し、MIME配信の利用側証跡は#284/#321を待つため未完了。",
       "size": "M",
       "contract_ids": [
         "api:get-online-users-count",
@@ -13912,7 +13912,8 @@
       ],
       "evidence": [
         "[packages/backend/src/server/api/endpoints/get-online-users-count.ts:43](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/get-online-users-count.ts#L43)",
-        "全体 #114 の棚卸し資料（2026-11-14）"
+        "全体 #114 の棚卸し資料（2026-11-14）",
+        "docs/superpowers/compatibility/public-status/README.md"
       ],
       "nativeParentNumber": 193
     },

@@ -704,3 +704,9 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## #432 接続commandとbroadcastの通常運用
 
 [固定本家14traceと実接続の検証](../stream/commands.md)を対象27契約・17監査行の根拠へ接続し、`evidenceRevision`を実装・テストの `a0917f21ec7e432be061ce107910fe7d287d678e` に固定した。9commandの境界・上限/参照数・直列処理・broadcastと、upgrade資格/10秒facts/5分activity/heartbeat/開始済読取の寿命が今回の範囲。broadcast中継行だけを検証根拠ありへ進め、共有service・capability・他の既存partial行はそのまま維持する。各channel業務、readNotification、cache全体と#189/#114の完成を示すものではない。固定sourceのchannel DIはecho double、本家full server比較ではない。
+
+## 公開稼働情報 #529（限定比較）
+
+`api:ping` / `api:server-info` / `api:get-online-users-count` は固定本家callback・明示入力・実PG/Redis/通常listening HTTPで比較し、行別revisionへ結び付ける。online/activeの共通閾値は既存note-author readerでも消費する。[比較範囲と実測](../public-status/README.md)を参照。
+
+`responsibility:boot-logging-config-telemetry:34` はpartialを維持する。ノート長は既存投稿証跡を継承し、MIME配信consumerとSVG/octet-streamの利用側証跡は#284/#321に残る。#280の画像bytes比較だけでは行全体を完了にせず、#529/#193/#114も未完了。
