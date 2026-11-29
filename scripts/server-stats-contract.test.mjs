@@ -36,3 +36,17 @@ test('serverStats measured files bind current inputs and preserve only exact pre
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
 	}
 });
+
+test('serverStats follow-up keeps earlier measurement receipts byte-identical', () => {
+	let evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
+	const seen = new Set();
+	while (evidence.previousEvidence) {
+		const { path, sha256 } = evidence.previousEvidence;
+		assert.equal(seen.has(path), false, 'receipt history must not cycle');
+		seen.add(path);
+		const bytes = readFileSync(new URL(path, root));
+		assert.equal(hash(bytes), sha256, path);
+		evidence = JSON.parse(bytes);
+	}
+	assert.equal(seen.size, 2);
+});

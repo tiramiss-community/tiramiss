@@ -36,3 +36,9 @@ BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter
 `compatibility-predecessor.json` と `scripts/compatibility-inputs/server-stats.json` は、この有限な変更の既存共有ファイルだけを元の hash へ戻す比較用 view を登録する。過去の測定を今回の測定へ読み替えず、未知の変更は既存 guard へそのまま渡す。今回の計測は QueueStats・公開 status API (#529)・容量 collector (#166)・全 stream channel・親 #138/#114 全体の完成を示さない。
 
 依存ファイルの有限な移行は #529 の `468e2fa93d` の package/lock bytes を基点に、os-utils だけを追加した。その他の共有ファイルは `16705d044a` を基点にする。`compatibility-predecessor.json` の `dependencyBaseline` と依存2ファイルの `baseline` に両者を区別する。単独 worktree の履歴 reader 確認時だけ、#529 の descriptor と predecessor proof を同版からコピーして利用した。これら2ファイルは #467 の commit に含めず、統合 PR が #529 の成果として提供する。
+
+## PR #659 の process 試験修正（R3）
+
+setup の失敗でも helper が取得済みの socket・子プロセス・一時設定を解放する。open/error/early-close の待機は `once` と共有 AbortSignal で終了時に解除し、setup と cleanup が両方失敗した場合は両者を AggregateError で残す。実 CLI 子の ready 前終了と、実 HTTP 子が動作中の WebSocket 接続拒否で後始末を検証した。通常の履歴試験は requestLog 前に追加2周期、statsLog 後にも次周期を待ち、statsLog の index より前の最後の stats と照合する。
+
+R3 の測定は process6件（正常1・抑止3・setup失敗2）、typecheck、shipping、記録guard3件。通常の OS 計測と、接続拒否/ready前終了は実プロセスで検証した。初回の RED は ready rejection の注入と追加周期による旧比較の失敗2件を記録し、最終試験では実 ready 前終了へ置き換えた。新たな全単体・全process成功は主張しない。R2 の receipt を `r2-evidence.json` へ完全な bytes のまま保存し、R1 への参照も保持する。今回の実行入力とログは `current-evidence.json` を参照する。

@@ -9,9 +9,9 @@
     "redisPort": 56397,
     "node": "v26.13.1",
     "pnpm": "12.9.1",
-    "worktree": "/tmp/tira-round467"
+    "worktree": "/tmp/tira-round-stats-joint"
   },
-  "scope": "Literal source methods use explicit metric/event/timer doubles. Actual ordinary HTTP child process uses real OS acquisition and isolated PostgreSQL/Redis/WebSocket. Acquisition rejection and held acquisition shutdown are doubles, not real OS failures. Public status #529 and global daemon mode #565 are not completed here.",
+  "scope": "R3 changes only the server-stats process test and its evidence guard. A real child exiting before ready and a refused real WebSocket verify cleanup of child/socket/config. The ordinary real-machine stream test waits through extra ticks before requesting history and through a subsequent tick before comparing to the exact last stats frame preceding statsLog. Runtime, corpus and oracle are unchanged. Prior source/unit/build measurements remain historical in r2-evidence.json; they are not rerun or counted as R3 results.",
   "warnings": [
     "Existing pg concurrent client.query deprecation warning in process migration setup."
   ],
@@ -26,7 +26,7 @@
     "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
     "packages/backend-next/src/modules/stream/channel.ts": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
     "packages/backend-next/src/modules/stream/registry.ts": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
-    "packages/backend-next/test/processes/server-stats.test.ts": "0fc98f4356c9af97a5cab747b278821b9b98b0443fb44cef5998fbec40c3e4c9",
+    "packages/backend-next/test/processes/server-stats.test.ts": "f1eadf04f1e9934edff6ca6fe2d2e37c7f2f5a6f69b58ac6f28a7213e311067b",
     "packages/backend-next/test/unit/server-stats/channel.test.ts": "4ee33ff579707caf9e13c326c76654a032577741498c896724ed140622d9bdff",
     "packages/backend-next/test/unit/server-stats/metrics.test.ts": "3ba822167544c0b25b5c709a0149887d67776e4142d183f6d4761b22779c13e6",
     "packages/backend-next/test/unit/server-stats/sampler.test.ts": "39507e637c6c19208912b9cf28d248b3e214bffb2e61a04afe4df6d94d918740",
@@ -35,69 +35,63 @@
     "docs/superpowers/compatibility/server-stats/source-probe.mjs": "9a8dc9e83172323d38dd61a24fca2b5f15e4362f7f407356bd327095c2fe02dd",
     "docs/superpowers/compatibility/server-stats/observations.json": "ff6d65df64b5a41c5f0e3dc2e609d14cabb8c3aa9b976177021c1b1a8544c97b",
     "docs/superpowers/compatibility/server-stats/compatibility-predecessor.json": "11ba7b98eb306f6b148936839a958034d0bacaf6c8e0122ebc3d1e53c9ba1033",
-    "scripts/server-stats-contract.test.mjs": "5f6fff61fa4cb97fc23917a4906d8963a2387c879d6a61ec864f25b95108bee1",
+    "scripts/server-stats-contract.test.mjs": "37f904fab6ea5d5b56763bea0991dd3f081a64602e913758ced765e36c570ada",
     "scripts/compatibility-inputs/server-stats.json": "baac22292ccb07cd737cef5291da78dd09a2a7d596b0385bd905d391677a2f76"
   },
   "runs": [
     {
-      "name": "source",
-      "command": "node docs/superpowers/compatibility/server-stats/source-probe.mjs",
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter backend-next test:process test/processes/server-stats.test.ts",
       "exitCode": 0,
-      "log": "/tmp/tira467-source.log",
-      "logSha256": "2060970dd7b1a514c492dbbfc61cb03ad2d0ab620eeea503884fb6b11e4fdd17",
-      "passed": 7
-    },
-    {
-      "name": "build",
-      "command": "pnpm --filter backend-next... build",
-      "exitCode": 0,
-      "log": "/tmp/tira467-build-aligned.log",
-      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+      "log": "/tmp/tira467-review-process-final.log",
+      "logSha256": "3e209c4a36c04e60e95210e348057ec42dcc6bb3104be300836f2ecd970f648a",
+      "passed": 6
     },
     {
       "name": "typecheck",
       "command": "pnpm --filter backend-next... typecheck",
       "exitCode": 0,
-      "log": "/tmp/tira467-typecheck-r2.log",
+      "log": "/tmp/tira467-review-typecheck-final.log",
       "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
-    },
-    {
-      "name": "focusedUnit",
-      "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
-      "exitCode": 0,
-      "log": "/tmp/tira467-unit-r2.log",
-      "logSha256": "cc7561b44efd8e8c711130dd9e3845225099c88312de3ed370da3a767242b82c",
-      "passed": 330
-    },
-    {
-      "name": "process",
-      "command": "BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter backend-next test:process test/processes/server-stats.test.ts test/processes/posting-websocket.test.ts",
-      "exitCode": 0,
-      "log": "/tmp/tira467-process-r2.log",
-      "logSha256": "1f33f2ac4ae6ca5886aac8a0552b3876007282fad7bd7676357031b5bbb51eac",
-      "passed": 6
-    },
-    {
-      "name": "sync",
-      "command": "pnpm --filter backend-upstream sync:check",
-      "exitCode": 0,
-      "log": "/tmp/tira467-sync.log",
-      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
     },
     {
       "name": "shipping",
       "command": "node scripts/check-shipping.mjs --base 16705d044a",
       "exitCode": 0,
-      "log": "/tmp/tira467-shipping-r2.log",
-      "logSha256": "05e728e555f13db8be766bbc7bded61f6f5d95682527bd0d315e9ca07aef5e9d"
+      "log": "/tmp/tira467-review-shipping.log",
+      "logSha256": "dcfe410394c61e9b9722c17700bef8f162fa00343c883d3611462169dc0f3d2b"
+    },
+    {
+      "name": "contract",
+      "command": "node --test scripts/server-stats-contract.test.mjs",
+      "exitCode": 0,
+      "log": "/tmp/tira467-review-contract.log",
+      "logSha256": "3162bd1d11a1daf9decb875f54f3841f7bd4266267c642421f014b059808218f",
+      "passed": 3
     }
   ],
-  "localMeasurementDependencies": [
-    "scripts/compatibility-inputs/public-status.json and its predecessor proof copied byte-for-byte from 468e2fa93d for local historical-reader validation only; joint PR supplies these through #529."
-  ],
   "previousEvidence": {
-    "path": "docs/superpowers/compatibility/server-stats/r1-evidence.json",
-    "sha256": "6cf7bcea9ac21ec5e0db661378c0db057676a605b01d877616964118ae9f6ab1"
+    "path": "docs/superpowers/compatibility/server-stats/r2-evidence.json",
+    "sha256": "ac66efb22aaf86a05b8cd4cd384aaf33bcc46a1202255c92d32a703750627d4c"
   },
-  "followup": "R2 removes trailing whitespace from four test files. Focused unit330, process6, typecheck and shipping were re-run on current test bytes. Runtime, corpus, oracle and predecessor remain unchanged; prior receipt preserved verbatim."
+  "followup": "R3 addresses PR659 review threads4729859599/4729859602: setup failure cleanup and history-order race. The prior R2 receipt is preserved verbatim; its archive still references the R1 receipt.",
+  "measurementBaseCommit": "893eedd8c9c4030338d85dd6a28007be22812566",
+  "measuredWorkingTree": true,
+  "regression": {
+    "red": {
+      "log": "/tmp/tira467-review-red.log",
+      "logSha256": "bf08ef020a42ee5b0632adb38d08b4d4c8b7e037e88fa6ece10e9bd57483ad75",
+      "exitCode": 1,
+      "failed": 2,
+      "passed": 3,
+      "scope": "Before the helper/assertion fix, an injected ready rejection leaves the temporary config and a request after extra real ticks returns a newer sample than the first received one."
+    },
+    "green": {
+      "log": "/tmp/tira467-review-process-final.log",
+      "logSha256": "3e209c4a36c04e60e95210e348057ec42dcc6bb3104be300836f2ecd970f648a",
+      "exitCode": 0,
+      "passed": 6,
+      "scope": "Final proportional cases use a real CLI child exit-before-ready and real ECONNREFUSED, rather than the exploratory injected ready rejection."
+    }
+  }
 }
