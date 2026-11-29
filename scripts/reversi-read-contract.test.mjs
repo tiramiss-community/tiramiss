@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
 const root = new URL('../', import.meta.url);
 const directory = new URL('docs/superpowers/compatibility/reversi-read/', root);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -26,5 +27,17 @@ test('Reversi measured slice inputs remain unchanged', () => {
 	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
 	for (const [path, sha256] of Object.entries(evidence.inputSha256)) {
 		assert.equal(hash(readFileSync(new URL(path, root))), sha256, path);
+	}
+});
+
+test('shared Reversi and advertisement inputs preserve measured predecessors and reject unrelated changes', () => {
+	const record = JSON.parse(readFileSync(new URL('ad-reversi-predecessor.json', directory)));
+	for (const [path, binding] of Object.entries(record.files)) {
+		const current = readFileSync(new URL(path, root));
+		for (const expected of [binding.currentSha256, binding.previousSha256]) {
+			assert.equal(hash(projectParallelInput(path, current, expected)), expected, path);
+		}
+		const drift = Buffer.concat([current, Buffer.from('\n')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
 	}
 });
