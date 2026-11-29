@@ -105,4 +105,4 @@ inventoryの `implementationCommit` 記録後のdevelop追従はmerge、PRの最
 
 ## 広告管理 #540 の実装・検証（2026-11-29）
 
-#305 の共通一覧契約を使い、admin/ad の4 API・3種監査ログを実装し、単体31・実HTTP/PG26、別実行のmigration/schema6・既存HTTP2を確認した。[有限比較と再実行](../superpowers/compatibility/ad-admin/README.md)。本段落は実装ブランチの成果で、元snapshotのwaiting件数・GitHub Issue状態を再集計しない。公開metaの広告選択、親 #194/#193/#114 と残る管理sliceは未完了。
+#305 の共通一覧契約を使い、admin/ad の4 API・3種監査ログを実装し、最終単体50・実HTTP/PG26、別実行のmigration/schema6・既存HTTP2を確認した。[有限比較と再実行](../superpowers/compatibility/ad-admin/README.md)。本段落は実装ブランチの成果で、元snapshotのwaiting件数・GitHub Issue状態を再集計しない。公開metaの広告選択、親 #194/#193/#114 と残る管理sliceは未完了。

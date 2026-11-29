@@ -22,7 +22,7 @@
 
 2026-11-29、Node 26.13.1 / pnpm 12.9.1、専用 Compose `tira-540-test` の PostgreSQL 18 (55440)・Redis 8 (56387、別 pubsub56388)、乱数名のテスト DB を使用。
 
-- PASS: 広告7 + 既存 pagination24 の単体31。
+- PASS: 最終単体50（広告7 + 既存 pagination24 + 共通composition19）。正確なroute一覧と4 API の未認証拒否も確認した。初期の31件はその部分集合の別実行。
 - PASS: 最終の広告 HTTP/PG26。直前版の広告25 + migration/schema6 + 既存 HTTP2 の33は別実行として保持する。
 - PASS: `backend-upstream sync:check`・同期テスト5・依存順 build/typecheck・変更ファイル lint/SPDX/locale safety。
 - 初回の実 DB 起動前失敗はローカル install での RE2 native artifact 未生成と Node24/26 ABI 不一致だった。対応する Node26 artifact をローカル依存へ配置後、実 DB 検証に成功した。初期 unit の権限エラー期待名修正と lint 空行修正も済み。失敗した実行を成功件数に含めない。
@@ -34,7 +34,7 @@ pnpm --filter backend-upstream sync:check
 pnpm --filter backend-upstream test
 pnpm --filter backend-next... build
 pnpm --filter backend-next... typecheck
-pnpm --filter backend-next test test/unit/ad/admin.test.ts test/unit/shared/pagination.test.ts
+pnpm --filter backend-next test test/unit/ad/admin.test.ts test/unit/shared/pagination.test.ts test/unit/composition/http-app.test.ts
 BACKEND_NEXT_TEST_DB_PORT=55440 BACKEND_NEXT_TEST_REDIS_PORT=56387 pnpm --filter backend-next test:integration test/integration/ad-admin.test.ts test/integration/migrations.test.ts test/integration/http-app.test.ts
 node scripts/check-shipping.mjs --base f16fbff2f0
 BACKEND_NEXT_TEST_DB_PORT=55440 BACKEND_NEXT_TEST_REDIS_PORT=56387 BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT=56388 docker compose -p tira-540-test -f packages/backend-next/compose.test.yml down
