@@ -3,7 +3,7 @@
   "baseCommit": "db4ddace2e58c863648673473688b25cd0458187",
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
   "measuredWorkingTree": true,
-  "scope": "R2 changes only cross-socket delivery assertions to wait independently for native/app frames, preventing timing flakes after the guest receives a sample. It preserves the complete R1 receipt byte-for-byte. R1 source/unit/build/process/sync measurements remain historical there and are not counted as R2 reruns. Runtime and source corpus/oracle remain unchanged.",
+  "scope": "R3 fixes startup/tick attribution and cross-socket serverStats proof in the joint integration fixture, handles listen/streaming setup failures including HTTP-app work created before listen, and reads pinned producer intervals from their top-level AST declarations instead of supplying constants. The Xev interprocess inventory responsibility remains partial; public single-HTTP channels retain their scoped verified evidence. R2 receipt and source oracle are preserved byte-for-byte. R3 reruns source/unit/integration/typecheck/shipping/guards; prior build/sync/real-process observations stay historical in the earlier receipts and are not counted as R3 executions. Runtime remains unchanged.",
   "environment": {
     "worktree": "/tmp/tiramiss-stats468",
     "composeProject": "tira-stats468",
@@ -25,48 +25,72 @@
     "packages/backend-next/src/composition/queue-http.ts": "73de8168153882e05e242e55406662fc6d3cf0f74ec0e8d8f5c0785082902dcb",
     "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
     "packages/backend-next/test/unit/stream/stats-channels.test.ts": "f9067d182c9782a0279822e5171ed6bd6761a22af49183fd92936778c74bd04d",
-    "packages/backend-next/test/integration/stats-channels.test.ts": "800cf7826fc506fc482a1291abcedadce80c4a8ca79759d93ac33531132fed72",
+    "packages/backend-next/test/integration/stats-channels.test.ts": "ea672175e880d0b9cc608842474679a2b8ceebc8d414620dbacdc86000c5b26e",
     "packages/backend-next/test/integration/queue-stats.test.ts": "e1fe945d5304a3cccac5a7c962f48c46bb6ce468de7b8768e2dd69c9344b3a2e",
     "packages/backend-next/test/processes/server-stats.test.ts": "f1eadf04f1e9934edff6ca6fe2d2e37c7f2f5a6f69b58ac6f28a7213e311067b",
     "packages/backend-next/test/processes/queue-admin.test.ts": "b468f45e67dceafaaec0079ce9c35b9a8a247722451549bc6fb308f620ee21d0",
     "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
     "packages/backend-next/test/helpers/process.ts": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
     "docs/superpowers/compatibility/stats-channels/corpus.json": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
-    "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "fe9b9d2a7bb9f737d9dfe3b60a10b4da7fde139c02e028f60be8cd52bb306a17",
-    "docs/superpowers/compatibility/stats-channels/observations.json": "b24cea1c23b445ed0a2640c7a71bb26651895fef6f764607555db7f4ba447672",
-    "docs/superpowers/compatibility/stats-channels/README.md": "9b5be7b757355e7549f4d925a568da34aa75b509a02ea27e5ef704424f2d539b",
-    "scripts/stats-channels-contract.test.mjs": "9351be54ef0f47c4d58a62e1fd3d4848c85818025a182deb9a2d926b50622c84"
+    "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "e69a7120454c65a41f3fee7c9ec1784525868d89905b5ec243cbf7d46e81fdd1",
+    "docs/superpowers/compatibility/stats-channels/observations.json": "6765388abe7cd12480fa8b8ac4102c361649c07b27401e44f59e70f1e843ae4a",
+    "docs/superpowers/compatibility/stats-channels/README.md": "3077990cd9da4eadbec80f2352eb78ce1ae53c2dc441b3b9424533db727fc597",
+    "scripts/stats-channels-contract.test.mjs": "b6483384bf87eb6d57e2748ccf05feeec914bad70e798876a370e792b9f7e867",
+    "packages/backend-next/src/composition/http-app-work.ts": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e"
   },
   "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/stats-channels/source-probe.mjs --check",
+      "exitCode": 0,
+      "log": "/tmp/stats468-source-r3.log",
+      "logSha256": "42deea871fc6284196dcb4cbc28c42dae245eac89743ad23c2f64668db2355e4"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
+      "exitCode": 0,
+      "log": "/tmp/stats468-unit-r3.log",
+      "logSha256": "fed3c8a9c0d460842aa0b0561fdb6ed440c0af6da3f6bb9f3c318196acda8f25",
+      "passed": 335
+    },
     {
       "name": "integration",
       "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts test/integration/queue-stats.test.ts",
       "exitCode": 0,
-      "log": "/tmp/stats468-integration-r2.log",
-      "logSha256": "76058ae14a55bf1ef9d68859804909e054583d02d031fb841d525d3abd107631",
-      "passed": 9
+      "log": "/tmp/stats468-integration-r3-final.log",
+      "logSha256": "75697cd09ca61289033ca6bea431db508df32d4c41b904f82ac3fb23bd190dc9",
+      "passed": 11
+    },
+    {
+      "name": "integration-stability",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/stats468-integration-r3-stability.log",
+      "logSha256": "514e5d4babcf5af8545539f6773d982716e42bb3642bc00a0bc9035c90d9a89c",
+      "passed": 3
     },
     {
       "name": "typecheck",
       "command": "pnpm --filter backend-next typecheck",
       "exitCode": 0,
-      "log": "/tmp/stats468-typecheck-r2.log",
+      "log": "/tmp/stats468-typecheck-r3-green.log",
       "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
     },
     {
       "name": "shipping",
       "command": "node scripts/check-shipping.mjs --base db4ddace2e",
       "exitCode": 0,
-      "log": "/tmp/stats468-shipping-r2.log",
+      "log": "/tmp/stats468-shipping-r3-final.log",
       "logSha256": "5845985528d33cf426c5f12b1c249b3c7023bcb324bc1f0842b16d03d37b9570"
     },
     {
       "name": "contract",
-      "command": "node --test scripts/stats-channels-contract.test.mjs scripts/server-stats-contract.test.mjs",
+      "command": "node --test scripts/backend-contract-inventory.test.mjs scripts/stats-channels-contract.test.mjs scripts/server-stats-contract.test.mjs",
       "exitCode": 0,
-      "passed": 6,
-      "log": "/tmp/stats468-contract-r2.log",
-      "logSha256": "a0c1d74a401c391444bf5069511109a529bb84534b91a104471b72e626146a49"
+      "passed": 17,
+      "log": "/tmp/stats468-contract-r3.log",
+      "logSha256": "524815f1d3450224cde7aa0e5e0bb21732deb7765d6223aabd38401acff25ba4"
     }
   ],
   "warnings": [
@@ -80,8 +104,46 @@
     "Independent review and PR publication are parent-agent gates, not claimed by this receipt."
   ],
   "previousEvidence": {
-    "path": "docs/superpowers/compatibility/stats-channels/r1-evidence.json",
-    "sha256": "cb0435f06dc93b521f25b0d52c41ae3df6ab5a3df194b5d30c6cde24267c359c"
+    "path": "docs/superpowers/compatibility/stats-channels/r2-evidence.json",
+    "sha256": "611f741b91302893d42d8c7a9c03596bd9de2005eeb7cc41e7468c248c8f2648"
   },
-  "followup": "Independent parent review found that receiving a sample on the guest socket does not prove the native/app socket has received it. Both corresponding assertions now use vi.waitFor. Other assertions either concern one socket, wait for subscription counters, or follow an ordered per-socket acknowledgement barrier."
+  "followup": "Review fixes: producers finish initial history before clients subscribe; only frames after each socket snapshot prove subsequent 2s/10s ticks; all three sockets independently prove serverStats delivery; fixture tracks HTTP app before listen and releases all owned resources even after setup/cleanup errors; source intervals derive from the fixed declarations and are checked against observed timer registration. Historical public sample/history/lifecycle oracle projections stay identical.",
+  "measurementBaseCommit": "c3f60d0cf4c075416949b290481ccfe597c0b19e",
+  "previousOracle": {
+    "path": "docs/superpowers/compatibility/stats-channels/r2-observations.json",
+    "sha256": "b24cea1c23b445ed0a2640c7a71bb26651895fef6f764607555db7f4ba447672"
+  },
+  "regression": {
+    "red": {
+      "log": "/tmp/stats468-integration-r3.log",
+      "logSha256": "269042dceccd71976bb10772c037e8c7ecfd30dd28ebc97e266ea31ab361cebb",
+      "exitCode": 1,
+      "passed": 10,
+      "failed": 1,
+      "scope": "Injected listen failure released both samplers and QueueEvents but left the pre-listen HTTP app IP-log interval. Added drainHttpAppWork for app ownership before a server exists."
+    },
+    "green": {
+      "log": "/tmp/stats468-integration-r3-final.log",
+      "logSha256": "75697cd09ca61289033ca6bea431db508df32d4c41b904f82ac3fb23bd190dc9",
+      "exitCode": 0,
+      "passed": 11,
+      "scope": "Both injected setup failure paths release observers, intervals and any opened HTTP server; normal three-socket periodic/log/lifecycle flow and existing queue tests also pass."
+    }
+  },
+  "initialAttempts": [
+    {
+      "command": "pnpm --filter backend-next typecheck",
+      "exitCode": 1,
+      "log": "/tmp/stats468-typecheck-r3.log",
+      "logSha256": "a62f47e39550b4ede7486352bd8064757a4f6881a65934702675092304106e46",
+      "reason": "Conditional empty results array inferred never[]. Annotated PromiseSettledResult<void>[] before the successful typecheck."
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base db4ddace2e",
+      "exitCode": 1,
+      "log": "/tmp/stats468-shipping-r3.log",
+      "logSha256": "d582f2a4f5d66aeb7b87bb83cbb8a1b88234b973ae5f1bfb7a4419b2c4d3c8fe",
+      "reason": "One extra blank line in new fixture tests violated lint; removed before final passing integration/shipping."
+    }
+  ]
 }

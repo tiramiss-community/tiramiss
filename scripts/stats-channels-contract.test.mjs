@@ -19,6 +19,7 @@ test('joint stats corpus binds literal pinned source, both histories and all act
 	assert.equal(oracle.corpusSha256, hash(bytes));
 	assert.equal(oracle.sources.length, 5);
 	assert.deepEqual(oracle.intervals, [2000, 10000]);
+	assert.deepEqual(oracle.sources.filter(source => source.intervalMs).map(source => source.intervalMs), oracle.intervals);
 	assert.equal(oracle.producer.serverStats.samples.count, 1006);
 	assert.equal(oracle.producer.queueStats.samples.count, 202);
 	for (const name of ['serverStats', 'queueStats']) {
@@ -36,9 +37,23 @@ test('joint stats measurements bind exact runtime, test and source inputs', () =
 	}
 });
 
-test('joint stats follow-up preserves the first measurement receipt byte-for-byte', () => {
-	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
-	const previous = evidence.previousEvidence;
-	assert.equal(previous.path, 'docs/superpowers/compatibility/stats-channels/r1-evidence.json');
-	assert.equal(hash(readFileSync(new URL(previous.path, root))), previous.sha256);
+test('joint stats follow-up preserves historical receipts and the previous source oracle byte-for-byte', () => {
+	let evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
+	const previousOracle = evidence.previousOracle;
+	const previousBytes = readFileSync(new URL(previousOracle.path, root));
+	assert.equal(hash(previousBytes), previousOracle.sha256);
+	const oldOracle = JSON.parse(previousBytes);
+	const currentOracle = JSON.parse(readFileSync(new URL('observations.json', directory)));
+	assert.deepEqual(currentOracle.producer, oldOracle.producer);
+	assert.deepEqual(currentOracle.lifecycle, oldOracle.lifecycle);
+	const seen = new Set();
+	while (evidence.previousEvidence) {
+		const previous = evidence.previousEvidence;
+		assert.equal(seen.has(previous.path), false);
+		seen.add(previous.path);
+		const bytes = readFileSync(new URL(previous.path, root));
+		assert.equal(hash(bytes), previous.sha256);
+		evidence = JSON.parse(bytes);
+	}
+	assert.equal(seen.size, 2);
 });

@@ -34,22 +34,31 @@ const context = {
 	net: async () => ({ rx_sec: 3, tx_sec: 4 }), fs: async () => ({ rIO_sec: 5, wIO_sec: 6 }),
 	roundCpu: num => Math.round(num * 1000) / 1000, round: num => Math.round(num * 10) / 10,
 };
-function load(path, members, extra = {}) {
+function load(path, members) {
 	const sourceBytes = execFileSync('git', ['show', `${corpus.upstreamCommit}:${path}`], { cwd: root });
-	sources.push({ path, gitBlob: execFileSync('git', ['rev-parse', `${corpus.upstreamCommit}:${path}`], { cwd: root }).toString().trim(), sha256: hash(sourceBytes) });
+	const binding = { path, gitBlob: execFileSync('git', ['rev-parse', `${corpus.upstreamCommit}:${path}`], { cwd: root }).toString().trim(), sha256: hash(sourceBytes) };
+	sources.push(binding);
 	const source = ts.createSourceFile(path, sourceBytes.toString(), ts.ScriptTarget.Latest, true);
+	const constants = {};
+	if (path.includes('/daemons/')) {
+		const declaration = source.statements.filter(ts.isVariableStatement).flatMap(statement => statement.declarationList.declarations).find(declaration => declaration.name.getText(source) === 'interval');
+		assert(declaration?.initializer && ts.isNumericLiteral(declaration.initializer), `${path}: numeric interval declaration`);
+		constants.interval = Number(declaration.initializer.text);
+		assert(constants.interval > 0, `${path}: positive interval`);
+		binding.intervalMs = constants.interval;
+	}
 	const cls = source.statements.find(ts.isClassDeclaration);
 	const selected = members.map(name => {
 		const member = cls.members.find(member => member.name?.getText(source) === name);
 		assert(member, name);
 		return member.getText(source).replaceAll(/@bindThis\s*/g, '');
 	});
-	return vm.runInNewContext(ts.transpile(`(class { ${selected.join('\n')} })`, { target: ts.ScriptTarget.ES2022 }), { ...context, ...extra });
+	return vm.runInNewContext(ts.transpile(`(class { ${selected.join('\n')} })`, { target: ts.ScriptTarget.ES2022 }), { ...context, ...constants });
 }
 const Connection = load('packages/backend/src/server/api/stream/Connection.ts', ['connectChannel', 'disconnectChannel', 'onChannelMessageRequested', 'dispose']);
 const channelClasses = Object.fromEntries(['server', 'queue'].map(name => [`${name}Stats`, load(`packages/backend/src/server/api/stream/channels/${name}-stats.ts`, ['chName', 'shouldShare', 'requireCredential', 'init', 'onStats', 'onMessage', 'dispose'])]));
-const Server = load('packages/backend/src/daemons/ServerStatsService.ts', ['start', 'dispose'], { interval: 2000 });
-const Queue = load('packages/backend/src/daemons/QueueStatsService.ts', ['start', 'dispose'], { interval: 10000 });
+const Server = load('packages/backend/src/daemons/ServerStatsService.ts', ['start', 'dispose']);
+const Queue = load('packages/backend/src/daemons/QueueStatsService.ts', ['start', 'dispose']);
 function connect(actor) {
 	const messages = [];
 	let request;
@@ -80,8 +89,10 @@ await server.start();
 queue.start();
 await new Promise(resolve => setImmediate(resolve));
 const intervals = [...timers.values()].map(timer => timer.ms);
-for (let elapsed = 2000; elapsed <= (corpus.sampleCount - 1) * 10000; elapsed += 2000) {
-	index = elapsed / 2000;
+assert.deepEqual(intervals, sources.filter(source => source.intervalMs).map(source => source.intervalMs));
+const step = Math.min(...intervals);
+for (let elapsed = step; elapsed <= (corpus.sampleCount - 1) * Math.max(...intervals); elapsed += step) {
+	index = elapsed / step;
 	for (const timer of timers.values()) {
 		if (elapsed % timer.ms === 0) {
 			await timer.callback();

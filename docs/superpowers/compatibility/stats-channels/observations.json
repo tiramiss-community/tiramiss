@@ -21,12 +21,14 @@
     {
       "path": "packages/backend/src/daemons/ServerStatsService.ts",
       "gitBlob": "a972e5861cf0a187f7f2ea334a37362ff13e7530",
-      "sha256": "ee5991f222cb8d4b780228fd9c6a8682e833b8b7c0c797a18f7f045a0e36df74"
+      "sha256": "ee5991f222cb8d4b780228fd9c6a8682e833b8b7c0c797a18f7f045a0e36df74",
+      "intervalMs": 2000
     },
     {
       "path": "packages/backend/src/daemons/QueueStatsService.ts",
       "gitBlob": "ede104b9fe5443fabd4db39fa035962e1a69119b",
-      "sha256": "7058da31d86f1cb7fcf61fa0f0a9a177bd9de5f098e8bf3aaac16231f9b294c2"
+      "sha256": "7058da31d86f1cb7fcf61fa0f0a9a177bd9de5f098e8bf3aaac16231f9b294c2",
+      "intervalMs": 10000
     }
   ],
   "intervals": [

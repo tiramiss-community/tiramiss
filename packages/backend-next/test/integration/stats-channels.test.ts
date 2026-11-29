@@ -12,6 +12,7 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { openQueueHttp } from '../../src/composition/queue-http.js';
 import { createBackendHttpApp } from '../../src/composition/note-http.js';
+import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
@@ -38,8 +39,12 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seeded.codec.newId(Date.now()), userId: seeded.actors.ordinary.id, token: 'stats468-read-account', hash: 'stats468-read-account-hash', permission: ['read:account'] });
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	const results = await Promise.allSettled([resources?.close()]);
+	results.push(...await Promise.allSettled([database?.close()]));
+	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+	if (failures.length) {
+		throw new AggregateError(failures, 'Stats channel database fixture cleanup failed');
+	}
 });
 afterEach(() => vi.useRealTimers());
 
@@ -54,7 +59,7 @@ function counted<T extends ServerStatsReader | QueueStatsReader>(reader: T, coun
 	} };
 }
 
-async function start() {
+async function start(overrides: Partial<{ listen: typeof listenHttp; streaming: typeof openPostingWebSocket }> = {}) {
 	const queue = await openQueueHttp(resources, database.config, () => {});
 	let sequence = 0;
 	const errors: unknown[] = [];
@@ -62,16 +67,41 @@ async function start() {
 		cpu: async () => sequence++, mem: async () => ({ total: 20, available: 5, active: 10 }),
 		net: async () => ({ rx_sec: 3, tx_sec: 4 }), fs: async () => ({ rIO_sec: 5, wIO_sec: 6 }),
 	}, onError: error => errors.push(error) });
-	const server = await listenHttp(createBackendHttpApp(resources, database.config, queue.api), database.config.http);
-	const subscriptions = { server: { value: 0 }, queue: { value: 0 } };
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => errors.push(error), counted(queue.stats, subscriptions.queue), counted(serverStats, subscriptions.server));
-	registerHttpDrain(server, streaming.close);
-	const port = (server.address() as { port: number }).port;
+	let server: Awaited<ReturnType<typeof listenHttp>> | undefined;
+	let app: ReturnType<typeof createBackendHttpApp> | undefined;
 	let closing: Promise<void> | undefined;
-	return { port, queue, serverStats, subscriptions, errors, close: () => closing ??= (async () => {
-		await closeHttp(server);
-		await Promise.all([queue.close(), serverStats.close()]);
-	})() };
+	const close = () => closing ??= (async () => {
+		const results: PromiseSettledResult<void>[] = [];
+		if (server) {
+			results.push(...await Promise.allSettled([closeHttp(server)]));
+		} else if (app) {
+			results.push(...await Promise.allSettled([drainHttpAppWork(app)]));
+		}
+		results.push(...await Promise.allSettled([queue.close(), serverStats.close()]));
+		const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+		if (failures.length) {
+			throw new AggregateError(failures, 'Stats channel fixture cleanup failed');
+		}
+	})();
+	try {
+		// Complete producer startup before any client subscribes, so only later ticks reach sockets.
+		await vi.waitFor(() => expect(queue.stats.readLog(1)).toHaveLength(1));
+		await vi.waitFor(() => expect(serverStats.readLog(1)).toHaveLength(1));
+		app = createBackendHttpApp(resources, database.config, queue.api);
+		server = await (overrides.listen ?? listenHttp)(app, database.config.http);
+		const subscriptions = { server: { value: 0 }, queue: { value: 0 } };
+		const streaming = await (overrides.streaming ?? openPostingWebSocket)(server, resources, database.config, error => errors.push(error), counted(queue.stats, subscriptions.queue), counted(serverStats, subscriptions.server));
+		registerHttpDrain(server, streaming.close);
+		const port = (server.address() as { port: number }).port;
+		return { port, queue, serverStats, subscriptions, errors, close };
+	} catch (error) {
+		try {
+			await close();
+		} catch (cleanupError) {
+			throw new AggregateError([error, cleanupError], 'Stats channel fixture setup and cleanup failed');
+		}
+		throw error;
+	}
 }
 
 async function connect(port: number, token?: string) {
@@ -111,16 +141,18 @@ test('guest, native and read-account app share one queue observer and preserve j
 		const observerCount = async () => String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(database.config.redisForJobQueue.prefix!) && line.includes('cmd=xread')).length;
 		await vi.waitFor(async () => expect(await observerCount()).toBe(2));
 		await queue.add('waiting-468', { hidden: 'payload-not-in-stats' });
-		await vi.waitFor(async () => expect(running.queue.stats.readLog(200).length).toBeGreaterThan(0));
 		const [guest, native, app] = sockets;
 		const sampleCount = (socket: typeof guest, id: string) => socket.messages.filter(message => message.body?.id === id && message.body?.type === 'stats').length;
-		const queueBefore = sampleCount(guest, 'queue');
+		const beforeTicks = sockets.map(socket => socket.messages.length);
 		await vi.advanceTimersByTimeAsync(2000);
-		await vi.waitFor(() => expect(sampleCount(guest, 'machine')).toBeGreaterThan(0));
-		expect(sampleCount(guest, 'queue')).toBe(queueBefore);
+		const frames = (socket: typeof guest, index: number, id: string) => socket.messages.slice(beforeTicks[index]).filter(message => message.body?.id === id && message.body.type === 'stats');
+		for (const [index, socket] of sockets.entries()) {
+			await vi.waitFor(() => expect(frames(socket, index, 'machine').length).toBeGreaterThan(0));
+			expect(frames(socket, index, 'queue')).toEqual([]);
+		}
 		await vi.advanceTimersByTimeAsync(8000);
-		await vi.waitFor(() => expect(sampleCount(guest, 'queue')).toBeGreaterThan(queueBefore));
-		const queueSample = guest.messages.find(message => message.body?.id === 'queue' && message.body.type === 'stats');
+		await vi.waitFor(() => expect(frames(guest, 0, 'queue').length).toBeGreaterThan(0));
+		const queueSample = frames(guest, 0, 'queue')[0];
 		expect(queueSample.body.body.deliver.waiting).toBe(1);
 		expect(JSON.stringify(queueSample)).not.toContain('payload-not-in-stats');
 		for (const socket of [native, app]) {
@@ -180,8 +212,45 @@ test('guest, native and read-account app share one queue observer and preserve j
 		for (const socket of sockets) {
 			socket.socket.terminate();
 		}
-		await running.close();
-		await queue.obliterate({ force: true });
-		await queue.close();
+		try {
+			await running.close();
+		} finally {
+			try {
+				await queue.obliterate({ force: true });
+			} finally {
+				await queue.close();
+			}
+		}
+	}
+});
+
+test.each(['listen', 'streaming'] as const)('fixture %s setup failure releases already opened HTTP, observers and intervals', async phase => {
+	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+	let server: Awaited<ReturnType<typeof listenHttp>> | undefined;
+	let unexpected: Awaited<ReturnType<typeof start>> | undefined;
+	try {
+		const result = await start({
+			listen: async (...args) => {
+				if (phase === 'listen') {
+					throw new Error('Injected stats fixture listen failure');
+				}
+				server = await listenHttp(...args);
+				return server;
+			},
+			streaming: async () => {
+				throw new Error('Injected stats fixture streaming failure');
+			},
+		}).then(value => {
+			unexpected = value;
+			return undefined;
+		}, error => error);
+		expect(result).toBeInstanceOf(Error);
+		expect(result.message).toBe(`Injected stats fixture ${phase} failure`);
+		expect(server?.listening ?? false).toBe(false);
+		const observers = String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(database.config.redisForJobQueue.prefix!) && line.includes('cmd=xread'));
+		expect(observers).toEqual([]);
+		expect(vi.getTimerCount()).toBe(0);
+	} finally {
+		await unexpected?.close();
 	}
 });

@@ -1,0 +1,1033 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
+  "layer": "literal pinned Connection, channel fields/methods and producer methods; explicit DI, metrics, QueueEvents, timer and event bus doubles; no upstream socket/PG/Redis",
+  "sources": [
+    {
+      "path": "packages/backend/src/server/api/stream/Connection.ts",
+      "gitBlob": "2fcea97f68edf31a4a1a8bdeb151a183cf9891db",
+      "sha256": "004f18188cf7c7a48d1181bb9ba2b4a894f82445683e9f8803b614f4b495b975"
+    },
+    {
+      "path": "packages/backend/src/server/api/stream/channels/server-stats.ts",
+      "gitBlob": "aece5435b089266fc8a8f9a912fcb1c9fd7d9f76",
+      "sha256": "f8f75479c0d3ffb077ac45e922a9fcadfcc59faeba2881fbbf0fe4b205c6becd"
+    },
+    {
+      "path": "packages/backend/src/server/api/stream/channels/queue-stats.ts",
+      "gitBlob": "a87863f26cca7a960836c232bc9ca57b9da85c1c",
+      "sha256": "5df0bd31a04e130ed529a4183e6db992c9abe5858624e635dc3ceb57141fbcb7"
+    },
+    {
+      "path": "packages/backend/src/daemons/ServerStatsService.ts",
+      "gitBlob": "a972e5861cf0a187f7f2ea334a37362ff13e7530",
+      "sha256": "ee5991f222cb8d4b780228fd9c6a8682e833b8b7c0c797a18f7f045a0e36df74"
+    },
+    {
+      "path": "packages/backend/src/daemons/QueueStatsService.ts",
+      "gitBlob": "ede104b9fe5443fabd4db39fa035962e1a69119b",
+      "sha256": "7058da31d86f1cb7fcf61fa0f0a9a177bd9de5f098e8bf3aaac16231f9b294c2"
+    }
+  ],
+  "intervals": [
+    2000,
+    10000
+  ],
+  "producer": {
+    "serverStats": {
+      "samples": {
+        "count": 1006,
+        "first": {
+          "cpu": 0,
+          "mem": {
+            "used": 15,
+            "active": 10
+          },
+          "net": {
+            "rx": 3,
+            "tx": 4
+          },
+          "fs": {
+            "r": 5,
+            "w": 6
+          }
+        },
+        "last": {
+          "cpu": 1005,
+          "mem": {
+            "used": 15,
+            "active": 10
+          },
+          "net": {
+            "rx": 3,
+            "tx": 4
+          },
+          "fs": {
+            "r": 5,
+            "w": 6
+          }
+        },
+        "sha256": "53bb177070b5797523e0df80d00932f5ce73e8b232ad716b671c6b233efbedb0"
+      },
+      "requests": [
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 200,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 806,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "d3be64558e961129b75b59831f0e290814989a40ac3ede8e2cdf359cc87eeaa6"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 1,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "4abcde201673d973824addeb87eab1090e3973b2aae77e5080b18a73a7f8a730"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 1,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "4abcde201673d973824addeb87eab1090e3973b2aae77e5080b18a73a7f8a730"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 199,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 807,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "438c77ab33a18753d1382162d65e0b5db875c7e905e71d556a7905f807a1e862"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 0,
+              "first": null,
+              "last": null,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1004,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "ecbf8de6fbb125d17812bde341c597970731eee883d83d53f3b137a1b18798d7"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 0,
+              "first": null,
+              "last": null,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 1,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "4abcde201673d973824addeb87eab1090e3973b2aae77e5080b18a73a7f8a730"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1004,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "ecbf8de6fbb125d17812bde341c597970731eee883d83d53f3b137a1b18798d7"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 0,
+              "first": null,
+              "last": null,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 200,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 806,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "d3be64558e961129b75b59831f0e290814989a40ac3ede8e2cdf359cc87eeaa6"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1004,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "ecbf8de6fbb125d17812bde341c597970731eee883d83d53f3b137a1b18798d7"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1004,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "ecbf8de6fbb125d17812bde341c597970731eee883d83d53f3b137a1b18798d7"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 1004,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "ecbf8de6fbb125d17812bde341c597970731eee883d83d53f3b137a1b18798d7"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 200,
+              "first": {
+                "cpu": 1005,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "last": {
+                "cpu": 806,
+                "mem": {
+                  "used": 15,
+                  "active": 10
+                },
+                "net": {
+                  "rx": 3,
+                  "tx": 4
+                },
+                "fs": {
+                  "r": 5,
+                  "w": 6
+                }
+              },
+              "sha256": "d3be64558e961129b75b59831f0e290814989a40ac3ede8e2cdf359cc87eeaa6"
+            }
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "unknownMessages": 0
+    },
+    "queueStats": {
+      "samples": {
+        "count": 202,
+        "first": {
+          "deliver": {
+            "activeSincePrevTick": 0,
+            "active": 0,
+            "waiting": 2,
+            "delayed": 3
+          },
+          "inbox": {
+            "activeSincePrevTick": 0,
+            "active": 0,
+            "waiting": 2,
+            "delayed": 3
+          }
+        },
+        "last": {
+          "deliver": {
+            "activeSincePrevTick": 0,
+            "active": 1005,
+            "waiting": 2,
+            "delayed": 3
+          },
+          "inbox": {
+            "activeSincePrevTick": 0,
+            "active": 1005,
+            "waiting": 2,
+            "delayed": 3
+          }
+        },
+        "sha256": "c2f82abe60f606f45a0eb72f8b6a062fef5cd7ae92f2586bcb5f15c78b576c49"
+      },
+      "requests": [
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 200,
+              "first": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "last": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 10,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 10,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "sha256": "690b374725b85beed32b44c18b5010bf26ccd220d507e1568ed3eeeccd7a3c47"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 1,
+              "first": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "last": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "sha256": "ddf26043b488af1f670b94c4a650301c4d568977d90afb811f491ef7e9ad3b96"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 1,
+              "first": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "last": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "sha256": "ddf26043b488af1f670b94c4a650301c4d568977d90afb811f491ef7e9ad3b96"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 199,
+              "first": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "last": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 15,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 15,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "sha256": "9f8732dd65c051a0a9e79bc075014357c13662b1109beca2631126bb698b2a6e"
+            }
+          }
+        ],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 0,
+              "first": null,
+              "last": null,
+              "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "type": "statsLog",
+            "history": {
+              "count": 2,
+              "first": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1005,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "last": {
+                "deliver": {
+                  "activeSincePrevTick": 0,
+                  "active": 1000,
+                  "waiting": 2,
+                  "delayed": 3
+                },
+                "inbox": {
+                  "activeSincePrevTick": 0,
+                  "active": 1000,
+                  "waiting": 2,
+                  "delayed": 3
+                }
+              },
+              "sha256": "fb214036306fed917016f86b181b19e0e73a76a4d71875ad3e13c1fa59782e5c"
+            }
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "unknownMessages": 0
+    }
+  },
+  "lifecycle": [
+    {
+      "actor": "guest",
+      "messages": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "s"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "both-server"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "both-queue"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "replaced-server"
+            }
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "reconnected-queue"
+            }
+          }
+        }
+      ],
+      "listenersAfterDispose": {
+        "serverStats": 0,
+        "queueStats": 0
+      }
+    },
+    {
+      "actor": "native",
+      "messages": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "s"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "both-server"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "both-queue"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "replaced-server"
+            }
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "reconnected-queue"
+            }
+          }
+        }
+      ],
+      "listenersAfterDispose": {
+        "serverStats": 0,
+        "queueStats": 0
+      }
+    },
+    {
+      "actor": "read-account-app",
+      "messages": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "s"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "both-server"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "both-queue"
+            }
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "s",
+            "type": "stats",
+            "body": {
+              "marker": "replaced-server"
+            }
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "q",
+            "type": "stats",
+            "body": {
+              "marker": "reconnected-queue"
+            }
+          }
+        }
+      ],
+      "listenersAfterDispose": {
+        "serverStats": 0,
+        "queueStats": 0
+      }
+    }
+  ]
+}

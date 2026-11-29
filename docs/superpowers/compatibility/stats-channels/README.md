@@ -22,7 +22,7 @@ node docs/superpowers/compatibility/stats-channels/source-probe.mjs --check
 pnpm --filter backend-next test test/unit/server-stats test/unit/stream
 ```
 
-`source-probe.mjs` は git object から Connection の connect/disconnect/channel-message/dispose、両 channel の資格・共有 field と init/onStats/onMessage/dispose、両 producer の start/dispose を抽出する。各5ソースの blob/hash と corpus hash を保存する。Nest DI・event bus・QueueEvents・timer・計測値は明示 double。本家 full Nest server・socket・PG・Redis・OS の比較ではない。`--check` は期待値を更新せず bytes を照合し、省略時だけ observations.json を生成する。
+`source-probe.mjs` は git object から Connection の connect/disconnect/channel-message/dispose、両 channel の資格・共有 field と init/onStats/onMessage/dispose、両 producer の start/dispose を抽出する。各5ソースの blob/hash と corpus hash を保存し、producer の interval は固定本家のトップレベル宣言から取得する。記録した周期と本家宣言の一致も検査する。Nest DI・event bus・QueueEvents・timer・計測値は明示 double。本家 full Nest server・socket・PG・Redis・OS の比較ではない。`--check` は期待値を更新せず bytes を照合し、省略時だけ observations.json を生成する。
 
 同じ時計で初回から2秒ずつ進め、server 1,006 / queue 202 samples を得る。各20種の request を両 channel へ送り、全 sample・全履歴の SHA-256、件数・両端と無応答を比較する。200件の保持境界、中間の順序、0・負数・小数・過大件数、文字列・null・boolean・array・object length、id/length 欠落、非string/空string id、非object body、未知操作を含む。3資格の Connection では両 channel の同時購読、共有重複、同一 ID 置換、明示切断、再接続、dispose 後の無配信と listener 0 を照合する。
 
@@ -39,4 +39,6 @@ BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter
 
 新しい横断試験は実トークン3資格・実 listening WebSocket・実 PG/Redis/BullMQ を通し、同時購読、2秒/10秒の配信、40履歴要求、応答の購読者分離、同一 ID 置換・明示切断・socket close・HTTP close を確認する。3接続でも QueueEvents の blocking connection は deliver/inbox の2本だけで、HTTP 停止後は0本。開始済み sampler を閉じた後に interval は0となり、遅延配信もない。metric 値と interval はこの横断試験では double。実 OS と通常 HTTP entrypoint の SIGTERM、無効/daemon抑止、setup失敗cleanup は既存 serverStats process 試験を別に再実行する。実 QueueEvents / 管理操作 / 開始済み仕事の SIGTERM drain は既存 queue-admin process 試験で確認する。
 
-現行入力 hash・ログ hash・件数・初回の fixture/typecheck 修正は [current-evidence.json](current-evidence.json)。既存 pg concurrent query の deprecation warning は残る。統計 daemon の所有権移動、Xev の再導入、永続履歴、全 stream channel や親 #189/#138/#114 の完成は含めない。単一 HTTP reader への置換、source の未応答 once listener を残さないこと、開始済み観測を停止時に待つこと等の既存承認差異を維持し、新しい保証を追加しない。
+購読前に両 producer の初回履歴が完成するのを待ち、周期値は購読後の snapshot 以降のフレームから選ぶ。guest・native・app それぞれの serverStats 実配信を待つ。listen/streaming の setup 失敗を注入し、既に開いた HTTP、app の後続処理、observer、sampler interval を解放する試験も含む。
+
+現行入力 hash・ログ hash・件数・初回の fixture/typecheck 修正は [current-evidence.json](current-evidence.json)。既存 pg concurrent query の deprecation warning は残る。対応表の `responsibility:stream-channels:29` は行名が示す Xev のプロセス間協調を未導入・未実測のため `partial` を維持する。公開配送・履歴・寿命の比較結果と区別する。統計 daemon の所有権移動、Xev の再導入、永続履歴、全 stream channel や親 #189/#138/#114 の完成は含めない。単一 HTTP reader への置換、source の未応答 once listener を残さないこと、開始済み観測を停止時に待つこと等の既存承認差異を維持し、新しい保証を追加しない。
