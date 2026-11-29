@@ -1,0 +1,876 @@
+{
+  "now": 1700000000000,
+  "files": [
+    {
+      "id": "00000000000000f1",
+      "userId": "alice"
+    },
+    {
+      "id": "00000000000000f2",
+      "userId": "bob"
+    },
+    {
+      "id": "00000000000000f3",
+      "userId": "alice"
+    },
+    {
+      "id": "00000000000000f4",
+      "userId": null
+    }
+  ],
+  "users": [
+    "alice",
+    "bob",
+    "carol",
+    "mod",
+    "hidden",
+    "followers",
+    "remote"
+  ],
+  "followings": [
+    {
+      "followerId": "alice",
+      "followeeId": "carol"
+    }
+  ],
+  "notes": [
+    {
+      "userId": "alice",
+      "userHost": null,
+      "text": "reference",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000100000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "specified",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [
+        "carol"
+      ],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000200000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "specified",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [
+        "alice"
+      ],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000300000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "followers",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000400000000"
+    },
+    {
+      "userId": "carol",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "followers",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000500000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "followers",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [
+        "alice"
+      ],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000600000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "followers",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": "0000000100000000",
+      "replyUserId": "alice",
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000700000000"
+    },
+    {
+      "userId": "alice",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "specified",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000800000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "home",
+      "localOnly": true,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000900000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "quoted",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": "0000000100000000",
+      "renoteUserId": "alice",
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000a00000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {
+        "👍": 1
+      },
+      "reactionAndUserPairCache": [
+        "alice/👍"
+      ],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000b00000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": true,
+      "uri": null,
+      "url": null,
+      "id": "0000000c00000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [
+        "drive"
+      ],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1",
+        "00000000000000f1",
+        "missingfile"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000d00000000"
+    },
+    {
+      "userId": "bob",
+      "userHost": null,
+      "text": "attached",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f2"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000e00000000"
+    },
+    {
+      "userId": "hidden",
+      "userHost": null,
+      "text": "hidden by author",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000000f00000000"
+    },
+    {
+      "userId": "followers",
+      "userHost": null,
+      "text": "followers by author",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000001000000000"
+    },
+    {
+      "userId": "remote",
+      "userHost": "remote.test",
+      "text": "remote author",
+      "name": null,
+      "cw": "warning",
+      "visibility": "public",
+      "localOnly": false,
+      "reactionAcceptance": null,
+      "visibleUserIds": [],
+      "mentions": [],
+      "tags": [],
+      "emojis": [],
+      "fileIds": [
+        "00000000000000f1"
+      ],
+      "replyId": null,
+      "replyUserId": null,
+      "renoteId": null,
+      "renoteUserId": null,
+      "channelId": null,
+      "renoteCount": 0,
+      "repliesCount": 0,
+      "clippedCount": 0,
+      "reactions": {},
+      "reactionAndUserPairCache": [],
+      "hasPoll": false,
+      "uri": null,
+      "url": null,
+      "id": "0000001700000000"
+    }
+  ],
+  "polls": [
+    {
+      "noteId": "0000000c00000000",
+      "multiple": true,
+      "choices": [
+        "one",
+        "two"
+      ],
+      "votes": [
+        1,
+        2
+      ],
+      "expiresAt": null
+    }
+  ],
+  "votes": [
+    {
+      "noteId": "0000000c00000000",
+      "userId": "alice",
+      "choice": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "default10",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1"
+      }
+    },
+    {
+      "id": "all100",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 100
+      }
+    },
+    {
+      "id": "oldest1",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000000000000000",
+        "limit": 1
+      }
+    },
+    {
+      "id": "latest1",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 1
+      }
+    },
+    {
+      "id": "sinceexclusive",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000000500000000"
+      }
+    },
+    {
+      "id": "untilexclusive",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "untilId": "0000000900000000"
+      }
+    },
+    {
+      "id": "bothbounds",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000000300000000",
+        "untilId": "0000000900000000"
+      }
+    },
+    {
+      "id": "reversedbounds",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000000900000000",
+        "untilId": "0000000300000000"
+      }
+    },
+    {
+      "id": "emptyafter",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000001000000000"
+      }
+    },
+    {
+      "id": "sinceDate",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceDate": 946684800020,
+        "limit": 100
+      }
+    },
+    {
+      "id": "untilDate",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "untilDate": 946684800030,
+        "limit": 100
+      }
+    },
+    {
+      "id": "bothdates",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceDate": 946684800017,
+        "untilDate": 946684800030
+      }
+    },
+    {
+      "id": "idsprecededates",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": "0000000300000000",
+        "untilDate": 946684800017
+      }
+    },
+    {
+      "id": "zeroDate",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceDate": 0
+      }
+    },
+    {
+      "id": "negativeDate",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "untilDate": -1
+      }
+    },
+    {
+      "id": "unknownextra",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "extra": "ignored",
+        "limit": 1
+      }
+    },
+    {
+      "id": "modother",
+      "actor": "mod",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 100
+      }
+    },
+    {
+      "id": "bobown",
+      "actor": "bob",
+      "input": {
+        "fileId": "00000000000000f2"
+      }
+    },
+    {
+      "id": "otherowner",
+      "actor": "bob",
+      "input": {
+        "fileId": "00000000000000f1"
+      }
+    },
+    {
+      "id": "missing",
+      "actor": "alice",
+      "input": {
+        "fileId": "missingfile"
+      }
+    },
+    {
+      "id": "empty",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f3"
+      }
+    },
+    {
+      "id": "ownerless",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f4"
+      }
+    },
+    {
+      "id": "modownerless",
+      "actor": "mod",
+      "input": {
+        "fileId": "00000000000000f4"
+      }
+    },
+    {
+      "id": "modmissing",
+      "actor": "mod",
+      "input": {
+        "fileId": "missingfile"
+      }
+    },
+    {
+      "id": "invalid-limit-0",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 0
+      }
+    },
+    {
+      "id": "invalid-limit-101",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 101
+      }
+    },
+    {
+      "id": "invalid-limit-1.5",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": 1.5
+      }
+    },
+    {
+      "id": "invalid-limit-None",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "limit": null
+      }
+    },
+    {
+      "id": "invalid-sinceId-None",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceId": null
+      }
+    },
+    {
+      "id": "invalid-untilId-bad-id",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "untilId": "bad-id"
+      }
+    },
+    {
+      "id": "invalid-sinceDate-None",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "sinceDate": null
+      }
+    },
+    {
+      "id": "invalid-untilDate-1.5",
+      "actor": "alice",
+      "input": {
+        "fileId": "00000000000000f1",
+        "untilDate": 1.5
+      }
+    },
+    {
+      "id": "invalid-fileId-None",
+      "actor": "alice",
+      "input": {
+        "fileId": null
+      }
+    },
+    {
+      "id": "invalid-fileId-bad/id",
+      "actor": "alice",
+      "input": {
+        "fileId": "bad/id"
+      }
+    },
+    {
+      "id": "missing-required",
+      "actor": "alice",
+      "input": {}
+    }
+  ]
+}
