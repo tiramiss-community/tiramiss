@@ -443,5 +443,50 @@
 				"crc32": ""
 			}
 		}
+	],
+	"emojiNames": [
+		"party",
+		"star@elsewhere.test",
+		"missing",
+		"bad!",
+		"local@.",
+		"local@example.test"
+	],
+	"emojiRows": [
+		{
+			"id": "emoji-party",
+			"name": "party",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/party.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-star",
+			"name": "star",
+			"host": "elsewhere.test",
+			"originalUrl": "https://elsewhere.test/original.png",
+			"publicUrl": "https://elsewhere.test/public.png"
+		},
+		{
+			"id": "emoji-unrelated",
+			"name": "other",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/other.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-wronghost",
+			"name": "star",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/star.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-local",
+			"name": "local",
+			"host": null,
+			"originalUrl": "https://example.test/local.png",
+			"publicUrl": ""
+		}
 	]
 }

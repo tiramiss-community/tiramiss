@@ -5,6 +5,7 @@
 import { Brackets, In } from 'typeorm';
 import { MiReversiGame, MiUser, MiEmoji } from 'backend-upstream/entities';
 import { readMeta } from './meta.js';
+import { createHostRules } from '../../modules/federation/public.js';
 import { readNoteAuthors } from './note-authors.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
@@ -24,8 +25,25 @@ export function createReversiStore(manager: EntityManager, redis: Pick<Redis, 'g
 		const missing = ids.filter(id => !known.has(id));
 		const users = [...selected, ...(missing.length ? await manager.getRepository(MiUser).findBy({ id: In(missing) }) : [])];
 		const meta = await readMeta(manager);
-		const hosts = [...new Set(users.flatMap(user => user.host ? [user.host] : []))];
-		const emojis = hosts.length ? await manager.getRepository(MiEmoji).findBy({ host: In(hosts) }) : [];
+		const rules = createHostRules(new URL(options.url).host);
+		const namesByHost = new Map<string, Set<string>>();
+		for (const user of users) {
+			for (const value of user.emojis) {
+				const match = value.match(/^([-\w]+)(?:@([\w.-]+))?$/);
+				if (!match) {
+					continue;
+				}
+				const host = rules.emojiHost(match[2], user.host);
+				if (host === null) {
+					continue;
+				}
+				const names = namesByHost.get(host) ?? new Set<string>();
+				names.add(match[1]);
+				namesByHost.set(host, names);
+			}
+		}
+		const conditions = [...namesByHost].map(([host, names]) => ({ host, name: In([...names]) }));
+		const emojis = conditions.length ? await manager.getRepository(MiEmoji).findBy(conditions) : [];
 		const urls = new Map(emojis.map(emoji => [`${emoji.name}@${emoji.host}`, emoji.publicUrl || emoji.originalUrl]));
 		const authors = await readNoteAuthors(manager, ids, null, meta, options, now, urls, false, users);
 		return rows.map(game => ({ game, user1: authors.get(game.user1Id)!.view, user2: authors.get(game.user2Id)!.view }));

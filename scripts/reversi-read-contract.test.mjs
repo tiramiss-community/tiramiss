@@ -17,7 +17,8 @@ test('Reversi observations bind the exact corpus and fixed-source coverage', () 
 	assert.equal(source.corpusSha256, hash(corpusBytes));
 	assert.deepEqual(source.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	assert.equal(source.cases.length, 33);
-	assert.equal(source.manifest.length, 7);
+	assert.equal(source.manifest.length, 8);
+	assert.deepEqual(source.emojiCases[0].result, { party: 'https://remote.test/party.png', 'star@elsewhere.test': 'https://elsewhere.test/public.png' });
 	assert.equal(source.cases.find(row => row.id === 'missing-verify').error.code, 'INTERNAL_ERROR');
 	assert.deepEqual(source.cases.find(row => row.id === 'crc-match').result, { desynced: false });
 });

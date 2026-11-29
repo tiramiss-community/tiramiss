@@ -56,6 +56,15 @@ const serviceSource = source('packages/backend/src/core/ReversiService.ts');
 const service = {};
 for (const name of ['get', 'checkCrc', 'cacheGame']) service[name] = method(serviceSource, name);
 source('packages/backend/src/models/ReversiGame.ts');
+const emojiSource = source('packages/backend/src/core/CustomEmojiService.ts');
+const regex = emojiSource.statements.flatMap(node => ts.isVariableStatement(node) ? [...node.declarationList.declarations] : []).find(node => node.name.getText(emojiSource) === 'parseEmojiStrRegexp');
+globals.parseEmojiStrRegexp = evaluate(regex.initializer.getText(emojiSource));
+const customEmoji = { utilityService: { isSelfHost: host => host === 'example.test', toPunyNullable: host => host === null ? null : host.toLowerCase() }, emojisCache: { fetch: (_key, read) => read() } };
+for (const name of ['normalizeHost', 'parseEmojiStr']) {
+	const value = emojiSource.statements.find(ts.isClassDeclaration).members.find(node => node.name?.getText(emojiSource) === name);
+	customEmoji[name] = evaluate(`(function(${value.parameters.map(p => p.getText(emojiSource)).join(',')}) ${value.body.getText(emojiSource)})`);
+}
+for (const name of ['populateEmoji', 'populateEmojis']) customEmoji[name] = method(emojiSource, name);
 const endpoints = {};
 for (const name of ['games', 'show-game', 'verify']) {
 	const sf = source(`packages/backend/src/server/api/endpoints/reversi/${name}.ts`);
@@ -76,6 +85,7 @@ const name = `reversi_source_${randomUUID().replaceAll('-', '')}`;
 const redis = new Redis({ host: '127.0.0.1', port: Number(process.env.BACKEND_NEXT_TEST_REDIS_PORT ?? 56379), keyPrefix: `${name}:` });
 let connection;
 const cases = [];
+const emojiCases = [];
 await admin.initialize(); await admin.query(`CREATE DATABASE "${name}"`);
 try {
 	config.database = name; await migrateDatabase(config); connection = createDataSource(config); await connection.initialize();
@@ -83,6 +93,10 @@ try {
 	await connection.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, lastActiveDate: new Date(user.lastActiveDate), updatedAt: new Date(user.updatedAt) })));
 	await repository.insert(corpus.rows.map(game => ({ ...game, startedAt: game.startedAt && new Date(game.startedAt), endedAt: game.endedAt && new Date(game.endedAt) })));
 	service.redisClient = redis; service.reversiGamesRepository = repository;
+	const { MiEmoji } = await import('../../../../packages/backend-upstream/built/exports/entities.js');
+	await connection.getRepository(MiEmoji).insert(corpus.emojiRows);
+	customEmoji.emojisRepository = connection.getRepository(MiEmoji);
+	emojiCases.push({ id: 'profile-explicit-host', result: await customEmoji.populateEmojis(corpus.emojiNames, 'remote.test') });
 	const before = JSON.stringify(await repository.find({ order: { id: 'ASC' } }));
 	for (const item of corpus.cases) {
 		await redis.del(`reversi:game:cache:${corpus.rows[0].id}`);
@@ -111,7 +125,7 @@ try {
 	if (keys.length) { const cleanup = redis.duplicate({ keyPrefix: '' }); await cleanup.del(...keys); await cleanup.quit(); }
 	await redis.quit(); await connection?.destroy(); await admin.query(`DROP DATABASE "${name}" WITH (FORCE)`); await admin.destroy();
 }
-const output = JSON.stringify({ upstreamCommit: pin, manifest, corpusSha256: sha(corpusBytes), method: 'Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server.', cases }, null, '\t') + '\n';
+const output = JSON.stringify({ upstreamCommit: pin, manifest, corpusSha256: sha(corpusBytes), method: 'Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server. Additional literal CustomEmoji parsing/normalization/populate methods use real PG and explicit ASCII Utility/cache doubles.', cases, emojiCases }, null, '\t') + '\n';
 if (process.argv[2] === '--write') writeFileSync(new URL('./observations.json', import.meta.url), output);
 else { assert.equal(process.argv[2], '--check'); assert.equal(output, readFileSync(new URL('./observations.json', import.meta.url), 'utf8')); }
 console.log(`Reversi fixed-source ${cases.length} cases: PASS`);

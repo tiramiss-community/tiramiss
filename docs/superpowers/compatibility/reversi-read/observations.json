@@ -18,6 +18,10 @@
 			"sha256": "046ec153d68b05a0465aaecd18c6e95967a9442782cfb34392b65fee57e9a93f"
 		},
 		{
+			"path": "packages/backend/src/core/CustomEmojiService.ts",
+			"sha256": "5c8412988843ef719210d5e81b4c47eaa19fcd22a2a20bc20a36e0d43568bc68"
+		},
+		{
 			"path": "packages/backend/src/server/api/endpoints/reversi/games.ts",
 			"sha256": "0be2d55f5f39dc68ca06ff7c2367340ee6a76dca237917e58b0c2a8906b4962e"
 		},
@@ -30,8 +34,8 @@
 			"sha256": "b60b8b5aed6a0d0e25726f31b3657cb84c9dd70d25d5afc85139cae8dda7b8fe"
 		}
 	],
-	"corpusSha256": "7d0c6fe1cb3e0298aee29037a1bf9a7ab4eacac6601047cf5840006fe3626de5",
-	"method": "Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server.",
+	"corpusSha256": "05fef4b59814b08b964c17ba9c0ad249d9f74b8bd71e058c937a4cb8cae0a0fd",
+	"method": "Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server. Additional literal CustomEmoji parsing/normalization/populate methods use real PG and explicit ASCII Utility/cache doubles.",
 	"cases": [
 		{
 			"id": "public-default",
@@ -1833,6 +1837,15 @@
 			"id": "invalid-game-id",
 			"error": {
 				"code": "INVALID_PARAM"
+			}
+		}
+	],
+	"emojiCases": [
+		{
+			"id": "profile-explicit-host",
+			"result": {
+				"party": "https://remote.test/party.png",
+				"star@elsewhere.test": "https://elsewhere.test/public.png"
 			}
 		}
 	]

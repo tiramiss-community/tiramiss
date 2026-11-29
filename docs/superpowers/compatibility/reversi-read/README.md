@@ -12,7 +12,7 @@ CRC 一致は `{desynced:false}` のみで、UserLite・Meta を取得しない�
 
 `source-probe.mjs` は固定 Git blob から endpoint callback / paramDef、`QueryService.makePaginationQuery`、`ReversiService.get/checkCrc/cacheGame`、ゲーム packer を抽出する。実 TypeORM / PostgreSQL / Redis で 33 ケースを観測し、全対局行の不変も検査する。日時 ID の parse/gen と UserLite の `{id,username,name}` は明示 double であり、本家 Nest HTTP サーバー全体の比較ではない。日時 cursor のテストは同じミリ秒の乱数 suffix に依存しない公開対局を選ぶ。
 
-新実装の `test/integration/reversi-read.test.ts` は同じ 33 ケースを通常 listening HTTP / PG / Redis で照合する。UserLite は共通の既存材料 reader を再利用し、基本表示・キャッシュ参加者の名前と onlineStatus・日時の復元を追加検証する。UserLite 全フィールドの独立した本家比較はこの slice からは主張しない。追加 6 件で、DB/cache の取得優先、detached cache CRC 一致、TTL / 非待機書込失敗 / Redis読取失敗 / 不正 JSON、認証/GET、migration/schema と全保存行不変を確認する。
+新実装の `test/integration/reversi-read.test.ts` は同じ 33 ケースを通常 listening HTTP / PG / Redis で照合する。UserLite は共通の既存材料 reader を再利用し、基本表示・キャッシュ参加者の名前と onlineStatus・日時の復元を追加検証する。UserLite 全フィールドの独立した本家比較はこの slice からは主張しない。追加の絵文字1ケースは固定 `CustomEmojiService` の parse/normalize/populate を実PGで実行し、Utility のASCII正規化とcacheだけを明示doubleにして、`name@別ホスト`・self host除外・publicUrl/originalUrl fallbackを比較する。追加 8 件で、空の絵文字参照では取得を省略し、指定された絵文字の名前/ホストだけを取得することと、DB/cache の取得優先、detached cache CRC 一致、TTL / 非待機書込失敗 / Redis読取失敗 / 不正 JSON、認証/GET、migration/schema と全保存行不変を確認する。
 
 ```sh
 pnpm --filter backend-upstream sync:check
@@ -35,3 +35,5 @@ node scripts/check-shipping.mjs --base f16fbff2f0
 `MiReversiGame` は manifest 追加と機械同期だけで取り込む。既存 migration は変更せず、実 PG で履歴と登録 Entity の schema 一致を確認する。
 
 対局更新は #474 以降、招待・マッチングは #472、ゲーム WS 操作は既存担当へ残る。#192 / #114 全体の完成・完全停止切替は含まない。初回の検証で fixture の native token 長、日時 cursor の乱数境界と組み立てテストの route 一覧を補正した。初回の失敗を最終成功として数えない。
+
+独立レビュー後、プロフィール絵文字の取得を名前・参照先ホストごとの条件へ絞った。修正後は HTTP/PG/Redis **41件**、近傍単体 **51件**、ゲームsource **33件**＋絵文字source **1件** を確認する。最初の成功測定は `ec67b120c5` の commit に保存し、修正後の証跡へ読み替えない。
