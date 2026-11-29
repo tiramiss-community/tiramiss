@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { WebSocket } from 'ws';
-import { MiAccessToken, MiUserProfile } from 'backend-upstream/entities';
+import { MiAccessToken, MiApp, MiUserProfile } from 'backend-upstream/entities';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { openQueueHttp } from '../../src/composition/queue-http.js';
@@ -36,7 +36,12 @@ beforeAll(async () => {
 	resources = await connectResources(database.config, logger);
 	seeded = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiUserProfile).upsert({ userId: seeded.actors.ordinary.id, userHost: null }, ['userId']);
-	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seeded.codec.newId(Date.now()), userId: seeded.actors.ordinary.id, token: 'stats468-read-account', hash: 'stats468-read-account-hash', permission: ['read:account'] });
+	for (const allowed of [true, false]) {
+		const appId = seeded.codec.newId(Date.now());
+		const token = allowed ? 'stats468-read-account' : 'stats468-unscoped-app';
+		await resources.dataSource.getRepository(MiApp).insert({ id: appId, userId: seeded.actors.ordinary.id, name: token, description: '', secret: `${token}-test-secret`, permission: allowed ? ['read:account'] : [] });
+		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seeded.codec.newId(Date.now()), userId: seeded.actors.ordinary.id, appId, token, hash: `${token}-hash`, permission: allowed ? [] : ['read:account'] });
+	}
 });
 afterAll(async () => {
 	const results = await Promise.allSettled([resources?.close()]);
@@ -130,6 +135,11 @@ test('guest, native and read-account app share one queue observer and preserve j
 	const sockets: Awaited<ReturnType<typeof connect>>[] = [];
 	const queue = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
 	try {
+		const appToken = await resources.dataSource.getRepository(MiAccessToken).findOneByOrFail({ token: 'stats468-read-account' });
+		expect(appToken.appId).not.toBeNull();
+		expect(appToken.permission).toEqual([]);
+		const authApp = await resources.dataSource.getRepository(MiApp).findOneByOrFail({ id: appToken.appId! });
+		expect(authApp.permission).toEqual(['read:account']);
 		for (const token of [undefined, seeded.actors.ordinary.token, 'stats468-read-account']) {
 			const socket = await connect(running.port, token);
 			sockets.push(socket);
@@ -222,6 +232,45 @@ test('guest, native and read-account app share one queue observer and preserve j
 			}
 		}
 	}
+});
+
+test('app-linked token cannot upgrade when only its token row grants read:account', async () => {
+	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+	const running = await start();
+	const controller = new AbortController();
+	const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
+	let socket: WebSocket | undefined;
+	try {
+		const token = await resources.dataSource.getRepository(MiAccessToken).findOneByOrFail({ token: 'stats468-unscoped-app' });
+		expect(token.permission).toEqual(['read:account']);
+		expect(token.appId).not.toBeNull();
+		const authApp = await resources.dataSource.getRepository(MiApp).findOneByOrFail({ id: token.appId! });
+		expect(authApp.permission).toEqual([]);
+		socket = new WebSocket(`ws://127.0.0.1:${running.port}/streaming?i=${token.token}`);
+		socket.on('error', () => {});
+		const result = await Promise.race([
+			once(socket, 'unexpected-response', { signal }).then(([_request, response]) => {
+				response.resume();
+				return { status: response.statusCode, challenge: response.headers['www-authenticate'] };
+			}),
+			once(socket, 'open', { signal }).then(() => ({ status: 101, challenge: undefined })),
+		]);
+		expect(result).toEqual({ status: 401, challenge: 'Bearer realm="Misskey", error="invalid_token", error_description="Failed to authenticate"' });
+		expect([running.subscriptions.server.value, running.subscriptions.queue.value]).toEqual([0, 0]);
+	} finally {
+		controller.abort();
+		try {
+			if (socket && socket.readyState !== WebSocket.CLOSED) {
+				const pendingSocket = socket;
+				const closed = new Promise<void>(resolve => pendingSocket.once('close', () => resolve()));
+				pendingSocket.terminate();
+				await closed;
+			}
+		} finally {
+			await running.close();
+		}
+	}
+	expect(vi.getTimerCount()).toBe(0);
 });
 
 test.each(['listen', 'streaming'] as const)('fixture %s setup failure releases already opened HTTP, observers and intervals', async phase => {

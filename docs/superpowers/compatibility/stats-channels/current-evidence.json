@@ -3,7 +3,7 @@
   "baseCommit": "db4ddace2e58c863648673473688b25cd0458187",
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
   "measuredWorkingTree": true,
-  "scope": "R3 fixes startup/tick attribution and cross-socket serverStats proof in the joint integration fixture, handles listen/streaming setup failures including HTTP-app work created before listen, and reads pinned producer intervals from their top-level AST declarations instead of supplying constants. The Xev interprocess inventory responsibility remains partial; public single-HTTP channels retain their scoped verified evidence. R2 receipt and source oracle are preserved byte-for-byte. R3 reruns source/unit/integration/typecheck/shipping/guards; prior build/sync/real-process observations stay historical in the earlier receipts and are not counted as R3 executions. Runtime remains unchanged.",
+  "scope": "R4 addresses PR661 discussion_r4730071738. The simultaneous guest/native/app WebSocket case now creates a real MiApp and an app-linked MiAccessToken: only MiApp.permission contains read:account and the token permission array is empty. A reverse case with empty MiApp.permission and read:account only on the token row must receive HTTP401 and create no subscriptions. Runtime, source oracle and unit logic are unchanged. R4 reruns the affected integration suite, typecheck, shipping and root evidence guards; earlier source/unit/build/sync/real-process runs remain historical and are not counted as R4 executions.",
   "environment": {
     "worktree": "/tmp/tiramiss-stats468",
     "composeProject": "tira-stats468",
@@ -25,7 +25,7 @@
     "packages/backend-next/src/composition/queue-http.ts": "73de8168153882e05e242e55406662fc6d3cf0f74ec0e8d8f5c0785082902dcb",
     "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
     "packages/backend-next/test/unit/stream/stats-channels.test.ts": "f9067d182c9782a0279822e5171ed6bd6761a22af49183fd92936778c74bd04d",
-    "packages/backend-next/test/integration/stats-channels.test.ts": "ea672175e880d0b9cc608842474679a2b8ceebc8d414620dbacdc86000c5b26e",
+    "packages/backend-next/test/integration/stats-channels.test.ts": "f28afed5fa4c0ed324a5db3c011806591e2c1c6cb68cab4311b30df80fdb584c",
     "packages/backend-next/test/integration/queue-stats.test.ts": "e1fe945d5304a3cccac5a7c962f48c46bb6ce468de7b8768e2dd69c9344b3a2e",
     "packages/backend-next/test/processes/server-stats.test.ts": "f1eadf04f1e9934edff6ca6fe2d2e37c7f2f5a6f69b58ac6f28a7213e311067b",
     "packages/backend-next/test/processes/queue-admin.test.ts": "b468f45e67dceafaaec0079ce9c35b9a8a247722451549bc6fb308f620ee21d0",
@@ -34,54 +34,33 @@
     "docs/superpowers/compatibility/stats-channels/corpus.json": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
     "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "e69a7120454c65a41f3fee7c9ec1784525868d89905b5ec243cbf7d46e81fdd1",
     "docs/superpowers/compatibility/stats-channels/observations.json": "6765388abe7cd12480fa8b8ac4102c361649c07b27401e44f59e70f1e843ae4a",
-    "docs/superpowers/compatibility/stats-channels/README.md": "3077990cd9da4eadbec80f2352eb78ce1ae53c2dc441b3b9424533db727fc597",
-    "scripts/stats-channels-contract.test.mjs": "b6483384bf87eb6d57e2748ccf05feeec914bad70e798876a370e792b9f7e867",
-    "packages/backend-next/src/composition/http-app-work.ts": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e"
+    "docs/superpowers/compatibility/stats-channels/README.md": "8331fed9f452c16cad744029f17cdf72d3731bffe306d4fba933a25367d29c1b",
+    "scripts/stats-channels-contract.test.mjs": "de174f69a3e1b90bcea5510ba93554c9a68d9dbc09a6a8952562395931433413",
+    "packages/backend-next/src/composition/http-app-work.ts": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e",
+    "packages/backend-next/src/platform/database/authenticate.ts": "64b83c005791625008c53f493b024d5973ecc904e36642b4fa9543217f1c08cd",
+    "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d"
   },
   "runs": [
-    {
-      "name": "source",
-      "command": "node docs/superpowers/compatibility/stats-channels/source-probe.mjs --check",
-      "exitCode": 0,
-      "log": "/tmp/stats468-source-r3.log",
-      "logSha256": "42deea871fc6284196dcb4cbc28c42dae245eac89743ad23c2f64668db2355e4"
-    },
-    {
-      "name": "unit",
-      "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
-      "exitCode": 0,
-      "log": "/tmp/stats468-unit-r3.log",
-      "logSha256": "fed3c8a9c0d460842aa0b0561fdb6ed440c0af6da3f6bb9f3c318196acda8f25",
-      "passed": 335
-    },
     {
       "name": "integration",
       "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts test/integration/queue-stats.test.ts",
       "exitCode": 0,
-      "log": "/tmp/stats468-integration-r3-final.log",
-      "logSha256": "75697cd09ca61289033ca6bea431db508df32d4c41b904f82ac3fb23bd190dc9",
-      "passed": 11
-    },
-    {
-      "name": "integration-stability",
-      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts",
-      "exitCode": 0,
-      "log": "/tmp/stats468-integration-r3-stability.log",
-      "logSha256": "514e5d4babcf5af8545539f6773d982716e42bb3642bc00a0bc9035c90d9a89c",
-      "passed": 3
+      "log": "/tmp/stats468-integration-r4-green.log",
+      "logSha256": "5f72f915fcc6a3bd65fb1201a3f6947a50046d8547457653fdfdbc88f44a61a5",
+      "passed": 12
     },
     {
       "name": "typecheck",
       "command": "pnpm --filter backend-next typecheck",
       "exitCode": 0,
-      "log": "/tmp/stats468-typecheck-r3-green.log",
+      "log": "/tmp/stats468-typecheck-r4-green.log",
       "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
     },
     {
       "name": "shipping",
       "command": "node scripts/check-shipping.mjs --base db4ddace2e",
       "exitCode": 0,
-      "log": "/tmp/stats468-shipping-r3-final.log",
+      "log": "/tmp/stats468-shipping-r4.log",
       "logSha256": "5845985528d33cf426c5f12b1c249b3c7023bcb324bc1f0842b16d03d37b9570"
     },
     {
@@ -89,8 +68,8 @@
       "command": "node --test scripts/backend-contract-inventory.test.mjs scripts/stats-channels-contract.test.mjs scripts/server-stats-contract.test.mjs",
       "exitCode": 0,
       "passed": 17,
-      "log": "/tmp/stats468-contract-r3.log",
-      "logSha256": "524815f1d3450224cde7aa0e5e0bb21732deb7765d6223aabd38401acff25ba4"
+      "log": "/tmp/stats468-contract-r4.log",
+      "logSha256": "13124abd0dbb5a9f51f548a5d1148a12ae33274e42dfc5d4c6905d41b3f0cc55"
     }
   ],
   "warnings": [
@@ -104,46 +83,89 @@
     "Independent review and PR publication are parent-agent gates, not claimed by this receipt."
   ],
   "previousEvidence": {
-    "path": "docs/superpowers/compatibility/stats-channels/r2-evidence.json",
-    "sha256": "611f741b91302893d42d8c7a9c03596bd9de2005eeb7cc41e7468c248c8f2648"
+    "path": "docs/superpowers/compatibility/stats-channels/r3-evidence.json",
+    "sha256": "3a408cb0a1a91a926cbe2d238aacf57df0fd39a6a8668c64f2965002c4eca6fb"
   },
-  "followup": "Review fixes: producers finish initial history before clients subscribe; only frames after each socket snapshot prove subsequent 2s/10s ticks; all three sockets independently prove serverStats delivery; fixture tracks HTTP app before listen and releases all owned resources even after setup/cleanup errors; source intervals derive from the fixed declarations and are checked against observed timer registration. Historical public sample/history/lifecycle oracle projections stay identical.",
-  "measurementBaseCommit": "c3f60d0cf4c075416949b290481ccfe597c0b19e",
+  "followup": "Real DB fixture assertions bind both permission arrays and the non-null appId. The positive joint stream test and negative real upgrade prove MiApp.permission is the source whenever appId is present. Existing R1-R3 claims about app-backed credentials are narrowed by historicalScopeCorrections without modifying archived receipts.",
+  "measurementBaseCommit": "84f9968dddac94973a16a42028d818543799879c",
   "previousOracle": {
     "path": "docs/superpowers/compatibility/stats-channels/r2-observations.json",
     "sha256": "b24cea1c23b445ed0a2640c7a71bb26651895fef6f764607555db7f4ba447672"
   },
   "regression": {
     "red": {
-      "log": "/tmp/stats468-integration-r3.log",
-      "logSha256": "269042dceccd71976bb10772c037e8c7ecfd30dd28ebc97e266ea31ab361cebb",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts -t 'guest, native and read-account app'",
+      "log": "/tmp/stats468-app-r4-red.log",
+      "logSha256": "d70a79a57be8aa95b9bf083426fb3563bc7764371dc6e089757f3316bc77beca",
       "exitCode": 1,
-      "passed": 10,
       "failed": 1,
-      "scope": "Injected listen failure released both samplers and QueueEvents but left the pre-listen HTTP app IP-log interval. Added drainHttpAppWork for app ownership before a server exists."
+      "skipped": 2,
+      "scope": "The new persisted fixture assertion fails on the original appId:null token, proving the old fixture did not cover MiApp permission lookup."
     },
     "green": {
-      "log": "/tmp/stats468-integration-r3-final.log",
-      "logSha256": "75697cd09ca61289033ca6bea431db508df32d4c41b904f82ac3fb23bd190dc9",
+      "log": "/tmp/stats468-integration-r4-green.log",
+      "logSha256": "5f72f915fcc6a3bd65fb1201a3f6947a50046d8547457653fdfdbc88f44a61a5",
       "exitCode": 0,
-      "passed": 11,
-      "scope": "Both injected setup failure paths release observers, intervals and any opened HTTP server; normal three-socket periodic/log/lifecycle flow and existing queue tests also pass."
+      "passed": 12,
+      "scope": "The genuine MiApp-linked actor completes the joint flow with empty token permissions. The opposite permission placement yields HTTP401, and the normal fixture cleanup tests also pass."
     }
   },
   "initialAttempts": [
     {
-      "command": "pnpm --filter backend-next typecheck",
+      "command": "pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts -t 'guest, native and read-account app'",
       "exitCode": 1,
-      "log": "/tmp/stats468-typecheck-r3.log",
-      "logSha256": "a62f47e39550b4ede7486352bd8064757a4f6881a65934702675092304106e46",
-      "reason": "Conditional empty results array inferred never[]. Annotated PromiseSettledResult<void>[] before the successful typecheck."
+      "log": "/tmp/stats468-app-r4-parse-error.log",
+      "logSha256": "b5efafb4c62a429171799f4bd49dfcde1db1fd5c80b7674c82511a12539fc863",
+      "reason": "The first added MiApp variable collided with the existing app socket variable. Renamed it authApp before the meaningful fixture RED."
     },
     {
-      "command": "node scripts/check-shipping.mjs --base db4ddace2e",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts test/integration/queue-stats.test.ts",
       "exitCode": 1,
-      "log": "/tmp/stats468-shipping-r3.log",
-      "logSha256": "d582f2a4f5d66aeb7b87bb83cbb8a1b88234b973ae5f1bfb7a4419b2c4d3c8fe",
-      "reason": "One extra blank line in new fixture tests violated lint; removed before final passing integration/shipping."
+      "failed": 3,
+      "passed": 9,
+      "log": "/tmp/stats468-integration-r4.log",
+      "logSha256": "1c411537736e21de0b719a5d52143ba1a24497e404e249d4d120a87d268555b2",
+      "reason": "Terminating the intentionally rejected connecting WebSocket emitted an error before close, causing events.once(close) to reject and skip HTTP cleanup; later setup checks saw its two remaining observers. Wait for close without rejecting the expected error and always close HTTP in a nested finally. The final 12-case run passes."
     }
-  ]
+  ],
+  "historicalScopeCorrections": [
+    {
+      "receipt": "docs/superpowers/compatibility/stats-channels/r3-evidence.json",
+      "scope": "The actor described as an app in this historical joint integration fixture was an app-unlinked MiAccessToken (appId null, read:account on the token permission array), i.e. the MiAuth-style access-token path. It did not exercise MiApp.permission lookup. Guest/native/access-token delivery and lifecycle results remain as observed, but MiApp-backed permission-source proof begins with R4. Receipt bytes are preserved unchanged."
+    },
+    {
+      "receipt": "docs/superpowers/compatibility/stats-channels/r2-evidence.json",
+      "scope": "The actor described as an app in this historical joint integration fixture was an app-unlinked MiAccessToken (appId null, read:account on the token permission array), i.e. the MiAuth-style access-token path. It did not exercise MiApp.permission lookup. Guest/native/access-token delivery and lifecycle results remain as observed, but MiApp-backed permission-source proof begins with R4. Receipt bytes are preserved unchanged."
+    },
+    {
+      "receipt": "docs/superpowers/compatibility/stats-channels/r1-evidence.json",
+      "scope": "The actor described as an app in this historical joint integration fixture was an app-unlinked MiAccessToken (appId null, read:account on the token permission array), i.e. the MiAuth-style access-token path. It did not exercise MiApp.permission lookup. Guest/native/access-token delivery and lifecycle results remain as observed, but MiApp-backed permission-source proof begins with R4. Receipt bytes are preserved unchanged."
+    }
+  ],
+  "credentialPermissionProof": {
+    "fixture": "packages/backend-next/test/integration/stats-channels.test.ts",
+    "allowed": {
+      "appId": "references a persisted MiApp",
+      "appPermission": [
+        "read:account"
+      ],
+      "tokenPermission": [],
+      "upgradeStatus": 101,
+      "channels": [
+        "serverStats",
+        "queueStats"
+      ],
+      "observed": "Both periodic streams, history requests, replacement/disconnect/socket-close/HTTP-stop in the joint three-client test."
+    },
+    "denied": {
+      "appId": "references a persisted MiApp",
+      "appPermission": [],
+      "tokenPermission": [
+        "read:account"
+      ],
+      "upgradeStatus": 401,
+      "subscriptions": 0
+    },
+    "historicalQueueFixture": "The unchanged existing queue-stats.test.ts read-account-app fixture remains app-unlinked; its results are not used to claim MiApp permission-source coverage."
+  }
 }

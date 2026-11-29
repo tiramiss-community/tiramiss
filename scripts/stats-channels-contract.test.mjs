@@ -46,6 +46,7 @@ test('joint stats follow-up preserves historical receipts and the previous sourc
 	const currentOracle = JSON.parse(readFileSync(new URL('observations.json', directory)));
 	assert.deepEqual(currentOracle.producer, oldOracle.producer);
 	assert.deepEqual(currentOracle.lifecycle, oldOracle.lifecycle);
+	const scopeCorrections = new Set(evidence.historicalScopeCorrections.map(correction => correction.receipt));
 	const seen = new Set();
 	while (evidence.previousEvidence) {
 		const previous = evidence.previousEvidence;
@@ -55,5 +56,6 @@ test('joint stats follow-up preserves historical receipts and the previous sourc
 		assert.equal(hash(bytes), previous.sha256);
 		evidence = JSON.parse(bytes);
 	}
-	assert.equal(seen.size, 2);
+	assert.equal(seen.size, 3);
+	assert.deepEqual(scopeCorrections, seen);
 });

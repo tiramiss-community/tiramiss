@@ -37,8 +37,12 @@ BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter
 BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:process test/processes/server-stats.test.ts test/processes/queue-admin.test.ts
 ```
 
-新しい横断試験は実トークン3資格・実 listening WebSocket・実 PG/Redis/BullMQ を通し、同時購読、2秒/10秒の配信、40履歴要求、応答の購読者分離、同一 ID 置換・明示切断・socket close・HTTP close を確認する。3接続でも QueueEvents の blocking connection は deliver/inbox の2本だけで、HTTP 停止後は0本。開始済み sampler を閉じた後に interval は0となり、遅延配信もない。metric 値と interval はこの横断試験では double。実 OS と通常 HTTP entrypoint の SIGTERM、無効/daemon抑止、setup失敗cleanup は既存 serverStats process 試験を別に再実行する。実 QueueEvents / 管理操作 / 開始済み仕事の SIGTERM drain は既存 queue-admin process 試験で確認する。
+R4 の横断試験は guest・native・MiApp に紐付く実 app token の3資格・実 listening WebSocket・実 PG/Redis/BullMQ を通し、同時購読、2秒/10秒の配信、40履歴要求、応答の購読者分離、同一 ID 置換・明示切断・socket close・HTTP close を確認する。3接続でも QueueEvents の blocking connection は deliver/inbox の2本だけで、HTTP 停止後は0本。開始済み sampler を閉じた後に interval は0となり、遅延配信もない。metric 値と interval はこの横断試験では double。実 OS と通常 HTTP entrypoint の SIGTERM、無効/daemon抑止、setup失敗cleanup は既存 serverStats process 試験を別に再実行する。実 QueueEvents / 管理操作 / 開始済み仕事の SIGTERM drain は既存 queue-admin process 試験で確認する。
+
+app fixture は `MiAccessToken.appId` を実 `MiApp` に結び、`MiApp.permission` だけへ `read:account` を設定する。token 自体の permission は空のまま upgrade と両 channel の周期配信・履歴を通す。逆に MiApp の permission が空で token 自体だけに `read:account` がある場合は、実 upgrade が401となり購読を作らないことを確認する。
 
 購読前に両 producer の初回履歴が完成するのを待ち、周期値は購読後の snapshot 以降のフレームから選ぶ。guest・native・app それぞれの serverStats 実配信を待つ。listen/streaming の setup 失敗を注入し、既に開いた HTTP、app の後続処理、observer、sampler interval を解放する試験も含む。
+
+R1–R3 の receipt にある実接続の「app」は、`appId: null` の `MiAccessToken.permission` へ `read:account` を持つ MiAuth 形式の access token だった。これらは guest・native・app未連携 access token の測定であり、MiApp.permission を権限源にした到達性の証明には使わない。旧 receipt は bytes を変更せず保持し、現行 receipt の `historicalScopeCorrections` で当時の範囲を明示する。既存 `queue-stats.test.ts` の `read-account-app` fixture も app未連携のままなので、本資料の MiApp 分岐の証拠は R4 の新横断試験と拒否試験に限定する。source oracle の actor 名は認証後の permission double であり、DB の appId 分岐を実行した記録ではない。
 
 現行入力 hash・ログ hash・件数・初回の fixture/typecheck 修正は [current-evidence.json](current-evidence.json)。既存 pg concurrent query の deprecation warning は残る。対応表の `responsibility:stream-channels:29` は行名が示す Xev のプロセス間協調を未導入・未実測のため `partial` を維持する。公開配送・履歴・寿命の比較結果と区別する。統計 daemon の所有権移動、Xev の再導入、永続履歴、全 stream channel や親 #189/#138/#114 の完成は含めない。単一 HTTP reader への置換、source の未応答 once listener を残さないこと、開始済み観測を停止時に待つこと等の既存承認差異を維持し、新しい保証を追加しない。
