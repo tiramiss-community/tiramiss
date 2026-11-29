@@ -15228,7 +15228,7 @@
         "空結果・DB 権限不足・情報取得失敗を比較し、参照操作で業務データを変更しない"
       ],
       "validation": [
-        "実 DB と固定システム情報を使う HTTP 比較。今回は未実行"
+        "実 PG/Redis と固定システム情報の通常 HTTP33件、固定本家 callback13ケースを含む単体15件 PASS。docs/superpowers/compatibility/admin-stats/README.md"
       ],
       "readiness": "ready",
       "readiness_reason": "既存認可 gate と DB 接続で着手できる",
