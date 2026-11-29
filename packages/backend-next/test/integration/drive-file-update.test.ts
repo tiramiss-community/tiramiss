@@ -144,6 +144,50 @@ test('alwaysMarkNsfw follows the owner conditional role and prevents moderator u
 		await resources.dataSource.getRepository(MiRole).delete(roleId);
 	}
 });
+test('owner NSFW policy expiration during file read permits unmark using the current policy time', async () => {
+	const roleId = seed.codec.newId(Date.now());
+	await resources.dataSource.getRepository(MiRole).insert({
+		id: roleId, name: 'temporary-owner-nsfw', description: '',
+		policies: { alwaysMarkNsfw: { priority: 2, useDefault: false, value: true } } as never,
+		updatedAt: new Date(), lastUsedAt: new Date(),
+	});
+	await resources.dataSource.getRepository(MiRoleAssignment).insert({
+		id: seed.codec.newId(Date.now()), userId: seed.actors.ordinary.id, roleId, expiresAt: new Date(Date.now() + 60000),
+	});
+	await files().update(fileId, { isSensitive: true });
+	let release!: () => void;
+	let started!: () => void;
+	const gate = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const reading = new Promise<void>(resolve => {
+		started = resolve;
+	});
+	const read = files().findOneBy.bind(files());
+	const hold = vi.spyOn(files(), 'findOneBy').mockImplementationOnce(async where => {
+		started();
+		await gate;
+		return read(where);
+	});
+	try {
+		const response = call('update', { fileId, isSensitive: false });
+		await reading;
+		// This expiry is after handler entry and before getUserPolicies begins.
+		const expiresAt = new Date(Date.now());
+		await new Promise(resolve => setTimeout(resolve, 30));
+		await resources.dataSource.getRepository(MiRoleAssignment).update({ roleId, userId: seed.actors.ordinary.id }, { expiresAt });
+		release();
+		expect((await response).status).toBe(200);
+		await settled();
+		expect((await files().findOneByOrFail({ id: fileId })).isSensitive).toBe(false);
+		expect(events).toHaveLength(1);
+		expect(await audits().count()).toBe(0);
+	} finally {
+		release();
+		hold.mockRestore();
+		await resources.dataSource.getRepository(MiRole).delete(roleId);
+	}
+});
 test('bulk does not evaluate actor policy and moderator privilege ignores unrelated malformed policy', async () => {
 	const roleId = seed.codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiRole).insert({ id: roleId, name: 'malformed-unrelated-policy', description: '', policies: { uploadableFileTypes: { priority: 2, useDefault: false, value: null } } as never, updatedAt: new Date(), lastUsedAt: new Date() });

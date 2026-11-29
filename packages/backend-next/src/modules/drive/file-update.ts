@@ -56,7 +56,7 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 			if (!await ports.isModerator(me.id, ports.now()) && file.userId !== me.id) {
 				throw new DriveFileError('ACCESS_DENIED', '01a53b27-82fc-445b-a0c1-b558465a8ed2', 'Access denied.');
 			}
-			const alwaysMarkNsfw = await ports.readAlwaysMarkNsfw(file.userId, now);
+			const alwaysMarkNsfw = await ports.readAlwaysMarkNsfw(file.userId, ports.now());
 			if (ps.name != null && !validateFileName(ps.name)) {
 				throw new DriveFileError('INVALID_FILE_NAME', '395e7156-f9f0-475e-af89-53c3c23080c2', 'Invalid file name.');
 			}
@@ -73,7 +73,7 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 				}
 			}
 			await ports.update(file.id, values);
-			const packed = await ports.pack(file.id, now);
+			const packed = await ports.pack(file.id, ports.now());
 			if (file.userId) {
 				ports.publish(file.userId, packed);
 			}
