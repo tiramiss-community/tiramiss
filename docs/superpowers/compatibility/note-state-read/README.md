@@ -25,3 +25,9 @@ node scripts/check-shipping.mjs --base 16705d044a
 本家 `fetchDiffs` はguestの `ugcVisibilityForVisitor: none` を空配列にする一方、`local` のremote投稿や作者のsign-in制限・時刻による非表示を通常packと揃えていない。既存本家の明示TODOを含む挙動を維持し、corpusで区別する。一般投稿表示の規則へ置き換えない。reaction/favorite/thread muteの更新、reaction producerとbake、親#183/#184/#114全体、完全停止切替はこのsliceの完成には含めない。
 
 検証は専用Compose project `tira-round482`（PG55432 / Redis56379）とテスト毎の独立DB/Redis prefixを使用する。既存環境や本番データは使用しない。過去の比較receiptを今回の実測へ書き換えず、新しい共有入力の変更だけ `compatibility-predecessor.json` に記録する。
+
+## 並行変更との証跡整合
+
+`current-evidence.json` は、runtimeの最終近接検証 `9980eb6da4` と、proofだけを変更した `80871e1c99` の実行を分ける。以前のreceiptは `pre-composition-evidence.json` にそのまま保存し、古い全体台帳hashや旧validator入力を現在の測定として扱わない。現在の台帳検査は、このIssueが所有する2行と生成整合だけを検査する。
+
+固定した #654 `bfe9a76`、#659 `d02b6a13f6` と実際にGitでマージした単独・2組・3組を確認し、domain/helper/Reversi/attachedの契約試験は順に17・20・26・29件成功した。4構成すべてで台帳生成検査が通り、実マージに競合はない。有限bridgeは旧favorite比較基準と現在のroute期待値を結び、共有helperはpatchの一致と復元後の全体hashが確認できた既存の親だけを辿る。UTF-8、途中の測定入力、未記録の内部/末尾変更を検査する。これらは新たなHTTP/PG/Redisの再測定ではない。
