@@ -5140,6 +5140,44 @@
       ],
       "note": "#456: local/hybrid/global channelを登録し、接続時Role許可・可視性・mute/block・reply/renote・myReaction・不正params・切断を固定本家148観測と新実装の実Redis/WS再生、実HTTP投稿/PG/Redis/WS4件で検証。Role拒否かつpong:trueの要求だけackし購読しない。匿名hybrid資格拒否はackなし。非配信は実publish完了とWS ping/pong後に確認し、初期化待ちのWSフレームは本家同様に直列適用する。本家full server比較ではない。HTTP timeline・他channel・#185/#189全体と投稿完成は範囲外。 #457: #650の固定比較を再利用し、実HTTP fileIds/home/specifiedと保存済みremote User/Profile/Following/Noteからのcaptured snapshot→runtime post-save/pack/Redis/通常WSを追加2テストで検証。通常remote受信入口とDrive uploadは未接続で範囲外。単体151・結合17件成功。固定148観測の入力・測定日は維持。詳細はstream/timelines/README.mdの#457。",
       "evidenceRevision": "bb16b46ff2aa6b315a6f0d178529acc6e7929c44"
+    },
+    "api:notes/state": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note-state-read/public.ts",
+        "packages/backend-next/src/platform/database/note-state-read.ts",
+        "packages/backend-next/src/http/note-state-read-api.ts",
+        "packages/backend-next/src/composition/note-state-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note-state-read/read.test.ts",
+        "packages/backend-next/test/integration/note-state-read.test.ts",
+        "docs/superpowers/compatibility/note-state-read/README.md",
+        "docs/superpowers/compatibility/note-state-read/observations.json",
+        "docs/superpowers/compatibility/note-state-read/source-probe.mjs"
+      ],
+      "note": "#482: fixed upstream source probe (39 cases) and listening HTTP/PG/Redis verify personal favorite/thread flags, read:account, missing note INTERNAL_ERROR, 1–100 bulk input, duplicate/missing IDs, viewer visibility, buffered reaction/emoji output, and unchanged Note/favorite/mute/buffer storage. Full upstream HTTP server not run. #183/#114 and reaction producers remain unfinished.",
+      "evidenceRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b"
+    },
+    "api:notes/show-partial-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note-state-read/public.ts",
+        "packages/backend-next/src/platform/database/note-state-read.ts",
+        "packages/backend-next/src/http/note-state-read-api.ts",
+        "packages/backend-next/src/composition/note-state-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note-state-read/read.test.ts",
+        "packages/backend-next/test/integration/note-state-read.test.ts",
+        "docs/superpowers/compatibility/note-state-read/README.md",
+        "docs/superpowers/compatibility/note-state-read/observations.json",
+        "docs/superpowers/compatibility/note-state-read/source-probe.mjs"
+      ],
+      "note": "#482: fixed upstream source probe (39 cases) and listening HTTP/PG/Redis verify personal favorite/thread flags, read:account, missing note INTERNAL_ERROR, 1–100 bulk input, duplicate/missing IDs, viewer visibility, buffered reaction/emoji output, and unchanged Note/favorite/mute/buffer storage. Full upstream HTTP server not run. #183/#114 and reaction producers remain unfinished.",
+      "evidenceRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b"
     }
   }
 }

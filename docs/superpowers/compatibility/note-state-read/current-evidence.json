@@ -1,0 +1,151 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseline": "16705d044a",
+  "runtimeRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b",
+  "recordedAt": "2026-11-29T03:08:50.533192+00:00",
+  "nodeVersion": "v26.13.1",
+  "environment": {
+    "composeProject": "tira-round482",
+    "postgresPort": 55432,
+    "redisPort": 56379,
+    "isolatedFrozenInstall": true
+  },
+  "fixedSourceCases": 39,
+  "inputs": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "530168d5cc73d63a5c6acb66ea7b5f48c010c9c965b6d6ce1d656c4b00f93efe",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "0d6d9e0f9316a0738edbf5e3526b116eb6463f6210752d29c097aa7f4dcf0706",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "e1c60fc30526bdba33a30545e4b9c3e9049d6084f47d248b2c71c91dc1dddc60",
+    "docs/superpowers/compatibility/note-state-read/README.md": "db8ed2cf1e578aee1a6f4230c7e49b44cbd476109b486c58ee95279a6da4710f",
+    "docs/superpowers/compatibility/note-state-read/compatibility-predecessor.json": "2f9c1fde13a80d14bd13ae798a792f783bcb2c22b440d71744eea0b7389e7db6",
+    "docs/superpowers/compatibility/note-state-read/corpus.json": "2f19bdc09dfd1a25672958674ae395ed72f016a034cd59bc67199e2763c6bf46",
+    "docs/superpowers/compatibility/note-state-read/observations.json": "bb161b64f0558fa9bdd1b8bf98ccd14eafcd995a8993512ff69b2a2ead59c8ef",
+    "docs/superpowers/compatibility/note-state-read/source-probe.mjs": "381dbcfd14c8ea75cb6acdbd719e3751cf04cf06d5b31507927759227b472c20",
+    "packages/backend-next/src/composition/http-app.ts": "95fc4723b3bdc23e96ad48dec685bdf699dd34d5ebbd3ce76927f4d624c4664a",
+    "packages/backend-next/src/composition/note-state-read-http.ts": "e99bd7b181850d584b6fefcd15a5cd6abb8763220dbeb614ab47f228d94fdce6",
+    "packages/backend-next/src/http/api-endpoint.ts": "f3f34ab77b97e193740a2970b3a71b5f4d6977976cf335390d8b6ab8198b4d4c",
+    "packages/backend-next/src/http/note-state-read-api.ts": "bc53c0a635c5700f7eec521b7631429a1bb464390e11e905c7c53fce3b53c06c",
+    "packages/backend-next/src/modules/note-state-read/public.ts": "73fd2a486c0ca351a5adaa8f38cdab8094b99a83beedd5a063d157acdc9a9ed3",
+    "packages/backend-next/src/modules/note/reactions.ts": "91f9e37b8f6888a814972cc1e222461622533426d4147ac3cac4707c6f183f1a",
+    "packages/backend-next/src/modules/note/render-note.ts": "d35488e853520da9f815311d899922c87a08d28a1f18985940d749394a67e199",
+    "packages/backend-next/src/modules/note/visibility.ts": "080959f6d408e42f5ca1156a1c2737096dcc30ab9ce45253323ba449870575ec",
+    "packages/backend-next/src/platform/database/note-state-read.ts": "82a998dc68a5f069dc0139464ef865f899cd61987e2598f60deea1765fa42a97",
+    "packages/backend-next/test/integration/note-state-read.test.ts": "2f6ecf33349ea8d6d43330154443ca966673fdc29a788ff83956d89b8bc31e8c",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "1d5897c10a5c69d6609407a1b2b1f43c7ad2c13d25266c404bd44ec32bab4fbb",
+    "packages/backend-next/test/unit/note-state-read/read.test.ts": "d5fc9d973c1ec53613be43276db207642b8b7bdc761b00ab2f09a88e6aedc20e",
+    "scripts/compatibility-inputs/note-state-read.json": "814bf81413fde4821d59cb872b3f7b3f28ecbc46522d25364f96af98fa657154",
+    "scripts/note-state-read-contract.test.mjs": "84230dce9626652e1faeba9e35e902704e971ab05892b6a6606d85b5778d438e"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "/tmp/482-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "log": "/tmp/482-typecheck-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/note-state-read test/unit/composition/http-app.test.ts test/unit/note/render-note.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/482-unit-isolated.log",
+      "logSha256": "7510cf59f9a98210598b6f2d24a9804ddbb2f4cd7c46635ce9381633f7ab66c9",
+      "passed": 39
+    },
+    {
+      "name": "integration",
+      "command": "pnpm --filter backend-next test:integration test/integration/note-state-read.test.ts test/integration/note-personal-state.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/482-integration-isolated.log",
+      "logSha256": "ea4e04f8a0ead0d3febeb03f825558bbcf3b025f9b52c2e54a40a18f51f55d8f",
+      "passed": 74
+    },
+    {
+      "name": "contract",
+      "command": "node --test scripts/note-state-read-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "exitCode": 0,
+      "log": "/tmp/482-contract.log",
+      "logSha256": "022e9d8d5d734c8a4f3e0e63a90d446683a6a8298f9bc446232e01a7fc2822aa",
+      "passed": 17
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "exitCode": 0,
+      "log": "/tmp/482-inventory.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 16705d044a",
+      "exitCode": 0,
+      "log": "/tmp/482-shipping-final.log",
+      "logSha256": "20d11cb084ddaecfaec9da0858c9bcf5a8e07697163eb6b9ce2401c521150bbb"
+    }
+  ],
+  "limits": [
+    "Pinned source callbacks/methods run with explicit repository/buffer/emoji doubles; no full upstream HTTP server.",
+    "Result ordering follows repository order; corpus uses one stored note and unit test covers multiple-note ordering.",
+    "Unchanged storage assertions cover Note/favorite/thread mute and reaction delta/pair keys; shared token lastUsedAt observation remains existing behavior.",
+    "Broad contract attempt was interrupted before predecessor registration finished; focused new contract and inventory checks are the completion evidence.",
+    "Existing pg client-query deprecation warnings occur in integration setup; no test failures remain."
+  ],
+  "priorInputs": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "530168d5cc73d63a5c6acb66ea7b5f48c010c9c965b6d6ce1d656c4b00f93efe",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "0d6d9e0f9316a0738edbf5e3526b116eb6463f6210752d29c097aa7f4dcf0706",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "e1c60fc30526bdba33a30545e4b9c3e9049d6084f47d248b2c71c91dc1dddc60",
+    "docs/superpowers/compatibility/note-state-read/README.md": "db8ed2cf1e578aee1a6f4230c7e49b44cbd476109b486c58ee95279a6da4710f",
+    "docs/superpowers/compatibility/note-state-read/compatibility-predecessor.json": "8c1bd372cea15d63ff3fdfec4326ae2a3b8156afe2514ed5e193b901e19e198c",
+    "docs/superpowers/compatibility/note-state-read/corpus.json": "2f19bdc09dfd1a25672958674ae395ed72f016a034cd59bc67199e2763c6bf46",
+    "docs/superpowers/compatibility/note-state-read/observations.json": "bb161b64f0558fa9bdd1b8bf98ccd14eafcd995a8993512ff69b2a2ead59c8ef",
+    "docs/superpowers/compatibility/note-state-read/source-probe.mjs": "381dbcfd14c8ea75cb6acdbd719e3751cf04cf06d5b31507927759227b472c20",
+    "packages/backend-next/src/composition/http-app.ts": "95fc4723b3bdc23e96ad48dec685bdf699dd34d5ebbd3ce76927f4d624c4664a",
+    "packages/backend-next/src/composition/note-state-read-http.ts": "e99bd7b181850d584b6fefcd15a5cd6abb8763220dbeb614ab47f228d94fdce6",
+    "packages/backend-next/src/http/api-endpoint.ts": "f3f34ab77b97e193740a2970b3a71b5f4d6977976cf335390d8b6ab8198b4d4c",
+    "packages/backend-next/src/http/note-state-read-api.ts": "bc53c0a635c5700f7eec521b7631429a1bb464390e11e905c7c53fce3b53c06c",
+    "packages/backend-next/src/modules/note-state-read/public.ts": "73fd2a486c0ca351a5adaa8f38cdab8094b99a83beedd5a063d157acdc9a9ed3",
+    "packages/backend-next/src/modules/note/reactions.ts": "91f9e37b8f6888a814972cc1e222461622533426d4147ac3cac4707c6f183f1a",
+    "packages/backend-next/src/modules/note/render-note.ts": "d35488e853520da9f815311d899922c87a08d28a1f18985940d749394a67e199",
+    "packages/backend-next/src/modules/note/visibility.ts": "080959f6d408e42f5ca1156a1c2737096dcc30ab9ce45253323ba449870575ec",
+    "packages/backend-next/src/platform/database/note-state-read.ts": "82a998dc68a5f069dc0139464ef865f899cd61987e2598f60deea1765fa42a97",
+    "packages/backend-next/test/integration/note-state-read.test.ts": "2f6ecf33349ea8d6d43330154443ca966673fdc29a788ff83956d89b8bc31e8c",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "046fd50d89d09aee074070bd6c729b47fed2b836bed5432c8e58a25a9da03d11",
+    "packages/backend-next/test/unit/note-state-read/read.test.ts": "d5fc9d973c1ec53613be43276db207642b8b7bdc761b00ab2f09a88e6aedc20e",
+    "scripts/compatibility-inputs/note-state-read.json": "55397969aef17a45db64fcf9b3049684860370837f9112caa851ea37e3448ff1",
+    "scripts/note-state-read-contract.test.mjs": "84230dce9626652e1faeba9e35e902704e971ab05892b6a6606d85b5778d438e"
+  },
+  "followup": {
+    "reason": "Keep new route expectations on their own line to compose with independent favorites-list delivery; runtime and integration corpus unchanged.",
+    "runs": [
+      {
+        "name": "unit-separated-routes",
+        "command": "pnpm --filter backend-next test test/unit/note-state-read test/unit/composition/http-app.test.ts test/unit/note/render-note.test.ts",
+        "exitCode": 0,
+        "log": "/tmp/482-unit-separated-routes.log",
+        "logSha256": "f51f8c6f8525cd0e14a69f6b80aef9f48e99870cfd8815a4486ff6ee5169fcc7",
+        "passed": 39
+      },
+      {
+        "name": "contract-final",
+        "command": "node --test scripts/note-state-read-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+        "exitCode": 0,
+        "log": "/tmp/482-contract-final.log",
+        "logSha256": "7c676f7c0c96f339b6a99113af8d4d386e0267f322e0b584a90b90239541e35e",
+        "passed": 17
+      },
+      {
+        "name": "shipping-final",
+        "command": "node scripts/check-shipping.mjs --base 16705d044a",
+        "exitCode": 0,
+        "log": "/tmp/482-shipping-separated-routes.log",
+        "logSha256": "20d11cb084ddaecfaec9da0858c9bcf5a8e07697163eb6b9ce2401c521150bbb"
+      }
+    ]
+  }
+}
