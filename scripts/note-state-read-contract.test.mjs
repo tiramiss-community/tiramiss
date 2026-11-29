@@ -31,3 +31,14 @@ for (const [path, binding] of Object.entries(predecessor.files)) {
 		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
 	});
 }
+
+// Inventory totals and unrelated rows are not runtime measurement inputs.
+test('inventory retains the two owned note read contracts and their concrete evidence', () => {
+	const catalog = JSON.parse(readFileSync(new URL('../docs/superpowers/compatibility/backend-inventory/contracts.json', import.meta.url)));
+	for (const id of ['api:notes/state', 'api:notes/show-partial-bulk']) {
+		const row = catalog.contracts.find(entry => entry.id === id);
+		assert.equal(row.status, 'verified');
+		assert.ok(row.implementation.includes('packages/backend-next/src/modules/note-state-read/public.ts'));
+		assert.ok(row.verification.includes('packages/backend-next/test/integration/note-state-read.test.ts'));
+	}
+});

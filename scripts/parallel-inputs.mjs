@@ -53,8 +53,10 @@ function reverse(actual, bindings) {
 
 // A shared historical input can contain a subset of landed changes. Accept
 // only exact predecessors and exact component patches, including on partial merges.
-function predecessor(actual, entries, identity) {
-	const candidates = entries.filter(entry => entry.previousSha256 !== identity);
+function predecessor(actual, entries, identity, expectedSha256) {
+	const candidates = entries.filter(entry => entry.previousSha256 !== identity)
+		.sort((left, right) => (Number(right.currentSha256 === expectedSha256) * 2 + Number(right.previousSha256 === expectedSha256))
+			- (Number(left.currentSha256 === expectedSha256) * 2 + Number(left.previousSha256 === expectedSha256)));
 	for (const entry of candidates) {
 		if (entry.currentSha256 === identity) {
 			const before = reverse(actual, [entry]);
@@ -100,7 +102,7 @@ function project(entries, actual, expectedSha256) {
 	for (let i = 0; i < entries.length; i++) {
 		const identity = digest(current);
 		if (identity === expectedSha256) return result(current);
-		const step = predecessor(current, entries, identity);
+		const step = predecessor(current, entries, identity, expectedSha256);
 		if (!step) break;
 		const component = step.selected.find(entry => entry.currentSha256 === expectedSha256);
 		if (component) return result(restoreComponent(step.before, component));
