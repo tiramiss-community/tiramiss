@@ -694,3 +694,9 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## #531 NodeInfo・well-knownの照合（2026-11-19）
 
 製品revision `95c8c0eb62` の[NodeInfo比較](../nodeinfo/README.md)と既存[host-meta比較](../well-known/README.md)に基づき、NodeInfo2.0/2.1・discovery・host-meta XML/JSON・wildcard OPTIONS/CORS・XML escapeの対象行を更新した。通常HTTPのchart/Meta/proxy読取、共有10分cacheの版間mutation、実DB失敗と復帰を含む。固定literal source/doubles36観測と、新実装の単体316・通常HTTP/PG94を区別する。OAuth discovery/change-passwordの業務所有は変更せずWellKnown service/mount全体はpartial、親#193と全体移植は未完了。既存の全体implementationCommitとaudit判定は保持し、各更新行のevidenceRevisionを製品commitへ固定する。
+
+## #473 Reversi の参照（2026-11-29）
+
+通常 HTTP の `reversi/games`・`show-game`・`verify` と ReversiGame の表示を、限定した4契約の `verified` とする。固定source の callback/schema/pagination/get/checkCrc/packer を実 PG/Redis で33ケースとCustomEmojiの実PG1ケースを観測し、新実装の通常 listening HTTP/PG/Redis41件・近傍単体51件と比較した。[入力hash・実測・限界](../reversi-read/README.md)を参照。
+
+cache優先・1時間TTL・日時復元・参加者snapshot、guest/my一覧、ID日時ページング、CRC一致時のUserLite/Meta取得省略を維持する。UserLite比較はidentity doubleと既存readerの基本表示確認に限定し、本家full Nest HTTPや全UserLiteフィールドの独立比較とは扱わない。非待機cache書込の失敗は診断しHTTP終了時に待つ。対局更新・招待・マッチング・WS、親#192と#114全体は未完了。既存の全体監査基準・他契約・過去の測定結果は変更しない。
