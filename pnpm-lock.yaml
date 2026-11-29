@@ -801,6 +801,9 @@ importers:
 
   packages/backend-next:
     dependencies:
+      os-utils:
+        specifier: 0.0.14
+        version: 0.0.14
       '@fastify/proxy-addr':
         specifier: 5.1.1
         version: 5.1.1
@@ -918,6 +921,9 @@ importers:
       stringz:
         specifier: 2.1.0
         version: 2.1.0
+      systeminformation:
+        specifier: 5.33.15
+        version: 5.33.15
       tinycolor2:
         specifier: 1.6.0
         version: 1.6.0

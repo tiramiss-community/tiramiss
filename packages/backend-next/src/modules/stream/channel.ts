@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { StreamFacts, StreamNote } from './policy.js';
+import type { ServerStatsReader } from '../server-stats/public.js';
 import type { QueueStatsReader } from '../queue/public.js';
 
 export function object(value: unknown): value is Record<string, unknown> {
@@ -19,6 +20,7 @@ export interface StreamPorts {
 	reaction(note: StreamNote): Promise<string | undefined>;
 	tokenPermissions?: readonly string[];
 	queueStats?: QueueStatsReader;
+	serverStats?: ServerStatsReader;
 }
 
 export interface StreamPublication {
