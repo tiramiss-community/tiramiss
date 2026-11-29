@@ -26,11 +26,11 @@
     "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
     "packages/backend-next/src/modules/stream/channel.ts": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
     "packages/backend-next/src/modules/stream/registry.ts": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
-    "packages/backend-next/test/processes/server-stats.test.ts": "3e5589d2ad5d6c1ba386bbfc680f8f7bf04031181e1a57a5d08d13767c4f6f05",
-    "packages/backend-next/test/unit/server-stats/channel.test.ts": "a598ef0626af2bf6beaadb4e3e990f1bd6c23387c2dd842dd0c9b74b7e53f716",
+    "packages/backend-next/test/processes/server-stats.test.ts": "0fc98f4356c9af97a5cab747b278821b9b98b0443fb44cef5998fbec40c3e4c9",
+    "packages/backend-next/test/unit/server-stats/channel.test.ts": "4ee33ff579707caf9e13c326c76654a032577741498c896724ed140622d9bdff",
     "packages/backend-next/test/unit/server-stats/metrics.test.ts": "3ba822167544c0b25b5c709a0149887d67776e4142d183f6d4761b22779c13e6",
-    "packages/backend-next/test/unit/server-stats/sampler.test.ts": "e9c1bc59c75f2ffd77b168d23bef0ec04f568ea1199d4c93aa01d64d4d96f127",
-    "packages/backend-next/test/unit/server-stats/source-compat.test.ts": "e382dc32da78b05de2ace7a50e285f78eb6099576a0289a4604459140d371d85",
+    "packages/backend-next/test/unit/server-stats/sampler.test.ts": "39507e637c6c19208912b9cf28d248b3e214bffb2e61a04afe4df6d94d918740",
+    "packages/backend-next/test/unit/server-stats/source-compat.test.ts": "e63bb309dd7083342c1076cb91bba4f01ed066465c9c8940e06de15229c4d9c7",
     "docs/superpowers/compatibility/server-stats/corpus.json": "cc1184293d2daf4b1fd21684a7e7a69b5945cdd7d4c739c1d30dace4ea52144c",
     "docs/superpowers/compatibility/server-stats/source-probe.mjs": "9a8dc9e83172323d38dd61a24fca2b5f15e4362f7f407356bd327095c2fe02dd",
     "docs/superpowers/compatibility/server-stats/observations.json": "ff6d65df64b5a41c5f0e3dc2e609d14cabb8c3aa9b976177021c1b1a8544c97b",
@@ -58,23 +58,23 @@
       "name": "typecheck",
       "command": "pnpm --filter backend-next... typecheck",
       "exitCode": 0,
-      "log": "/tmp/tira467-typecheck-aligned.log",
+      "log": "/tmp/tira467-typecheck-r2.log",
       "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
     },
     {
       "name": "focusedUnit",
       "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
       "exitCode": 0,
-      "log": "/tmp/tira467-unit-aligned.log",
-      "logSha256": "d9ab84ee9d9d5f81f3d519cf8fee0fb993c49c9bdf179dc16955efa8cd8d15d0",
+      "log": "/tmp/tira467-unit-r2.log",
+      "logSha256": "cc7561b44efd8e8c711130dd9e3845225099c88312de3ed370da3a767242b82c",
       "passed": 330
     },
     {
       "name": "process",
       "command": "BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter backend-next test:process test/processes/server-stats.test.ts test/processes/posting-websocket.test.ts",
       "exitCode": 0,
-      "log": "/tmp/tira467-process-aligned.log",
-      "logSha256": "58ff566e73fe00185babeb897e6e54248e725f5e9d7a80fcf5103c318bb44310",
+      "log": "/tmp/tira467-process-r2.log",
+      "logSha256": "1f33f2ac4ae6ca5886aac8a0552b3876007282fad7bd7676357031b5bbb51eac",
       "passed": 6
     },
     {
@@ -88,11 +88,16 @@
       "name": "shipping",
       "command": "node scripts/check-shipping.mjs --base 16705d044a",
       "exitCode": 0,
-      "log": "/tmp/tira467-shipping-aligned.log",
+      "log": "/tmp/tira467-shipping-r2.log",
       "logSha256": "05e728e555f13db8be766bbc7bded61f6f5d95682527bd0d315e9ca07aef5e9d"
     }
   ],
   "localMeasurementDependencies": [
     "scripts/compatibility-inputs/public-status.json and its predecessor proof copied byte-for-byte from 468e2fa93d for local historical-reader validation only; joint PR supplies these through #529."
-  ]
+  ],
+  "previousEvidence": {
+    "path": "docs/superpowers/compatibility/server-stats/r1-evidence.json",
+    "sha256": "6cf7bcea9ac21ec5e0db661378c0db057676a605b01d877616964118ae9f6ab1"
+  },
+  "followup": "R2 removes trailing whitespace from four test files. Focused unit330, process6, typecheck and shipping were re-run on current test bytes. Runtime, corpus, oracle and predecessor remain unchanged; prior receipt preserved verbatim."
 }

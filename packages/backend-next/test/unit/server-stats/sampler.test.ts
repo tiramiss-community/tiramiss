@@ -32,7 +32,7 @@ test('first sample, two-second interval, rounding, nonnegative rates and emissio
 	const historyAtEmission: unknown[] = [];
 	const sent: unknown[] = [];
 	stats.subscribe(sample => {
-		historyAtEmission.push(stats.readLog(1)); sent.push(sample); 
+		historyAtEmission.push(stats.readLog(1)); sent.push(sample);
 	});
 	await turn();
 	expect(sent).toEqual([expected]);
@@ -79,14 +79,14 @@ test('shutdown clears subscriptions/timer, waits ongoing acquisition and prevent
 	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 	let release!: (value: number) => void;
 	const cpu = vi.fn(() => new Promise<number>(resolve => {
-		release = resolve; 
+		release = resolve;
 	}));
 	const stats = createServerStats({ enabled: true, metrics: { ...metrics, cpu }, onError: vi.fn() });
 	const sent = vi.fn();
 	stats.subscribe(sent);
 	let closed = false;
 	const closing = stats.close().then(() => {
-		closed = true; 
+		closed = true;
 	});
 	await turn();
 	expect(closed).toBe(false);
