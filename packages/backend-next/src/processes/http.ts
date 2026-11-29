@@ -9,6 +9,7 @@ import { drainHttpAppWork } from '../composition/http-app-work.js';
 import { createBackendHttpApp } from '../composition/http-app.js';
 import { openPostingWebSocket } from '../composition/posting-websocket.js';
 import { openQueueHttp } from '../composition/queue-http.js';
+import { createServerStats, serverStatsMetrics } from '../platform/server-stats.js';
 import { startManagedProcess } from './lifecycle.js';
 import type { Hono } from 'hono';
 import type { RuntimeConfig } from '../config/types.js';
@@ -131,15 +132,23 @@ export function startHttp(config: RuntimeConfig) {
 	return startManagedProcess('http', config, async (resources, reportFailure) => {
 		const queues = await openQueueHttp(resources, config, reportFailure);
 		let server: Server;
+		let serverStats: ReturnType<typeof createServerStats> | undefined;
 		try {
+			serverStats = createServerStats({
+				enabled: process.env.NODE_ENV !== 'test' && !process.env.MK_NO_DAEMONS && (await resources.meta.fetch()).enableServerMachineStats,
+				metrics: serverStatsMetrics,
+				onError: error => resources.logger.error('server-stats.sample-failed', { error }),
+			});
 			server = await listenHttp(createBackendHttpApp(resources, config, queues.api), config.http);
 		} catch (error) {
+			await serverStats?.close();
 			await queues.close();
 			throw error;
 		}
 		registerHttpDrain(server, queues.stats.close);
+		registerHttpDrain(server, serverStats.close);
 		try {
-			const streaming = await openPostingWebSocket(server, resources, config, reportFailure, queues.stats);
+			const streaming = await openPostingWebSocket(server, resources, config, reportFailure, queues.stats, serverStats);
 			registerHttpDrain(server, streaming.close);
 		} catch (error) {
 			await closeHttp(server);

@@ -12,6 +12,7 @@ import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';
 import type { StreamFacts, StreamNote } from '../modules/stream/public.js';
 import type { Logger } from './logger.js';
+import type { ServerStatsReader } from '../modules/server-stats/public.js';
 import type { QueueStatsReader } from '../modules/queue/public.js';
 
 export interface StreamingPorts {
@@ -31,6 +32,7 @@ export async function openStreamingServer(server: Server, options: {
 	logger: Logger;
 	onFailure(error: Error): void;
 	queueStats?: QueueStatsReader;
+	serverStats?: ServerStatsReader;
 }) {
 	let draining = false;
 	const tasks = new Set<Promise<unknown>>();
@@ -114,7 +116,7 @@ export async function openStreamingServer(server: Server, options: {
 				};
 				const connection = createStreamConnection({
 					timelinePolicies: () => options.ports.timelinePolicies(userId),
-					facts: () => facts, tokenPermissions: actor?.tokenPermissions, now: Date.now, hidingFollowing: () => options.ports.hidingFollowing(userId), queueStats: options.queueStats,
+					facts: () => facts, tokenPermissions: actor?.tokenPermissions, now: Date.now, hidingFollowing: () => options.ports.hidingFollowing(userId), queueStats: options.queueStats, serverStats: options.serverStats,
 					send: value => {
 						if (!closed && !draining && ws.readyState === WebSocket.OPEN) {
 							ws.send(JSON.stringify(value));

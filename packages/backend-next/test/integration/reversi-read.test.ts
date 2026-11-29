@@ -4,6 +4,7 @@
 			*/
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { sourceOnlineStatus } from '../helpers/public-status-source.js';
 import { deferred } from '../helpers/remote-peer.js';
 import { MiReversiGame, MiUser, MiMeta, MiAccessToken, MiEmoji } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
@@ -119,6 +120,38 @@ test('cache hit revives timestamps and keeps participant snapshot while list rea
 	expect(show.body).toMatchObject({ startedAt: '2026-02-03T04:05:06.789Z', user1: { name: 'Cached Alice', onlineStatus: 'offline' }, user2: { name: 'Bob' } });
 	const list = await request('games', {});
 	expect(list.body.find((row: { id: string }) => row.id === corpus.rows[0].id).user1.name).toBe('Alice');
+});
+test('participant onlineStatus matches the pinned user packer in game lists, detail and cached detail', async () => {
+	const { id, user1Id } = corpus.rows[0];
+	const users = resources.dataSource.getRepository(MiUser);
+	const now = Date.UTC(2026, 9, 1);
+	const before = await users.findOneByOrFail({ id: user1Id });
+	const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+	try {
+		for (const [age, hidden] of [[599999, false], [600000, false], [259199999, false], [259200000, false], [0, true], [null, false]] as const) {
+			const facts = { lastActiveDate: age === null ? null : new Date(now - age), hideOnlineStatus: hidden };
+			const expected = sourceOnlineStatus(facts, now);
+			await users.update(user1Id, facts);
+			await resources.redis.del(key);
+			const list = await request('games', {});
+			expect(list.status).toBe(200);
+			expect(list.body.find((game: { id: string }) => game.id === id).user1.onlineStatus).toBe(expected);
+			const detail = await request('show-game', { gameId: id });
+			expect(detail.status).toBe(200);
+			expect(detail.body.user1.onlineStatus).toBe(expected);
+			await drainHttpAppWork(app);
+			expect(await resources.redis.exists(key)).toBe(1);
+			// Replace the persisted state so the second read can only match via the cached participant.
+			await users.update(user1Id, { lastActiveDate: new Date(now), hideOnlineStatus: expected === 'online' });
+			const cached = await request('show-game', { gameId: id });
+			expect(cached.status).toBe(200);
+			expect(cached.body.user1.onlineStatus).toBe(expected);
+		}
+	} finally {
+		clock.mockRestore();
+		await users.update(user1Id, { lastActiveDate: before.lastActiveDate, hideOnlineStatus: before.hideOnlineStatus });
+		await resources.redis.del(key);
+	}
 });
 test('matching CRC of cache-only detached row does not require any participant or Meta rows', async () => {
 	const detached = { ...corpus.rows[0], id: 'detached', user1Id: 'missing1', user2Id: 'missing2', crc32: 'match' };

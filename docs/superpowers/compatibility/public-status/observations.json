@@ -1,0 +1,243 @@
+{
+  "pin": "8e07cf085adf7009583d234a208e30436f020e26",
+  "scope": "Literal pinned endpoint callbacks/metadata and UserEntityService.getOnlineStatus; injected clock, systeminformation, OS. No upstream full HTTP process.",
+  "now": 1780000000000,
+  "system": {
+    "hostname": "public-machine",
+    "cpus": [
+      {
+        "model": "first cpu"
+      },
+      {
+        "model": "second cpu"
+      }
+    ],
+    "mem": {
+      "total": 4096,
+      "free": 1024
+    },
+    "fs": [
+      {
+        "size": 8192,
+        "used": 2048
+      },
+      {
+        "size": 16384,
+        "used": 0
+      }
+    ]
+  },
+  "metadata": {
+    "ping": {
+      "requireCredential": false,
+      "tags": [
+        "meta"
+      ],
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "properties": {
+          "pong": {
+            "type": "number",
+            "optional": false,
+            "nullable": false
+          }
+        }
+      }
+    },
+    "server-info": {
+      "requireCredential": false,
+      "allowGet": true,
+      "cacheSec": 60,
+      "tags": [
+        "meta"
+      ],
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "properties": {
+          "machine": {
+            "type": "string",
+            "nullable": false
+          },
+          "cpu": {
+            "type": "object",
+            "nullable": false,
+            "properties": {
+              "model": {
+                "type": "string",
+                "nullable": false
+              },
+              "cores": {
+                "type": "number",
+                "nullable": false
+              }
+            }
+          },
+          "mem": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number",
+                "nullable": false
+              }
+            }
+          },
+          "fs": {
+            "type": "object",
+            "nullable": false,
+            "properties": {
+              "total": {
+                "type": "number",
+                "nullable": false
+              },
+              "used": {
+                "type": "number",
+                "nullable": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "get-online-users-count": {
+      "tags": [
+        "meta"
+      ],
+      "requireCredential": false,
+      "allowGet": true,
+      "cacheSec": 60,
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "properties": {
+          "count": {
+            "type": "number",
+            "nullable": false
+          }
+        }
+      }
+    }
+  },
+  "machine": [
+    {
+      "enabled": false,
+      "result": {
+        "machine": "?",
+        "cpu": {
+          "model": "?",
+          "cores": 0
+        },
+        "mem": {
+          "total": 0
+        },
+        "fs": {
+          "total": 0,
+          "used": 0
+        }
+      }
+    },
+    {
+      "enabled": true,
+      "result": {
+        "machine": "public-machine",
+        "cpu": {
+          "model": "first cpu",
+          "cores": 2
+        },
+        "mem": {
+          "total": 4096
+        },
+        "fs": {
+          "total": 8192,
+          "used": 2048
+        }
+      }
+    }
+  ],
+  "ping": {
+    "pong": 1780000000000
+  },
+  "constants": {
+    "MAX_NOTE_TEXT_LENGTH": 3000,
+    "DB_MAX_NOTE_TEXT_LENGTH": 8192,
+    "DB_MAX_IMAGE_COMMENT_LENGTH": 512,
+    "USER_ONLINE_THRESHOLD": 600000,
+    "USER_ACTIVE_THRESHOLD": 259200000,
+    "FILE_TYPE_IMAGE": [
+      "image/png",
+      "image/gif",
+      "image/jpeg",
+      "image/webp",
+      "image/avif",
+      "image/apng",
+      "image/bmp",
+      "image/tiff",
+      "image/x-icon"
+    ],
+    "FILE_TYPE_BROWSERSAFE": [
+      "image/png",
+      "image/gif",
+      "image/jpeg",
+      "image/webp",
+      "image/avif",
+      "image/apng",
+      "image/bmp",
+      "image/tiff",
+      "image/x-icon",
+      "audio/opus",
+      "video/ogg",
+      "audio/ogg",
+      "application/ogg",
+      "video/quicktime",
+      "video/mp4",
+      "audio/mp4",
+      "video/x-m4v",
+      "audio/x-m4a",
+      "video/3gpp",
+      "video/3gpp2",
+      "video/mpeg",
+      "audio/mpeg",
+      "video/webm",
+      "audio/webm",
+      "audio/aac",
+      "audio/flac",
+      "audio/wav",
+      "audio/x-flac",
+      "audio/vnd.wave"
+    ]
+  },
+  "statuses": [
+    {
+      "elapsed": -1,
+      "status": "online"
+    },
+    {
+      "elapsed": 599999,
+      "status": "online"
+    },
+    {
+      "elapsed": 600000,
+      "status": "active"
+    },
+    {
+      "elapsed": 600001,
+      "status": "active"
+    },
+    {
+      "elapsed": 259199999,
+      "status": "active"
+    },
+    {
+      "elapsed": 259200000,
+      "status": "offline"
+    },
+    {
+      "elapsed": 259200001,
+      "status": "offline"
+    }
+  ]
+}

@@ -1,0 +1,573 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "cc1184293d2daf4b1fd21684a7e7a69b5945cdd7d4c739c1d30dace4ea52144c",
+  "layer": "literal pinned producer/channel methods with explicit metric, event-bus and timer doubles",
+  "sources": [
+    {
+      "path": "packages/backend/src/daemons/ServerStatsService.ts",
+      "gitBlob": "a972e5861cf0a187f7f2ea334a37362ff13e7530",
+      "sha256": "ee5991f222cb8d4b780228fd9c6a8682e833b8b7c0c797a18f7f045a0e36df74"
+    },
+    {
+      "path": "packages/backend/src/server/api/stream/channels/server-stats.ts",
+      "gitBlob": "aece5435b089266fc8a8f9a912fcb1c9fd7d9f76",
+      "sha256": "f8f75479c0d3ffb077ac45e922a9fcadfcc59faeba2881fbbf0fe4b205c6becd"
+    }
+  ],
+  "cases": [
+    {
+      "id": "467-initial-rounding",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 1,
+          "first": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "last": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "sha256": "ae40cc88e2a5b3889168d93e4381f01c405e42b2de78c8214804d15b42bd8ead"
+        },
+        "logs": [
+          {
+            "count": 1,
+            "first": {
+              "cpu": 0.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 0.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "ae40cc88e2a5b3889168d93e4381f01c405e42b2de78c8214804d15b42bd8ead"
+          }
+        ],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-negative-and-optional-rates",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 2,
+          "first": {
+            "cpu": 1,
+            "mem": {
+              "used": 1,
+              "active": 0
+            },
+            "net": {
+              "rx": 0,
+              "tx": 0
+            },
+            "fs": {
+              "r": 0,
+              "w": 0
+            }
+          },
+          "last": {
+            "cpu": 2,
+            "mem": {
+              "used": 1,
+              "active": 0
+            },
+            "net": {
+              "rx": 0,
+              "tx": 0
+            },
+            "fs": {
+              "r": 0,
+              "w": 0
+            }
+          },
+          "sha256": "a37f94849af27e715c5b832d2f280a7081c8278fc14af8479bb5dae5947221a7"
+        },
+        "logs": [
+          {
+            "count": 2,
+            "first": {
+              "cpu": 2,
+              "mem": {
+                "used": 1,
+                "active": 0
+              },
+              "net": {
+                "rx": 0,
+                "tx": 0
+              },
+              "fs": {
+                "r": 0,
+                "w": 0
+              }
+            },
+            "last": {
+              "cpu": 1,
+              "mem": {
+                "used": 1,
+                "active": 0
+              },
+              "net": {
+                "rx": 0,
+                "tx": 0
+              },
+              "fs": {
+                "r": 0,
+                "w": 0
+              }
+            },
+            "sha256": "20a07a226bc307dae32ebd3c5a7e341958f9a94c3f6331107e6a21c2643ab8a3"
+          }
+        ],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-history-202-all",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 202,
+          "first": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "last": {
+            "cpu": 201.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "sha256": "0456b7b01a89ef804978f3d1151c6ce4cee8d230c92e21f24c94b421dfcac356"
+        },
+        "logs": [
+          {
+            "count": 200,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 2.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "b57c1edcefa9314c37969c7ec075d88d0e2d3983ca4b044ed51ef08c5064ab99"
+          }
+        ],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-history-coercion",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 202,
+          "first": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "last": {
+            "cpu": 201.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "sha256": "0456b7b01a89ef804978f3d1151c6ce4cee8d230c92e21f24c94b421dfcac356"
+        },
+        "logs": [
+          {
+            "count": 1,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "caf020d1fd12825e71866af837f4d9607d3e1bcacc02125c6c114f0674cb1a74"
+          },
+          {
+            "count": 200,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 2.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "b57c1edcefa9314c37969c7ec075d88d0e2d3983ca4b044ed51ef08c5064ab99"
+          },
+          {
+            "count": 0,
+            "first": null,
+            "last": null,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "count": 199,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 3.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "c0c60807b36f63a87e6bd5c038ac855d4b33e95ef109bc87778c42458bfc028e"
+          },
+          {
+            "count": 2,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 200.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "99facfe633534f64c3f720a3dafb3e4451e6fce8eac53b0dc1626eb9e7a9c9ab"
+          },
+          {
+            "count": 1,
+            "first": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "last": {
+              "cpu": 201.123,
+              "mem": {
+                "used": 80.6,
+                "active": 60.7
+              },
+              "net": {
+                "rx": 0,
+                "tx": 33.4
+              },
+              "fs": {
+                "r": 0,
+                "w": 5.6
+              }
+            },
+            "sha256": "caf020d1fd12825e71866af837f4d9607d3e1bcacc02125c6c114f0674cb1a74"
+          },
+          {
+            "count": 0,
+            "first": null,
+            "last": null,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        ],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-disabled",
+      "expected": {
+        "intervalMs": null,
+        "stats": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "logs": [],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-invalid-log",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 1,
+          "first": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "last": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "sha256": "ae40cc88e2a5b3889168d93e4381f01c405e42b2de78c8214804d15b42bd8ead"
+        },
+        "logs": [],
+        "statsListenersAfterDispose": 0
+      }
+    },
+    {
+      "id": "467-disconnected",
+      "expected": {
+        "intervalMs": 2000,
+        "stats": {
+          "count": 2,
+          "first": {
+            "cpu": 0.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "last": {
+            "cpu": 1.123,
+            "mem": {
+              "used": 80.6,
+              "active": 60.7
+            },
+            "net": {
+              "rx": 0,
+              "tx": 33.4
+            },
+            "fs": {
+              "r": 0,
+              "w": 5.6
+            }
+          },
+          "sha256": "715b5d19af7e47d8fe76634f410399f07769939d40eb4bbcb0ea9aeed423dfc2"
+        },
+        "logs": [],
+        "statsListenersAfterDispose": 0
+      }
+    }
+  ]
+}

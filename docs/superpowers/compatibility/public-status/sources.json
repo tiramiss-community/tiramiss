@@ -1,0 +1,25 @@
+{
+  "pin": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sources": {
+    "ping": {
+      "path": "packages/backend/src/server/api/endpoints/ping.ts",
+      "sha256": "fdcd6bf518caa1b6f84044474635deb89e11ffe1ee3a967606f22287282d891f"
+    },
+    "server-info": {
+      "path": "packages/backend/src/server/api/endpoints/server-info.ts",
+      "sha256": "96ab34e1a9d72cce615ad60ed2e7b9208e2bac98b92558d637f592c51715c282"
+    },
+    "get-online-users-count": {
+      "path": "packages/backend/src/server/api/endpoints/get-online-users-count.ts",
+      "sha256": "b21c9f9a59429eeeebb1b8164e386e068493242f66128321ebb3ccbb046ce4d7"
+    },
+    "const": {
+      "path": "packages/backend/src/const.ts",
+      "sha256": "fbc65ab901b483490836f659cb1844c73bdfba8e18957ea4e2cd2038985b6324"
+    },
+    "UserEntityService": {
+      "path": "packages/backend/src/core/entities/UserEntityService.ts",
+      "sha256": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464"
+    }
+  }
+}

@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { onlineStatus } from '../../modules/public-status/public.js';
 import { In } from 'typeorm';
 import { MiUser, MiRole, MiRoleAssignment, MiAvatarDecoration, MiInstance } from 'backend-upstream/entities';
 import { evaluateCondition, evaluatePrivileges, selectApplicableRoles } from '../../modules/role/public.js';
@@ -37,7 +38,6 @@ export async function readNoteAuthors(manager: EntityManager, ids: readonly stri
 		// Badge条件はasBadgeのロールだけを評価し、本家同様に手動/条件付きの重複を保持する。
 		const badges = [...assigned.filter(r => r.asBadge), ...roles.filter(r => r.asBadge && r.target === 'conditional' && evaluateCondition(r.condFormula, facts(user), assigned, now))];
 		const instance = user.host ? instances.get(user.host) : undefined;
-		const elapsed = user.lastActiveDate ? now - user.lastActiveDate.getTime() : null;
 		return [user.id, {
 			id: user.id, host: user.host, requireSigninToViewContents: user.requireSigninToViewContents,
 			makeNotesFollowersOnlyBefore: user.makeNotesFollowersOnlyBefore, makeNotesHiddenBefore: user.makeNotesHiddenBefore,
@@ -55,7 +55,7 @@ export async function readNoteAuthors(manager: EntityManager, ids: readonly stri
 				...(user.makeNotesHiddenBefore !== null ? { makeNotesHiddenBefore: user.makeNotesHiddenBefore } : {}),
 				...(instance ? { instance: { name: instance.name, softwareName: instance.softwareName, softwareVersion: instance.softwareVersion, iconUrl: instance.iconUrl, faviconUrl: instance.faviconUrl, themeColor: instance.themeColor } } : {}),
 				emojis: populateEmojis(user.emojis, user.host, { emojiUrls, localHost }, keepEmptyEmojiUrls),
-				onlineStatus: user.hideOnlineStatus || elapsed === null ? 'unknown' : elapsed < 600000 ? 'online' : elapsed < 259200000 ? 'active' : 'offline',
+				onlineStatus: onlineStatus(user, now),
 				...(meta.showRoleBadgesOfRemoteUsers || user.host === null ? { badgeRoles: badges.filter(r => r.isPublic || moderator).sort((a, b) => b.displayOrder - a.displayOrder).map(r => ({ name: r.name, iconUrl: r.iconUrl, displayOrder: r.displayOrder })) } : {}),
 			},
 		}];

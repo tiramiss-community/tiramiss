@@ -97,5 +97,22 @@ export function createStreamChannelRegistry(ports: StreamPorts): ReadonlyMap<str
 			},
 		});
 	}
+	if (ports.serverStats) {
+		const serverStats = ports.serverStats;
+		registry.set('serverStats', {
+			requireCredential: false, kind: null, shouldShare: true,
+			create: ({ send }) => ({
+				dispose: serverStats.subscribe(sample => send('stats', sample)),
+				onMessage(type, body) {
+					if (type === 'requestLog' && object(body)) {
+						const history = serverStats.readLog(body.length);
+						if (history) {
+							send('statsLog', history);
+						}
+					}
+				},
+			}),
+		});
+	}
 	return registry;
 }

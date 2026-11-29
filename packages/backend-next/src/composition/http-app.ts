@@ -14,6 +14,7 @@ import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
 import { createAnnouncementsHttp } from './announcements-http.js';
+import { createPublicStatusHttp } from './public-status-http.js';
 import { createPublicEmojisHttp } from './public-emojis-http.js';
 import { createUserRelationHttp } from './user-relation-http.js';
 import { createPromoHttp } from './promo-http.js';
@@ -77,6 +78,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createFollowCollectionsHttp(resources, config))
 		.route('/', createOutboxHttp(resources, config))
 		.route('/', createEmojiHttp(resources, config))
+		.route('/', createPublicStatusHttp(resources))
 		.route('/', createPublicEmojisHttp(resources))
 		.route('/', createAdminEmojisHttp(resources, config))
 		.route('/', createAvatarDecorationsHttp(resources))

@@ -1,0 +1,17 @@
+{
+  "metrics": {
+    "cpu": 0.123456,
+    "mem": { "total": 100.58, "available": 20.03, "active": 60.66 },
+    "net": { "rx_sec": -1, "tx_sec": 33.35 },
+    "fs": { "rIO_sec": null, "wIO_sec": 5.56 }
+  },
+  "cases": [
+    { "id": "467-initial-rounding", "enabled": true, "ticks": 1, "requests": [{ "id": "initial", "length": 1 }] },
+    { "id": "467-negative-and-optional-rates", "enabled": true, "ticks": 2, "metrics": { "cpu": 0.999999, "mem": { "total": 123, "available": 122, "active": 0 }, "net": { "rx_sec": -100, "tx_sec": -200 }, "fs": { "wIO_sec": -1 } }, "requests": [{ "length": 2 }] },
+    { "id": "467-history-202-all", "enabled": true, "ticks": 202, "requests": [{}] },
+    { "id": "467-history-coercion", "enabled": true, "ticks": 202, "requests": [{ "length": 1 }, { "length": 500 }, { "length": 0 }, { "length": -1 }, { "length": "2" }, { "length": 1.9 }, { "length": null }] },
+    { "id": "467-disabled", "enabled": false, "ticks": 3, "requests": [{ "id": "disabled", "length": 200 }] },
+    { "id": "467-invalid-log", "enabled": true, "ticks": 1, "requests": [null, [], 1, "log"] },
+    { "id": "467-disconnected", "enabled": true, "ticks": 3, "disconnectBeforeLast": true, "requests": [] }
+  ]
+}

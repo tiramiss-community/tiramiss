@@ -1,0 +1,42 @@
+{
+  "baseline": "a3f512dfe9cdd963c264091e59f5dc66fda44db5",
+  "revision": "468e2fa93dd30a2319af357ddb3296b38eb620fb",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640",
+      "currentSha256": "9db4dcdb3882866680a00e4d55ddfc7129d7cb543358b7b720476ccc25c61940",
+      "patches": [
+        {
+          "offset": 2578,
+          "previous": "",
+          "insert": "', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify"
+        },
+        {
+          "offset": 3104,
+          "previous": "",
+          "insert": "drive/files/attached-notes', '/api/"
+        },
+        {
+          "offset": 3704,
+          "previous": "",
+          "insert": "', '/api/ping', '/api/server-info', '/api/get-online-users-count"
+        },
+        {
+          "offset": 4076,
+          "previous": "",
+          "insert": "\t\t'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad/list',\n"
+        },
+        {
+          "offset": 4811,
+          "previous": "",
+          "insert": "'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', "
+        },
+        {
+          "offset": 5037,
+          "previous": "",
+          "insert": "', 'drive/files/attached-notes"
+        }
+      ]
+    }
+  }
+}

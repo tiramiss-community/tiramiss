@@ -1,0 +1,114 @@
+{
+  "scope": "public-status-529",
+  "baseRevision": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "measuredWorkingTree": true,
+  "upstreamFullServerMeasured": false,
+  "issueComplete": false,
+  "remainingIssues": [
+    284,
+    321
+  ],
+  "inputs": {
+    "docs/superpowers/compatibility/public-status/README.md": "23d4815d4c49119e95c5283dc130dc926d42deac057b3a4deaf444769e2d642f",
+    "docs/superpowers/compatibility/public-status/compatibility-predecessor.json": "eabe921861d9f9a88e3026be43b463946597c7bb857da4c6e285bce3b2d96d3c",
+    "docs/superpowers/compatibility/public-status/observations.json": "60007e6e4f0105e587b392a9d96b0eb1a6c70c293bd794c5d370e454e8f553bc",
+    "docs/superpowers/compatibility/public-status/source-probe.mjs": "f39fa6b5d8e16f271d6df5cf169d9b4359b57c62ef3da2ff12695f17f11b4a52",
+    "docs/superpowers/compatibility/public-status/sources.json": "453e1bee24472c981b170eb221c55d47890d9eb3c87e5f95390ed6a5775eb420",
+    "packages/backend-next/package.json": "05ff4433cb4e599d3ab8506b6ce003088218d08ba2bc8d1a465088451fb03a68",
+    "packages/backend-next/src/composition/http-app.ts": "7a1f3c4864c7954935b47e78881bfecd8266eaac1e0a702f7edd53aec9cc0318",
+    "packages/backend-next/src/composition/public-status-http.ts": "329018d36dcb5a419e66a1a38938f85a45ad3e661267525c05c54b417d3f3a12",
+    "packages/backend-next/src/http/public-status-api.ts": "8b572e77e5520f34048d3b11d23c14e8ab74909ac283adafa68f83bdb50847a8",
+    "packages/backend-next/src/modules/public-status/public.ts": "266fa00090223b8d34ae10d2a77d6bd8a8eb97fb0d4e7543627c3ef5409a9a95",
+    "packages/backend-next/src/platform/database/note-authors.ts": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+    "packages/backend-next/src/platform/database/public-status.ts": "5429a420c0a6454ff7d4279054ce299f324ade40ce39ba1f928058ddf8412d5c",
+    "packages/backend-next/src/platform/system-information.ts": "99a6969167edfc6ed7c3d4390b01a308d83a2fc7c1e20b87df83af6600065dda",
+    "packages/backend-next/test/fixtures/public-status/UserEntityService.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/fixtures/public-status/const.ts.txt": "fbc65ab901b483490836f659cb1844c73bdfba8e18957ea4e2cd2038985b6324",
+    "packages/backend-next/test/fixtures/public-status/get-online-users-count.ts.txt": "b21c9f9a59429eeeebb1b8164e386e068493242f66128321ebb3ccbb046ce4d7",
+    "packages/backend-next/test/fixtures/public-status/ping.ts.txt": "fdcd6bf518caa1b6f84044474635deb89e11ffe1ee3a967606f22287282d891f",
+    "packages/backend-next/test/fixtures/public-status/server-info.ts.txt": "96ab34e1a9d72cce615ad60ed2e7b9208e2bac98b92558d637f592c51715c282",
+    "packages/backend-next/test/helpers/public-status-source.ts": "aad27a4bbbad95c75cc371fd0db3ef58676bfd07d0f69e97bd4880617ad71a3c",
+    "packages/backend-next/test/integration/public-status.test.ts": "1a01914ab30ab5d90eede3e41590c9e16f58cae914296ca02ade8d6011ed226e",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "9db4dcdb3882866680a00e4d55ddfc7129d7cb543358b7b720476ccc25c61940",
+    "packages/backend-next/test/unit/public-status/public.test.ts": "f7b3cbbf5609eca0b1c243b18e1c26312548d55b2c4ec30d4efb3c9a73ba8b38",
+    "pnpm-lock.yaml": "a921a063fa6917bc4a61b8037831cf020035d9d6c8933dedfe9795875dc3f380",
+    "scripts/compatibility-inputs/public-status.json": "6797c4c791f518a857476c039014b4ad83d331487b4a8a27d38f783d7cf95325",
+    "scripts/public-status-contract.test.mjs": "faa8ab90c939eecb4984ca1b07ea201f77a78bb8c55d9b8e5e051fcb5293c7e3"
+  },
+  "inputsAfter": {
+    "docs/superpowers/compatibility/public-status/README.md": "23d4815d4c49119e95c5283dc130dc926d42deac057b3a4deaf444769e2d642f",
+    "docs/superpowers/compatibility/public-status/compatibility-predecessor.json": "eabe921861d9f9a88e3026be43b463946597c7bb857da4c6e285bce3b2d96d3c",
+    "docs/superpowers/compatibility/public-status/observations.json": "60007e6e4f0105e587b392a9d96b0eb1a6c70c293bd794c5d370e454e8f553bc",
+    "docs/superpowers/compatibility/public-status/source-probe.mjs": "f39fa6b5d8e16f271d6df5cf169d9b4359b57c62ef3da2ff12695f17f11b4a52",
+    "docs/superpowers/compatibility/public-status/sources.json": "453e1bee24472c981b170eb221c55d47890d9eb3c87e5f95390ed6a5775eb420",
+    "packages/backend-next/package.json": "05ff4433cb4e599d3ab8506b6ce003088218d08ba2bc8d1a465088451fb03a68",
+    "packages/backend-next/src/composition/http-app.ts": "7a1f3c4864c7954935b47e78881bfecd8266eaac1e0a702f7edd53aec9cc0318",
+    "packages/backend-next/src/composition/public-status-http.ts": "329018d36dcb5a419e66a1a38938f85a45ad3e661267525c05c54b417d3f3a12",
+    "packages/backend-next/src/http/public-status-api.ts": "8b572e77e5520f34048d3b11d23c14e8ab74909ac283adafa68f83bdb50847a8",
+    "packages/backend-next/src/modules/public-status/public.ts": "266fa00090223b8d34ae10d2a77d6bd8a8eb97fb0d4e7543627c3ef5409a9a95",
+    "packages/backend-next/src/platform/database/note-authors.ts": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+    "packages/backend-next/src/platform/database/public-status.ts": "5429a420c0a6454ff7d4279054ce299f324ade40ce39ba1f928058ddf8412d5c",
+    "packages/backend-next/src/platform/system-information.ts": "99a6969167edfc6ed7c3d4390b01a308d83a2fc7c1e20b87df83af6600065dda",
+    "packages/backend-next/test/fixtures/public-status/UserEntityService.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/fixtures/public-status/const.ts.txt": "fbc65ab901b483490836f659cb1844c73bdfba8e18957ea4e2cd2038985b6324",
+    "packages/backend-next/test/fixtures/public-status/get-online-users-count.ts.txt": "b21c9f9a59429eeeebb1b8164e386e068493242f66128321ebb3ccbb046ce4d7",
+    "packages/backend-next/test/fixtures/public-status/ping.ts.txt": "fdcd6bf518caa1b6f84044474635deb89e11ffe1ee3a967606f22287282d891f",
+    "packages/backend-next/test/fixtures/public-status/server-info.ts.txt": "96ab34e1a9d72cce615ad60ed2e7b9208e2bac98b92558d637f592c51715c282",
+    "packages/backend-next/test/helpers/public-status-source.ts": "aad27a4bbbad95c75cc371fd0db3ef58676bfd07d0f69e97bd4880617ad71a3c",
+    "packages/backend-next/test/integration/public-status.test.ts": "1a01914ab30ab5d90eede3e41590c9e16f58cae914296ca02ade8d6011ed226e",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "9db4dcdb3882866680a00e4d55ddfc7129d7cb543358b7b720476ccc25c61940",
+    "packages/backend-next/test/unit/public-status/public.test.ts": "f7b3cbbf5609eca0b1c243b18e1c26312548d55b2c4ec30d4efb3c9a73ba8b38",
+    "pnpm-lock.yaml": "a921a063fa6917bc4a61b8037831cf020035d9d6c8933dedfe9795875dc3f380",
+    "scripts/compatibility-inputs/public-status.json": "6797c4c791f518a857476c039014b4ad83d331487b4a8a27d38f783d7cf95325",
+    "scripts/public-status-contract.test.mjs": "faa8ab90c939eecb4984ca1b07ea201f77a78bb8c55d9b8e5e051fcb5293c7e3"
+  },
+  "runs": [
+    {
+      "command": "node docs/superpowers/compatibility/public-status/source-probe.mjs --check",
+      "exitCode": 0,
+      "log": "/tmp/529-source.log",
+      "logSha256": "fe95ccf426d933cd3ffce3ae4751e00bb4fec1c1a22f08e6eb01122aecd032e2"
+    },
+    {
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/public-status/public.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/529-adjacent.log",
+      "logSha256": "25442928051745fec1f52dae6db76a0684010afe9bdd3ef39b75efea9a0dc7bd"
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55529 BACKEND_NEXT_TEST_REDIS_PORT=56529 pnpm --filter backend-next test:integration test/integration/public-status.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/529-integration.log",
+      "logSha256": "f919f07fe090a9dc548c1f573a2e06aaf9893dae7d3bbb377f3f263af480c63e"
+    },
+    {
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "/tmp/529-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "log": "/tmp/529-typecheck-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "command": "pnpm --filter backend-upstream sync:check",
+      "exitCode": 0,
+      "log": "/tmp/529-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base 16705d044a",
+      "exitCode": 0,
+      "log": "/tmp/529-shipping.log",
+      "logSha256": "a0b85f7744ce9351c0766e31fcb49d7e13f4eff75c4821be7215c49a17128ab0"
+    }
+  ],
+  "counts": {
+    "unitWithComposition": 47,
+    "realDependencies": 7
+  }
+}
