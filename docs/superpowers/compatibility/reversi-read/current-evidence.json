@@ -1,0 +1,63 @@
+{
+	"issue": 473,
+	"baseCommit": "f16fbff2f0",
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"environment": {
+		"composeProject": "tira-473",
+		"postgresPort": 57473,
+		"redisPort": 58473,
+		"node": "v26.13.1",
+		"pnpm": "12.9.1"
+	},
+	"results": {
+		"fixedSource": {
+			"cases": 33,
+			"passed": 33
+		},
+		"focusedUnit": {
+			"tests": 51,
+			"passed": 51,
+			"files": 3,
+			"reversiTests": 8
+		},
+		"integration": {
+			"tests": 39,
+			"passed": 39,
+			"files": 1
+		},
+		"upstreamSyncTests": {
+			"tests": 5,
+			"passed": 5
+		},
+		"syncCheck": "PASS",
+		"build": "PASS",
+		"typecheck": "PASS",
+		"rootContract": {
+			"tests": 2,
+			"passed": 2
+		},
+		"shipping": {
+			"lint": "PASS",
+			"spdx": "PASS",
+			"localeSafety": "PASS"
+		}
+	},
+	"scope": "Own runtime, shared material/input dependencies and immutable comparison inputs are hashed. Shared HTTP assembly and its route-order test are exercised by the focused suite; unrelated feature registrations are outside these input hashes. Full upstream Nest HTTP server and full independent UserLite field comparison are not claimed.",
+	"inputSha256": {
+		"packages/backend-next/src/modules/reversi/read.ts": "3bf223cd92f8ade421938342e5f97fd980a6c1528a30bcdd02c72738b7d78dd6",
+		"packages/backend-next/src/platform/database/reversi-read.ts": "f58087a5626d76df8e8a3fe6a8a53ed26399116acc974c7ae47f83847bca46bf",
+		"packages/backend-next/src/http/reversi-read-api.ts": "7336cae582fd9fa4b59ceba6b2db04f7e834880b795eec37c88d080c4468e8c7",
+		"packages/backend-next/src/composition/reversi-read-http.ts": "e45b278ba4fc37595869ee799d7cd65d403cbc868b2e4f30da945900e0a884f0",
+		"packages/backend-next/test/unit/reversi/read.test.ts": "98a19f748c0fb392e1221fced545946682a566cebb9c5fde2060834827d128d0",
+		"packages/backend-next/test/integration/reversi-read.test.ts": "c66d77af87dd15d834aa42ed1d9b987476b7b3c0c78347c016b7925a0f6b1c68",
+		"packages/backend-upstream/src/models/ReversiGame.ts": "046ec153d68b05a0465aaecd18c6e95967a9442782cfb34392b65fee57e9a93f",
+		"packages/backend-next/src/platform/database/note-authors.ts": "7137f07fbd9eb92b6fbbfabd2343ee79d28adf72d051ecc393c525d74211f668",
+		"packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+		"packages/backend-next/src/platform/id-codec.ts": "c89fec1028aef8d92776d0017f316938cf5f1af259b4d0e699e9c5995677e8cb",
+		"packages/backend-next/src/http/api-endpoint.ts": "f3f34ab77b97e193740a2970b3a71b5f4d6977976cf335390d8b6ab8198b4d4c",
+		"packages/backend-next/src/platform/database/authenticate.ts": "64b83c005791625008c53f493b024d5973ecc904e36642b4fa9543217f1c08cd",
+		"docs/superpowers/compatibility/reversi-read/corpus.json": "7d0c6fe1cb3e0298aee29037a1bf9a7ab4eacac6601047cf5840006fe3626de5",
+		"docs/superpowers/compatibility/reversi-read/source-probe.mjs": "771d16e02a8c1c1169eb9e49cd8d11616655b464425cd48e6c2cb08ff4dbae4d",
+		"docs/superpowers/compatibility/reversi-read/observations.json": "bb90a4ef01d7873fe6541be882eb52a44c442479bd951f65d97d753f0eb71f04"
+	}
+}

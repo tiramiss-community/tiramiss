@@ -1,0 +1,1839 @@
+{
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"manifest": [
+		{
+			"path": "packages/backend/src/core/entities/ReversiGameEntityService.ts",
+			"sha256": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7"
+		},
+		{
+			"path": "packages/backend/src/core/QueryService.ts",
+			"sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+		},
+		{
+			"path": "packages/backend/src/core/ReversiService.ts",
+			"sha256": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424"
+		},
+		{
+			"path": "packages/backend/src/models/ReversiGame.ts",
+			"sha256": "046ec153d68b05a0465aaecd18c6e95967a9442782cfb34392b65fee57e9a93f"
+		},
+		{
+			"path": "packages/backend/src/server/api/endpoints/reversi/games.ts",
+			"sha256": "0be2d55f5f39dc68ca06ff7c2367340ee6a76dca237917e58b0c2a8906b4962e"
+		},
+		{
+			"path": "packages/backend/src/server/api/endpoints/reversi/show-game.ts",
+			"sha256": "23aa0b2765b6580121092c00b2be4987ebcf183a4cf6dbff8d6e4e9b31d80269"
+		},
+		{
+			"path": "packages/backend/src/server/api/endpoints/reversi/verify.ts",
+			"sha256": "b60b8b5aed6a0d0e25726f31b3657cb84c9dd70d25d5afc85139cae8dda7b8fe"
+		}
+	],
+	"corpusSha256": "7d0c6fe1cb3e0298aee29037a1bf9a7ab4eacac6601047cf5840006fe3626de5",
+	"method": "Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server.",
+	"cases": [
+		{
+			"id": "public-default",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "guest-my",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "alice-my-includes-unstarted",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000200000000",
+					"createdAt": "2000-01-01T00:00:00.002Z",
+					"startedAt": null,
+					"endedAt": null,
+					"isStarted": false,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": null,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "bob-my-second-player",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000200000000",
+					"createdAt": "2000-01-01T00:00:00.002Z",
+					"startedAt": null,
+					"endedAt": null,
+					"isStarted": false,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": null,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "actor-public",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "limit",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				}
+			]
+		},
+		{
+			"id": "since-asc",
+			"result": [
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "until-desc",
+			"result": [
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "both-bounds",
+			"result": [
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "id-precedes-date",
+			"result": [
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "since-date",
+			"result": [
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "until-date",
+			"result": [
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "date-zero",
+			"result": [
+				{
+					"id": "0000000500000000",
+					"createdAt": "2000-01-01T00:00:00.005Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000400000000",
+					"createdAt": "2000-01-01T00:00:00.004Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000004",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000004",
+						"username": "dave",
+						"name": "Dave"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": "0000000000000003",
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": true,
+					"canPutEverywhere": true,
+					"loopedBoard": true,
+					"timeLimitForEachTurn": 30,
+					"noIrregularRules": true
+				},
+				{
+					"id": "0000000300000000",
+					"createdAt": "2000-01-01T00:00:00.003Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": "2026-01-03T03:04:05.678Z",
+					"isStarted": true,
+					"isEnded": true,
+					"user1Id": "0000000000000003",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000003",
+						"username": "carol",
+						"name": "Carol"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": "0000000000000002",
+					"winner": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"surrenderedUserId": "0000000000000003",
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "2",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				},
+				{
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false
+				}
+			]
+		},
+		{
+			"id": "invalid-limit",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "invalid-id",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "invalid-my",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "show-row-1",
+			"result": {
+				"id": "0000000100000000",
+				"createdAt": "2000-01-01T00:00:00.001Z",
+				"startedAt": "2026-01-02T03:04:05.678Z",
+				"endedAt": null,
+				"isStarted": true,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000001",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000001",
+					"username": "alice",
+					"name": "Alice"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": null,
+				"black": 1,
+				"bw": "random",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-row-2",
+			"result": {
+				"id": "0000000200000000",
+				"createdAt": "2000-01-01T00:00:00.002Z",
+				"startedAt": null,
+				"endedAt": null,
+				"isStarted": false,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000001",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000001",
+					"username": "alice",
+					"name": "Alice"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": null,
+				"black": null,
+				"bw": "random",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-row-3",
+			"result": {
+				"id": "0000000300000000",
+				"createdAt": "2000-01-01T00:00:00.003Z",
+				"startedAt": "2026-01-02T03:04:05.678Z",
+				"endedAt": "2026-01-03T03:04:05.678Z",
+				"isStarted": true,
+				"isEnded": true,
+				"form1": {
+					"key": "value"
+				},
+				"form2": null,
+				"user1Ready": true,
+				"user2Ready": false,
+				"user1Id": "0000000000000003",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000003",
+					"username": "carol",
+					"name": "Carol"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": "0000000000000002",
+				"winner": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"surrenderedUserId": "0000000000000003",
+				"timeoutUserId": null,
+				"black": 1,
+				"bw": "2",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [
+					[
+						1,
+						2,
+						300
+					]
+				],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-row-4",
+			"result": {
+				"id": "0000000400000000",
+				"createdAt": "2000-01-01T00:00:00.004Z",
+				"startedAt": "2026-01-02T03:04:05.678Z",
+				"endedAt": null,
+				"isStarted": true,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000003",
+				"user2Id": "0000000000000004",
+				"user1": {
+					"id": "0000000000000003",
+					"username": "carol",
+					"name": "Carol"
+				},
+				"user2": {
+					"id": "0000000000000004",
+					"username": "dave",
+					"name": "Dave"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": "0000000000000003",
+				"black": 1,
+				"bw": "random",
+				"isLlotheo": true,
+				"canPutEverywhere": true,
+				"loopedBoard": true,
+				"timeLimitForEachTurn": 30,
+				"noIrregularRules": true,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-row-5",
+			"result": {
+				"id": "0000000500000000",
+				"createdAt": "2000-01-01T00:00:00.005Z",
+				"startedAt": "2026-01-02T03:04:05.678Z",
+				"endedAt": null,
+				"isStarted": true,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000001",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000001",
+					"username": "alice",
+					"name": "Alice"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": null,
+				"black": 1,
+				"bw": "random",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-cache-snapshot",
+			"result": {
+				"id": "0000000100000000",
+				"createdAt": "2000-01-01T00:00:00.001Z",
+				"startedAt": "2026-02-03T04:05:06.789Z",
+				"endedAt": null,
+				"isStarted": true,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000001",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000001",
+					"username": "alice",
+					"name": "Cached Alice"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": null,
+				"black": 1,
+				"bw": "random",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "show-cache-no-users",
+			"result": {
+				"id": "0000000100000000",
+				"createdAt": "2000-01-01T00:00:00.001Z",
+				"startedAt": "2026-02-03T04:05:06.789Z",
+				"endedAt": null,
+				"isStarted": true,
+				"isEnded": false,
+				"form1": null,
+				"form2": null,
+				"user1Ready": false,
+				"user2Ready": false,
+				"user1Id": "0000000000000001",
+				"user2Id": "0000000000000002",
+				"user1": {
+					"id": "0000000000000001",
+					"username": "alice",
+					"name": "Alice"
+				},
+				"user2": {
+					"id": "0000000000000002",
+					"username": "bob",
+					"name": "Bob"
+				},
+				"winnerId": null,
+				"winner": null,
+				"surrenderedUserId": null,
+				"timeoutUserId": null,
+				"black": 1,
+				"bw": "random",
+				"isLlotheo": false,
+				"canPutEverywhere": false,
+				"loopedBoard": false,
+				"timeLimitForEachTurn": 90,
+				"noIrregularRules": false,
+				"logs": [],
+				"map": [
+					"----",
+					"-bw-",
+					"-wb-",
+					"----"
+				]
+			}
+		},
+		{
+			"id": "missing-show",
+			"error": {
+				"code": "NO_SUCH_GAME",
+				"id": "f13a03db-fae1-46c9-87f3-43c8165419e1",
+				"message": "No such game."
+			}
+		},
+		{
+			"id": "invalid-show",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "crc-match",
+			"result": {
+				"desynced": false
+			}
+		},
+		{
+			"id": "crc-mismatch",
+			"result": {
+				"desynced": true,
+				"game": {
+					"id": "0000000100000000",
+					"createdAt": "2000-01-01T00:00:00.001Z",
+					"startedAt": "2026-01-02T03:04:05.678Z",
+					"endedAt": null,
+					"isStarted": true,
+					"isEnded": false,
+					"form1": null,
+					"form2": null,
+					"user1Ready": false,
+					"user2Ready": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": 1,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false,
+					"logs": [],
+					"map": [
+						"----",
+						"-bw-",
+						"-wb-",
+						"----"
+					]
+				}
+			}
+		},
+		{
+			"id": "crc-cache",
+			"result": {
+				"desynced": false
+			}
+		},
+		{
+			"id": "crc-null-mismatch",
+			"result": {
+				"desynced": true,
+				"game": {
+					"id": "0000000200000000",
+					"createdAt": "2000-01-01T00:00:00.002Z",
+					"startedAt": null,
+					"endedAt": null,
+					"isStarted": false,
+					"isEnded": false,
+					"form1": null,
+					"form2": null,
+					"user1Ready": false,
+					"user2Ready": false,
+					"user1Id": "0000000000000001",
+					"user2Id": "0000000000000002",
+					"user1": {
+						"id": "0000000000000001",
+						"username": "alice",
+						"name": "Alice"
+					},
+					"user2": {
+						"id": "0000000000000002",
+						"username": "bob",
+						"name": "Bob"
+					},
+					"winnerId": null,
+					"winner": null,
+					"surrenderedUserId": null,
+					"timeoutUserId": null,
+					"black": null,
+					"bw": "random",
+					"isLlotheo": false,
+					"canPutEverywhere": false,
+					"loopedBoard": false,
+					"timeLimitForEachTurn": 90,
+					"noIrregularRules": false,
+					"logs": [],
+					"map": [
+						"----",
+						"-bw-",
+						"-wb-",
+						"----"
+					]
+				}
+			}
+		},
+		{
+			"id": "missing-verify",
+			"error": {
+				"code": "INTERNAL_ERROR",
+				"message": "game not found"
+			}
+		},
+		{
+			"id": "numeric-crc-invalid",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "missing-crc-invalid",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		},
+		{
+			"id": "invalid-game-id",
+			"error": {
+				"code": "INVALID_PARAM"
+			}
+		}
+	]
+}

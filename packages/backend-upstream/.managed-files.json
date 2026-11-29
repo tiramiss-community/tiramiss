@@ -382,6 +382,7 @@
 	"src/models/PromoRead.ts",
 	"src/models/Relay.ts",
 	"src/models/RenoteMuting.ts",
+	"src/models/ReversiGame.ts",
 	"src/models/Role.ts",
 	"src/models/RoleAssignment.ts",
 	"src/models/SystemAccount.ts",
