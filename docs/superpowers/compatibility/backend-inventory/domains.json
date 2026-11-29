@@ -5330,10 +5330,11 @@
         "docs/superpowers/compatibility/drive-file-update/README.md",
         "packages/backend-next/test/unit/composition/http-app.test.ts",
         "docs/superpowers/compatibility/drive-file-update/previous-evidence.json",
-        "docs/superpowers/compatibility/drive-file-update/route-component.json"
+        "docs/superpowers/compatibility/drive-file-update/route-component.json",
+        "docs/superpowers/compatibility/drive-file-update/policy-clock-evidence.json"
       ],
-      "evidenceRevision": "3031bb3362415eb649f9dc20ffcbd6db1289983a",
-      "note": "#464: fixed-source38 service/endpoint/name cases with explicit doubles, unit405+composition19, ordinary authenticated HTTP/PG/isolated Redis38 (new26+existing read12), build/typecheck/sync/shipping PASS. update preserves pinned null-owner folder lookup, saves then self-pack then fileUpdated then current moderator sensitive audit with audit-start ID time; owner alwaysMarkNsfw and pack receive their invocation clocks; move-bulk filters owner and has no event. Source-method oracle is not a booted upstream HTTP/PG server; Role/Meta cache freshness and full Drive/channel #465/#188/#114 remain separate. docs/superpowers/compatibility/drive-file-update/README.md"
+      "evidenceRevision": "d68192415d69bed6e7da3adb7cc1dbb4b80f1309",
+      "note": "#464: fixed-source38 service/endpoint/name cases with explicit doubles, unit405+composition19, ordinary authenticated HTTP/PG/isolated Redis39 (new27+existing read12), build/typecheck/sync/shipping PASS. update preserves pinned null-owner folder lookup, saves then self-pack then fileUpdated then current moderator sensitive audit with audit-start ID time; owner alwaysMarkNsfw and pack receive their invocation clocks; move-bulk filters owner and has no event. Source-method oracle is not a booted upstream HTTP/PG server; Role/Meta cache freshness and full Drive/channel #465/#188/#114 remain separate. docs/superpowers/compatibility/drive-file-update/README.md PR662: seven test/docs findings fixed; primary-only pack suggestion not applied because pinned ordinary lookup uses replica SELECT routing."
     },
     "api:drive/files/move-bulk": {
       "status": "verified",
@@ -5352,10 +5353,11 @@
         "docs/superpowers/compatibility/drive-file-update/README.md",
         "packages/backend-next/test/unit/composition/http-app.test.ts",
         "docs/superpowers/compatibility/drive-file-update/previous-evidence.json",
-        "docs/superpowers/compatibility/drive-file-update/route-component.json"
+        "docs/superpowers/compatibility/drive-file-update/route-component.json",
+        "docs/superpowers/compatibility/drive-file-update/policy-clock-evidence.json"
       ],
-      "evidenceRevision": "3031bb3362415eb649f9dc20ffcbd6db1289983a",
-      "note": "#464: fixed-source38 service/endpoint/name cases with explicit doubles, unit405+composition19, ordinary authenticated HTTP/PG/isolated Redis38 (new26+existing read12), build/typecheck/sync/shipping PASS. update preserves pinned null-owner folder lookup, saves then self-pack then fileUpdated then current moderator sensitive audit with audit-start ID time; owner alwaysMarkNsfw and pack receive their invocation clocks; move-bulk filters owner and has no event. Source-method oracle is not a booted upstream HTTP/PG server; Role/Meta cache freshness and full Drive/channel #465/#188/#114 remain separate. docs/superpowers/compatibility/drive-file-update/README.md"
+      "evidenceRevision": "d68192415d69bed6e7da3adb7cc1dbb4b80f1309",
+      "note": "#464: fixed-source38 service/endpoint/name cases with explicit doubles, unit405+composition19, ordinary authenticated HTTP/PG/isolated Redis39 (new27+existing read12), build/typecheck/sync/shipping PASS. update preserves pinned null-owner folder lookup, saves then self-pack then fileUpdated then current moderator sensitive audit with audit-start ID time; owner alwaysMarkNsfw and pack receive their invocation clocks; move-bulk filters owner and has no event. Source-method oracle is not a booted upstream HTTP/PG server; Role/Meta cache freshness and full Drive/channel #465/#188/#114 remain separate. docs/superpowers/compatibility/drive-file-update/README.md PR662: seven test/docs findings fixed; primary-only pack suggestion not applied because pinned ordinary lookup uses replica SELECT routing."
     }
   }
 }

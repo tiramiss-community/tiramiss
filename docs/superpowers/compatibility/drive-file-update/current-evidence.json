@@ -1,47 +1,39 @@
 {
-  "runtimeRevision": "3031bb3362415eb649f9dc20ffcbd6db1289983a",
+  "runtimeRevision": "d68192415d69bed6e7da3adb7cc1dbb4b80f1309",
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "predecessorRevision": "f485cbd6751d24c96e44645ded74634fac86b78b",
+  "predecessorRevision": "04b77295cbbfeb35756b6b25aba6a14ed27c2c25",
+  "preservedEvidence": {
+    "path": "docs/superpowers/compatibility/drive-file-update/policy-clock-evidence.json",
+    "sha256": "4e4555bd113a960da03528f0ecf57353e100f6d8afabb4f7b65f3fe8ecf13384",
+    "runtimeRevision": "3031bb3362415eb649f9dc20ffcbd6db1289983a"
+  },
   "inputs": {
     "packages/backend-next/src/modules/drive/file-update.ts": "9370cf52caf2940c442e31d4a0e8069a833cff63d93f0d61f619a49b3c24b471",
     "packages/backend-next/src/platform/database/drive-file-update.ts": "07f1504e84ba823794f159417aaa65ec01e2d13ace928dd24027641028e0c457",
     "packages/backend-next/src/composition/drive-file-update-http.ts": "396209fdca6ca78786bc1b120eb4d4088eb633c8ba02830f63c943872b444932",
-    "packages/backend-next/test/integration/drive-file-update.test.ts": "691be28fed059ffb4dc27c6dabebb889d237ac7b83a47cd7ef7d149358c5bf30",
+    "packages/backend-next/test/integration/drive-file-update.test.ts": "e9b2a91acee630d634c3339de9dc8d980d99b392abeb81b48a060fa5ed469373",
     "docs/superpowers/compatibility/drive-file-update/observations.json": "e7635ca60641c535912811eeb2e9f8397f5c928675b14d6c620fdd9bccc02f61",
     "docs/superpowers/compatibility/drive-file-update/source-probe.mjs": "11e4e6af9ea98da176fe77b158c8da577b5be0c373439320a988c9b306bfd7d3",
     "docs/superpowers/compatibility/drive-file-update/corpus.json": "4914a144960a2b9ada33584347700780ffdbe302e94160c85dc7fa812268916b",
-    "packages/backend-next/test/unit/drive/file-update.test.ts": "02ee92eaab9480407f90e3dd7d73a109aae93163ab67762f3b3b23067310085b"
-  },
-  "regression": {
-    "case": "owner NSFW policy expiration during file read permits unmark using the current policy time",
-    "beforeHttpStatus": 400,
-    "afterHttpStatus": 200
+    "packages/backend-next/test/unit/drive/file-update.test.ts": "02ee92eaab9480407f90e3dd7d73a109aae93163ab67762f3b3b23067310085b",
+    "packages/backend-next/test/helpers/pinned-database-source.ts": "9c325360fe30012e0419bed4b4bd2354ec2c1f1b5ae2eb54b78dc0a9731b3969",
+    "packages/backend-next/test/fixtures/database-options/postgres.ts.txt": "c6879b6b23c5fb1e7518ff0eaa02397791470732389954648f42ab13c0eaaa74"
   },
   "runs": [
     {
       "command": "pnpm --filter backend-next test:integration test/integration/drive-file-update.test.ts test/integration/drive-files.test.ts",
       "exitCode": 0,
       "files": 2,
-      "passed": 38
+      "passed": 39
     },
     {
-      "command": "pnpm --filter backend-next test test/unit/drive test/unit/note/files.test.ts test/unit/composition/http-app.test.ts",
-      "exitCode": 0,
-      "files": 13,
-      "passed": 424
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0
     },
     {
       "command": "node docs/superpowers/compatibility/drive-file-update/source-probe.mjs --check",
       "exitCode": 0,
       "passed": 38
-    },
-    {
-      "command": "pnpm --filter backend-next... build",
-      "exitCode": 0
-    },
-    {
-      "command": "pnpm --filter backend-next... typecheck",
-      "exitCode": 0
     },
     {
       "command": "node scripts/check-shipping.mjs --base db4ddace2e58c863648673473688b25cd0458187",
@@ -64,6 +56,7 @@
   "limits": [
     "Source-method comparison uses explicit repository/Role/pack doubles and does not boot an upstream full HTTP/PG server.",
     "The local all-887 historical contract run did not complete before its session ended; final contracts status remains for CI.",
-    "Self packing has no withUser/detail role expiry evaluation; the invocation clock is nevertheless refreshed."
+    "Self packing has no withUser/detail role expiry evaluation; the invocation clock is nevertheless refreshed.",
+    "Web review changes only documentation and integration tests. The unchanged production build/unit results remain in the byte-preserved predecessor receipt. Replica lag consequences are inferred from measured normal read routing, not newly measured using physical replay."
   ]
 }

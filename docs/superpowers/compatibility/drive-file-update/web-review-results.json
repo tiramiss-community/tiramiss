@@ -1,0 +1,83 @@
+{
+  "validationRevision": "d68192415d69bed6e7da3adb7cc1dbb4b80f1309",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "comments": {
+    "4730081564": {
+      "decision": "fixed",
+      "reason": "Reproduction now exports the same DB/Redis/pubsub ports before both isolated Compose and tests."
+    },
+    "4730081568": {
+      "decision": "fixed",
+      "reason": "Workspace dependency build precedes source/unit/integration execution."
+    },
+    "4730081571": {
+      "decision": "not_applied",
+      "reason": "Pinned updateFile calls pack by ID after update; pinned pack uses ordinary findOneByOrFail and pinned postgres factory enables TypeORM slave SELECT routing. A primary-only pack would add a guarantee absent upstream. Actual pinned factory repository lookup and next pack both select slave; next update uses master.",
+      "limits": "Both configured pools target one isolated real PG database. This measures routing and does not measure physical standby lag or boot an upstream full server."
+    },
+    "4730081573": {
+      "decision": "fixed",
+      "reason": "Both expiry tests now wait until Date.now exceeds a request-time upper bound before choosing expiresAt, retain the 30ms delay, and assert strict ordering."
+    },
+    "4730081577": {
+      "decision": "fixed",
+      "reason": "Each rejected request immediately compares all persisted file rows to their pre-request snapshot; event/audit checks remain."
+    },
+    "4730081580": {
+      "decision": "fixed",
+      "reason": "Each omitted/null bulk move begins with the file inside the target folder, then asserts a real move to root."
+    },
+    "4730081581": {
+      "decision": "fixed",
+      "reason": "Two same-owner rows are moved; only the second violates CHECK. The 500 response leaves both original folderIds intact."
+    },
+    "4730081582": {
+      "decision": "fixed",
+      "reason": "HTTP response wait has a 3s deadline. Finally clears the timer, releases publication, waits for the started request and drain, and restores the mock."
+    }
+  },
+  "inputs": {
+    "packages/backend-next/src/modules/drive/file-update.ts": "9370cf52caf2940c442e31d4a0e8069a833cff63d93f0d61f619a49b3c24b471",
+    "packages/backend-next/src/platform/database/drive-file-update.ts": "07f1504e84ba823794f159417aaa65ec01e2d13ace928dd24027641028e0c457",
+    "packages/backend-next/src/composition/drive-file-update-http.ts": "396209fdca6ca78786bc1b120eb4d4088eb633c8ba02830f63c943872b444932",
+    "packages/backend-next/test/integration/drive-file-update.test.ts": "e9b2a91acee630d634c3339de9dc8d980d99b392abeb81b48a060fa5ed469373",
+    "docs/superpowers/compatibility/drive-file-update/observations.json": "e7635ca60641c535912811eeb2e9f8397f5c928675b14d6c620fdd9bccc02f61",
+    "docs/superpowers/compatibility/drive-file-update/source-probe.mjs": "11e4e6af9ea98da176fe77b158c8da577b5be0c373439320a988c9b306bfd7d3",
+    "docs/superpowers/compatibility/drive-file-update/corpus.json": "4914a144960a2b9ada33584347700780ffdbe302e94160c85dc7fa812268916b",
+    "packages/backend-next/test/unit/drive/file-update.test.ts": "02ee92eaab9480407f90e3dd7d73a109aae93163ab67762f3b3b23067310085b",
+    "packages/backend-next/test/helpers/pinned-database-source.ts": "9c325360fe30012e0419bed4b4bd2354ec2c1f1b5ae2eb54b78dc0a9731b3969",
+    "packages/backend-next/test/fixtures/database-options/postgres.ts.txt": "c6879b6b23c5fb1e7518ff0eaa02397791470732389954648f42ab13c0eaaa74"
+  },
+  "mutationChecks": {
+    "clock": {
+      "expectedFailure": true,
+      "log": "/tmp/464-mutation-clock.log",
+      "logSha256": "17b83d9baec649ed48f9d9679aaacf61a8a92d5b6135c733ab64dfadd7785253",
+      "restored": true
+    },
+    "null": {
+      "expectedFailure": true,
+      "log": "/tmp/464-mutation-null.log",
+      "logSha256": "a09591a90c6deef84ac4c6736b6f45cadcf777b172bb3a5ea473128bdd17f841",
+      "restored": true
+    },
+    "atomic": {
+      "expectedFailure": true,
+      "log": "/tmp/464-mutation-atomic.log",
+      "logSha256": "6eda39ba0788e6ce8fc915e64966c1e2e0e557a70180a4d15ecc07aea5280564",
+      "restored": true
+    },
+    "reject": {
+      "expectedFailure": true,
+      "log": "/tmp/464-mutation-reject.log",
+      "logSha256": "be063d6750b213ed8ccb49757927366040e5b9a215378842d1905818f73d4127",
+      "restored": true
+    },
+    "deadline": {
+      "expectedFailure": true,
+      "log": "/tmp/464-mutation-deadline.log",
+      "logSha256": "98776e89ca56b1637eab8250726976da73720049484ea46bdf035ba7403d5740",
+      "restored": true
+    }
+  }
+}
