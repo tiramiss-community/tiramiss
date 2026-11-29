@@ -8,6 +8,8 @@ import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createNotePersonalStateStore } from '../platform/database/note-personal-state.js';
 import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createListFavorites } from '../modules/note-personal-state/list-favorites.js';
+import { createFavoriteListReader } from '../platform/database/favorites-list.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
@@ -15,8 +17,15 @@ import type { RuntimeConfig } from '../config/types.js';
 export function createNotePersonalStateHttp(resources: RuntimeResources, config: RuntimeConfig) {
 	const codec = createIdCodec(config.id);
 	const consume = createApiRateLimiter(resources.redis);
+	const store = createNotePersonalStateStore(resources.dataSource.manager, codec.createdAtFromId);
+	const favorites = createListFavorites({
+		...createFavoriteListReader(resources.dataSource.manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis),
+		readActor: store.readActor,
+		idFromDate: date => codec.newId(date),
+		createdAtFromId: codec.createdAtFromId,
+	});
 	const application = createNotePersonalState({
-		...createNotePersonalStateStore(resources.dataSource.manager, codec.createdAtFromId),
+		...store,
 		newId: () => codec.newId(Date.now()),
 		startAchievement: userId => resources.favoriteAchievements.start(userId),
 		async limit(operation, userId, factor) {
@@ -26,5 +35,5 @@ export function createNotePersonalStateHttp(resources: RuntimeResources, config:
 			}
 		},
 	});
-	return createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), endpoints: createNotePersonalStateEndpoints(application), logger: resources.logger });
+	return createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), endpoints: [...createNotePersonalStateEndpoints(application), { name: 'i/favorites', access: { requireCredential: true, kind: 'read:favorites' }, handle: (access, input) => favorites.execute(access, input, Date.now()) }], logger: resources.logger });
 }

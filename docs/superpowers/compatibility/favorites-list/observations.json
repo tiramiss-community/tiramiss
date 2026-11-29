@@ -1,0 +1,149 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "inputs": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/favorites.ts",
+      "sha256": "f72bfb95016bd74c67fa55b5414584f8b34f218fc9e15293808eacd9c488265d"
+    },
+    {
+      "path": "packages/backend/src/core/QueryService.ts",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    {
+      "path": "packages/backend/src/core/entities/NoteFavoriteEntityService.ts",
+      "sha256": "536f0e044bcbe5eb429bbdec8f0d68e2bead072bc78459b5635c79962c33a599"
+    }
+  ],
+  "scope": "Literal endpoint, pagination and favorite pack/packMany; Note pack projection double. PG mode uses real TypeORM repository; upstream full server not started.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10
+      },
+      "sinceId": {
+        "type": "string",
+        "format": "misskey:id"
+      },
+      "untilId": {
+        "type": "string",
+        "format": "misskey:id"
+      },
+      "sinceDate": {
+        "type": "integer"
+      },
+      "untilDate": {
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "cursors": [
+    {
+      "input": {},
+      "plan": {
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceId": "a"
+      },
+      "plan": {
+        "sinceId": "a",
+        "order": "ASC"
+      }
+    },
+    {
+      "input": {
+        "untilId": "d"
+      },
+      "plan": {
+        "untilId": "d",
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceId": "a",
+        "untilId": "d"
+      },
+      "plan": {
+        "sinceId": "a",
+        "untilId": "d",
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceDate": 10
+      },
+      "plan": {
+        "sinceId": "date10",
+        "order": "ASC"
+      }
+    },
+    {
+      "input": {
+        "untilDate": 20
+      },
+      "plan": {
+        "untilId": "date20",
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceDate": 10,
+        "untilDate": 20
+      },
+      "plan": {
+        "sinceId": "date10",
+        "untilId": "date20",
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceDate": 0,
+        "untilDate": 0
+      },
+      "plan": {
+        "order": "DESC"
+      }
+    },
+    {
+      "input": {
+        "sinceId": "a",
+        "untilDate": 20
+      },
+      "plan": {
+        "sinceId": "a",
+        "order": "ASC"
+      }
+    }
+  ],
+  "wrapper": [
+    {
+      "id": "favorite",
+      "createdAt": "2020-09-13T12:26:40.000Z",
+      "noteId": "note",
+      "note": {
+        "id": "note",
+        "viewerId": "viewer"
+      }
+    },
+    {
+      "id": "favorite",
+      "createdAt": "2020-09-13T12:26:40.000Z",
+      "noteId": "note",
+      "note": {
+        "id": "note",
+        "viewerId": "viewer"
+      }
+    }
+  ]
+}
