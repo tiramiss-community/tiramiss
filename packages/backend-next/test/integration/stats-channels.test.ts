@@ -124,7 +124,7 @@ test('guest, native and read-account app share one queue observer and preserve j
 		expect(queueSample.body.body.deliver.waiting).toBe(1);
 		expect(JSON.stringify(queueSample)).not.toContain('payload-not-in-stats');
 		for (const socket of [native, app]) {
-			expect(socket.messages).toContainEqual(queueSample);
+			await vi.waitFor(() => expect(socket.messages).toContainEqual(queueSample));
 		}
 		for (const [index, body] of corpus.requests.entries()) {
 			for (const [id, reader, accepts] of [

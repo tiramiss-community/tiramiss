@@ -35,3 +35,10 @@ test('joint stats measurements bind exact runtime, test and source inputs', () =
 		assert.equal(hash(readFileSync(new URL(path, root))), expected, path);
 	}
 });
+
+test('joint stats follow-up preserves the first measurement receipt byte-for-byte', () => {
+	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
+	const previous = evidence.previousEvidence;
+	assert.equal(previous.path, 'docs/superpowers/compatibility/stats-channels/r1-evidence.json');
+	assert.equal(hash(readFileSync(new URL(previous.path, root))), previous.sha256);
+});
