@@ -694,3 +694,7 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## #531 NodeInfo・well-knownの照合（2026-11-19）
 
 製品revision `95c8c0eb62` の[NodeInfo比較](../nodeinfo/README.md)と既存[host-meta比較](../well-known/README.md)に基づき、NodeInfo2.0/2.1・discovery・host-meta XML/JSON・wildcard OPTIONS/CORS・XML escapeの対象行を更新した。通常HTTPのchart/Meta/proxy読取、共有10分cacheの版間mutation、実DB失敗と復帰を含む。固定literal source/doubles36観測と、新実装の単体316・通常HTTP/PG94を区別する。OAuth discovery/change-passwordの業務所有は変更せずWellKnown service/mount全体はpartial、親#193と全体移植は未完了。既存の全体implementationCommitとaudit判定は保持し、各更新行のevidenceRevisionを製品commitへ固定する。
+
+## #432 接続commandとbroadcastの通常運用
+
+[固定本家14traceと実接続の検証](../stream/commands.md)を対象27契約・17監査行の根拠へ接続し、`evidenceRevision`を実装・テストの `a0917f21ec7e432be061ce107910fe7d287d678e` に固定した。9commandの境界・上限/参照数・直列処理・broadcastと、upgrade資格/10秒facts/5分activity/heartbeat/開始済読取の寿命が今回の範囲。broadcast中継行だけを検証根拠ありへ進め、共有service・capability・他の既存partial行はそのまま維持する。各channel業務、readNotification、cache全体と#189/#114の完成を示すものではない。固定sourceのchannel DIはecho double、本家full server比較ではない。
