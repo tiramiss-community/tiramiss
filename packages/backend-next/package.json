@@ -29,6 +29,7 @@
 		"@misskey-dev/emoji-assets": "17.0.3",
 		"@napi-rs/canvas": "1.0.10",
 		"random-seed": "0.3.0",
+		"os-utils": "0.0.14",
 		"@misskey-dev/summaly": "5.5.2",
 		"backend-upstream": "workspace:*",
 		"typeorm": "1.1.1",

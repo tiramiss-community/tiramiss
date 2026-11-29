@@ -1,0 +1,135 @@
+{
+  "baseline": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "files": {
+    "packages/backend-next/src/composition/posting-websocket.ts": {
+      "previousSha256": "75070b865fdc14aa9618ab5e42ec94fd2810779db7822d85507604045eb975c9",
+      "currentSha256": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+      "patches": [
+        {
+          "offset": 479,
+          "previous": "",
+          "insert": "ServerStatsReader } from '../modules/server-stats/public.js';\nimport type { "
+        },
+        {
+          "offset": 768,
+          "previous": "",
+          "insert": "StatsReader, serverStats?: Server"
+        },
+        {
+          "offset": 1245,
+          "previous": "",
+          "insert": " serverStats,"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/streaming-server.ts": {
+      "previousSha256": "8b1c7f220f3fd65eace90018ce8d2f4109b322b71d9ce25e690ab626e31a883a",
+      "currentSha256": "c99539ceb98dd9508bb1ab71f87a6f5521ed5448a31bf593dd0185ed6ade25b9",
+      "patches": [
+        {
+          "offset": 649,
+          "previous": "",
+          "insert": ".js';\nimport type { ServerStatsReader } from '../modules/server-stats/public"
+        },
+        {
+          "offset": 1637,
+          "previous": "",
+          "insert": "StatsReader;\n\tserverStats?: Server"
+        },
+        {
+          "offset": 5108,
+          "previous": "",
+          "insert": "Stats, serverStats: options.server"
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/http.ts": {
+      "previousSha256": "3cf3cf269f7dc2e46debacd38308123c7301f4f704ea67c7e269175df01c06df",
+      "currentSha256": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
+      "patches": [
+        {
+          "offset": 523,
+          "previous": "",
+          "insert": ".js';\nimport { createServerStats, serverStatsMetrics } from '../platform/server-stats"
+        },
+        {
+          "offset": 4142,
+          "previous": "",
+          "insert": "let serverStats: ReturnType<typeof createServerStats> | undefined;\n\t\t"
+        },
+        {
+          "offset": 4216,
+          "previous": "",
+          "insert": "\n\t\t\tserverStats = createServerStats({\n\t\t\t\tenabled: process.env.NODE_ENV !== 'test' && !process.env.MK_NO_DAEMONS && (await resources.meta.fetch()).enableServerMachineStats,\n\t\t\t\tmetrics: serverStatsMetrics,\n\t\t\t\tonError: error => resources.logger.error('server-stats.sample-failed', { error }),\n\t\t\t});"
+        },
+        {
+          "offset": 4641,
+          "previous": "",
+          "insert": "serverStats?.close();\n\t\t\tawait "
+        },
+        {
+          "offset": 4744,
+          "previous": "",
+          "insert": "tats.close);\n\t\tregisterHttpDrain(server, serverS"
+        },
+        {
+          "offset": 4911,
+          "previous": "",
+          "insert": "tats, serverS"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/channel.ts": {
+      "previousSha256": "ae1b566b2df33c4027d3e14f58385324cf805152cb0cd42379a09ea495cd4f47",
+      "currentSha256": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
+      "patches": [
+        {
+          "offset": 157,
+          "previous": "",
+          "insert": ".js';\nimport type { ServerStatsReader } from '../server-stats/public"
+        },
+        {
+          "offset": 894,
+          "previous": "",
+          "insert": "\tserverStats?: ServerStatsReader;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/registry.ts": {
+      "previousSha256": "4a397c3084accb064004e1eb556e9696757c5b2fda3396858c477fce27c91847",
+      "currentSha256": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
+      "patches": [
+        {
+          "offset": 3791,
+          "previous": "",
+          "insert": "if (ports.serverStats) {\n\t\tconst serverStats = ports.serverStats;\n\t\tregistry.set('serverStats', {\n\t\t\trequireCredential: false, kind: null, shouldShare: true,\n\t\t\tcreate: ({ send }) => ({\n\t\t\t\tdispose: serverStats.subscribe(sample => send('stats', sample)),\n\t\t\t\tonMessage(type, body) {\n\t\t\t\t\tif (type === 'requestLog' && object(body)) {\n\t\t\t\t\t\tconst history = serverStats.readLog(body.length);\n\t\t\t\t\t\tif (history) {\n\t\t\t\t\t\t\tsend('statsLog', history);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t}),\n\t\t});\n\t}\n\t"
+        }
+      ]
+    },
+    "packages/backend-next/package.json": {
+      "baseline": "468e2fa93dd30a2319af357ddb3296b38eb620fb",
+      "previousSha256": "05ff4433cb4e599d3ab8506b6ce003088218d08ba2bc8d1a465088451fb03a68",
+      "currentSha256": "eb021e154ce11b36cb911fcaa66480cbed3ef10e41167b519442a770e30b2279",
+      "patches": [
+        {
+          "offset": 1258,
+          "previous": "",
+          "insert": "\t\t\"os-utils\": \"0.0.14\",\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "baseline": "468e2fa93dd30a2319af357ddb3296b38eb620fb",
+      "previousSha256": "a921a063fa6917bc4a61b8037831cf020035d9d6c8933dedfe9795875dc3f380",
+      "currentSha256": "5c39ac74512971b35f5193b421afe3475b854fca07180376e1e1d60a6c9eb4f7",
+      "patches": [
+        {
+          "offset": 24583,
+          "previous": "",
+          "insert": "      os-utils:\n        specifier: 0.0.14\n        version: 0.0.14\n"
+        }
+      ]
+    }
+  },
+  "dependencyBaseline": "468e2fa93dd30a2319af357ddb3296b38eb620fb"
+}
