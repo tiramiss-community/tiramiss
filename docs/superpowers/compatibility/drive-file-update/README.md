@@ -21,7 +21,7 @@ Repository・Role・pack・監査・publisherは明示doubleであり、本家fu
 2026-11-29、基準 `db4ddace2e58c863648673473688b25cd0458187` からの専用worktreeで実測:
 
 - 固定source再生成/`--check`: **35ケース PASS**、新UseCaseの同一35ケース **PASS**。
-- 近傍単体 `test/unit/drive` + `test/unit/note/files.test.ts`: **402ケース PASS**（最初の実行403件からin-memory空UPDATE1件を比較対象外にした）。
+- 近傍単体 `test/unit/drive` + `test/unit/note/files.test.ts`: **402ケース PASS**（最初の実行403件からin-memory空UPDATE1件を比較対象外にした）。HTTP compositionの経路/credential gate単体 **19件 PASS**。
 - 実HTTP/PG/分離pubsub Redis: 新規 **19件** + 既存照会 **12件**、合計 **31件 PASS**。
 - build/typecheck、upstream `sync:check`、変更ファイルlint/SPDX/locale: PASS。
 

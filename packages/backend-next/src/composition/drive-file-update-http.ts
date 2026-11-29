@@ -29,12 +29,14 @@ export function createDriveFileMutationsHttp(resources: Pick<RuntimeResources, '
 		audit: entry => start(() => appendModerationLog(resources.dataSource.manager, entry, ids.newId), 'audit'),
 	});
 	return {
-		app: createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger,
-																												endpoints: ([['update', 'update'], ['moveBulk', 'move-bulk']] as const).map(([operation, name]) => ({
-																													name: `drive/files/${name}`, access: { requireCredential: true, kind: 'write:drive' },
-																													handle: (access, input) => application[operation](access, input, Date.now()),
-																													errors: error => error instanceof DriveFileError ? { message: error.message, code: error.code, id: error.id } : undefined,
-																												})),
+		app: createApiEndpoints({
+			authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),
+			logger: resources.logger,
+			endpoints: ([['update', 'update'], ['moveBulk', 'move-bulk']] as const).map(([operation, name]) => ({
+				name: `drive/files/${name}`, access: { requireCredential: true, kind: 'write:drive' },
+				handle: (access, input) => application[operation](access, input, Date.now()),
+				errors: error => error instanceof DriveFileError ? { message: error.message, code: error.code, id: error.id } : undefined,
+			})),
 		}),
 		async idle() {
 			while (pending.size > 0) {
