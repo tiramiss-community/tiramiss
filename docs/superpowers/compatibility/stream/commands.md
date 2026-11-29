@@ -51,3 +51,7 @@ process試験では既存のpg並行query deprecation warningを表示するが�
 既存のqueueStats Xev→共有reader置換、stream Redisの無再接続・終了時failure通知、1 MiB受信上限を維持する。未知channelのthrow→無視、JSON null frameの例外→無視も既存差異のまま。今回、これらの保証を広げる変更はない。
 
 readNotificationは通知領域、各channelの業務は既存の担当Issueに残す。本資料は9 commandの境界・broadcast・既存lifecycleの通常運用比較であり、#189/#114全体や本番切替の完成を意味しない。
+
+### CI追補: 過去の測定入力を保持
+
+初回CIのcontractsで、過去のactor/user-hashtag測定が固定する `test/unit/stream/receiver.test.ts` のハッシュ変化により3件失敗した。追加broadcast回帰2件を新規 `commands-source.test.ts` へ移し、receiverファイルを元のSHA-256 `686310d3c8445efa1de8a1a74a7a20569918a5cdd2dabb1071bcb79bb2379244` へ完全に戻した。過去のreceipt・期待ハッシュ・drift検出は変更しない。移設後の近傍27件と、失敗した3つのcontract検査はすべて成功した（3/3、失敗・skipなし）。型検査とshippingも成功。

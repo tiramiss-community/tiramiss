@@ -189,17 +189,3 @@ test('a rejected shared relationship read preserves unrelated listeners and retr
 	expect(sent).toHaveLength(4);
 	expect(reads).toBe(2);
 });
-
-test.each(['me', null])('broadcast reaches %s without a channel or note subscription', async userId => {
-	const { stream, sent, f } = connection(userId);
-	f.ugcVisibilityForVisitor = 'none';
-	await stream.publish({ channel: 'broadcast', message: { type: 'emojiAdded', body: { emoji: { name: 'wave' } } } });
-	await stream.publish({ channel: 'broadcast', message: { type: 'announcementCreated', body: null } });
-	expect(sent).toEqual([
-		{ type: 'emojiAdded', body: { emoji: { name: 'wave' } } },
-		{ type: 'announcementCreated', body: null },
-	]);
-	stream.dispose();
-	await stream.publish({ channel: 'broadcast', message: { type: 'emojiAdded', body: {} } });
-	expect(sent).toHaveLength(2);
-});

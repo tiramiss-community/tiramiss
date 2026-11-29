@@ -47,3 +47,19 @@ for (const record of oracle.observations) {
 		}
 	});
 }
+
+test.each(['me', null])('broadcast reaches %s without a channel or note subscription', async userId => {
+	const sent: unknown[] = [];
+	const f = emptyStreamFacts(userId);
+	const stream = createStreamConnection({ facts: () => f, now: () => 0, send: value => sent.push(value), repack: async () => null, reaction: async () => undefined });
+	f.ugcVisibilityForVisitor = 'none';
+	await stream.publish({ channel: 'broadcast', message: { type: 'emojiAdded', body: { emoji: { name: 'wave' } } } });
+	await stream.publish({ channel: 'broadcast', message: { type: 'announcementCreated', body: null } });
+	expect(sent).toEqual([
+		{ type: 'emojiAdded', body: { emoji: { name: 'wave' } } },
+		{ type: 'announcementCreated', body: null },
+	]);
+	stream.dispose();
+	await stream.publish({ channel: 'broadcast', message: { type: 'emojiAdded', body: {} } });
+	expect(sent).toHaveLength(2);
+});
