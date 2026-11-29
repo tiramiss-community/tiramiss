@@ -1,0 +1,59 @@
+{
+  "baseline": "db4ddace2e58c863648673473688b25cd0458187",
+  "revision": "d3eccac6e9a69b7964a58d328d35aecff12ace9f",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "44dc1d8281914b97a34e15603681a19f7a750fa3ccb9b359720d2e691f9a689b",
+      "currentSha256": "f80cd7373b5bef38e662f5fc8c2aad60d8864b579d817979cdeb7f1386c21204",
+      "patches": [
+        {
+          "offset": 1547,
+          "previous": "",
+          "insert": "MutationsHttp } from './drive-file-update-http.js';\nimport { createDriveFile"
+        },
+        {
+          "offset": 3123,
+          "previous": "",
+          "insert": "fileMutations = createDriveFileMutationsHttp(resources, config);\n\tconst "
+        },
+        {
+          "offset": 4498,
+          "previous": "",
+          "insert": "fileMutations.app)\n\t\t.route('/', "
+        },
+        {
+          "offset": 5611,
+          "previous": "",
+          "insert": "fileMutations.idle(), "
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "293fda0deb71f1446a5b2702c08f8d200486cb13a63bf15a160a34b1cc08425b",
+      "currentSha256": "be32e7a648f8c51063243d8cd3ded07e69ca95b59947aec1b4bc38b7bd392520",
+      "patches": [
+        {
+          "offset": 3191,
+          "previous": "",
+          "insert": "drive/files/update', '/api/drive/files/move-bulk', '/api/"
+        },
+        {
+          "offset": 5146,
+          "previous": "",
+          "insert": "', 'drive/files/update', 'drive/files/move-bulk"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "97a27d74009a4711d37bbe55896f0f5d9611b716179e79eeb1706ff89b77be55",
+      "currentSha256": "2f42e91f411fba17e19a978223144dffed57775b37e2a9d7ade0714fe86b6335",
+      "patches": [
+        {
+          "offset": 905,
+          "previous": "",
+          "insert": "markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | '"
+        }
+      ]
+    }
+  }
+}

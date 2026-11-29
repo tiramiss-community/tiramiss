@@ -1,0 +1,21 @@
+{
+  "revision": "22242befc5ce8100ef8e27f5222304dafec30e3e",
+  "files": {
+    "docs/superpowers/compatibility/drive-file-update/README.md": "999282b1e344d974c706e41bce8717429874cc10a8ab61fc5315ac6b5337fa1a",
+    "docs/superpowers/compatibility/drive-file-update/corpus.json": "a95364efd19a333a1f5b383770e04f02f85005fe292ca4666cfe3ece912216f4",
+    "docs/superpowers/compatibility/drive-file-update/observations.json": "5c5cf4905702071fd9bca176062cece4ee2c6239a764fb8a0cd91990a6030192",
+    "docs/superpowers/compatibility/drive-file-update/source-probe.mjs": "f9d76e29098e8befba8d56daa8a6288e513ac3ce638b3d1c22cd4ece7889ff80"
+  },
+  "recordedResults": {
+    "source": 35,
+    "nearbyUnit": 402,
+    "compositionUnit": 19,
+    "httpPgRedis": 31
+  },
+  "supersededClaims": [
+    "The initial finite source corpus omitted unowned file folder changes; its strict in-memory null matching did not model pinned postgres.ts null:ignore. The broad folder ownership wording and IsNull adapter are corrected by the current 38-case probe and three real PG/HTTP null-owner cases.",
+    "The initial audit ID used handler-start time. The current delayed-owner test verifies audit-start time.",
+    "Actor privilege/policy reading and post-pack assignment expiry are narrowed to their pinned source call boundaries. Bulk folder misses now preserve the actual EntityNotFoundError diagnosis."
+  ],
+  "preservation": "The listed immutable Git tree preserves original artifacts and reported results; current evidence supersedes only the identified claims."
+}

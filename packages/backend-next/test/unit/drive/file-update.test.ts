@@ -19,43 +19,52 @@ for (const c of corpus.cases) {
 		const rows = structuredClone(corpus.rows);
 		const events: unknown[] = []; const audits: unknown[] = []; const trace: string[] = [];
 		const application = createDriveFileMutations({
+			now: () => 0,
+			async isModerator(id) {
+				return id === 'mod';
+			},
+			async requireFolder(id, userId) {
+				if (!corpus.folders.some(row => row.id === id && row.userId === userId)) {
+					throw Error('folder missing');
+				}
+			},
 			async readActor(id) {
-				return { isSuspended: false, isModerator: id === 'mod', isAdministrator: false }; 
+				return { isSuspended: false, isModerator: id === 'mod', isAdministrator: false };
 			},
 			async readFile(id) {
-				return structuredClone(rows.find(row => row.id === id) ?? null); 
+				return structuredClone(rows.find(row => row.id === id) ?? null);
 			},
 			async readAlwaysMarkNsfw(id) {
-				trace.push('policy'); return !!c.always && id !== 'mod'; 
+				trace.push('policy'); return !!c.always && id !== 'mod';
 			},
 			async folderExists(id, userId) {
-				return corpus.folders.some(row => row.id === id && row.userId === userId); 
+				return corpus.folders.some(row => row.id === id && (userId === null || row.userId === userId));
 			},
 			async update(id, values) {
 				trace.push('save'); if (c.fail === 'save') {
-					throw Error('save failed'); 
-				} Object.assign(rows.find(row => row.id === id)!, values); 
+					throw Error('save failed');
+				} Object.assign(rows.find(row => row.id === id)!, values);
 			},
 			async move(ids, folderId, userId) {
 				trace.push('save'); for (const row of rows.filter(row => ids.includes(row.id) && row.userId === userId)) {
-					row.folderId = folderId; 
-				} 
+					row.folderId = folderId;
+				}
 			},
 			async pack(id) {
 				trace.push('pack'); if (c.fail === 'pack') {
-					throw Error('pack failed'); 
-				} return structuredClone(rows.find(row => row.id === id)!); 
+					throw Error('pack failed');
+				} return structuredClone(rows.find(row => row.id === id)!);
 			},
 			publish(userId, body) {
-				trace.push('event'); events.push({ userId, type: 'fileUpdated', body }); 
+				trace.push('event'); events.push({ userId, type: 'fileUpdated', body });
 			},
 			async readOwner(id) {
 				trace.push('owner'); if (c.fail === 'owner') {
-					throw Error('owner missing'); 
-				} return { username: id, host: null }; 
+					throw Error('owner missing');
+				} return { username: id, host: null };
 			},
 			audit(entry) {
-				trace.push('audit'); const { occurredAtMs: _, ...rest } = entry; audits.push(rest); 
+				trace.push('audit'); audits.push(entry);
 			},
 		});
 		let result: unknown; let error: unknown;

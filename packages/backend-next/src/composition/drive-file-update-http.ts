@@ -24,9 +24,13 @@ export function createDriveFileMutationsHttp(resources: Pick<RuntimeResources, '
 	}
 
 	const application = createDriveFileMutations({
+		now: Date.now,
 		...createDriveFileMutationStore(resources.dataSource.manager, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),
 		publish: (userId, body) => start(() => resources.postingStream.drive(userId, 'fileUpdated', body), 'publish'),
-		audit: entry => start(() => appendModerationLog(resources.dataSource.manager, entry, ids.newId), 'audit'),
+		audit: entry => {
+			const occurredAtMs = Date.now();
+			start(() => appendModerationLog(resources.dataSource.manager, { ...entry, occurredAtMs }, ids.newId), 'audit');
+		},
 	});
 	return {
 		app: createApiEndpoints({

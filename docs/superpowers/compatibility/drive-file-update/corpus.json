@@ -377,6 +377,33 @@
       },
       "actor": "alice",
       "operation": "moveBulk"
+    },
+    {
+      "id": "unowned-owner-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "folder"
+      }
+    },
+    {
+      "id": "unowned-moderator-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "otherfolder"
+      }
+    },
+    {
+      "id": "unowned-missing-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "missing"
+      }
     }
   ]
 }

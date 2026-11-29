@@ -62,10 +62,10 @@ beforeEach(async () => {
 });
 afterAll(async () => {
 	if (server) {
-		await closeHttp(server); 
+		await closeHttp(server);
 	}
 	if (app) {
-		await drainHttpAppWork(app); 
+		await drainHttpAppWork(app);
 	}
 	await Promise.all([subscriber?.quit(), ordinarySubscriber?.quit()]);
 	await resources?.close(); await database?.close();
@@ -105,6 +105,27 @@ test('unowned sensitive changes use base policy, no stream and nullable audit ow
 	const response = await call('update', { fileId: unownedId, isSensitive: false }, seed.actors.root.token);
 	expect(response.status).toBe(400); expect(await response.json()).toHaveProperty('error.code', 'RESTRICTED_BY_ROLE');
 });
+test.each(['owner', 'moderator'])('unowned file accepts an existing %s folder through the pinned null-ignore lookup', async owner => {
+	const selectedFolderId = owner === 'owner' ? folderId : otherFolderId;
+	// Fixed postgres.ts configures null:'ignore'; this is the source updateFile lookup against real PG.
+	expect(resources.dataSource.options.invalidWhereValuesBehavior).toMatchObject({ null: 'ignore' });
+	const sourceFolder = await resources.dataSource.getRepository(MiDriveFolder).findOneBy({ id: selectedFolderId, userId: null } as never);
+	expect(sourceFolder?.id).toBe(selectedFolderId);
+	const response = await call('update', { fileId: unownedId, folderId: selectedFolderId }, seed.actors.moderator.token);
+	expect(response.status).toBe(200);
+	expect(await response.json()).toMatchObject({ id: unownedId, folderId: selectedFolderId });
+	expect((await files().findOneByOrFail({ id: unownedId })).folderId).toBe(selectedFolderId);
+	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
+});
+test('unowned file rejects unknown folder after the source null-ignore lookup, without saving or side effects', async () => {
+	const sourceFolder = await resources.dataSource.getRepository(MiDriveFolder).findOneBy({ id: 'missing', userId: null } as never);
+	expect(sourceFolder).toBeNull();
+	const response = await call('update', { fileId: unownedId, folderId: 'missing', name: 'unsaved.png' }, seed.actors.moderator.token);
+	expect(response.status).toBe(400);
+	expect(await response.json()).toMatchObject({ error: { code: 'NO_SUCH_FOLDER', id: 'ea8fb7a5-af77-4a08-b608-c0218176cd73' } });
+	expect(await files().findOneByOrFail({ id: unownedId })).toMatchObject({ folderId: null, name: 'original.png' });
+	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
+});
 test('alwaysMarkNsfw follows the owner conditional role and prevents moderator unmark, but not unchanged false', async () => {
 	const roleId = seed.codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiRole).insert({ id: roleId, name: 'nsfw', description: '', target: 'conditional', condFormula: { id: 'bot', type: 'isBot' }, policies: { alwaysMarkNsfw: { priority: 2, useDefault: false, value: true } } as never, updatedAt: new Date(), lastUsedAt: new Date() });
@@ -123,6 +144,55 @@ test('alwaysMarkNsfw follows the owner conditional role and prevents moderator u
 		await resources.dataSource.getRepository(MiRole).delete(roleId);
 	}
 });
+test('bulk does not evaluate actor policy and moderator privilege ignores unrelated malformed policy', async () => {
+	const roleId = seed.codec.newId(Date.now());
+	await resources.dataSource.getRepository(MiRole).insert({ id: roleId, name: 'malformed-unrelated-policy', description: '', policies: { uploadableFileTypes: { priority: 2, useDefault: false, value: null } } as never, updatedAt: new Date(), lastUsedAt: new Date() });
+	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: seed.codec.newId(Date.now()), userId: seed.actors.moderator.id, roleId });
+	try {
+		expect((await call('move-bulk', { fileIds: [otherId], folderId: otherFolderId }, seed.actors.moderator.token)).status).toBe(204);
+		expect((await files().findOneByOrFail({ id: otherId })).folderId).toBe(otherFolderId);
+		expect((await call('update', { fileId, name: 'mod-privilege.png' }, seed.actors.moderator.token)).status).toBe(200);
+		expect((await files().findOneByOrFail({ id: fileId })).name).toBe('mod-privilege.png');
+	} finally {
+		await resources.dataSource.getRepository(MiRole).delete(roleId);
+	}
+});
+test('moderator expiration during pack preserves save/event but suppresses the later audit', async () => {
+	const roleId = seed.codec.newId(Date.now());
+	await resources.dataSource.getRepository(MiRole).insert({ id: roleId, name: 'temporary-moderator', description: '', isModerator: true, updatedAt: new Date(), lastUsedAt: new Date() });
+	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: seed.codec.newId(Date.now()), userId: seed.actors.ordinary.id, roleId, expiresAt: new Date(Date.now() + 60000) });
+	let release!: () => void;
+	let started!: () => void;
+	const gate = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const packing = new Promise<void>(resolve => {
+		started = resolve;
+	});
+	let reads = 0;
+	const read = files().findOneBy.bind(files());
+	const hold = vi.spyOn(files(), 'findOneBy').mockImplementation(async where => {
+		if ('id' in where && where.id === otherId && ++reads === 2) {
+			started(); await gate;
+		}
+		return read(where);
+	});
+	try {
+		const response = call('update', { fileId: otherId, isSensitive: true });
+		await packing;
+		// Set an expiry between request start and the second privilege check.
+		const expiresAt = new Date(Date.now());
+		await new Promise(resolve => setTimeout(resolve, 30));
+		await resources.dataSource.getRepository(MiRoleAssignment).update({ roleId, userId: seed.actors.ordinary.id }, { expiresAt });
+		release();
+		expect((await response).status).toBe(200);
+		await settled();
+		expect((await files().findOneByOrFail({ id: otherId })).isSensitive).toBe(true);
+		expect(events).toHaveLength(1); expect(await audits().count()).toBe(0);
+	} finally {
+		release(); hold.mockRestore(); await resources.dataSource.getRepository(MiRole).delete(roleId);
+	}
+});
 test('expired policy role is ignored', async () => {
 	const roleId = seed.codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiRole).insert({ id: roleId, name: 'expired-nsfw', description: '', policies: { alwaysMarkNsfw: { priority: 2, useDefault: false, value: true } } as never, updatedAt: new Date(), lastUsedAt: new Date() });
@@ -131,7 +201,7 @@ test('expired policy role is ignored', async () => {
 		await files().update(fileId, { isSensitive: true });
 		expect((await call('update', { fileId, isSensitive: false })).status).toBe(200);
 	} finally {
-		await resources.dataSource.getRepository(MiRole).delete(roleId); 
+		await resources.dataSource.getRepository(MiRole).delete(roleId);
 	}
 });
 test('exact endpoint errors and validation do not save or publish', async () => {
@@ -158,7 +228,7 @@ test('bulk updates only own rows, root default/null, no events or audit even for
 	expect((await call('move-bulk', input)).status).toBe(204);
 	expect((await files().findOneByOrFail({ id: fileId })).folderId).toBe(folderId);
 	for (const id of [otherId, unownedId]) {
-		expect((await files().findOneByOrFail({ id })).folderId).toBeNull(); 
+		expect((await files().findOneByOrFail({ id })).folderId).toBeNull();
 	}
 	for (const folder of [{}, { folderId: null }]) {
 		expect((await call('move-bulk', { fileIds: [fileId], ...folder })).status).toBe(204);
@@ -172,7 +242,7 @@ test('bulk updates only own rows, root default/null, no events or audit even for
 test('bulk rejects foreign/missing folder internally and array constraints without write', async () => {
 	for (const folder of [otherFolderId, 'missing']) {
 		const response = await call('move-bulk', { fileIds: [fileId], folderId: folder });
-		expect(response.status).toBe(500); expect(await response.json()).toHaveProperty('error.code', 'INTERNAL_ERROR');
+		expect(response.status).toBe(500); expect(await response.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR', info: { e: { code: 'EntityNotFoundError' } } } });
 	}
 	for (const ids of [[], [fileId, fileId], Array.from({ length: 101 }, (_, i) => `id${i}`)]) {
 		expect((await call('move-bulk', { fileIds: ids })).status).toBe(400);
@@ -185,7 +255,7 @@ test('PostgreSQL write failure suppresses pack/event/audit; no-op fails like ups
 		expect((await call('update', { fileId, name: 'rejected.png', isSensitive: true }, seed.actors.moderator.token)).status).toBe(500);
 		expect((await files().findOneByOrFail({ id: fileId })).name).toBe('original.png');
 	} finally {
-		await resources.dataSource.query('ALTER TABLE drive_file DROP CONSTRAINT file_update_test'); 
+		await resources.dataSource.query('ALTER TABLE drive_file DROP CONSTRAINT file_update_test');
 	}
 	expect((await call('update', { fileId })).status).toBe(500);
 	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
@@ -194,14 +264,14 @@ test('pack read failure retains save but suppresses publication and audit', asyn
 	const original = files().findOneBy.bind(files()); let reads = 0;
 	const fail = vi.spyOn(files(), 'findOneBy').mockImplementation(async where => {
 		if ('id' in where && where.id === fileId && ++reads === 2) {
-			throw Error('pack unavailable'); 
+			throw Error('pack unavailable');
 		}
 		return original(where);
 	});
 	try {
-		expect((await call('update', { fileId, name: 'saved.png', isSensitive: true }, seed.actors.moderator.token)).status).toBe(500); 
+		expect((await call('update', { fileId, name: 'saved.png', isSensitive: true }, seed.actors.moderator.token)).status).toBe(500);
 	} finally {
-		fail.mockRestore(); 
+		fail.mockRestore();
 	}
 	expect(await files().findOneByOrFail({ id: fileId })).toMatchObject({ name: 'saved.png', isSensitive: true });
 	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
@@ -210,9 +280,9 @@ test('owner read fails after save and event start, suppressing audit but preserv
 	const owners = resources.dataSource.getRepository(MiUser);
 	const fail = vi.spyOn(owners, 'findOneByOrFail').mockRejectedValueOnce(Error('owner unavailable'));
 	try {
-		expect((await call('update', { fileId, isSensitive: true }, seed.actors.moderator.token)).status).toBe(500); 
+		expect((await call('update', { fileId, isSensitive: true }, seed.actors.moderator.token)).status).toBe(500);
 	} finally {
-		fail.mockRestore(); 
+		fail.mockRestore();
 	}
 	await settled();
 	expect((await files().findOneByOrFail({ id: fileId })).isSensitive).toBe(true);
@@ -224,40 +294,70 @@ test('bulk PostgreSQL write rejection leaves all rows unchanged and never publis
 		expect((await call('move-bulk', { fileIds: [fileId], folderId })).status).toBe(500);
 		expect((await files().findOneByOrFail({ id: fileId })).folderId).toBeNull();
 	} finally {
-		await resources.dataSource.query('ALTER TABLE drive_file DROP CONSTRAINT bulk_update_test'); 
+		await resources.dataSource.query('ALTER TABLE drive_file DROP CONSTRAINT bulk_update_test');
 	}
 	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
 });
 test('publish and audit failures remain non-waiting and cannot undo save or HTTP success', async () => {
 	const failPublish = vi.spyOn(resources.postingStream, 'drive').mockRejectedValueOnce(Error('pubsub unavailable'));
 	const failAudit = vi.spyOn(audits(), 'createQueryBuilder').mockImplementationOnce(() => {
-		throw Error('audit unavailable'); 
+		throw Error('audit unavailable');
 	});
 	try {
-		expect((await call('update', { fileId, isSensitive: true }, seed.actors.moderator.token)).status).toBe(200); await settled(); 
+		expect((await call('update', { fileId, isSensitive: true }, seed.actors.moderator.token)).status).toBe(200); await settled();
 	} finally {
-		failPublish.mockRestore(); failAudit.mockRestore(); 
+		failPublish.mockRestore(); failAudit.mockRestore();
 	}
 	expect((await files().findOneByOrFail({ id: fileId })).isSensitive).toBe(true);
 	expect(logs.filter(line => line.includes('drive-file.effect-failed')).length).toBe(2);
 });
+test('moderation audit ID uses audit start time after a delayed owner read', async () => {
+	let release!: () => void;
+	let started!: () => void;
+	const gate = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const ownerStarted = new Promise<void>(resolve => {
+		started = resolve;
+	});
+	const owners = resources.dataSource.getRepository(MiUser);
+	const read = owners.findOneByOrFail.bind(owners);
+	const hold = vi.spyOn(owners, 'findOneByOrFail').mockImplementationOnce(async where => {
+		started();
+		await gate;
+		return read(where);
+	});
+	try {
+		const response = call('update', { fileId, isSensitive: true }, seed.actors.moderator.token);
+		await ownerStarted;
+		await new Promise(resolve => setTimeout(resolve, 40));
+		const releasedAt = Date.now();
+		release();
+		expect((await response).status).toBe(200);
+		await settled();
+		const [audit] = await audits().find();
+		expect(seed.codec.createdAtFromId(audit.id)).toBeGreaterThanOrEqual(releasedAt);
+	} finally {
+		release(); hold.mockRestore();
+	}
+});
 test('HTTP responds while publication is delayed; drain waits for the started event', async () => {
 	let release!: () => void; const gate = new Promise<void>(resolve => {
-		release = resolve; 
+		release = resolve;
 	});
 	const send = resources.postingStream.drive.bind(resources.postingStream);
 	const hold = vi.spyOn(resources.postingStream, 'drive').mockImplementationOnce(async (...args) => {
-		await gate; await send(...args); 
+		await gate; await send(...args);
 	});
 	let draining: Promise<void> | undefined;
 	try {
 		expect((await call('update', { fileId, name: 'delayed.png' })).status).toBe(200);
 		let complete = false; draining = settled().then(() => {
-			complete = true; 
+			complete = true;
 		});
 		await new Promise(resolve => setTimeout(resolve, 30)); expect(complete).toBe(false); expect(events).toEqual([]);
 		release(); await draining; expect(events).toHaveLength(1);
 	} finally {
-		release(); await draining; hold.mockRestore(); 
+		release(); await draining; hold.mockRestore();
 	}
 });

@@ -15,15 +15,18 @@ export interface DriveFileChanges {
 }
 export interface DriveFileMutationPorts {
 	readActor(id: string, now: number): Promise<AccessFacts>;
+	isModerator(id: string, now: number): Promise<boolean>;
+	now(): number;
 	readFile(id: string): Promise<DriveFileMutationRow | null>;
 	readAlwaysMarkNsfw(id: string | null, now: number): Promise<boolean>;
 	folderExists(id: string, userId: string | null): Promise<boolean>;
+	requireFolder(id: string, userId: string): Promise<void>;
 	update(id: string, values: DriveFileChanges): Promise<void>;
 	move(ids: string[], folderId: string | null, userId: string): Promise<void>;
 	pack(id: string, now: number): Promise<Record<string, unknown>>;
 	publish(userId: string, body: Record<string, unknown>): void;
 	readOwner(id: string): Promise<{ username: string; host: string | null }>;
-	audit(entry: ModerationLogEntry): void;
+	audit(entry: Omit<ModerationLogEntry, 'occurredAtMs'>): void;
 }
 const updateInput = compileInput<DriveFileChanges & { fileId: string }>({ type: 'object', properties: {
 	fileId: { type: 'string', format: 'misskey:id' }, name: { type: 'string' }, comment: { type: 'string', nullable: true, maxLength: 512 },
@@ -39,7 +42,7 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 		const credential = requireCredential(access.credential);
 		const facts = await ports.readActor(credential.userId, now);
 		access.authorize(facts);
-		return { id: credential.userId, ...facts };
+		return { id: credential.userId };
 	}
 
 	return {
@@ -50,7 +53,7 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 			if (!file) {
 				throw new DriveFileError('NO_SUCH_FILE', 'e7778c7e-3af9-49cd-9690-6dbc3e6c972d', 'No such file.');
 			}
-			if (!me.isModerator && file.userId !== me.id) {
+			if (!await ports.isModerator(me.id, ports.now()) && file.userId !== me.id) {
 				throw new DriveFileError('ACCESS_DENIED', '01a53b27-82fc-445b-a0c1-b558465a8ed2', 'Access denied.');
 			}
 			const alwaysMarkNsfw = await ports.readAlwaysMarkNsfw(file.userId, now);
@@ -74,10 +77,13 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 			if (file.userId) {
 				ports.publish(file.userId, packed);
 			}
-			if ((await ports.readActor(me.id, now)).isModerator && file.userId !== me.id && ps.isSensitive !== undefined && ps.isSensitive !== file.isSensitive) {
+			if (await ports.isModerator(me.id, ports.now()) && file.userId !== me.id && ps.isSensitive !== undefined && ps.isSensitive !== file.isSensitive) {
 				const owner = file.userId ? await ports.readOwner(file.userId) : null;
-				ports.audit({ actorId: me.id, type: ps.isSensitive ? 'markSensitiveDriveFile' : 'unmarkSensitiveDriveFile', occurredAtMs: now,
-																		info: { fileId: file.id, fileUserId: file.userId, fileUserUsername: owner?.username ?? null, fileUserHost: owner?.host ?? null } });
+				ports.audit({
+					actorId: me.id,
+					type: ps.isSensitive ? 'markSensitiveDriveFile' : 'unmarkSensitiveDriveFile',
+					info: { fileId: file.id, fileUserId: file.userId, fileUserUsername: owner?.username ?? null, fileUserHost: owner?.host ?? null },
+				});
 			}
 			return packed;
 		},
@@ -85,9 +91,8 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 			const me = await actor(access, now);
 			const ps = moveInput(input);
 			const folderId = ps.folderId ?? null;
-			if (folderId && !await ports.folderExists(folderId, me.id)) {
-				// The source findOneByOrFail is an internal failure, not an API NO_SUCH_FOLDER error.
-				throw Error('folder missing');
+			if (folderId) {
+				await ports.requireFolder(folderId, me.id);
 			}
 			await ports.move(ps.fileIds, folderId, me.id);
 		},

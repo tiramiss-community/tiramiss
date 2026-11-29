@@ -2,6 +2,10 @@
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
   "manifest": [
     {
+      "path": "packages/backend/src/postgres.ts",
+      "sha256": "c6879b6b23c5fb1e7518ff0eaa02397791470732389954648f42ab13c0eaaa74"
+    },
+    {
       "path": "packages/backend/src/core/DriveService.ts",
       "sha256": "5d63120be9869efbc21059cd69358f81f8518f29ed9e3f4162153afb208959de"
     },
@@ -18,9 +22,19 @@
       "sha256": "6a49cc47af4d2ec4cb6b6597039170740615c129ed3983a58bd83d756830322a"
     }
   ],
-  "corpusSha256": "a95364efd19a333a1f5b383770e04f02f85005fe292ca4666cfe3ece912216f4",
+  "nullOwnerFolderLookup": {
+    "invalidWhereValuesBehavior": {
+      "null": "ignore",
+      "undefined": "ignore"
+    },
+    "sql": "SELECT \"folder\".\"id\" AS \"folder_id\", \"folder\".\"userId\" AS \"folder_userId\" FROM \"folder_probe\" \"folder\" WHERE ((\"folder\".\"id\" = $1))",
+    "parameters": [
+      "folder"
+    ]
+  },
+  "corpusSha256": "4914a144960a2b9ada33584347700780ffdbe302e94160c85dc7fa812268916b",
   "doubles": [
-    "Repositories use in-memory rows, pack returns the saved row; role policies and moderation are explicit doubles. Common API gate is outside this source-method probe."
+    "Repositories use in-memory rows with the pinned postgres.ts null-ignore configuration (also checked by a real TypeORM query builder), pack returns the saved row; role policies and moderation are explicit doubles. Common API gate is outside this source-method probe."
   ],
   "cases": [
     {
@@ -1974,6 +1988,162 @@
         "events": [],
         "audits": [],
         "trace": []
+      }
+    },
+    {
+      "id": "unowned-owner-folder",
+      "expected": {
+        "result": {
+          "id": "unowned",
+          "userId": null,
+          "folderId": "folder",
+          "name": "file.png",
+          "isSensitive": false,
+          "comment": null
+        },
+        "rows": [
+          {
+            "id": "file",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "sensitive",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": true,
+            "comment": null
+          },
+          {
+            "id": "other",
+            "userId": "mod",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "unowned",
+            "userId": null,
+            "folderId": "folder",
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          }
+        ],
+        "events": [],
+        "audits": [],
+        "trace": [
+          "policy",
+          "save",
+          "pack"
+        ]
+      }
+    },
+    {
+      "id": "unowned-moderator-folder",
+      "expected": {
+        "result": {
+          "id": "unowned",
+          "userId": null,
+          "folderId": "otherfolder",
+          "name": "file.png",
+          "isSensitive": false,
+          "comment": null
+        },
+        "rows": [
+          {
+            "id": "file",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "sensitive",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": true,
+            "comment": null
+          },
+          {
+            "id": "other",
+            "userId": "mod",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "unowned",
+            "userId": null,
+            "folderId": "otherfolder",
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          }
+        ],
+        "events": [],
+        "audits": [],
+        "trace": [
+          "policy",
+          "save",
+          "pack"
+        ]
+      }
+    },
+    {
+      "id": "unowned-missing-folder",
+      "expected": {
+        "error": {
+          "code": "NO_SUCH_FOLDER",
+          "id": "ea8fb7a5-af77-4a08-b608-c0218176cd73"
+        },
+        "rows": [
+          {
+            "id": "file",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "sensitive",
+            "userId": "alice",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": true,
+            "comment": null
+          },
+          {
+            "id": "other",
+            "userId": "mod",
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          },
+          {
+            "id": "unowned",
+            "userId": null,
+            "folderId": null,
+            "name": "file.png",
+            "isSensitive": false,
+            "comment": null
+          }
+        ],
+        "events": [],
+        "audits": [],
+        "trace": [
+          "policy"
+        ]
       }
     }
   ]
