@@ -15,19 +15,24 @@ function setup(moderator = false) {
 	let pageReads = 0;
 	const ports: AttachedNotesPorts = {
 		async readActor() {
- return { isModerator: moderator, isAdministrator: false, isSuspended: false }; 
-},
+			return { isModerator: moderator, isAdministrator: false, isSuspended: false };
+		},
 		async findFile(_id, ownerId) {
- owner = ownerId; return false; 
-},
+			owner = ownerId;
+			return false;
+		},
 		async readPage() {
- pageReads++; return []; 
-},
-		reader: { async readNotes() {
- return []; 
-}, async readMaterials() {
- throw Error('must not pack'); 
-} },
+			pageReads++;
+			return [];
+		},
+		reader: {
+			async readNotes() {
+				return [];
+			},
+			async readMaterials() {
+				throw Error('must not pack');
+			},
+		},
 		idFromDate: () => 'cursor',
 	};
 	return { ports, app: createAttachedNotes(ports), owner: () => owner, pageReads: () => pageReads };
@@ -67,7 +72,7 @@ test('one oversized root and database errors still fail the whole response', asy
 	fixture.ports.reader.readNotes = async ids => ids.map(id => ({ id, renoteId: `${id}next` } as NoteFacts));
 	await expect(fixture.app.attachedNotes(access(), { fileId: 'file' }, 0)).rejects.toThrow('NOTE_READ_BUDGET');
 	fixture.ports.readPage = async () => {
- throw Error('database unavailable'); 
-};
+		throw Error('database unavailable');
+	};
 	await expect(fixture.app.attachedNotes(access(), { fileId: 'file' }, 0)).rejects.toThrow('database unavailable');
 });
