@@ -19,6 +19,7 @@ import { createUserRelationHttp } from './user-relation-http.js';
 import { createPromoHttp } from './promo-http.js';
 import { createReversiHttp } from './reversi-read-http.js';
 import { createNoteTranslateHttp } from './note-translate-http.js';
+import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createPagesHttp } from './pages-http.js';
@@ -83,6 +84,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createPublicDocumentsHttp(resources, config))
 		.route('/', createEmojiImagesHttp())
 		.route('/', createAvatarImagesHttp(resources, config))
+		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {

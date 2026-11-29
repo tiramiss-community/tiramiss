@@ -1,0 +1,371 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/core/entities/NoteEntityService.ts",
+      "gitBlob": "f648e5769409b5af17fc762803ae98bf0c17036a",
+      "sha256": "a8ca00a7f5ff1206db352b7f08a82d0efe3e443be15ca5f38e2f696e969dbc00"
+    },
+    {
+      "path": "packages/backend/src/core/ReactionService.ts",
+      "gitBlob": "5098460e4bbbcb2df00e1404fcffad63748c53af",
+      "sha256": "a8ac0d195fc7995af73d11e5c88aa4de3813b69e568f3e38ce1fad8530553545"
+    },
+    {
+      "path": "packages/backend/src/core/ReactionsBufferingService.ts",
+      "gitBlob": "864fc18cce2befbeadf84f76aabac250aa3572d7",
+      "sha256": "e187e9afdf51eb3e9b602db85860ca86524a633399d473950260253efd45ffa3"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/notes/state.ts",
+      "gitBlob": "4c1eb865426f3f1d73e2e10bc4e10cf243dc8a45",
+      "sha256": "9ec9df8b5d56ea36689ee06d12a2cba6b710433dcc36d41fb95f084ed6b86790"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/notes/show-partial-bulk.ts",
+      "gitBlob": "a03dd9fb70b31986fffca445b93cb8019a2964f8",
+      "sha256": "95f895a49331cc705282156edd61d4067938aa0065397274fd49ba8bb39edd5e"
+    }
+  ],
+  "corpusSha256": "2f19bdc09dfd1a25672958674ae395ed72f016a034cd59bc67199e2763c6bf46",
+  "doubles": [
+    "Pinned endpoint callbacks, AJV schemas, NoteEntityService.fetchDiffs/isVisibleForMe and reaction conversion execute from Git blobs. PG repositories, Redis buffering, emoji URL lookup and actor/access facts use explicit corpus doubles. HTTP envelope uses pinned ApiCallService access metadata and existing gate contract; no full upstream server."
+  ],
+  "access": {
+    "state": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "show-partial-bulk": {
+      "requireCredential": false,
+      "kind": null
+    }
+  },
+  "cases": [
+    {
+      "id": "state-root",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-thread",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-private",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-missing",
+      "status": 500,
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "state-own-favorite",
+      "status": 200,
+      "result": {
+        "isFavorited": true,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-other-favorite",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-root-muted",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": true
+      }
+    },
+    {
+      "id": "state-thread-muted",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": true
+      }
+    },
+    {
+      "id": "state-wrong-thread",
+      "status": 200,
+      "result": {
+        "isFavorited": false,
+        "isMutedThread": false
+      }
+    },
+    {
+      "id": "state-guest",
+      "status": 401,
+      "error": "CREDENTIAL_REQUIRED"
+    },
+    {
+      "id": "state-invalid",
+      "status": 400,
+      "error": "INVALID_PARAM"
+    },
+    {
+      "id": "bulk-public",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-duplicates-missing",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-missing",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-empty",
+      "status": 400,
+      "error": "INVALID_PARAM"
+    },
+    {
+      "id": "bulk-100",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-101",
+      "status": 400,
+      "error": "INVALID_PARAM"
+    },
+    {
+      "id": "bulk-invalid",
+      "status": 400,
+      "error": "INVALID_PARAM"
+    },
+    {
+      "id": "bulk-specified-guest",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-specified-outsider",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-specified-author",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-followers-guest",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-followers-outsider",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-followers-author",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-specified-recipient",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-following",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-reply",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-mention",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-remote-viewer",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-guest-none",
+      "status": 200,
+      "result": []
+    },
+    {
+      "id": "bulk-guest-local-remote",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-guest-signin-author",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-buffer",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {
+            "👍": 2,
+            ":local@.:": 1,
+            ":wave@emoji.test:": 5
+          },
+          "reactionEmojis": {
+            "wave@emoji.test": "https://emoji.test/wave.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bulk-buffer-disabled",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {
+            "👍": 2
+          },
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-buffer-zero",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {},
+          "reactionEmojis": {}
+        }
+      ]
+    },
+    {
+      "id": "bulk-buffer-error",
+      "status": 500,
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "state-db-error",
+      "status": 500,
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "bulk-db-error",
+      "status": 500,
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "bulk-buffer-hex",
+      "status": 200,
+      "result": [
+        {
+          "id": "targetnote",
+          "reactions": {
+            "👍": 18
+          },
+          "reactionEmojis": {}
+        }
+      ]
+    }
+  ]
+}
