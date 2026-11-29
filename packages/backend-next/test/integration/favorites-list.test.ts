@@ -84,10 +84,10 @@ test('pinned endpoint and favorite pack use the same real PG owner/page/wrapper 
 		let stdout = '';
 		let stderr = '';
 		child.stdout!.on('data', chunk => {
-			stdout += chunk; 
+			stdout += chunk;
 		});
 		child.stderr!.on('data', chunk => {
-			stderr += chunk; 
+			stderr += chunk;
 		});
 		child.on('error', reject);
 		child.on('close', code => code === 0 ? resolve(stdout) : reject(new Error(stderr)));

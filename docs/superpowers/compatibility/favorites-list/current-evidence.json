@@ -87,5 +87,16 @@
         "exitCode": 0
       }
     ]
+  },
+  "formatOnlyCorrection": {
+    "reason": "Remove trailing whitespace in two callback bodies; no behavior change. Original measurement inputs remain historical.",
+    "inputs": {
+      "packages/backend-next/test/integration/favorites-list.test.ts": "b7b8237ec8bb83d4be2e7bf40ddbaa0eeab29ed38e5c895c6e621a97e6873bbd"
+    },
+    "shipping": {
+      "exitCode": 0,
+      "log": "/tmp/b487-format-shipping.log",
+      "logSha256": "56dbd69234cb3cf84188e1aadbf074b343ca5988d6885a62844e6c9abb2c2c53"
+    }
   }
 }
