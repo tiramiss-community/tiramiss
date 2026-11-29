@@ -1519,6 +1519,90 @@
     }
   ],
   "overrides": {
+    "api:reversi/games": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "5c90081fa4fb98be9e53970e038cc975b777a207",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis41件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機。参加者emojiは要求された名前・正規化hostだけ取得し空なら省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "api:reversi/show-game": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "5c90081fa4fb98be9e53970e038cc975b777a207",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis41件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機。参加者emojiは要求された名前・正規化hostだけ取得し空なら省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "api:reversi/verify": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "5c90081fa4fb98be9e53970e038cc975b777a207",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis41件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機。参加者emojiは要求された名前・正規化hostだけ取得し空なら省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "packer:ReversiGameEntityService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "5c90081fa4fb98be9e53970e038cc975b777a207",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis41件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機。参加者emojiは要求された名前・正規化hostだけ取得し空なら省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [
