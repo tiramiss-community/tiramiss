@@ -1,0 +1,22 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sampleCount": 202,
+  "requests": [
+    { "id": "full", "length": 1000 },
+    { "id": "first", "length": 1 },
+    { "id": "fraction", "length": 1.9 },
+    { "id": "negative", "length": -1 },
+    { "id": "empty", "length": 0 },
+    { "id": "string", "length": "2" },
+    { "id": "null", "length": null },
+    { "id": "boolean", "length": true },
+    { "id": "array", "length": [2] },
+    { "id": "object", "length": {} },
+    { "id": "omitted" },
+    { "length": 2 },
+    { "id": 1, "length": 2 },
+    { "id": "", "length": 2 },
+    {}, null, [], 0, "request", true
+  ],
+  "actors": ["guest", "native", "read-account-app"]
+}

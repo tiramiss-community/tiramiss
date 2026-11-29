@@ -1,0 +1,139 @@
+{
+  "issue": 468,
+  "baseCommit": "db4ddace2e58c863648673473688b25cd0458187",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "measuredWorkingTree": true,
+  "scope": "No runtime changes. Literal pinned Connection, both channel definitions and both producer methods with explicit doubles compare same-clock immediate/periodic samples, 40 history requests and 3 actor lifecycles. New real PG/Redis/BullMQ/listening WebSocket integration covers simultaneous three-token-class subscriptions and cleanup using deterministic metrics/interval doubles. Existing process tests separately exercise real OS stats and normal HTTP entry/SIGTERM plus real queue administration and pending-work drain. No upstream full-server or actual OS failure comparison is claimed.",
+  "environment": {
+    "worktree": "/tmp/tiramiss-stats468",
+    "composeProject": "tira-stats468",
+    "postgresPort": 55468,
+    "redisPort": 56368,
+    "node": "v26.13.1",
+    "pnpm": "12.9.1"
+  },
+  "inputSha256": {
+    "packages/backend-next/package.json": "eb021e154ce11b36cb911fcaa66480cbed3ef10e41167b519442a770e30b2279",
+    "pnpm-lock.yaml": "5c39ac74512971b35f5193b421afe3475b854fca07180376e1e1d60a6c9eb4f7",
+    "packages/backend-next/src/platform/server-stats.ts": "e8a4f17f322299c5885785af25f90f5b7f892facdbd7633f1def6ccca5f097e1",
+    "packages/backend-next/src/platform/queue-stats.ts": "cd4a2afb354fd240fea890a111051739bd3be375d6d364d2d9d161fbd8c9a98a",
+    "packages/backend-next/src/modules/stream/registry.ts": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
+    "packages/backend-next/src/modules/stream/connection.ts": "3c97f8b12787110fd950f69ec2e30c988cffd9814af7de16b1cea250b8135445",
+    "packages/backend-next/src/modules/stream/channel.ts": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
+    "packages/backend-next/src/platform/streaming-server.ts": "c99539ceb98dd9508bb1ab71f87a6f5521ed5448a31bf593dd0185ed6ade25b9",
+    "packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+    "packages/backend-next/src/composition/queue-http.ts": "73de8168153882e05e242e55406662fc6d3cf0f74ec0e8d8f5c0785082902dcb",
+    "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
+    "packages/backend-next/test/unit/stream/stats-channels.test.ts": "f9067d182c9782a0279822e5171ed6bd6761a22af49183fd92936778c74bd04d",
+    "packages/backend-next/test/integration/stats-channels.test.ts": "78bdf234d3264bf93beabb0455a2b84412cd801f0dcc93f0ca5a5134260f89a3",
+    "packages/backend-next/test/integration/queue-stats.test.ts": "e1fe945d5304a3cccac5a7c962f48c46bb6ce468de7b8768e2dd69c9344b3a2e",
+    "packages/backend-next/test/processes/server-stats.test.ts": "f1eadf04f1e9934edff6ca6fe2d2e37c7f2f5a6f69b58ac6f28a7213e311067b",
+    "packages/backend-next/test/processes/queue-admin.test.ts": "b468f45e67dceafaaec0079ce9c35b9a8a247722451549bc6fb308f620ee21d0",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/process.ts": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
+    "docs/superpowers/compatibility/stats-channels/corpus.json": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
+    "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "fe9b9d2a7bb9f737d9dfe3b60a10b4da7fde139c02e028f60be8cd52bb306a17",
+    "docs/superpowers/compatibility/stats-channels/observations.json": "b24cea1c23b445ed0a2640c7a71bb26651895fef6f764607555db7f4ba447672",
+    "docs/superpowers/compatibility/stats-channels/README.md": "9b5be7b757355e7549f4d925a568da34aa75b509a02ea27e5ef704424f2d539b",
+    "scripts/stats-channels-contract.test.mjs": "cb7ca1444c4a04970e3ed1d3ffe4a6974b3731dffc4b955495e9dc7c4f559dbd"
+  },
+  "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/stats-channels/source-probe.mjs --check",
+      "exitCode": 0,
+      "log": "/tmp/stats468-source.log",
+      "logSha256": "42deea871fc6284196dcb4cbc28c42dae245eac89743ad23c2f64668db2355e4"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
+      "exitCode": 0,
+      "log": "/tmp/stats468-unit.log",
+      "logSha256": "f4c484cf9fc576b82fa3dd970f455d0fb8aa03c1cd8ff0ef36318d850a9c2fc9",
+      "passed": 335
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts test/integration/queue-stats.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/stats468-integration.log",
+      "logSha256": "fcd8ce28f49bb73dbd738de6b3e54b099919282567fe10157ef6bc8ae5547cdf",
+      "passed": 9
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:process test/processes/server-stats.test.ts test/processes/queue-admin.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/stats468-process.log",
+      "logSha256": "2bf99c640515bffd76384da62f761303935a9b1c2b1a168380d8bd5b927aa495",
+      "passed": 14
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next typecheck",
+      "exitCode": 0,
+      "log": "/tmp/stats468-typecheck.log",
+      "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "/tmp/stats468-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "exitCode": 0,
+      "log": "/tmp/stats468-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base db4ddace2e",
+      "exitCode": 0,
+      "log": "/tmp/stats468-shipping.log",
+      "logSha256": "5845985528d33cf426c5f12b1c249b3c7023bcb324bc1f0842b16d03d37b9570"
+    },
+    {
+      "name": "contract",
+      "command": "node --test scripts/stats-channels-contract.test.mjs scripts/server-stats-contract.test.mjs",
+      "exitCode": 0,
+      "passed": 5,
+      "log": "/tmp/stats468-contract.log",
+      "logSha256": "fdc953ae5a0d372d69380fca866ccae7cf6bae1d92b1b8474d44377c550d5c0b"
+    }
+  ],
+  "initialAttempts": [
+    {
+      "command": "pnpm --filter backend-next test test/unit/stream/stats-channels.test.ts",
+      "exitCode": 1,
+      "passed": 4,
+      "failed": 1,
+      "reason": "Fixture started queue sampling before its channel subscription, so immediate queue frame was missed. Held the first metric/count reads until both subscriptions exist; production unchanged. Initial output is in session tool output, not a retained raw log."
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts",
+      "exitCode": 1,
+      "failed": 1,
+      "reason": "Test helper closed HTTP twice; second cleanup raised Server is not running. Memoized helper close; production unchanged. Initial output is in session tool output, not a retained raw log."
+    },
+    {
+      "command": "pnpm --filter backend-next typecheck",
+      "exitCode": 1,
+      "reason": "JSON.parse actor array inferred any; typed test.each input as string[]. Final typecheck succeeded. Initial output is in session tool output, not a retained raw log."
+    }
+  ],
+  "warnings": [
+    "Existing pg concurrent client.query deprecation warning during migration setup."
+  ],
+  "limits": [
+    "Source oracle uses literal pinned methods and explicit metrics/DI/event/QueueEvents/timer doubles, not full upstream HTTP/PG/Redis.",
+    "Joint integration uses deterministic metrics and interval doubles. Existing process tests supply real machine metrics/normal HTTP SIGTERM evidence.",
+    "Maintains single HTTP observer and approved Xev/listener cleanup differences; no persistent history or statistics daemon ownership move.",
+    "No runtime API changes, so legacy backend misskey-js generation and migration checks are not applicable.",
+    "Independent review and PR publication are parent-agent gates, not claimed by this receipt."
+  ]
+}
