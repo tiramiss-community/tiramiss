@@ -315,7 +315,7 @@ test('persisted remote notes reach normal post-save packing and WS routing for f
 	const host = 'timeline457.remote.example';
 	await source.getRepository(MiUser).insert({ id: remoteId, host, username: 'remote457', usernameLower: 'remote457' });
 	await source.getRepository(MiUserProfile).insert({ userId: remoteId, userHost: host });
-	await source.getRepository(MiFollowing).insert({ id: seed.codec.newId(Date.now()), followerId: seed.actors.root.id, followeeId: remoteId });
+	await source.getRepository(MiFollowing).insert({ id: seed.codec.newId(Date.now()), followerId: seed.actors.root.id, followerHost: null, followeeId: remoteId, followeeHost: host });
 	const follower = await subscribeAll(seed.actors.root.token);
 	const other = await subscribeAll(seed.actors.administrator.token);
 	const guest = await subscribeAll();
@@ -324,7 +324,7 @@ test('persisted remote notes reach normal post-save packing and WS routing for f
 	// the runtime's post-save work, real packer and Redis publisher without doubles.
 	for (const visibility of ['public', 'home', 'followers'] as const) {
 		const id = seed.codec.newId(Date.now());
-		await source.getRepository(MiNote).insert({ id, userId: remoteId, userHost: host, text: `remote457 ${visibility}`, visibility, localOnly: true });
+		await source.getRepository(MiNote).insert({ id, userId: remoteId, userHost: host, text: `remote457 ${visibility}`, visibility, localOnly: false });
 		const raw = await source.getRepository(MiNote).findOneByOrFail({ id });
 		const note: NewNote = { ...raw, mentionedRemoteUsers: JSON.parse(raw.mentionedRemoteUsers) };
 		resources.notePostSave.start({ noteId: id, userId: remoteId, repliedNoteId: null, renotedNoteId: null, channelId: null, pollExpiresAtMs: null, createdSnapshot: { note, author: { id: remoteId, username: 'remote457', host, isBot: false }, channel: null, reply: null, renote: null, rawNote: { ...raw, reply: null, renote: null } } });
