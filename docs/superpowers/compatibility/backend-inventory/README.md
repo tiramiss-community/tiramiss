@@ -41,6 +41,8 @@ cache優先・1時間TTL・日時復元・参加者snapshot、guest/my一覧、I
 
 runtime の変更、統計 daemon 所有権の移動、Xev 再導入はない。単一 HTTP reader への置換と既存承認差異を維持する。source の full Nest/PG/Redis 比較、汎用プロセス間協調、全 stream や親 #189/#138/#114 の完成は主張しない。他契約と過去の測定結果を維持する。
 
+R4（PR #661）では実 MiApp と appId 付き token を使い、権限を MiApp.permission のみに置いて両 channel を利用できること、逆の権限配置では実 upgrade が401となることを検証した。R1–R3 の「app」は appId:null の MiAuth 形式 access token だった。旧 receipt の bytes は保持し、当時の測定範囲を現行 receipt に訂正して区別する。
+
 ## #194 ModerationLog共通appenderの照合（2026-11-08）
 
 `implementationCommit`を`e03c4fbf2920c8dbec5e798df702265af986d579`へ進めた。`service:ModerationLogService`と`responsibility:instance-moderation:15`（info省略時の空オブジェクト）を`partial`とした。Role・note削除の実装時に記録していなかった`deleteNote`・`updateRole`の種別行には、既存の結合テストを根拠に付けて`partial`とした。queueの種別4行は`verified`のまま、根拠に共通appenderを加えた。全行の監査A/B・担当domain・本家source/lineは維持する。
