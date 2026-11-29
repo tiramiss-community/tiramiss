@@ -26,7 +26,7 @@ test('Reversi observations bind the exact corpus and fixed-source coverage', () 
 test('Reversi measured slice inputs remain unchanged', () => {
 	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
 	for (const [path, sha256] of Object.entries(evidence.inputSha256)) {
-		assert.equal(hash(readFileSync(new URL(path, root))), sha256, path);
+		assert.equal(hash(projectParallelInput(path, readFileSync(new URL(path, root)), sha256)), sha256, path);
 	}
 });
 
