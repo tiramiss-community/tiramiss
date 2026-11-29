@@ -1,4 +1,4 @@
-# local / hybrid / global timeline channel（#456）
+# local / hybrid / global timeline channel（#456・#457）
 
 本家 `8e07cf085adf7009583d234a208e30436f020e26` の3 channel、共通Channelの判定、`NoteStreamingHidingService` とNoteEntityServiceのliteral hideメソッドを `upstream-probe.mjs` で実行し、148入力・出力とGit blob IDを `source-cases.json` に保存する。新実装から期待値を作らない。本家側のNest、Role取得、reaction照会、transport/cacheはdoubleであり、本家full serverのPG/Redis/WebSocket比較ではない。
 
@@ -40,3 +40,22 @@ BACKEND_NEXT_TEST_DB_PORT=55456 BACKEND_NEXT_TEST_REDIS_PORT=56456 \
 ```
 
 probeの`OUTPUT_FILE`で再測定先を変えられる。本件は#456の3 channelの範囲。HTTP timeline、他channel、#185/#189全体、#176/#127の投稿完成、切替#139は未完了。[既存stream比較資料](../README.md)の常時clone・frame上限・本文hide用following照会などの既知差異を引き継ぐ。CHANGELOG候補: 新バックエンドでlocal・hybrid・globalタイムラインのストリーミング購読に対応。
+
+## #457 通常接続の比較と完了範囲
+
+#650で実装済みの比較を再利用し、channel実装・homeの共通filterは変更しない。#457の完了条件と対応する証拠は次の通り。
+
+| 完了条件 | 固定本家との比較 | 実際の新実装経路 |
+| --- | --- | --- |
+| 認証・Role拒否の非購読、解除 | 148 source観測と`timelines.test.ts`。権限取得中の順序は`streaming-lifecycle.test.ts` | `timeline-websocket.test.ts`の実PG認証・Role/期限切れ・再接続・disconnect。通常`openPostingWebSocket`で観測 |
+| filter・payload | 3 channelの148観測を`timeline-source-websocket.test.ts`でwire JSON全体と直接比較 | HTTP notes/createからreply/pure renote/quote、mute/block/renote mute、閲覧者別myReaction、following/非following/匿名へ配信 |
+| local/remote・公開範囲 | 同じ固定fixtureのhost/visibilityとhome共通policyを比較 | HTTP public/followersに加えhome/specified、保存済みremoteのpublic/home/followersをpost-saveからpack・実Redis・WSへ通す |
+| 添付と接続経路の差 | 固定fixtureのwithFiles/withReplies/withRenotes | 所有者付きDriveFileをPGへ準備し、HTTP notes/create(fileIds)の保存・pack・producerを通して独立購読へ配信。ファイルのID/URL/typeをwireで照合 |
+
+追加2テストの非配信確認は固定sleepを使わない。先行post-saveの完了後、同じpublisherからHTTP public投稿を送り、各socketのglobalTimelineでそのIDを受信してからping/pongで先行frameを読み終える。サーバーは同一socketの配送を直列処理するため、先行するremote/private投稿の処理完了後に結果を検査できる。
+
+remoteは通常のHTTP認証投稿ではない。現在の製品コードで`notePostSave.start`を呼ぶ入口は`composition/note-routes.ts`のローカルnotes/createだけで、remote ingestは未接続（#195）。追加テストはPGへ実remote User/Profile/Following/Noteを保存し、保存済み行から本物のpost-save契約に必要なcaptured snapshotを組み立て、runtimeのpost-saveへ渡す。snapshotを直接publisherへ渡す#650の限定ケースから、本物のreader・packer・通知producer・Redis・通常WSまで検証範囲を広げる。remote受信入口からの縦断、本家full server、Drive upload/外部storage取得の完成は主張しない。匿名remote非配信は既定UGC=`local`の結果であり、認証済み非followingへのpublic配信とは区別する。reaction行の準備境界も#650から維持する。
+
+2026-11-29、基点`a3f512dfe9`、専用Compose `tiramiss-timeline457`（PG55457/Redis57457）で、固定source単体151件と実PG/Redis/WSの上記3ファイル17件を実行。build/typecheckとshippingも検査する。148 source観測の内容・hash・旧測定日は変更しない。対象は#457の3 channel比較であり、親#189・#185・#114や投稿/受信全体の完成には換算しない。
+
+再実行は上記コマンドのCompose名を`tiramiss-timeline457`、portを55457/57457へ替える。新たな仕様差異は追加していない。

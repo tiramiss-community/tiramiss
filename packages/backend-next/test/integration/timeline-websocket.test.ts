@@ -4,7 +4,7 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
-import { MiBlocking, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiRole, MiRoleAssignment, MiUserProfile } from 'backend-upstream/entities';
+import { MiBlocking, MiDriveFile, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { createTestDatabase } from '../helpers/database.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
@@ -15,6 +15,7 @@ import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createPostingStream } from '../../src/platform/posting-stream.js';
 import type { Server } from 'node:http';
+import type { NewNote } from '../../src/modules/note/public.js';
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
@@ -261,4 +262,90 @@ test('real producer preserves reply, file, renote and remote routing options for
 	await publisher.notes(file);
 	await vi.waitFor(() => expect(delivered(viewer, file.id)).toHaveLength(11));
 	viewer.socket.terminate();
+});
+
+// The public local note is queued after each earlier publication on every socket.
+// Its receipt and the following pong make negative assertions independent of sleeps.
+async function drainNotes(clients: Awaited<ReturnType<typeof subscribeAll>>[]) {
+	const barrier = await post({ text: 'timeline457 publication barrier' });
+	await vi.waitFor(() => {
+		for (const client of clients) {
+			expect(delivered(client, barrier.id)).toContain('globalTimeline');
+		}
+	});
+	await Promise.all(clients.map(client => new Promise<void>(resolve => {
+		client.socket.once('pong', () => resolve());
+		client.socket.ping();
+	})));
+}
+
+test('HTTP file-backed and restricted posts preserve packed payloads and per-channel visibility', async () => {
+	const self = await subscribeAll(seed.actors.ordinary.token);
+	const follower = await subscribeAll(seed.actors.root.token);
+	const other = await subscribeAll(seed.actors.administrator.token);
+	const guest = await subscribeAll();
+	for (const channel of channels) {
+		await follower.channel(channel, `${channel}-files`, { withFiles: true });
+	}
+	const fileId = seed.codec.newId(Date.now());
+	// Upload is outside this channel comparison; notes/create validates the stored owner's file.
+	await source.getRepository(MiDriveFile).insert({ id: fileId, userId: seed.actors.ordinary.id, md5: '0'.repeat(32), name: 'timeline457.png', type: 'image/png', size: 1, storedInternal: false, url: 'https://media.example/timeline457.png', properties: { width: 1, height: 1 } });
+	const file = await post({ text: 'timeline457 file', fileIds: [fileId] });
+	const home = await post({ text: 'timeline457 home', visibility: 'home' });
+	const direct = await post({ text: 'timeline457 direct', visibility: 'specified', visibleUserIds: [seed.actors.root.id] });
+	await drainNotes([self, follower, other, guest]);
+	expect(delivered(follower, file.id)).toEqual(channels.flatMap(channel => [channel, `${channel}-files`]).sort());
+	for (const message of follower.messages.filter(message => message.body?.body?.id === file.id)) {
+		expect(message.body.body).toMatchObject({ id: file.id, text: file.text, userId: seed.actors.ordinary.id, visibility: 'public', fileIds: [fileId], files: [{ id: fileId, name: 'timeline457.png', type: 'image/png', url: 'https://media.example/timeline457.png' }] });
+	}
+	for (const note of [home, direct]) {
+		expect(delivered(self, note.id)).toEqual(['hybridTimeline']);
+		expect(delivered(follower, note.id)).toEqual(['hybridTimeline']);
+		expect(delivered(other, note.id)).toEqual([]);
+		expect(delivered(guest, note.id)).toEqual([]);
+	}
+	for (const client of [self, follower, other, guest]) {
+		client.socket.terminate();
+	}
+});
+
+test('persisted remote notes reach normal post-save packing and WS routing for followed and unrelated viewers', async () => {
+	const errors = vi.spyOn(resources.logger, 'error');
+	const remoteId = seed.codec.newId(Date.now());
+	const host = 'timeline457.remote.example';
+	await source.getRepository(MiUser).insert({ id: remoteId, host, username: 'remote457', usernameLower: 'remote457' });
+	await source.getRepository(MiUserProfile).insert({ userId: remoteId, userHost: host });
+	await source.getRepository(MiFollowing).insert({ id: seed.codec.newId(Date.now()), followerId: seed.actors.root.id, followeeId: remoteId });
+	const follower = await subscribeAll(seed.actors.root.token);
+	const other = await subscribeAll(seed.actors.administrator.token);
+	const guest = await subscribeAll();
+	const notes: { id: string; visibility: string }[] = [];
+	// No remote ingress calls this boundary yet. Seed its persisted input, then use
+	// the runtime's post-save work, real packer and Redis publisher without doubles.
+	for (const visibility of ['public', 'home', 'followers'] as const) {
+		const id = seed.codec.newId(Date.now());
+		await source.getRepository(MiNote).insert({ id, userId: remoteId, userHost: host, text: `remote457 ${visibility}`, visibility, localOnly: true });
+		const raw = await source.getRepository(MiNote).findOneByOrFail({ id });
+		const note: NewNote = { ...raw, mentionedRemoteUsers: JSON.parse(raw.mentionedRemoteUsers) };
+		resources.notePostSave.start({ noteId: id, userId: remoteId, repliedNoteId: null, renotedNoteId: null, channelId: null, pollExpiresAtMs: null, createdSnapshot: { note, author: { id: remoteId, username: 'remote457', host, isBot: false }, channel: null, reply: null, renote: null, rawNote: { ...raw, reply: null, renote: null } } });
+		await resources.notePostSave.idle();
+		notes.push({ id, visibility });
+	}
+	await drainNotes([follower, other, guest]);
+	for (const note of notes) {
+		expect(delivered(follower, note.id)).toEqual(note.visibility === 'public' ? ['globalTimeline', 'hybridTimeline'] : ['hybridTimeline']);
+		for (const client of [other, guest]) {
+			// The default guest UGC policy is local; signed-in unrelated viewers see public remote notes.
+			expect(delivered(client, note.id)).toEqual(client === other && note.visibility === 'public' ? ['globalTimeline'] : []);
+		}
+		for (const message of follower.messages.filter(message => message.body?.body?.id === note.id)) {
+			expect(message.body.body).toMatchObject({ id: note.id, text: `remote457 ${note.visibility}`, visibility: note.visibility, userId: remoteId, user: { id: remoteId, host }, fileIds: [], files: [] });
+			expect(message.body.body).not.toHaveProperty('isHidden');
+		}
+	}
+	expect(errors).not.toHaveBeenCalled();
+	errors.mockRestore();
+	for (const client of [follower, other, guest]) {
+		client.socket.terminate();
+	}
 });
