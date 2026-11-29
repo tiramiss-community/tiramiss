@@ -41,3 +41,18 @@ test('historical readers retain the text representation for UTF-8 inputs', () =>
 	assert.equal(projectRecordedChanges(records, 'a猫AAde猫', sha(changes[0].current)), changes[0].current);
 	assert.equal(projectRecordedChanges(records, 'a猫AAdeg'), 'a猫AAdeg');
 });
+
+test('a recorded shortcut across merge bases preserves the intermediate measured input', () => {
+	const step = (previous, insert) => ({
+		previousSha256: sha(previous),
+		currentSha256: sha(previous + insert),
+		patches: [{ offset: Buffer.byteLength(previous), previous: '', insert }],
+	});
+	const history = [step('a', 'bc'), step('ab', 'c'), step('a', 'b')];
+	for (const ordered of [history, [...history].reverse()]) {
+		assert.equal(projectRecordedChanges(ordered, 'abc', sha('ab')), 'ab');
+		assert.equal(projectRecordedChanges(ordered, 'abc', sha('a')), 'a');
+		assert.equal(projectRecordedChanges(ordered, 'abXc', sha('ab')), 'abXc');
+		assert.equal(projectRecordedChanges(ordered, 'abc', sha('aX')), 'abc');
+	}
+});

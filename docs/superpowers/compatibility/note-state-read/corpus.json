@@ -1,0 +1,544 @@
+{
+  "doubles": [
+    "Pinned endpoint callbacks, AJV schemas, NoteEntityService.fetchDiffs/isVisibleForMe and reaction conversion execute from Git blobs. PG repositories, Redis buffering, emoji URL lookup and actor/access facts use explicit corpus doubles. HTTP envelope uses pinned ApiCallService access metadata and existing gate contract; no full upstream server."
+  ],
+  "cases": [
+    {
+      "id": "state-root",
+      "operation": "state",
+      "note": {}
+    },
+    {
+      "id": "state-thread",
+      "operation": "state",
+      "note": {
+        "threadId": "threadroot"
+      }
+    },
+    {
+      "id": "state-private",
+      "operation": "state",
+      "note": {
+        "visibility": "specified"
+      }
+    },
+    {
+      "id": "state-missing",
+      "operation": "state",
+      "note": null
+    },
+    {
+      "id": "state-own-favorite",
+      "operation": "state",
+      "favorites": [
+        {
+          "id": "fav",
+          "noteId": "targetnote",
+          "userId": "viewer"
+        }
+      ]
+    },
+    {
+      "id": "state-other-favorite",
+      "operation": "state",
+      "favorites": [
+        {
+          "id": "fav",
+          "noteId": "targetnote",
+          "userId": "other"
+        }
+      ]
+    },
+    {
+      "id": "state-root-muted",
+      "operation": "state",
+      "mutings": [
+        {
+          "id": "mute",
+          "threadId": "targetnote",
+          "userId": "viewer"
+        }
+      ]
+    },
+    {
+      "id": "state-thread-muted",
+      "operation": "state",
+      "note": {
+        "threadId": "threadroot"
+      },
+      "mutings": [
+        {
+          "id": "mute",
+          "threadId": "threadroot",
+          "userId": "viewer"
+        }
+      ]
+    },
+    {
+      "id": "state-wrong-thread",
+      "operation": "state",
+      "note": {
+        "threadId": "threadroot"
+      },
+      "mutings": [
+        {
+          "id": "mute",
+          "threadId": "targetnote",
+          "userId": "viewer"
+        }
+      ]
+    },
+    {
+      "id": "state-guest",
+      "operation": "state",
+      "viewer": null
+    },
+    {
+      "id": "state-invalid",
+      "operation": "state",
+      "input": {
+        "noteId": "invalid-id"
+      }
+    },
+    {
+      "id": "bulk-public",
+      "operation": "show-partial-bulk",
+      "viewer": null
+    },
+    {
+      "id": "bulk-duplicates-missing",
+      "operation": "show-partial-bulk",
+      "input": {
+        "noteIds": [
+          "missing",
+          "targetnote",
+          "targetnote"
+        ]
+      }
+    },
+    {
+      "id": "bulk-missing",
+      "operation": "show-partial-bulk",
+      "note": null
+    },
+    {
+      "id": "bulk-empty",
+      "operation": "show-partial-bulk",
+      "input": {
+        "noteIds": []
+      }
+    },
+    {
+      "id": "bulk-100",
+      "operation": "show-partial-bulk",
+      "input": {
+        "noteIds": [
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote"
+        ]
+      }
+    },
+    {
+      "id": "bulk-101",
+      "operation": "show-partial-bulk",
+      "input": {
+        "noteIds": [
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote",
+          "targetnote"
+        ]
+      }
+    },
+    {
+      "id": "bulk-invalid",
+      "operation": "show-partial-bulk",
+      "input": {
+        "noteIds": [
+          "invalid-id"
+        ]
+      }
+    },
+    {
+      "id": "bulk-specified-guest",
+      "operation": "show-partial-bulk",
+      "viewer": null,
+      "note": {
+        "visibility": "specified"
+      }
+    },
+    {
+      "id": "bulk-specified-outsider",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "specified"
+      }
+    },
+    {
+      "id": "bulk-specified-author",
+      "operation": "show-partial-bulk",
+      "viewer": "author",
+      "note": {
+        "visibility": "specified"
+      }
+    },
+    {
+      "id": "bulk-followers-guest",
+      "operation": "show-partial-bulk",
+      "viewer": null,
+      "note": {
+        "visibility": "followers"
+      }
+    },
+    {
+      "id": "bulk-followers-outsider",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "followers"
+      }
+    },
+    {
+      "id": "bulk-followers-author",
+      "operation": "show-partial-bulk",
+      "viewer": "author",
+      "note": {
+        "visibility": "followers"
+      }
+    },
+    {
+      "id": "bulk-specified-recipient",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "specified",
+        "visibleUserIds": [
+          "viewer"
+        ]
+      }
+    },
+    {
+      "id": "bulk-following",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "followers"
+      },
+      "following": true
+    },
+    {
+      "id": "bulk-reply",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "followers",
+        "replyUserId": "viewer"
+      }
+    },
+    {
+      "id": "bulk-mention",
+      "operation": "show-partial-bulk",
+      "note": {
+        "visibility": "followers",
+        "mentions": [
+          "viewer"
+        ]
+      }
+    },
+    {
+      "id": "bulk-remote-viewer",
+      "operation": "show-partial-bulk",
+      "viewer": "remote",
+      "note": {
+        "visibility": "followers",
+        "userHost": "remote.test"
+      }
+    },
+    {
+      "id": "bulk-guest-none",
+      "operation": "show-partial-bulk",
+      "viewer": null,
+      "ugc": "none"
+    },
+    {
+      "id": "bulk-guest-local-remote",
+      "operation": "show-partial-bulk",
+      "viewer": null,
+      "ugc": "local",
+      "note": {
+        "userHost": "remote.test"
+      }
+    },
+    {
+      "id": "bulk-guest-signin-author",
+      "operation": "show-partial-bulk",
+      "viewer": null,
+      "authorSignin": true
+    },
+    {
+      "id": "bulk-buffer",
+      "operation": "show-partial-bulk",
+      "buffering": true,
+      "note": {
+        "reactions": {
+          "like": 2,
+          "\ud83d\udc4d": 1,
+          ":local:": 1,
+          ":wave@emoji.test:": 2,
+          "zero": 0
+        }
+      },
+      "deltas": {
+        "like": -1,
+        ":wave@emoji.test:": 3,
+        "negative": -2
+      },
+      "emoji": true
+    },
+    {
+      "id": "bulk-buffer-disabled",
+      "operation": "show-partial-bulk",
+      "note": {
+        "reactions": {
+          "like": 2
+        }
+      },
+      "deltas": {
+        "like": 5
+      }
+    },
+    {
+      "id": "bulk-buffer-zero",
+      "operation": "show-partial-bulk",
+      "buffering": true,
+      "note": {
+        "reactions": {
+          "like": 2
+        }
+      },
+      "deltas": {
+        "like": -2
+      }
+    },
+    {
+      "id": "bulk-buffer-error",
+      "operation": "show-partial-bulk",
+      "buffering": true,
+      "fail": "buffer"
+    },
+    {
+      "id": "state-db-error",
+      "operation": "state",
+      "fail": "note"
+    },
+    {
+      "id": "bulk-db-error",
+      "operation": "show-partial-bulk",
+      "fail": "note"
+    },
+    {
+      "id": "bulk-buffer-hex",
+      "operation": "show-partial-bulk",
+      "buffering": true,
+      "note": {
+        "reactions": {
+          "like": 2
+        }
+      },
+      "deltas": {
+        "like": "0x10"
+      }
+    }
+  ]
+}

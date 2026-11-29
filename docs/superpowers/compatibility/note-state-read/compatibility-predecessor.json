@@ -1,0 +1,32 @@
+{
+  "baseline": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "2b77b9216f65ec2f4985c4a51591d729f81ec8cd4f327640db7ca8109a258b24",
+      "currentSha256": "7d5a6e533bcab168bbcd725dec7adf712062cf4be86f63fc916ead07dee4b6f1",
+      "patches": [
+        {
+          "offset": 1202,
+          "previous": "",
+          "insert": "import { createNoteStateReadHttp } from './note-state-read-http.js';\n"
+        },
+        {
+          "offset": 3609,
+          "previous": "",
+          "insert": "\t\t.route('/', createNoteStateReadHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "54c7dc890878e810002ea97dc03980fb8f1dcb91f4a53651a0550f8ccd154705",
+      "currentSha256": "d88aad76842857bc1fc88867268ce9962d3a622bafbc4788147ae114802abea0",
+      "patches": [
+        {
+          "offset": 2321,
+          "previous": "",
+          "insert": " '/api/notes/state', '/api/notes/show-partial-bulk',"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "issue": 482,
+  "recordedAt": "2026-11-29T03:25:02.311026+00:00",
+  "baseline": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "historicalRecord": {
+    "path": "docs/superpowers/compatibility/note-state-read/pre-composition-evidence.json",
+    "sha256": "1c025074de05fe67075bb9fc6f0143f6fd3b94551322f6f1405996b662c5a8c5",
+    "capturedThroughRevision": "80871e1c99b06abae6d7c7ccad83db3b859da7a9",
+    "interpretation": "Archived verbatim. Its superseded predecessor, contract-script and global inventory snapshots describe earlier evidence-recording states; they are not current proof bindings or new runtime reruns."
+  },
+  "runtimeValidation": {
+    "initialBuildAndTypecheckRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b",
+    "lastTargetedRuntimeRevision": "9980eb6da43af48e4abb9ffe25f29ce89ab153d3",
+    "runtimeAndTestInputsUnchangedSinceThatRevision": {
+      "packages/backend-next/src/modules/note-state-read/public.ts": "73fd2a486c0ca351a5adaa8f38cdab8094b99a83beedd5a063d157acdc9a9ed3",
+      "packages/backend-next/src/platform/database/note-state-read.ts": "82a998dc68a5f069dc0139464ef865f899cd61987e2598f60deea1765fa42a97",
+      "packages/backend-next/src/http/note-state-read-api.ts": "bc53c0a635c5700f7eec521b7631429a1bb464390e11e905c7c53fce3b53c06c",
+      "packages/backend-next/src/composition/note-state-read-http.ts": "e99bd7b181850d584b6fefcd15a5cd6abb8763220dbeb614ab47f228d94fdce6",
+      "packages/backend-next/src/composition/http-app.ts": "7d5a6e533bcab168bbcd725dec7adf712062cf4be86f63fc916ead07dee4b6f1",
+      "packages/backend-next/src/modules/note/visibility.ts": "080959f6d408e42f5ca1156a1c2737096dcc30ab9ce45253323ba449870575ec",
+      "packages/backend-next/src/modules/note/reactions.ts": "91f9e37b8f6888a814972cc1e222461622533426d4147ac3cac4707c6f183f1a",
+      "packages/backend-next/src/modules/note/render-note.ts": "d35488e853520da9f815311d899922c87a08d28a1f18985940d749394a67e199",
+      "packages/backend-next/test/integration/note-state-read.test.ts": "2f6ecf33349ea8d6d43330154443ca966673fdc29a788ff83956d89b8bc31e8c",
+      "packages/backend-next/test/unit/note-state-read/read.test.ts": "d5fc9d973c1ec53613be43276db207642b8b7bdc761b00ab2f09a88e6aedc20e",
+      "packages/backend-next/test/unit/composition/http-app.test.ts": "d88aad76842857bc1fc88867268ce9962d3a622bafbc4788147ae114802abea0"
+    },
+    "fixedSourceCases": 39,
+    "lastTargetedReruns": [
+      {
+        "command": "pnpm --filter backend-next test test/unit/note-state-read test/unit/composition/http-app.test.ts test/unit/note/render-note.test.ts",
+        "passed": 39,
+        "path": "/tmp/482-unit-remapped-routes.log",
+        "sha256": "04a8e39b5466f95f095406f6b51e900f61cafc854d5f1df43c6efc3dc904ceb4",
+        "exitCode": 0
+      },
+      {
+        "command": "pnpm --filter backend-next test:integration test/integration/note-state-read.test.ts",
+        "passed": 41,
+        "path": "/tmp/482-integration-remapped-routes.log",
+        "sha256": "61357f1c4ca11ff957bc62552d0fd9bdb310602711d0f467240f157615d63236",
+        "exitCode": 0
+      }
+    ],
+    "note": "Later changes affect only compatibility proof traversal, finite bridge records, owned inventory-row placement and evidence documents. No later runtime or integration rerun is claimed."
+  },
+  "currentProof": {
+    "revision": "80871e1c99b06abae6d7c7ccad83db3b859da7a9",
+    "inputs": {
+      "scripts/parallel-inputs.mjs": "923181c94d01238125de77871b589fb0b7f50dacd776af5afdfa2789435cd935",
+      "scripts/parallel-inputs-contract.test.mjs": "3e8a394f302ef6b037d0d9212a4783aece85f2a2d26f3479b9ffa231ecb05622",
+      "scripts/note-state-read-contract.test.mjs": "2aefb6d51b020c4bbfc959a6ae10c0e5f98340c9ab2d740ecff9360ddf24dd1e",
+      "docs/superpowers/compatibility/note-state-read/compatibility-predecessor.json": "73b03cacdf1c0981defcdcb61bd0034cbbbf3c100e9e1874d229b0fbcaf86713",
+      "scripts/compatibility-inputs/note-state-read.json": "cefd740e9fcfedca9a19c806c32a54107be2f6015bb5b80f823a16941bc529f4",
+      "docs/superpowers/compatibility/backend-inventory/route-components/favorites-list-at-16705.json": "f9b6d79fa447f013f240e0e2cbe1580f21c2570797bae59ca99e7e6d7b756230",
+      "scripts/compatibility-inputs/favorites-list-at-16705.json": "0cc6ba33a253d6783262f8f2ff124dadce1d0e2f58c00f386d97cc8571f337c7",
+      "docs/superpowers/compatibility/note-state-read/route-composition.json": "c29b73a1de8211df5c1f016f1cb3ca1df20904350586001af9412a0a63cd8b68",
+      "scripts/compatibility-inputs/note-state-read-route.json": "ee35170418582250d2f24c03c0d1a1f77e2c9ea7e8860b9d5587f1beb5033893",
+      "docs/superpowers/compatibility/note-state-read/route-composition-with-public-status.json": "8af9ffe6ce3064a7abd2f5faddc47f9150b5c32da6122e54e238b28fd0ff8c9c",
+      "scripts/compatibility-inputs/note-state-read-route-with-public-status.json": "60857790f80d7b5ae861465231f27497a7443dd02707627f5adddbb9e7ad3e1a"
+    },
+    "inventoryPolicy": "Validate only api:notes/state and api:notes/show-partial-bulk rows plus generator --check. Whole global inventory files are not byte-bound measurement inputs.",
+    "matrix": [
+      {
+        "name": "standalone",
+        "actualMergeParents": [
+          "80871e1c99b06abae6d7c7ccad83db3b859da7a9"
+        ],
+        "testedTree": "d9640d5654a5d03d64543227bddafec1f45d4521",
+        "mergeConflictCount": 0,
+        "routeExpectationSha256": "d88aad76842857bc1fc88867268ce9962d3a622bafbc4788147ae114802abea0",
+        "suites": [
+          "scripts/note-state-read-contract.test.mjs",
+          "scripts/reversi-read-contract.test.mjs",
+          "scripts/drive-attached-notes-contract.test.mjs",
+          "scripts/parallel-inputs-contract.test.mjs"
+        ],
+        "passed": 17,
+        "testLog": {
+          "path": "/tmp/482-standalone-current-contract.log",
+          "sha256": "a46c120237dbcf688a32a7645fe2b47687d36508722c8358caa4ed022283f6f6",
+          "exitCode": 0
+        },
+        "inventoryCommand": "node scripts/backend-contract-inventory.mjs --check",
+        "inventoryLog": {
+          "path": "/tmp/482-standalone-current-inventory.log",
+          "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+          "exitCode": 0
+        }
+      },
+      {
+        "name": "with-654",
+        "actualMergeParents": [
+          "80871e1c99b06abae6d7c7ccad83db3b859da7a9",
+          "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c"
+        ],
+        "testedTree": "03f71f135f4ec5613e4fef2470c3f03f6b9cbef6",
+        "mergeConflictCount": 0,
+        "routeExpectationSha256": "d0d53b00571a9f5eeb8c5cf7a54614df68244bf3e899cc161946a8b5c96de741",
+        "suites": [
+          "scripts/note-state-read-contract.test.mjs",
+          "scripts/reversi-read-contract.test.mjs",
+          "scripts/drive-attached-notes-contract.test.mjs",
+          "scripts/parallel-inputs-contract.test.mjs",
+          "scripts/favorites-list-contract.test.mjs"
+        ],
+        "passed": 20,
+        "testLog": {
+          "path": "/tmp/482-654-latest-contract.log",
+          "sha256": "789a6029ece404d90721e82172afc9c516838084c162799afd8a281b4134e544",
+          "exitCode": 0
+        },
+        "inventoryCommand": "node scripts/backend-contract-inventory.mjs --check",
+        "inventoryLog": {
+          "path": "/tmp/482-654-latest-inventory.log",
+          "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+          "exitCode": 0
+        }
+      },
+      {
+        "name": "with-659",
+        "actualMergeParents": [
+          "80871e1c99b06abae6d7c7ccad83db3b859da7a9",
+          "d02b6a13f6fd05dd6494f93ab49f8863cf1309c5"
+        ],
+        "testedTree": "ceb0f9bb363646f8929c84aea1266a1491720849",
+        "mergeConflictCount": 0,
+        "routeExpectationSha256": "293fda0deb71f1446a5b2702c08f8d200486cb13a63bf15a160a34b1cc08425b",
+        "suites": [
+          "scripts/note-state-read-contract.test.mjs",
+          "scripts/reversi-read-contract.test.mjs",
+          "scripts/drive-attached-notes-contract.test.mjs",
+          "scripts/parallel-inputs-contract.test.mjs",
+          "scripts/public-status-contract.test.mjs",
+          "scripts/server-stats-contract.test.mjs"
+        ],
+        "passed": 26,
+        "testLog": {
+          "path": "/tmp/482-659-latest-contract.log",
+          "sha256": "754eba7e9f2d2919c6f49afe872b175bf62f9ce1380b0a01cab8d54c507bee63",
+          "exitCode": 0
+        },
+        "inventoryCommand": "node scripts/backend-contract-inventory.mjs --check",
+        "inventoryLog": {
+          "path": "/tmp/482-659-latest-inventory.log",
+          "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+          "exitCode": 0
+        }
+      },
+      {
+        "name": "with-654-and-659",
+        "actualMergeParents": [
+          "80871e1c99b06abae6d7c7ccad83db3b859da7a9",
+          "d02b6a13f6fd05dd6494f93ab49f8863cf1309c5",
+          "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c"
+        ],
+        "testedTree": "53d59f9d4020b280f1c2bda4129702e357d2d966",
+        "mergeConflictCount": 0,
+        "routeExpectationSha256": "ade31244c4e1667dff1f9754789d4fc78151947e14cec2021052a5959858ca47",
+        "suites": [
+          "scripts/note-state-read-contract.test.mjs",
+          "scripts/reversi-read-contract.test.mjs",
+          "scripts/drive-attached-notes-contract.test.mjs",
+          "scripts/parallel-inputs-contract.test.mjs",
+          "scripts/favorites-list-contract.test.mjs",
+          "scripts/public-status-contract.test.mjs",
+          "scripts/server-stats-contract.test.mjs"
+        ],
+        "passed": 29,
+        "testLog": {
+          "path": "/tmp/482-654-659-contract.log",
+          "sha256": "8de721dae38139a5104a119dcbbb798308a96648ef024f509214f593ac6d8d79",
+          "exitCode": 0
+        },
+        "inventoryCommand": "node scripts/backend-contract-inventory.mjs --check",
+        "inventoryLog": {
+          "path": "/tmp/482-654-659-inventory.log",
+          "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+          "exitCode": 0
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Pinned callback/method probes use explicit repository/buffer/emoji doubles; no full upstream HTTP server was run.",
+    "Followup matrix runs only compatibility/domain/helper/historical proof suites and inventory checks; it does not renew runtime/PG/Redis measurements.",
+    "Compose tira-round482 uses isolated PG55432/Redis56379; token lastUsedAt remains a shared authentication side effect.",
+    "Existing pg concurrent-query deprecation warnings remain in the runtime integration logs."
+  ]
+}

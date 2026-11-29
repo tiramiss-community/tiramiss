@@ -19,6 +19,7 @@ import { createUserRelationHttp } from './user-relation-http.js';
 import { createPromoHttp } from './promo-http.js';
 import { createReversiHttp } from './reversi-read-http.js';
 import { createNoteTranslateHttp } from './note-translate-http.js';
+import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createPagesHttp } from './pages-http.js';
@@ -55,6 +56,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const app = new Hono({ getPath: getAvatarImagesPath })
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
+		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))

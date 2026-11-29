@@ -4347,6 +4347,44 @@
       "evidenceRevision": "4597043a15692a1a35f60bbc4490a66afef76edd",
       "note": "#449/#450: normal child startup after migration checks restores active dated announcements; named system archiveAnnouncement worker preserves pinned identity, delay and retention and atomically checks ID/active/exact saved deadline/due time. Fixed source9 PostgreSQL cases and source producer/processor with real Redis/BullMQ match saved observations; normal startup/worker tests cover stale/deleted/cancelled dates, duplication, DB retry, failed/completed replacement and enqueue failure; ordinary process restart restores lost reservations. Admin CRUD/cancellation #194, other system handlers/schedulers #199/#200, conservative cutover system rejection #526, parent #193/#199/#114 remain unfinished. Full upstream Nest server not measured."
     },
+    "api:notes/state": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note-state-read/public.ts",
+        "packages/backend-next/src/platform/database/note-state-read.ts",
+        "packages/backend-next/src/http/note-state-read-api.ts",
+        "packages/backend-next/src/composition/note-state-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note-state-read/read.test.ts",
+        "packages/backend-next/test/integration/note-state-read.test.ts",
+        "docs/superpowers/compatibility/note-state-read/README.md",
+        "docs/superpowers/compatibility/note-state-read/observations.json",
+        "docs/superpowers/compatibility/note-state-read/source-probe.mjs"
+      ],
+      "note": "#482: fixed upstream source probe (39 cases) and listening HTTP/PG/Redis verify personal favorite/thread flags, read:account, missing note INTERNAL_ERROR, 1–100 bulk input, duplicate/missing IDs, viewer visibility, buffered reaction/emoji output, and unchanged Note/favorite/mute/buffer storage. Full upstream HTTP server not run. #183/#114 and reaction producers remain unfinished.",
+      "evidenceRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b"
+    },
+    "api:notes/show-partial-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note-state-read/public.ts",
+        "packages/backend-next/src/platform/database/note-state-read.ts",
+        "packages/backend-next/src/http/note-state-read-api.ts",
+        "packages/backend-next/src/composition/note-state-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note-state-read/read.test.ts",
+        "packages/backend-next/test/integration/note-state-read.test.ts",
+        "docs/superpowers/compatibility/note-state-read/README.md",
+        "docs/superpowers/compatibility/note-state-read/observations.json",
+        "docs/superpowers/compatibility/note-state-read/source-probe.mjs"
+      ],
+      "note": "#482: fixed upstream source probe (39 cases) and listening HTTP/PG/Redis verify personal favorite/thread flags, read:account, missing note INTERNAL_ERROR, 1–100 bulk input, duplicate/missing IDs, viewer visibility, buffered reaction/emoji output, and unchanged Note/favorite/mute/buffer storage. Full upstream HTTP server not run. #183/#114 and reaction producers remain unfinished.",
+      "evidenceRevision": "567b73c2e1a1123762b4404a4b906ba296c5bf1b"
+    },
     "api:notes/translate": {
       "status": "verified",
       "implementation": [
