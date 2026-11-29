@@ -56,6 +56,6 @@ probeの`OUTPUT_FILE`で再測定先を変えられる。本件は#456の3 chann
 
 remoteは通常のHTTP認証投稿ではない。現在の製品コードで`notePostSave.start`を呼ぶ入口は`composition/note-routes.ts`のローカルnotes/createだけで、remote ingestは未接続（#381、親#195）。追加テストはPGへ実remote User/Profile/Following/Noteを保存し、保存済み行から本物のpost-save契約に必要なcaptured snapshotを組み立て、runtimeのpost-saveへ渡す。snapshotを直接publisherへ渡す#650の限定ケースから、本物のreader・packer・通知producer・Redis・通常WSまで検証範囲を広げる。remote受信入口からの縦断、本家full server、Drive upload/外部storage取得の完成は主張しない。匿名remote非配信は既定UGC=`local`の結果であり、認証済み非followingへのpublic配信とは区別する。reaction行の準備境界も#650から維持する。
 
-2026-11-29、基点`a3f512dfe9`、専用Compose `tiramiss-timeline457`（PG55457/Redis57457）で、固定source単体151件と実PG/Redis/WSの上記3ファイル17件を実行。build/typecheckとshippingも検査する。148 source観測の内容・hash・旧測定日は変更しない。対象は#457の3 channel比較であり、親#189・#185・#114や投稿/受信全体の完成には換算しない。
+2026-11-29、基点`a3f512dfe9`、専用Compose `tiramiss-timeline457`（PG55457/Redis57457）で、固定source単体151件と実PG/Redis/WSの上記3ファイル17件が成功。独立レビュー後にremote行を`localOnly: false`・followingの`followeeHost`付きへ調整し、近傍6件も成功した。build/typecheck、台帳生成・検査と11テスト、shippingはPASS。148 source観測の内容・hash・旧測定日は変更しない。対象は#457の3 channel比較であり、親#189・#185・#114や投稿/受信全体の完成には換算しない。
 
 再実行は上記コマンドのCompose名を`tiramiss-timeline457`、portを55457/57457へ替える。新たな仕様差異は追加していない。
