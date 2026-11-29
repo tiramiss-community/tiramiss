@@ -40,8 +40,8 @@
     "command": "BACKEND_NEXT_TEST_DB_PORT=56444 BACKEND_NEXT_TEST_REDIS_PORT=57444 pnpm --filter backend-next test:integration test/integration/admin-stats.test.ts",
     "passed": 33,
     "exitCode": 0,
-    "logSha256": "27cbb2237f56d2a1c20be432ccc742b3ea2775859d4b1c060ddc2f20eeb971e4",
+    "logSha256": "4cbb7957f7b192da8cda120f040dfff7e06eac5fd1e7ab94b3c5b1f210203358",
     "input": "packages/backend-next/test/integration/admin-stats.test.ts",
-    "inputSha256": "1a942cf46e352c72be22dc6fcfaf8552f8e20fb6ad2725c1cdb71ab1d08fa74b"
+    "inputSha256": "1efe82aa68aeffbc98ed80a50538ff222f4392abb95edab9b088e1517228509c"
   }
 }

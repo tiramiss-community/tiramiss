@@ -6,7 +6,7 @@
 
 `source-probe.mjs` は固定Git objectのendpoint callbackをASTからそのまま抽出する。systeminformationのdynamic importだけを明示doubleへ差し替える。`observations.json` にcallback、元blob/hash、13ケースの取得SQL・結果/例外を記録する。DB空結果・権限失敗、Redis版欠落/取得失敗、システム取得失敗・空CPU/filesystemを含み、単体比較が新実装へ全ケースを接続する。
 
-実依存試験は専用Compose `backend-next-admin544` の PostgreSQL18 / Redis8（DB `56444`、Redis `57444`）を使用する。各suiteはランダム名のDBとRedis prefixを作成する。通常HTTP33件で実トークンのroot/admin/moderator/一般/停止/期限切れRole、個別scope、Bearer優先、実catalogue結果と版情報、DB/Redis例外、空結果、ユーザー行と監査件数の保持を確認する。同じDB/Redisを使用する固定本家callbackと新HTTP結果を比較する。PostgreSQL関数のEXECUTE権限を専用transaction内で取り消し、限定Roleで本家と新HTTPが同じ権限不足を返すことも確認する。transactionはrollbackし、Roleを削除する。
+実依存試験は専用Compose `backend-next-admin544` の PostgreSQL18 / Redis8（DB `56444`、Redis `57444`）を使用する。各suiteはランダム名のDBとRedis prefixを作成する。通常HTTP33件で実トークンのroot/admin/moderator/一般/停止/期限切れRole、個別scope、Bearer優先、実catalogue結果と版情報、DB/Redis例外、空結果、ユーザー行と監査件数の保持を確認する。同じDB/Redisを使用する固定本家callbackと新HTTP結果を比較する。PostgreSQL関数のEXECUTE権限を専用transaction内で取り消し、組み込みの pg_read_all_stats ロールで本家と新HTTPが同じ権限不足を返すことも確認する。transactionはrollbackし、接続を解放する。
 
 OS・systeminformationは両経路とも固定doubleである。本家のNest HTTP全体を起動した比較や実OS障害の発生は主張しない。認証/認可は既存共通gateの実HTTP試験で確認し、本家callback抽出には含めない。chart収集と親 #194/#114 の完了を意味しない。
 

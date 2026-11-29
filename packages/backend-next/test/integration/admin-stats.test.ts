@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { readFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
 import * as os from 'node:os';
 import vm from 'node:vm';
 import ts from 'typescript';
@@ -121,32 +120,29 @@ test('catalogue empty results preserve HTTP shapes', async () => {
 });
 
 test('real PostgreSQL permission denial agrees with pinned table callback', async () => {
-	const role = `stats_${randomUUID().replaceAll('-', '')}`;
-	await resources.dataSource.query(`CREATE ROLE "${role}"`);
 	const runner = resources.dataSource.createQueryRunner();
 	try {
 		await runner.connect();
 		await runner.startTransaction();
 		await runner.query('REVOKE EXECUTE ON FUNCTION pg_total_relation_size(regclass) FROM PUBLIC');
-		await runner.query(`SET LOCAL ROLE "${role}"`);
+		await runner.query('SET LOCAL ROLE pg_read_all_stats');
 		await expect(sourceCallback('get-table-stats', sql => runner.query(sql))()).rejects.toThrow('permission denied');
 		await runner.rollbackTransaction();
 		await runner.startTransaction();
 		await runner.query('REVOKE EXECUTE ON FUNCTION pg_total_relation_size(regclass) FROM PUBLIC');
-		await runner.query(`SET LOCAL ROLE "${role}"`);
+		await runner.query('SET LOCAL ROLE pg_read_all_stats');
 		vi.spyOn(resources.dataSource, 'query').mockImplementation(sql => runner.query(sql));
 		const response = await post('get-table-stats');
 		expect(response.status).toBe(500);
 		expect(await response.json()).toHaveProperty('error.info.e.message', 'permission denied for function pg_total_relation_size');
 	} finally {
 		vi.restoreAllMocks();
-		if (runner.isTransactionActive) {
-			await runner.rollbackTransaction();
-		}
 		try {
-			await runner.release();
+			if (runner.isTransactionActive) {
+				await runner.rollbackTransaction();
+			}
 		} finally {
-			await resources.dataSource.query(`DROP ROLE "${role}"`);
+			await runner.release();
 		}
 	}
 });
