@@ -4,6 +4,7 @@
 			*/
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { deferred } from '../helpers/remote-peer.js';
 import { MiReversiGame, MiUser, MiMeta, MiAccessToken, MiEmoji } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
@@ -144,11 +145,11 @@ test('DB cache fill uses one-hour TTL and a failed cache write keeps the success
 
 test('throwing cache diagnostics preserve the response and let shutdown drain finish', async () => {
 	await resources.redis.del(key);
-	let rejectWrite!: (error: Error) => void;
-	const pendingWrite = new Promise<never>((_resolve, reject) => {
-		rejectWrite = reject;
+	const { promise: release, resolve: releaseWrite } = deferred();
+	const failure = vi.spyOn(resources.redis, 'setex').mockImplementationOnce(async () => {
+		await release;
+		throw Error('injected cache write failure');
 	});
-	const failure = vi.spyOn(resources.redis, 'setex').mockReturnValueOnce(pendingWrite);
 	const original = resources.logger.error.bind(resources.logger);
 	const diagnostic = vi.spyOn(resources.logger, 'error').mockImplementation((event, detail) => {
 		if (event === 'reversi.cache-write-failed') {
@@ -161,11 +162,17 @@ test('throwing cache diagnostics preserve the response and let shutdown drain fi
 		expect(response.status).toBe(200);
 		expect(response.body.id).toBe(corpus.rows[0].id);
 		const drain = drainHttpAppWork(app);
-		rejectWrite(Error('injected cache write failure'));
+		releaseWrite();
 		await expect(drain).resolves.toBeUndefined();
 		expect(diagnostic).toHaveBeenCalledWith('reversi.cache-write-failed', expect.objectContaining({ gameId: corpus.rows[0].id }));
 	} finally {
-		failure.mockRestore(); diagnostic.mockRestore();
+		releaseWrite();
+		try {
+			await drainHttpAppWork(app);
+		} finally {
+			failure.mockRestore();
+			diagnostic.mockRestore();
+		}
 	}
 });
 

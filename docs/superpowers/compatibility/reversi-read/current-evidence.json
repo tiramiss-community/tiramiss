@@ -55,7 +55,7 @@
 		"packages/backend-next/src/http/reversi-read-api.ts": "7336cae582fd9fa4b59ceba6b2db04f7e834880b795eec37c88d080c4468e8c7",
 		"packages/backend-next/src/composition/reversi-read-http.ts": "e45b278ba4fc37595869ee799d7cd65d403cbc868b2e4f30da945900e0a884f0",
 		"packages/backend-next/test/unit/reversi/read.test.ts": "98a19f748c0fb392e1221fced545946682a566cebb9c5fde2060834827d128d0",
-		"packages/backend-next/test/integration/reversi-read.test.ts": "6b4f1664a409d1dd97bc69d98cfbce9db94be342c7c04d73e14aa7fd62700a33",
+		"packages/backend-next/test/integration/reversi-read.test.ts": "abf304b140ba6b5f0d8e2d8f22cad22141fa4f8e6740df1472ad28858b2ad3cf",
 		"packages/backend-upstream/src/models/ReversiGame.ts": "046ec153d68b05a0465aaecd18c6e95967a9442782cfb34392b65fee57e9a93f",
 		"packages/backend-next/src/platform/database/note-authors.ts": "7137f07fbd9eb92b6fbbfabd2343ee79d28adf72d051ecc393c525d74211f668",
 		"packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
@@ -72,5 +72,10 @@
 	"regressions": [
 		"Throwing cache diagnostics: prior code reproduced one drain rejection and one unhandled rejection; guarded callback now preserves HTTP200 and successful drain.",
 		"Literal CustomEmoji observation preserves a present emoji with empty URL and omits an absent emoji; verified both detail DB/cache and public list."
-	]
+	],
+	"integrationRerun": {
+		"baseCommit": "ae616647a65940e5ddb4fdd3226225b0fd833ca6",
+		"passed": 42,
+		"cleanup": "With separate temporary failures before and after cache-write registration, each test reported its injected failure and shutdown completed."
+	}
 }
