@@ -704,3 +704,9 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## #432 接続commandとbroadcastの通常運用
 
 [固定本家14traceと実接続の検証](../stream/commands.md)を対象27契約・17監査行の根拠へ接続し、`evidenceRevision`を実装・テストの `a0917f21ec7e432be061ce107910fe7d287d678e` に固定した。9commandの境界・上限/参照数・直列処理・broadcastと、upgrade資格/10秒facts/5分activity/heartbeat/開始済読取の寿命が今回の範囲。broadcast中継行だけを検証根拠ありへ進め、共有service・capability・他の既存partial行はそのまま維持する。各channel業務、readNotification、cache全体と#189/#114の完成を示すものではない。固定sourceのchannel DIはecho double、本家full server比較ではない。
+
+## #467 ServerStats の周期観測と公開 stream（2026-11-29）
+
+`capability:server-stats`、serverStats channel、2秒計測責任、Service、timer の行を実装コミット `a693f51505` へ結び付けた。[固定本家7ケース・実測と差異](../server-stats/README.md)は source-method doubles と通常 HTTP 子の実 OS/PG/Redis/WS を分ける。近傍単体330件、process6件と build/typecheck/sync/shipping が成功した。単一 HTTP reader が Xev の stats/log 協調を置き換え、停止では開始済み取得を待ち、timer/購読を解除する。
+
+`enableServerMachineStats` は起動読取だけを検証し、管理 API の reader/writer が残るため partial。daemon 起動責任は ServerStats の Meta・NODE_ENV・MK_NO_DAEMONS 条件だけを検証したため partial。ServerStats/QueueStats の汎用プロセス間協調責任も partial を維持する。#529 の公開 status、他 daemon/stream、#138/#114 全体を完成とはしない。
