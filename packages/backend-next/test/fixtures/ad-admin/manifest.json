@@ -1,0 +1,33 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "create": {
+      "source": "packages/backend/src/server/api/endpoints/admin/ad/create.ts",
+      "sha256": "58cca6e0f1f1fd1a14b15bf920fd38e9b0638d2b0b7450a6d7e742ba6d5caef2"
+    },
+    "update": {
+      "source": "packages/backend/src/server/api/endpoints/admin/ad/update.ts",
+      "sha256": "7d77651c662dade308e03e0b3fd41f3e3e77cda5a4d3d3b1df8f265b2c1dc82b"
+    },
+    "delete": {
+      "source": "packages/backend/src/server/api/endpoints/admin/ad/delete.ts",
+      "sha256": "2970aafeaf9e9a74b38873b6f42cf016fd1f88a762ffcd92fa3bf836fcf49677"
+    },
+    "list": {
+      "source": "packages/backend/src/server/api/endpoints/admin/ad/list.ts",
+      "sha256": "a42587f6a2e24a5120488c6ffeae3294548919d03fe3f2106c97b9523397cb7a"
+    },
+    "QueryService": {
+      "source": "packages/backend/src/core/QueryService.ts",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    "miRepository": {
+      "source": "packages/backend/src/models/_.ts",
+      "sha256": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26"
+    },
+    "access": {
+      "source": "packages/backend/src/server/api/ApiCallService.ts (credential through scope block)",
+      "sha256": "4692823e5f9edb979d38e065d0f399af316e712caedce702a38ae5db8fbd8248"
+    }
+  }
+}

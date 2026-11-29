@@ -9,6 +9,7 @@ import { createApiIpLog } from '../platform/api-ip-log.js';
 import { createNoteChartsApi, createUsersChartsApi } from '../http/note-charts-api.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { getAvatarImagesPath } from '../http/avatar-images-api.js';
+import { createAdAdminHttp } from './ad-admin-http.js';
 import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.js';
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
@@ -47,6 +48,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const folders = createDriveFoldersHttp(resources, config);
 	const pages = createPagesHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
+	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getAvatarImagesPath })
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
@@ -74,13 +76,14 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createAdminEmojisHttp(resources, config))
 		.route('/', createAvatarDecorationsHttp(resources))
 		.route('/', avatarDecorationAdmin.app)
+		.route('/', adAdmin.app)
 		.route('/', createPublicDocumentsHttp(resources, config))
 		.route('/', createEmojiImagesHttp())
 		.route('/', createAvatarImagesHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await Promise.all([folders.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), ipLog.close()]);
+		await Promise.all([folders.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));
