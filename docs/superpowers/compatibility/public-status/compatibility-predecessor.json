@@ -1,0 +1,75 @@
+{
+  "baseline": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "files": {
+    "packages/backend-next/package.json": {
+      "previousSha256": "42ab117f4d1f31b52253e20a8b776b7a82307d35291af59cd1418a1fec49bdf3",
+      "currentSha256": "05ff4433cb4e599d3ab8506b6ce003088218d08ba2bc8d1a465088451fb03a68",
+      "patches": [
+        {
+          "offset": 1671,
+          "previous": "",
+          "insert": "\t\t\"systeminformation\": \"5.33.15\",\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "00ca1d77ca47b52c37367c69f0eaadbf234ed375e9651615c03d95020d337e07",
+      "currentSha256": "a921a063fa6917bc4a61b8037831cf020035d9d6c8933dedfe9795875dc3f380",
+      "patches": [
+        {
+          "offset": 27576,
+          "previous": "",
+          "insert": "      systeminformation:\n        specifier: 5.33.15\n        version: 5.33.15\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "2b77b9216f65ec2f4985c4a51591d729f81ec8cd4f327640db7ca8109a258b24",
+      "currentSha256": "7a1f3c4864c7954935b47e78881bfecd8266eaac1e0a702f7edd53aec9cc0318",
+      "patches": [
+        {
+          "offset": 891,
+          "previous": "",
+          "insert": "import { createPublicStatusHttp } from './public-status-http.js';\n"
+        },
+        {
+          "offset": 4704,
+          "previous": "",
+          "insert": "\t\t.route('/', createPublicStatusHttp(resources))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-authors.ts": {
+      "previousSha256": "7137f07fbd9eb92b6fbbfabd2343ee79d28adf72d051ecc393c525d74211f668",
+      "currentSha256": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { onlineStatus } from '../../modules/public-status/public.js';\n"
+        },
+        {
+          "offset": 3637,
+          "previous": "\t\tconst elapsed = user.lastActiveDate ? now - user.lastActiveDate.getTime() : null;\n",
+          "insert": ""
+        },
+        {
+          "offset": 5322,
+          "previous": "\t\t\t\tonlineStatus: user.hideOnlineStatus || elapsed === null ? 'unknown' : elapsed < 600000 ? 'online' : elapsed < 259200000 ? 'active' : 'offline',\n",
+          "insert": "\t\t\t\tonlineStatus: onlineStatus(user, now),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "54c7dc890878e810002ea97dc03980fb8f1dcb91f4a53651a0550f8ccd154705",
+      "currentSha256": "9db4dcdb3882866680a00e4d55ddfc7129d7cb543358b7b720476ccc25c61940",
+      "patches": [
+        {
+          "offset": 3675,
+          "previous": "\t\t'/emojis/:emoji', '/emojis/', '/api/emoji', '/api/emojis', '/api/admin/emoji/list', '/api/admin/emoji/list-remote', '/api/v2/admin/emoji/list', '/api/get-avatar-decorations',\n",
+          "insert": "\t\t'/emojis/:emoji', '/emojis/', '/api/ping', '/api/server-info', '/api/get-online-users-count', '/api/emoji', '/api/emojis', '/api/admin/emoji/list', '/api/admin/emoji/list-remote', '/api/v2/admin/emoji/list', '/api/get-avatar-decorations',\n"
+        }
+      ]
+    }
+  }
+}
