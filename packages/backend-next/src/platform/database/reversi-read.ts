@@ -45,7 +45,7 @@ export function createReversiStore(manager: EntityManager, redis: Pick<Redis, 'g
 		const conditions = [...namesByHost].map(([host, names]) => ({ host, name: In([...names]) }));
 		const emojis = conditions.length ? await manager.getRepository(MiEmoji).findBy(conditions) : [];
 		const urls = new Map(emojis.map(emoji => [`${emoji.name}@${emoji.host}`, emoji.publicUrl || emoji.originalUrl]));
-		const authors = await readNoteAuthors(manager, ids, null, meta, options, now, urls, false, users);
+		const authors = await readNoteAuthors(manager, ids, null, meta, options, now, urls, true, users);
 		return rows.map(game => ({ game, user1: authors.get(game.user1Id)!.view, user2: authors.get(game.user2Id)!.view }));
 	}
 
@@ -87,7 +87,13 @@ export function createReversiStore(manager: EntityManager, redis: Pick<Redis, 'g
 				if (!game) {
 					return null;
 				}
-				const write = redis.setex(`reversi:game:cache:${id}`, 3600, JSON.stringify(game)).catch(error => options.cacheFailed(error, id));
+				const write = redis.setex(`reversi:game:cache:${id}`, 3600, JSON.stringify(game)).catch(error => {
+					try {
+						options.cacheFailed(error, id);
+					} catch {
+						// A failed diagnostic must not reject accepted background work.
+					}
+				});
 				pending.add(write);
 				void write.finally(() => pending.delete(write));
 			}

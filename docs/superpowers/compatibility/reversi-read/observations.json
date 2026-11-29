@@ -34,7 +34,7 @@
 			"sha256": "b60b8b5aed6a0d0e25726f31b3657cb84c9dd70d25d5afc85139cae8dda7b8fe"
 		}
 	],
-	"corpusSha256": "05fef4b59814b08b964c17ba9c0ad249d9f74b8bd71e058c937a4cb8cae0a0fd",
+	"corpusSha256": "7579c6ad7247d40274308d7a1dbef90ea015ae5e939407c5212775788f693886",
 	"method": "Literal fixed-source endpoint callbacks and schemas, QueryService pagination, ReversiService get/checkCrc/cacheGame and game packers; real TypeORM/PostgreSQL/Redis; UserLite identity double; no whole Nest HTTP server. Additional literal CustomEmoji parsing/normalization/populate methods use real PG and explicit ASCII Utility/cache doubles.",
 	"cases": [
 		{
@@ -1845,7 +1845,8 @@
 			"id": "profile-explicit-host",
 			"result": {
 				"party": "https://remote.test/party.png",
-				"star@elsewhere.test": "https://elsewhere.test/public.png"
+				"star@elsewhere.test": "https://elsewhere.test/public.png",
+				"empty": ""
 			}
 		}
 	]

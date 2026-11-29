@@ -141,6 +141,34 @@ test('DB cache fill uses one-hour TTL and a failed cache write keeps the success
 		failure.mockRestore();
 	}
 });
+
+test('throwing cache diagnostics preserve the response and let shutdown drain finish', async () => {
+	await resources.redis.del(key);
+	let rejectWrite!: (error: Error) => void;
+	const pendingWrite = new Promise<never>((_resolve, reject) => {
+		rejectWrite = reject;
+	});
+	const failure = vi.spyOn(resources.redis, 'setex').mockReturnValueOnce(pendingWrite);
+	const original = resources.logger.error.bind(resources.logger);
+	const diagnostic = vi.spyOn(resources.logger, 'error').mockImplementation((event, detail) => {
+		if (event === 'reversi.cache-write-failed') {
+			throw Error('injected diagnostic failure');
+		}
+		original(event, detail);
+	});
+	try {
+		const response = await request('show-game', { gameId: corpus.rows[0].id });
+		expect(response.status).toBe(200);
+		expect(response.body.id).toBe(corpus.rows[0].id);
+		const drain = drainHttpAppWork(app);
+		rejectWrite(Error('injected cache write failure'));
+		await expect(drain).resolves.toBeUndefined();
+		expect(diagnostic).toHaveBeenCalledWith('reversi.cache-write-failed', expect.objectContaining({ gameId: corpus.rows[0].id }));
+	} finally {
+		failure.mockRestore(); diagnostic.mockRestore();
+	}
+});
+
 test('cache lookup errors and corrupt cached JSON remain internal errors', async () => {
 	const failure = vi.spyOn(resources.redis, 'get').mockRejectedValueOnce(Error('injected Redis read failure'));
 	try {
@@ -196,11 +224,17 @@ test('profile emoji reads only requested names/hosts and matches fixed CustomEmo
 		const show = await request('show-game', { gameId: corpus.rows[0].id });
 		expect(show.status).toBe(200);
 		expect(show.body.user1.emojis).toEqual(source.emojiCases.find(row => row.id === 'profile-explicit-host')!.result);
-		expect(fetched.sort()).toEqual(['emoji-party', 'emoji-star']);
+		expect(show.body.user1.emojis).toHaveProperty('empty', '');
+		expect(show.body.user1.emojis).not.toHaveProperty('missing');
+		expect(fetched.sort()).toEqual(['emoji-empty', 'emoji-party', 'emoji-star']);
 		fetched.length = 0;
 		const cached = await request('show-game', { gameId: corpus.rows[0].id });
 		expect(cached.body.user1.emojis).toEqual(show.body.user1.emojis);
-		expect(fetched.sort()).toEqual(['emoji-party', 'emoji-star']);
+		expect(fetched.sort()).toEqual(['emoji-empty', 'emoji-party', 'emoji-star']);
+		fetched.length = 0;
+		const list = await request('games', {});
+		expect(list.body.find((row: { id: string }) => row.id === corpus.rows[0].id).user1.emojis).toEqual(show.body.user1.emojis);
+		expect(fetched.sort()).toEqual(['emoji-empty', 'emoji-party', 'emoji-star']);
 	} finally {
 		find.mockRestore();
 		await resources.dataSource.getRepository(MiUser).update(corpus.users[0].id, { host: null, emojis: [] });

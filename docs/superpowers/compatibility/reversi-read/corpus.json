@@ -450,7 +450,8 @@
 		"missing",
 		"bad!",
 		"local@.",
-		"local@example.test"
+		"local@example.test",
+		"empty"
 	],
 	"emojiRows": [
 		{
@@ -486,6 +487,13 @@
 			"name": "local",
 			"host": null,
 			"originalUrl": "https://example.test/local.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-empty",
+			"name": "empty",
+			"host": "remote.test",
+			"originalUrl": "",
 			"publicUrl": ""
 		}
 	]
