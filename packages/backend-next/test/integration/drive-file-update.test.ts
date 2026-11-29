@@ -8,6 +8,9 @@ import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
+import { createDataSource } from '../../src/platform/database/data-source.js';
+import { createDriveFileMutationStore } from '../../src/platform/database/drive-file-update.js';
+import { createPinnedDatabaseSource } from '../helpers/pinned-database-source.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
@@ -69,6 +72,31 @@ afterAll(async () => {
 	}
 	await Promise.all([subscriber?.quit(), ordinarySubscriber?.quit()]);
 	await resources?.close(); await database?.close();
+});
+test('pinned ordinary lookup and update pack retain the same slave routing with configured replica pools', async () => {
+	// Both pools point at the isolated test DB: this measures routing, not delayed standby replay.
+	const { host, port, database: name, username, password } = database.config.database;
+	const config = { ...database.config.database, replicas: [{ host, port, database: name, username, password }] };
+	const upstream = await createPinnedDatabaseSource(config).initialize();
+	let next: ReturnType<typeof createDataSource> | undefined;
+	try {
+		next = await createDataSource(config).initialize();
+		const sourceRouting = vi.spyOn(upstream, 'createQueryRunner');
+		// The fixed DriveFileEntityService.pack uses this ordinary repository lookup.
+		expect((await upstream.getRepository(MiDriveFile).findOneByOrFail({ id: fileId })).name).toBe('original.png');
+		expect(sourceRouting.mock.calls.map(([mode]) => mode)).toEqual(['slave']);
+		sourceRouting.mockRestore();
+		const nextRouting = vi.spyOn(next, 'createQueryRunner');
+		const store = createDriveFileMutationStore(next.manager, { url: database.config.url, createdAtFromId: seed.codec.createdAtFromId });
+		await store.update(fileId, { name: 'committed.png' });
+		expect(nextRouting.mock.results.map(result => result.value.mode)).toEqual(['master']);
+		nextRouting.mockClear();
+		expect(await store.pack(fileId, Date.now())).toMatchObject({ id: fileId, name: 'committed.png' });
+		expect(nextRouting.mock.calls.map(([mode]) => mode)).toEqual(['slave', 'slave']);
+		nextRouting.mockRestore();
+	} finally {
+		await Promise.all([next?.destroy(), upstream.destroy()]);
+	}
 });
 test('owner saves fields and returns self pack before exact pubsub fileUpdated, without audit', async () => {
 	const response = await call('update', { fileId, name: ' next.png ', comment: '', isSensitive: true, folderId }, 'file-write');
@@ -173,7 +201,10 @@ test('owner NSFW policy expiration during file read permits unmark using the cur
 		const response = call('update', { fileId, isSensitive: false });
 		await reading;
 		// This expiry is after handler entry and before getUserPolicies begins.
+		const requestTimeUpperBound = Date.now();
+		await vi.waitUntil(() => Date.now() > requestTimeUpperBound, { timeout: 1000, interval: 1 });
 		const expiresAt = new Date(Date.now());
+		expect(expiresAt.getTime()).toBeGreaterThan(requestTimeUpperBound);
 		await new Promise(resolve => setTimeout(resolve, 30));
 		await resources.dataSource.getRepository(MiRoleAssignment).update({ roleId, userId: seed.actors.ordinary.id }, { expiresAt });
 		release();
@@ -225,7 +256,10 @@ test('moderator expiration during pack preserves save/event but suppresses the l
 		const response = call('update', { fileId: otherId, isSensitive: true });
 		await packing;
 		// Set an expiry between request start and the second privilege check.
+		const requestTimeUpperBound = Date.now();
+		await vi.waitUntil(() => Date.now() > requestTimeUpperBound, { timeout: 1000, interval: 1 });
 		const expiresAt = new Date(Date.now());
+		expect(expiresAt.getTime()).toBeGreaterThan(requestTimeUpperBound);
 		await new Promise(resolve => setTimeout(resolve, 30));
 		await resources.dataSource.getRepository(MiRoleAssignment).update({ roleId, userId: seed.actors.ordinary.id }, { expiresAt });
 		release();
@@ -255,10 +289,14 @@ test('exact endpoint errors and validation do not save or publish', async () => 
 		[{ fileId, name: '../bad' }, 'INVALID_FILE_NAME', '395e7156-f9f0-475e-af89-53c3c23080c2'],
 		[{ fileId, folderId: otherFolderId }, 'NO_SUCH_FOLDER', 'ea8fb7a5-af77-4a08-b608-c0218176cd73'],
 	] as const) {
+		const before = await files().find({ order: { id: 'ASC' } });
 		const response = await call('update', input); expect(response.status).toBe(400); expect(await response.json()).toMatchObject({ error: { code, id } });
+		expect(await files().find({ order: { id: 'ASC' } })).toEqual(before);
 	}
 	for (const input of [{ fileId, comment: 'x'.repeat(513) }, { fileId, name: null }, { fileId, isSensitive: null }]) {
+		const before = await files().find({ order: { id: 'ASC' } });
 		const response = await call('update', input); expect(response.status).toBe(400); expect(await response.json()).toHaveProperty('error.code', 'INVALID_PARAM');
+		expect(await files().find({ order: { id: 'ASC' } })).toEqual(before);
 	}
 	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
 });
@@ -275,6 +313,8 @@ test('bulk updates only own rows, root default/null, no events or audit even for
 		expect((await files().findOneByOrFail({ id })).folderId).toBeNull();
 	}
 	for (const folder of [{}, { folderId: null }]) {
+		await files().update(fileId, { folderId });
+		expect((await files().findOneByOrFail({ id: fileId })).folderId).toBe(folderId);
 		expect((await call('move-bulk', { fileIds: [fileId], ...folder })).status).toBe(204);
 		expect((await files().findOneByOrFail({ id: fileId })).folderId).toBeNull();
 	}
@@ -332,13 +372,20 @@ test('owner read fails after save and event start, suppressing audit but preserv
 	expect((await files().findOneByOrFail({ id: fileId })).isSensitive).toBe(true);
 	expect(events).toHaveLength(1); expect(await audits().count()).toBe(0);
 });
-test('bulk PostgreSQL write rejection leaves all rows unchanged and never publishes', async () => {
-	await resources.dataSource.query('ALTER TABLE drive_file ADD CONSTRAINT bulk_update_test CHECK ("folderId" IS NULL)');
+test('bulk PostgreSQL write rejection rolls back both owned rows and never publishes', async () => {
+	const secondId = seed.codec.newId(Date.now());
+	const original = await files().findOneByOrFail({ id: fileId });
+	await files().insert({ ...original, id: secondId });
+	// The first row can move; only the second row's new folder violates this constraint.
+	await resources.dataSource.query(`ALTER TABLE drive_file ADD CONSTRAINT bulk_update_test CHECK (id <> '${secondId}' OR "folderId" IS NULL)`);
 	try {
-		expect((await call('move-bulk', { fileIds: [fileId], folderId })).status).toBe(500);
-		expect((await files().findOneByOrFail({ id: fileId })).folderId).toBeNull();
+		expect((await call('move-bulk', { fileIds: [fileId, secondId], folderId })).status).toBe(500);
+		for (const id of [fileId, secondId]) {
+			expect((await files().findOneByOrFail({ id })).folderId).toBeNull();
+		}
 	} finally {
 		await resources.dataSource.query('ALTER TABLE drive_file DROP CONSTRAINT bulk_update_test');
+		await files().delete(secondId);
 	}
 	await settled(); expect(events).toEqual([]); expect(await audits().count()).toBe(0);
 });
@@ -386,22 +433,37 @@ test('moderation audit ID uses audit start time after a delayed owner read', asy
 	}
 });
 test('HTTP responds while publication is delayed; drain waits for the started event', async () => {
-	let release!: () => void; const gate = new Promise<void>(resolve => {
+	let release!: () => void;
+	const gate = new Promise<void>(resolve => {
 		release = resolve;
 	});
 	const send = resources.postingStream.drive.bind(resources.postingStream);
 	const hold = vi.spyOn(resources.postingStream, 'drive').mockImplementationOnce(async (...args) => {
-		await gate; await send(...args);
+		await gate;
+		await send(...args);
 	});
 	let draining: Promise<void> | undefined;
+	let timeout: ReturnType<typeof setTimeout> | undefined;
+	const response = call('update', { fileId, name: 'delayed.png' });
 	try {
-		expect((await call('update', { fileId, name: 'delayed.png' })).status).toBe(200);
-		let complete = false; draining = settled().then(() => {
+		const deadline = new Promise<never>((_, reject) => {
+			timeout = setTimeout(() => reject(Error('HTTP waited for delayed publication')), 3000);
+		});
+		expect((await Promise.race([response, deadline])).status).toBe(200);
+		let complete = false;
+		draining = settled().then(() => {
 			complete = true;
 		});
 		await new Promise(resolve => setTimeout(resolve, 30)); expect(complete).toBe(false); expect(events).toEqual([]);
 		release(); await draining; expect(events).toHaveLength(1);
 	} finally {
-		release(); await draining; hold.mockRestore();
+		clearTimeout(timeout);
+		release();
+		try {
+			await response;
+			await draining;
+		} finally {
+			hold.mockRestore();
+		}
 	}
 });

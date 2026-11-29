@@ -22,7 +22,7 @@ Repository・Role・pack・監査・publisherは明示doubleであり、本家fu
 
 - 固定source再生成/`--check`: **38ケース PASS**、新UseCaseの同一38ケース **PASS**。
 - 近傍単体 `test/unit/drive` + `test/unit/note/files.test.ts`: **405ケース PASS**。HTTP compositionの経路/credential gate単体 **19件 PASS**。
-- 実HTTP/PG/分離pubsub Redis: 新規 **26件** + 既存照会 **12件**、合計 **38件 PASS**。
+- 実HTTP/PG/分離pubsub Redis: 新規 **27件** + 既存照会 **12件**、合計 **39件 PASS**。
 - build/typecheck、upstream `sync:check`、変更ファイルlint/SPDX/locale: PASS。
 
 実依存テストは通常のtoken HTTP、DB保存、owner/他人/moderator/admin/root/unowned、条件付き/期限切れRole、入力制約、実PG CHECKによる更新失敗、pack/owner読取障害、実Redisイベント、監査保存と副作用失敗、遅延イベントのHTTP非待機とdrainを確認する。別pubsubへ実イベントを送り、通常Redisが無通知であることも確認する。full unit/process全体は再実行していない。
@@ -34,12 +34,27 @@ Node26.13.1/pnpm12.9.1、専用Compose `backend-next-464`、PG55464/Redis56464/p
 ## 再現
 
 ```sh
+export BACKEND_NEXT_TEST_DB_PORT=55464
+export BACKEND_NEXT_TEST_REDIS_PORT=56464
+export BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT=56465
+docker compose -p backend-next-464 -f packages/backend-next/compose.test.yml up -d --wait postgres redis redis-pubsub
+pnpm --filter backend-next... build
 node docs/superpowers/compatibility/drive-file-update/source-probe.mjs --check
 pnpm --filter backend-next test test/unit/drive test/unit/note/files.test.ts
-BACKEND_NEXT_TEST_DB_PORT=55464 BACKEND_NEXT_TEST_REDIS_PORT=56464 BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT=56465 pnpm --filter backend-next test:integration test/integration/drive-file-update.test.ts test/integration/drive-files.test.ts
-pnpm --filter backend-next... build
+pnpm --filter backend-next test:integration test/integration/drive-file-update.test.ts test/integration/drive-files.test.ts
 pnpm --filter backend-next... typecheck
 node scripts/check-shipping.mjs --base db4ddace2e58c863648673473688b25cd0458187
+docker compose -p backend-next-464 -f packages/backend-next/compose.test.yml down
 ```
 
 Role/Metaは既存DB readerを使用する。本家cacheの鮮度・失敗境界と全RoleServiceの同等性はこの有限比較では主張せず、#217と既存の差異を維持する。schema/Entity/migrationの追加はない。旧backend/misskey-jsの型生成は対象外。
+
+## PR #662 初回Webレビューの追補
+
+保存後のpackをprimaryへ固定する提案は、本家互換性の観点から採用しない。固定本家 `DriveService.updateFile`（707–709行）は `update` 後にIDでpackを呼び、`DriveFileEntityService.pack`（200行）は通常の `driveFilesRepository.findOneByOrFail` で再取得する。固定 `postgres.ts`（278–296行）はTypeORM replicationを構成する。新実装も既存の `dbReplications` / `dbSlaves` → `database.replicas` を使い、通常SELECTはslave、UPDATEはmasterである。本家にも更新後の再読込をprimaryへ固定する処理はなく、遅延時の古いpack/イベントは引き継いだ挙動である。ここでprimary保証を追加すると本家との差異となるため、[既存のreplication契約](../database-options/replication.md)を維持する。
+
+追加の実PGテストは、固定本家factoryで通常Repositoryの読取がslave、新実装の更新がmaster、packの再読込とMeta読取がslaveであることを実QueryRunnerで確認する。両poolを同じ検証用DBへ接続した**routingの測定**であり、遅延したphysical standbyを今回起動・測定した意味ではない。実standbyの既存証拠は #567、今回の遅延時の影響は読取先からの推論として区別する。
+
+その他の指摘では、再現用Composeとテストへ同じ3ポートを渡し、公開Entityのbuildをテスト前へ移した。期限テストは受付時刻の上限より確実に後の失効時刻を設定し、拒否ケース直後の保存行、null移動の初期状態、2行の一括更新失敗時のrollbackを検査する。非待機HTTPの試験には3秒のdeadlineを置き、失敗時もゲート解放→開始済みrequest待機→mock復元を行う。
+
+比較記録: 時刻の受付時刻固定、明示null無視、1行ずつの非transaction更新、不正名の先行保存を一時的に注入し、強化した各テストがそれぞれ失敗することを確認した。配信待機を注入した場合も3秒のdeadlineで失敗し、ゲート解放後にrequestを完了してhook timeoutなしで終了した。注入した変更はすべて復元し、最終の通常テスト39件を再実行して成功した。
