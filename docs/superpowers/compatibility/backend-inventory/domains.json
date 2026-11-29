@@ -1520,6 +1520,63 @@
     }
   ],
   "overrides": {
+    "api:admin/get-index-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
+    "api:admin/get-table-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
+    "api:admin/server-info": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [
