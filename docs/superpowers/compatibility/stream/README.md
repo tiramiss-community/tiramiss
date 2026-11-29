@@ -54,3 +54,8 @@ upgradeでの `read:account` 検査を維持したうえで、channelの資格�
 未知channelは本家がthrowする一方、新実装は従来どおり無視する。同一IDの古い購読はどちらも先に破棄する。非同期renderや外部callbackが破棄後に完了した場合は旧購読へ送信しない。通常WS adapterは処理を直列化し、終了時には送信を停止して開始済みrenderを待つ既存契約を維持する。queueStats履歴のXevとのtransport差異や1 MiBの既存差異、他channelと#189/#177の残範囲は変わらない。
 
 2026-11-18の限定検証（base `741478fdba`）: stream単体102件、全単体5,004 PASS / 1既存skip（追加の切断中render回帰前）、実Redis/WS lifecycle8件、build/typecheck・upstream sync・shippingがPASS。追加の切断中render回帰を含む近傍23件もPASS。実依存は専用Compose `tiramiss-registry354`、Redis port57454を使用した。PG保存・通常worker・本家full HTTP/PGを再測定した結果ではない。
+
+
+## #457 local・hybrid・global channel比較
+
+#456 / PR #650の3 channel実装・148固定本家観測を引き継ぎ、#457では実HTTPのfileIds/home/specifiedと保存済みremoteのruntime post-saveから通常WSまでを追加した。[完了条件と証拠の対応・受信/アップロード境界](timelines/README.md#457-通常接続の比較と完了範囲)を参照する。3 channelの比較を完了範囲とし、#189の残りchannel/command、remote受信#195と投稿全体#176は引き続き別作業である。
