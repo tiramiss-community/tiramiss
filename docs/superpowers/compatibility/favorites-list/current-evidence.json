@@ -1,0 +1,73 @@
+{
+  "scope": "favorites-list-487",
+  "runtimeRevision": "1065d7af661ab1a0c0bdea56a0ed6928a3bd0168",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "sourceScope": "literal endpoint/pagination/favorite wrapper; actual PG repository, Note pack projection double",
+  "inputs": {
+    "packages/backend-next/src/modules/note-personal-state/list-favorites.ts": "1b9bb62f4bc6402da8221d570e274bd0684a9c975924875fa97928c9db73b65c",
+    "packages/backend-next/src/platform/database/favorites-list.ts": "2ed350c4fb3307fb9173a01b557f305b1edf66ec5402c1186c96f88945342825",
+    "packages/backend-next/src/composition/note-personal-state-http.ts": "df64e15b40544ff9160e182871214ab581be2602b98b34c72bdeb096e8d219c8",
+    "packages/backend-next/test/integration/favorites-list.test.ts": "423ecc3a810a247e00096775e8b41c33a8d694a30fcd5ce6cccf7db0fd32f56a",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "8cfae21fa55df672aea7c8bfa17dde332e51024dfcbfa4abb2ec19ebf21e9086",
+    "docs/superpowers/compatibility/favorites-list/source-probe.mjs": "779839352affd4e64879bac81444508d07a5daea9387b469a87f93a523879b08",
+    "docs/superpowers/compatibility/favorites-list/observations.json": "cd164074071174083a66ed18bbaf972dd6a4a86a9abd2d33331797a3c95a9997"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "log": "/tmp/b487-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "exitCode": 0
+    },
+    {
+      "name": "typecheck",
+      "log": "/tmp/b487-types-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
+      "exitCode": 0
+    },
+    {
+      "name": "unit",
+      "log": "/tmp/b487-unit-final.log",
+      "logSha256": "656886abb3f98bfca07df88c7ae156c29987c00dd82605474a23ce2cc944242a",
+      "exitCode": 0,
+      "passed": 65
+    },
+    {
+      "name": "integration",
+      "log": "/tmp/b487-personalized-integration.log",
+      "logSha256": "2fc7560e350e7cb8d482ff4f23536806a81878f9755a9d3abfcadbf05294f55a",
+      "exitCode": 0,
+      "passed": 39
+    },
+    {
+      "name": "contracts",
+      "log": "/tmp/b487-contracts-final.log",
+      "logSha256": "2cf0529582fbf60aad85ea3d2550654c34e290c45388bca6cedc11d7ab2d6825",
+      "exitCode": 0
+    },
+    {
+      "name": "inventory",
+      "log": "/tmp/b487-inventory2.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+      "exitCode": 0
+    },
+    {
+      "name": "shipping",
+      "log": "/tmp/b487-shipping3.log",
+      "logSha256": "56dbd69234cb3cf84188e1aadbf074b343ca5988d6885a62844e6c9abb2c2c53",
+      "exitCode": 0
+    }
+  ],
+  "initialFailures": [
+    "fixture native token was too long then access token too short; corrected fixture",
+    "100 roots with 300 distinct Notes exposed page-wide graph budget; per-root budget corrected",
+    "composition route expectation lacked new endpoint; expected route added"
+  ],
+  "broadContracts": "An exploratory broad contracts run before registration failed historical byte checks. A subsequent broad run was interrupted while still processing; targeted historical contracts were executed separately.",
+  "independentReview": {
+    "reviewer": "root agent",
+    "head": "1065d7af661ab1a0c0bdea56a0ed6928a3bd0168",
+    "result": "APPROVED"
+  }
+}

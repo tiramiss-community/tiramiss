@@ -1519,6 +1519,7 @@
     }
   ],
   "overrides": {
+    "api:i/favorites": {"status":"verified","implementation":["packages/backend-next/src/modules/note-personal-state/list-favorites.ts","packages/backend-next/src/platform/database/favorites-list.ts","packages/backend-next/src/composition/note-personal-state-http.ts"],"verification":["packages/backend-next/test/integration/favorites-list.test.ts","packages/backend-next/test/unit/note/render-note.test.ts","docs/superpowers/compatibility/favorites-list/source-probe.mjs","docs/superpowers/compatibility/favorites-list/observations.json","docs/superpowers/compatibility/favorites-list/README.md","scripts/favorites-list-contract.test.mjs"],"note":"#487: 通常HTTP/PGで本人行・favorite IDカーソル/日時/limit・Note hidden・削除CASCADE・空一覧・認証/scope/凍結・100件300Noteを検証。固定endpoint/pagination/favorite packの実PG比較。Note本体は既存rendererを使用し、sourceではprojection double。本家full serverは未比較。親#184/#114は未完了。","evidenceRevision":"1065d7af661ab1a0c0bdea56a0ed6928a3bd0168"},
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [
