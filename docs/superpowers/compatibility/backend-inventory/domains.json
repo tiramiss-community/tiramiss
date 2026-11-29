@@ -3265,6 +3265,25 @@
       "note": "#278: owner-scoped HTTP/PG/Redis folder behavior and fixed-source finite comparison. Authenticated create10/hour/Role factor/order included. Shared anonymous-IP gate/config remains #178/#138; no universal ApiCallService/full source-server parity. docs/superpowers/compatibility/drive-folders/README.md Pubsub review fix reuses configured publisher; real split/default Redis tests70 and process2. Separate pubsub-fix-evidence.json preserves initial c5 history.",
       "evidenceRevision": "bf0ef2115eb202250713800c61c26e5af32f4952"
     },
+    "api:drive/files/attached-notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/drive/attached-notes.ts",
+        "packages/backend-next/src/platform/database/drive-attached-notes.ts",
+        "packages/backend-next/src/composition/drive-files-http.ts",
+        "packages/backend-next/src/http/drive-attached-notes-api.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/drive/attached-notes.test.ts",
+        "packages/backend-next/test/integration/drive-attached-notes.test.ts",
+        "packages/backend-next/test/integration/drive-attached-notes-source-http.test.ts",
+        "docs/superpowers/compatibility/drive-attached-notes/source-probe.mjs",
+        "docs/superpowers/compatibility/drive-attached-notes/observations.json",
+        "docs/superpowers/compatibility/drive-attached-notes/README.md"
+      ],
+      "note": "#508: fixed literal handler/packMany/pack/visibility on PostgreSQL35 cases and real listening HTTP/PG81 near regressions; owner/current moderator, exclusive ID/date pagination, hidden shells, viewer reactions/votes, public attachments and failure/no-write boundaries. UserLite/File source projection uses explicit ID doubles; no full upstream HTTP/gate equivalence. Existing per-root64-depth/256-Note guard retained with bounded page batching. #188/#114 remain open. docs/superpowers/compatibility/drive-attached-notes/README.md",
+      "evidenceRevision": "83ef0b170ca5339d02d662fe3c942dd9c2abdece"
+    },
     "api:drive/files/show": {
       "status": "verified",
       "implementation": [
@@ -4907,25 +4926,6 @@
       ],
       "note": "#456: local/hybrid/global channelを登録し、接続時Role許可・可視性・mute/block・reply/renote・myReaction・不正params・切断を固定本家148観測と新実装の実Redis/WS再生、実HTTP投稿/PG/Redis/WS4件で検証。Role拒否かつpong:trueの要求だけackし購読しない。匿名hybrid資格拒否はackなし。非配信は実publish完了とWS ping/pong後に確認し、初期化待ちのWSフレームは本家同様に直列適用する。本家full server比較ではない。HTTP timeline・他channel・#185/#189全体と投稿完成は範囲外。",
       "evidenceRevision": "e354adbf384828156f0954434180b37f265a725e"
-    },
-    "api:drive/files/attached-notes": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/drive/attached-notes.ts",
-        "packages/backend-next/src/platform/database/drive-attached-notes.ts",
-        "packages/backend-next/src/composition/drive-files-http.ts",
-        "packages/backend-next/src/http/drive-attached-notes-api.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/drive/attached-notes.test.ts",
-        "packages/backend-next/test/integration/drive-attached-notes.test.ts",
-        "packages/backend-next/test/integration/drive-attached-notes-source-http.test.ts",
-        "docs/superpowers/compatibility/drive-attached-notes/source-probe.mjs",
-        "docs/superpowers/compatibility/drive-attached-notes/observations.json",
-        "docs/superpowers/compatibility/drive-attached-notes/README.md"
-      ],
-      "note": "#508: fixed literal handler/packMany/pack/visibility on PostgreSQL35 cases and real listening HTTP/PG81 near regressions; owner/current moderator, exclusive ID/date pagination, hidden shells, viewer reactions/votes, public attachments and failure/no-write boundaries. UserLite/File source projection uses explicit ID doubles; no full upstream HTTP/gate equivalence. Existing per-root64-depth/256-Note guard retained with bounded page batching. #188/#114 remain open. docs/superpowers/compatibility/drive-attached-notes/README.md",
-      "evidenceRevision": "83ef0b170ca5339d02d662fe3c942dd9c2abdece"
     }
   }
 }
