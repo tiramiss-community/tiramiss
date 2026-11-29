@@ -39,3 +39,7 @@ node scripts/check-shipping.mjs --base f16fbff2f0
 独立レビュー後、プロフィール絵文字の取得を名前・参照先ホストごとの条件へ絞った。修正後は HTTP/PG/Redis **41件**、近傍単体 **51件**、ゲームsource **33件**＋絵文字source **1件** を確認する。最初の成功測定は `ec67b120c5` の commit に保存し、修正後の証跡へ読み替えない。
 
 公開後の独立レビュー追補: cache診断自体がthrowする障害を注入し、HTTP成功後のdrain拒否と未処理Promise拒否を修正前に再現した。cacheの非待機失敗境界で診断のthrowも吸収し、応答と終了待機を維持する。追加後のHTTP/PG/Redisは **42件**、近傍単体51件、ゲームsource33件＋絵文字source1件を再検証した。絵文字sourceには、存在する行の両URLが空文字ならキーと空文字を保持し、存在しない名前は省略する境界も含む。直前の41件の成功は `5c90081fa4` に保存した別測定として保持する。
+
+### #529 の参加者オンライン状態
+
+`readNoteAuthors` の変更後に、固定時刻で実 HTTP の対局一覧・詳細・Redis キャッシュからの詳細を再測定した。10分と3日の各境界、その1ミリ秒前、非表示設定、最終活動日時なしの6条件を固定本家の `UserEntityService.getOnlineStatus` と照合した。キャッシュ取得の前に DB の参加者状態を変更し、スナップショットが使われることも確認した。実行コマンドと現行ファイルの SHA-256 は [current-evidence.json](current-evidence.json) に記録している。
