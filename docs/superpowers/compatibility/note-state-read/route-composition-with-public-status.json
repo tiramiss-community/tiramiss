@@ -1,0 +1,51 @@
+{
+  "baseline": "a3f512dfe9cdd963c264091e59f5dc66fda44db5",
+  "mergedParents": [
+    "de4a5f5700f5409dce8d3445207b2a38b09885c5",
+    "c30d0385de9da088c96e765a01f777bb865dbf50"
+  ],
+  "scope": "Exact route expectations from a clean real three-way merge of #482 and #467/#529, for composition with the older favorite-list component. No runtime or historical measurement replacement.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640",
+      "currentSha256": "293fda0deb71f1446a5b2702c08f8d200486cb13a63bf15a160a34b1cc08425b",
+      "patches": [
+        {
+          "offset": 2321,
+          "previous": "",
+          "insert": " '/api/notes/state', '/api/notes/show-partial-bulk',"
+        },
+        {
+          "offset": 2630,
+          "previous": "",
+          "insert": "', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify"
+        },
+        {
+          "offset": 3145,
+          "previous": "",
+          "insert": "es', '/api/drive/files/attached-not"
+        },
+        {
+          "offset": 3765,
+          "previous": "",
+          "insert": "ping', '/api/server-info', '/api/get-online-users-count', '/api/"
+        },
+        {
+          "offset": 4120,
+          "previous": "",
+          "insert": "/list',\n\t\t'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad"
+        },
+        {
+          "offset": 4864,
+          "previous": "",
+          "insert": "admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', '"
+        },
+        {
+          "offset": 5089,
+          "previous": "",
+          "insert": "', 'drive/files/attached-notes"
+        }
+      ]
+    }
+  }
+}

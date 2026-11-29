@@ -53,15 +53,13 @@ function reverse(actual, bindings) {
 
 // A shared historical input can contain a subset of landed changes. Accept
 // only exact predecessors and exact component patches, including on partial merges.
-function predecessor(actual, entries, identity, expectedSha256) {
-	const candidates = entries.filter(entry => entry.previousSha256 !== identity)
-		.sort((left, right) => (Number(right.currentSha256 === expectedSha256) * 2 + Number(right.previousSha256 === expectedSha256))
-			- (Number(left.currentSha256 === expectedSha256) * 2 + Number(left.previousSha256 === expectedSha256)));
+function* predecessors(actual, entries, identity) {
+	const candidates = entries.filter(entry => entry.previousSha256 !== identity);
 	for (const entry of candidates) {
 		if (entry.currentSha256 === identity) {
 			const before = reverse(actual, [entry]);
 			assert.ok(before, 'invalid recorded predecessor');
-			return { before, selected: [entry] };
+			yield { before, selected: [entry] };
 		}
 	}
 	for (const parent of new Set(candidates.map(entry => entry.previousSha256))) {
@@ -74,7 +72,7 @@ function predecessor(actual, entries, identity, expectedSha256) {
 				subsets.push(selected);
 				if (selected.length > 1) {
 					const before = reverse(actual, selected);
-					if (before) return { before, selected };
+					if (before) yield { before, selected };
 				}
 			}
 		}
@@ -96,19 +94,24 @@ function restoreComponent(before, entry) {
 
 function project(entries, actual, expectedSha256) {
 	const input = Buffer.isBuffer(actual) ? actual : Buffer.from(actual);
-	let current = input;
 	const result = bytes => bytes === input ? actual : typeof actual === 'string' ? bytes.toString('utf8') : bytes;
-	// Each step consumes a recorded transition, e.g. features then formatting.
-	for (let i = 0; i < entries.length; i++) {
+	const visited = new Set();
+	function find(current) {
 		const identity = digest(current);
-		if (identity === expectedSha256) return result(current);
-		const step = predecessor(current, entries, identity, expectedSha256);
-		if (!step) break;
-		const component = step.selected.find(entry => entry.currentSha256 === expectedSha256);
-		if (component) return result(restoreComponent(step.before, component));
-		current = step.before;
+		if (identity === expectedSha256) return current;
+		if (visited.has(identity)) return;
+		visited.add(identity);
+		// Different merge bases can yield several valid predecessors. Only follow
+		// transitions whose patches reconstruct the exact recorded parent digest.
+		for (const { before, selected } of predecessors(current, entries, identity)) {
+			const component = selected.find(entry => entry.currentSha256 === expectedSha256);
+			if (component) return restoreComponent(before, component);
+			const found = find(before);
+			if (found) return found;
+		}
+		if (!expectedSha256) return current;
 	}
-	return expectedSha256 && digest(current) !== expectedSha256 ? actual : result(current);
+	return result(find(input) ?? input);
 }
 
 export function projectParallelInput(path, actual, expectedSha256) {

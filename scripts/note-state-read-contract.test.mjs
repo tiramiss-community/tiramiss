@@ -42,3 +42,35 @@ test('inventory retains the two owned note read contracts and their concrete evi
 		assert.ok(row.verification.includes('packages/backend-next/test/integration/note-state-read.test.ts'));
 	}
 });
+
+for (const path of [
+	'docs/superpowers/compatibility/backend-inventory/route-components/favorites-list-at-16705.json',
+	'docs/superpowers/compatibility/note-state-read/route-composition.json',
+	'docs/superpowers/compatibility/note-state-read/route-composition-with-public-status.json',
+]) {
+	test(`finite route composition bridge reconstructs pinned bytes and rejects drift: ${path}`, () => {
+		const record = JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
+		for (const [source, binding] of Object.entries(record.files)) {
+			const before = execFileSync('git', ['show', `${record.baseline}:${source}`], { cwd: new URL('../', import.meta.url) });
+			assert.equal(hash(before), binding.previousSha256);
+			const pieces = [];
+			let previousEnd = 0;
+			let delta = 0;
+			for (const patch of binding.patches) {
+				const insert = Buffer.from(patch.insert);
+				const previous = Buffer.from(patch.previous);
+				const offset = patch.offset - delta;
+				assert.deepEqual(before.subarray(offset, offset + previous.length), previous);
+				pieces.push(before.subarray(previousEnd, offset), insert);
+				previousEnd = offset + previous.length;
+				delta += insert.length - previous.length;
+			}
+			const after = Buffer.concat([...pieces, before.subarray(previousEnd)]);
+			assert.equal(hash(after), binding.currentSha256);
+			assert.deepEqual(projectRecordedChanges([binding], after, binding.previousSha256), before);
+			for (const corrupted of [Buffer.concat([after, Buffer.from('\n')]), Buffer.concat([Buffer.from('x'), after.subarray(1)])]) {
+				assert.equal(projectRecordedChanges([binding], corrupted, binding.previousSha256), corrupted);
+			}
+		}
+	});
+}
