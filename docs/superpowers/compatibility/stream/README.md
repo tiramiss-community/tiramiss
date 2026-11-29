@@ -59,3 +59,7 @@ upgradeでの `read:account` 検査を維持したうえで、channelの資格�
 ## #457 local・hybrid・global channel比較
 
 #456 / PR #650の3 channel実装・148固定本家観測を引き継ぎ、#457では実HTTPのfileIds/home/specifiedと保存済みremoteのruntime post-saveから通常WSまでを追加した。[完了条件と証拠の対応・受信/アップロード境界](timelines/README.md#457-通常接続の比較と完了範囲)を参照する。3 channelの比較を完了範囲とし、#189の残りchannel/command、remote受信#195と投稿全体#176は引き続き別作業である。
+
+## #432 接続command・broadcast・lifecycle
+
+[broadcast転送の残差、9 commandの固定本家trace、資格の再評価時点と実依存検証](commands.md)を追加した。broadcastはguestを含む全接続へ直接envelopeで届く。channel/chのdispatchも比較対象に含め、各channelの業務・readNotificationは既存の担当へ残す。上記導入時点の「channel/ch書込を無視」という記述をこの節で更新し、最新範囲はこの比較資料を参照する。

@@ -495,7 +495,8 @@
       "title": "WebSocket接続・購読・状態変更",
       "issue": 189,
       "relatedIssues": [
-        173
+        173,
+        432
       ],
       "scope": "接続/auth/heartbeat/再接続、19channel、10接続操作と別名、note購読、channelごとのWS書込とevent payloadを扱う。",
       "persistence": [
@@ -532,7 +533,7 @@
         "packages/backend-next/test/unit/stream/missing-main-note.test.ts"
       ],
       "differences": [
-        "投稿受信sliceはmain/homeTimeline・note購読のみ。常時cloneとJSON null frame無視、本文hideに限る現在following照会の差異はdocs/superpowers/compatibility/stream/README.md。queueStatsとそのrequestLogは#163で接続済み。他16channel・readNotification・他channel書込は未実装。"
+        "投稿受信sliceと追加channelの比較は各証拠を参照。#432で9commandのdispatch境界・broadcast・既存lifecycleの通常運用を検証。readNotificationと各channel業務・広域cache同期は既存担当に残る。1 MiB受信上限、常時clone、JSON null frame/未知channel無視、本文hideの現在following照会、queueStats Xev置換とstream Redis無再接続の差異を維持。"
       ]
     },
     {
@@ -2092,9 +2093,13 @@
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
         "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-channel:packages/backend/src/server/api/stream/Connection.ts:351": {
       "status": "partial",
@@ -2164,9 +2169,14 @@
         "docs/superpowers/compatibility/stream/source-cases.json",
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md"
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:161": {
       "status": "partial",
@@ -2184,9 +2194,14 @@
         "docs/superpowers/compatibility/stream/source-cases.json",
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md"
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:162": {
       "status": "partial",
@@ -2204,9 +2219,14 @@
         "docs/superpowers/compatibility/stream/source-cases.json",
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md"
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:163": {
       "status": "partial",
@@ -2224,9 +2244,14 @@
         "docs/superpowers/compatibility/stream/source-cases.json",
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md"
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:164": {
       "status": "partial",
@@ -2244,9 +2269,14 @@
         "docs/superpowers/compatibility/stream/source-cases.json",
         "packages/backend-next/test/integration/posting-websocket.test.ts",
         "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md"
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:165": {
       "status": "partial",
@@ -2271,9 +2301,14 @@
         "packages/backend-next/test/integration/queue-stats.test.ts",
         "packages/backend-next/test/processes/queue-admin.test.ts",
         "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md"
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読に加え、#163でqueueStatsの接続/解除とchannel/chによるrequestLogを検証。他16channel・readNotification・他channel書込など全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:166": {
       "status": "partial",
@@ -2298,9 +2333,14 @@
         "packages/backend-next/test/integration/queue-stats.test.ts",
         "packages/backend-next/test/processes/queue-admin.test.ts",
         "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md"
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読に加え、#163でqueueStatsの接続/解除とchannel/chによるrequestLogを検証。他16channel・readNotification・他channel書込など全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "capability:search": {
       "status": "partial",
@@ -2689,16 +2729,23 @@
         "packages/backend-next/src/platform/queue-stats.ts",
         "packages/backend-next/src/modules/stream/connection.ts",
         "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts"
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/stream/queue-stats.test.ts",
         "packages/backend-next/test/integration/queue-stats.test.ts",
         "packages/backend-next/test/processes/queue-admin.test.ts",
         "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md"
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読に加え、#163でqueueStatsの接続/解除とchannel/chによるrequestLogを検証。他16channel・readNotification・他channel書込など全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:168": {
       "status": "partial",
@@ -2706,16 +2753,23 @@
         "packages/backend-next/src/platform/queue-stats.ts",
         "packages/backend-next/src/modules/stream/connection.ts",
         "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts"
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/stream/queue-stats.test.ts",
         "packages/backend-next/test/integration/queue-stats.test.ts",
         "packages/backend-next/test/processes/queue-admin.test.ts",
         "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md"
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
       ],
-      "note": "#173のmain/homeTimeline・note購読に加え、#163でqueueStatsの接続/解除とchannel/chによるrequestLogを検証。他16channel・readNotification・他channel書込など全#189は未完了。"
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
     },
     "capability:api-common": {
       "status": "partial",

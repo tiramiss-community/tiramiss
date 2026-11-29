@@ -252,3 +252,140 @@ test.each(['disconnect', 'replace'])('pending timeline initialization preserves 
 		await running.close();
 	}
 });
+
+test('broadcast reaches subscribed users and guests without a channel, and stops after disconnect', async () => {
+	let authenticated = 0;
+	const running = await start(ports({
+		authenticate: async () => ++authenticated === 1 ? { userId: 'me', canReadAccount: true, isSuspended: false } : null,
+		readFacts: async userId => ({ ...emptyStreamFacts(userId), ugcVisibilityForVisitor: 'none' }),
+	}));
+	const user = await connect(running.address);
+	const guest = await connect(running.address);
+	const redis = new Redis(testConfig().redis);
+	try {
+		user.socket.send(JSON.stringify({ type: 'connect', body: { id: 'm', channel: 'main', pong: true } }));
+		await vi.waitFor(() => expect(user.messages).toHaveLength(1));
+		const event = { type: 'emojiAdded', body: { emoji: { name: 'wave' } } };
+		await redis.publish('example.test', JSON.stringify({ channel: 'broadcast', message: event }));
+		await vi.waitFor(() => {
+			expect(user.messages).toContainEqual(event);
+			expect(guest.messages).toEqual([event]);
+		});
+		guest.socket.close();
+		await new Promise<void>(resolve => guest.socket.once('close', () => resolve()));
+		const next = { type: 'emojiDeleted', body: { emojis: ['wave'] } };
+		await redis.publish('example.test', JSON.stringify({ channel: 'broadcast', message: next }));
+		await vi.waitFor(() => expect(user.messages).toContainEqual(next));
+		expect(guest.messages).toEqual([event]);
+	} finally {
+		redis.disconnect();
+		user.socket.terminate();
+		guest.socket.terminate();
+		await running.close();
+	}
+});
+
+test('wire note aliases retain reference counts and malformed frames leave the connection usable', async () => {
+	const running = await start(ports());
+	const client = await connect(running.address);
+	const redis = new Redis(testConfig().redis);
+	const event = { channel: 'noteStream:n', message: { type: 'deleted', body: { id: 'n', userId: 'author', visibility: 'public', body: {} } } };
+	const send = (type: string, id = 'n') => client.socket.send(JSON.stringify({ type, body: { id } }));
+	const barrier = async (id: string) => {
+		client.socket.send(JSON.stringify({ type: 'connect', body: { id, channel: 'main', pong: true } }));
+		await vi.waitFor(() => expect(client.messages).toContainEqual({ type: 'connected', body: { id } }));
+	};
+	try {
+		for (const frame of ['bad JSON', 'null', '[]', '{}', '{"type":"connect","body":null}', '{"type":"s","body":{"id":1}}']) {
+			client.socket.send(frame);
+		}
+		for (const type of ['subNote', 's', 'sr', 'unsubNote', 'un']) {
+			send(type);
+		}
+		await barrier('m');
+		await redis.publish('example.test', JSON.stringify(event));
+		await vi.waitFor(() => expect(client.messages).toContainEqual({ type: 'noteUpdated', body: { id: 'n', type: 'deleted', body: {} } }));
+		send('un');
+		send('disconnect', 'm');
+		await barrier('m2');
+		await redis.publish('example.test', JSON.stringify(event));
+		await redis.publish('example.test', JSON.stringify({ channel: 'broadcast', message: { type: 'marker', body: {} } }));
+		await vi.waitFor(() => expect(client.messages.at(-1)).toEqual({ type: 'marker', body: {} }));
+		expect(client.messages.filter(message => message.type === 'noteUpdated')).toHaveLength(1);
+	} finally {
+		redis.disconnect();
+		client.socket.terminate();
+		await running.close();
+	}
+});
+
+test('credentials stay at upgrade while following facts change at the ten-second refresh', async () => {
+	vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+	let authenticateCalls = 0;
+	let revoked = false;
+	let following = true;
+	let reads = 0;
+	const running = await start(ports({
+		authenticate: async () => {
+			authenticateCalls++;
+			return { userId: 'me', canReadAccount: !revoked, isSuspended: revoked, tokenPermissions: revoked ? [] : ['read:account'] };
+		},
+		readFacts: async () => {
+			reads++;
+			return { ...emptyStreamFacts('me'), following: new Map(following ? [['author', { withReplies: false }]] : []) };
+		},
+	}));
+	const client = await connect(running.address);
+	const redis = new Redis(testConfig().redis);
+	const publish = async (id: string) => {
+		await redis.publish('example.test', JSON.stringify({ channel: 'noteStream:n', message: { type: 'deleted', body: { id, userId: 'author', visibility: 'followers', body: {} } } }));
+		await redis.publish('example.test', JSON.stringify({ channel: 'broadcast', message: { type: 'marker', body: { id } } }));
+		await vi.waitFor(() => expect(client.messages.at(-1)).toEqual({ type: 'marker', body: { id } }));
+	};
+	try {
+		revoked = true;
+		following = false;
+		client.socket.send(JSON.stringify({ type: 's', body: { id: 'n' } }));
+		client.socket.send(JSON.stringify({ type: 'connect', body: { id: 'h', channel: 'homeTimeline', pong: true } }));
+		await vi.waitFor(() => expect(client.messages).toContainEqual({ type: 'connected', body: { id: 'h' } }));
+		await publish('before-refresh');
+		expect(client.messages).toContainEqual({ type: 'noteUpdated', body: { id: 'before-refresh', type: 'deleted', body: {} } });
+		await vi.advanceTimersByTimeAsync(10000);
+		expect(reads).toBe(2);
+		await publish('after-refresh');
+		expect(client.messages.some(message => message.type === 'noteUpdated' && message.body.id === 'after-refresh')).toBe(false);
+		expect(authenticateCalls).toBe(1);
+		expect(client.socket.readyState).toBe(WebSocket.OPEN);
+	} finally {
+		redis.disconnect();
+		client.socket.terminate();
+		await running.close();
+	}
+});
+
+test('disconnect and shutdown retain an already started facts refresh until it settles', async () => {
+	vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+	const refresh = deferred<ReturnType<typeof emptyStreamFacts>>();
+	let reads = 0;
+	const running = await start(ports({ readFacts: async () => ++reads === 1 ? emptyStreamFacts('me') : refresh.promise }));
+	const client = await connect(running.address);
+	try {
+		await vi.advanceTimersByTimeAsync(10000);
+		expect(reads).toBe(2);
+		client.socket.terminate();
+		let drained = false;
+		const closing = running.close().then(() => {
+			drained = true;
+		});
+		await delay();
+		expect(drained).toBe(false);
+		refresh.resolve(emptyStreamFacts('me'));
+		await closing;
+		await vi.advanceTimersByTimeAsync(300000);
+		expect(reads).toBe(2);
+	} finally {
+		refresh.resolve(emptyStreamFacts('me'));
+		client.socket.terminate();
+		await running.close();
+	}
+});

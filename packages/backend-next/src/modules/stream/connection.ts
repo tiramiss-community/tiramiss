@@ -105,8 +105,14 @@ export function createStreamConnection(ports: StreamPorts, registry: ReadonlyMap
 			if (disposed || !object(value) || typeof value.channel !== 'string') {
 				return;
 			}
-			const facts = ports.facts();
 			const { channel, message } = value;
+			if (channel === 'broadcast') {
+				if (object(message) && typeof message.type === 'string') {
+					ports.send({ type: message.type, body: message.body });
+				}
+				return;
+			}
+			const facts = ports.facts();
 			if (channel.startsWith('noteStream:') && notes.has(channel.slice(11)) && object(message) && object(message.body)) {
 				const body = message.body;
 				if (body.userId !== facts.userId && ((body.visibility === 'specified' && (facts.userId === null || !Array.isArray(body.visibleUserIds) || !body.visibleUserIds.includes(facts.userId))) || (body.visibility === 'followers' && !facts.following.has(String(body.userId))))) {
