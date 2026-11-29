@@ -1,0 +1,1638 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "executedFromGitObjects": true,
+  "limitations": [
+    "Fixed Connection class and bindThis execute from Git objects; channel metadata comes from pinned sources. DI channel init/message/dispose are narrow doubles: messages echo to observe dispatch, not channel business compatibility.",
+    "No old full HTTP/PG/Redis process execution. Serial command delivery, refresh and drain are measured separately on new real WebSocket/Redis transport.",
+    "Unknown channel throw versus ignore and JSON null frame handling remain the documented differences. readNotification is excluded."
+  ],
+  "blobs": [
+    {
+      "file": "packages/backend/src/core/entities/NoteEntityService.ts",
+      "blob": "f648e5769409b5af17fc762803ae98bf0c17036a"
+    },
+    {
+      "file": "packages/backend/src/decorators.ts",
+      "blob": "42f925e1251cf8d5eb48caeb96d5a72fb203c017"
+    },
+    {
+      "file": "packages/backend/src/misc/should-hide-note-by-time.ts",
+      "blob": "ea1951e66cd41326c1752f639d067d06f187eae5"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/NoteStreamingHidingService.ts",
+      "blob": "56fc63b8c7501aa02f3ef6b338b71002343be4c4"
+    },
+    {
+      "file": "packages/backend/src/misc/clone.ts",
+      "blob": "ed0548564922658d31c7f6f9f92f8b12558e5796"
+    },
+    {
+      "file": "packages/backend/src/misc/is-renote.ts",
+      "blob": "f4bb329d8038ffaa8da7ff79260ff99c09029623"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/main.ts",
+      "blob": "9c01c7e7b106f0b1146b4309520e37f976bef04a"
+    },
+    {
+      "file": "packages/backend/src/misc/is-instance-muted.ts",
+      "blob": "096a8b39c72b307814c7905920428af8e8a9edfa"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channel.ts",
+      "blob": "010d47a7ff31d5249046e3084a716807832a83c3"
+    },
+    {
+      "file": "packages/backend/src/misc/is-user-related.ts",
+      "blob": "6f72082733fe1c9af0df923e8ed4878fdb8a57a7"
+    },
+    {
+      "file": "packages/backend/src/misc/is-channel-related.ts",
+      "blob": "fef736dad6e0374cdddad30ee15fb3bd942621e1"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/home-timeline.ts",
+      "blob": "5b6dbb24b0ee68fbeb899f9875078627c4a47d33"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/local-timeline.ts",
+      "blob": "5df9b7902b71e83edf88695a3b5ed9ad5f9f8a04"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/global-timeline.ts",
+      "blob": "7d310bd875514e85f44a3cf2bdd19b43b3251b41"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/hybrid-timeline.ts",
+      "blob": "f81e880018c3a092d49101f5bd795cde71d8d21b"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/Connection.ts",
+      "blob": "2fcea97f68edf31a4a1a8bdeb151a183cf9891db"
+    },
+    {
+      "file": "packages/backend/src/server/api/stream/channels/queue-stats.ts",
+      "blob": "a87863f26cca7a960836c232bc9ca57b9da85c1c"
+    },
+    {
+      "file": "packages/backend/src/server/api/StreamingApiServerService.ts",
+      "blob": "8a317bdc4eadc3493e671cf756179cc61c5be4ee"
+    }
+  ],
+  "observations": [
+    {
+      "id": "commands-aliases-reference-count",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "subNote",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "s",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "sr",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "unsubNote",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "un",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:note",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "note",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "un",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:note",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "note",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "noteUpdated",
+          "body": {
+            "id": "note",
+            "type": "deleted",
+            "body": {
+              "deletedAt": "now"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-channel-aliases",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "channel",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": null
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": {
+                  "x": 1
+                }
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "disconnect",
+              "body": {
+                "id": "a"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": {
+                  "x": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "a"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "a",
+            "type": "echo",
+            "body": null
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "a",
+            "type": "echo",
+            "body": {
+              "x": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-invalid-input",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": []
+          },
+          {
+            "frame": {}
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": []
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": 1,
+                "channel": "homeTimeline"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": 1
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "homeTimeline",
+                "params": null
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "homeTimeline",
+                "pong": 1
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "subNote",
+              "body": {
+                "id": ""
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "subNote",
+              "body": {
+                "id": 1
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "un",
+              "body": null
+            }
+          },
+          {
+            "frame": {
+              "type": "disconnect",
+              "body": 1
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": 1,
+                "body": {}
+              }
+            }
+          }
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "commands-same-id",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "b",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": {
+                  "active": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "a"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "a"
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "a",
+            "type": "echo",
+            "body": {
+              "active": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-same-id-denied",
+      "kind": "commands",
+      "input": {
+        "user": null,
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "queueStats",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": {
+                  "active": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-init-rejected",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "a",
+                "channel": "homeTimeline",
+                "pong": true,
+                "params": {
+                  "deny": true
+                }
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "ch",
+              "body": {
+                "id": "a",
+                "type": "echo",
+                "body": {
+                  "active": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "commands-channel-limit",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "0",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "1",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "2",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "3",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "4",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "5",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "6",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "7",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "8",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "9",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "10",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "11",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "12",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "13",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "14",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "15",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "16",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "17",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "18",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "19",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "20",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "21",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "22",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "23",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "24",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "25",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "26",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "27",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "28",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "29",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "30",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "31",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "overflow",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "0",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "disconnect",
+              "body": {
+                "id": "1"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "after-disconnect",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "0"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "1"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "2"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "3"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "4"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "5"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "6"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "7"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "8"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "9"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "10"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "11"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "12"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "13"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "14"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "15"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "16"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "17"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "18"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "19"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "20"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "21"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "22"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "23"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "24"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "25"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "26"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "27"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "28"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "29"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "30"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "31"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "0"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "after-disconnect"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-note-lru",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "subscribeRange": 1536
+          },
+          {
+            "frame": {
+              "type": "s",
+              "body": {
+                "id": "0"
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "sr",
+              "body": {
+                "id": "new"
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:0",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "0",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:1",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "1",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:new",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "new",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "un",
+              "body": {
+                "id": "0"
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:0",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "0",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "un",
+              "body": {
+                "id": "0"
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "noteStream:0",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "0",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "noteUpdated",
+          "body": {
+            "id": "0",
+            "type": "deleted",
+            "body": {
+              "deletedAt": "now"
+            }
+          }
+        },
+        {
+          "type": "noteUpdated",
+          "body": {
+            "id": "new",
+            "type": "deleted",
+            "body": {
+              "deletedAt": "now"
+            }
+          }
+        },
+        {
+          "type": "noteUpdated",
+          "body": {
+            "id": "0",
+            "type": "deleted",
+            "body": {
+              "deletedAt": "now"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-broadcast-user",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "publish": {
+              "channel": "broadcast",
+              "message": {
+                "type": "emojiAdded",
+                "body": {
+                  "emoji": {
+                    "name": "wave"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "emojiAdded",
+          "body": {
+            "emoji": {
+              "name": "wave"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-broadcast-guest-none",
+      "kind": "commands",
+      "input": {
+        "user": null,
+        "ugc": "none",
+        "token": null,
+        "operations": [
+          {
+            "publish": {
+              "channel": "broadcast",
+              "message": {
+                "type": "emojiAdded",
+                "body": {
+                  "emoji": {
+                    "name": "wave"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "broadcast",
+              "message": {
+                "type": "announcementCreated",
+                "body": null
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "emojiAdded",
+          "body": {
+            "emoji": {
+              "name": "wave"
+            }
+          }
+        },
+        {
+          "type": "announcementCreated",
+          "body": null
+        }
+      ]
+    },
+    {
+      "id": "commands-guest-credentials",
+      "kind": "commands",
+      "input": {
+        "user": null,
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "h",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "m",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "q",
+                "channel": "queueStats",
+                "pong": true
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-token-denied",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": {
+          "permission": []
+        },
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "h",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "m",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "q",
+                "channel": "queueStats",
+                "pong": true
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-token-granted",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": {
+          "permission": [
+            "read:account"
+          ]
+        },
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "h",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "m",
+                "channel": "main",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "q",
+                "channel": "queueStats",
+                "pong": true
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "h"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "m"
+          }
+        },
+        {
+          "type": "connected",
+          "body": {
+            "id": "q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "commands-close",
+      "kind": "commands",
+      "input": {
+        "user": {
+          "id": "viewer",
+          "isHibernated": false
+        },
+        "ugc": "all",
+        "token": null,
+        "operations": [
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "h",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "s",
+              "body": {
+                "id": "note"
+              }
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "publish": {
+              "channel": "noteStream:note",
+              "message": {
+                "type": "deleted",
+                "body": {
+                  "id": "note",
+                  "userId": "author",
+                  "visibility": "public",
+                  "body": {
+                    "deletedAt": "now"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "publish": {
+              "channel": "broadcast",
+              "message": {
+                "type": "emojiAdded",
+                "body": {}
+              }
+            }
+          },
+          {
+            "frame": {
+              "type": "connect",
+              "body": {
+                "id": "after-close",
+                "channel": "homeTimeline",
+                "pong": true
+              }
+            }
+          }
+        ]
+      },
+      "sent": [
+        {
+          "type": "connected",
+          "body": {
+            "id": "h"
+          }
+        }
+      ]
+    }
+  ]
+}

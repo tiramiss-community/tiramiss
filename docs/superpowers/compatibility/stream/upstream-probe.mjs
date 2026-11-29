@@ -276,6 +276,46 @@ for(const alias of ['subNote','s','sr']) {
  observed.push({id:'alias-un',kind:'messageAlias',input:{type:'un',body:{id:'note'}},result:{unsubscribed:true}});
 }
 
+// #432: execute the real command boundary, broadcast listener and subscription callbacks.
+// DI channel instances echo dispatch; channel business logic is deliberately outside this probe.
+const command = (type, body) => ({ frame: { type, body } });
+const update = id => ({ publish: { channel: `noteStream:${id}`, message: { type: 'deleted', body: { id, userId: 'author', visibility: 'public', body: { deletedAt: 'now' } } } } });
+const connectCommand = (id, channel = 'homeTimeline', extra = {}) => command('connect', { id, channel, pong: true, ...extra });
+const commandCases = [
+ ['aliases-reference-count', {}, ['subNote','s','sr'].map(type => command(type,{id:'note'})).concat([command('unsubNote',{id:'note'}),command('un',{id:'note'}),update('note'),command('un',{id:'note'}),update('note')])],
+ ['channel-aliases', {}, [connectCommand('a'),command('channel',{id:'a',type:'echo',body:null}),command('ch',{id:'a',type:'echo',body:{x:1}}),command('disconnect',{id:'a'}),command('ch',{id:'a',type:'echo',body:{x:2}})]],
+ ['invalid-input', {}, [null,[],{}, {type:'connect',body:[]},{type:'connect',body:{id:1,channel:'homeTimeline'}},{type:'connect',body:{id:'a',channel:1}},{type:'connect',body:{id:'a',channel:'homeTimeline',params:null}},{type:'connect',body:{id:'a',channel:'homeTimeline',pong:1}},{type:'subNote',body:{id:''}},{type:'subNote',body:{id:1}},{type:'un',body:null},{type:'disconnect',body:1},{type:'ch',body:{id:'a',type:'echo'}},{type:'ch',body:{id:'a',type:1,body:{}}}].filter(x=>x!==null).map(frame=>({frame}))],
+ ['same-id', {}, [connectCommand('a'),connectCommand('a','main'),connectCommand('b','main'),command('ch',{id:'a',type:'echo',body:{active:true}})]],
+ ['same-id-denied', {user:null}, [connectCommand('a','queueStats'),connectCommand('a','main'),command('ch',{id:'a',type:'echo',body:{active:true}})]],
+ ['init-rejected', {}, [connectCommand('a','homeTimeline',{params:{deny:true}}),command('ch',{id:'a',type:'echo',body:{active:true}})]],
+ ['channel-limit', {}, Array.from({length:32},(_,i)=>connectCommand(String(i))).concat([connectCommand('overflow'),connectCommand('0'),command('disconnect',{id:'1'}),connectCommand('after-disconnect')])],
+ ['note-lru', {}, [{subscribeRange:1536},command('s',{id:'0'}),command('sr',{id:'new'}),update('0'),update('1'),update('new'),command('un',{id:'0'}),update('0'),command('un',{id:'0'}),update('0')]],
+ ['broadcast-user', {}, [{publish:{channel:'broadcast',message:{type:'emojiAdded',body:{emoji:{name:'wave'}}}}}]],
+ ['broadcast-guest-none', {user:null,ugc:'none'}, [{publish:{channel:'broadcast',message:{type:'emojiAdded',body:{emoji:{name:'wave'}}}}},{publish:{channel:'broadcast',message:{type:'announcementCreated',body:null}}}]],
+ ['guest-credentials', {user:null}, [connectCommand('h'),connectCommand('m','main'),connectCommand('q','queueStats')]],
+ ['token-denied', {token:{permission:[]}}, [connectCommand('h'),connectCommand('m','main'),connectCommand('q','queueStats')]],
+ ['token-granted', {token:{permission:['read:account']}}, [connectCommand('h'),connectCommand('m','main'),connectCommand('q','queueStats')]],
+ ['close', {}, [connectCommand('h'),command('s',{id:'note'}),{close:true},update('note'),{publish:{channel:'broadcast',message:{type:'emojiAdded',body:{}}}},connectCommand('after-close')]],
+];
+for (const [id, overrides, operations] of commandCases) {
+ const f=facts(overrides);const {conn,sent}=realConnection(f);conn.token=overrides.token??null;
+ const ws=new EventEmitter();ws.readyState=1;ws.send=message=>sent.push(JSON.parse(message));
+ await conn.listen(conn.subscriber,ws);
+ let request;
+ conn.moduleRef={registerRequestByContextId:r=>{request=r;},create:async C=>{
+  const channelId=request.id;const chName=C===classes.main?'main':C===classes.homeTimeline?'homeTimeline':'queueStats';
+  return {id:channelId,chName,init:async params=>!params.deny,onMessage:(type,body)=>conn.sendMessageToWs('channel',{id:channelId,type,body}),dispose(){}};
+ }};
+ for(const operation of operations) {
+  if('frame' in operation) await conn.onWsConnectionMessage(Buffer.from(JSON.stringify(operation.frame)));
+  if('subscribeRange' in operation) for(let i=0;i<operation.subscribeRange;i++) await conn.onWsConnectionMessage(Buffer.from(JSON.stringify({type:'s',body:{id:String(i)}})));
+  if(operation.publish) for(const callback of conn.subscriber.listeners(operation.publish.channel)) await callback(copy(operation.publish.message));
+  if(operation.close) {ws.readyState=3;conn.subscriber.removeAllListeners();conn.dispose();}
+ }
+ observed.push({id:`commands-${id}`,kind:'commands',input:{user:f.user,ugc:f.ugc,token:overrides.token??null,operations},sent});
+ conn.subscriber.removeAllListeners();conn.dispose();
+}
+
 const Streaming=load('server/api/StreamingApiServerService.ts').StreamingApiServerService;
 for(const [id,request,user,app,error,expected] of [
  ['anonymous',{url:'/streaming',headers:{host:'localhost'}},null,null,null,'upgrade'],
@@ -298,5 +338,13 @@ for(const [id,request,user,app,error,expected] of [
  await streaming.detach();
 }
 const output={upstreamCommit:sha,executedFromGitObjects:true,limitations:['Narrow DI/cache/transport doubles; no old HTTP server or DB/Redis/worker execution.','pack and populateMyReaction are doubles; their return calls are observed, not old pack equivalence.','NoteEntityService shouldHideNote/hideNote bodies extracted verbatim from pinned source; imports bindThis/time helper execute literal pinned modules.','Fake timer registrations only; heartbeat timing not executed.'],blobs:[...blobs].map(([file,{blob}])=>({file,blob})),observations:observed};
+if (process.env.OBSERVATION_KIND === 'commands') {
+ output.observations = observed.filter(row => row.kind === 'commands');
+ output.limitations = [
+  'Fixed Connection class and bindThis execute from Git objects; channel metadata comes from pinned sources. DI channel init/message/dispose are narrow doubles: messages echo to observe dispatch, not channel business compatibility.',
+  'No old full HTTP/PG/Redis process execution. Serial command delivery, refresh and drain are measured separately on new real WebSocket/Redis transport.',
+  'Unknown channel throw versus ignore and JSON null frame handling remain the documented differences. readNotification is excluded.',
+ ];
+}
 const outputFile=process.env.OUTPUT_FILE??'/tmp/backend-next-stream-source-observations.json';writeFileSync(outputFile,JSON.stringify(output,null,2)+'\n');
 console.log(JSON.stringify({upstreamCommit:sha,sourceFiles:blobs.size,observations:observed.length,kinds:Object.fromEntries([...new Set(observed.map(o=>o.kind))].map(k=>[k,observed.filter(o=>o.kind===k).length])),outputFile}));

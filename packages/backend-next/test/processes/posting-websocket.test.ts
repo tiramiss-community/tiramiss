@@ -6,6 +6,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { WebSocket } from 'ws';
+import { Redis } from 'ioredis';
 import { MiFollowing, MiUserProfile } from 'backend-upstream/entities';
 import { createTestDatabase } from '../helpers/database.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
@@ -28,8 +29,8 @@ afterAll(async () => {
  await source?.destroy(); await database?.close(); 
 });
 
-async function websocket(port: number, token: string) {
-	const socket = new WebSocket(`ws://127.0.0.1:${port}/streaming?i=${token}`);
+async function websocket(port: number, token?: string) {
+	const socket = new WebSocket(`ws://127.0.0.1:${port}/streaming${token ? `?i=${token}` : ''}`);
 	const messages: any[] = [];
 	socket.on('message', data => messages.push(JSON.parse(data.toString())));
 	await new Promise<void>((resolve, reject) => {
@@ -44,7 +45,7 @@ async function websocket(port: number, token: string) {
 	return { socket, messages, channel };
 }
 
-test('normal HTTP and worker processes deliver create/main/home, deletion and ended-poll WS before SIGTERM closes connected clients', async () => {
+test('normal HTTP and worker processes deliver broadcast, create/main/home, deletion and ended-poll WS before SIGTERM closes connected clients', async () => {
 	const port = await freePort();
 	const config = await configuration({ ...database.config, http: { port }, processes: { ...database.config.processes, shutdownTimeoutMs: 5000 } });
 	const http = launch('built/entrypoints/http.js', config.path);
@@ -52,6 +53,7 @@ test('normal HTTP and worker processes deliver create/main/home, deletion and en
 	let viewer: Awaited<ReturnType<typeof websocket>> | undefined;
 	let author: Awaited<ReturnType<typeof websocket>> | undefined;
 	let reconnected: Awaited<ReturnType<typeof websocket>> | undefined;
+	let guest: Awaited<ReturnType<typeof websocket>> | undefined;
 	try {
 		await Promise.all([http.ready, worker.ready]);
 		viewer = await websocket(port, seed.actors.root.token);
@@ -59,6 +61,19 @@ test('normal HTTP and worker processes deliver create/main/home, deletion and en
 		await viewer.channel('main');
 		await viewer.channel('homeTimeline');
 		await author.channel('main');
+		guest = await websocket(port);
+		const publisher = new Redis(database.config.redisForPubsub);
+		try {
+			const broadcast = { type: 'emojiAdded', body: { emoji: { name: 'process-wave' } } };
+			await publisher.publish(new URL(database.config.url).host, JSON.stringify({ channel: 'broadcast', message: broadcast }));
+			await vi.waitFor(() => {
+				for (const client of [viewer!, author!, guest!]) {
+					expect(client.messages).toContainEqual(broadcast);
+				}
+			});
+		} finally {
+			publisher.disconnect();
+		}
 		const create = await fetch(`http://127.0.0.1:${port}/api/notes/create`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ i: seed.actors.ordinary.token, text: '@root real process', poll: { choices: ['a', 'b'], expiredAfter: 1500 } }) });
 		expect(create.status).toBe(200);
 		const id = ((await create.json()) as any).createdNote.id;
@@ -88,7 +103,7 @@ test('normal HTTP and worker processes deliver create/main/home, deletion and en
 			expect(output).not.toMatch(/streaming\.operation\.failed|streaming\.event\.failed|note-post-save.failed|job.failed|SHUTDOWN_TIMEOUT/);
 		}
 	} finally {
-		viewer?.socket.terminate(); author?.socket.terminate(); reconnected?.socket.terminate();
+		viewer?.socket.terminate(); author?.socket.terminate(); reconnected?.socket.terminate(); guest?.socket.terminate();
 		await http.close(); await worker.close(); await config.close();
 	}
 });
