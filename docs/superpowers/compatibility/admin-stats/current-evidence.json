@@ -1,0 +1,47 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "runtimeCommit": "96d2c79f331f84a9cc11275c6df88235c02c4f18",
+  "baseCommit": "db4ddace2e58c863648673473688b25cd0458187",
+  "inputSha256": {
+    "docs/backend-next/backlog.json": "49ab15820df69b33c1fe71e3cfa1777a789673416414227a8618dbcd9d5f6b2f",
+    "docs/superpowers/compatibility/admin-stats/README.md": "06828f378e63d4a4c7dfe266eaea34c8c126890ffe1c965b2cb1ce652785a56a",
+    "docs/superpowers/compatibility/admin-stats/observations.json": "128f5461a179c42a2590efd242e640a953baa14cb2e6be9232ffee36b9fa9874",
+    "docs/superpowers/compatibility/admin-stats/source-probe.mjs": "28c5b710eb5b23b78286c661a261e6618741e7ad6da8fbaba3bd10feb61d8319",
+    "packages/backend-next/src/composition/admin-stats-http.ts": "dafd0b80c658f1b00b8882ded3109df369265060b10e27f339d24aa96d10b9d5",
+    "packages/backend-next/src/composition/http-app.ts": "1d70072c81ce4b3f19c6bad3451e6c6723bd01a32243bc82b10d7a256403d00d",
+    "packages/backend-next/src/modules/admin-stats/public.ts": "a88fccf428a196fd7dbdcaa36b96150e3851d3efc989bb11865f8d45de221832",
+    "packages/backend-next/src/platform/admin-server-info.ts": "a4367e8eb575195f10e7db47d44cddd65763b24df94d886c4123aed09123d72c",
+    "packages/backend-next/src/platform/database/admin-stats.ts": "33f7be3f5d3b05bb5eda80c6f7bc8ec8ce91df0899290069d1d27b265dc154cb",
+    "packages/backend-next/test/integration/admin-stats.test.ts": "8eecdb68ae8d892a3bf22d3ca0928ea3b6e923dacfdc0612c9800562b3c87c24",
+    "packages/backend-next/test/unit/admin-stats/public.test.ts": "ecd10527cfbd7dd8051adca7341e875f79c3d8afaeef369f8d1d44484e62df77",
+    "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts": "0b334360351d68e0f589665be3fd76dd8e0bfdce68d06425341fcf9c05fd35f1",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "41b52aa38b3e2c475b2bd8c5498b32de67381f9c46436066289750e65db636f7"
+  },
+  "runs": [
+    {
+      "command": "pnpm --filter backend-next test test/unit/admin-stats test/unit/composition/http-app.test.ts",
+      "passed": 34,
+      "exitCode": 0,
+      "logSha256": "b46ade0ca1610a63f6676a41789369d6d199d9f206d725fa3a2fefe37511e06b"
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=56444 BACKEND_NEXT_TEST_REDIS_PORT=57444 pnpm --filter backend-next test:integration test/integration/admin-stats.test.ts",
+      "passed": 33,
+      "exitCode": 0,
+      "logSha256": "9ec9e30faee836f00f0d915f906195e1c37cb2103850f94fdcb2a2c5c6b93638"
+    }
+  ],
+  "limits": [
+    "OS/systeminformation are fixed doubles for both callbacks and new HTTP.",
+    "Pinned literal callbacks use real PG/Redis; full upstream Nest HTTP server is not booted.",
+    "Authentication uses existing new shared gate with real tokens; upstream gate itself is not re-executed here."
+  ],
+  "cleanupRegressionRun": {
+    "command": "BACKEND_NEXT_TEST_DB_PORT=56444 BACKEND_NEXT_TEST_REDIS_PORT=57444 pnpm --filter backend-next test:integration test/integration/admin-stats.test.ts",
+    "passed": 33,
+    "exitCode": 0,
+    "logSha256": "4cbb7957f7b192da8cda120f040dfff7e06eac5fd1e7ab94b3c5b1f210203358",
+    "input": "packages/backend-next/test/integration/admin-stats.test.ts",
+    "inputSha256": "1efe82aa68aeffbc98ed80a50538ff222f4392abb95edab9b088e1517228509c"
+  }
+}

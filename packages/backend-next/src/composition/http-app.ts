@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createAdminStatsHttp } from './admin-stats-http.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
 import { createApiIpLog } from '../platform/api-ip-log.js';
@@ -71,6 +72,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', pages.app)
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
+		.route('/', createAdminStatsHttp(resources, config))
 		.route('/', createUrlPreviewHttp(resources))
 		.route('/', createWebfingerHttp(resources, config))
 		.route('/', createNodeInfoHttp(resources, config))

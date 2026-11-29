@@ -1,0 +1,203 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "layer": "literal endpoint callback with fixed OS/systeminformation and DB/Redis doubles",
+  "sources": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/admin/get-index-stats.ts",
+      "callback": "async () => {\n\t\t\tconst stats = await this.db.query('SELECT * FROM pg_indexes;').then(recs => {\n\t\t\t\tconst res = [] as { tablename: string; indexname: string; }[];\n\t\t\t\tfor (const rec of recs) {\n\t\t\t\t\tres.push(rec);\n\t\t\t\t}\n\t\t\t\treturn res;\n\t\t\t});\n\n\t\t\treturn stats;\n\t\t}",
+      "blob": "90a3fa02003ab29e79d2aef54a5ce97501b9e737",
+      "sha256": "6613ea304245c6326e59f8823f4799e1bc918d89651ecb7325cc69d91da3f143"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/admin/get-table-stats.ts",
+      "callback": "async () => {\n\t\t\tconst sizes = await this.db.query(`\n\t\t\tSELECT relname AS \"table\", reltuples as \"count\", pg_total_relation_size(C.oid) AS \"size\"\n\t\t\tFROM pg_class C LEFT JOIN pg_namespace N ON (N.oid = C.relnamespace)\n\t\t\tWHERE nspname NOT IN ('pg_catalog', 'information_schema')\n\t\t\t\tAND C.relkind <> 'i'\n\t\t\t\tAND nspname !~ '^pg_toast';`)\n\t\t\t\t.then(recs => {\n\t\t\t\t\tconst res = {} as Record<string, { count: number; size: number; }>;\n\t\t\t\t\tfor (const rec of recs) {\n\t\t\t\t\t\tres[rec.table] = {\n\t\t\t\t\t\t\tcount: parseInt(rec.count, 10),\n\t\t\t\t\t\t\tsize: parseInt(rec.size, 10),\n\t\t\t\t\t\t};\n\t\t\t\t\t}\n\t\t\t\t\treturn res;\n\t\t\t\t});\n\n\t\t\treturn sizes;\n\t\t}",
+      "blob": "eb85fca1790587501c44cb8587fa3429fbe36429",
+      "sha256": "6ec93f27cec81a78b1231336ba11f8f2fc8bdc9a1100f4c72facdc030e0eb41e"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/admin/server-info.ts",
+      "callback": "async () => {\n\t\t\tconst si = await Promise.resolve(systemInfo);\n\n\t\t\tconst memStats = await si.mem();\n\t\t\tconst fsStats = await si.fsSize();\n\t\t\tconst netInterface = await si.networkInterfaceDefault();\n\n\t\t\tconst redisServerInfo = await this.redisClient.info('Server');\n\t\t\tconst m = redisServerInfo.match(new RegExp('^redis_version:(.*)', 'm'));\n\t\t\tconst redis_version = m?.[1];\n\n\t\t\treturn {\n\t\t\t\tmachine: os.hostname(),\n\t\t\t\tos: os.platform(),\n\t\t\t\tnode: process.version,\n\t\t\t\tpsql: await this.db.query('SHOW server_version').then(x => x[0].server_version),\n\t\t\t\tredis: redis_version,\n\t\t\t\tcpu: {\n\t\t\t\t\tmodel: os.cpus()[0].model,\n\t\t\t\t\tcores: os.cpus().length,\n\t\t\t\t},\n\t\t\t\tmem: {\n\t\t\t\t\ttotal: memStats.total,\n\t\t\t\t},\n\t\t\t\tfs: {\n\t\t\t\t\ttotal: fsStats[0].size,\n\t\t\t\t\tused: fsStats[0].used,\n\t\t\t\t},\n\t\t\t\tnet: {\n\t\t\t\t\tinterface: netInterface,\n\t\t\t\t},\n\t\t\t};\n\t\t}",
+      "blob": "603be514c86fe466f1d2251fa0dc164f01084bac",
+      "sha256": "757d7ffff6c4032f28814fdf94db3294e0b68f09cf173ba577455d80c1f8e6f9"
+    }
+  ],
+  "observations": [
+    {
+      "endpoint": "get-index-stats",
+      "mode": "normal",
+      "queries": [
+        "SELECT * FROM pg_indexes;"
+      ],
+      "result": [
+        {
+          "schemaname": "public",
+          "tablename": "note",
+          "indexname": "IDX_note",
+          "tablespace": null,
+          "indexdef": "CREATE INDEX \"IDX_note\" ON public.note USING btree (id)"
+        }
+      ]
+    },
+    {
+      "endpoint": "get-index-stats",
+      "mode": "empty",
+      "queries": [
+        "SELECT * FROM pg_indexes;"
+      ],
+      "result": []
+    },
+    {
+      "endpoint": "get-index-stats",
+      "mode": "db-error",
+      "queries": [
+        "SELECT * FROM pg_indexes;"
+      ],
+      "error": {
+        "name": "Error",
+        "message": "permission denied"
+      }
+    },
+    {
+      "endpoint": "get-table-stats",
+      "mode": "normal",
+      "queries": [
+        "\n\t\t\tSELECT relname AS \"table\", reltuples as \"count\", pg_total_relation_size(C.oid) AS \"size\"\n\t\t\tFROM pg_class C LEFT JOIN pg_namespace N ON (N.oid = C.relnamespace)\n\t\t\tWHERE nspname NOT IN ('pg_catalog', 'information_schema')\n\t\t\t\tAND C.relkind <> 'i'\n\t\t\t\tAND nspname !~ '^pg_toast';"
+      ],
+      "result": {
+        "note": {
+          "count": -1,
+          "size": 32768
+        },
+        "user": {
+          "count": 12,
+          "size": 65536
+        }
+      }
+    },
+    {
+      "endpoint": "get-table-stats",
+      "mode": "empty",
+      "queries": [
+        "\n\t\t\tSELECT relname AS \"table\", reltuples as \"count\", pg_total_relation_size(C.oid) AS \"size\"\n\t\t\tFROM pg_class C LEFT JOIN pg_namespace N ON (N.oid = C.relnamespace)\n\t\t\tWHERE nspname NOT IN ('pg_catalog', 'information_schema')\n\t\t\t\tAND C.relkind <> 'i'\n\t\t\t\tAND nspname !~ '^pg_toast';"
+      ],
+      "result": {}
+    },
+    {
+      "endpoint": "get-table-stats",
+      "mode": "db-error",
+      "queries": [
+        "\n\t\t\tSELECT relname AS \"table\", reltuples as \"count\", pg_total_relation_size(C.oid) AS \"size\"\n\t\t\tFROM pg_class C LEFT JOIN pg_namespace N ON (N.oid = C.relnamespace)\n\t\t\tWHERE nspname NOT IN ('pg_catalog', 'information_schema')\n\t\t\t\tAND C.relkind <> 'i'\n\t\t\t\tAND nspname !~ '^pg_toast';"
+      ],
+      "error": {
+        "name": "Error",
+        "message": "permission denied"
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "normal",
+      "queries": [
+        "SHOW server_version"
+      ],
+      "result": {
+        "machine": "fixed-machine",
+        "os": "linux",
+        "node": "v26.fixed",
+        "psql": "18.0",
+        "redis": "8.0.0",
+        "cpu": {
+          "model": "fixed-cpu",
+          "cores": 2
+        },
+        "mem": {
+          "total": 8589934592
+        },
+        "fs": {
+          "total": 123456789,
+          "used": 654321
+        },
+        "net": {
+          "interface": "eth-fixed"
+        }
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "missing-redis-version",
+      "queries": [
+        "SHOW server_version"
+      ],
+      "result": {
+        "machine": "fixed-machine",
+        "os": "linux",
+        "node": "v26.fixed",
+        "psql": "18.0",
+        "cpu": {
+          "model": "fixed-cpu",
+          "cores": 2
+        },
+        "mem": {
+          "total": 8589934592
+        },
+        "fs": {
+          "total": 123456789,
+          "used": 654321
+        },
+        "net": {
+          "interface": "eth-fixed"
+        }
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "empty-fs",
+      "queries": [
+        "SHOW server_version"
+      ],
+      "error": {
+        "name": "TypeError",
+        "message": "Cannot read properties of undefined (reading 'size')"
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "empty-cpus",
+      "queries": [
+        "SHOW server_version"
+      ],
+      "error": {
+        "name": "TypeError",
+        "message": "Cannot read properties of undefined (reading 'model')"
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "system-error",
+      "queries": [],
+      "error": {
+        "name": "Error",
+        "message": "system unavailable"
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "redis-error",
+      "queries": [],
+      "error": {
+        "name": "Error",
+        "message": "redis unavailable"
+      }
+    },
+    {
+      "endpoint": "server-info",
+      "mode": "db-error",
+      "queries": [
+        "SHOW server_version"
+      ],
+      "error": {
+        "name": "Error",
+        "message": "permission denied"
+      }
+    }
+  ]
+}
