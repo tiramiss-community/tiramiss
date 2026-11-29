@@ -1,0 +1,18 @@
+{
+  "baseline": "db4ddace2e58c863648673473688b25cd0458187",
+  "componentRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact favorites route expectation on the db4ddace develop baseline.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "293fda0deb71f1446a5b2702c08f8d200486cb13a63bf15a160a34b1cc08425b",
+      "currentSha256": "ade31244c4e1667dff1f9754789d4fc78151947e14cec2021052a5959858ca47",
+      "patches": [
+        {
+          "offset": 4507,
+          "previous": "",
+          "insert": "', '/api/i/favorites"
+        }
+      ]
+    }
+  }
+}
