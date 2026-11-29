@@ -56,6 +56,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const app = new Hono({ getPath: getAvatarImagesPath })
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
+		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
@@ -84,7 +85,6 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createPublicDocumentsHttp(resources, config))
 		.route('/', createEmojiImagesHttp())
 		.route('/', createAvatarImagesHttp(resources, config))
-		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {

@@ -76,7 +76,7 @@
     },
     "packages/backend-next/src/composition/http-app.ts": {
       "previousSha256": "2b77b9216f65ec2f4985c4a51591d729f81ec8cd4f327640db7ca8109a258b24",
-      "currentSha256": "95fc4723b3bdc23e96ad48dec685bdf699dd34d5ebbd3ce76927f4d624c4664a",
+      "currentSha256": "7d5a6e533bcab168bbcd725dec7adf712062cf4be86f63fc916ead07dee4b6f1",
       "patches": [
         {
           "offset": 1202,
@@ -84,7 +84,7 @@
           "insert": "import { createNoteStateReadHttp } from './note-state-read-http.js';\n"
         },
         {
-          "offset": 5090,
+          "offset": 3609,
           "previous": "",
           "insert": "\t\t.route('/', createNoteStateReadHttp(resources, config))\n"
         }
@@ -92,12 +92,12 @@
     },
     "packages/backend-next/test/unit/composition/http-app.test.ts": {
       "previousSha256": "54c7dc890878e810002ea97dc03980fb8f1dcb91f4a53651a0550f8ccd154705",
-      "currentSha256": "1d5897c10a5c69d6609407a1b2b1f43c7ad2c13d25266c404bd44ec32bab4fbb",
+      "currentSha256": "d88aad76842857bc1fc88867268ce9962d3a622bafbc4788147ae114802abea0",
       "patches": [
         {
-          "offset": 4260,
+          "offset": 2321,
           "previous": "",
-          "insert": "\t\t'/api/notes/state', '/api/notes/show-partial-bulk',\n"
+          "insert": " '/api/notes/state', '/api/notes/show-partial-bulk',"
         }
       ]
     }
