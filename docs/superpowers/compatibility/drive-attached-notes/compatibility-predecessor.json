@@ -1,0 +1,47 @@
+{
+  "baseline": "a3f512dfe9",
+  "files": {
+    "packages/backend-next/src/composition/drive-files-http.ts": {
+      "previousSha256": "d063a69b9ec96b9d6e76b43ee06768635cf77d36714b5d276d01440e6da3a328",
+      "currentSha256": "d17c297ac4e00dfde221286f4f330e9076af02f2ca207961356ec01705639d75",
+      "patches": [
+        {
+          "offset": 102,
+          "previous": "",
+          "insert": "\nimport { createAttachedNotes } from '../modules/drive/attached-notes.js';\nimport { createAttachedNotesStore } from '../platform/database/drive-attached-notes.js';\nimport { createAttachedNotesEndpoint } from '../http/drive-attached-notes-api.js';"
+        },
+        {
+          "offset": 1192,
+          "previous": "",
+          "insert": " | 'reactionsRedis' | 'actorEmojis'"
+        },
+        {
+          "offset": 1646,
+          "previous": "",
+          "insert": "const attachedNotes = createAttachedNotes(createAttachedNotesStore(resources.dataSource.manager, resources.reactionsRedis, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }, ids.newId, resources.actorEmojis));\n\t"
+        },
+        {
+          "offset": 2090,
+          "previous": "",
+          "insert": ", createAttachedNotesEndpoint(attachedNotes)"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640",
+      "currentSha256": "d943efb1afd8cd155adf0afb9a782fa2de82473f2ccb377aba6ddcbf7797598f",
+      "patches": [
+        {
+          "offset": 3033,
+          "previous": "",
+          "insert": "drive/files/attached-notes', '/api/"
+        },
+        {
+          "offset": 4732,
+          "previous": "",
+          "insert": "', 'drive/files/attached-notes"
+        }
+      ]
+    }
+  }
+}

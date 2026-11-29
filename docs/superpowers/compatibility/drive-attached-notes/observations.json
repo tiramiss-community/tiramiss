@@ -1,0 +1,4007 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "database": "isolated PostgreSQL; actual TypeORM QueryBuilder",
+  "corpusSha256": "1a7459a651543098d8bbfbffed6e9f8c1b011ee3f53b350de2f949e757c94ae7",
+  "manifest": [
+    {
+      "path": "packages/backend/src/misc/id/aidx.ts",
+      "sha256": "613a33f3247823856f861961a05961a8c50151133669d56b8b6441dd0d5e86f9",
+      "gitBlob": "006673a6d013e372226efcfbddf858316ed1115d"
+    },
+    {
+      "path": "packages/backend/src/core/IdService.ts",
+      "sha256": "237d9410066fb6acfe872e7e617e6f4ce7b0093989e88baad1c29066b69f4f65",
+      "gitBlob": "223a8de678382fda4ec01e771525e120b41f95ae"
+    },
+    {
+      "path": "packages/backend/src/core/QueryService.ts",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+      "gitBlob": "b75fc805bbbbe07891f1fd79428368f9ac41b97b"
+    },
+    {
+      "path": "packages/backend/src/core/entities/NoteEntityService.ts",
+      "sha256": "a8ca00a7f5ff1206db352b7f08a82d0efe3e443be15ca5f38e2f696e969dbc00",
+      "gitBlob": "f648e5769409b5af17fc762803ae98bf0c17036a"
+    },
+    {
+      "path": "packages/backend/src/misc/should-hide-note-by-time.ts",
+      "sha256": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc",
+      "gitBlob": "ea1951e66cd41326c1752f639d067d06f187eae5"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/drive/files/attached-notes.ts",
+      "sha256": "bd527f4999bceee92af767ae8920917b4a2cfa298cfa866b589cc5d05c7ba05d",
+      "gitBlob": "6bc8730a1e9c0d5316c0e02ea6fe5ab9fb1ecb1b"
+    }
+  ],
+  "doubles": [
+    "UserLite returns id and three author visibility settings; HTTP compares remaining author JSON separately",
+    "DriveFile pack returns id only; HTTP compares full existing DriveFile projection separately",
+    "RoleService and following cache use corpus moderator/following facts",
+    "Emoji/reaction-buffer services are empty or identity for this corpus; poll dependencies use corpus rows",
+    "AIDX nodeId/counter fixed; date corpus avoids ties; no upstream full HTTP server or common gate"
+  ],
+  "cases": [
+    {
+      "id": "default10",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "all100",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000300000000",
+          "createdAt": "2000-01-01T00:00:00.003Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [
+            "alice"
+          ],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000200000000",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "oldest1",
+      "result": [
+        {
+          "id": "0000000200000000",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "latest1",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "sinceexclusive",
+      "result": [
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "untilexclusive",
+      "result": [
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000300000000",
+          "createdAt": "2000-01-01T00:00:00.003Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [
+            "alice"
+          ],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000200000000",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "bothbounds",
+      "result": [
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "reversedbounds",
+      "result": []
+    },
+    {
+      "id": "emptyafter",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "sinceDate",
+      "result": [
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "untilDate",
+      "result": [
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000300000000",
+          "createdAt": "2000-01-01T00:00:00.003Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [
+            "alice"
+          ],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000200000000",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "bothdates",
+      "result": []
+    },
+    {
+      "id": "idsprecededates",
+      "result": [
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "zeroDate",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "myReaction": "👍"
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "visibleUserIds": [],
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "negativeDate",
+      "result": []
+    },
+    {
+      "id": "unknownextra",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "modother",
+      "result": [
+        {
+          "id": "0000001700000000",
+          "createdAt": "2000-01-01T00:00:00.043Z",
+          "userId": "remote",
+          "user": {
+            "id": "remote",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "remote author",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "emojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000001000000000",
+          "createdAt": "2000-01-01T00:00:00.036Z",
+          "userId": "followers",
+          "user": {
+            "id": "followers",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": -1,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000f00000000",
+          "createdAt": "2000-01-01T00:00:00.015Z",
+          "userId": "hidden",
+          "user": {
+            "id": "hidden",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": -1
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000d00000000",
+          "createdAt": "2000-01-01T00:00:00.013Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "tags": [
+            "drive"
+          ],
+          "fileIds": [
+            "00000000000000f1",
+            "00000000000000f1",
+            "missingfile"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            },
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000c00000000",
+          "createdAt": "2000-01-01T00:00:00.012Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "hasPoll": true,
+          "clippedCount": 0,
+          "poll": {
+            "multiple": true,
+            "expiresAt": null,
+            "choices": [
+              {
+                "text": "one",
+                "votes": 1,
+                "isVoted": false
+              },
+              {
+                "text": "two",
+                "votes": 2,
+                "isVoted": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "0000000b00000000",
+          "createdAt": "2000-01-01T00:00:00.011Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 1,
+          "reactions": {
+            "👍": 1
+          },
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000a00000000",
+          "createdAt": "2000-01-01T00:00:00.010Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "quoted",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": "0000000100000000",
+          "clippedCount": 0,
+          "renote": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null,
+            "clippedCount": 0
+          }
+        },
+        {
+          "id": "0000000900000000",
+          "createdAt": "2000-01-01T00:00:00.009Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "home",
+          "localOnly": true,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f1"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f1"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        },
+        {
+          "id": "0000000800000000",
+          "createdAt": "2000-01-01T00:00:00.008Z",
+          "userId": "alice",
+          "user": {
+            "id": "alice",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000700000000",
+          "createdAt": "2000-01-01T00:00:00.007Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": "0000000100000000",
+          "renoteId": null,
+          "clippedCount": 0,
+          "reply": {
+            "id": "0000000100000000",
+            "createdAt": "2000-01-01T00:00:00.001Z",
+            "userId": "alice",
+            "user": {
+              "id": "alice",
+              "requireSigninToViewContents": false,
+              "makeNotesFollowersOnlyBefore": null,
+              "makeNotesHiddenBefore": null
+            },
+            "text": "reference",
+            "cw": "warning",
+            "visibility": "public",
+            "localOnly": false,
+            "reactionAcceptance": null,
+            "renoteCount": 0,
+            "repliesCount": 0,
+            "reactionCount": 0,
+            "reactions": {},
+            "reactionEmojis": {},
+            "fileIds": [],
+            "files": [],
+            "replyId": null,
+            "renoteId": null
+          },
+          "isHidden": true
+        },
+        {
+          "id": "0000000600000000",
+          "createdAt": "2000-01-01T00:00:00.006Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "mentions": [
+            "alice"
+          ],
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000500000000",
+          "createdAt": "2000-01-01T00:00:00.005Z",
+          "userId": "carol",
+          "user": {
+            "id": "carol",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000400000000",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "followers",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000300000000",
+          "createdAt": "2000-01-01T00:00:00.003Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        },
+        {
+          "id": "0000000200000000",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": null,
+          "cw": null,
+          "visibility": "specified",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [],
+          "files": [],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0,
+          "isHidden": true
+        }
+      ]
+    },
+    {
+      "id": "bobown",
+      "result": [
+        {
+          "id": "0000000e00000000",
+          "createdAt": "2000-01-01T00:00:00.014Z",
+          "userId": "bob",
+          "user": {
+            "id": "bob",
+            "requireSigninToViewContents": false,
+            "makeNotesFollowersOnlyBefore": null,
+            "makeNotesHiddenBefore": null
+          },
+          "text": "attached",
+          "cw": "warning",
+          "visibility": "public",
+          "localOnly": false,
+          "reactionAcceptance": null,
+          "renoteCount": 0,
+          "repliesCount": 0,
+          "reactionCount": 0,
+          "reactions": {},
+          "reactionEmojis": {},
+          "fileIds": [
+            "00000000000000f2"
+          ],
+          "files": [
+            {
+              "id": "00000000000000f2"
+            }
+          ],
+          "replyId": null,
+          "renoteId": null,
+          "clippedCount": 0
+        }
+      ]
+    },
+    {
+      "id": "otherowner",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "c118ece3-2e4b-4296-99d1-51756e32d232"
+      }
+    },
+    {
+      "id": "missing",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "c118ece3-2e4b-4296-99d1-51756e32d232"
+      }
+    },
+    {
+      "id": "empty",
+      "result": []
+    },
+    {
+      "id": "ownerless",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "c118ece3-2e4b-4296-99d1-51756e32d232"
+      }
+    },
+    {
+      "id": "modownerless",
+      "result": []
+    },
+    {
+      "id": "modmissing",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "c118ece3-2e4b-4296-99d1-51756e32d232"
+      }
+    },
+    {
+      "id": "invalid-limit-0",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-limit-101",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-limit-1.5",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-limit-None",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-sinceId-None",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-untilId-bad-id",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-sinceDate-None",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-untilDate-1.5",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-fileId-None",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "invalid-fileId-bad/id",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    },
+    {
+      "id": "missing-required",
+      "error": {
+        "code": "INVALID_PARAM"
+      }
+    }
+  ]
+}

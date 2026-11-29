@@ -1,0 +1,80 @@
+{
+  "baseRevision": "a3f512dfe9",
+  "measurementIdentity": "working tree based on baseRevision; exact measured inputs below",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "environment": {
+    "node": "26.13.1",
+    "pnpm": "12.9.1",
+    "composeProject": "backend-next-508",
+    "postgresPort": 55518,
+    "redisPort": 56518,
+    "pubsubRedisPort": 56519
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/drive-attached-notes/compatibility-predecessor.json": "fe2ea8ad1a580cd159213664283ecb0d9c4d75de1f93a931b7f42b299d5ba636",
+    "docs/superpowers/compatibility/drive-attached-notes/corpus.json": "1a7459a651543098d8bbfbffed6e9f8c1b011ee3f53b350de2f949e757c94ae7",
+    "docs/superpowers/compatibility/drive-attached-notes/observations.json": "041c67ac78488e74940763abe54ceb39b1aa81c376ad0ed40377583a27ad3062",
+    "docs/superpowers/compatibility/drive-attached-notes/source-probe.mjs": "b01cf5dae8656e6b3c5fb77702c26175ac47549108640cd5f36c8310c265cdda",
+    "packages/backend-next/src/composition/drive-files-http.ts": "d17c297ac4e00dfde221286f4f330e9076af02f2ca207961356ec01705639d75",
+    "packages/backend-next/src/http/drive-attached-notes-api.ts": "36da217939463c91b01ef797f451dedd34b18b30ee8f3e541ecde4250661f252",
+    "packages/backend-next/src/modules/drive/attached-notes.ts": "b0fd0854893f5dc29e2f34c823a31811ef5104026881bf8398182e8a41a3822d",
+    "packages/backend-next/src/platform/database/drive-attached-notes.ts": "d01cb0dd9d7c9f848756dde0f5f382ac50189c178b52215725e14bddc1f1f514",
+    "packages/backend-next/test/integration/drive-attached-notes-source-http.test.ts": "95a52d9771249086596fa95914553e56bb8a901b560080d9368a546ce2a52af1",
+    "packages/backend-next/test/integration/drive-attached-notes.test.ts": "dc5c5ed97fdafaf4269a56c44a6a7e2058d5c68c80f3413f52c2e96698d4a5c5",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "d943efb1afd8cd155adf0afb9a782fa2de82473f2ccb377aba6ddcbf7797598f",
+    "packages/backend-next/test/unit/drive/attached-notes.test.ts": "4e0505dd48d20d176a484cda52c64fab479aa1f7e91b005a9cdb0813b9635099",
+    "scripts/compatibility-inputs/drive-attached-notes.json": "f8d21e1023bafbaec94c68f688b12a9bcc93a35e88933b1250602bcc63c7fb07",
+    "scripts/drive-attached-notes-contract.test.mjs": "ab4809fc23e9a9b889fb628c3a7be54f41b9624e5b7d489de72fc74f473f7a11",
+    "packages/backend-next/src/modules/note/read-plan.ts": "a56d578a1053731378df865dc895a1ad8d1fb243935c968d6b96fe4ce461f71c",
+    "packages/backend-next/src/modules/note/render-note.ts": "d35488e853520da9f815311d899922c87a08d28a1f18985940d749394a67e199",
+    "packages/backend-next/src/modules/note/visibility.ts": "080959f6d408e42f5ca1156a1c2737096dcc30ab9ce45253323ba449870575ec",
+    "packages/backend-next/src/platform/database/note-reader.ts": "989af51a138f31ea6b5075bb18abb4ce9221ad92d33cf7a8b1de88b8de8fce9e",
+    "packages/backend-next/src/platform/database/note-authors.ts": "7137f07fbd9eb92b6fbbfabd2343ee79d28adf72d051ecc393c525d74211f668"
+  },
+  "runs": [
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55518 node docs/superpowers/compatibility/drive-attached-notes/source-probe.mjs --check",
+      "result": "PASS",
+      "cases": 35
+    },
+    {
+      "command": "pnpm --filter backend-next test test/unit/drive/attached-notes.test.ts test/unit/composition/http-app.test.ts test/unit/note/show-note.test.ts test/unit/shared/pagination.test.ts",
+      "result": "PASS",
+      "tests": 49,
+      "files": 4
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55518 BACKEND_NEXT_TEST_REDIS_PORT=56518 pnpm --filter backend-next test:integration test/integration/drive-attached-notes.test.ts test/integration/drive-attached-notes-source-http.test.ts test/integration/drive-files.test.ts test/integration/note-show.test.ts",
+      "result": "PASS",
+      "tests": 81,
+      "files": 4
+    },
+    {
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm --filter backend-upstream sync:check",
+      "result": "PASS"
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base a3f512dfe9",
+      "result": "PASS"
+    }
+  ],
+  "failuresBeforePass": [
+    "test-first route was404",
+    "fixture missing note.visibility and poll.noteVisibility",
+    "route assertion expected the new route in the wrong order",
+    "initial dummy NoteFacts test row failed typecheck; fixture completed"
+  ],
+  "limits": [
+    "literal pinned handler/pack methods with documented dependency doubles, not full upstream HTTP/common gate",
+    "per-root64-depth/256-Note guard retained; combined pages split only on budget failure",
+    "legacy backend API metadata/schema/migrations unchanged; no legacy generation or migration validation applies"
+  ]
+}
