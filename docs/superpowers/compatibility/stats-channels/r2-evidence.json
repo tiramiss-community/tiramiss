@@ -1,0 +1,87 @@
+{
+  "issue": 468,
+  "baseCommit": "db4ddace2e58c863648673473688b25cd0458187",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "measuredWorkingTree": true,
+  "scope": "R2 changes only cross-socket delivery assertions to wait independently for native/app frames, preventing timing flakes after the guest receives a sample. It preserves the complete R1 receipt byte-for-byte. R1 source/unit/build/process/sync measurements remain historical there and are not counted as R2 reruns. Runtime and source corpus/oracle remain unchanged.",
+  "environment": {
+    "worktree": "/tmp/tiramiss-stats468",
+    "composeProject": "tira-stats468",
+    "postgresPort": 55468,
+    "redisPort": 56368,
+    "node": "v26.13.1",
+    "pnpm": "12.9.1"
+  },
+  "inputSha256": {
+    "packages/backend-next/package.json": "eb021e154ce11b36cb911fcaa66480cbed3ef10e41167b519442a770e30b2279",
+    "pnpm-lock.yaml": "5c39ac74512971b35f5193b421afe3475b854fca07180376e1e1d60a6c9eb4f7",
+    "packages/backend-next/src/platform/server-stats.ts": "e8a4f17f322299c5885785af25f90f5b7f892facdbd7633f1def6ccca5f097e1",
+    "packages/backend-next/src/platform/queue-stats.ts": "cd4a2afb354fd240fea890a111051739bd3be375d6d364d2d9d161fbd8c9a98a",
+    "packages/backend-next/src/modules/stream/registry.ts": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
+    "packages/backend-next/src/modules/stream/connection.ts": "3c97f8b12787110fd950f69ec2e30c988cffd9814af7de16b1cea250b8135445",
+    "packages/backend-next/src/modules/stream/channel.ts": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
+    "packages/backend-next/src/platform/streaming-server.ts": "c99539ceb98dd9508bb1ab71f87a6f5521ed5448a31bf593dd0185ed6ade25b9",
+    "packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+    "packages/backend-next/src/composition/queue-http.ts": "73de8168153882e05e242e55406662fc6d3cf0f74ec0e8d8f5c0785082902dcb",
+    "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
+    "packages/backend-next/test/unit/stream/stats-channels.test.ts": "f9067d182c9782a0279822e5171ed6bd6761a22af49183fd92936778c74bd04d",
+    "packages/backend-next/test/integration/stats-channels.test.ts": "800cf7826fc506fc482a1291abcedadce80c4a8ca79759d93ac33531132fed72",
+    "packages/backend-next/test/integration/queue-stats.test.ts": "e1fe945d5304a3cccac5a7c962f48c46bb6ce468de7b8768e2dd69c9344b3a2e",
+    "packages/backend-next/test/processes/server-stats.test.ts": "f1eadf04f1e9934edff6ca6fe2d2e37c7f2f5a6f69b58ac6f28a7213e311067b",
+    "packages/backend-next/test/processes/queue-admin.test.ts": "b468f45e67dceafaaec0079ce9c35b9a8a247722451549bc6fb308f620ee21d0",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/process.ts": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
+    "docs/superpowers/compatibility/stats-channels/corpus.json": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
+    "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "fe9b9d2a7bb9f737d9dfe3b60a10b4da7fde139c02e028f60be8cd52bb306a17",
+    "docs/superpowers/compatibility/stats-channels/observations.json": "b24cea1c23b445ed0a2640c7a71bb26651895fef6f764607555db7f4ba447672",
+    "docs/superpowers/compatibility/stats-channels/README.md": "9b5be7b757355e7549f4d925a568da34aa75b509a02ea27e5ef704424f2d539b",
+    "scripts/stats-channels-contract.test.mjs": "9351be54ef0f47c4d58a62e1fd3d4848c85818025a182deb9a2d926b50622c84"
+  },
+  "runs": [
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter backend-next test:integration test/integration/stats-channels.test.ts test/integration/queue-stats.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/stats468-integration-r2.log",
+      "logSha256": "76058ae14a55bf1ef9d68859804909e054583d02d031fb841d525d3abd107631",
+      "passed": 9
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next typecheck",
+      "exitCode": 0,
+      "log": "/tmp/stats468-typecheck-r2.log",
+      "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base db4ddace2e",
+      "exitCode": 0,
+      "log": "/tmp/stats468-shipping-r2.log",
+      "logSha256": "5845985528d33cf426c5f12b1c249b3c7023bcb324bc1f0842b16d03d37b9570"
+    },
+    {
+      "name": "contract",
+      "command": "node --test scripts/stats-channels-contract.test.mjs scripts/server-stats-contract.test.mjs",
+      "exitCode": 0,
+      "passed": 6,
+      "log": "/tmp/stats468-contract-r2.log",
+      "logSha256": "a0c1d74a401c391444bf5069511109a529bb84534b91a104471b72e626146a49"
+    }
+  ],
+  "warnings": [
+    "Existing pg concurrent client.query deprecation warning during migration setup."
+  ],
+  "limits": [
+    "Source oracle uses literal pinned methods and explicit metrics/DI/event/QueueEvents/timer doubles, not full upstream HTTP/PG/Redis.",
+    "Joint integration uses deterministic metrics and interval doubles. Existing process tests supply real machine metrics/normal HTTP SIGTERM evidence.",
+    "Maintains single HTTP observer and approved Xev/listener cleanup differences; no persistent history or statistics daemon ownership move.",
+    "No runtime API changes, so legacy backend misskey-js generation and migration checks are not applicable.",
+    "Independent review and PR publication are parent-agent gates, not claimed by this receipt."
+  ],
+  "previousEvidence": {
+    "path": "docs/superpowers/compatibility/stats-channels/r1-evidence.json",
+    "sha256": "cb0435f06dc93b521f25b0d52c41ae3df6ab5a3df194b5d30c6cde24267c359c"
+  },
+  "followup": "Independent parent review found that receiving a sample on the guest socket does not prove the native/app socket has received it. Both corresponding assertions now use vi.waitFor. Other assertions either concern one socket, wait for subscription counters, or follow an ordered per-socket acknowledgement barrier."
+}

@@ -2785,10 +2785,16 @@
         "docs/superpowers/compatibility/server-stats/README.md",
         "docs/superpowers/compatibility/server-stats/current-evidence.json",
         "docs/superpowers/compatibility/server-stats/observations.json",
-        "scripts/server-stats-contract.test.mjs"
+        "scripts/server-stats-contract.test.mjs",
+        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
+        "packages/backend-next/test/integration/stats-channels.test.ts",
+        "docs/superpowers/compatibility/stats-channels/README.md",
+        "docs/superpowers/compatibility/stats-channels/observations.json",
+        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
+        "scripts/stats-channels-contract.test.mjs"
       ],
-      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。",
-      "evidenceRevision": "a693f51505c542b33d39e23c7bb1d009916a10d1"
+      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
+      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
     },
     "capability:queue-stats": {
       "status": "verified",
@@ -2825,10 +2831,16 @@
         "docs/superpowers/compatibility/queue-admin/README.md",
         "packages/backend-next/test/unit/stream/registry.test.ts",
         "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "docs/superpowers/compatibility/stream/registry-cases.json"
+        "docs/superpowers/compatibility/stream/registry-cases.json",
+        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
+        "packages/backend-next/test/integration/stats-channels.test.ts",
+        "docs/superpowers/compatibility/stats-channels/README.md",
+        "docs/superpowers/compatibility/stats-channels/observations.json",
+        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
+        "scripts/stats-channels-contract.test.mjs"
       ],
-      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。",
-      "evidenceRevision": "3c27e44f4ad85e1e8d6fac0df34412149619aace"
+      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
+      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
     },
     "stream-command:packages/backend/src/server/api/stream/Connection.ts:167": {
       "status": "partial",

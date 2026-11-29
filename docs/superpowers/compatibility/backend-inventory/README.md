@@ -35,6 +35,14 @@ main/homeTimelineとnote購読は下記の#173受信sliceで`partial`とした�
 
 cache優先・1時間TTL・日時復元・参加者snapshot、guest/my一覧、ID日時ページング、CRC一致時のUserLite/Meta取得省略を維持する。UserLite比較はidentity doubleと既存readerの基本表示確認に限定し、本家full Nest HTTPや全UserLiteフィールドの独立比較とは扱わない。非待機cache書込の失敗は診断しHTTP終了時に待ち、診断自体のthrowも吸収する。存在する絵文字の空URLはキーとともに保持し、不存在の絵文字は省略する。対局更新・招待・マッチング・WS、親#192と#114全体は未完了。既存の全体監査基準・他契約・過去の測定結果は変更しない。
 
+## #468 serverStats / queueStats の横断比較（2026-11-29）
+
+両 channel の公開配送・履歴・資格・寿命を [横断比較](../stats-channels/README.md) へ接続し、`responsibility:stream-channels:29` は `partial` を維持する。公開配送・履歴・購読寿命は比較済みだが、行名が示す Xev 経由プロセス間協調は未導入・未実測であり、公開 channel の検証済み範囲と区別する。固定本家5ソースの literal method と double で即時/2秒/10秒・各最新先頭200件・40履歴要求・3資格の Connection を比較する。実 PG/Redis/BullMQ/listening WS の3資格同時購読と購読者分離・ID置換・切断・停止を確認し、単一 HTTP の QueueEvents blocking接続は2本から停止後0本となる。新横断試験の metric/interval は double、実 OS と通常 HTTP 子/SIGTERM は別の既存 process 試験を再実行した。
+
+runtime の変更、統計 daemon 所有権の移動、Xev 再導入はない。単一 HTTP reader への置換と既存承認差異を維持する。source の full Nest/PG/Redis 比較、汎用プロセス間協調、全 stream や親 #189/#138/#114 の完成は主張しない。他契約と過去の測定結果を維持する。
+
+R4（PR #661）では実 MiApp と appId 付き token を使い、権限を MiApp.permission のみに置いて両 channel を利用できること、逆の権限配置では実 upgrade が401となることを検証した。R1–R3 の「app」は appId:null の MiAuth 形式 access token だった。旧 receipt の bytes は保持し、当時の測定範囲を現行 receipt に訂正して区別する。
+
 ## #194 ModerationLog共通appenderの照合（2026-11-08）
 
 `implementationCommit`を`e03c4fbf2920c8dbec5e798df702265af986d579`へ進めた。`service:ModerationLogService`と`responsibility:instance-moderation:15`（info省略時の空オブジェクト）を`partial`とした。Role・note削除の実装時に記録していなかった`deleteNote`・`updateRole`の種別行には、既存の結合テストを根拠に付けて`partial`とした。queueの種別4行は`verified`のまま、根拠に共通appenderを加えた。全行の監査A/B・担当domain・本家source/lineは維持する。
