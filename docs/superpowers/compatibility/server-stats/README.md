@@ -34,3 +34,5 @@ BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter
 取得失敗は `server-stats.sample-failed` で診断し、その回の sample を捨て、次の既存周期で観測する。独自の retry を追加しない。本家の未処理 rejection は [UF-022](../../../backend-next/upstream-findings/packages/backend/src/daemons/ServerStatsService.md) に残す。停止では timer と subscriber を解放し、開始済み取得を既存の終了期限内で待ち、停止後の結果は発行しない。本家の producer request listener と未応答 once listener の寿命不足は再現しない。PG/Redis の追加永続状態・再起動復旧保証は追加しない。
 
 `compatibility-predecessor.json` と `scripts/compatibility-inputs/server-stats.json` は、この有限な変更の既存共有ファイルだけを元の hash へ戻す比較用 view を登録する。過去の測定を今回の測定へ読み替えず、未知の変更は既存 guard へそのまま渡す。今回の計測は QueueStats・公開 status API (#529)・容量 collector (#166)・全 stream channel・親 #138/#114 全体の完成を示さない。
+
+依存ファイルの有限な移行は #529 の `468e2fa93d` の package/lock bytes を基点に、os-utils だけを追加した。その他の共有ファイルは `16705d044a` を基点にする。`compatibility-predecessor.json` の `dependencyBaseline` と依存2ファイルの `baseline` に両者を区別する。単独 worktree の履歴 reader 確認時だけ、#529 の descriptor と predecessor proof を同版からコピーして利用した。これら2ファイルは #467 の commit に含めず、統合 PR が #529 の成果として提供する。

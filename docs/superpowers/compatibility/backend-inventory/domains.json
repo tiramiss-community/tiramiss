@@ -1520,6 +1520,56 @@
     }
   ],
   "overrides": {
+    "capability:server-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/server-stats.ts",
+        "packages/backend-next/src/modules/server-stats/public.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
+        "packages/backend-next/test/unit/server-stats/channel.test.ts",
+        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
+        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
+        "packages/backend-next/test/processes/server-stats.test.ts",
+        "docs/superpowers/compatibility/server-stats/README.md",
+        "docs/superpowers/compatibility/server-stats/current-evidence.json",
+        "docs/superpowers/compatibility/server-stats/observations.json",
+        "scripts/server-stats-contract.test.mjs"
+      ],
+      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。",
+      "evidenceRevision": "a693f51505c542b33d39e23c7bb1d009916a10d1"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:363": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/server-stats.ts",
+        "packages/backend-next/src/modules/server-stats/public.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
+        "packages/backend-next/test/unit/server-stats/channel.test.ts",
+        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
+        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
+        "packages/backend-next/test/processes/server-stats.test.ts",
+        "docs/superpowers/compatibility/server-stats/README.md",
+        "docs/superpowers/compatibility/server-stats/current-evidence.json",
+        "docs/superpowers/compatibility/server-stats/observations.json",
+        "scripts/server-stats-contract.test.mjs"
+      ],
+      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。",
+      "evidenceRevision": "a693f51505c542b33d39e23c7bb1d009916a10d1"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [
