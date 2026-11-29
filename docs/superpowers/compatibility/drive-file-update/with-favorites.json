@@ -1,0 +1,24 @@
+{
+  "baseline": "db4ddace2e58c863648673473688b25cd0458187",
+  "componentRevision": "d3eccac6e9a69b7964a58d328d35aecff12ace9f",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact route expectation delta with the reviewed favorites route present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "ade31244c4e1667dff1f9754789d4fc78151947e14cec2021052a5959858ca47",
+      "currentSha256": "064f9f5878078142c83d1017ceac925d857e4cf0e00a96ec0c1fed0b27899a3a",
+      "patches": [
+        {
+          "offset": 3191,
+          "previous": "",
+          "insert": "drive/files/update', '/api/drive/files/move-bulk', '/api/"
+        },
+        {
+          "offset": 5166,
+          "previous": "",
+          "insert": "', 'drive/files/update', 'drive/files/move-bulk"
+        }
+      ]
+    }
+  }
+}

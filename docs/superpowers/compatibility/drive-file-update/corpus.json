@@ -1,0 +1,409 @@
+{
+  "rows": [
+    {
+      "id": "file",
+      "userId": "alice",
+      "folderId": null,
+      "name": "file.png",
+      "isSensitive": false,
+      "comment": null
+    },
+    {
+      "id": "sensitive",
+      "userId": "alice",
+      "folderId": null,
+      "name": "file.png",
+      "isSensitive": true,
+      "comment": null
+    },
+    {
+      "id": "other",
+      "userId": "mod",
+      "folderId": null,
+      "name": "file.png",
+      "isSensitive": false,
+      "comment": null
+    },
+    {
+      "id": "unowned",
+      "userId": null,
+      "folderId": null,
+      "name": "file.png",
+      "isSensitive": false,
+      "comment": null
+    }
+  ],
+  "folders": [
+    {
+      "id": "folder",
+      "userId": "alice"
+    },
+    {
+      "id": "otherfolder",
+      "userId": "mod"
+    }
+  ],
+  "cases": [
+    {
+      "id": "name",
+      "input": {
+        "fileId": "file",
+        "name": "new.png"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "comment",
+      "input": {
+        "fileId": "file",
+        "comment": "caption"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "comment-null",
+      "input": {
+        "fileId": "file",
+        "comment": null
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "comment-empty",
+      "input": {
+        "fileId": "file",
+        "comment": ""
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "sensitive",
+      "input": {
+        "fileId": "file",
+        "isSensitive": true
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "folder",
+      "input": {
+        "fileId": "file",
+        "folderId": "folder"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "root",
+      "input": {
+        "fileId": "file",
+        "folderId": null
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "all",
+      "input": {
+        "fileId": "file",
+        "name": " x.png ",
+        "comment": "caption",
+        "isSensitive": true,
+        "folderId": "folder"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-9",
+      "input": {
+        "fileId": "file",
+        "name": ""
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-10",
+      "input": {
+        "fileId": "file",
+        "name": " "
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-11",
+      "input": {
+        "fileId": "file",
+        "name": ".."
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-12",
+      "input": {
+        "fileId": "file",
+        "name": "a/b"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-13",
+      "input": {
+        "fileId": "file",
+        "name": "a\\b"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "invalid-name-14",
+      "input": {
+        "fileId": "file",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "missing",
+      "input": {
+        "fileId": "missing"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "denied",
+      "input": {
+        "fileId": "other"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "other-folder",
+      "input": {
+        "fileId": "file",
+        "folderId": "otherfolder"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "missing-folder",
+      "input": {
+        "fileId": "file",
+        "folderId": "missing"
+      },
+      "actor": "alice",
+      "operation": "update"
+    },
+    {
+      "id": "always-reject",
+      "input": {
+        "fileId": "sensitive",
+        "isSensitive": false
+      },
+      "actor": "alice",
+      "operation": "update",
+      "always": true
+    },
+    {
+      "id": "always-already-false",
+      "input": {
+        "fileId": "file",
+        "isSensitive": false
+      },
+      "actor": "alice",
+      "operation": "update",
+      "always": true
+    },
+    {
+      "id": "mod-mark",
+      "input": {
+        "fileId": "file",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update"
+    },
+    {
+      "id": "mod-unmark",
+      "input": {
+        "fileId": "sensitive",
+        "isSensitive": false
+      },
+      "actor": "mod",
+      "operation": "update"
+    },
+    {
+      "id": "mod-self",
+      "input": {
+        "fileId": "other",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update"
+    },
+    {
+      "id": "mod-unowned",
+      "input": {
+        "fileId": "unowned",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update"
+    },
+    {
+      "id": "mod-restricted",
+      "input": {
+        "fileId": "sensitive",
+        "isSensitive": false
+      },
+      "actor": "mod",
+      "operation": "update",
+      "always": true
+    },
+    {
+      "id": "fail-save",
+      "input": {
+        "fileId": "file",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update",
+      "fail": "save"
+    },
+    {
+      "id": "fail-pack",
+      "input": {
+        "fileId": "file",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update",
+      "fail": "pack"
+    },
+    {
+      "id": "fail-owner",
+      "input": {
+        "fileId": "file",
+        "isSensitive": true
+      },
+      "actor": "mod",
+      "operation": "update",
+      "fail": "owner"
+    },
+    {
+      "id": "bulk",
+      "input": {
+        "fileIds": [
+          "file",
+          "other",
+          "missing"
+        ],
+        "folderId": "folder"
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-root",
+      "input": {
+        "fileIds": [
+          "file"
+        ]
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-other-folder",
+      "input": {
+        "fileIds": [
+          "file"
+        ],
+        "folderId": "otherfolder"
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-missing-folder",
+      "input": {
+        "fileIds": [
+          "file"
+        ],
+        "folderId": "missing"
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-null",
+      "input": {
+        "fileIds": [
+          "file"
+        ],
+        "folderId": null
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-duplicates",
+      "input": {
+        "fileIds": [
+          "file",
+          "file"
+        ]
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "bulk-empty",
+      "input": {
+        "fileIds": []
+      },
+      "actor": "alice",
+      "operation": "moveBulk"
+    },
+    {
+      "id": "unowned-owner-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "folder"
+      }
+    },
+    {
+      "id": "unowned-moderator-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "otherfolder"
+      }
+    },
+    {
+      "id": "unowned-missing-folder",
+      "operation": "update",
+      "actor": "mod",
+      "input": {
+        "fileId": "unowned",
+        "folderId": "missing"
+      }
+    }
+  ]
+}

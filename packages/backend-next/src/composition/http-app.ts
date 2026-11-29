@@ -25,6 +25,7 @@ import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createPagesHttp } from './pages-http.js';
+import { createDriveFileMutationsHttp } from './drive-file-update-http.js';
 import { createDriveFilesHttp } from './drive-files-http.js';
 import { createDriveFoldersHttp } from './drive-folders-http.js';
 import { registerHttpAppWork } from './http-app-work.js';
@@ -50,6 +51,7 @@ import type { RuntimeConfig } from '../config/types.js';
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono) {
 	const note = prepareNoteRoutes(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
+	const fileMutations = createDriveFileMutationsHttp(resources, config);
 	const reversi = createReversiHttp(resources, config);
 	const pages = createPagesHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
@@ -69,6 +71,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', announcements.app)
 		.route('/', createUserRelationHttp(resources))
 		.route('/', createDriveFilesHttp(resources, config))
+		.route('/', fileMutations.app)
 		.route('/', pages.app)
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
@@ -92,7 +95,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await Promise.all([folders.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), ipLog.close()]);
+		await Promise.all([folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));
