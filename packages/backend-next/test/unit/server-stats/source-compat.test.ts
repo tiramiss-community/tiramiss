@@ -28,7 +28,7 @@ for (const input of corpus.cases) {
 		const stats = createServerStats({ enabled: input.enabled, metrics: {
 			cpu: async () => metrics.cpu + index++, mem: async () => metrics.mem, net: async () => metrics.net, fs: async () => metrics.fs,
 		}, onError(error) {
-			throw error; 
+			throw error;
 		} });
 		const messages: { type: string; body: unknown }[] = [];
 		let listeners = 0;
@@ -38,7 +38,7 @@ for (const input of corpus.cases) {
 				listeners++;
 				const unsubscribe = stats.subscribe(listener);
 				return () => {
-					listeners--; unsubscribe(); 
+					listeners--; unsubscribe();
 				};
 			} },
 		}).get('serverStats')!;

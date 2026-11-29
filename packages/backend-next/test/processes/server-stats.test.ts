@@ -32,7 +32,7 @@ async function start(enabled: boolean, env: NodeJS.ProcessEnv = {}) {
 	const messages: any[] = [];
 	socket.on('message', data => messages.push(JSON.parse(data.toString())));
 	await new Promise<void>((resolve, reject) => {
-		socket.once('open', resolve); socket.once('error', reject); 
+		socket.once('open', resolve); socket.once('error', reject);
 	});
 	const send = (type: string, body: unknown) => socket.send(JSON.stringify({ type, body }));
 	send('connect', { id: 'machine', channel: 'serverStats', pong: true });

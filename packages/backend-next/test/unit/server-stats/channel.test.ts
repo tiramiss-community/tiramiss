@@ -16,15 +16,15 @@ test('public serverStats shares, emits stats/log through ch/channel and disposes
 		facts: () => emptyStreamFacts(null), now: () => 0, send: value => sent.push(value), repack: async () => null, reaction: async () => undefined,
 		serverStats: { subscribe(listener) {
 			listeners.add(listener); return () => {
-				listeners.delete(listener); 
-			}; 
+				listeners.delete(listener);
+			};
 		}, readLog },
 	});
 	await stream.receive({ type: 'connect', body: { id: 'a', channel: 'serverStats', pong: true } });
 	await stream.receive({ type: 'connect', body: { id: 'b', channel: 'serverStats', pong: true } });
 	expect(listeners.size).toBe(1);
 	for (const listener of listeners) {
-		listener(sample); 
+		listener(sample);
 	}
 	for (const [type, body] of [['ch', { id: 1, length: '1' }], ['channel', {}]] as const) {
 		await stream.receive({ type, body: { id: 'a', type: 'requestLog', body } });

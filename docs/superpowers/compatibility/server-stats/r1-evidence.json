@@ -1,0 +1,98 @@
+{
+  "issue": 467,
+  "baseCommit": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "dependencyBaseCommit": "468e2fa93dd30a2319af357ddb3296b38eb620fb",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "environment": {
+    "composeProject": "tira-round467",
+    "postgresPort": 55447,
+    "redisPort": 56397,
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "worktree": "/tmp/tira-round467"
+  },
+  "scope": "Literal source methods use explicit metric/event/timer doubles. Actual ordinary HTTP child process uses real OS acquisition and isolated PostgreSQL/Redis/WebSocket. Acquisition rejection and held acquisition shutdown are doubles, not real OS failures. Public status #529 and global daemon mode #565 are not completed here.",
+  "warnings": [
+    "Existing pg concurrent client.query deprecation warning in process migration setup."
+  ],
+  "inputSha256": {
+    "packages/backend-next/package.json": "eb021e154ce11b36cb911fcaa66480cbed3ef10e41167b519442a770e30b2279",
+    "pnpm-lock.yaml": "5c39ac74512971b35f5193b421afe3475b854fca07180376e1e1d60a6c9eb4f7",
+    "packages/backend-next/src/@types/os-utils.d.ts": "90c7ea696b80187e8afd18869ee8133aabc04dd1fa6082b0fd2f3c3638f39f78",
+    "packages/backend-next/src/modules/server-stats/public.ts": "06846e9776461696dc8350a885ee75805fea1a94b410db43ec52367bba41c7d2",
+    "packages/backend-next/src/platform/server-stats.ts": "e8a4f17f322299c5885785af25f90f5b7f892facdbd7633f1def6ccca5f097e1",
+    "packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+    "packages/backend-next/src/platform/streaming-server.ts": "c99539ceb98dd9508bb1ab71f87a6f5521ed5448a31bf593dd0185ed6ade25b9",
+    "packages/backend-next/src/processes/http.ts": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
+    "packages/backend-next/src/modules/stream/channel.ts": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
+    "packages/backend-next/src/modules/stream/registry.ts": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
+    "packages/backend-next/test/processes/server-stats.test.ts": "3e5589d2ad5d6c1ba386bbfc680f8f7bf04031181e1a57a5d08d13767c4f6f05",
+    "packages/backend-next/test/unit/server-stats/channel.test.ts": "a598ef0626af2bf6beaadb4e3e990f1bd6c23387c2dd842dd0c9b74b7e53f716",
+    "packages/backend-next/test/unit/server-stats/metrics.test.ts": "3ba822167544c0b25b5c709a0149887d67776e4142d183f6d4761b22779c13e6",
+    "packages/backend-next/test/unit/server-stats/sampler.test.ts": "e9c1bc59c75f2ffd77b168d23bef0ec04f568ea1199d4c93aa01d64d4d96f127",
+    "packages/backend-next/test/unit/server-stats/source-compat.test.ts": "e382dc32da78b05de2ace7a50e285f78eb6099576a0289a4604459140d371d85",
+    "docs/superpowers/compatibility/server-stats/corpus.json": "cc1184293d2daf4b1fd21684a7e7a69b5945cdd7d4c739c1d30dace4ea52144c",
+    "docs/superpowers/compatibility/server-stats/source-probe.mjs": "9a8dc9e83172323d38dd61a24fca2b5f15e4362f7f407356bd327095c2fe02dd",
+    "docs/superpowers/compatibility/server-stats/observations.json": "ff6d65df64b5a41c5f0e3dc2e609d14cabb8c3aa9b976177021c1b1a8544c97b",
+    "docs/superpowers/compatibility/server-stats/compatibility-predecessor.json": "11ba7b98eb306f6b148936839a958034d0bacaf6c8e0122ebc3d1e53c9ba1033",
+    "scripts/server-stats-contract.test.mjs": "5f6fff61fa4cb97fc23917a4906d8963a2387c879d6a61ec864f25b95108bee1",
+    "scripts/compatibility-inputs/server-stats.json": "baac22292ccb07cd737cef5291da78dd09a2a7d596b0385bd905d391677a2f76"
+  },
+  "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/server-stats/source-probe.mjs",
+      "exitCode": 0,
+      "log": "/tmp/tira467-source.log",
+      "logSha256": "2060970dd7b1a514c492dbbfc61cb03ad2d0ab620eeea503884fb6b11e4fdd17",
+      "passed": 7
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "/tmp/tira467-build-aligned.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "log": "/tmp/tira467-typecheck-aligned.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "focusedUnit",
+      "command": "pnpm --filter backend-next test test/unit/server-stats test/unit/stream",
+      "exitCode": 0,
+      "log": "/tmp/tira467-unit-aligned.log",
+      "logSha256": "d9ab84ee9d9d5f81f3d519cf8fee0fb993c49c9bdf179dc16955efa8cd8d15d0",
+      "passed": 330
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55447 BACKEND_NEXT_TEST_REDIS_PORT=56397 pnpm --filter backend-next test:process test/processes/server-stats.test.ts test/processes/posting-websocket.test.ts",
+      "exitCode": 0,
+      "log": "/tmp/tira467-process-aligned.log",
+      "logSha256": "58ff566e73fe00185babeb897e6e54248e725f5e9d7a80fcf5103c318bb44310",
+      "passed": 6
+    },
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "exitCode": 0,
+      "log": "/tmp/tira467-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 16705d044a",
+      "exitCode": 0,
+      "log": "/tmp/tira467-shipping-aligned.log",
+      "logSha256": "05e728e555f13db8be766bbc7bded61f6f5d95682527bd0d315e9ca07aef5e9d"
+    }
+  ],
+  "localMeasurementDependencies": [
+    "scripts/compatibility-inputs/public-status.json and its predecessor proof copied byte-for-byte from 468e2fa93d for local historical-reader validation only; joint PR supplies these through #529."
+  ]
+}
