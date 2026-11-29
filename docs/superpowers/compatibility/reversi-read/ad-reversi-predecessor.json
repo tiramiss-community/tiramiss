@@ -1,0 +1,142 @@
+{
+  "baseline": "a3f512dfe9cdd963c264091e59f5dc66fda44db5",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "b531f920fcceb02483cf6a7b3677c64793b81316436710e45e671ea6a58dd945",
+      "currentSha256": "30b0a00440023940942b5204f7604aa76faad78325d433baa4c1a49e8f1b1958",
+      "patches": [
+        {
+          "offset": 6250,
+          "previous": "entityMetadatas).toHaveLength(46",
+          "insert": "getMetadata('MiAd').tableName).toBe('ad');\n\texpect(source.getMetadata('MiReversiGame').tableName).toBe('reversi_game');\n\texpect(source.entityMetadatas).toHaveLength(48"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "c784576dd595d48a641534d18a8268f9ace3a046417f15e3782ca5a317805413",
+      "currentSha256": "2b77b9216f65ec2f4985c4a51591d729f81ec8cd4f327640db7ca8109a258b24",
+      "patches": [
+        {
+          "offset": 537,
+          "previous": "",
+          "insert": "import { createAdAdminHttp } from './ad-admin-http.js';\n"
+        },
+        {
+          "offset": 1074,
+          "previous": "",
+          "insert": "import { createReversiHttp } from './reversi-read-http.js';\n"
+        },
+        {
+          "offset": 2905,
+          "previous": "",
+          "insert": "\tconst reversi = createReversiHttp(resources, config);\n"
+        },
+        {
+          "offset": 3078,
+          "previous": "",
+          "insert": "\tconst adAdmin = createAdAdminHttp(resources, config);\n"
+        },
+        {
+          "offset": 3870,
+          "previous": "",
+          "insert": "\t\t.route('/', reversi.app)\n"
+        },
+        {
+          "offset": 4838,
+          "previous": "",
+          "insert": "\t\t.route('/', adAdmin.app)\n"
+        },
+        {
+          "offset": 5188,
+          "previous": "pages.idle(), announcements.idle(), avatarDecoration",
+          "insert": "reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), ad"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640",
+      "currentSha256": "d937801360aa5a3a043935c86e17d57b2d5bc05c0e17c869803b0c112a95a5f9",
+      "patches": [
+        {
+          "offset": 2587,
+          "previous": "",
+          "insert": "reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/"
+        },
+        {
+          "offset": 3977,
+          "previous": "",
+          "insert": "\t\t'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad/list',\n"
+        },
+        {
+          "offset": 4713,
+          "previous": "",
+          "insert": "admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', '"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "56a4ff77c4c3d26dff1886089dcd9b31975d4145ae754612807463df12c2e99d",
+      "currentSha256": "97a27d74009a4711d37bbe55896f0f5d9611b716179e79eeb1706ff89b77be55",
+      "patches": [
+        {
+          "offset": 912,
+          "previous": "",
+          "insert": "d' | 'updateAd' | 'deleteAd' | 'createA"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "696270daf6644d288911ce9b8577af2bdd6f48a5331ff21ef062b2bc19ca7dc0",
+      "currentSha256": "6ed8caeae00e0aa9888fd266b5f1e9aa32fbe06e80a8468ebca1ba39b4b1f0ab",
+      "patches": [
+        {
+          "offset": 16819,
+          "previous": "",
+          "insert": "\t\"src/models/Ad.ts\",\n"
+        },
+        {
+          "offset": 17715,
+          "previous": "",
+          "insert": "\t\"src/models/ReversiGame.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "af0523830f7440297d791b0a4b9b42eada537c3d809cf9fc8746e25fb15de6bd",
+      "currentSha256": "db39a61e2de6e25f78faab33ef8ec0d99e3b2b3d05f2d7057cc644f04388b49d",
+      "patches": [
+        {
+          "offset": 1273,
+          "previous": "",
+          "insert": "import { MiAd } from '../src/models/Ad.js';\n"
+        },
+        {
+          "offset": 2687,
+          "previous": "",
+          "insert": "import { MiReversiGame } from '../src/models/ReversiGame.js';\n"
+        },
+        {
+          "offset": 3189,
+          "previous": "Blocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiPromoNote, MiPromoRead, MiNoteFavorite };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead",
+          "insert": "Ad, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiPromoRead, MiNoteFavorite };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "948989f5e48a0d09ffe7c4b22bfdf7292650cdbc1a2945f8f2ff2a2561df7e6b",
+      "currentSha256": "8a5d53214313857f51adf5b131bd50c72ce1c8946c9555683df93af9e7d143d1",
+      "patches": [
+        {
+          "offset": 654,
+          "previous": "",
+          "insert": "\t\t\"src/models/Ad.ts\",\n"
+        },
+        {
+          "offset": 1406,
+          "previous": "",
+          "insert": "\t\t\"src/models/ReversiGame.ts\",\n"
+        }
+      ]
+    }
+  }
+}

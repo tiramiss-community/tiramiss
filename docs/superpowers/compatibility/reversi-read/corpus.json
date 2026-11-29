@@ -1,0 +1,500 @@
+{
+	"users": [
+		{
+			"id": "0000000000000001",
+			"username": "alice",
+			"usernameLower": "alice",
+			"host": null,
+			"name": "Alice",
+			"lastActiveDate": "2026-01-01T00:00:00.000Z",
+			"updatedAt": "2026-01-01T00:00:00.000Z"
+		},
+		{
+			"id": "0000000000000002",
+			"username": "bob",
+			"usernameLower": "bob",
+			"host": null,
+			"name": "Bob",
+			"lastActiveDate": "2026-01-01T00:00:00.000Z",
+			"updatedAt": "2026-01-01T00:00:00.000Z"
+		},
+		{
+			"id": "0000000000000003",
+			"username": "carol",
+			"usernameLower": "carol",
+			"host": null,
+			"name": "Carol",
+			"lastActiveDate": "2026-01-01T00:00:00.000Z",
+			"updatedAt": "2026-01-01T00:00:00.000Z"
+		},
+		{
+			"id": "0000000000000004",
+			"username": "dave",
+			"usernameLower": "dave",
+			"host": null,
+			"name": "Dave",
+			"lastActiveDate": "2026-01-01T00:00:00.000Z",
+			"updatedAt": "2026-01-01T00:00:00.000Z"
+		}
+	],
+	"rows": [
+		{
+			"startedAt": "2026-01-02T03:04:05.678Z",
+			"endedAt": null,
+			"user1Id": "0000000000000001",
+			"user2Id": "0000000000000002",
+			"user1Ready": false,
+			"user2Ready": false,
+			"black": 1,
+			"isStarted": true,
+			"isEnded": false,
+			"winnerId": null,
+			"surrenderedUserId": null,
+			"timeoutUserId": null,
+			"timeLimitForEachTurn": 90,
+			"logs": [],
+			"map": [
+				"----",
+				"-bw-",
+				"-wb-",
+				"----"
+			],
+			"bw": "random",
+			"noIrregularRules": false,
+			"isLlotheo": false,
+			"canPutEverywhere": false,
+			"loopedBoard": false,
+			"form1": null,
+			"form2": null,
+			"crc32": "1234",
+			"id": "0000000100000000"
+		},
+		{
+			"startedAt": null,
+			"endedAt": null,
+			"user1Id": "0000000000000001",
+			"user2Id": "0000000000000002",
+			"user1Ready": false,
+			"user2Ready": false,
+			"black": null,
+			"isStarted": false,
+			"isEnded": false,
+			"winnerId": null,
+			"surrenderedUserId": null,
+			"timeoutUserId": null,
+			"timeLimitForEachTurn": 90,
+			"logs": [],
+			"map": [
+				"----",
+				"-bw-",
+				"-wb-",
+				"----"
+			],
+			"bw": "random",
+			"noIrregularRules": false,
+			"isLlotheo": false,
+			"canPutEverywhere": false,
+			"loopedBoard": false,
+			"form1": null,
+			"form2": null,
+			"crc32": null,
+			"id": "0000000200000000"
+		},
+		{
+			"startedAt": "2026-01-02T03:04:05.678Z",
+			"endedAt": "2026-01-03T03:04:05.678Z",
+			"user1Id": "0000000000000003",
+			"user2Id": "0000000000000002",
+			"user1Ready": true,
+			"user2Ready": false,
+			"black": 1,
+			"isStarted": true,
+			"isEnded": true,
+			"winnerId": "0000000000000002",
+			"surrenderedUserId": "0000000000000003",
+			"timeoutUserId": null,
+			"timeLimitForEachTurn": 90,
+			"logs": [
+				[
+					1,
+					2,
+					300
+				]
+			],
+			"map": [
+				"----",
+				"-bw-",
+				"-wb-",
+				"----"
+			],
+			"bw": "2",
+			"noIrregularRules": false,
+			"isLlotheo": false,
+			"canPutEverywhere": false,
+			"loopedBoard": false,
+			"form1": {
+				"key": "value"
+			},
+			"form2": null,
+			"crc32": "1234",
+			"id": "0000000300000000"
+		},
+		{
+			"startedAt": "2026-01-02T03:04:05.678Z",
+			"endedAt": null,
+			"user1Id": "0000000000000003",
+			"user2Id": "0000000000000004",
+			"user1Ready": false,
+			"user2Ready": false,
+			"black": 1,
+			"isStarted": true,
+			"isEnded": false,
+			"winnerId": null,
+			"surrenderedUserId": null,
+			"timeoutUserId": "0000000000000003",
+			"timeLimitForEachTurn": 30,
+			"logs": [],
+			"map": [
+				"----",
+				"-bw-",
+				"-wb-",
+				"----"
+			],
+			"bw": "legacy",
+			"noIrregularRules": true,
+			"isLlotheo": true,
+			"canPutEverywhere": true,
+			"loopedBoard": true,
+			"form1": null,
+			"form2": null,
+			"crc32": "1234",
+			"id": "0000000400000000"
+		},
+		{
+			"startedAt": "2026-01-02T03:04:05.678Z",
+			"endedAt": null,
+			"user1Id": "0000000000000001",
+			"user2Id": "0000000000000002",
+			"user1Ready": false,
+			"user2Ready": false,
+			"black": 1,
+			"isStarted": true,
+			"isEnded": false,
+			"winnerId": null,
+			"surrenderedUserId": null,
+			"timeoutUserId": null,
+			"timeLimitForEachTurn": 90,
+			"logs": [],
+			"map": [
+				"----",
+				"-bw-",
+				"-wb-",
+				"----"
+			],
+			"bw": "random",
+			"noIrregularRules": false,
+			"isLlotheo": false,
+			"canPutEverywhere": false,
+			"loopedBoard": false,
+			"form1": null,
+			"form2": null,
+			"crc32": "1234",
+			"id": "0000000500000000"
+		}
+	],
+	"cases": [
+		{
+			"id": "public-default",
+			"endpoint": "games",
+			"input": {}
+		},
+		{
+			"id": "guest-my",
+			"endpoint": "games",
+			"input": {
+				"my": true
+			}
+		},
+		{
+			"id": "alice-my-includes-unstarted",
+			"endpoint": "games",
+			"input": {
+				"my": true
+			},
+			"actor": "0000000000000001"
+		},
+		{
+			"id": "bob-my-second-player",
+			"endpoint": "games",
+			"input": {
+				"my": true
+			},
+			"actor": "0000000000000002"
+		},
+		{
+			"id": "actor-public",
+			"endpoint": "games",
+			"input": {},
+			"actor": "0000000000000001"
+		},
+		{
+			"id": "limit",
+			"endpoint": "games",
+			"input": {
+				"limit": 2
+			}
+		},
+		{
+			"id": "since-asc",
+			"endpoint": "games",
+			"input": {
+				"sinceId": "0000000100000000"
+			}
+		},
+		{
+			"id": "until-desc",
+			"endpoint": "games",
+			"input": {
+				"untilId": "0000000500000000"
+			}
+		},
+		{
+			"id": "both-bounds",
+			"endpoint": "games",
+			"input": {
+				"sinceId": "0000000100000000",
+				"untilId": "0000000500000000"
+			}
+		},
+		{
+			"id": "id-precedes-date",
+			"endpoint": "games",
+			"input": {
+				"sinceId": "0000000300000000",
+				"untilDate": 946684800001
+			}
+		},
+		{
+			"id": "since-date",
+			"endpoint": "games",
+			"input": {
+				"sinceDate": 946684800002
+			}
+		},
+		{
+			"id": "until-date",
+			"endpoint": "games",
+			"input": {
+				"untilDate": 946684800002
+			}
+		},
+		{
+			"id": "date-zero",
+			"endpoint": "games",
+			"input": {
+				"sinceDate": 0
+			}
+		},
+		{
+			"id": "invalid-limit",
+			"endpoint": "games",
+			"input": {
+				"limit": 0
+			}
+		},
+		{
+			"id": "invalid-id",
+			"endpoint": "games",
+			"input": {
+				"sinceId": "bad!"
+			}
+		},
+		{
+			"id": "invalid-my",
+			"endpoint": "games",
+			"input": {
+				"my": "true"
+			}
+		},
+		{
+			"id": "show-row-1",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000100000000"
+			}
+		},
+		{
+			"id": "show-row-2",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000200000000"
+			}
+		},
+		{
+			"id": "show-row-3",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000300000000"
+			}
+		},
+		{
+			"id": "show-row-4",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000400000000"
+			}
+		},
+		{
+			"id": "show-row-5",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000500000000"
+			}
+		},
+		{
+			"id": "show-cache-snapshot",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000100000000"
+			},
+			"cache": true
+		},
+		{
+			"id": "show-cache-no-users",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "0000000100000000"
+			},
+			"cacheWithoutUsers": true
+		},
+		{
+			"id": "missing-show",
+			"endpoint": "show-game",
+			"input": {
+				"gameId": "missing"
+			}
+		},
+		{
+			"id": "invalid-show",
+			"endpoint": "show-game",
+			"input": {}
+		},
+		{
+			"id": "crc-match",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000100000000",
+				"crc32": "1234"
+			}
+		},
+		{
+			"id": "crc-mismatch",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000100000000",
+				"crc32": "5678"
+			}
+		},
+		{
+			"id": "crc-cache",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000100000000",
+				"crc32": "cached"
+			},
+			"cache": true
+		},
+		{
+			"id": "crc-null-mismatch",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000200000000",
+				"crc32": "null"
+			}
+		},
+		{
+			"id": "missing-verify",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "missing",
+				"crc32": ""
+			}
+		},
+		{
+			"id": "numeric-crc-invalid",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000100000000",
+				"crc32": 1234
+			}
+		},
+		{
+			"id": "missing-crc-invalid",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "0000000100000000"
+			}
+		},
+		{
+			"id": "invalid-game-id",
+			"endpoint": "verify",
+			"input": {
+				"gameId": "bad!",
+				"crc32": ""
+			}
+		}
+	],
+	"emojiNames": [
+		"party",
+		"star@elsewhere.test",
+		"missing",
+		"bad!",
+		"local@.",
+		"local@example.test",
+		"empty"
+	],
+	"emojiRows": [
+		{
+			"id": "emoji-party",
+			"name": "party",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/party.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-star",
+			"name": "star",
+			"host": "elsewhere.test",
+			"originalUrl": "https://elsewhere.test/original.png",
+			"publicUrl": "https://elsewhere.test/public.png"
+		},
+		{
+			"id": "emoji-unrelated",
+			"name": "other",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/other.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-wronghost",
+			"name": "star",
+			"host": "remote.test",
+			"originalUrl": "https://remote.test/star.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-local",
+			"name": "local",
+			"host": null,
+			"originalUrl": "https://example.test/local.png",
+			"publicUrl": ""
+		},
+		{
+			"id": "emoji-empty",
+			"name": "empty",
+			"host": "remote.test",
+			"originalUrl": "",
+			"publicUrl": ""
+		}
+	]
+}

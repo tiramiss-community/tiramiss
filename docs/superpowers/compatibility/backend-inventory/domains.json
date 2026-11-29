@@ -4744,6 +4744,166 @@
       "note": "#368/#367: fixed-source literal callback/cache comparison2 projections+9 observations; unit31, ordinary listening HTTP/PG/Redis9, adjacent shared HTTP/Meta/events integration7+unit8, build/typecheck/shipping PASS. Public getAll(true), guest role visibility/order, exact30m TTL, three invalidation receivers and shutdown verified. Source uses repository/RoleService doubles, not upstream full HTTP/PG; pinned RoleService1h freshness is not claimed. Admin writers and publication proof remain #541/#582; other User display consumers and #193/#217/#114 remain unfinished.",
       "evidenceRevision": "cd6c3f33b803ce123f06f27c139c399871ece103"
     },
+    "api:reversi/games": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "4435a83fc3d48fc0f2a58bad79ebdd95b9e3019d",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis42件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機し診断のthrowも吸収する。参加者emojiは要求された名前・正規化hostだけ取得し要求が空なら取得を省略する。存在するemojiの空URLは保持し不存在の名前は省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "api:reversi/show-game": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "4435a83fc3d48fc0f2a58bad79ebdd95b9e3019d",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis42件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機し診断のthrowも吸収する。参加者emojiは要求された名前・正規化hostだけ取得し要求が空なら取得を省略する。存在するemojiの空URLは保持し不存在の名前は省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "api:reversi/verify": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "4435a83fc3d48fc0f2a58bad79ebdd95b9e3019d",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis42件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機し診断のthrowも吸収する。参加者emojiは要求された名前・正規化hostだけ取得し要求が空なら取得を省略する。存在するemojiの空URLは保持し不存在の名前は省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "packer:ReversiGameEntityService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/read.ts",
+        "packages/backend-next/src/platform/database/reversi-read.ts",
+        "packages/backend-next/src/http/reversi-read-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/read.test.ts",
+        "packages/backend-next/test/integration/reversi-read.test.ts",
+        "docs/superpowers/compatibility/reversi-read/source-probe.mjs",
+        "docs/superpowers/compatibility/reversi-read/observations.json",
+        "docs/superpowers/compatibility/reversi-read/current-evidence.json",
+        "docs/superpowers/compatibility/reversi-read/README.md",
+        "scripts/reversi-read-contract.test.mjs"
+      ],
+      "evidenceRevision": "4435a83fc3d48fc0f2a58bad79ebdd95b9e3019d",
+      "note": "#473: Reversi 一覧・詳細・CRC参照を通常HTTPへ接続。固定sourceのcallback/schema/pagination/get/checkCrc/packerを実PG/Redisで33ケースとCustomEmojiの実PG1ケースを比較、新実装listening HTTP/PG/Redis42件・近傍単体51件・同期テスト5件・build/typecheck/shipping成功。一覧のguest/my/両側参加者/ID日時ページング、キャッシュ日時・参加者snapshot、CRC一致時の材料取得省略、不存在と不正入力を検証。UserLiteはidentity double比較と既存reader再利用に限定し、全フィールドの独立比較や本家full Nest serverは主張しない。非待機cache書込失敗は診断・終了時待機し診断のthrowも吸収する。参加者emojiは要求された名前・正規化hostだけ取得し要求が空なら取得を省略する。存在するemojiの空URLは保持し不存在の名前は省略する。対局更新・招待・WSと親#192/#114は未完了。"
+    },
+    "api:admin/ad/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/ad/admin.ts",
+        "packages/backend-next/src/platform/database/ad-admin.ts",
+        "packages/backend-next/src/composition/ad-admin-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-upstream/src/models/Ad.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/ad/admin.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/integration/ad-admin.test.ts",
+        "packages/backend-next/test/helpers/ad-source.ts",
+        "docs/superpowers/compatibility/ad-admin/README.md"
+      ],
+      "note": "#540: ordinary HTTP admin/ad create/update/delete/list and three audit types. Pinned literal callbacks/paramDef/QueryService/insertOne use actual PostgreSQL; auth source block uses explicit role facts. Unit50 (ad/pagination/composition) and final listening HTTP/PG26 PASS; preceding HTTP25+migration/schema6+shared HTTP2=33 separate run. Sync5/build/typecheck/shipping PASS. Timestamp-zero/no-op and publishing:false OR precedence retained. Audit failure diagnosed/drained without changing saved success. Full upstream HTTP, public meta ad selection, and parents #194/#193/#114 remain outside this bounded proof.",
+      "evidenceRevision": "c002ff6e51a92711afc79c7891454e0f86bf3822"
+    },
+    "api:admin/ad/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/ad/admin.ts",
+        "packages/backend-next/src/platform/database/ad-admin.ts",
+        "packages/backend-next/src/composition/ad-admin-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-upstream/src/models/Ad.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/ad/admin.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/integration/ad-admin.test.ts",
+        "packages/backend-next/test/helpers/ad-source.ts",
+        "docs/superpowers/compatibility/ad-admin/README.md"
+      ],
+      "note": "#540: ordinary HTTP admin/ad create/update/delete/list and three audit types. Pinned literal callbacks/paramDef/QueryService/insertOne use actual PostgreSQL; auth source block uses explicit role facts. Unit50 (ad/pagination/composition) and final listening HTTP/PG26 PASS; preceding HTTP25+migration/schema6+shared HTTP2=33 separate run. Sync5/build/typecheck/shipping PASS. Timestamp-zero/no-op and publishing:false OR precedence retained. Audit failure diagnosed/drained without changing saved success. Full upstream HTTP, public meta ad selection, and parents #194/#193/#114 remain outside this bounded proof.",
+      "evidenceRevision": "c002ff6e51a92711afc79c7891454e0f86bf3822"
+    },
+    "api:admin/ad/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/ad/admin.ts",
+        "packages/backend-next/src/platform/database/ad-admin.ts",
+        "packages/backend-next/src/composition/ad-admin-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-upstream/src/models/Ad.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/ad/admin.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/integration/ad-admin.test.ts",
+        "packages/backend-next/test/helpers/ad-source.ts",
+        "docs/superpowers/compatibility/ad-admin/README.md"
+      ],
+      "note": "#540: ordinary HTTP admin/ad create/update/delete/list and three audit types. Pinned literal callbacks/paramDef/QueryService/insertOne use actual PostgreSQL; auth source block uses explicit role facts. Unit50 (ad/pagination/composition) and final listening HTTP/PG26 PASS; preceding HTTP25+migration/schema6+shared HTTP2=33 separate run. Sync5/build/typecheck/shipping PASS. Timestamp-zero/no-op and publishing:false OR precedence retained. Audit failure diagnosed/drained without changing saved success. Full upstream HTTP, public meta ad selection, and parents #194/#193/#114 remain outside this bounded proof.",
+      "evidenceRevision": "c002ff6e51a92711afc79c7891454e0f86bf3822"
+    },
+    "api:admin/ad/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/ad/admin.ts",
+        "packages/backend-next/src/platform/database/ad-admin.ts",
+        "packages/backend-next/src/composition/ad-admin-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-upstream/src/models/Ad.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/ad/admin.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/integration/ad-admin.test.ts",
+        "packages/backend-next/test/helpers/ad-source.ts",
+        "docs/superpowers/compatibility/ad-admin/README.md"
+      ],
+      "note": "#540: ordinary HTTP admin/ad create/update/delete/list and three audit types. Pinned literal callbacks/paramDef/QueryService/insertOne use actual PostgreSQL; auth source block uses explicit role facts. Unit50 (ad/pagination/composition) and final listening HTTP/PG26 PASS; preceding HTTP25+migration/schema6+shared HTTP2=33 separate run. Sync5/build/typecheck/shipping PASS. Timestamp-zero/no-op and publishing:false OR precedence retained. Audit failure diagnosed/drained without changing saved success. Full upstream HTTP, public meta ad selection, and parents #194/#193/#114 remain outside this bounded proof.",
+      "evidenceRevision": "c002ff6e51a92711afc79c7891454e0f86bf3822"
+    },
     "api:test": {
       "status": "verified",
       "evidenceRevision": "bc39e01ee840ac1c3198dfed0e5c791be0187dcd",
