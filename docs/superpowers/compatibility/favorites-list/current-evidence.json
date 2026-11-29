@@ -69,5 +69,23 @@
     "reviewer": "root agent",
     "head": "1065d7af661ab1a0c0bdea56a0ed6928a3bd0168",
     "result": "APPROVED"
+  },
+  "combinedInventoryCorrection": {
+    "reason": "Inventory rows compose semantically and are validated by the generator; only actual historical composition inputs require exact byte projections. Removed four whole-inventory bindings after sibling composition check. Runtime unchanged.",
+    "runs": [
+      {
+        "name": "contracts",
+        "log": "/tmp/b487-contracts-scoped.log",
+        "logSha256": "885628821eca563520752b63b7158b244916bd678f15a42577368eec4c30d422",
+        "exitCode": 0,
+        "passed": 45
+      },
+      {
+        "name": "shipping",
+        "log": "/tmp/b487-shipping-scoped.log",
+        "logSha256": "56dbd69234cb3cf84188e1aadbf074b343ca5988d6885a62844e6c9abb2c2c53",
+        "exitCode": 0
+      }
+    ]
   }
 }

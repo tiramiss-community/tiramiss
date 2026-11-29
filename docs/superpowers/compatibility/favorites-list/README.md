@@ -24,3 +24,5 @@
 本人だけを宛先に持つ指定公開Noteの本文と、宛先に含まれないNoteのhiddenをそれぞれ確認する。100 favoritesそれぞれに独立したreply/renoteを持つ300 Noteも200応答で返す。既存D7の取得保護は各favoriteの参照グラフへ適用し、ページ全体へ一律256 Noteの上限を追加しない。
 
 `current-evidence.json`は今回の実測とログhashを保持する。`predecessor.json`と`scripts/compatibility-inputs/favorites-list.json`は変更した共有入力の正確な旧バイトだけを復元し、過去receiptの実測値は更新しない。親#184/#114、他reaction/投票、state公開#482の完成を主張しない。
+
+Sibling PRとの合成検証後、台帳4ファイルの一括hash投影を外した。台帳は対象行とgeneratorで検証し、正確な旧バイトの復元はcompositionとroute期待値の2入力だけに限定する。修正後の近傍contract45件・shippingがPASS。初回49件の実測は履歴として保持する。
