@@ -1,0 +1,19 @@
+{
+  "baseline": "16705d044a1a8c6cb804f227d9856ac8db0d9343",
+  "componentRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "componentProof": "docs/superpowers/compatibility/favorites-list/predecessor.json",
+  "scope": "Exact favorites route expectation delta replayed on the shared 16705 baseline; no runtime or measurement replacement.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "54c7dc890878e810002ea97dc03980fb8f1dcb91f4a53651a0550f8ccd154705",
+      "currentSha256": "e0f51221fcdfb5c2cf7bdce820267757e61b9165f489d146030b7b8c74dad6b5",
+      "patches": [
+        {
+          "offset": 4391,
+          "previous": "",
+          "insert": "', '/api/i/favorites"
+        }
+      ]
+    }
+  }
+}
