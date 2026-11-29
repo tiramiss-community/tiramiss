@@ -34,7 +34,7 @@
     "docs/superpowers/compatibility/stats-channels/corpus.json": "78d767bb095666aac9801045df020d318f0eb09306c3e298f90d46abd5180210",
     "docs/superpowers/compatibility/stats-channels/source-probe.mjs": "e69a7120454c65a41f3fee7c9ec1784525868d89905b5ec243cbf7d46e81fdd1",
     "docs/superpowers/compatibility/stats-channels/observations.json": "6765388abe7cd12480fa8b8ac4102c361649c07b27401e44f59e70f1e843ae4a",
-    "docs/superpowers/compatibility/stats-channels/README.md": "8331fed9f452c16cad744029f17cdf72d3731bffe306d4fba933a25367d29c1b",
+    "docs/superpowers/compatibility/stats-channels/README.md": "22a9bcbf7420c286c497193e22b48e79c5959c8d81a4dab8be83a94f73f07726",
     "scripts/stats-channels-contract.test.mjs": "de174f69a3e1b90bcea5510ba93554c9a68d9dbc09a6a8952562395931433413",
     "packages/backend-next/src/composition/http-app-work.ts": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e",
     "packages/backend-next/src/platform/database/authenticate.ts": "64b83c005791625008c53f493b024d5973ecc904e36642b4fa9543217f1c08cd",
@@ -155,7 +155,7 @@
         "serverStats",
         "queueStats"
       ],
-      "observed": "Both periodic streams, history requests, replacement/disconnect/socket-close/HTTP-stop in the joint three-client test."
+      "observed": "Guest, native and app sockets receive both periodic streams. Only the guest requests history, replaces a channel and explicitly disconnects a channel. Native and app see no guest history. Guest and native sockets close before HTTP shutdown, which closes the remaining app socket."
     },
     "denied": {
       "appId": "references a persisted MiApp",

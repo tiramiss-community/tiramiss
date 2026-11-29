@@ -39,7 +39,7 @@ BACKEND_NEXT_TEST_DB_PORT=55468 BACKEND_NEXT_TEST_REDIS_PORT=56368 pnpm --filter
 
 R4 の横断試験は guest・native・MiApp に紐付く実 app token の3資格・実 listening WebSocket・実 PG/Redis/BullMQ を通し、同時購読、2秒/10秒の配信、40履歴要求、応答の購読者分離、同一 ID 置換・明示切断・socket close・HTTP close を確認する。3接続でも QueueEvents の blocking connection は deliver/inbox の2本だけで、HTTP 停止後は0本。開始済み sampler を閉じた後に interval は0となり、遅延配信もない。metric 値と interval はこの横断試験では double。実 OS と通常 HTTP entrypoint の SIGTERM、無効/daemon抑止、setup失敗cleanup は既存 serverStats process 試験を別に再実行する。実 QueueEvents / 管理操作 / 開始済み仕事の SIGTERM drain は既存 queue-admin process 試験で確認する。
 
-app fixture は `MiAccessToken.appId` を実 `MiApp` に結び、`MiApp.permission` だけへ `read:account` を設定する。token 自体の permission は空のまま upgrade と両 channel の周期配信・履歴を通す。逆に MiApp の permission が空で token 自体だけに `read:account` がある場合は、実 upgrade が401となり購読を作らないことを確認する。
+app fixture は `MiAccessToken.appId` を実 `MiApp` に結び、`MiApp.permission` だけへ `read:account` を設定する。token 自体の permission が空でも upgrade が成功し、両 channel の周期値が届く。履歴要求40件・同一 ID の置換・明示切断は guest が実行した。native と app には guest 宛ての履歴が届かず、HTTP 停止時に残っていた app 接続が閉じることも確認した。逆に MiApp の permission が空で token 自体だけに `read:account` がある場合は、実 upgrade が401となり購読を作らないことを確認する。
 
 購読前に両 producer の初回履歴が完成するのを待ち、周期値は購読後の snapshot 以降のフレームから選ぶ。guest・native・app それぞれの serverStats 実配信を待つ。listen/streaming の setup 失敗を注入し、既に開いた HTTP、app の後続処理、observer、sampler interval を解放する試験も含む。
 
