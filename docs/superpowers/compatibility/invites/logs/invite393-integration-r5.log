@@ -1,0 +1,59 @@
+$ vitest run --config vitest.integration.config.ts test/integration/invites.test.ts
+
+ RUN  v5.0.3 /tmp/tira-393-9cd6/packages/backend-next
+
+(node:161) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/invites.test.ts (52 tests | 1 failed) 9293ms
+   × normal HTTP/PG matches fixed invite source: create-concurrent-code-collision 39ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.ts > normal HTTP/PG matches fixed invite source: create-concurrent-code-collision
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,18 @@
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": {
++       "code": "RANDOM__WMJW2",
++       "createdAt": "2027-01-15T08:00:00.000Z",
++       "createdBy": null,
++       "expiresAt": "2027-01-15T08:30:00.000Z",
++       "id": "generated",
++       "used": false,
++       "usedAt": null,
++       "usedBy": null,
+      },
++     "status": 200,
+    },
+    {
+      "result": {
+        "code": "RANDOM__WMJW2",
+        "createdAt": "2027-01-15T08:00:00.000Z",
+
+ ❯ test/integration/invites.test.ts:131:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 51 passed (52)
+   Start at  22:59:36
+   Duration  17.10s (tests 55%, transform 32%, import 14%)
+
+  Transform  transforming modules took 5.35s · 32% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-393-9cd6/packages/backend-next
+
