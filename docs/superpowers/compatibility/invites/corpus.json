@@ -1,0 +1,594 @@
+{
+  "now": 1800000000000,
+  "users": [
+    {
+      "id": "alice",
+      "username": "alice",
+      "usernameLower": "alice",
+      "host": null
+    },
+    {
+      "id": "bob",
+      "username": "bob",
+      "usernameLower": "bob",
+      "host": null
+    },
+    {
+      "id": "mod",
+      "username": "mod",
+      "usernameLower": "mod",
+      "host": null
+    },
+    {
+      "id": "admin",
+      "username": "admin",
+      "usernameLower": "admin",
+      "host": null
+    }
+  ],
+  "tickets": [
+    {
+      "id": "aw05juo0mmmmmmmm",
+      "code": "FIXTURE0",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw081veommmmmmmm",
+      "code": "FIXTURE1",
+      "createdById": "alice",
+      "usedById": "bob",
+      "usedAt": "2026-01-01T00:00:00.000Z",
+      "expiresAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "aw08rlc0mmmmmmmm",
+      "code": "FIXTURE2",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "aw09hb9cmmmmmmmm",
+      "code": "FIXTURE3",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw09nqqommmmmmmm",
+      "code": "FIXTURE4",
+      "createdById": "bob",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw09svxcmmmmmmmm",
+      "code": "FIXTURE5",
+      "createdById": null,
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw07p0g000000000",
+      "code": "FIXTURE00000000",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw07p0g0zzzzzzzz",
+      "code": "FIXTUREzzzzzzzz",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "create-limit-0",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0
+      }
+    },
+    {
+      "id": "limit-limit-0",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0
+      }
+    },
+    {
+      "id": "create-limit-1",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 1
+      }
+    },
+    {
+      "id": "limit-limit-1",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 1
+      }
+    },
+    {
+      "id": "create-limit-3",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 3
+      }
+    },
+    {
+      "id": "limit-limit-3",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 3
+      }
+    },
+    {
+      "id": "create-limit-4",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 4
+      }
+    },
+    {
+      "id": "limit-limit-4",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 4
+      }
+    },
+    {
+      "id": "create-limit-10",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10
+      }
+    },
+    {
+      "id": "limit-limit-10",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10
+      }
+    },
+    {
+      "id": "limit-cycle-0",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10,
+        "inviteLimitCycle": 0
+      }
+    },
+    {
+      "id": "limit-cycle-20",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10,
+        "inviteLimitCycle": 20
+      }
+    },
+    {
+      "id": "limit-cycle-40",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10,
+        "inviteLimitCycle": 40
+      }
+    },
+    {
+      "id": "limit-cycle-60",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10,
+        "inviteLimitCycle": 60
+      }
+    },
+    {
+      "id": "limit-cycle-180",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 10,
+        "inviteLimitCycle": 180
+      }
+    },
+    {
+      "id": "create-expiration-0",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0,
+        "inviteExpirationTime": 0
+      }
+    },
+    {
+      "id": "create-expiration-1",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0,
+        "inviteExpirationTime": 1
+      }
+    },
+    {
+      "id": "create-expiration-120",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0,
+        "inviteExpirationTime": 120
+      }
+    },
+    {
+      "id": "create-row-failure",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0
+      },
+      "fail": true
+    },
+    {
+      "id": "create-concurrent-exceeds-limit",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 5
+      },
+      "parallel": [
+        "alice",
+        "alice"
+      ]
+    },
+    {
+      "id": "create-concurrent-code-collision",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "inviteLimit": 0
+      },
+      "parallel": [
+        "alice",
+        "alice"
+      ],
+      "collision": true
+    },
+    {
+      "id": "delete-0-alice",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {
+        "inviteId": "aw05juo0mmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-0-mod",
+      "endpoint": "invite/delete",
+      "actor": "mod",
+      "input": {
+        "inviteId": "aw05juo0mmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-0-admin",
+      "endpoint": "invite/delete",
+      "actor": "admin",
+      "input": {
+        "inviteId": "aw05juo0mmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-1-alice",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {
+        "inviteId": "aw081veommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-1-mod",
+      "endpoint": "invite/delete",
+      "actor": "mod",
+      "input": {
+        "inviteId": "aw081veommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-1-admin",
+      "endpoint": "invite/delete",
+      "actor": "admin",
+      "input": {
+        "inviteId": "aw081veommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-4-alice",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {
+        "inviteId": "aw09nqqommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-4-mod",
+      "endpoint": "invite/delete",
+      "actor": "mod",
+      "input": {
+        "inviteId": "aw09nqqommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-4-admin",
+      "endpoint": "invite/delete",
+      "actor": "admin",
+      "input": {
+        "inviteId": "aw09nqqommmmmmmm"
+      }
+    },
+    {
+      "id": "delete-5-alice",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {
+        "inviteId": "aw09svxcmmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-5-mod",
+      "endpoint": "invite/delete",
+      "actor": "mod",
+      "input": {
+        "inviteId": "aw09svxcmmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-5-admin",
+      "endpoint": "invite/delete",
+      "actor": "admin",
+      "input": {
+        "inviteId": "aw09svxcmmmmmmmm"
+      }
+    },
+    {
+      "id": "delete-unknown",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {
+        "inviteId": "unknown"
+      }
+    },
+    {
+      "id": "list-default",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {}
+    },
+    {
+      "id": "list-limit",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "limit": 2
+      }
+    },
+    {
+      "id": "list-since",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceId": "aw081veommmmmmmm"
+      }
+    },
+    {
+      "id": "list-until",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "untilId": "aw09hb9cmmmmmmmm"
+      }
+    },
+    {
+      "id": "list-both",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceId": "aw05juo0mmmmmmmm",
+        "untilId": "aw09hb9cmmmmmmmm"
+      }
+    },
+    {
+      "id": "list-since-date",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceDate": 1799996000000
+      }
+    },
+    {
+      "id": "list-until-date",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "untilDate": 1799999000000
+      }
+    },
+    {
+      "id": "list-both-date",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceDate": 1799993000000,
+        "untilDate": 1799999000000
+      }
+    },
+    {
+      "id": "list-id-precedence",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceId": "aw081veommmmmmmm",
+        "untilDate": 1799999000000
+      }
+    },
+    {
+      "id": "list-date-zero",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceDate": 0
+      }
+    },
+    {
+      "id": "list-own-only",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "userId": "bob"
+      }
+    },
+    {
+      "id": "list-invalid-limit",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "limit": 0
+      }
+    },
+    {
+      "id": "list-invalid-id",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {
+        "sinceId": "bad-id"
+      }
+    },
+    {
+      "id": "create-policy-denied",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "canInvite": false
+      }
+    },
+    {
+      "id": "delete-policy-denied",
+      "endpoint": "invite/delete",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "canInvite": false
+      }
+    },
+    {
+      "id": "limit-policy-denied",
+      "endpoint": "invite/limit",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "canInvite": false
+      }
+    },
+    {
+      "id": "list-policy-denied",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {},
+      "policies": {
+        "canInvite": false
+      }
+    },
+    {
+      "id": "create-root-policy-bypass",
+      "endpoint": "invite/create",
+      "actor": "admin",
+      "input": {},
+      "policies": {
+        "canInvite": false,
+        "inviteLimit": 0
+      }
+    },
+    {
+      "id": "limit-root-policy-bypass",
+      "endpoint": "invite/limit",
+      "actor": "admin",
+      "input": {},
+      "policies": {
+        "canInvite": false,
+        "inviteLimit": 0
+      }
+    },
+    {
+      "id": "list-root-policy-bypass",
+      "endpoint": "invite/list",
+      "actor": "admin",
+      "input": {},
+      "policies": {
+        "canInvite": false,
+        "inviteLimit": 0
+      }
+    },
+    {
+      "id": "create-count-crosses-minute",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "clockStart": 1800000059999,
+      "afterCountNow": 1800000060001
+    },
+    {
+      "id": "list-used-user-deleted-after-select",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {},
+      "mutateSelected": true
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseRevision": "9cd6d27404",
+  "upstreamFullServerMeasured": false,
+  "boundary": "Pinned literal endpoints/packer/query/ID/generator and repository/gate fragments, real PG; RoleService and UserLite doubles. New normal listening HTTP/PG/Redis.",
+  "inputs": {
+    "packages/backend-next/src/composition/invites-http.ts": "6c05e92392302a54c3a1014db26ac1c0687b2c86d53e7c129e7be7d8a4776129",
+    "packages/backend-next/src/modules/invite/public.ts": "cda26c11637caf1af0131baf8ac2657be29433aae255bb0810649b6210e8e688",
+    "packages/backend-next/src/platform/database/invites.ts": "c5f9bc04cd3531940b4232c9a92e91991b329086066c56e8c27748290ea3f7af",
+    "packages/backend-next/src/platform/invite-code.ts": "9dd0a45c556d5e8c0b7371f4d2621f79d7b6936e69ce77b1f44bec219ceaa9a0",
+    "packages/backend-next/test/integration/invites.test.ts": "75daa047d8277011265a1e2ea6fd00cab8229c9c3d25f9948fa64899ee28bc39",
+    "packages/backend-next/test/unit/invite/invites.test.ts": "56dd6ff0d998405551fe77161dec06c1b3d4f1c2cec95cf4bc14cc466b6dca00",
+    "packages/backend-next/test/unit/invite/code.test.ts": "d1c4960941b51d3c457f9cf964c914dd2f0834cf075c53c9115d93991501953f",
+    "packages/backend-upstream/src/models/RegistrationTicket.ts": "390819461a81bd412f9e1ec3eb966989d4b24d7d8d09c466e8498b343ab78b7e",
+    "scripts/invites-contract.test.mjs": "b3cd0cad834664425c859cfae803f834e12cc562f74ca95a92e5971a31a9c8ff",
+    "packages/backend-next/src/composition/http-app.ts": "582548edf64655d19d324d52733a6c48310dfa89f0843306c3fe71e74c29fca5",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "7056b1e50bbf063554f53947dd0d931bb3fc08411580ee9e2770457c8f074d07",
+    "packages/backend-next/test/package-imports.test.ts": "e805dab171890c84b4f54baf829bcfc91472c035e3d412ebfabec4594383295a",
+    "packages/backend-upstream/upstream-sync.json": "89cbb6bdec9dbdb675cab9ca6a78f5caa8828c5aa10d9935696823d178f4012c",
+    "packages/backend-upstream/exports/entities.ts": "877e9c84b9b3e6eb95c3c0673dce83a5320111eb1f4d97c780369fc0f1c34ce3",
+    "packages/backend-upstream/.managed-files.json": "64d6cf5a017f39118e91a0414e3c72474e7fb9d96c0688280ede3ad5b356615b",
+    "docs/superpowers/compatibility/invites/corpus.json": "340807c303304e286bc511d2771ef65a75898477398cf525b3542e9b3757bef9",
+    "docs/superpowers/compatibility/invites/source-probe.mjs": "da2c26353f09df2eedf68da175e8b679c4b0779f25e45efdfc4b50484ddc93fa",
+    "docs/superpowers/compatibility/invites/observations.json": "bc9ae0143bdd658a1958000e1a0c946568e69bda33e477e546269e071136512a",
+    "docs/superpowers/compatibility/invites/predecessor.json": "d5cfbc9ca305d8b6e50c2e5007c28d38633f0f95c95a3319f6828c50aaaf3aad",
+    "docs/superpowers/compatibility/invites/README.md": "0488832da0d2e9d9bd9f93f2f2327fd7b27d438ef3ae633bb38dcd7566d657f7",
+    "docs/superpowers/compatibility/invites/archive/initial-inputs.json": "995aef404e869386d1d91a328e7f0dcf74b11e9d8ec25e0b7795bc3159e088f5",
+    "docs/superpowers/compatibility/invites/archive/initial-verification.json": "8b9920d1099dd48a941e4b9a34aaaa8ddaac1b13ae0a7594e90523dcec9879c5"
+  },
+  "runs": [
+    {
+      "name": "invite393-build-r2",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-build-r2.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-final.log",
+      "logSha256": "82c60276d969071fa71cd7787760456648b7b920619faab2dab77c098b38c56b",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r1",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r1.log",
+      "logSha256": "2a69e55bc3f737277f586b207748dcae8cda0d610355b4b389998e815d06cc2c",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r2",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r2.log",
+      "logSha256": "8a1bfcd5fc007fbb104c283afe58e27cf61b6b9c161876f81942165fc3339f37",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r3",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r3.log",
+      "logSha256": "f6c1fef6ab7aeaa9ca675563c9839b56bbb399eb3adfbc739ce2a9c9654df05d",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r4",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r4.log",
+      "logSha256": "7bbe289955a0db3a4fb18e825a104e87544065fdd444623912337b5b5ba17220",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r5",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r5.log",
+      "logSha256": "87389755fb12c2caf4f583de772909fedce025a16b3db4d6f3c187ce6e5149ba",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r6",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r6.log",
+      "logSha256": "4bf282f3584d07e716173bbd4b3528ad25b35d89f6a502ec51622b044dc62d4f",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-integration-r7",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-integration-r7.log",
+      "logSha256": "ae6f1b0287acfd1605ce07364b5ff9db8bd7d7d86c28fb7e2b621ae8e09f5a53",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-shipping-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-shipping-final.log",
+      "logSha256": "52f9691abb1161e717b128d8afc9097b12f70de7d2e34b99ba48c246315b44d9",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-shipping-r1",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-shipping-r1.log",
+      "logSha256": "2abeb6c123b659c7ea8ed3532021b08fbb62997ca8e6491735eea23849faa726",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-sync",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-typecheck-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-typecheck-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-typecheck-r3",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-typecheck-r3.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-unit-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-unit-final.log",
+      "logSha256": "b2453b7a8c32df84aa3b834af20c43aa3c45fce3bbae40bc597dfd04fce2f978",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-upstream",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-upstream.log",
+      "logSha256": "2cc3f5a1c08de0a619869bde9acf9ca336205575f60a673c4f2d67113a7d4e6b",
+      "result": "PASS",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-clock-red",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-clock-red.log",
+      "logSha256": "c7f402546220ff69806481cb20611c8e307342244b30262a9f6772309f13cf74",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-join-red",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-join-red.log",
+      "logSha256": "1da7eafbc3c303d75263a058e0ba79658ca16df5ef995bcb8ded77e502cbf494",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-r2-integration",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-integration.log",
+      "logSha256": "505a0577af0032a32c581d14ba41a789d71ac634eac0c7017aa447f6f8b360db",
+      "result": "FAIL",
+      "currentInputs": false
+    },
+    {
+      "name": "invite393-r2-integration-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-integration-final.log",
+      "logSha256": "5af3e6c8bc3187e1f280844335b7e7122f9f87afae2732c7f8de40f510cf48f3",
+      "result": "PASS",
+      "currentInputs": true
+    },
+    {
+      "name": "invite393-r2-unit",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-unit.log",
+      "logSha256": "3f29cc0c0112bd9eb24352b64378793a3760c636b4cabe1f7dc11bd2bc7bde88",
+      "result": "PASS",
+      "currentInputs": true
+    },
+    {
+      "name": "invite393-r2-build-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-build-final.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "result": "PASS",
+      "currentInputs": true
+    },
+    {
+      "name": "invite393-r2-typecheck-final",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-typecheck-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
+      "result": "PASS",
+      "currentInputs": true
+    },
+    {
+      "name": "invite393-r2-shipping",
+      "log": "docs/superpowers/compatibility/invites/logs/invite393-r2-shipping.log",
+      "logSha256": "52f9691abb1161e717b128d8afc9097b12f70de7d2e34b99ba48c246315b44d9",
+      "result": "PASS",
+      "currentInputs": true
+    }
+  ],
+  "results": {
+    "pinnedCorpus": 56,
+    "inviteHttp": 59,
+    "migrations": 6,
+    "unitCompositionImports": 26,
+    "upstreamSyncTests": 5
+  },
+  "skipped": {
+    "misskeyJsGeneration": "No old backend API meta/paramDef/res changed",
+    "oldBackendMigrations": "New backend copied Entity is verified by its own migration/schema integration tests"
+  },
+  "history": {
+    "initialReceipt": "docs/superpowers/compatibility/invites/archive/initial-verification.json",
+    "initialInputBytes": "docs/superpowers/compatibility/invites/archive/initial-inputs.json",
+    "initialRuntimeRevision": "9eb63961b4",
+    "reason": "Independent review: preserve joined users from SELECT and sample source clock points across count awaits. Earlier runs remain bound to their initial measured bytes."
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "scope": "PR667 bounded corrections",
+  "baseRevision": "2896167859b74f88c79aa6919a61fda0506895dd",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "reviewComments": [
+    4740764333,
+    4740764347,
+    4740764401
+  ],
+  "inputs": {
+    "packages/backend-next/src/composition/flash-http.ts": "a47cf27e56e5fe3dbc59c36677981a8f45d623a301007970f88a54d040d217c1",
+    "packages/backend-next/src/composition/invites-http.ts": "eefb7b33208c65e57397e52562b449fd36fd84f41daf53c0343bbbc55f47ebea",
+    "packages/backend-next/src/platform/database/flash.ts": "f229dcceac98d3c54f343567af98ac54e491479701217db7fed2e9ab1a9b13d9",
+    "packages/backend-next/src/platform/database/invites.ts": "54aea679d18664abc1e94484e8f7d0dd25e9fb3974522da1d8ffdacb8a9a3ad9",
+    "docs/superpowers/compatibility/flash/README.md": "0270281709fed51142e115e95221afe4b86805035cc0abe8b327c725f540c405",
+    "docs/superpowers/compatibility/flash/source-probe.mjs": "f785db71e0812f1eef6144cf89df9b58db2f3b1e97f745d310c0a35a7c3ecafc",
+    "docs/superpowers/compatibility/invites/README.md": "78223f9215044f1b58dd05f39272622e2c2988b15fb04f30df761a46ba4e39ef",
+    "scripts/flash-contract.test.mjs": "588a73383a98362f9b89d6e0570a82281b2941ff3cc580cc08e24a7f2e1e31a5",
+    "packages/backend-next/test/replication/post-insert-read.test.ts": "75dc7742ed2a546bba055356fc23093333398c8c12e4edd9db4b78fa7621b31d",
+    "docs/superpowers/compatibility/flash/guest-outcome.mjs": "6785262bbd7470d8f1235b10a9ce5bc8b6390200070be86ccc30830c1960be8a",
+    "docs/superpowers/compatibility/flash/observations.json": "5561931f5cd70ff74e5bac2d18ae3223fe1fdc2b13c5b445502b416e4dca957c",
+    "docs/superpowers/compatibility/flash/review-component.json": "ed4e5408fca0670f6cfbbf0bc0d58a17add091bcf19ac895b669436595872c73",
+    "scripts/compatibility-inputs/flash-review.json": "45ed394dda863fcd13ad2153e8d7c48bc85833aa86782f549322f298de36057b",
+    "docs/backend-next/upstream-findings/packages/backend/src/server/api/endpoints/flash/delete.md": "6798ecadb0b08afa6c9696bbd1126c07849457e8d6578030a2db25494ba5dba2"
+  },
+  "preservedReceipts": {
+    "docs/superpowers/compatibility/flash/verification.json": "ea071531a8c95cbef944cd6bd52345619d7e6388d8066408ebcd482c668aaf41",
+    "docs/superpowers/compatibility/invites/verification.json": "94390741a93f03b488f0a16b002f76f4ed19ef14b3a07f9ba931c49d6abec072"
+  },
+  "measurements": {
+    "unit": 65,
+    "http": 97,
+    "replication": 2,
+    "physicalStandbyReplayPaused": true,
+    "primaryPoolSize": 1,
+    "guestGuard": 1,
+    "sourceCrud": 37,
+    "sourceObservationsUnchanged": true
+  },
+  "environment": {
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "composeProject": "tira-http-cr423",
+    "postgresPort": 25426,
+    "replicaPort": 25427,
+    "redisPort": 26426
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/flash/crud.test.ts",
+        "test/unit/invite/invites.test.ts",
+        "test/unit/invite/code.test.ts",
+        "test/unit/composition/http-app.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-unit.log",
+      "logSha256": "289fdbe4582d6545f20d4f45dea741d210ff6dd45a5190a186ffc2190f5d8f0d"
+    },
+    {
+      "name": "http",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/flash.test.ts",
+        "test/integration/invites.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-http.log",
+      "logSha256": "b5cc4ca87bbd3f09b1a6a934a0ec560a6cb6d1852a3ce31f5cbf4321f21e60e3"
+    },
+    {
+      "name": "replication",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.replication.config.ts",
+        "test/replication/post-insert-read.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-replication.log",
+      "logSha256": "c1369199195b0b809a424d0dbd8267ab4924134e1a0598ee92872e43ea7ba1a9"
+    },
+    {
+      "name": "source",
+      "command": [
+        "node",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-source.log",
+      "logSha256": "210f1da84c0c0e6b158b1b726a48c00a7ac509d0a4eddb4cd2cbebed7f067580"
+    },
+    {
+      "name": "guest",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern=guest source observations",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-guest.log",
+      "logSha256": "b0a88dcb07661a7557e07cf0ad00a60d935eefd4c6ec9c35e2b4d44f4d13c283"
+    },
+    {
+      "name": "shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "2896167859"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/review-shipping.log",
+      "logSha256": "297c96056db6bfb59e584b70ba5e5ad5aa7efe1e4d40842d753f02a637e04a6f"
+    }
+  ],
+  "limits": [
+    "The post-insert SELECT uses the existing readFromPrimary path; ordinary reads retain replica routing.",
+    "The replica regression uses a read-only physical standby with paused WAL replay, not a second unrelated database.",
+    "Existing Flash and invite receipts/logs are unchanged and remain historical; exact finite patches preserve their input identities.",
+    "Pinned source method probes use their declared doubles and do not run a full upstream HTTP server."
+  ]
+}

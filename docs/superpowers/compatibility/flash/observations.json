@@ -1,0 +1,1856 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/flash/create.ts",
+      "sha256": "be14588a335137e14c98e6c0fb10d487612ee20127051f7592083748dabf9624"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/flash/update.ts",
+      "sha256": "8a340431fb0ecd28c211ee17ad567aef2bf39262bf155642057f602c74e56f8e"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/flash/delete.ts",
+      "sha256": "b52367770018941208ade48dae4785ae6830f993aaea704df225bb0772328a7a"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/flash/show.ts",
+      "sha256": "e070f5196fbd1f45ea65a201f80a680e5ff8dc9c895bf397b379e54c548b5c8c"
+    },
+    {
+      "path": "packages/backend/src/core/entities/FlashEntityService.ts",
+      "sha256": "736b7910fdc38f970954e298ab890b8909653b06eba790c16922e19594f1a6b5"
+    },
+    {
+      "path": "packages/backend/src/models/Flash.ts",
+      "sha256": "924722f6dabc744e3ddb4ca41f73cb32a766622fe49265ba75850593249b5226"
+    },
+    {
+      "path": "packages/backend/src/models/FlashLike.ts",
+      "sha256": "3ce2d87b04c051b8120382de1b4ca5b61c953f528b53ac7a41f0b05168c6e95a"
+    },
+    {
+      "path": "packages/backend/src/core/ModerationLogService.ts",
+      "sha256": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678"
+    },
+    {
+      "path": "packages/backend/src/core/CustomEmojiService.ts",
+      "sha256": "5c8412988843ef719210d5e81b4c47eaa19fcd22a2a20bc20a36e0d43568bc68"
+    },
+    {
+      "path": "packages/backend/src/models/_.ts",
+      "sha256": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26"
+    },
+    {
+      "path": "packages/backend/src/misc/get-ip-hash.ts",
+      "sha256": "747437ab6107104657cfada9f8eb218cc732632dc734868c7b24f9785e03805d"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    }
+  ],
+  "corpusSha256": "5a133e17d45e613e93f3c1c2095e2653ad8d59dbbc3877136c3d3dc47bc95a39",
+  "doubles": [
+    "Repository in memory (not PostgreSQL)",
+    "UserLite stub records viewer identity",
+    "Role moderator stub",
+    "fixed IdService and Date",
+    "non-waiting audit promise captured",
+    "ASCII UtilityService and emoji cache/query doubles"
+  ],
+  "access": {
+    "create": {
+      "tags": [
+        "flash"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:flash",
+      "limit": {
+        "duration": 3600000,
+        "max": 10
+      },
+      "errors": {},
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "ref": "Flash"
+      }
+    },
+    "update": {
+      "tags": [
+        "flash"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:flash",
+      "limit": {
+        "duration": 3600000,
+        "max": 300
+      },
+      "errors": {
+        "noSuchFlash": {
+          "message": "No such flash.",
+          "code": "NO_SUCH_FLASH",
+          "id": "611e13d2-309e-419a-a5e4-e0422da39b02"
+        },
+        "accessDenied": {
+          "message": "Access denied.",
+          "code": "ACCESS_DENIED",
+          "id": "08e60c88-5948-478e-a132-02ec701d67b2"
+        }
+      }
+    },
+    "delete": {
+      "tags": [
+        "flashs"
+      ],
+      "requireCredential": true,
+      "kind": "write:flash",
+      "errors": {
+        "noSuchFlash": {
+          "message": "No such flash.",
+          "code": "NO_SUCH_FLASH",
+          "id": "de1623ef-bbb3-4289-a71e-14cfa83d9740"
+        },
+        "accessDenied": {
+          "message": "Access denied.",
+          "code": "ACCESS_DENIED",
+          "id": "1036ad7b-9f92-4fff-89c3-0e50dc941704"
+        }
+      }
+    },
+    "show": {
+      "tags": [
+        "flashs"
+      ],
+      "requireCredential": false,
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "ref": "Flash"
+      },
+      "errors": {
+        "noSuchFlash": {
+          "message": "No such flash.",
+          "code": "NO_SUCH_FLASH",
+          "id": "f0d34a1a-d29a-401d-90ba-1982122b5630"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "create-default",
+      "result": {
+        "id": "newflash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-30T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "public",
+        "likedCount": 0
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ],
+          "visibility": "public"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-private-empty",
+      "result": {
+        "id": "newflash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-30T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "",
+        "summary": "",
+        "script": "",
+        "visibility": "private",
+        "likedCount": 0
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "",
+          "summary": "",
+          "script": "",
+          "permissions": [],
+          "visibility": "private"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-unknown-fields",
+      "result": {
+        "id": "newflash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-30T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "",
+        "summary": "",
+        "script": "",
+        "visibility": "public",
+        "likedCount": 0
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "",
+          "summary": "",
+          "script": "",
+          "permissions": [],
+          "visibility": "public"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-missing-title",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-missing-summary",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-missing-script",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-missing-permissions",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-invalid-visibility",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-fail-insert",
+      "error": {
+        "message": "insert unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-fail-user",
+      "error": {
+        "message": "user unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ],
+          "visibility": "public"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-fail-like",
+      "result": {
+        "id": "newflash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-30T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "public",
+        "likedCount": 0
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ],
+          "visibility": "public"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-None",
+      "result": {
+        "id": "flash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-01T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "private",
+        "likedCount": 2
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-alice",
+      "result": {
+        "id": "flash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-01T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": "alice"
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "private",
+        "likedCount": 2,
+        "isLiked": false
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-bob",
+      "result": {
+        "id": "flash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-01T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": "bob"
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "private",
+        "likedCount": 2,
+        "isLiked": false
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-liked",
+      "result": {
+        "id": "flash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-01T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": "bob"
+        },
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "visibility": "private",
+        "likedCount": 2,
+        "isLiked": true
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-unknown",
+      "error": {
+        "code": "NO_SUCH_FLASH",
+        "id": "f0d34a1a-d29a-401d-90ba-1982122b5630"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-fail-find",
+      "error": {
+        "message": "find unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-fail-user",
+      "error": {
+        "message": "user unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "show-fail-like",
+      "error": {
+        "message": "like unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-partial",
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "public",
+          "title": "",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": []
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-empty",
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-full",
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "new",
+          "summary": "new summary",
+          "script": "print(2)",
+          "permissions": [
+            "write:notes",
+            ""
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-denied-bob",
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "08e60c88-5948-478e-a132-02ec701d67b2"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-denied-moderator",
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "08e60c88-5948-478e-a132-02ec701d67b2"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-unknown",
+      "error": {
+        "code": "NO_SUCH_FLASH",
+        "id": "611e13d2-309e-419a-a5e4-e0422da39b02"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "update-failure",
+      "error": {
+        "message": "update unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "delete-alice",
+      "rows": [],
+      "audits": []
+    },
+    {
+      "id": "delete-bob",
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "1036ad7b-9f92-4fff-89c3-0e50dc941704"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "delete-moderator",
+      "rows": [],
+      "audits": [
+        {
+          "actorId": "moderator",
+          "type": "deleteFlash",
+          "info": {
+            "flashId": "flash",
+            "flashUserId": "alice",
+            "flashUserUsername": "alice",
+            "flash": {
+              "id": "flash",
+              "userId": "alice",
+              "updatedAt": "2026-11-01T00:00:00.000Z",
+              "likedCount": 2,
+              "visibility": "private",
+              "title": "Play",
+              "summary": "summary",
+              "script": "print(1)",
+              "permissions": [
+                "read:account"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "delete-unknown",
+      "error": {
+        "code": "NO_SUCH_FLASH",
+        "id": "de1623ef-bbb3-4289-a71e-14cfa83d9740"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "delete-fail-delete",
+      "error": {
+        "message": "delete unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "delete-fail-audit",
+      "rows": [],
+      "audits": []
+    },
+    {
+      "id": "delete-fail-owner",
+      "error": {
+        "message": "owner unavailable"
+      },
+      "rows": [],
+      "audits": []
+    },
+    {
+      "id": "create-refetch-failure",
+      "error": {
+        "message": "refetch unavailable"
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 0,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "saved",
+          "summary": "",
+          "script": "",
+          "permissions": [],
+          "visibility": "public"
+        }
+      ],
+      "audits": []
+    },
+    {
+      "id": "create-trigger-stored-row",
+      "result": {
+        "id": "newflash",
+        "createdAt": "2026-11-01T00:00:00.000Z",
+        "updatedAt": "2026-11-30T00:00:00.000Z",
+        "userId": "alice",
+        "user": {
+          "id": "alice",
+          "viewerId": null
+        },
+        "title": "after",
+        "summary": "",
+        "script": "",
+        "visibility": "private",
+        "likedCount": 7
+      },
+      "rows": [
+        {
+          "id": "flash",
+          "userId": "alice",
+          "updatedAt": "2026-11-01T00:00:00.000Z",
+          "likedCount": 2,
+          "visibility": "private",
+          "title": "Play",
+          "summary": "summary",
+          "script": "print(1)",
+          "permissions": [
+            "read:account"
+          ]
+        },
+        {
+          "likedCount": 7,
+          "id": "newflash",
+          "userId": "alice",
+          "updatedAt": "2026-11-30T00:00:00.000Z",
+          "title": "after",
+          "summary": "",
+          "script": "",
+          "permissions": [],
+          "visibility": "private"
+        }
+      ],
+      "audits": []
+    }
+  ],
+  "emojiCases": [
+    {
+      "id": "local-owner-qualified",
+      "emojis": {
+        "remote@else.test": "https://else.test/public",
+        "empty@else.test": ""
+      }
+    },
+    {
+      "id": "remote-owner-qualified",
+      "emojis": {
+        "remote@else.test": "https://else.test/public",
+        "empty@else.test": "",
+        "plain": "https://remote.test/plain"
+      }
+    }
+  ],
+  "ipHashes": [
+    {
+      "ip": "198.51.100.23",
+      "actor": "ip-1izrsif"
+    },
+    {
+      "ip": "198.51.100.24",
+      "actor": "ip-1izrsig"
+    },
+    {
+      "ip": "2001:db8:423::1",
+      "actor": "ip-hir6902y5qm8"
+    },
+    {
+      "ip": "2001:db8:423::2",
+      "actor": "ip-hir6902y5qm8"
+    },
+    {
+      "ip": "2001:db8:424::1",
+      "actor": "ip-hir6902y756o"
+    },
+    {
+      "ip": "::ffff:192.0.2.1",
+      "actor": "ip-1h9u1vl"
+    },
+    {
+      "ip": "198.51.100.23:3000",
+      "actor": "ip-1izrsif"
+    }
+  ],
+  "guestRateCases": [
+    {
+      "id": "guest-create-ipv4",
+      "actors": [
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif"
+      ],
+      "errors": [
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    },
+    {
+      "id": "guest-update-ipv4",
+      "actors": [
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif",
+        "ip-1izrsif"
+      ],
+      "errors": [
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    },
+    {
+      "id": "guest-disabled",
+      "actors": [],
+      "errors": [
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED"
+      ]
+    },
+    {
+      "id": "guest-ipv6",
+      "actors": [
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8",
+        "ip-hir6902y5qm8"
+      ],
+      "errors": [
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "CREDENTIAL_REQUIRED",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    }
+  ],
+  "clockCases": [
+    {
+      "operation": "create",
+      "sampledAt": 1100
+    },
+    {
+      "operation": "update",
+      "sampledAt": 3100
+    },
+    {
+      "operation": "delete",
+      "sampledAt": 10100
+    }
+  ]
+}

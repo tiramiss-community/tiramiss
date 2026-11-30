@@ -37,6 +37,13 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(source.getMetadata('MiNote').relations.find(relation => relation.propertyName === 'channel')?.inverseEntityMetadata.tableName).toBe('channel');
 	expect(source.getMetadata('MiFollowing').relations.find(relation => relation.propertyName === 'follower')?.inverseEntityMetadata.tableName).toBe('user');
 	expect(source.getMetadata('MiRelay').tableName).toBe('relay');
+	const invite = source.getMetadata('MiRegistrationTicket');
+	expect(invite.tableName).toBe('registration_ticket');
+	expect(invite.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'code')).toBe(true);
+	for (const property of ['createdBy', 'usedBy']) {
+		expect(invite.relations.find(relation => relation.propertyName === property)?.inverseEntityMetadata.tableName).toBe('user');
+		expect(invite.relations.find(relation => relation.propertyName === property)?.onDelete).toBe('CASCADE');
+	}
 	expect(source.getMetadata('MiPoll').relations.find(relation => relation.propertyName === 'note')?.inverseEntityMetadata.tableName).toBe('note');
 	expect(source.getMetadata('MiPollVote').tableName).toBe('poll_vote');
 	expect(source.getMetadata('MiNoteReaction').tableName).toBe('note_reaction');
@@ -97,7 +104,7 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	}
 	expect(source.getMetadata('MiAd').tableName).toBe('ad');
 	expect(source.getMetadata('MiReversiGame').tableName).toBe('reversi_game');
-	expect(source.entityMetadatas).toHaveLength(48);
+	expect(source.entityMetadatas).toHaveLength(51);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {
@@ -115,6 +122,8 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(source.getMetadata('MiUserKeypair').tableName).toBe('user_keypair');
 	expect(source.getMetadata('MiUserPublickey').tableName).toBe('user_publickey');
 	expect(source.getMetadata('MiUsedUsername').tableName).toBe('used_username');
+	expect(source.getMetadata('MiFlash').tableName).toBe('flash');
+	expect(source.getMetadata('MiFlashLike').relations.find(value => value.propertyName === 'flash')?.inverseEntityMetadata.tableName).toBe('flash');
 	expect(source.getMetadata('MiFollowRequest').tableName).toBe('follow_request');
 	for (const relation of ['follower', 'followee']) {
 		expect(source.getMetadata('MiFollowRequest').relations.find(value => value.propertyName === relation)?.inverseEntityMetadata.tableName).toBe('user');

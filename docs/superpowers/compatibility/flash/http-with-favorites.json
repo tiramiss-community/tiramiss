@@ -1,0 +1,16 @@
+{
+  "scope": "combined route coverage with #654",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a",
+      "currentSha256": "ecaedc84073cf9a6d936060fe0236d2207c533902b9e25c6d645ed45f522da46",
+      "patches": [
+        {
+          "offset": 4937,
+          "previous": "",
+          "insert": "', '/api/i/favorites"
+        }
+      ]
+    }
+  }
+}

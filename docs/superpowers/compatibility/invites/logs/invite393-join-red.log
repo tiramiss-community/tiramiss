@@ -1,0 +1,190 @@
+$ vitest run --config vitest.integration.config.ts test/integration/invites.test.ts -t 'list keeps joined'
+
+ RUN  v5.0.3 /tmp/tira-393-9cd6/packages/backend-next
+
+(node:321) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/invites.test.ts (57 tests | 1 failed | 56 skipped) 2267ms
+   × list keeps joined creator and usedBy snapshots when the used account is deleted after SELECT 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.ts > list keeps joined creator and usedBy snapshots when the used account is deleted after SELECT
+AssertionError: expected [ …(6) ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "createdBy": ObjectContaining {
+    "id": "alice",
+    "name": null,
+  },
+  "id": "aw081veommmmmmmm",
+  "used": true,
+  "usedBy": ObjectContaining {
+    "id": "joinrace",
+    "username": "before",
+  },
+}
+
++ Received:
+[
+  {
+    "code": "FIXTURE3",
+    "createdAt": "2027-01-15T07:50:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": null,
+    "id": "aw09hb9cmmmmmmmm",
+    "used": false,
+    "usedAt": null,
+    "usedBy": null,
+  },
+  {
+    "code": "FIXTURE2",
+    "createdAt": "2027-01-15T07:30:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": "2026-01-01T00:00:00.000Z",
+    "id": "aw08rlc0mmmmmmmm",
+    "used": false,
+    "usedAt": null,
+    "usedBy": null,
+  },
+  {
+    "code": "FIXTURE1",
+    "createdAt": "2027-01-15T07:10:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": "2026-01-01T00:00:00.000Z",
+    "id": "aw081veommmmmmmm",
+    "used": true,
+    "usedAt": "2026-01-01T00:00:00.000Z",
+    "usedBy": null,
+  },
+  {
+    "code": "FIXTUREzzzzzzzz",
+    "createdAt": "2027-01-15T07:00:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": null,
+    "id": "aw07p0g0zzzzzzzz",
+    "used": false,
+    "usedAt": null,
+    "usedBy": null,
+  },
+  {
+    "code": "FIXTURE00000000",
+    "createdAt": "2027-01-15T07:00:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": null,
+    "id": "aw07p0g000000000",
+    "used": false,
+    "usedAt": null,
+    "usedBy": null,
+  },
+  {
+    "code": "FIXTURE0",
+    "createdAt": "2027-01-15T06:00:00.000Z",
+    "createdBy": {
+      "avatarBlurhash": null,
+      "avatarDecorations": [],
+      "avatarUrl": "http://example.test/identicon/alice@example.test",
+      "badgeRoles": [],
+      "emojis": {},
+      "host": null,
+      "id": "alice",
+      "isBot": false,
+      "isCat": false,
+      "name": "after SELECT",
+      "onlineStatus": "unknown",
+      "username": "alice",
+    },
+    "expiresAt": null,
+    "id": "aw05juo0mmmmmmmm",
+    "used": false,
+    "usedAt": null,
+    "usedBy": null,
+  },
+]
+
+ ❯ test/integration/invites.test.ts:216:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 56 skipped (57)
+   Start at  23:13:38
+   Duration  5.93s (transform 43%, tests 39%, import 18%)
+
+  Transform  transforming modules took 2.49s · 43% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-393-9cd6/packages/backend-next
+

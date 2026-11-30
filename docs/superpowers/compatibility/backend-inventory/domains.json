@@ -3670,6 +3670,307 @@
       "note": "#280: Image-only generateAlts byte branch verified; video thumbnails remain #281. Storage/API/remote fetch remain #284/#287. 28 fixed inputs / 56 alternate cases / 9 direct conversions / 3 pipeline failures. docs/superpowers/compatibility/image-ingest/README.md",
       "evidenceRevision": "02506f132a6bffefa150f352281772944cdbb73f"
     },
+    "api:invite/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "113b919b116077ed3caaf3d703d0dfdc7ab120f3",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで56ケース比較し、通常HTTP/PG59件、migration/schema6件、単体/composition/import26件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数、一覧取得中のユーザー削除と件数確認中の分境界を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "113b919b116077ed3caaf3d703d0dfdc7ab120f3",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで56ケース比較し、通常HTTP/PG59件、migration/schema6件、単体/composition/import26件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数、一覧取得中のユーザー削除と件数確認中の分境界を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/limit": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "113b919b116077ed3caaf3d703d0dfdc7ab120f3",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで56ケース比較し、通常HTTP/PG59件、migration/schema6件、単体/composition/import26件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数、一覧取得中のユーザー削除と件数確認中の分境界を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "113b919b116077ed3caaf3d703d0dfdc7ab120f3",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで56ケース比較し、通常HTTP/PG59件、migration/schema6件、単体/composition/import26件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数、一覧取得中のユーザー削除と件数確認中の分境界を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:flash/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/http/api-endpoint.ts",
+        "packages/backend-next/src/http/api-ip-log.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "api:flash/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/http/api-endpoint.ts",
+        "packages/backend-next/src/http/api-ip-log.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "api:flash/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/http/api-endpoint.ts",
+        "packages/backend-next/src/http/api-ip-log.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "api:flash/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/http/api-endpoint.ts",
+        "packages/backend-next/src/http/api-ip-log.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "entity:flash": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-upstream/src/models/Flash.ts",
+        "packages/backend-upstream/exports/entities.ts",
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "entity:flash_like": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-upstream/src/models/FlashLike.ts",
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 FlashLikeは同期・isLiked読取・unique/FK/CASCADEのみ。like更新は#424。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "packer:FlashEntityService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 単一packのみ検証済み。packManyと一覧は#424。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
+    "moderation-log-type:deleteFlash": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/modules/audit/public.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+      ],
+      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+    },
     "responsibility:drive-media-http:14": {
       "status": "verified",
       "implementation": [

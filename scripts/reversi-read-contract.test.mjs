@@ -26,7 +26,12 @@ test('Reversi observations bind the exact corpus and fixed-source coverage', () 
 test('Reversi measured slice inputs remain unchanged', () => {
 	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
 	for (const [path, sha256] of Object.entries(evidence.inputSha256)) {
-		assert.equal(hash(readFileSync(new URL(path, root))), sha256, path);
+		const bytes = readFileSync(new URL(path, root));
+		assert.equal(hash(projectParallelInput(path, bytes, sha256)), sha256, path);
+		if (path === 'packages/backend-next/src/http/api-endpoint.ts') {
+			const drift = Buffer.concat([bytes, Buffer.from('unrecorded drift')]);
+			assert.equal(projectParallelInput(path, drift, sha256), drift);
+		}
 	}
 });
 

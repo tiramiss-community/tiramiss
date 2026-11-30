@@ -1,0 +1,462 @@
+{
+  "time": "2026-11-30T00:00:00.000Z",
+  "newId": "newflash",
+  "createdAt": "2026-11-01T00:00:00.000Z",
+  "row": {
+    "id": "flash",
+    "userId": "alice",
+    "updatedAt": "2026-11-01T00:00:00.000Z",
+    "likedCount": 2,
+    "visibility": "private",
+    "title": "Play",
+    "summary": "summary",
+    "script": "print(1)",
+    "permissions": [
+      "read:account"
+    ]
+  },
+  "cases": [
+    {
+      "id": "create-default",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      }
+    },
+    {
+      "id": "create-private-empty",
+      "operation": "create",
+      "input": {
+        "title": "",
+        "summary": "",
+        "script": "",
+        "permissions": [],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "create-unknown-fields",
+      "operation": "create",
+      "input": {
+        "title": "",
+        "summary": "",
+        "script": "",
+        "permissions": [],
+        "userId": "bob",
+        "likedCount": 99
+      }
+    },
+    {
+      "id": "create-missing-title",
+      "operation": "create",
+      "input": {
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      }
+    },
+    {
+      "id": "create-missing-summary",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      }
+    },
+    {
+      "id": "create-missing-script",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "permissions": [
+          "read:account"
+        ]
+      }
+    },
+    {
+      "id": "create-missing-permissions",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)"
+      }
+    },
+    {
+      "id": "create-invalid-visibility",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ],
+        "visibility": "followers"
+      }
+    },
+    {
+      "id": "create-fail-insert",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      },
+      "fail": "insert"
+    },
+    {
+      "id": "create-fail-user",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      },
+      "fail": "user"
+    },
+    {
+      "id": "create-fail-like",
+      "operation": "create",
+      "input": {
+        "title": "Play",
+        "summary": "summary",
+        "script": "print(1)",
+        "permissions": [
+          "read:account"
+        ]
+      },
+      "fail": "like"
+    },
+    {
+      "id": "show-None",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": null
+    },
+    {
+      "id": "show-alice",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "alice"
+    },
+    {
+      "id": "show-bob",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "show-liked",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "bob",
+      "liked": true
+    },
+    {
+      "id": "show-unknown",
+      "operation": "show",
+      "input": {
+        "flashId": "missing"
+      }
+    },
+    {
+      "id": "show-invalid",
+      "operation": "show",
+      "input": {
+        "flashId": "!"
+      }
+    },
+    {
+      "id": "show-fail-find",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "fail": "find"
+    },
+    {
+      "id": "show-fail-user",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "fail": "user"
+    },
+    {
+      "id": "show-fail-like",
+      "operation": "show",
+      "input": {
+        "flashId": "flash"
+      },
+      "fail": "like"
+    },
+    {
+      "id": "update-partial",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": "",
+        "permissions": [],
+        "visibility": "public",
+        "extra": "ignored"
+      }
+    },
+    {
+      "id": "update-empty",
+      "operation": "update",
+      "input": {
+        "flashId": "flash"
+      }
+    },
+    {
+      "id": "update-full",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": "new",
+        "summary": "new summary",
+        "script": "print(2)",
+        "permissions": [
+          "write:notes",
+          ""
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "update-denied-bob",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": "changed"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "update-denied-moderator",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": "changed"
+      },
+      "actor": "moderator"
+    },
+    {
+      "id": "update-unknown",
+      "operation": "update",
+      "input": {
+        "flashId": "missing"
+      }
+    },
+    {
+      "id": "update-invalid",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": null
+      }
+    },
+    {
+      "id": "update-failure",
+      "operation": "update",
+      "input": {
+        "flashId": "flash",
+        "title": "changed"
+      },
+      "fail": "update"
+    },
+    {
+      "id": "delete-alice",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "alice"
+    },
+    {
+      "id": "delete-bob",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "delete-moderator",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "moderator"
+    },
+    {
+      "id": "delete-unknown",
+      "operation": "delete",
+      "input": {
+        "flashId": "missing"
+      }
+    },
+    {
+      "id": "delete-fail-delete",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "moderator",
+      "fail": "delete"
+    },
+    {
+      "id": "delete-fail-audit",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "moderator",
+      "fail": "audit"
+    },
+    {
+      "id": "delete-fail-owner",
+      "operation": "delete",
+      "input": {
+        "flashId": "flash"
+      },
+      "actor": "moderator",
+      "fail": "owner"
+    },
+    {
+      "id": "create-refetch-failure",
+      "operation": "create",
+      "input": {
+        "title": "saved",
+        "summary": "",
+        "script": "",
+        "permissions": []
+      },
+      "fail": "refetch"
+    },
+    {
+      "id": "create-trigger-stored-row",
+      "operation": "create",
+      "input": {
+        "title": "before",
+        "summary": "",
+        "script": "",
+        "permissions": []
+      },
+      "storedChange": {
+        "title": "after",
+        "likedCount": 7,
+        "visibility": "private"
+      }
+    }
+  ],
+  "emojiRows": [
+    {
+      "name": "remote",
+      "host": "else.test",
+      "originalUrl": "https://else.test/original",
+      "publicUrl": "https://else.test/public"
+    },
+    {
+      "name": "empty",
+      "host": "else.test",
+      "originalUrl": "",
+      "publicUrl": ""
+    },
+    {
+      "name": "plain",
+      "host": "remote.test",
+      "originalUrl": "https://remote.test/plain",
+      "publicUrl": ""
+    }
+  ],
+  "emojiCases": [
+    {
+      "id": "local-owner-qualified",
+      "host": null,
+      "names": [
+        "remote@else.test",
+        "empty@else.test",
+        "plain",
+        "remote@example.test",
+        "!invalid"
+      ]
+    },
+    {
+      "id": "remote-owner-qualified",
+      "host": "remote.test",
+      "names": [
+        "remote@else.test",
+        "empty@else.test",
+        "plain",
+        "remote@example.test",
+        "!invalid"
+      ]
+    }
+  ],
+  "guestRateCases": [
+    {
+      "id": "guest-create-ipv4",
+      "operation": "create",
+      "ip": "198.51.100.23",
+      "enabled": true,
+      "calls": 11
+    },
+    {
+      "id": "guest-update-ipv4",
+      "operation": "update",
+      "ip": "198.51.100.23",
+      "enabled": true,
+      "calls": 301
+    },
+    {
+      "id": "guest-disabled",
+      "operation": "create",
+      "ip": "198.51.100.23",
+      "enabled": false,
+      "calls": 11
+    },
+    {
+      "id": "guest-ipv6",
+      "operation": "create",
+      "ip": "2001:db8:423::1",
+      "enabled": true,
+      "calls": 11
+    }
+  ],
+  "ipCases": [
+    "198.51.100.23",
+    "198.51.100.24",
+    "2001:db8:423::1",
+    "2001:db8:423::2",
+    "2001:db8:424::1",
+    "::ffff:192.0.2.1",
+    "198.51.100.23:3000"
+  ]
+}

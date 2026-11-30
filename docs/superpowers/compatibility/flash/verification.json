@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "scope": "flash-crud-423-r2",
+  "baseRevision": "e728b9c115cd33660184a3bae1d136939d83dc9a",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "sourceCases": {
+    "crud": 37,
+    "userEmoji": 2,
+    "ipHash": 7,
+    "guestQuota": 4,
+    "clock": 3
+  },
+  "tests": {
+    "unit": {
+      "passed": 6064,
+      "skipped": 1,
+      "files": 195
+    },
+    "integration": {
+      "passed": 65,
+      "files": 3,
+      "flash": 38,
+      "page": 21,
+      "migrations": 6
+    },
+    "sync": 5,
+    "nearRoot": 19
+  },
+  "environment": {
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "composeProject": "tira-flash-423",
+    "postgresPort": 25423,
+    "redisPort": 26423
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/http-app.ts": "2072c074e495d638802872538cd3bc2906954e495bfa07a449e8eba22ac1a2e2",
+    "packages/backend-next/src/modules/audit/public.ts": "325b2f31f86aba4912a36c73f69e4d50ed228dea98da1f365389d91cacb162e5",
+    "packages/backend-next/test/package-imports.test.ts": "3042c9b12f4db78e5ef66b5b0f983f6cc3d6f74d3f8a2e06860419c7d34061c3",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "325005cce7e2e2faa59a54c06091fcf10f70182976acff203c1c52a3ca15938c",
+    "packages/backend-upstream/upstream-sync.json": "b8eb98ae6fb984b9795c36b8108e23ed1c8060beedffcdf16f54ce2243785915",
+    "packages/backend-upstream/exports/entities.ts": "7fa0cad8790bfd4c3ebaa65ca688ccbed3aecd984271a9e5d425308b0c24b33c",
+    "packages/backend-upstream/.managed-files.json": "45135e1973a2243c3e11d4a72f5f07734bf28fb93809327ba1f9927a44f8443c",
+    "packages/backend-upstream/src/models/Flash.ts": "924722f6dabc744e3ddb4ca41f73cb32a766622fe49265ba75850593249b5226",
+    "packages/backend-upstream/src/models/FlashLike.ts": "3ce2d87b04c051b8120382de1b4ca5b61c953f528b53ac7a41f0b05168c6e95a",
+    "packages/backend-next/src/composition/flash-http.ts": "1b105a51a1f110b4102d0ec86b47ec5ef27abe317910ccd46d91ff36581100dd",
+    "packages/backend-next/src/modules/flash/public.ts": "98384caeae170553d0dd1c3c58b00bc9a75fde810d4468194b61fcf64044d8a6",
+    "packages/backend-next/src/platform/database/flash.ts": "e6b7be0ec8a186402f41f24e6330d3f41fcfb78bf5890fe771e8a27d55587f8f",
+    "packages/backend-next/test/unit/flash/crud.test.ts": "969512dceef8266b24bc919ba8a44de7f6e2d83d7024f383f18a6ea22088d67f",
+    "packages/backend-next/test/integration/flash.test.ts": "30a96320c1b16a586e5c41db95cedffab7d6d237a05ff3bb8fc433c562af63dd",
+    "scripts/flash-contract.test.mjs": "cecb8440e81a47712ff882fdb0b70d48c501879e4db352072f016d50125b3941",
+    "scripts/compatibility-inputs/flash.json": "0a4a462e7147ea81ffceb9358e9ed20e9e3cf7b31d17898632004a5abcad0bd6",
+    "docs/superpowers/compatibility/flash/corpus.json": "5a133e17d45e613e93f3c1c2095e2653ad8d59dbbc3877136c3d3dc47bc95a39",
+    "docs/superpowers/compatibility/flash/observations.json": "5561931f5cd70ff74e5bac2d18ae3223fe1fdc2b13c5b445502b416e4dca957c",
+    "docs/superpowers/compatibility/flash/source-probe.mjs": "93e41a850adfa9751f5bd2bab0add96f96a698dde1e082148b6cfa4db1f7af0b",
+    "docs/superpowers/compatibility/flash/shared-component.json": "f9a313c8afc4a6cc9550a23bd965141bf00925a0c2671d550b11bbd3406053e5",
+    "docs/superpowers/compatibility/flash/README.md": "cf1b089003875c107600a948d336c9e82ca89001375f877377d19691c650aee1",
+    "packages/backend-next/package.json": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
+    "pnpm-lock.yaml": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
+    "packages/backend-next/src/config/load-config.ts": "7c96b45645da7acda69ea62642b00243e3eb506d21fdd5cfacef2a70a9502cb8",
+    "packages/backend-next/src/config/types.ts": "6d849d52329e1ce33919e82fd5a543ac7ca803c69ce20c9391a588b8d6ecf37b",
+    "packages/backend-next/src/http/api-endpoint.ts": "d75a180325ca8306ebe9ed71f1408c22ab28167915d762caa63a1dade8e4e8c5",
+    "packages/backend-next/src/http/api-ip-log.ts": "6135c16b91e9b8dc2a006cb54804f27c9ab416d808509f4ccc4d302e34f5bc9d",
+    "packages/backend-next/test/unit/config.test.ts": "1bae2a4cac2809c72b80c54427b82a26496df0417d515f258bae513370858a42",
+    "packages/backend-next/test/unit/http/api-endpoint.test.ts": "a294ace26943e84e5e84f74e6cedb63de130e9544c5982c7b5c94c0ac9d4bca0",
+    "docs/superpowers/compatibility/flash/guest-gate-component.json": "254f5c4955c311790de3a176f245cbc8bb264fed16b353cf2d602e421e0dca95",
+    "scripts/compatibility-inputs/flash-guest-gate.json": "107242a400462e638589a0af4329b87eb7d334f99c5d0d37b34319974e49c6fa",
+    "docs/superpowers/compatibility/flash/archive/r1/verification.json": "2f5ba5ae5662550ef3e09277745500ae6e9df675f2adfc19c1c8e7a2e60f40af"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/unit.log",
+      "logSha256": "01627d2be47342432fc2e1df062fc6e97b8474b9b5ac9102b526b38159ed1e86"
+    },
+    {
+      "name": "integration",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/flash.test.ts",
+        "test/integration/page-read.test.ts",
+        "test/integration/migrations.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/integration.log",
+      "logSha256": "e31312ba4b94f670ce010b8ffb06a60f303f33943fa9083a15c29da0f6ab08b6"
+    },
+    {
+      "name": "sync",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "sync:check"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "sync-tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/sync-tests.log",
+      "logSha256": "92e3f810661bb8f33b3e1c6b443adc493eddef5632e47e92190a64cb99cd9b12"
+    },
+    {
+      "name": "source",
+      "command": [
+        "node",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/source.log",
+      "logSha256": "210f1da84c0c0e6b158b1b726a48c00a7ac509d0a4eddb4cd2cbebed7f067580"
+    },
+    {
+      "name": "shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "9cd6d27404"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/shipping.log",
+      "logSha256": "be4d4407c9ecac42a390d6594b773ff5d2181203cb57016373ce6aa016523cf5"
+    },
+    {
+      "name": "near-root",
+      "command": [
+        "node",
+        "--test",
+        "scripts/page-likes-contract.test.mjs",
+        "scripts/page-read-contract.test.mjs",
+        "scripts/user-memo-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/near-root.log",
+      "logSha256": "c899414e266243d3a8d931dacda304c775288948cad672b7fe39a58e2479ebff"
+    },
+    {
+      "name": "install",
+      "command": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--filter",
+        "backend-next..."
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash/logs/install.log",
+      "logSha256": "ac576db2651d461c44b50f8e3da656c84a0e4df2da8782ed163eba45c38e88ce"
+    }
+  ],
+  "limits": [
+    "Source endpoint/packer/audit methods use explicit Repository/UserLite/Role/ID/time doubles; emoji methods use ASCII UtilityService/cache/query doubles.",
+    "The single optional unit skip is the existing pinned upstream checkout test.",
+    "Like/list/search writers and packMany remain #424; full UserLite/source Nest server, cache freshness and parent #191/#114 completion are not claimed.",
+    "Non-waiting audit failures are diagnosed and drained by normal HTTP shutdown.",
+    "R1 archive remains byte-exact at c097f8888a; R2 newly measures optional guest quotas, saved-row refetch and post-await timestamps. Source gate probe covers only the rate and credential blocks, not the whole Nest pipeline."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "baseline": "2896167859b74f88c79aa6919a61fda0506895dd",
+  "scope": "PR667 source-probe outcome and post-insert primary read corrections",
+  "files": {
+    "packages/backend-next/src/composition/flash-http.ts": {
+      "previousSha256": "1b105a51a1f110b4102d0ec86b47ec5ef27abe317910ccd46d91ff36581100dd",
+      "currentSha256": "a47cf27e56e5fe3dbc59c36677981a8f45d623a301007970f88a54d040d217c1",
+      "patches": [
+        {
+          "offset": 1479,
+          "previous": "\t\t...createFlashStore(manager, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),\n",
+          "insert": "\t\t...createFlashStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/invites-http.ts": {
+      "previousSha256": "6c05e92392302a54c3a1014db26ac1c0687b2c86d53e7c129e7be7d8a4776129",
+      "currentSha256": "eefb7b33208c65e57397e52562b449fd36fd84f41daf53c0343bbbc55f47ebea",
+      "patches": [
+        {
+          "offset": 1132,
+          "previous": "\t\t...createInviteStore(manager, { url: config.url, createdAtFromId: ids.createdAtFromId }), ...ids, generateCode: generateInviteCode, now: () => Date.now(),\n",
+          "insert": "\t\t...createInviteStore(resources.dataSource, { url: config.url, createdAtFromId: ids.createdAtFromId }), ...ids, generateCode: generateInviteCode, now: () => Date.now(),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/flash.ts": {
+      "previousSha256": "e6b7be0ec8a186402f41f24e6330d3f41fcfb78bf5890fe771e8a27d55587f8f",
+      "currentSha256": "f229dcceac98d3c54f343567af98ac54e491479701217db7fed2e9ab1a9b13d9",
+      "patches": [
+        {
+          "offset": 528,
+          "previous": "import type { EntityManager } from 'typeorm';\n",
+          "insert": "import { readFromPrimary } from './primary-read.js';\nimport type { DataSource } from 'typeorm';\n"
+        },
+        {
+          "offset": 781,
+          "previous": "export function createFlashStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<FlashPorts, 'audit' | 'limit' | 'newId' | 'now'> {\n",
+          "insert": "export function createFlashStore(source: DataSource, media: DriveFileMediaOptions): Omit<FlashPorts, 'audit' | 'limit' | 'newId' | 'now'> {\n\tconst manager = source.manager;\n"
+        },
+        {
+          "offset": 2224,
+          "previous": "\t\t\treturn row(await flashes.findOneByOrFail({ id: value.id }));\n",
+          "insert": "\t\t\treturn readFromPrimary(source, async primary => row(await primary.getRepository(MiFlash).findOneByOrFail({ id: value.id })));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/invites.ts": {
+      "previousSha256": "69e061b3b339b41ba122652d7b8d1a7ef700044647b6bb3e823831dd7399bd6a",
+      "currentSha256": "54aea679d18664abc1e94484e8f7d0dd25e9fb3974522da1d8ffdacb8a9a3ad9",
+      "patches": [
+        {
+          "offset": 226,
+          "previous": "",
+          "insert": "import { createHostRules } from '../../modules/federation/public.js';\n"
+        },
+        {
+          "offset": 387,
+          "previous": "import { createHostRules } from '../../modules/federation/public.js';\nimport type { EntityManager } from 'typeorm';\n",
+          "insert": "import { readFromPrimary } from './primary-read.js';\nimport type { DataSource } from 'typeorm';\n"
+        },
+        {
+          "offset": 765,
+          "previous": "export function createInviteStore(manager: EntityManager, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {\n",
+          "insert": "export function createInviteStore(source: DataSource, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {\n\tconst manager = source.manager;\n"
+        },
+        {
+          "offset": 1283,
+          "previous": "\t\t\treturn toInviteRow(await tickets.findOneByOrFail({ id: row.id }));\n",
+          "insert": "\t\t\treturn readFromPrimary(source, async primary => toInviteRow(await primary.getRepository(MiRegistrationTicket).findOneByOrFail({ id: row.id })));\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/flash/README.md": {
+      "previousSha256": "cf1b089003875c107600a948d336c9e82ca89001375f877377d19691c650aee1",
+      "currentSha256": "0270281709fed51142e115e95221afe4b86805035cc0abe8b327c725f540c405",
+      "patches": [
+        {
+          "offset": 7180,
+          "previous": "",
+          "insert": "\n\n## PR #667 review: \u4fdd\u5b58\u76f4\u5f8c\u306e primary \u8aad\u53d6\u3068 probe \u691c\u8a3c\n\n`createFlashStore` \u306f\u901a\u5e38\u8aad\u53d6\u306e manager \u3068 DataSource \u3092\u660e\u793a\u3057\u3066\u7d44\u307f\u7acb\u3066\u3001insert \u76f4\u5f8c\u306e saved row \u306e\u53d6\u5f97\u3060\u3051\u3092\u65e2\u5b58 `readFromPrimary` \u3078\u901a\u3059\u3002\u62db\u5f85\u306e\u540c\u578b\u306e insert\u2192find \u3082\u540c\u3058\u6271\u3044\u306b\u3059\u308b\u3002read-only physical standby \u306e WAL \u518d\u751f\u3092\u505c\u6b62\u3057\u305f\u5c02\u7528\u8a66\u9a13\u3067\u3001\u4e21\u65b9\u3068\u3082 primary \u306b\u4fdd\u5b58\u30fbDB trigger \u3067\u88dc\u6b63\u3055\u308c\u305f\u884c\u3092\u8fd4\u3057\u3001\u901a\u5e38\u306e find \u306f\u672a\u53cd\u6620\u306e standby \u3092\u8aad\u307f null \u306b\u306a\u308b\u3053\u3068\u3092\u78ba\u8a8d\u3059\u308b\u3002primary \u306e pool size 1 \u3067\u3082\u6b21\u306e SQL \u3092\u5b9f\u884c\u3067\u304d\u3001SELECT \u306e\u305f\u3081\u306b\u63a5\u7d9a\u3084 transaction \u3092\u4fdd\u6301\u3057\u306a\u3044\u3002load \u3084\u4e00\u89a7\u3092\u542b\u3080\u4ed6\u306e\u8aad\u53d6\u3078 primary \u4fdd\u8a3c\u3092\u62e1\u5f35\u3057\u306a\u3044\u3002\u672c\u5bb6\u306e `miRepository.insertOne` \u306f\u901a\u5e38 Repository \u306e\u518d\u53d6\u5f97\u306a\u306e\u3067\u3001\u3053\u3053\u306f\u65b0\u5b9f\u88c5\u306e Note \u3068\u540c\u3058\u3001\u76f4\u5f8c\u306b\u66f8\u3044\u305f\u884c\u3060\u3051\u3092\u53d6\u5f97\u3059\u308b\u305f\u3081\u306e\u660e\u793a\u7684\u306a\u5dee\u7570\u3067\u3042\u308b\u3002\n\nguest probe \u306f\u5404\u547c\u51fa\u3057\u306b\u3064\u3044\u3066\u6210\u529f\u3092 `OK`\u3001\u65e2\u77e5\u306e `ApiError` \u3092 code \u3068\u3057\u3066\u5fc5\u305a1\u4ef6\u8a18\u9332\u3057\u3001TypeError / ReferenceError \u306a\u3069\u306f\u671f\u5f85\u5024\u306b\u4fdd\u5b58\u305b\u305a\u691c\u8a3c\u3092\u5931\u6557\u3055\u305b\u308b\u3002\u65e2\u5b58\u306e\u533f\u540d corpus \u306f\u3059\u3079\u3066 ApiError \u3068\u306a\u308b\u305f\u3081\u300137 CRUD / 4 guest \u3092\u542b\u3080\u65e2\u5b58 observations \u306e bytes \u306f\u4e0d\u5909\u3002\u4fdd\u5b58\u5f8c\u8aad\u53d6\u30fbprobe \u4fee\u6b63\u306e\u5b9f\u6e2c\u306f `review-corrections.json` \u3092\u53c2\u7167\u3059\u308b\u3002\u65e7 receipt \u306f\u4fdd\u6301\u3057\u3001\u5909\u66f4\u7b87\u6240\u306e\u6709\u9650\u306a\u5dee\u5206\u3060\u3051\u3092 `review-component.json` \u306b\u8a18\u9332\u3059\u308b\u3002\n\n\u524a\u9664\u5f8c\u306e\u4f5c\u8005\u53d6\u5f97\u5931\u6557\u306f [UF-026](../../../backend-next/upstream-findings/packages/backend/src/server/api/endpoints/flash/delete.md) \u306b\u8a18\u9332\u3057\u305f\u3002`delete-fail-owner` \u306e\u65e2\u5b58\u6bd4\u8f03\u3092\u7dad\u6301\u3057\u3001\u524a\u9664\u6e08\u307f\u306e\u307e\u307e500\u30fb\u76e3\u67fb\u306a\u3057\u3068\u306a\u308b\u5883\u754c\u3092\u5909\u66f4\u3057\u306a\u3044\u3002\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/flash/source-probe.mjs": {
+      "previousSha256": "93e41a850adfa9751f5bd2bab0add96f96a698dde1e082148b6cfa4db1f7af0b",
+      "currentSha256": "f785db71e0812f1eef6144cf89df9b58db2f3b1e97f745d310c0a35a7c3ecafc",
+      "patches": [
+        {
+          "offset": 144,
+          "previous": "",
+          "insert": "import { observeGuestCall } from './guest-outcome.mjs';\n"
+        },
+        {
+          "offset": 6693,
+          "previous": "\t\ttry {\n\t\t\tawait gate.call({ config: { enableIpRateLimit: item.enabled }, logger: { warn() {} }, rateLimiterService: { async limit(limit, actor) { actors.push(actor); return ++consumed > limit.max ? { info: { resetMs: 1 } } : null; } } }, { name: `flash/${item.operation}`, meta: endpoints[item.operation].meta }, null, { ip: item.ip });\n\t\t} catch (error) { errors.push(error.code); }\n",
+          "insert": "\t\terrors.push(await observeGuestCall(() => gate.call({ config: { enableIpRateLimit: item.enabled }, logger: { warn() {} }, rateLimiterService: { async limit(limit, actor) { actors.push(actor); return ++consumed > limit.max ? { info: { resetMs: 1 } } : null; } } }, { name: `flash/${item.operation}`, meta: endpoints[item.operation].meta }, null, { ip: item.ip }), ApiError));\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/invites/README.md": {
+      "previousSha256": "0488832da0d2e9d9bd9f93f2f2327fd7b27d438ef3ae633bb38dcd7566d657f7",
+      "currentSha256": "78223f9215044f1b58dd05f39272622e2c2988b15fb04f30df761a46ba4e39ef",
+      "patches": [
+        {
+          "offset": 5119,
+          "previous": "",
+          "insert": "\n\n### \u4fdd\u5b58\u76f4\u5f8c\u306e primary \u8aad\u53d6\uff08PR #667 review \u306e\u540c\u578b\u4fee\u6b63\uff09\n\n\u62db\u5f85\u306e insert \u76f4\u5f8c\u306e\u518d\u53d6\u5f97\u3082\u3001\u65e2\u5b58 `readFromPrimary` \u3092\u901a\u3057\u3066 primary \u306b\u4fdd\u5b58\u3055\u308c\u305f\u884c\u3092\u8fd4\u3059\u3002\u901a\u5e38\u306e find / list / UserLite \u8aad\u53d6\u306f\u65e2\u5b58\u306e\u63a5\u7d9a\u5148\u3092\u7dad\u6301\u3059\u308b\u3002WAL \u518d\u751f\u3092\u6b62\u3081\u305f read-only physical standby \u3068 pool size 1 \u3067\u3001\u88dc\u6b63\u6e08\u307f\u30b3\u30fc\u30c9\u3092\u8fd4\u3059\u3053\u3068\u3001\u901a\u5e38 find \u306b\u306f\u65b0\u898f\u884c\u304c\u898b\u3048\u306a\u3044\u3053\u3068\u3001\u6b21\u306e primary SQL \u304c\u5b9f\u884c\u3067\u304d\u308b\u3053\u3068\u3092\u691c\u8a3c\u3059\u308b\u3002\u65e2\u5b58\u306e Note \u306e\u4fdd\u5b58\u5f8c\u8aad\u53d6\u3068\u540c\u3058\u9650\u5b9a\u7684\u306a\u5dee\u7570\u3067\u3001\u4e00\u89a7\u5168\u4f53\u3078\u65b0\u3057\u3044 read-after-write \u4fdd\u8a3c\u3092\u8ffd\u52a0\u3057\u306a\u3044\u3002[Flash \u3068\u5171\u901a\u306e\u5b9f\u6e2c](../flash/review-corrections.json)\u3068[\u6709\u9650\u306a\u5dee\u5206](../flash/review-component.json)\u306b\u65b0\u3057\u3044\u5165\u529b\u3092\u7d50\u3073\u3001\u65e7 invite receipt \u306e hash \u3068\u30ed\u30b0\u306f\u5909\u66f4\u3057\u306a\u3044\u3002\n"
+        }
+      ]
+    },
+    "scripts/flash-contract.test.mjs": {
+      "previousSha256": "55d35561dd0fa9c86856cdf5da7e0c70e425ffdb7bf8cde0fad9778698e4e21d",
+      "currentSha256": "588a73383a98362f9b89d6e0570a82281b2941ff3cc580cc08e24a7f2e1e31a5",
+      "patches": [
+        {
+          "offset": 307,
+          "previous": "",
+          "insert": "import { observeGuestCall } from '../docs/superpowers/compatibility/flash/guest-outcome.mjs';\n"
+        },
+        {
+          "offset": 4157,
+          "previous": "",
+          "insert": "\ntest('guest source observations record successful calls and reject unexpected exception fixtures', async () => {\n\tclass ApiError extends Error {\n\t\tconstructor(code) { super(code); this.code = code; }\n\t}\n\tassert.equal(await observeGuestCall(async () => {}, ApiError), 'OK');\n\tassert.equal(await observeGuestCall(async () => { throw new ApiError('CREDENTIAL_REQUIRED'); }, ApiError), 'CREDENTIAL_REQUIRED');\n\tfor (const error of [new TypeError('missing stub'), new ReferenceError('missing binding'), { code: 'CREDENTIAL_REQUIRED' }]) {\n\t\tawait assert.rejects(observeGuestCall(async () => { throw error; }, ApiError), /Unexpected source gate failure/);\n\t}\n});\n\ntest('review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts', () => {\n\tconst witness = JSON.parse(read(directory + 'review-corrections.json'));\n\tassert.equal(witness.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');\n\tassert.deepEqual(witness.reviewComments, [4740764333, 4740764347, 4740764401]);\n\tfor (const [path, digest] of Object.entries(witness.inputs)) {\n\t\tassert.equal(hash(projectParallelInput(path, read(path), digest)), digest, path);\n\t}\n\tfor (const [path, digest] of Object.entries(witness.preservedReceipts)) {\n\t\tassert.equal(hash(read(path)), digest, path);\n\t}\n\tfor (const run of witness.runs) {\n\t\tassert.equal(run.exitCode, 0, run.name);\n\t\tassert.equal(hash(read(run.log)), run.logSha256, run.name);\n\t}\n\tassert.equal(witness.measurements.replication, 2);\n\tassert.equal(witness.measurements.physicalStandbyReplayPaused, true);\n});\n"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# Play CRUD #423
+
+固定本家 `8e07cf085adf7009583d234a208e30436f020e26`、実装基点 `9cd6d27404`。親 #191 / 全体 #114。通常 HTTP の `flash/create`・`update`・`delete`・`show` を共通認証 gate、Role、UserLite、監査へ接続した。Flash / FlashLike は manifest から機械同期した。旧 backend・適用済み migration は変更しない。
+
+作成は title / summary / script / permissions を必須とし、visibility は既定 public。DB の文字数制約をそのまま使い、独自の入力上限を追加しない。更新は本人限定で、渡された既知フィールドだけを更新する。moderator も他者を更新できない。削除は本人または現在の moderator が実行でき、移行済みアカウントも削除できる。本人削除では監査を書かず、他者削除は物理削除後に作者の username を取得して `deleteFlash` を非待機で開始する。失敗した保存・削除の巻戻しや自動再試行は追加しない。
+
+show は visibility を表示し、private にも本家にない閲覧拒否を追加しない。匿名と create 応答では isLiked を省略し、認証済み show は FlashLike を読む。permissions は保存・更新するが、固定 packer と同じく表示応答へ含めない。Drive 添付、Play クライアント、一覧・検索・like 更新は対象外で #424 に残る。packer の packMany と UserLite 全体、本家 full Nest HTTP の一致は主張しない。親 #191 / #114 の完成を意味しない。
+
+## 比較と実行範囲
+
+`source-probe.mjs` は固定 Git object から 4 endpoint の callback / meta / schema、`FlashEntityService.pack` と `ModerationLogService.log` の本体を抽出して実行する。35 ケースの CRUD 入力、保存行、応答、エラー、監査と CustomEmojiService の2ケースを `observations.json` に残し、業務 module のテストが同じ corpus を消費する。Repository / UserLite / Role / ID / 時計は明示した double であり、本家 PostgreSQL や full HTTP サーバーの実行ではない。source manifest と corpus hash を root contract test が検証する。
+
+新実装は通常 listening HTTP・実 PG・Redis と実トークンで検証する。本人・他者・moderator、空文字・未知フィールド・部分更新・不正入力・未知 Flash、private / public、匿名 / 認証済み / liked、認証・scope・凍結・移行済みの優先順位を比較する。DB の title256 / summary1024 / script65536 の境界、保存失敗、削除拒否、監査拒否、削除後作者消失、作成後の表示失敗、like 読取失敗、FK / unique / CASCADE、migration 履歴と schema 差分も確認する。production の create10 / update300 の独立した 1 時間枠と 429 / Retry-After を実 Redis で測る。
+
+本家が await しない監査失敗は、新実装では診断し、通常 HTTP 終了時に開始済み処理を待つ。成功した削除をエラーや再実行対象へ変えないという境界は維持する。この診断・drain は既存の監査 composition と同じ運用上の差異で、強い配送保証や新しい永続ジョブを追加しない。UserLite は実装側で既存 reader を利用し、source 比較では identity / viewer と既存作者の host-qualified / 空URL絵文字だけを扱う。ASCII の絵文字ホストを明示的な UtilityService double で解決し、本家 cache の鮮度は比較しない。DB 内部例外の文字列やランダムな診断 UUID の完全一致は比較しない。
+
+## 再実行
+
+Node v26.13.1 / pnpm 12.9.1、独立 node_modules、専用 Compose `tira-flash-423`、PG25423 / Redis26423 を使用した。共有 `misskey-infra` は使わない。
+
+```sh
+pnpm install --offline --frozen-lockfile --filter backend-next...
+BACKEND_NEXT_TEST_DB_PORT=25423 BACKEND_NEXT_TEST_REDIS_PORT=26423 docker compose -p tira-flash-423 -f packages/backend-next/compose.test.yml up -d --wait postgres redis
+pnpm --filter backend-upstream sync:check
+pnpm --filter backend-upstream test
+pnpm --filter backend-next... build
+pnpm --filter backend-next... typecheck
+pnpm --filter backend-next test
+BACKEND_NEXT_TEST_DB_PORT=25423 BACKEND_NEXT_TEST_REDIS_PORT=26423 pnpm --filter backend-next test:integration test/integration/flash.test.ts test/integration/page-read.test.ts test/integration/migrations.test.ts
+node docs/superpowers/compatibility/flash/source-probe.mjs --check
+node --test scripts/flash-contract.test.mjs
+node scripts/backend-contract-inventory.mjs --check
+node scripts/check-shipping.mjs --base 9cd6d27404
+```
+
+実測入力と成功ログは `verification.json` と `logs/` を参照する。初回の不足 Role timestamp fixture、旧 Entity 件数48の期待値と lint 書式の失敗を修正し、成功した再実行を別に記録する。既存 receipt は書き換えず、共有 7 入力の exact hash と有限 patch だけを `shared-component.json` に追加し、未記録の byte drift は拒否する。
+
+CHANGELOG 候補: backend-next に Play の作成・更新・削除・表示を追加。

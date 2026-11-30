@@ -1,0 +1,17 @@
+{
+  "baseline": "a7864ae80b",
+  "scope": "combined Flash and invite entity assertions",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "e805dab171890c84b4f54baf829bcfc91472c035e3d412ebfabec4594383295a",
+      "currentSha256": "29bd56119a692ddc771def9b06f74b58287915e46b71dedd7879e42bf146a740",
+      "patches": [
+        {
+          "offset": 8773,
+          "previous": "",
+          "insert": "lash').tableName).toBe('flash');\n\texpect(source.getMetadata('MiFlashLike').relations.find(value => value.propertyName === 'flash')?.inverseEntityMetadata.tableName).toBe('flash');\n\texpect(source.getMetadata('MiF"
+        }
+      ]
+    }
+  }
+}

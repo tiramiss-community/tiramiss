@@ -1,0 +1,88 @@
+$ vitest run --config vitest.integration.config.ts test/integration/invites.test.ts
+
+ RUN  v5.0.3 /tmp/tira-393-9cd6/packages/backend-next
+
+(node:161) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: unexpected source failure in create-limit-0: TypeError: this.registrationTicketsRepository.insertOne is not a function
+    at default_1.handler (packages/backend/src/server/api/endpoints/invite/create.ts:63:69)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:100:18)
+    at async Promise.all (index 0)
+    at async file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:107:17
+    at execute (file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:103:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:107:17 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.1
+ ❯ test/integration/invites.test.ts (52 tests | 52 skipped) 6490ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.ts [ test/integration/invites.test.ts ]
+Error: Command failed: /usr/local/bin/node /tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs --pg
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: unexpected source failure in create-limit-0: TypeError: this.registrationTicketsRepository.insertOne is not a function
+    at default_1.handler (packages/backend/src/server/api/endpoints/invite/create.ts:63:69)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:100:18)
+    at async Promise.all (index 0)
+    at async file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:107:17
+    at execute (file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:103:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async file:///tmp/tira-393-9cd6/docs/superpowers/compatibility/invites/source-probe.mjs:107:17 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.1
+
+ ❯ default_1.handler packages/backend/src/server/api/endpoints/invite/create.ts:63:69
+ ❯ execute ../../docs/superpowers/compatibility/invites/source-probe.mjs:100:18
+ ❯ ../../docs/superpowers/compatibility/invites/source-probe.mjs:107:17
+ ❯ execute ../../docs/superpowers/compatibility/invites/source-probe.mjs:103:5
+ ❯ test/integration/invites.test.ts:40:20
+     38|  await resources.dataSource.getRepository(MiRoleAssignment).insert({ i…
+     39|  if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
+     40|   const observed = execFileSync(process.execPath, [new URL('source-pro…
+       |                    ^
+     41|    input: JSON.stringify({ database: database.config.database }), enco…
+     42|    env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPST…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  52 skipped (52)
+   Start at  22:58:37
+   Duration  14.99s (tests 44%, transform 36%, import 20%)
+
+  Transform  transforming modules took 5.32s · 36% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-393-9cd6/packages/backend-next
+

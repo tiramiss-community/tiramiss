@@ -52,6 +52,7 @@
 		"node-fetch": "3.3.2",
 		"hpagent": "1.2.0",
 		"cacheable-lookup": "7.0.0",
+		"ip-cidr": "4.0.2",
 		"ipaddr.js": "2.5.0",
 		"jsonld": "9.0.0",
 		"ws": "8.22.0",
