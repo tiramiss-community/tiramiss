@@ -364,6 +364,8 @@
 	"src/models/DriveFile.ts",
 	"src/models/DriveFolder.ts",
 	"src/models/Emoji.ts",
+	"src/models/Flash.ts",
+	"src/models/FlashLike.ts",
 	"src/models/FollowRequest.ts",
 	"src/models/Following.ts",
 	"src/models/Hashtag.ts",
