@@ -9,6 +9,12 @@ import { readNoteAuthors } from './note-authors.js';
 import { createHostRules } from '../../modules/federation/public.js';
 import type { EntityManager } from 'typeorm';
 import type { InvitePorts, InviteRow } from '../../modules/invite/public.js';
+
+function toInviteRow(ticket: MiRegistrationTicket): InviteRow {
+	const { id, code, expiresAt, createdById, usedById, usedAt } = ticket;
+	return { id, code, expiresAt, createdById, usedById, usedAt };
+}
+
 export function createInviteStore(manager: EntityManager, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {
 	const tickets = manager.getRepository(MiRegistrationTicket);
 	const selectedUsers = new WeakMap<InviteRow, readonly MiUser[]>();
@@ -16,9 +22,12 @@ export function createInviteStore(manager: EntityManager, options: { url: string
 		count: (createdById, afterId) => tickets.countBy({ createdById, id: MoreThan(afterId) }),
 		async insert(row) {
 			await tickets.insert(row);
-			return tickets.findOneByOrFail({ id: row.id });
+			return toInviteRow(await tickets.findOneByOrFail({ id: row.id }));
 		},
-		find: id => tickets.findOneBy({ id }),
+		async find(id) {
+			const ticket = await tickets.findOneBy({ id });
+			return ticket ? toInviteRow(ticket) : null;
+		},
 		async delete(id) {
 			await tickets.delete(id);
 		},
@@ -32,10 +41,11 @@ export function createInviteStore(manager: EntityManager, options: { url: string
 				query.andWhere('ticket.id < :untilId', { untilId: pagination.untilId });
 			}
 			const rows = await query.orderBy('ticket.id', pagination.order).limit(limit).getMany();
-			for (const row of rows) {
-				selectedUsers.set(row, [row.createdBy, row.usedBy].filter((user): user is MiUser => user != null));
-			}
-			return rows;
+			return rows.map(ticket => {
+				const row = toInviteRow(ticket);
+				selectedUsers.set(row, [ticket.createdBy, ticket.usedBy].filter((user): user is MiUser => user != null));
+				return row;
+			});
 		},
 		async loadUsers(rows, viewerId, now) {
 			const ids = [...new Set(rows.flatMap(row => [row.createdById, row.usedById]).filter((id): id is string => id !== null))];

@@ -1,0 +1,31 @@
+{
+  "scope": "Invite DTO mapping following joined-user source measurement",
+  "files": {
+    "packages/backend-next/src/platform/database/invites.ts": {
+      "previousSha256": "c5f9bc04cd3531940b4232c9a92e91991b329086066c56e8c27748290ea3f7af",
+      "currentSha256": "69e061b3b339b41ba122652d7b8d1a7ef700044647b6bb3e823831dd7399bd6a",
+      "patches": [
+        {
+          "offset": 511,
+          "previous": "",
+          "insert": "\nfunction toInviteRow(ticket: MiRegistrationTicket): InviteRow {\n\tconst { id, code, expiresAt, createdById, usedById, usedAt } = ticket;\n\treturn { id, code, expiresAt, createdById, usedById, usedAt };\n}\n\n"
+        },
+        {
+          "offset": 1204,
+          "previous": "\t\t\treturn tickets.findOneByOrFail({ id: row.id });\n",
+          "insert": "\t\t\treturn toInviteRow(await tickets.findOneByOrFail({ id: row.id }));\n"
+        },
+        {
+          "offset": 1279,
+          "previous": "\t\tfind: id => tickets.findOneBy({ id }),\n",
+          "insert": "\t\tasync find(id) {\n\t\t\tconst ticket = await tickets.findOneBy({ id });\n\t\t\treturn ticket ? toInviteRow(ticket) : null;\n\t\t},\n"
+        },
+        {
+          "offset": 2032,
+          "previous": "\t\t\tfor (const row of rows) {\n\t\t\t\tselectedUsers.set(row, [row.createdBy, row.usedBy].filter((user): user is MiUser => user != null));\n\t\t\t}\n\t\t\treturn rows;\n",
+          "insert": "\t\t\treturn rows.map(ticket => {\n\t\t\t\tconst row = toInviteRow(ticket);\n\t\t\t\tselectedUsers.set(row, [ticket.createdBy, ticket.usedBy].filter((user): user is MiUser => user != null));\n\t\t\t\treturn row;\n\t\t\t});\n"
+        }
+      ]
+    }
+  }
+}
