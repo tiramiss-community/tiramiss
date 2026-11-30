@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { projectParallelInput } from './parallel-inputs.mjs';
 const root = new URL('../', import.meta.url);
 const directory = 'docs/superpowers/compatibility/url-preview/';
 const evidencePath = directory + 'fixture-correction-evidence.json';
@@ -36,7 +37,9 @@ export function validatePreviewFixture(value, readFile = read, optional = option
  assert.deepEqual(Object.keys(value.inputs), [fixturePath]);
  assert.equal(value.noInputDrift, true);
  assert.deepEqual(value.inputsAfter, value.inputs);
- assert.equal(sha(readFile(fixturePath)), value.inputs[fixturePath], 'preview mock correction measured input drift');
+ const actual = readFile(fixturePath);
+ const measured = sha(actual) === value.inputs[fixturePath] ? actual : projectParallelInput(fixturePath, actual, value.inputs[fixturePath]);
+ assert.equal(sha(measured), value.inputs[fixturePath], 'preview mock correction measured input drift');
  const bytes = readFile(predecessorPath);
  assert.equal(sha(bytes), predecessorSeal, 'preview mock correction predecessor seal');
  const previous = JSON.parse(bytes);
@@ -111,7 +114,7 @@ export function validatePostSaveIdleFixture(value, readFile = read, optional = o
  return source;
 }
 
-// Keep this standalone fixture leaf builtins-only. #274's separately measured
+// Keep this fixture leaf limited to builtins and sealed parallel-input descriptors. #274's separately measured
 // producer adds these exact chart dispatch bytes; the old idle receipt is history.
 function projectPostSaveChartInput(path, actual) {
  if (path !== postSaveProductionPath || sha(actual) !== 'e70abe9b1693b2a7c681075fc674257c62f2ed7d6f373a8ec16175fd1e8873c0') return actual;

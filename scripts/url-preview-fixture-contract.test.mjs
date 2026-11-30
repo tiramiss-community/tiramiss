@@ -24,10 +24,20 @@ test('one measured mock correction projects its exact historical bytes through o
  assert.deepEqual(readPreAliasKey(fixturePath), readPrePreviewFixture(fixturePath));
  assert.equal(sha(read('docs/superpowers/compatibility/url-preview/current-evidence.json')), 'b62bd5348c84d0c9f8f8e098400782eeca9264d8cfb3cbea03bf08c89252f501');
 });
-test('current mock input drift rejects directly and through the historical URL reader', () => {
- const drifted = path => path === fixturePath ? Buffer.concat([read(path), Buffer.from('\n')]) : read(path);
- assert.throws(() => validatePreviewFixture(record(), drifted, () => null), /mock correction measured input drift/);
- assert.throws(() => readPreUrlPreview(fixturePath, undefined, drifted, () => null), /mock correction measured input drift/);
+test('current mock input drift rejects directly and through historical readers after bounded projection', () => {
+ const actual = read(fixturePath);
+ const mutations = [
+  Buffer.concat([actual, Buffer.from('\n')]),
+  Buffer.from(actual.toString().replace('upsertJobScheduler: schedule', 'upsertJobScheduler: undefined')),
+  Buffer.from(JSON.parse(read(predecessorPath)).files[fixturePath]),
+ ];
+ for (const bytes of mutations) {
+  assert.notEqual(sha(bytes), sha(actual));
+  const drifted = path => path === fixturePath ? bytes : read(path);
+  assert.throws(() => validatePreviewFixture(record(), drifted, () => null), /mock correction measured input drift/);
+  assert.throws(() => readPreUrlPreview(fixturePath, undefined, drifted, () => null), /mock correction measured input drift/);
+  assert.throws(() => readPreAliasKey(fixturePath, undefined, drifted, () => null), /mock correction measured input drift/);
+ }
 });
 test('receipt/predecessor corruption and failed or incomplete measurements reject offline', () => {
  for (const path of [evidencePath, predecessorPath]) assert.throws(() => readPrePreviewFixture(fixturePath, undefined, p => p === path ? Buffer.from('{}') : read(p), () => null), /seal/);
@@ -41,9 +51,9 @@ test('available actual logs and receipt reject corruption; explicit offline mode
  assert.throws(() => validatePreviewFixture(record(), read, p => p.endsWith('fixture-correction-receipt.json') ? Buffer.from('{}') : null), /actual receipt drift/);
  assert.doesNotThrow(() => validatePreviewFixture(record(), read, () => null));
 });
-test('one-file leaf uses only builtins, launches no subprocess and passes outside paths through', () => {
+test('one-file leaf uses only builtins and sealed input projections, launches no subprocess and passes outside paths through', () => {
  const source = read('scripts/url-preview-fixture-evidence.mjs').toString();
- assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(m => m[1].startsWith('node:')));
+ assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(m => m[1].startsWith('node:') || m[1] === './parallel-inputs.mjs'));
  assert(!/execFile|spawn|import\(/.test(source));
  assert.equal(readPrePreviewFixture('unrelated', 'utf8', () => Buffer.from('live'), () => null), 'live');
 });
