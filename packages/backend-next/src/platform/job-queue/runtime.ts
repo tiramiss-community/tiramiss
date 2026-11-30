@@ -48,7 +48,7 @@ class ObservedQueueManager extends BullMQQueueManager {
 export interface OwnedBusinessJobRuntime {
 	readonly runtime: JobRuntime;
 	assertOpen(): void;
-	queue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove'>;
+	queue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler'>;
 	stop(): Promise<void>;
 	closedWorkerQueues(): Promise<ReadonlySet<BusinessQueueName>>;
 }

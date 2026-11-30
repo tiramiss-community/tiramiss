@@ -40,6 +40,7 @@ vi.mock('../../src/composition/create-runtime.js', () => ({ createRuntime: async
 	}) } }, logger: state.logger, close: state.releaseResources,
 	failure: new Promise(() => {}),
 }) }));
+vi.mock('../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
 vi.mock('../../src/platform/database/check-migrations.js', () => ({ assertMigrationsApplied: async () => {} }));
 vi.mock('node-fetch', () => ({ default: async () => {
 	throw new Error('network unavailable');
@@ -50,14 +51,14 @@ vi.mock('cacheable-lookup', () => ({ default: class {
 vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRuntime: (options: { onError(event: unknown): void }) => {
 	const closed = new Set<string>();
 	const diagnostics: unknown[] = [];
-	const registrations: { name: string; handler: (payload: unknown, context: unknown) => Promise<unknown> }[] = [];
+	const registrations: { queue: string; name: string; defaultForQueue: boolean; handler: (payload: unknown, context: unknown) => Promise<unknown> }[] = [];
 	return {
 		runtime: {
-			handle: (definition: { options: { queue: { name: string } } }, handler: (payload: unknown, context: unknown) => Promise<unknown>) => {
-				registrations.push({ name: definition.options.queue.name, handler });
+			handle: (definition: { name: string; options: { queue: { name: string } } }, handler: (payload: unknown, context: unknown) => Promise<unknown>, options?: { defaultForQueue?: boolean }) => {
+				registrations.push({ queue: definition.options.queue.name, name: definition.name, defaultForQueue: options?.defaultForQueue ?? false, handler });
 			},
 			async start() {
-				for (const { name, handler } of registrations) {
+				for (const name of new Set(registrations.map(registration => registration.queue))) {
 					const client = new EventEmitter();
 					const worker = {
 						name, client, emit: (event: string, ...args: unknown[]) => {
@@ -75,7 +76,14 @@ vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRun
 							await state.close.get(name)?.();
 							closed.add(name);
 						},
-						process: async (job: Job) => await handler(job.data, { jobId: job.id, jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() }),
+						process: async (job: Job) => {
+							const registration = registrations.find(value => value.queue === name && value.name === job.name)
+								?? registrations.find(value => value.queue === name && value.defaultForQueue);
+							if (!registration) {
+								throw new Error('Unregistered job');
+							}
+							return await registration.handler(job.data, { jobId: job.id, jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() });
+						},
 					};
 					client.on('end', () => options.onError({ queue: name, resource: 'worker', reason: 'connection-ended', error: new Error('ended') }));
 					state.events.push(`construct:${name}`);
@@ -94,7 +102,7 @@ vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRun
 			}
 			// Model manager cleanup diagnostics independently from the close result.
 			errors.push(...diagnostics);
-			for (const { name } of registrations) {
+			for (const name of new Set(registrations.map(registration => registration.queue))) {
 				try {
 					await state.close.get(`queue:${name}`)?.();
 				} catch (error) {

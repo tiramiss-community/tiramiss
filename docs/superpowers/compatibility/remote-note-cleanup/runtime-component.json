@@ -1,0 +1,112 @@
+{
+  "baseline": "9cd6d27404",
+  "scope": "remote-note-cleanup-515",
+  "files": {
+    "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousSha256": "86162263dc8c17e3660a1b45b960f0478fb6b6c5262c18da4659fc26f194dbc9",
+      "currentSha256": "a5884b055b4105723576927a376b4c9a157f55b5a284acbdd69a26c0b83f8f64",
+      "patches": [
+        {
+          "offset": 158,
+          "previous": "",
+          "insert": "import { createCleanRemoteNotesProcessor } from '../platform/job-queue/clean-remote-notes.js';\n"
+        },
+        {
+          "offset": 867,
+          "previous": "",
+          "insert": "import { createCleanRemoteNotesHandler } from './clean-remote-notes-job.js';\n"
+        },
+        {
+          "offset": 4542,
+          "previous": "",
+          "insert": "\t\towner.runtime.handle(definitions.cleanRemoteNotes, createCleanRemoteNotesProcessor(createCleanRemoteNotesHandler(resources, config), resources.logger));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "910fb62bf3f630959f3f05cfefe9ac14a6fe6fac2e0e8de3f7651eb67e644a02",
+      "currentSha256": "41d730b5c0436f31f75050328813de8b3796e3000e706f68a6b4f4fa7c98bd92",
+      "patches": [
+        {
+          "offset": 849,
+          "previous": "",
+          "insert": "import { CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob } from './job-queue/clean-remote-notes.js';\n"
+        },
+        {
+          "offset": 12629,
+          "previous": "",
+          "insert": "\t\tawait producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "3d95eb9a664423d5585b6b632632842d93e9dbac482ba6608cfff3bea1ac86c6",
+      "currentSha256": "ade202ae2cdfe0fb7f31ca0f868308ef52d5d03047a842358d204ebe33f9a945",
+      "patches": [
+        {
+          "offset": 258,
+          "previous": "",
+          "insert": "import { CLEAN_REMOTE_NOTES } from './clean-remote-notes.js';\n"
+        },
+        {
+          "offset": 751,
+          "previous": "",
+          "insert": "import type { CleanRemoteNotesResult } from '../../modules/maintenance/public.js';\n"
+        },
+        {
+          "offset": 1864,
+          "previous": "",
+          "insert": "\treadonly cleanRemoteNotes: JobDefinition<Record<string, unknown>, CleanRemoteNotesResult>;\n"
+        },
+        {
+          "offset": 3918,
+          "previous": "",
+          "insert": "\t\tcleanRemoteNotes: defineJob<Record<string, unknown>, CleanRemoteNotesResult>(CLEAN_REMOTE_NOTES, { queue: system }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/runtime.ts": {
+      "previousSha256": "097af99001643aa1c9bcd72b196ad816a0b1fff99b6419248d9b82036f712ee1",
+      "currentSha256": "b733edfcb69bee420542f4248afc15675d12c2070ed036d53bb0608d3ed4382c",
+      "patches": [
+        {
+          "offset": 1874,
+          "previous": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove'>;\n",
+          "insert": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler'>;\n"
+        }
+      ]
+    },
+    ".github/workflows/test-backend-next.yml": {
+      "previousSha256": "e6fa376cc4e5ae9777126c18912ed9cd5ac0e678325a9728edd1c7c3458cb795",
+      "currentSha256": "a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a",
+      "patches": [
+        {
+          "offset": 310,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/remote-note-cleanup/**'\n"
+        },
+        {
+          "offset": 1291,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/remote-note-cleanup/**'\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/announcement-archive.test.ts": {
+      "previousSha256": "4f2eb47f8d128b7a7f20a856b49c1f4bacdc489f710bb75c85c92bf7e0fa3f3e",
+      "currentSha256": "a5ad74b3c5b122fb5f593f966dc1c9e913eb290e6e19266b0184d813905a10e2",
+      "patches": [
+        {
+          "offset": 3138,
+          "previous": "\t\tconst saved = await queue.getJobs(['waiting', 'delayed']);\n",
+          "insert": "\t\tconst saved = (await queue.getJobs(['waiting', 'delayed'])).filter(job => job.name === 'archiveAnnouncement');\n"
+        },
+        {
+          "offset": 7028,
+          "previous": "\t\texpect(await queue.getJobs(['delayed', 'waiting'])).toHaveLength(1);\n",
+          "insert": "\t\texpect((await queue.getJobs(['delayed', 'waiting'])).filter(job => job.name === 'archiveAnnouncement')).toHaveLength(1);\n"
+        }
+      ]
+    }
+  }
+}

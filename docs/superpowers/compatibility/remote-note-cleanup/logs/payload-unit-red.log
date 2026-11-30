@@ -1,0 +1,87 @@
+$ vitest run --config vitest.config.ts test/unit/job-queue/clean-remote-notes.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+ ❯ test/unit/job-queue/clean-remote-notes.test.ts (18 tests | 11 failed) 32ms
+   × new scheduler payload identifies exactly version1 10ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":0} before any cleanup 3ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":2} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":-1} before any cleanup 2ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":1.5} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":"1"} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":null} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":true} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"extra":true} before any cleanup 1ms
+   × rejects malformed or unknown cleanup payload {"schemaVersion":1,"extra":true} before any cleanup 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > new scheduler payload identifies exactly version1
+AssertionError: expected {} to deeply equal { schemaVersion: 1 }
+
+- Expected
++ Received
+
+- {
+-   "schemaVersion": 1,
+- }
++ {}
+
+ ❯ test/unit/job-queue/clean-remote-notes.test.ts:13:36
+     11|
+     12| test('new scheduler payload identifies exactly version1', () => {
+     13|  expect(remoteNoteCleanupJob.data).toEqual({ schemaVersion: 1 });
+       |                                    ^
+     14| });
+     15|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":0} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":2} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":-1} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":1.5} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":"1"} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":null} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":true} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"extra":true} before any cleanup
+ FAIL  test/unit/job-queue/clean-remote-notes.test.ts > rejects malformed or unknown cleanup payload {"schemaVersion":1,"extra":true} before any cleanup
+AssertionError: promise resolved "{ deletedCount: +0, oldest: null, …(4) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "cursor": null,
++   "deletedCount": 0,
++   "newest": null,
++   "oldest": null,
++   "skipped": false,
++   "transientErrors": 0,
+  }
+
+ ❯ test/unit/job-queue/clean-remote-notes.test.ts:33:50
+     31|  const logs: Record<string, unknown>[] = [];
+     32|  const process = createCleanRemoteNotesProcessor(clean, createLogger('…
+     33|  await expect(process(payload as never, context)).rejects.toMatchObjec…
+       |                                                  ^
+     34|  expect(clean).not.toHaveBeenCalled();
+     35|  expect(logs).toEqual([expect.objectContaining({ event: 'job.failed', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 7 passed (18)
+   Start at  23:27:29
+   Duration  240ms (transform 49%, tests 33%, import 14%, worker 4%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-515-9cd6/packages/backend-next
+

@@ -1,0 +1,813 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "2144b4b75c4e7d3709e531a8e7181fb4e0096c088eaab365f97c56ebda2f02b5",
+  "source": {
+    "path": "packages/backend/src/queue/processors/CleanRemoteNotesProcessorService.ts",
+    "sha256": "8fed7b40fb72fb6d0bdc015e2e90f0c02b380a1bfeef7f62ddfbbb153f112bf3",
+    "gitBlob": "722f0216d1537427e48392fbe8c85cf566bea116"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        null
+      ],
+      "limits": [],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "disabled",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": "050",
+        "skipped": true,
+        "transientErrors": 0
+      },
+      "writes": [],
+      "limits": [],
+      "cursor": "050",
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "duration-zero",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": "050",
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [],
+      "limits": [],
+      "cursor": "050",
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "stale-cursor",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 100,
+        "newest": 100,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "100",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "local-and-young",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        null
+      ],
+      "limits": [],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "950",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "reply-renote-tree",
+      "outcome": {
+        "deletedCount": 3,
+        "oldest": 100,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "100",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "local-child",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "100",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        },
+        {
+          "id": "300",
+          "replyId": null,
+          "renoteId": "100"
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "young-child",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "100",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "950",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "pin-child",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "favorite-child",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 1
+    },
+    {
+      "id": "localReaction-child",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "remoteReaction-child",
+      "outcome": {
+        "deletedCount": 3,
+        "oldest": 100,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "clip-child",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "page-child",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "orphan-reply-renote",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        null
+      ],
+      "limits": [],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        },
+        {
+          "id": "300",
+          "replyId": null,
+          "renoteId": "100"
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "protected-root",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 1
+    },
+    {
+      "id": "resume",
+      "outcome": {
+        "deletedCount": 1,
+        "oldest": 300,
+        "newest": 300,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "300",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "duration-after-batch",
+      "outcome": {
+        "deletedCount": 2,
+        "oldest": 100,
+        "newest": 200,
+        "cursor": "200",
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "200"
+      ],
+      "limits": [
+        100
+      ],
+      "cursor": "200",
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "disable-after-batch",
+      "outcome": {
+        "deletedCount": 2,
+        "oldest": 100,
+        "newest": 200,
+        "cursor": "200",
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "200"
+      ],
+      "limits": [
+        100
+      ],
+      "cursor": "200",
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "timeout-shrink",
+      "outcome": {
+        "deletedCount": 20,
+        "oldest": 100,
+        "newest": 119,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "109",
+        "119",
+        null
+      ],
+      "limits": [
+        100,
+        25,
+        10,
+        15,
+        22
+      ],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "timeout-skip",
+      "outcome": {
+        "deletedCount": 14,
+        "oldest": 111,
+        "newest": 124,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "110",
+        "120",
+        "124",
+        null
+      ],
+      "limits": [
+        100,
+        25,
+        10,
+        10,
+        15,
+        22
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "101",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "102",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "103",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "104",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "105",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "106",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "107",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "108",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "109",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "110",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "timeout-end",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        null
+      ],
+      "limits": [
+        100,
+        25,
+        10
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "race-favorite",
+      "outcome": {
+        "deletedCount": 2,
+        "oldest": 100,
+        "newest": 200,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "200",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [],
+      "favorites": 0
+    },
+    {
+      "id": "race-reply",
+      "outcome": {
+        "deletedCount": 2,
+        "oldest": 100,
+        "newest": 200,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 0
+      },
+      "writes": [
+        "200",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "800",
+          "replyId": "100",
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "race-restrict",
+      "outcome": {
+        "deletedCount": 0,
+        "oldest": null,
+        "newest": null,
+        "cursor": null,
+        "skipped": false,
+        "transientErrors": 1
+      },
+      "writes": [
+        "200",
+        null
+      ],
+      "limits": [
+        100,
+        150
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    },
+    {
+      "id": "race-database",
+      "outcome": {
+        "errorCode": "P0001"
+      },
+      "writes": [],
+      "limits": [
+        100
+      ],
+      "cursor": null,
+      "rows": [
+        {
+          "id": "100",
+          "replyId": null,
+          "renoteId": null
+        },
+        {
+          "id": "200",
+          "replyId": null,
+          "renoteId": null
+        }
+      ],
+      "favorites": 0
+    }
+  ],
+  "schedule": {
+    "name": "cleanRemoteNotes",
+    "pattern": "0 4 * * *",
+    "template": {
+      "opts": {
+        "removeOnFail": {
+          "age": 604800
+        },
+        "removeOnComplete": {
+          "age": 604800
+        }
+      }
+    }
+  },
+  "worker": {
+    "state": "completed",
+    "rows": 0,
+    "cursor": null
+  },
+  "schedulerSource": {
+    "path": "packages/backend/src/core/QueueService.ts",
+    "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+    "gitBlob": "c09fde4ce26238b4b10a4cde97363597b7a131ce"
+  }
+}

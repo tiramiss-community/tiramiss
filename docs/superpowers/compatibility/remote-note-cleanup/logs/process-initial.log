@@ -1,0 +1,51 @@
+$ vitest run --config vitest.process.config.ts test/processes/remote-note-cleanup.test.ts test/processes/queue-runtime.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+(node:375) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:965) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/processes/remote-note-cleanup.test.ts (2 tests | 2 failed) 6354ms
+   × normal worker preserves a duration-limited cursor across stop/start, resumes, then scans earlier roots next run 1016ms
+   × HTTP-only startup registers the daily job and does not start a worker 1359ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/remote-note-cleanup.test.ts > normal worker preserves a duration-limited cursor across stop/start, resumes, then scans earlier roots next run
+Error: Exited before ready: {"error":{"name":"DiagnosticError","code":"INVALID_CONFIG","details":{"field":"port"}},"timestamp":"2026-11-30T14:00:30.218Z","level":"error","event":"startup.failed","process":"worker","pid":977}
+
+ ❯ test/helpers/process.ts:96:11
+     94|   });
+     95|   void exit.then(() => {
+     96|    reject(new Error(`Exited before ready: ${output}`));
+       |           ^
+     97|   }, reject);
+     98|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/processes/remote-note-cleanup.test.ts > HTTP-only startup registers the daily job and does not start a worker
+Error: Exited before ready: {"error":{"name":"DiagnosticError","code":"INVALID_CONFIG","details":{"field":"port"}},"timestamp":"2026-11-30T14:00:31.584Z","level":"error","event":"startup.failed","process":"http","pid":989}
+
+ ❯ test/helpers/process.ts:96:11
+     94|   });
+     95|   void exit.then(() => {
+     96|    reject(new Error(`Exited before ready: ${output}`));
+       |           ^
+     97|   }, reject);
+     98|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 18 passed (20)
+   Start at  22:59:35
+   Duration  56.14s (tests 92%, transform 5%, import 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-515-9cd6/packages/backend-next
+

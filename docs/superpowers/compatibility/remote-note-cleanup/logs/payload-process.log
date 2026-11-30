@@ -1,0 +1,12 @@
+$ vitest run --config vitest.process.config.ts test/processes/remote-note-cleanup.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+(node:386) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  23:29:18
+   Duration  12.33s (tests 75%, transform 19%, import 6%)
+

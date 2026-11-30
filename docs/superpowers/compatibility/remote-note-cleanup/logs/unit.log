@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/maintenance/clean-remote-notes.test.ts test/unit/job-queue/business-jobs.test.ts test/unit/job-queue/runtime.test.ts test/unit/announcement-archive.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  23:06:38
+   Duration  2.04s (import 56%, transform 36%, tests 6%, worker 2%)
+
+    Isolate  4 workers spawned · ~143ms startup each (spawn + environment, per file)
+             at least ~428ms faster with isolate: false — reuses workers across files instead of one per file
+

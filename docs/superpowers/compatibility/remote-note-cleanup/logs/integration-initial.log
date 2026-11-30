@@ -1,0 +1,68 @@
+$ vitest run --config vitest.integration.config.ts test/integration/remote-note-cleanup.test.ts test/integration/announcement-archive.test.ts test/integration/migrations.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+(node:160) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/announcement-archive.test.ts (16 tests | 2 failed) 6001ms
+   × assembled archive restoration restores only active dated announcements and normal worker archives them 176ms
+   × future jobs wait, duplicates coalesce, failures can be retried and completed or failed identities can be scheduled again 92ms
+(node:172) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:184) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/announcement-archive.test.ts > assembled archive restoration restores only active dated announcements and normal worker archives them
+AssertionError: expected [ 'due', 'future', undefined ] to deeply equal [ 'due', 'future' ]
+
+- Expected
++ Received
+
+  [
+    "due",
+    "future",
++   undefined,
+  ]
+
+ ❯ test/integration/announcement-archive.test.ts:69:60
+     67|  try {
+     68|   const saved = await queue.getJobs(['waiting', 'delayed']);
+     69|   expect(saved.map(job => job.data.announcementId).sort()).toEqual(['d…
+       |                                                            ^
+     70|   stop = await startQueueWorkers(resources, database.config, error => {
+     71|    throw error;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/announcement-archive.test.ts > future jobs wait, duplicates coalesce, failures can be retried and completed or failed identities can be scheduled again
+AssertionError: expected [ Job{ …(21) }, Job{ …(21) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/announcement-archive.test.ts:131:55
+    129|   expect([0, undefined]).toContain(job.opts.attempts);
+    130|   await resources.announcementArchives.restore();
+    131|   expect(await queue.getJobs(['delayed', 'waiting'])).toHaveLength(1);
+       |                                                       ^
+    132|   await source.query('ALTER TABLE announcement RENAME TO announcement_…
+    133|   stop = await startQueueWorkers(resources, database.config, error => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 48 passed (50)
+   Start at  23:05:14
+   Duration  30.90s (tests 71%, transform 16%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-515-9cd6/packages/backend-next
+

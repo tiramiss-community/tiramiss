@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { EventEmitter } from 'node:events';
+import { BullMQQueueManager } from '@mokurokujs/bullmq-adapter';
 import { JobRuntime } from '@mokurokujs/core';
 import { MiEmoji } from 'backend-upstream/entities';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -48,6 +49,8 @@ test('public actor emoji resources insert distinct aid IDs within one millisecon
 	const rows = new Map<string, MiEmoji>();
 	vi.spyOn(database, 'createDataSource').mockReturnValue(source);
 	vi.spyOn(source, 'initialize').mockResolvedValue(source);
+	const schedule = vi.fn(async () => undefined);
+	vi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule } as never);
 	vi.spyOn(JobRuntime.prototype, 'ready').mockResolvedValue();
 	vi.spyOn(JobRuntime.prototype, 'stop').mockResolvedValue();
 	vi.spyOn(Date, 'now').mockReturnValue(1800000000000);
@@ -67,6 +70,7 @@ test('public actor emoji resources insert distinct aid IDs within one millisecon
 
 	const resources = await connectResources(config, createLogger('emoji-test', () => {}));
 	try {
+		expect(schedule).toHaveBeenCalledWith('cleanRemoteNotes', { pattern: '0 4 * * *', immediately: false }, expect.objectContaining({ name: 'cleanRemoteNotes' }));
 		const tag = (name: string) => ({ type: 'Emoji', name: `:${name}:`, icon: { url: `https://remote.test/${name}.png` } });
 		const result = await resources.remoteEmojis.extract([tag('wave'), tag('spark')], 'remote.test');
 		const later = await resources.remoteEmojis.extract([tag('star')], 'remote.test');

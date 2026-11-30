@@ -90,7 +90,7 @@ test('a blocked archive restoration stays inside the ordinary child startup dead
 		expect((await child.exit).code, child.output()).toBe(1);
 		expect(child.output()).toContain('startup.timeout');
 		expect(child.messages.some((message: any) => message.type === 'ready')).toBe(false);
-		expect(await queue.getJobs(['waiting', 'delayed'])).toEqual([]);
+		expect((await queue.getJobs(['waiting', 'delayed'])).filter(job => job.name === 'archiveAnnouncement')).toEqual([]);
 	} finally {
 		await child.close();
 		await file.close();

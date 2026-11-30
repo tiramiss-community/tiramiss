@@ -5700,6 +5700,236 @@
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
       "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:179": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "meta-setting:enableRemoteNotesCleaning": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "meta-setting:remoteNotesCleaningExpiryDaysForEachNotes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "meta-setting:remoteNotesCleaningMaxProcessingDurationInMinutes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "processor:CleanRemoteNotes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "responsibility:job-processors:18": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "responsibility:job-processors:19": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "responsibility:job-processors:20": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "responsibility:job-processors:21": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "schedule:cleanRemoteNotes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/public.ts",
+        "packages/backend-next/src/platform/database/remote-note-cleanup.ts",
+        "packages/backend-next/src/composition/clean-remote-notes-job.ts",
+        "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/remote-note-cleanup.test.ts",
+        "docs/superpowers/compatibility/remote-note-cleanup/README.md",
+        "docs/superpowers/compatibility/remote-note-cleanup/corpus.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/observations.json",
+        "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs"
+      ],
+      "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
+      "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
     }
   }
 }

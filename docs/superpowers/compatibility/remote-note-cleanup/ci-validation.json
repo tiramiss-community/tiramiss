@@ -1,0 +1,67 @@
+{
+  "baseRevision": "2b7092e4f936406f1a30b64f1ce76de68b2637f7",
+  "purpose": "PR666 unit isolation and queue registration doubles",
+  "runtimeSourceInputs": {
+    "packages/backend-next/src/composition/clean-remote-notes-job.ts": "7970067f32a63e3703d7db008432619e535dc6085e2d02f37e7a5850f863b895",
+    "packages/backend-next/src/composition/queue-workers.ts": "a5884b055b4105723576927a376b4c9a157f55b5a284acbdd69a26c0b83f8f64",
+    "packages/backend-next/src/modules/maintenance/public.ts": "625f4ec23b048d62b2f43835b54a098ec80c68061497149987343e12c09ae4a5",
+    "packages/backend-next/src/platform/connect-resources.ts": "41d730b5c0436f31f75050328813de8b3796e3000e706f68a6b4f4fa7c98bd92",
+    "packages/backend-next/src/platform/database/remote-note-cleanup.ts": "aff86080f45f8ca0ea5ff25a8cd1b7eab10de3ef49b1c39feaa15923b64bedf5",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "ade202ae2cdfe0fb7f31ca0f868308ef52d5d03047a842358d204ebe33f9a945",
+    "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts": "7ef4cb6c4b1e0e82c00487a352f8fbbac08f14f78961cc23cde355026ac14e76",
+    "packages/backend-next/src/platform/job-queue/runtime.ts": "b733edfcb69bee420542f4248afc15675d12c2070ed036d53bb0608d3ed4382c"
+  },
+  "inputs": {
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": "150613d3709159220267a498b7e1ffe678cf2e411bb403a858b3fc15c0a589b4",
+    "packages/backend-next/test/unit/worker-startup.test.ts": "d898ed849b4c1193fcb0762ae6042c2ec59cf600141f3f4a6ff86311b84d3af9",
+    "packages/backend-next/test/unit/remote-emoji-resources.test.ts": "a2b39e833128cccdc238dbb4f309b2147a8f9fe2c297aae654ee25f9e3aa6849"
+  },
+  "runs": [
+    {
+      "name": "ci-targeted",
+      "command": "BACKEND_NEXT_TEST_REDIS_PORT=1 pnpm --filter backend-next test test/unit/composition/queue-workers.test.ts test/unit/worker-startup.test.ts test/unit/remote-emoji-resources.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 28,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/ci-targeted.log",
+      "logSha256": "3c8bf62c7b8ddf70a19c7f848ff6b740397d5caec4baa330d8b0366146ca1087"
+    },
+    {
+      "name": "ci-full-unit",
+      "command": "BACKEND_NEXT_TEST_REDIS_PORT=1 pnpm --filter backend-next test",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 6033,
+      "skipped": 1,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/ci-full-unit.log",
+      "logSha256": "c4531212a1e00c29c392dc8eedc76b0a8d6867c66cc27b6fa58c6c8de2b9e3c8"
+    },
+    {
+      "name": "ci-typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/ci-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "ci-shipping",
+      "command": "node scripts/check-shipping.mjs --base 9cd6d27404",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/ci-shipping.log",
+      "logSha256": "be4d4407c9ecac42a390d6594b773ff5d2181203cb57016373ce6aa016523cf5"
+    }
+  ],
+  "initialFailure": {
+    "testCount": 28,
+    "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/ci-unit-initial.log",
+    "logSha256": "94197d028b63776b02be2245001007da4050b43f1166eba7da9802057e3cd1d4",
+    "reason": "Reproduced missing cleanup composition binding and real scheduler Redis access in unit doubles with Redis port1; corrected mocks and one-worker-per-queue dispatch."
+  }
+}
