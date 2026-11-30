@@ -65,7 +65,7 @@ test('assembled archive restoration restores only active dated announcements and
 	const resources = await restoredResources();
 	let stop: (() => Promise<void>) | undefined;
 	try {
-		const saved = await queue.getJobs(['waiting', 'delayed']);
+		const saved = (await queue.getJobs(['waiting', 'delayed'])).filter(job => job.name === 'archiveAnnouncement');
 		expect(saved.map(job => job.data.announcementId).sort()).toEqual(['due', 'future']);
 		stop = await startQueueWorkers(resources, database.config, error => {
 			throw error;
@@ -128,7 +128,7 @@ test('future jobs wait, duplicates coalesce, failures can be retried and complet
 		expect(job.opts).toMatchObject({ removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } });
 		expect([0, undefined]).toContain(job.opts.attempts);
 		await resources.announcementArchives.restore();
-		expect(await queue.getJobs(['delayed', 'waiting'])).toHaveLength(1);
+		expect((await queue.getJobs(['delayed', 'waiting'])).filter(job => job.name === 'archiveAnnouncement')).toHaveLength(1);
 		await source.query('ALTER TABLE announcement RENAME TO announcement_unavailable');
 		stop = await startQueueWorkers(resources, database.config, error => {
 			throw error;

@@ -1,0 +1,467 @@
+{
+  "newestLimit": "900",
+  "cases": [
+    {
+      "id": "empty",
+      "notes": []
+    },
+    {
+      "id": "disabled",
+      "notes": [
+        {
+          "id": "100"
+        }
+      ],
+      "enabled": false,
+      "cursor": "050"
+    },
+    {
+      "id": "duration-zero",
+      "notes": [
+        {
+          "id": "100"
+        }
+      ],
+      "maxDuration": 0,
+      "cursor": "050"
+    },
+    {
+      "id": "stale-cursor",
+      "notes": [
+        {
+          "id": "100"
+        }
+      ],
+      "cursor": "999"
+    },
+    {
+      "id": "local-and-young",
+      "notes": [
+        {
+          "id": "100",
+          "local": true
+        },
+        {
+          "id": "950"
+        }
+      ]
+    },
+    {
+      "id": "reply-renote-tree",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100"
+        },
+        {
+          "id": "300",
+          "renoteId": "200"
+        }
+      ]
+    },
+    {
+      "id": "local-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "local": true
+        },
+        {
+          "id": "300",
+          "renoteId": "100"
+        }
+      ]
+    },
+    {
+      "id": "young-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "950",
+          "replyId": "100"
+        }
+      ]
+    },
+    {
+      "id": "pin-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "pin": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "favorite-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "favorite": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "localReaction-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "localReaction": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "remoteReaction-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "remoteReaction": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "clip-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "clip": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "page-child",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200",
+          "replyId": "100",
+          "page": true
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "orphan-reply-renote",
+      "notes": [
+        {
+          "id": "100",
+          "local": true
+        },
+        {
+          "id": "200",
+          "replyId": "100"
+        },
+        {
+          "id": "300",
+          "renoteId": "100"
+        }
+      ]
+    },
+    {
+      "id": "protected-root",
+      "notes": [
+        {
+          "id": "100",
+          "favorite": true
+        },
+        {
+          "id": "200",
+          "replyId": "100"
+        },
+        {
+          "id": "300"
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        },
+        {
+          "id": "300"
+        }
+      ],
+      "cursor": "200"
+    },
+    {
+      "id": "duration-after-batch",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "stopAfterBatch": true
+    },
+    {
+      "id": "disable-after-batch",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "disableAfterBatch": true
+    },
+    {
+      "id": "timeout-shrink",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "101"
+        },
+        {
+          "id": "102"
+        },
+        {
+          "id": "103"
+        },
+        {
+          "id": "104"
+        },
+        {
+          "id": "105"
+        },
+        {
+          "id": "106"
+        },
+        {
+          "id": "107"
+        },
+        {
+          "id": "108"
+        },
+        {
+          "id": "109"
+        },
+        {
+          "id": "110"
+        },
+        {
+          "id": "111"
+        },
+        {
+          "id": "112"
+        },
+        {
+          "id": "113"
+        },
+        {
+          "id": "114"
+        },
+        {
+          "id": "115"
+        },
+        {
+          "id": "116"
+        },
+        {
+          "id": "117"
+        },
+        {
+          "id": "118"
+        },
+        {
+          "id": "119"
+        }
+      ],
+      "timeouts": 2
+    },
+    {
+      "id": "timeout-skip",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "101"
+        },
+        {
+          "id": "102"
+        },
+        {
+          "id": "103"
+        },
+        {
+          "id": "104"
+        },
+        {
+          "id": "105"
+        },
+        {
+          "id": "106"
+        },
+        {
+          "id": "107"
+        },
+        {
+          "id": "108"
+        },
+        {
+          "id": "109"
+        },
+        {
+          "id": "110"
+        },
+        {
+          "id": "111"
+        },
+        {
+          "id": "112"
+        },
+        {
+          "id": "113"
+        },
+        {
+          "id": "114"
+        },
+        {
+          "id": "115"
+        },
+        {
+          "id": "116"
+        },
+        {
+          "id": "117"
+        },
+        {
+          "id": "118"
+        },
+        {
+          "id": "119"
+        },
+        {
+          "id": "120"
+        },
+        {
+          "id": "121"
+        },
+        {
+          "id": "122"
+        },
+        {
+          "id": "123"
+        },
+        {
+          "id": "124"
+        }
+      ],
+      "timeouts": 3
+    },
+    {
+      "id": "timeout-end",
+      "notes": [
+        {
+          "id": "100"
+        }
+      ],
+      "timeouts": 3
+    },
+    {
+      "id": "race-favorite",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "race": "favorite"
+    },
+    {
+      "id": "race-reply",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "race": "reply"
+    },
+    {
+      "id": "race-restrict",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "race": "restrict"
+    },
+    {
+      "id": "race-database",
+      "notes": [
+        {
+          "id": "100"
+        },
+        {
+          "id": "200"
+        }
+      ],
+      "race": "database"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Remote note cleanup (#515)
+
+固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の `CleanRemoteNotesProcessorService.process/computeProgress` と `QueueService` の `cleanRemoteNotes` 登録を対象とする。
+
+各 HTTP / worker 子の通常資源起動で system queue に `cleanRemoteNotes` / `0 4 * * *` / `immediately:false` を冪等登録する。タイムゾーンを追加せず、本家同様に BullMQ の既定に従う。他所有者の scheduler を削除せず、既存 `archiveAnnouncement` と3業務 queue を維持する。system worker は既定 concurrency 1、limiter なし。成功・失敗を7日間保持し、attempts は追加しない。保存済みの空 object payload、管理 retry と BullMQ の指定済み attempts を受け入れる。未実装 system 名をデフォルト handler で成功させない。
+
+業務モジュールは設定・時間・候補・削除・cursor の狭い窓口を受け取る。TypeORM adapter の再帰 CTE が remote / 期限 / reply / renote tree と clippedCount / pageCount / pin / favorite / local reaction を照合し、直接削除する。通常 notes/delete の stream・配送・count 更新を流用しない。statement timeout は既存 DB 設定（既定10秒、db.extraで上書き）を使う。時間上限と有効設定を毎バッチ再確認し、100開始・10–5000の適応幅、57014時の1/4縮小と軽量root退避、class23の継続を引き継ぐ。
+
+cursor は通常 base Redis の既存 prefix 内 `cleanRemoteNotes:cursor`。job queue 専用 Redis へ移さない。処理済みバッチの root 最大IDだけを保存し、treeの子IDでは進めない。走査完了時に削除して次回を先頭へ戻す。DBの通常失敗では前のcursorを保持し、Redis喪失時は再走査する。DB削除後のRedis保存失敗はDB削除を巻き戻さずジョブを失敗させる。追加の永続台帳や復旧保証は導入しない。
+
+## 比較
+
+[corpus.json](corpus.json) の26入力と [observations.json](observations.json) は [source-probe.mjs](source-probe.mjs) が固定本家メソッドをASTからそのまま抽出し、実 PostgreSQL / Redis で実行した結果。NestのDI / logger / 時間とID codecを明示的に置換する。fixtureのIDは比較可能な数値文字列、生成境界は900、時刻復元はNumberで固定し、tree判定とcursorを単独比較する。production ID codecは通常worker process試験でaidxを使って検証する。本家full Nest起動 / HTTP比較ではない。
+
+参照tree / local / 期限 / pin / favorite / localとremote reaction / page / clip、無効 / 空 / 時間上限 / 有効設定変更、保存cursor / 期限外cursorを比較する。候補CTEへ `pg_sleep(0.2)` を挿入し、専用接続の50ms statement timeoutを実際に発生させて100→25→10の縮小・退避・末尾を比較する。削除直前に実参照を追加し、favorite CASCADE / reply SET NULL と、専用RESTRICT参照の23503、trigger由来P0001を観測する。
+
+source probeは本家constructorの該当for-of文を実行して実BullMQ schedulerを観測し、元processorも実BullMQ workerで実行する。新integrationは同じ26入力を保存済み観測と照合し、通常資源のscheduler・他所有者の保持・通常workerの旧payload・DB失敗後の明示retryを検証する。processは通常worker entrypointを停止・再起動し、時間上限cursor保持→続きの削除→次回の先頭再走査、BullMQ進捗 / job log とHTTP-onlyのscheduler登録を確認する。既存queue-runtimeとarchive試験も別に回帰する。
+
+```sh
+pnpm --filter backend-upstream sync:check
+pnpm --filter backend-next... build
+pnpm --filter backend-next... typecheck
+node docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs
+pnpm --filter backend-next test test/unit/maintenance/clean-remote-notes.test.ts
+pnpm --filter backend-next test:integration test/integration/remote-note-cleanup.test.ts
+pnpm --filter backend-next test:process test/processes/remote-note-cleanup.test.ts test/processes/queue-runtime.test.ts
+```
+
+repo READMEの専用Composeを使い、並行実行ではDB / Redis / pubsub / Meilisearchの公開ポートとproject名を分ける。source再実行には固定本家のGit objectが必要。出力先を明示した場合だけ観測JSONを更新する。通常CIは保存済み観測を用い、source / corpus / 観測のhashと内容破損をcontract testで拒否する。
+
+## 既知の挙動と残責任
+
+本家と同じcheck/delete間の参照追加競合と、timeout退避時に11番目のrootも次回まで飛ばす挙動を維持する（[UF-025](../../../backend-next/upstream-findings/packages/backend/src/queue/processors/CleanRemoteNotesProcessorService.md)）。強い参照ロックや、過去に飛ばした候補を同日必ず再処理する保証はない。57014以外の候補取得失敗、class23以外の削除失敗、cursor Redis失敗は通常ジョブ失敗になる。
+
+進捗とログはBullMQ raw jobをadapter内だけで扱い、業務にはplainな窓口を渡す。ログ文章・低throughput警告の文言は同一比較の対象外。ログ/進捗書込失敗は診断に残し、確定した削除を再実行しない。
+
+Metaは既存通知更新cacheを利用する。設定の管理writerは#194、他system保守は#513/#514/#452/#200、停止下のsystem payload全体の引継ぎは#526に残る。保守的なhandoff checkerのsystem拒否を緩めない。#199/#114全体や本番切替の完成を意味しない。

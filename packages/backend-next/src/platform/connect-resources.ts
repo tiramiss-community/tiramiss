@@ -13,6 +13,7 @@ import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes } from 'node:crypto';
 import { MiInstance } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
+import { CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob } from './job-queue/clean-remote-notes.js';
 import { createUrlPreview } from '../modules/url-preview/public.js';
 import { createActorInstanceRegistration } from '../composition/actor-instance-registration.js';
 import { createRemoteEmojis } from '../composition/remote-emojis.js';
@@ -292,6 +293,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (cancelled) {
 			throw timeout;
 		}
+		await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
 		const jobs = createBusinessJobProducers(producer, definitions, jobConfig);
 		const announcementArchives = createAnnouncementArchives({
 			...createAnnouncementArchiveStore(dataSource.manager), schedule: jobs.scheduleAnnouncementArchive, now: () => new Date(),
