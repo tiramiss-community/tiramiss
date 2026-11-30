@@ -1,0 +1,51 @@
+$ vitest run --config vitest.integration.config.ts test/integration/invites.test.ts
+
+ RUN  v5.0.3 /tmp/tira-393-9cd6/packages/backend-next
+
+(node:545) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/invites.test.ts (59 tests | 1 failed) 4159ms
+   × normal HTTP/PG matches fixed invite source: list-used-user-deleted-after-select 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.ts > normal HTTP/PG matches fixed invite source: list-used-user-deleted-after-select
+AssertionError: expected [ { status: 200, result: [ …(6) ] } ] to deeply equal [ { status: 200, result: [ …(6) ] } ]
+
+- Expected
++ Received
+
+@@ -37,11 +37,11 @@
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "id": "aw081veommmmmmmm",
+          "used": true,
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "usedBy": {
+-           "id": "generated",
++           "id": "joinrace",
+            "username": "before",
+          },
+        },
+        {
+          "code": "FIXTUREzzzzzzzz",
+
+ ❯ test/integration/invites.test.ts:164:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 58 passed (59)
+   Start at  23:15:09
+   Duration  7.83s (tests 54%, transform 32%, import 14%)
+
+  Transform  transforming modules took 2.50s · 32% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-393-9cd6/packages/backend-next
+

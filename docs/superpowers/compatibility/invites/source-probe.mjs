@@ -17,7 +17,7 @@ const root = process.env.UPSTREAM_ROOT; assert(root); assert(['--pg'].includes(p
 const sha = x => createHash('sha256').update(x).digest('hex');
 const manifest = [], modules = new Map();
 let collision = false, randomCounter = 0;
-const now = JSON.parse(readFileSync(new URL('corpus.json', import.meta.url))).now;
+let now = JSON.parse(readFileSync(new URL('corpus.json', import.meta.url))).now;
 class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } }
 const actual = new Set(['core/entities/InviteCodeEntityService.ts', ...['create','delete','limit','list'].map(x => `server/api/endpoints/invite/${x}.ts`), 'core/QueryService.ts', 'core/IdService.ts', 'misc/generate-invite-code.ts', 'misc/secure-rndstr.ts', 'decorators.ts', 'const.ts', 'misc/bigint.ts', 'misc/prelude/await-all.ts', 'server/api/error.ts', ...['aid','aidx','meid','meidg','object-id','ulid'].map(x => `misc/id/${x}.ts`)]);
 class Unused { constructor() { throw Error('unused source dependency instantiated'); } }
@@ -82,7 +82,7 @@ const corpusBytes = readFileSync(new URL('corpus.json',import.meta.url)), corpus
 const fixtureIds = new Set(corpus.tickets.map(row=>row.id));
 function normalize(value) {
  if (Array.isArray(value)) return value.map(normalize);
- if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,key==='id' && !fixtureIds.has(item) && !corpus.users.some(u=>u.id===item) ? 'generated' : key==='code' && !item.startsWith('FIXTURE') ? 'RANDOM__'+item.slice(8) : normalize(item)]));
+ if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,key==='id' && !fixtureIds.has(item) && !corpus.users.some(u=>u.id===item) && item!=='joinrace' ? 'generated' : key==='code' && !item.startsWith('FIXTURE') ? 'RANDOM__'+item.slice(8) : normalize(item)]));
  return value;
 }
 collision = true;
@@ -90,16 +90,24 @@ const generatedCode = load('misc/generate-invite-code.ts').generateInviteCode();
 const observations = [];
 try {
  for (const c of corpus.cases) {
+  now = c.clockStart ?? corpus.now;
   policies = {canInvite:true,inviteLimit:10,inviteLimitCycle:60,inviteExpirationTime:30,...c.policies};
   collision = c.collision ?? false; randomCounter = 0;
   await tickets.createQueryBuilder().delete().execute();
   await tickets.insert(corpus.tickets.map(row=>({...row,usedAt:row.usedAt?new Date(row.usedAt):null,expiresAt:row.expiresAt?new Date(row.expiresAt):null})));
+  if (c.mutateSelected) {
+   await users.insert({id:'joinrace',username:'before',usernameLower:'before'});
+   await tickets.update(corpus.tickets.find(row=>row.usedAt).id,{usedById:'joinrace'});
+  }
+  const originalBuilder=tickets.createQueryBuilder.bind(tickets);
+  if (c.mutateSelected) tickets.createQueryBuilder=(...args)=>{const query=originalBuilder(...args), getMany=query.getMany.bind(query);query.getMany=async()=>{const rows=await getMany();await users.delete('joinrace');return rows;};return query;};
   if (c.fail) {
    await database.query(`CREATE FUNCTION fail_invite_probe() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$`);
    await database.query(`CREATE TRIGGER invite_probe_failure BEFORE INSERT ON registration_ticket FOR EACH ROW EXECUTE FUNCTION fail_invite_probe()`);
   }
   let reads=0,release; const barrier=new Promise(resolve=>{release=resolve;});
   const originalCount=tickets.countBy.bind(tickets);
+  if (c.afterCountNow) tickets.countBy=async (...args)=>{const count=await originalCount(...args);now=c.afterCountNow;return count;};
   if (c.parallel && !c.collision) tickets.countBy=async (...args)=>{const count=await originalCount(...args); if (++reads===c.parallel.length) release(); await barrier; return count;};
   async function execute(actor) {
    const endpoint=endpoints.get(c.endpoint), input=structuredClone(c.input);
@@ -115,7 +123,7 @@ try {
    }
   }
   const results=await Promise.all((c.parallel??[c.actor]).map(execute));
-  tickets.countBy=originalCount;
+  tickets.countBy=originalCount; tickets.createQueryBuilder=originalBuilder;
   if (c.fail) {await database.query('DROP TRIGGER invite_probe_failure ON registration_ticket'); await database.query('DROP FUNCTION fail_invite_probe()');}
   const state=normalize((await tickets.find({order:{id:'ASC'}})).map(({id,code,createdById,usedById,usedAt,expiresAt,pendingUserId})=>({id,code,createdById,usedById,usedAt:usedAt?.toISOString()??null,expiresAt:expiresAt?.toISOString()??null,pendingUserId})));
   observations.push({id:c.id,results:results.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),state});

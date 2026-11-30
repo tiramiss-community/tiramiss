@@ -2,9 +2,9 @@
 
 固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の `invite/create`・`delete`・`limit`・`list`、`registration_ticket`、InviteCode 表示と招待コード生成を通常 HTTP に接続する。親 #179、全体 #114、signup の消費・保留登録は未完了。公開 API schema を旧 backend で変更しておらず、misskey-js 再生成は対象外。
 
-`corpus.json` の54ケースを、本家の完全な endpoint、InviteCodeEntityService、QueryService、IdService、generateInviteCode/secureRndstr と `models/_.ts` の実際の `miRepository.insertOne` へ渡す。`source-probe.mjs` は Git オブジェクトを固定して TypeScript を transpile し、Nest decorator と Endpoint の handler 登録だけを置き換える。Repository/QueryBuilder は専用実 PostgreSQL を利用する。資格・凍結・requiredRolePolicy・scope の gate は ApiCallService の該当する連続したコード断片を実行する。RoleService は明示 policy/権限 double、UserLite は identity double である。本家 full Nest HTTP、RoleService の cache と完全な UserLite の独立比較ではない。
+`corpus.json` の56ケースを、本家の完全な endpoint、InviteCodeEntityService、QueryService、IdService、generateInviteCode/secureRndstr と `models/_.ts` の実際の `miRepository.insertOne` へ渡す。`source-probe.mjs` は Git オブジェクトを固定して TypeScript を transpile し、Nest decorator と Endpoint の handler 登録だけを置き換える。Repository/QueryBuilder は専用実 PostgreSQL を利用する。資格・凍結・requiredRolePolicy・scope の gate は ApiCallService の該当する連続したコード断片を実行する。RoleService は明示 policy/権限 double、UserLite は identity double である。本家 full Nest HTTP、RoleService の cache と完全な UserLite の独立比較ではない。
 
-新実装では listening HTTP と通常 composition、native/app 認証、専用 PG/Redis を使い、同じ54ケースと2件の資格・後続操作試験を実行する。UserLite は `{ id, username }` のみ正規化する。生成された ID と code の乱数 prefix は正規化し、時刻、期限、code の時刻 suffix、保存行と公開フィールドを比較する。別の generator 単体試験は固定 entropy と clock で本家の実出力そのものを比較する。
+新実装では listening HTTP と通常 composition、native/app 認証、専用 PG/Redis を使い、同じ56ケースと3件の資格・後続操作試験を実行する。UserLite は `{ id, username }` のみ正規化する。生成された ID と code の乱数 prefix は正規化し、時刻、期限、code の時刻 suffix、保存行と公開フィールドを比較する。別の generator 単体試験は固定 entropy と clock で本家の実出力そのものを比較する。
 
 - canInvite、root/administrator の policy bypass、moderator の他人・使用済みコード削除、権限エラーと未知 ID。
 - 上限0、残数の0 clamp、分単位の周期・期限、使用済み/期限切れの行も含む周期内件数、同一境界時刻の小さい/大きい ID suffix。
@@ -27,3 +27,8 @@ node --test scripts/invites-contract.test.mjs
 ```
 
 通常 CI は保存した source 観測を使う。本家 checkout を指定すると同じ専用 DB で再実行し、観測全体の一致も検査する。意図的に corpus/probe を変更して再測定する時だけ `INVITES_WRITE_OBSERVATIONS=1` を併用する。`verification.json` は測定入力と生ログを固定し、失敗履歴も保持する。共有入力の履歴は `predecessor.json` の厳密な差分と hash で投影する。
+
+
+## 独立レビュー後の追加比較
+
+初回の実測入力・receipt は `archive/initial-inputs.json` と `archive/initial-verification.json` へそのまま保存し、生ログの意味を変更していない。追加の固定本家ケースでは、件数確認中に分境界を越えた場合の ID/期限/code suffix と、一覧 SELECT 後に usedBy の User を削除して ticket が CASCADE 削除される場合の応答を比較する。新実装は creator/usedBy を本家と同じ SELECT で JOIN し、その取得済み User を描画へ渡す。別の制御試験では SELECT 後の creator 名前更新も応答へ混ぜないことを確認する。時刻は count 境界・ID生成・期限計算・code生成それぞれで読み直し、単体試験は各評価点の時計も別々に進める。

@@ -8,9 +8,10 @@ import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import { createHostRules } from '../../modules/federation/public.js';
 import type { EntityManager } from 'typeorm';
-import type { InvitePorts } from '../../modules/invite/public.js';
+import type { InvitePorts, InviteRow } from '../../modules/invite/public.js';
 export function createInviteStore(manager: EntityManager, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {
 	const tickets = manager.getRepository(MiRegistrationTicket);
+	const selectedUsers = new WeakMap<InviteRow, readonly MiUser[]>();
 	return {
 		count: (createdById, afterId) => tickets.countBy({ createdById, id: MoreThan(afterId) }),
 		async insert(row) {
@@ -21,22 +22,31 @@ export function createInviteStore(manager: EntityManager, options: { url: string
 		async delete(id) {
 			await tickets.delete(id);
 		},
-		list(createdById, pagination, limit) {
-			const query = tickets.createQueryBuilder('ticket').where('ticket.createdById = :createdById', { createdById });
+		async list(createdById, pagination, limit) {
+			const query = tickets.createQueryBuilder('ticket').where('ticket.createdById = :createdById', { createdById })
+				.leftJoinAndSelect('ticket.createdBy', 'createdBy').leftJoinAndSelect('ticket.usedBy', 'usedBy');
 			if (pagination.sinceId) {
 				query.andWhere('ticket.id > :sinceId', { sinceId: pagination.sinceId });
 			}
 			if (pagination.untilId) {
 				query.andWhere('ticket.id < :untilId', { untilId: pagination.untilId });
 			}
-			return query.orderBy('ticket.id', pagination.order).limit(limit).getMany();
+			const rows = await query.orderBy('ticket.id', pagination.order).limit(limit).getMany();
+			for (const row of rows) {
+				selectedUsers.set(row, [row.createdBy, row.usedBy].filter((user): user is MiUser => user != null));
+			}
+			return rows;
 		},
 		async loadUsers(rows, viewerId, now) {
 			const ids = [...new Set(rows.flatMap(row => [row.createdById, row.usedById]).filter((id): id is string => id !== null))];
 			if (!ids.length) {
 				return new Map();
 			}
-			const users = await manager.getRepository(MiUser).findBy({ id: In(ids) });
+			// Preserve the users selected with the ticket even if a later mutation deletes or edits them.
+			const selected = [...new Map(rows.flatMap(row => selectedUsers.get(row) ?? []).map(user => [user.id, user])).values()];
+			const known = new Set(selected.map(user => user.id));
+			const missing = ids.filter(id => !known.has(id));
+			const users = [...selected, ...(missing.length ? await manager.getRepository(MiUser).findBy({ id: In(missing) }) : [])];
 			const rules = createHostRules(new URL(options.url).host);
 			const conditions = users.flatMap(user => user.emojis.flatMap(value => {
 				const match = value.match(/^([-\w]+)(?:@([\w.-]+))?$/);

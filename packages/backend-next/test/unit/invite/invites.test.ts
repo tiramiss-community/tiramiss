@@ -13,7 +13,7 @@ function fixture() {
 		readActor: vi.fn().mockResolvedValue({ isSuspended: false, isModerator: false, isAdministrator: false, policies: { canInvite: true, inviteLimit: 2, inviteLimitCycle: 60, inviteExpirationTime: 30 } }),
 		count: vi.fn().mockResolvedValue(1), insert: vi.fn(async row => row), find: vi.fn().mockResolvedValue(null), delete: vi.fn().mockResolvedValue(undefined),
 		list: vi.fn().mockResolvedValue([]), loadUsers: vi.fn().mockResolvedValue(new Map()),
-		newId: date => `id${date}`, createdAtFromId: () => now, generateCode: () => 'CODE',
+		newId: date => `id${date}`, createdAtFromId: () => now, generateCode: () => 'CODE', now: () => now,
 	};
 	return { ports, app: createInvites(ports), access: () => createAccessRequest({ requireCredential: true, kind: 'write:invite-codes' }, { userId: 'alice', native: true }) };
 }
@@ -43,4 +43,19 @@ test('canInvite policy denies before input while administrator bypasses policy',
 });
 test('rendering preserves nullable relations and usedAt truth independently of usedBy', () => {
 	expect(renderInvite({ id: 'x', code: 'c', createdById: 'alice', usedById: null, usedAt: new Date(now), expiresAt: null }, now, new Map())).toMatchObject({ used: true, usedAt: new Date(now).toISOString(), createdBy: null, usedBy: null });
+});
+
+test('creation samples a fresh clock after count and separately for ID, expiry and code', async () => {
+	const f = fixture();
+	let clock = now + 59999;
+	Object.assign(f.ports, { now: () => clock++ });
+	vi.mocked(f.ports.count).mockImplementation(async () => {
+		clock = now + 60001;
+		return 0;
+	});
+	const generate = vi.spyOn(f.ports, 'generateCode');
+	await f.app.execute('create', f.access(), {}, now);
+	expect(f.ports.count).toHaveBeenCalledWith('alice', `id${now + 59999 - 3600000}`);
+	expect(f.ports.insert).toHaveBeenCalledWith(expect.objectContaining({ id: `id${now + 60001}`, expiresAt: new Date(now + 60002 + 1800000) }));
+	expect(generate).toHaveBeenCalledWith(now + 60003);
 });

@@ -21,6 +21,7 @@ export interface InvitePorts {
 	newId(now: number): string;
 	createdAtFromId(id: string): number;
 	generateCode(now: number): string;
+	now(): number;
 }
 export class InviteError extends Error {
 	constructor(readonly code: string, readonly id: string, message: string) {
@@ -73,7 +74,7 @@ export function createInvites(ports: InvitePorts) {
 			} else {
 				empty(raw);
 				const policies = facts.policies;
-				const count = policies.inviteLimit ? await ports.count(actor.userId, ports.newId(now - policies.inviteLimitCycle * 60000)) : null;
+				const count = policies.inviteLimit ? await ports.count(actor.userId, ports.newId(ports.now() - policies.inviteLimitCycle * 60000)) : null;
 				if (operation === 'limit') {
 					return { remaining: count === null ? null : Math.max(0, policies.inviteLimit - count) };
 				}
@@ -81,7 +82,10 @@ export function createInvites(ports: InvitePorts) {
 					throw new InviteError('EXCEEDED_LIMIT_OF_CREATE_INVITE_CODE', '8b165dd3-6f37-4557-8db1-73175d63c641', 'You have exceeded the limit for creating an invitation code.');
 				}
 				// Keep the pinned independent count/insert boundary, including races and unique-code failures.
-				rows = [await ports.insert({ id: ports.newId(now), code: ports.generateCode(now), createdById: actor.userId, usedById: null, usedAt: null, expiresAt: policies.inviteExpirationTime ? new Date(now + policies.inviteExpirationTime * 60000) : null })];
+				const id = ports.newId(ports.now());
+				const expiresAt = policies.inviteExpirationTime ? new Date(ports.now() + policies.inviteExpirationTime * 60000) : null;
+				const code = ports.generateCode(ports.now());
+				rows = [await ports.insert({ id, code, createdById: actor.userId, usedById: null, usedAt: null, expiresAt })];
 			}
 			// The pinned insertOne refetch has no relations; create consequently packs both users as null.
 			const users = operation === 'create' ? new Map<string, unknown>() : await ports.loadUsers(rows, actor.userId, now);
