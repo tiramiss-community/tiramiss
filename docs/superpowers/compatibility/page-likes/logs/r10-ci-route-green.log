@@ -1,0 +1,14 @@
+$ vitest run --config vitest.config.ts test/unit/composition/http-app.test.ts
+
+ RUN  v5.0.3 /tmp/tira-421-b084/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  21:02:06
+   Duration  3.60s (transform 67%, import 26%, tests 7%)
+
+  Transform  transforming modules took 2.33s · 67% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

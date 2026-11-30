@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
 const directory = 'docs/superpowers/compatibility/page-likes/';
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -35,5 +36,19 @@ test('Page like verification retains exact measured inputs and archived logs', (
 	}
 	for (const run of receipt.runs) {
 		assert.equal(hash(read(run.log)), run.logSha256, run.name);
+	}
+});
+
+
+test('the six Page route assertions restore only their exact measured predecessor', () => {
+	const path = 'packages/backend-next/test/unit/composition/http-app.test.ts';
+	const component = JSON.parse(read(directory + 'route-component.json'));
+	const binding = component.files[path];
+	const actual = read(path);
+	assert.equal(hash(actual), binding.currentSha256);
+	assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+	assert.deepEqual(binding.patches.map(patch => patch.insert), [", '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured'"]);
+	for (const drift of [Buffer.concat([actual, Buffer.from('\n')]), Buffer.from(actual.toString().replace('createBackendHttpApp', 'changedBackendHttpApp'))]) {
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
 });

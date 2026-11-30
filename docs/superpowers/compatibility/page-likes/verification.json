@@ -2,7 +2,7 @@
   "scope": "page-likes-421",
   "baseRevision": "b084056d085e2adcf3dc2575d8836861c3ce87f0",
   "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-  "measurement": "R9 after final source indentation cleanup; behavior unchanged from reviewed R7",
+  "measurement": "R10 after CI route expectation repair; runtime unchanged from R9",
   "nodeVersion": "v26.13.1",
   "measuredWorkingTree": true,
   "upstreamFullServerMeasured": false,
@@ -24,7 +24,10 @@
     "packages/backend-next/test/unit/page/interactions.test.ts": "80dd8493e77f23df9f1b6561f3b960fb5fabd234a31b203013ceef012528474d",
     "packages/backend-next/test/unit/page/likes-source.test.ts": "3f63acd624222a28afda42f6522ba417999c60e08328104748a6029785ee890e",
     "packages/backend-next/test/unit/page/lists.test.ts": "4d86602651520303b1792560e6d4b0fd2f265131ebd944962e4b5f03d065a6bd",
-    "scripts/page-likes-contract.test.mjs": "3a2a13ea17d55f3857769525657ab143a02d26470f9b720db056b18295b2b663"
+    "scripts/page-likes-contract.test.mjs": "a3f5d72bc963012f55dec20a6730bd1cb21e68609baee1b8b6a26c7c28f535a4",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
+    "scripts/compatibility-inputs/page-likes.json": "619987ea18ed0af12d897da682af40f2c83fb76e29847309a36f0f0ddfd8956d",
+    "docs/superpowers/compatibility/page-likes/route-component.json": "84341e2bdb779a525c1ce660f8ebd7a749fd9ad6ce48f5613444191452eee184"
   },
   "runs": [
     {
@@ -476,6 +479,40 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/page-likes/logs/r9-shipping.log",
       "logSha256": "7cc910726b80d446f8ed35897a8079a3478fb3a3516065aff56281ea2062ba94"
+    },
+    {
+      "name": "r10-ci-route-red",
+      "command": null,
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-route-red.log",
+      "logSha256": "f7852b5305c3bbf20369e68c6e6fdfac2315b3a4c7779b3ce207377335acddff"
+    },
+    {
+      "name": "r10-ci-route-green",
+      "command": null,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-route-green.log",
+      "logSha256": "7a1d01402ecbbc8590f7c88569449e5f96c763f5a0bc7036be5280b85596b2a3"
+    },
+    {
+      "name": "r10-ci-projection",
+      "command": null,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-projection.log",
+      "logSha256": "cbc8d60702a4e7430b07cae0771a607b66911bf8254c0ac7b8bada9a2e2e3b34"
+    },
+    {
+      "name": "r10-ci-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-unit.log",
+      "logSha256": "187bc8ed1ac859e4566e227e6fd6b39b6ca1ef6c5cd035a2c1a138276eef3f03"
     }
-  ]
+  ],
+  "r9ReceiptRevision": "243389f42fef2f05b74eefb905a2a3937bcdcab5"
 }
