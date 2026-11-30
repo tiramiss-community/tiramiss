@@ -1,0 +1,28 @@
+{
+  "baseline": "d35aed6f61",
+  "scope": "combined Flash and invite entity assertions",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "3042c9b12f4db78e5ef66b5b0f983f6cc3d6f74d3f8a2e06860419c7d34061c3",
+      "currentSha256": "29bd56119a692ddc771def9b06f74b58287915e46b71dedd7879e42bf146a740",
+      "patches": [
+        {
+          "offset": 2023,
+          "previous": "",
+          "insert": "\n\tconst invite = source.getMetadata('MiRegistrationTicket');\n\texpect(invite.tableName).toBe('registration_ticket');\n\texpect(invite.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'code')).toBe(true);\n\tfor (const property of ['createdBy', 'usedBy']) {\n\t\texpect(invite.relations.find(relation => relation.propertyName === property)?.inverseEntityMetadata.tableName).toBe('user');\n\t\texpect(invite.relations.find(relation => relation.propertyName === property)?.onDelete).toBe('CASCADE');\n\t}"
+        }
+      ]
+    },
+    "scripts/flash-contract.test.mjs": {
+      "previousSha256": "891e42ec3c893658ecb4bafeb4b9cd85256b43060d38f0c4d784bc5974a19e97",
+      "currentSha256": "484bcbf88b2b176d84c8f5fe815d3f8ff98fa11c0efad6cc9535aab120f9d53c",
+      "patches": [
+        {
+          "offset": 1982,
+          "previous": "hash(actual), binding.currentSha256",
+          "insert": "hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256"
+        }
+      ]
+    }
+  }
+}

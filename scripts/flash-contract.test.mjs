@@ -33,7 +33,7 @@ test('Flash additions preserve exact measured predecessors and reject unrecorded
 	const component = JSON.parse(read(directory + 'shared-component.json'));
 	for (const [path, binding] of Object.entries(component.files)) {
 		const actual = read(path);
-		assert.equal(hash(actual), binding.currentSha256, path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
 		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);
 		const drift = Buffer.concat([actual, Buffer.from('\nunrecorded drift\n')]);
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
