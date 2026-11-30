@@ -1,0 +1,126 @@
+{
+  "baseRevision": "49b5818311019c3f68fe26fa61a3781fa2a3a652",
+  "reviewFinding": 4740485578,
+  "supportedPayloads": [
+    {},
+    {
+      "schemaVersion": 1
+    }
+  ],
+  "legacyCompatibility": "Exact pinned empty object, for current schemaVersion1 period; future incompatible versions require a separate handling decision.",
+  "upstreamObservationsSha256": "76809812804cb6a9392bd6e57efd176d1c3926b1730f1b91be388e57c533abf0",
+  "inputs": {
+    "packages/backend-next/src/composition/clean-remote-notes-job.ts": "7970067f32a63e3703d7db008432619e535dc6085e2d02f37e7a5850f863b895",
+    "packages/backend-next/src/composition/queue-workers.ts": "a5884b055b4105723576927a376b4c9a157f55b5a284acbdd69a26c0b83f8f64",
+    "packages/backend-next/src/modules/maintenance/public.ts": "625f4ec23b048d62b2f43835b54a098ec80c68061497149987343e12c09ae4a5",
+    "packages/backend-next/src/platform/connect-resources.ts": "41d730b5c0436f31f75050328813de8b3796e3000e706f68a6b4f4fa7c98bd92",
+    "packages/backend-next/src/platform/database/remote-note-cleanup.ts": "aff86080f45f8ca0ea5ff25a8cd1b7eab10de3ef49b1c39feaa15923b64bedf5",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "ade202ae2cdfe0fb7f31ca0f868308ef52d5d03047a842358d204ebe33f9a945",
+    "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts": "d6269b424a6eea976b519a3143d9ba4798d5d76501786472acf02dbc5e75dd36",
+    "packages/backend-next/src/platform/job-queue/runtime.ts": "b733edfcb69bee420542f4248afc15675d12c2070ed036d53bb0608d3ed4382c",
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "073bc208d0e9f6d9ab1aa652dff8472975d712b117211734931cea132874d1a7",
+    "packages/backend-next/test/processes/announcement-archive.test.ts": "64b084b0cede6d12f29f50c02335af91920e8d17e4618e04392945e12c6f7a43",
+    "packages/backend-next/test/unit/job-queue/clean-remote-notes.test.ts": "1c4d0152ffa68c95df4c5d0a3d410dbed45dc8731c70a22af5d42342ab724ee4",
+    "docs/superpowers/compatibility/remote-note-cleanup/payload-version-component.json": "729dc0c2ce78a03525194720138face6181f6541abbe3859a72228e9b51b9e0b",
+    "scripts/compatibility-inputs/remote-note-cleanup-payload-version.json": "406ad6389669773af210962db92ef527895fada43d20b71301a992ea909c9a53"
+  },
+  "runs": [
+    {
+      "name": "payload-unit",
+      "command": "pnpm --filter backend-next test test/unit/job-queue/clean-remote-notes.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 18,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-unit.log",
+      "logSha256": "e0f5209bb7b73dd466599b700eeb0142cb68cbef8dd62e930af90ccca0534a10"
+    },
+    {
+      "name": "payload-full-unit",
+      "command": "BACKEND_NEXT_TEST_REDIS_PORT=1 pnpm --filter backend-next test",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 6051,
+      "skipped": 1,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-full-unit.log",
+      "logSha256": "8f4aa6bd5952007210785f73611b18dc9874bb1e9ef2e6d3ee61541d49490d9f"
+    },
+    {
+      "name": "payload-integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55515 BACKEND_NEXT_TEST_REDIS_PORT=56515 pnpm --filter backend-next test:integration test/integration/remote-note-cleanup.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 28,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-integration.log",
+      "logSha256": "32eb8c75ff4e9b6c8adec34d2dee6f8fe2a0ab30e9b26aa1033d61626bbce84d"
+    },
+    {
+      "name": "payload-process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55515 BACKEND_NEXT_TEST_REDIS_PORT=56515 pnpm --filter backend-next test:process test/processes/remote-note-cleanup.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 2,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-process.log",
+      "logSha256": "2bc2ab066ae0400928bd607700a0f7abb5f78b0f0f71369a402f6840db8d66c4"
+    },
+    {
+      "name": "payload-archive-process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55515 BACKEND_NEXT_TEST_REDIS_PORT=56515 pnpm --filter backend-next test:process test/processes/announcement-archive.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 4,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-archive-process.log",
+      "logSha256": "4c7b7ae41c05c6dba928e865926d08c9b669950372afe925f7e8ab2dabd7c6c1"
+    },
+    {
+      "name": "payload-build",
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "payload-typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "payload-shipping",
+      "command": "node scripts/check-shipping.mjs --base 9cd6d27404",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-shipping.log",
+      "logSha256": "45c1b08474df16d2c49113c97a642add72025d7365fa528fcac2e42536a2e8a2"
+    }
+  ],
+  "initialFailures": [
+    {
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-unit-red.log",
+      "logSha256": "a2614a99e47f9f2f58e09042c205929c2f13a21dff9f777bb01297c1feb50514",
+      "reason": "Red regression test against the pre-version processor:11 failures,7 passes; new producers had no version and invalid objects reached cleanup."
+    },
+    {
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-integration-initial.log",
+      "logSha256": "206a1fd397e32563a419dcaf233fbef64d8acf19d9ee4b006a317ac6c19e59f1",
+      "reason": "A manually promoted future scheduler iteration retained its completed identity; the next test upserted the same future ID. Isolated the next test with obliterate on its dedicated queue prefix;27 passed,1 failed initially."
+    },
+    {
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/payload-archive-ci-failure-excerpt.log",
+      "logSha256": "71770bb18e79a3d2ad0c6bbb33c078219fe00971d1585bf2bf688779e69f9c4b",
+      "reason": "Actual CI #666 failure excerpt with ANSI formatting removed: blocked archive startup asserted all system jobs empty, including the newly registered scheduler. Assertion now scopes archiveAnnouncement."
+    }
+  ]
+}

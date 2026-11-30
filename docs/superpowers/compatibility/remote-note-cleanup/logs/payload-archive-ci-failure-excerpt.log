@@ -1,0 +1,59 @@
+2026-11-30T14:29:47.2366100Z  FAIL  test/processes/announcement-archive.test.ts > a blocked archive restoration stays inside the ordinary child startup deadline
+2026-11-30T14:29:47.2370054Z AssertionError: expected [ Job{ …(21) } ] to deeply equal []
+2026-11-30T14:29:47.2370471Z 
+2026-11-30T14:29:47.2370648Z - Expected
+2026-11-30T14:29:47.2370947Z + Received
+2026-11-30T14:29:47.2371133Z 
+2026-11-30T14:29:47.2371287Z - []
+2026-11-30T14:29:47.2371597Z + [
+2026-11-30T14:29:47.2371899Z +   {
+2026-11-30T14:29:47.2372292Z +     "attemptsMade": 0,
+2026-11-30T14:29:47.2372774Z +     "attemptsStarted": 0,
+2026-11-30T14:29:47.2373226Z +     "data": {},
+2026-11-30T14:29:47.2373698Z +     "deduplicationId": undefined,
+2026-11-30T14:29:47.2374192Z +     "delay": 48672436,
+2026-11-30T14:29:47.2374772Z +     "id": "repeat:cleanRemoteNotes:1796097600000",
+2026-11-30T14:29:47.2375301Z +     "name": "cleanRemoteNotes",
+2026-11-30T14:29:47.2375605Z +     "opts": {
+2026-11-30T14:29:47.2375916Z +       "attempts": 0,
+2026-11-30T14:29:47.2376235Z +       "backoff": undefined,
+2026-11-30T14:29:47.2376556Z +       "delay": 48672436,
+2026-11-30T14:29:47.2376956Z +       "jobId": "repeat:cleanRemoteNotes:1796097600000",
+2026-11-30T14:29:47.2377352Z +       "prevMillis": 1796097600000,
+2026-11-30T14:29:47.2377679Z +       "removeOnComplete": {
+2026-11-30T14:29:47.2378007Z +         "age": 604800,
+2026-11-30T14:29:47.2378502Z +       },
+2026-11-30T14:29:47.2378825Z +       "removeOnFail": {
+2026-11-30T14:29:47.2379146Z +         "age": 604800,
+2026-11-30T14:29:47.2379408Z +       },
+2026-11-30T14:29:47.2379663Z +       "repeat": {
+2026-11-30T14:29:47.2379953Z +         "count": 1,
+2026-11-30T14:29:47.2380271Z +         "pattern": "0 4 * * *",
+2026-11-30T14:29:47.2380562Z +       },
+2026-11-30T14:29:47.2380855Z +       "timestamp": 1796048927563,
+2026-11-30T14:29:47.2381148Z +     },
+2026-11-30T14:29:47.2381436Z +     "parent": undefined,
+2026-11-30T14:29:47.2381751Z +     "parentKey": undefined,
+2026-11-30T14:29:47.2382066Z +     "priority": 0,
+2026-11-30T14:29:47.2382356Z +     "progress": 0,
+2026-11-30T14:29:47.2382887Z +     "queueQualifiedName": "backend_next_341223964685461aa82414df82bd9ccb:queue:system:system",
+2026-11-30T14:29:47.2383399Z +     "repeatJobKey": "cleanRemoteNotes",
+2026-11-30T14:29:47.2383741Z +     "returnvalue": null,
+2026-11-30T14:29:47.2384265Z +     "stacktrace": [],
+2026-11-30T14:29:47.2384572Z +     "stalledCounter": 0,
+2026-11-30T14:29:47.2384895Z +     "timestamp": 1796048927564,
+2026-11-30T14:29:47.2385230Z +     "toKey": [Function bound ],
+2026-11-30T14:29:47.2385497Z +   },
+2026-11-30T14:29:47.2385741Z + ]
+2026-11-30T14:29:47.2385858Z 
+2026-11-30T14:29:47.2386199Z  ❯ test/processes/announcement-archive.test.ts:93:55
+2026-11-30T14:29:47.2409951Z      91|   expect(child.output()).toContain('startup.timeout');
+2026-11-30T14:29:47.2410544Z      92|   expect(child.messages.some((message: any) => message.type === 'ready…
+2026-11-30T14:29:47.2411107Z      93|   expect(await queue.getJobs(['waiting', 'delayed'])).toEqual([]);
+2026-11-30T14:29:47.2411664Z        |                                                       ^
+2026-11-30T14:29:47.2412205Z      94|  } finally {
+2026-11-30T14:29:47.2412679Z      95|   await child.close();
+2026-11-30T14:29:47.2412977Z 
+2026-11-30T14:29:47.2413255Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+2026-11-30T14:29:47.2413443Z 
+2026-11-30T14:29:47.2415591Z 

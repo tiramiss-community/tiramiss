@@ -1,0 +1,44 @@
+$ vitest run --config vitest.integration.config.ts test/integration/remote-note-cleanup.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+(node:320) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/remote-note-cleanup.test.ts (28 tests | 1 failed) 3950ms
+   × normal worker retains failed batch cursor and accepts an explicit retry after the database recovers 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/remote-note-cleanup.test.ts > normal worker retains failed batch cursor and accepts an explicit retry after the database recovers
+Error: Cannot create job scheduler iteration - job ID already exists. addJobScheduler
+ ❯ finishedErrors ../../node_modules/.pnpm/bullmq@6.3.11_ioredis@5.11.1_supports-color@10.2.2__pg@8.23.1/node_modules/bullmq/dist/cjs/classes/finished-errors.js:44:21
+ ❯ RedisQueueBackend.finishedErrors ../../node_modules/.pnpm/bullmq@6.3.11_ioredis@5.11.1_supports-color@10.2.2__pg@8.23.1/node_modules/bullmq/dist/cjs/classes/redis-queue-backend.js:1546:53
+ ❯ RedisQueueBackend.addJobScheduler ../../node_modules/.pnpm/bullmq@6.3.11_ioredis@5.11.1_supports-color@10.2.2__pg@8.23.1/node_modules/bullmq/dist/cjs/classes/redis-queue-backend.js:614:24
+ ❯ ../../node_modules/.pnpm/bullmq@6.3.11_ioredis@5.11.1_supports-color@10.2.2__pg@8.23.1/node_modules/bullmq/dist/cjs/classes/job-scheduler.js:139:44
+ ❯ initialize src/platform/connect-resources.ts:296:3
+    294|    throw timeout;
+    295|   }
+    296|   await producer.queue(definitions.cleanRemoteNotes.options.queue!).up…
+       |   ^
+    297|   const jobs = createBusinessJobProducers(producer, definitions, jobCo…
+    298|   const announcementArchives = createAnnouncementArchives({
+ ❯ connectResources src/platform/connect-resources.ts:507:10
+ ❯ test/integration/remote-note-cleanup.test.ts:185:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  23:27:55
+   Duration  6.98s (tests 57%, transform 31%, import 12%)
+
+  Transform  transforming modules took 2.11s · 31% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-515-9cd6/packages/backend-next
+

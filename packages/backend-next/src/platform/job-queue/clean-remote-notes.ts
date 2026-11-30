@@ -15,7 +15,7 @@ export const remoteNoteCleanupSchedule = {
 };
 export const remoteNoteCleanupJob = {
 	name: CLEAN_REMOTE_NOTES,
-	data: {},
+	data: { schemaVersion: 1 },
 	opts: { removeOnComplete: { age: 604800 }, removeOnFail: { age: 604800 } },
 };
 
@@ -23,6 +23,11 @@ export function createCleanRemoteNotesProcessor(clean: (progress?: CleanupProgre
 	return async (data, context) => {
 		try {
 			if (!data || typeof data !== 'object' || Array.isArray(data)) {
+				throw new DiagnosticError('INVALID_JOB_PAYLOAD', { queue: 'system' });
+			}
+			// Only the pinned empty payload and this job's current format are supported.
+			const keys = Object.keys(data);
+			if (keys.length !== 0 && (keys.length !== 1 || keys[0] !== 'schemaVersion' || data.schemaVersion !== 1)) {
 				throw new DiagnosticError('INVALID_JOB_PAYLOAD', { queue: 'system' });
 			}
 			const job = context.rawJob as Pick<Job, 'log' | 'updateProgress'> | undefined;

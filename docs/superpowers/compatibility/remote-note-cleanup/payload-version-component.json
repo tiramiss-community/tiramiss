@@ -1,0 +1,69 @@
+{
+  "baseline": "49b5818311019c3f68fe26fa61a3781fa2a3a652",
+  "scope": "remote-note-cleanup-515-payload-schemaVersion-1-and-archive-process-assertion",
+  "files": {
+    "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts": {
+      "previousSha256": "7ef4cb6c4b1e0e82c00487a352f8fbbac08f14f78961cc23cde355026ac14e76",
+      "currentSha256": "d6269b424a6eea976b519a3143d9ba4798d5d76501786472acf02dbc5e75dd36",
+      "patches": [
+        {
+          "offset": 655,
+          "previous": "\tdata: {},\n",
+          "insert": "\tdata: { schemaVersion: 1 },\n"
+        },
+        {
+          "offset": 1074,
+          "previous": "",
+          "insert": "\t\t\t\tthrow new DiagnosticError('INVALID_JOB_PAYLOAD', { queue: 'system' });\n\t\t\t}\n\t\t\t// Only the pinned empty payload and this job's current format are supported.\n\t\t\tconst keys = Object.keys(data);\n\t\t\tif (keys.length !== 0 && (keys.length !== 1 || keys[0] !== 'schemaVersion' || data.schemaVersion !== 1)) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousSha256": "614fcefa452309278eda099d885b12f7757db4a41648ab3d87c1c753bd318c34",
+      "currentSha256": "073bc208d0e9f6d9ab1aa652dff8472975d712b117211734931cea132874d1a7",
+      "patches": [
+        {
+          "offset": 6750,
+          "previous": "test('normal resources upsert only this scheduler, preserve other owners, and assembled workers consume old empty payloads', async () => {\n",
+          "insert": "test('normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup', async () => {\n"
+        },
+        {
+          "offset": 7346,
+          "previous": "\t\texpect({ name: scheduler.name, pattern: scheduler.pattern, template: scheduler.template }).toEqual(observations.schedule);\n",
+          "insert": "\t\tconst { data, ...pinnedTemplate } = scheduler.template!;\n\t\texpect(data).toEqual({ schemaVersion: 1 });\n\t\t// Version metadata is a deliberate producer difference; pinned observations remain unchanged.\n\t\texpect({ name: scheduler.name, pattern: scheduler.pattern, template: pinnedTemplate }).toEqual(observations.schedule);\n"
+        },
+        {
+          "offset": 7835,
+          "previous": "\t\tawait queue.removeJobScheduler('cleanRemoteNotes');\n",
+          "insert": "\t\tconst scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'cleanRemoteNotes')!;\n\t\texpect(scheduled.data).toEqual({ schemaVersion: 1 });\n"
+        },
+        {
+          "offset": 8087,
+          "previous": "\t\tconst job = await queue.add('cleanRemoteNotes', {});\n\t\tawait vi.waitFor(async () => expect(await job.getState()).toBe('completed'));\n\t\texpect((await queue.getJob(job.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });\n",
+          "insert": "\t\tawait scheduled.promote();\n\t\tawait vi.waitFor(async () => expect(await scheduled.getState()).toBe('completed'));\n\t\texpect((await queue.getJob(scheduled.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });\n\t\tawait queue.removeJobScheduler('cleanRemoteNotes');\n\t\tconst legacy = await queue.add('cleanRemoteNotes', {});\n\t\tawait vi.waitFor(async () => expect(await legacy.getState()).toBe('completed'));\n\t\texpect((await queue.getJob(legacy.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });\n\t\tawait source.getRepository(MiNote).insert({ visibility: 'public', id: '100', userId: 'remote', userHost: 'remote.test' });\n\t\tawait redis.set(key, '0');\n\t\tconst readCursor = vi.spyOn(resources.redis, 'get');\n\t\tconst invalid = await Promise.all([{ schemaVersion: 2 }, { schemaVersion: '1' }, { schemaVersion: 1, extra: true }].map(payload => queue.add('cleanRemoteNotes', payload)));\n\t\tawait vi.waitFor(async () => {\n\t\t\tfor (const job of invalid) {\n\t\t\t\texpect(await job.getState()).toBe('failed');\n\t\t\t\texpect((await queue.getJob(job.id!))?.failedReason).toBe('INVALID_JOB_PAYLOAD');\n\t\t\t}\n\t\t});\n\t\texpect(readCursor).not.toHaveBeenCalled();\n\t\treadCursor.mockRestore();\n\t\texpect(await redis.get(key)).toBe('0');\n\t\texpect(await source.getRepository(MiNote).count()).toBe(1);\n"
+        },
+        {
+          "offset": 9601,
+          "previous": "",
+          "insert": "\t// The preceding scheduler test promotes a future iteration; remove its retained identity.\n\tawait queue.obliterate({ force: true });\n"
+        },
+        {
+          "offset": 10296,
+          "previous": " throw error;\n});\n",
+          "insert": "\t\t\tthrow error;\n\t\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/announcement-archive.test.ts": {
+      "previousSha256": "c70d9e7f52e759c354c9e33088680bd5222288aa4a397de70eada966d220e62d",
+      "currentSha256": "64b084b0cede6d12f29f50c02335af91920e8d17e4618e04392945e12c6f7a43",
+      "patches": [
+        {
+          "offset": 4835,
+          "previous": "\t\texpect(await queue.getJobs(['waiting', 'delayed'])).toEqual([]);\n",
+          "insert": "\t\texpect((await queue.getJobs(['waiting', 'delayed'])).filter(job => job.name === 'archiveAnnouncement')).toEqual([]);\n"
+        }
+      ]
+    }
+  }
+}

@@ -134,7 +134,7 @@ for (const item of corpus.cases as FixtureCase[]) {
 	});
 }
 
-test('normal resources upsert only this scheduler, preserve other owners, and assembled workers consume old empty payloads', async () => {
+test('normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup', async () => {
 	await prepare({ id: 'worker', notes: [] });
 	await source.getRepository(MiMeta).insert({ id: 'x', enableRemoteNotesCleaning: true });
 	await queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'other-owner' });
@@ -142,22 +142,46 @@ test('normal resources upsert only this scheduler, preserve other owners, and as
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		const scheduler = (await queue.getJobSchedulers()).find(row => row.name === 'cleanRemoteNotes')!;
-		expect({ name: scheduler.name, pattern: scheduler.pattern, template: scheduler.template }).toEqual(observations.schedule);
+		const { data, ...pinnedTemplate } = scheduler.template!;
+		expect(data).toEqual({ schemaVersion: 1 });
+		// Version metadata is a deliberate producer difference; pinned observations remain unchanged.
+		expect({ name: scheduler.name, pattern: scheduler.pattern, template: pinnedTemplate }).toEqual(observations.schedule);
 		expect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['cleanRemoteNotes', 'other-owner']);
 		await queue.removeJobScheduler('other-owner');
-		await queue.removeJobScheduler('cleanRemoteNotes');
+		const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'cleanRemoteNotes')!;
+		expect(scheduled.data).toEqual({ schemaVersion: 1 });
 		stop = await startQueueWorkers(resources, database.config, error => {
 			throw error;
 		});
-		const job = await queue.add('cleanRemoteNotes', {});
-		await vi.waitFor(async () => expect(await job.getState()).toBe('completed'));
-		expect((await queue.getJob(job.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });
+		await scheduled.promote();
+		await vi.waitFor(async () => expect(await scheduled.getState()).toBe('completed'));
+		expect((await queue.getJob(scheduled.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });
+		await queue.removeJobScheduler('cleanRemoteNotes');
+		const legacy = await queue.add('cleanRemoteNotes', {});
+		await vi.waitFor(async () => expect(await legacy.getState()).toBe('completed'));
+		expect((await queue.getJob(legacy.id!))?.returnvalue).toMatchObject({ skipped: false, cursor: null, deletedCount: 0 });
+		await source.getRepository(MiNote).insert({ visibility: 'public', id: '100', userId: 'remote', userHost: 'remote.test' });
+		await redis.set(key, '0');
+		const readCursor = vi.spyOn(resources.redis, 'get');
+		const invalid = await Promise.all([{ schemaVersion: 2 }, { schemaVersion: '1' }, { schemaVersion: 1, extra: true }].map(payload => queue.add('cleanRemoteNotes', payload)));
+		await vi.waitFor(async () => {
+			for (const job of invalid) {
+				expect(await job.getState()).toBe('failed');
+				expect((await queue.getJob(job.id!))?.failedReason).toBe('INVALID_JOB_PAYLOAD');
+			}
+		});
+		expect(readCursor).not.toHaveBeenCalled();
+		readCursor.mockRestore();
+		expect(await redis.get(key)).toBe('0');
+		expect(await source.getRepository(MiNote).count()).toBe(1);
 	} finally {
 		await stop?.(); await resources.close();
 	}
 });
 
 test('normal worker retains failed batch cursor and accepts an explicit retry after the database recovers', async () => {
+	// The preceding scheduler test promotes a future iteration; remove its retained identity.
+	await queue.obliterate({ force: true });
 	await prepare({ id: 'worker-retry', notes: [{ id: '100' }] });
 	await redis.set(key, '0');
 	const resources = await connectResources(database.config, logger);
@@ -166,8 +190,8 @@ test('normal worker retains failed batch cursor and accepts an explicit retry af
 		await source.query("CREATE OR REPLACE FUNCTION cleanup_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected'; END $$");
 		await source.query('CREATE TRIGGER cleanup_failure BEFORE DELETE ON note FOR EACH STATEMENT EXECUTE FUNCTION cleanup_fail()');
 		stop = await startQueueWorkers(resources, database.config, error => {
- throw error;
-});
+			throw error;
+		});
 		const job = await queue.add('cleanRemoteNotes', {});
 		await vi.waitFor(async () => expect(await job.getState()).toBe('failed'));
 		expect(await redis.get(key)).toBe('0');

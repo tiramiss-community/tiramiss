@@ -100,3 +100,34 @@ test('cleanup CI validation keeps the runtime receipt and full isolated unit res
 	assert.equal(record.initialFailure.testCount, 28);
 	assert.equal(hash(read(record.initialFailure.log)), record.initialFailure.logSha256);
 });
+
+test('cleanup payload metadata preserves exact runtime and affected test predecessors', () => {
+	const component = JSON.parse(read(directory + 'payload-version-component.json'));
+	assert.equal(component.baseline, '49b5818311019c3f68fe26fa61a3781fa2a3a652');
+	assert.equal(Object.keys(component.files).length, 3);
+	for (const [path, binding] of Object.entries(component.files)) {
+		const current = projectParallelInput(path, read(path), binding.currentSha256);
+		assert.equal(hash(current), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, current, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([current, Buffer.from('unexpected format change')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});
+
+test('cleanup payload version validation keeps pinned source observations unchanged and binds fresh runs', () => {
+	const record = JSON.parse(read(directory + 'payload-version-validation.json'));
+	assert.equal(record.baseRevision, '49b5818311019c3f68fe26fa61a3781fa2a3a652');
+	assert.equal(record.reviewFinding, 4740485578);
+	assert.deepEqual(record.supportedPayloads, [{}, { schemaVersion: 1 }]);
+	assert.equal(record.upstreamObservationsSha256, hash(read(directory + 'observations.json')));
+	for (const [path, digest] of Object.entries(record.inputs)) assert.equal(hash(projectParallelInput(path, read(path), digest)), digest, path);
+	assert.deepEqual(record.runs.filter(run => run.testCount !== null).map(run => run.testCount), [18, 6051, 28, 2, 4]);
+	for (const run of record.runs) {
+		assert.equal(run.status, 'PASS');
+		assert.equal(run.exitCode, 0);
+		const bytes = read(run.log);
+		assert.equal(hash(bytes), run.logSha256);
+		if (run.name === 'payload-full-unit') assert.match(bytes.toString(), /Tests\s+6051 passed \| 1 skipped \(6052\)/);
+	}
+	for (const initial of record.initialFailures) assert.equal(hash(read(initial.log)), initial.logSha256);
+});
