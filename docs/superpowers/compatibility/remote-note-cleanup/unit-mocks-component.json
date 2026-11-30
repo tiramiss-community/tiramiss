@@ -1,0 +1,89 @@
+{
+  "baseline": "2b7092e4f936406f1a30b64f1ce76de68b2637f7",
+  "scope": "remote-note-cleanup-515-isolated-unit-mocks",
+  "files": {
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "de259fea52ef22d8285a42df1e8c77ec1b8dde1d62041570b6a871120bd9ff34",
+      "currentSha256": "150613d3709159220267a498b7e1ffe678cf2e411bb403a858b3fc15c0a589b4",
+      "patches": [
+        {
+          "offset": 1294,
+          "previous": "",
+          "insert": "vi.mock('../../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));\n"
+        },
+        {
+          "offset": 2543,
+          "previous": "test('registers three defaults and a named system handler before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers three defaults and two named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3041,
+          "previous": "\texpect(state.handle.mock.calls.map(([definition]) => definition.options.queue.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system']);\n",
+          "insert": "\texpect(state.handle.mock.calls.map(([definition]) => definition.options.queue.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system', 'system']);\n"
+        },
+        {
+          "offset": 3461,
+          "previous": "",
+          "insert": "\texpect(state.handle.mock.calls[4][0].name).toBe('cleanRemoteNotes');\n\texpect(state.handle.mock.calls[4][2]).toBeUndefined();\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/worker-startup.test.ts": {
+      "previousSha256": "06574215d1b046ec4a106a878ceed1d7fd6f33b7ad802c5e3db9de94292f0297",
+      "currentSha256": "d898ed849b4c1193fcb0762ae6042c2ec59cf600141f3f4a6ff86311b84d3af9",
+      "patches": [
+        {
+          "offset": 2042,
+          "previous": "",
+          "insert": "vi.mock('../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));\n"
+        },
+        {
+          "offset": 2766,
+          "previous": "\tconst registrations: { name: string; handler: (payload: unknown, context: unknown) => Promise<unknown> }[] = [];\n",
+          "insert": "\tconst registrations: { queue: string; name: string; defaultForQueue: boolean; handler: (payload: unknown, context: unknown) => Promise<unknown> }[] = [];\n"
+        },
+        {
+          "offset": 2944,
+          "previous": "\t\t\thandle: (definition: { options: { queue: { name: string } } }, handler: (payload: unknown, context: unknown) => Promise<unknown>) => {\n\t\t\t\tregistrations.push({ name: definition.options.queue.name, handler });\n",
+          "insert": "\t\t\thandle: (definition: { name: string; options: { queue: { name: string } } }, handler: (payload: unknown, context: unknown) => Promise<unknown>, options?: { defaultForQueue?: boolean }) => {\n\t\t\t\tregistrations.push({ queue: definition.options.queue.name, name: definition.name, defaultForQueue: options?.defaultForQueue ?? false, handler });\n"
+        },
+        {
+          "offset": 3312,
+          "previous": "\t\t\t\tfor (const { name, handler } of registrations) {\n",
+          "insert": "\t\t\t\tfor (const name of new Set(registrations.map(registration => registration.queue))) {\n"
+        },
+        {
+          "offset": 3952,
+          "previous": "\t\t\t\t\t\tprocess: async (job: Job) => await handler(job.data, { jobId: job.id, jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() }),\n",
+          "insert": "\t\t\t\t\t\tprocess: async (job: Job) => {\n\t\t\t\t\t\t\tconst registration = registrations.find(value => value.queue === name && value.name === job.name)\n\t\t\t\t\t\t\t\t?? registrations.find(value => value.queue === name && value.defaultForQueue);\n\t\t\t\t\t\t\tif (!registration) {\n\t\t\t\t\t\t\t\tthrow new Error('Unregistered job');\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\treturn await registration.handler(job.data, { jobId: job.id, jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() });\n\t\t\t\t\t\t},\n"
+        },
+        {
+          "offset": 5093,
+          "previous": "\t\t\tfor (const { name } of registrations) {\n",
+          "insert": "\t\t\tfor (const name of new Set(registrations.map(registration => registration.queue))) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/remote-emoji-resources.test.ts": {
+      "previousSha256": "319a9e7a85ce8cc2f7fb36c19e0a5c6c003c4d236845f4f2d349b7ec2f61757f",
+      "currentSha256": "a2b39e833128cccdc238dbb4f309b2147a8f9fe2c297aae654ee25f9e3aa6849",
+      "patches": [
+        {
+          "offset": 147,
+          "previous": "",
+          "insert": "import { BullMQQueueManager } from '@mokurokujs/bullmq-adapter';\n"
+        },
+        {
+          "offset": 1726,
+          "previous": "",
+          "insert": "\tconst schedule = vi.fn(async () => undefined);\n\tvi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule } as never);\n"
+        },
+        {
+          "offset": 2663,
+          "previous": "",
+          "insert": "\t\texpect(schedule).toHaveBeenCalledWith('cleanRemoteNotes', { pattern: '0 4 * * *', immediately: false }, expect.objectContaining({ name: 'cleanRemoteNotes' }));\n"
+        }
+      ]
+    }
+  }
+}

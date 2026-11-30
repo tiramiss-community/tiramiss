@@ -30,6 +30,8 @@ pnpm --filter backend-next test:process test/processes/remote-note-cleanup.test.
 
 repo READMEの専用Composeを使い、並行実行ではDB / Redis / pubsub / Meilisearchの公開ポートとproject名を分ける。source再実行には固定本家のGit objectが必要。出力先を明示した場合だけ観測JSONを更新する。通常CIは保存済み観測を用い、source / corpus / 観測のhashと内容破損をcontract testで拒否する。
 
+CI #666 の単体テスト修正は [ci-validation.json](ci-validation.json) に別記する。3つのテスト double を実際の4 queue・5 handlerとscheduler登録へ合わせ、Redis port1で対象28件と全単体6033件（既存skip1件）を検証した。初回28失敗と古いruntimeの測定は保持する。
+
 ## 既知の挙動と残責任
 
 本家と同じcheck/delete間の参照追加競合と、timeout退避時に11番目のrootも次回まで飛ばす挙動を維持する（[UF-025](../../../backend-next/upstream-findings/packages/backend/src/queue/processors/CleanRemoteNotesProcessorService.md)）。強い参照ロックや、過去に飛ばした候補を同日必ず再処理する保証はない。57014以外の候補取得失敗、class23以外の削除失敗、cursor Redis失敗は通常ジョブ失敗になる。

@@ -66,3 +66,37 @@ test('remote cleanup measured inputs and successful logs remain tied to the immu
 	assert.deepEqual(receipt.runs.filter(row => row.testCount !== null).map(row => row.testCount), [26, 29, 50, 20]);
 	for (const failure of receipt.initialFailures) assert.equal(hash(read(failure.log)), failure.logSha256);
 });
+
+test('cleanup CI mock updates preserve exactly three historical test inputs', () => {
+	const component = JSON.parse(read(directory + 'unit-mocks-component.json'));
+	assert.equal(component.baseline, '2b7092e4f936406f1a30b64f1ce76de68b2637f7');
+	assert.equal(Object.keys(component.files).length, 3);
+	for (const [path, binding] of Object.entries(component.files)) {
+		const current = projectParallelInput(path, read(path), binding.currentSha256);
+		assert.equal(hash(current), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, current, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([current, Buffer.from('unrecorded change')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});
+
+test('cleanup CI validation keeps the runtime receipt and full isolated unit result distinct', () => {
+	const record = JSON.parse(read(directory + 'ci-validation.json'));
+	assert.equal(record.baseRevision, '2b7092e4f936406f1a30b64f1ce76de68b2637f7');
+	for (const [path, digest] of Object.entries({ ...record.runtimeSourceInputs, ...record.inputs })) {
+		assert.equal(hash(projectParallelInput(path, read(path), digest)), digest, path);
+	}
+	for (const run of record.runs) {
+		assert.equal(run.status, 'PASS');
+		assert.equal(run.exitCode, 0);
+		const bytes = read(run.log);
+		assert.equal(hash(bytes), run.logSha256);
+		if (run.name === 'ci-full-unit') {
+			assert.equal(run.testCount, 6033);
+			assert.equal(run.skipped, 1);
+			assert.match(bytes.toString(), /Tests\s+6033 passed \| 1 skipped \(6034\)/);
+		}
+	}
+	assert.equal(record.initialFailure.testCount, 28);
+	assert.equal(hash(read(record.initialFailure.log)), record.initialFailure.logSha256);
+});

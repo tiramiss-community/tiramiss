@@ -1,0 +1,10 @@
+$ vitest run --config vitest.config.ts test/unit/composition/queue-workers.test.ts test/unit/worker-startup.test.ts test/unit/remote-emoji-resources.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  23:18:50
+   Duration  2.76s (import 49%, transform 40%, tests 10%)
+

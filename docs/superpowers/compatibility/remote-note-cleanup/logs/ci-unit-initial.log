@@ -1,0 +1,375 @@
+$ vitest run --config vitest.config.ts test/unit/composition/queue-workers.test.ts test/unit/worker-startup.test.ts test/unit/remote-emoji-resources.test.ts
+
+ RUN  v5.0.3 /tmp/tira-515-9cd6/packages/backend-next
+
+ ❯ test/unit/worker-startup.test.ts (11 tests | 11 failed) 3023ms
+   × waits for readiness and every parallel stop before releasing resources 1012ms
+   × retains userWebhookDeliver startup error after waiting for cleanup, even when cleanup fails 1001ms
+   × retains deliver startup error after waiting for cleanup, even when cleanup fails 1001ms
+   × a close rejection still waits for the other workers and reports the aggregate 2ms
+   × connection loss propagates to the process failure promise 1ms
+   × userWebhookDeliver drains background work only after a successful close 1ms
+   × deliver drains background work only after a successful close 1ms
+   × userWebhookDeliver close failure does not wait for idle work 1ms
+   × deliver close failure does not wait for idle work 1ms
+   × userWebhookDeliver drains after emitted cleanup error when close fulfills 1ms
+   × deliver drains after emitted cleanup error when close fulfills 1ms
+ ❯ test/unit/composition/queue-workers.test.ts (16 tests | 16 failed) 1024ms
+   × registers three defaults and a named system handler before starting and waits for readiness 1007ms
+   × connection-ended propagates after readiness with queue identity 1ms
+   × run-fulfilled propagates after readiness with queue identity 1ms
+   × run-rejected propagates after readiness with queue identity 1ms
+   × connection-ended before startup completes rejects startup 6ms
+   × run-fulfilled before startup completes rejects startup 1ms
+   × run-rejected before startup completes rejects startup 1ms
+   × startup cause remains primary when library and application cleanup fail 1ms
+   × stop failure drains only successfully closed workers and waits for all eligible drains 1ms
+   × worker close rejection skips only that worker drain 1ms
+   × manager diagnostic deliver/worker/error logged=false preserves nonduplicate diagnostics 1ms
+   × manager diagnostic userWebhookDeliver/worker/error logged=false preserves nonduplicate diagnostics 0ms
+   × manager diagnostic endedPollNotification/worker/error logged=true preserves nonduplicate diagnostics 0ms
+   × manager diagnostic deliver/queue/error logged=true preserves nonduplicate diagnostics 0ms
+   × manager diagnostic deliver/worker/cleanup logged=true preserves nonduplicate diagnostics 0ms
+   × manager diagnostic deliver/worker/connection-ended logged=true preserves nonduplicate diagnostics 0ms
+ ❯ test/unit/remote-emoji-resources.test.ts (1 test | 1 failed) 56ms
+   × public actor emoji resources insert distinct aid IDs within one millisecond 55ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/remote-emoji-resources.test.ts > public actor emoji resources insert distinct aid IDs within one millisecond
+Error: connect ECONNREFUSED 127.0.0.1:1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > waits for readiness and every parallel stop before releasing resources
+AssertionError: expected [] to have a length of 4 but got +0
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ test/unit/worker-startup.test.ts:132:47
+    130|  state.ready.set('endedPollNotification', () => ready.promise);
+    131|  const pending = startWorker(testConfig());
+    132|  await vi.waitFor(() => expect(state.workers).toHaveLength(4));
+       |                                               ^
+    133|  ready.resolve();
+    134|  const running = await pending;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > retains userWebhookDeliver startup error after waiting for cleanup, even when cleanup fails
+ FAIL  test/unit/worker-startup.test.ts > retains deliver startup error after waiting for cleanup, even when cleanup fails
+AssertionError: expected [] to include 'close:endedPollNotification'
+ ❯ test/unit/worker-startup.test.ts:166:46
+    164|   return error;
+    165|  });
+    166|  await vi.waitFor(() => expect(state.events).toContain('close:endedPol…
+       |                                              ^
+    167|  expect(settled).toBe(false);
+    168|  expect(state.releaseResources).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > a close rejection still waits for the other workers and reports the aggregate
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ test/unit/worker-startup.test.ts:177:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > connection loss propagates to the process failure promise
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ test/unit/worker-startup.test.ts:198:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > userWebhookDeliver drains background work only after a successful close
+ FAIL  test/unit/worker-startup.test.ts > deliver drains background work only after a successful close
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ test/unit/worker-startup.test.ts:208:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > userWebhookDeliver close failure does not wait for idle work
+ FAIL  test/unit/worker-startup.test.ts > deliver close failure does not wait for idle work
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ test/unit/worker-startup.test.ts:233:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > userWebhookDeliver drains after emitted cleanup error when close fulfills
+ FAIL  test/unit/worker-startup.test.ts > deliver drains after emitted cleanup error when close fulfills
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ test/unit/worker-startup.test.ts:253:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > registers three defaults and a named system handler before starting and waits for readiness
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ ❯ test/unit/composition/queue-workers.test.ts:52:45
+     50|   ready = true; return stop;
+     51|  });
+     52|  await vi.waitFor(() => expect(state.start).toHaveBeenCalledOnce());
+       |                                             ^
+     53|  expect(ready).toBe(false);
+     54|  expect(state.handle.mock.calls.map(([definition]) => definition.optio…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > connection-ended propagates after readiness with queue identity
+ FAIL  test/unit/composition/queue-workers.test.ts > run-fulfilled propagates after readiness with queue identity
+ FAIL  test/unit/composition/queue-workers.test.ts > run-rejected propagates after readiness with queue identity
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ Module.startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ test/unit/composition/queue-workers.test.ts:68:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > connection-ended before startup completes rejects startup
+AssertionError: expected TypeError: db.getRepository is not a func… to match object { code: 'JOB_QUEUE_REDIS_ENDED' }
+
+- Expected
++ Received
+
+- {
+-   "code": "JOB_QUEUE_REDIS_ENDED",
++ TypeError {
++   "message": "db.getRepository is not a function",
+  }
+
+ ❯ test/unit/composition/queue-workers.test.ts:85:66
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > run-fulfilled before startup completes rejects startup
+AssertionError: expected TypeError: db.getRepository is not a func… to match object { code: 'JOB_WORKER_STOPPED' }
+
+- Expected
++ Received
+
+- {
+-   "code": "JOB_WORKER_STOPPED",
++ TypeError {
++   "message": "db.getRepository is not a function",
+  }
+
+ ❯ test/unit/composition/queue-workers.test.ts:85:66
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > run-rejected before startup completes rejects startup
+AssertionError: expected TypeError: db.getRepository is not a func… to match object { code: 'JOB_WORKER_FAILED' }
+
+- Expected
++ Received
+
+- {
+-   "code": "JOB_WORKER_FAILED",
++ TypeError {
++   "message": "db.getRepository is not a function",
+  }
+
+ ❯ test/unit/composition/queue-workers.test.ts:85:66
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > startup cause remains primary when library and application cleanup fail
+AssertionError: expected TypeError: db.getRepository is not a func… to be Error: startup // Object.is equality
+
+- Expected
++ Received
+
+- Error {
+-   "message": "startup",
++ TypeError {
++   "message": "db.getRepository is not a function",
+  }
+
+ ❯ test/unit/composition/queue-workers.test.ts:94:68
+     92|  state.start.mockRejectedValueOnce(new AggregateError([new Error('libr…
+     93|  state.stop.mockRejectedValueOnce(new Error('cleanup'));
+     94|  await expect(startQueueWorkers(resources, testConfig(), () => {})).re…
+       |                                                                    ^
+     95|  expect(logger.error).toHaveBeenCalledWith('cleanup.failed', { error: …
+     96| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > stop failure drains only successfully closed workers and waits for all eligible drains
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ Module.startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ test/unit/composition/queue-workers.test.ts:99:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > worker close rejection skips only that worker drain
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ Module.startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ test/unit/composition/queue-workers.test.ts:122:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/28]⎯
+
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic deliver/worker/error logged=false preserves nonduplicate diagnostics
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic userWebhookDeliver/worker/error logged=false preserves nonduplicate diagnostics
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic endedPollNotification/worker/error logged=true preserves nonduplicate diagnostics
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic deliver/queue/error logged=true preserves nonduplicate diagnostics
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic deliver/worker/cleanup logged=true preserves nonduplicate diagnostics
+ FAIL  test/unit/composition/queue-workers.test.ts > manager diagnostic deliver/worker/connection-ended logged=true preserves nonduplicate diagnostics
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ Module.startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ test/unit/composition/queue-workers.test.ts:138:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/28]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ src/processes/worker.ts:10:77
+ ❯ startManagedProcess src/processes/lifecycle.ts:33:21
+ ❯ processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "test/unit/worker-startup.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "waits for readiness and every parallel stop before releasing resources". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: db.getRepository is not a function
+ ❯ createRemoteNoteCleanupStore src/platform/database/remote-note-cleanup.ts:12:29
+     10| /** Recursive root/tree anti-join follows the pinned upstream cleaner.…
+     11| export function createRemoteNoteCleanupStore(db: DataSource): Pick<Cle…
+     12|  const notesRepository = db.getRepository(MiNote);
+       |                             ^
+     13|  const removalCriteria = [
+     14|   'note."id" < :newestLimit',
+ ❯ createCleanRemoteNotesHandler src/composition/clean-remote-notes-job.ts:17:6
+ ❯ Module.startQueueWorkers src/composition/queue-workers.ts:93:86
+ ❯ test/unit/composition/queue-workers.test.ts:49:18
+ ❯ ../../node_modules/.pnpm/vitest@5.0.3_@opentelemetry+api@1.9.1_@types+node@26.6.4_@vitest+browser-playwright@5.0_d249e07155b944a07a341657cceaf307/node_modules/vitest/dist/chunks/run.BTlFXlnv.js:1628:35
+ ❯ ../../node_modules/.pnpm/vitest@5.0.3_@opentelemetry+api@1.9.1_@types+node@26.6.4_@vitest+browser-playwright@5.0_d249e07155b944a07a341657cceaf307/node_modules/vitest/dist/chunks/run.BTlFXlnv.js:2783:26
+ ❯ ../../node_modules/.pnpm/vitest@5.0.3_@opentelemetry+api@1.9.1_@types+node@26.6.4_@vitest+browser-playwright@5.0_d249e07155b944a07a341657cceaf307/node_modules/vitest/dist/chunks/run.BTlFXlnv.js:3321:20
+ ❯ runWithCancel ../../node_modules/.pnpm/vitest@5.0.3_@opentelemetry+api@1.9.1_@types+node@26.6.4_@vitest+browser-playwright@5.0_d249e07155b944a07a341657cceaf307/node_modules/vitest/dist/chunks/run.BTlFXlnv.js:3316:10
+ ❯ ../../node_modules/.pnpm/vitest@5.0.3_@opentelemetry+api@1.9.1_@types+node@26.6.4_@vitest+browser-playwright@5.0_d249e07155b944a07a341657cceaf307/node_modules/vitest/dist/chunks/run.BTlFXlnv.js:3301:20
+
+This error originated in "test/unit/composition/queue-workers.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "registers three defaults and a named system handler before starting and waits for readiness". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed (3)
+      Tests  28 failed (28)
+     Errors  2 errors
+   Start at  23:18:16
+   Duration  6.55s (tests 66%, import 19%, transform 15%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-515-9cd6/packages/backend-next
+
