@@ -5700,6 +5700,187 @@
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
       "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
+    },
+    "api:flash/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
+    },
+    "api:flash/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
+    },
+    "api:flash/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
+    },
+    "api:flash/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
+    },
+    "entity:flash": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-upstream/src/models/Flash.ts",
+        "packages/backend-upstream/exports/entities.ts",
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
+    },
+    "entity:flash_like": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-upstream/src/models/FlashLike.ts",
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 FlashLikeは同期・isLiked読取・unique/FK/CASCADEのみ。like更新は#424。"
+    },
+    "packer:FlashEntityService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 単一packのみ検証済み。packManyと一覧は#424。"
+    },
+    "moderation-log-type:deleteFlash": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/public.ts",
+        "packages/backend-next/src/platform/database/flash.ts",
+        "packages/backend-next/src/composition/flash-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/modules/audit/public.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/crud.test.ts",
+        "packages/backend-next/test/integration/flash.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
+        "docs/superpowers/compatibility/flash/corpus.json",
+        "docs/superpowers/compatibility/flash/observations.json",
+        "docs/superpowers/compatibility/flash/source-probe.mjs",
+        "docs/superpowers/compatibility/flash/verification.json",
+        "docs/superpowers/compatibility/flash/README.md",
+        "scripts/flash-contract.test.mjs"
+      ],
+      "evidenceRevision": "c097f8888a15a0fb6cd5b43256a447db8cf6d31e",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード35ケースとCustomEmojiService2ケース、実HTTP/PG35件・近傍Page21件・migration/schema6件、単体6058件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。"
     }
   }
 }
