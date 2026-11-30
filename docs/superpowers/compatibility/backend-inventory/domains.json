@@ -5700,6 +5700,86 @@
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
       "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
+    },
+    "api:invite/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "9eb63961b4fea656c645aa0979d5736c47dc1b82",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで54ケース比較し、通常HTTP/PG56件、migration/schema6件、単体/composition/import25件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "9eb63961b4fea656c645aa0979d5736c47dc1b82",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで54ケース比較し、通常HTTP/PG56件、migration/schema6件、単体/composition/import25件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/limit": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "9eb63961b4fea656c645aa0979d5736c47dc1b82",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで54ケース比較し、通常HTTP/PG56件、migration/schema6件、単体/composition/import25件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
+    },
+    "api:invite/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/public.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/platform/invite-code.ts",
+        "packages/backend-next/src/composition/invites-http.ts",
+        "packages/backend-upstream/src/models/RegistrationTicket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/invites.test.ts",
+        "packages/backend-next/test/unit/invite/code.test.ts",
+        "packages/backend-next/test/integration/invites.test.ts",
+        "packages/backend-next/test/integration/migrations.test.ts",
+        "docs/superpowers/compatibility/invites/README.md",
+        "docs/superpowers/compatibility/invites/verification.json"
+      ],
+      "evidenceRevision": "9eb63961b4fea656c645aa0979d5736c47dc1b82",
+      "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで54ケース比較し、通常HTTP/PG56件、migration/schema6件、単体/composition/import25件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
     }
   }
 }
