@@ -37,7 +37,7 @@ function record(readFile) {
 export function validateActorEmojiCacheEvidence(value, rawRead = read, optional = optionalRead) {
  return scopedEvidenceValidation(validateActorEmojiCacheEvidence, value, rawRead, optional, (rawRead, optional) => {
   const currentRead = rawRead;
-  rawRead = path => actorEmojiBatchFiles.includes(path) ? readBeforeActorEmojiBatch(path, currentRead, optional) : projectNotesPaginationInput(path, projectStreamCredentialInput(path, projectAnnouncementArchiveInput(path, currentRead(path))));
+  rawRead = path => actorEmojiBatchFiles.includes(path) ? readBeforeActorEmojiBatch(path, currentRead, optional) : projectNotesPaginationInput(path, projectStreamCredentialInput(path, projectSelectionStreamInput(path, projectAnnouncementArchiveInput(path, currentRead(path)))));
   if (value === undefined) value = record(rawRead);
   assert.equal(sha(Buffer.from(JSON.stringify(value, null, 2) + '\n')), seal, 'actor emoji cache receipt seal');
   assert.equal(value.scope, 'actor-emoji-cache-303');
@@ -172,4 +172,36 @@ function projectStreamCredentialInput(path, actual) {
  const previous = Buffer.from(current.replace(addition, ''));
  assert.equal(sha(previous), '812f422e05bb98b4f73214ac4531bceede66f17a43c035bf4da9ce1e7add2f4a', 'stream credential exact predecessor identity');
  return previous;
+}
+
+// #458's independent selection readers leave the measured emoji/read/render path intact.
+// Reverse only their exact additions before the existing timeline/credential projections.
+function projectSelectionStreamInput(path, actual) {
+	if (path !== 'packages/backend-next/src/platform/database/streaming.ts') {
+		return actual;
+	}
+	assert.equal(sha(actual), 'd5f567a0876d084cc5c8a7761573da4f69f8bc26f2638e9e0623ab61cb6fac3d', `Meta cache measured current input drift (selection stream): ${path}`);
+	let current = actual.toString();
+	for (const addition of [
+		'MiAntenna, MiRole, MiUserList, MiUserListMembership, ',
+		[
+			'\t\tselection: {',
+			'\t\t\townsList: (id: string, userId: string) => manager.getRepository(MiUserList).existsBy({ id, userId }),',
+			'\t\t\tasync listMemberships(id: string) {',
+			"\t\t\t\t// Match upstream's projection: withReplies is absent even when enabled in storage.",
+			'\t\t\t\tconst members = await manager.getRepository(MiUserListMembership).find({ where: { userListId: id }, select: { userId: true } });',
+			'\t\t\t\treturn new Map(members.map(member => [member.userId, { withReplies: member.withReplies }]));',
+			'\t\t\t},',
+			'\t\t\troleAvailable: (id: string) => manager.getRepository(MiRole).existsBy({ id, isPublic: true, isExplorable: true }),',
+			'\t\t\townsAntenna: (id: string, userId: string) => manager.getRepository(MiAntenna).existsBy({ id, userId }),',
+			'\t\t},',
+			'',
+		].join('\n'),
+	]) {
+		assert.equal(current.split(addition).length, 2, 'selection stream exact predecessor anchor');
+		current = current.replace(addition, '');
+	}
+	const previous = Buffer.from(current);
+	assert.equal(sha(previous), 'b3bf3528876ae5fe64afc32040e29e2fd3584431277d8b8e91177ea7310982de', 'selection stream exact predecessor identity');
+	return previous;
 }
