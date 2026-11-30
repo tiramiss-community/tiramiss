@@ -1,0 +1,18 @@
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/src/composition/http-app.ts (15.432354ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/unit/composition/http-app.test.ts (20.027112ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/.managed-files.json (2.892949ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/exports/entities.ts (1.551021ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/upstream-sync.json (1.424381ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/package-imports.test.ts (1.593722ms)
+✔ Page observations cover the exact corpus and import complete fixed modules (1.118798ms)
+✔ known Page, Relation and combined registration preserve their exact predecessor: packages/backend-next/src/composition/http-app.ts (23.222267ms)
+✔ known Page, Relation and combined registration preserve their exact predecessor: packages/backend-next/test/unit/composition/http-app.test.ts (29.05543ms)
+✔ declared UserMemo-only bytes pass the Page step and reach the existing exact memo predecessor (9.076178ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.094743

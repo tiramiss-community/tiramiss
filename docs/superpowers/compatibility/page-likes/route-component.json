@@ -1,0 +1,17 @@
+{
+  "baseline": "a11d252cb88dd2403560f57f4564bace11d0ed93",
+  "scope": "page-likes-421-route-assertion",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "ee1c28d84a84b22ccf85afb39a6751957cfa6bc58a3028722cb9b143a2076c79",
+      "currentSha256": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
+      "patches": [
+        {
+          "offset": 3259,
+          "previous": "",
+          "insert": ", '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured'"
+        }
+      ]
+    }
+  }
+}

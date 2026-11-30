@@ -29,6 +29,12 @@ main/homeTimelineとnote購読は下記の#173受信sliceで`partial`とした�
 
 固定本家の`FollowRequest.ts`を同期スクリプトで複製し、公開入口へ加えた。根拠は、読み込みと`user`への2関係を確かめる単体テストと、実PGで全upstream migrationを適用した後にschema差分0を確かめる既存の結合テストである。新実装に読み書きする業務はまだない。following/requests API・承認/拒否・`FollowRequestEntityService`・AP・#180のUserDetailedNotMeは`not_implemented`のまま、各sliceで扱う。
 
+## #421 Page likes と一覧（2026-11-30）
+
+`pages/like`・`unlike`・`featured`、`i/pages`・`page-likes`、`users/pages` と PageLike 行・表示の8契約を限定して `verified` とする。固定本家の実コードを専用 PostgreSQL で60ケース観測し、新実装の通常 listening HTTP/PG62件と既存Page表示21件・単体17件で比較した。[入力hash・失敗履歴・最終結果と限界](../page-likes/README.md)を参照する。
+
+Like行保存後の非待機件数更新、保存失敗、重複・並行操作、一覧順位とID／日時境界、一覧別の `isLiked` 省略を維持する。件数失敗は診断し通常HTTP終了時に開始済み処理を待つ。凍結→移行済み→scopeの順と403をnative/実Appで確認した。本家 full Nest HTTP や全UserLiteの独立比較は行っていない。Page CRUD・page-push・Play・Gallery・#427 と親 #191/#114 は未完了。過去の比較receiptと他の契約は変更しない。
+
 ## #473 Reversi の参照（2026-11-29）
 
 通常 HTTP の `reversi/games`・`show-game`・`verify` と ReversiGame の表示を、限定した4契約の `verified` とする。固定source の callback/schema/pagination/get/checkCrc/packer を実 PG/Redis で33ケースとCustomEmojiの実PG1ケースを観測し、新実装の通常 listening HTTP/PG/Redis42件・近傍単体51件と比較した。[入力hash・実測・限界](../reversi-read/README.md)を参照。

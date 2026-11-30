@@ -1,0 +1,58 @@
+$ vitest run --config vitest.config.ts test/unit/composition/http-app.test.ts
+
+ RUN  v5.0.3 /tmp/tira-421-b084/packages/backend-next
+
+ ❯ test/unit/composition/http-app.test.ts (19 tests | 1 failed) 246ms
+   × composed app retains Role, Actor, Note, optional queue and unknown route behavior 42ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/composition/http-app.test.ts > composed app retains Role, Actor, Note, optional queue and unknown route behavior
+AssertionError: expected [ '/api/*', …(114) ] to deeply equal [ '/api/*', …(108) ]
+
+- Expected
++ Received
+
+@@ -36,10 +36,16 @@
+    "/api/admin/drive/files",
+    "/api/drive/files/attached-notes",
+    "/api/drive/files/update",
+    "/api/drive/files/move-bulk",
+    "/api/pages/show",
++   "/api/pages/like",
++   "/api/pages/unlike",
++   "/api/i/pages",
++   "/api/i/page-likes",
++   "/api/users/pages",
++   "/api/pages/featured",
+    "/users/:id",
+    "/:acct{@[^/]*}",
+    "/users/:user{[^/]*}/publickey",
+    "/api/admin/federation/update-instance",
+    "/api/admin/federation/refresh-remote-instance-metadata",
+
+ ❯ test/unit/composition/http-app.test.ts:48:60
+     46|  expect(events).toEqual(['note', 'role']);
+     47|  expect(legacy).toBe(createBackendHttpApp);
+     48|  expect([...new Set(app.routes.map(route => route.path))]).toEqual([
+       |                                                            ^
+     49|   '/api/*', '/api/charts/users', '/api/notes/state', '/api/notes/show-…
+     50|   '/api/charts/notes', '/api/charts/user/notes',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  21:00:52
+   Duration  3.71s (transform 67%, import 26%, tests 7%)
+
+  Transform  transforming modules took 2.37s · 67% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-421-b084/packages/backend-next
+

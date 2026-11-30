@@ -1,0 +1,608 @@
+{
+  "scope": "page-likes-421",
+  "baseRevision": "b084056d085e2adcf3dc2575d8836861c3ce87f0",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "measurement": "R13 finite restoration of the original #654 favorite route component; runtime unchanged",
+  "nodeVersion": "v26.13.1",
+  "measuredWorkingTree": true,
+  "upstreamFullServerMeasured": false,
+  "sourceCases": 62,
+  "normalHttpPgCases": 64,
+  "inputs": {
+    "docs/superpowers/compatibility/page-likes/README.md": "c69e5d3e0708559cc1b72edd28b55de9898859cd884556fecd673ea9ce8784f5",
+    "docs/superpowers/compatibility/page-likes/corpus.json": "bdad6682e2314eb69fcf15fedb679236fa25413d3f4ab26ce896eb40ae1210b3",
+    "docs/superpowers/compatibility/page-likes/observations.json": "619718622f9010fb9874ecf62dd9e1368d87a69debfb4177c196b39364feddeb",
+    "docs/superpowers/compatibility/page-likes/source-probe.mjs": "008c59f7369c6c58d9782e380ef133a436dc5b3de00f7e44155d2f817e3bd4b2",
+    "packages/backend-next/src/composition/pages-http.ts": "c4444dc75d791014ceda89cdc643f06104afb41d38e01164e51927f13040c22c",
+    "packages/backend-next/src/http/pages-api.ts": "34ed3690469cae5f560673d46899c9d52886fd9d276b27da47ff14401bd7a06a",
+    "packages/backend-next/src/modules/page/interactions.ts": "319ffb28b1ebc3a638069d8de63f815e39fc493e3c9542d0ccfdbab310756be1",
+    "packages/backend-next/src/modules/page/lists.ts": "dde1e71d8f9b9ee21819b5f798c415434488ba21adb58ab0093daed1db142f66",
+    "packages/backend-next/src/modules/page/public.ts": "1c023df4b6392afe6f88404cacd1cfb7a6a977f9ce49d4cc877dd7d35ad170aa",
+    "packages/backend-next/src/modules/page/read.ts": "3caaab1325c173b263d737f19c37eb85e4e5a554841e6613398990a6342f7a8e",
+    "packages/backend-next/src/platform/database/pages.ts": "a7b4ecb6b4646c9abae3be2922d8d6b20cada2773d224c5f83f86deba3a0ba35",
+    "packages/backend-next/test/integration/page-likes.test.ts": "bba7ff3e4ef51765ded8b6c787993cf21a5c523bc8d265b9449259961566fe5b",
+    "packages/backend-next/test/unit/page/interactions.test.ts": "80dd8493e77f23df9f1b6561f3b960fb5fabd234a31b203013ceef012528474d",
+    "packages/backend-next/test/unit/page/likes-source.test.ts": "34951840682aa65bc0c71e0b93da9d59bc7e73185fcdc4902068491e6e997547",
+    "packages/backend-next/test/unit/page/lists.test.ts": "4d86602651520303b1792560e6d4b0fd2f265131ebd944962e4b5f03d065a6bd",
+    "scripts/page-likes-contract.test.mjs": "43d4aef7c6a2aeb614368f88c38966b2559a1cda62ba640d2c95b190d3ef7f07",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
+    "scripts/compatibility-inputs/page-likes.json": "619987ea18ed0af12d897da682af40f2c83fb76e29847309a36f0f0ddfd8956d",
+    "docs/superpowers/compatibility/page-likes/route-component.json": "84341e2bdb779a525c1ce660f8ebd7a749fd9ad6ce48f5613444191452eee184",
+    "docs/superpowers/compatibility/page-likes/favorites-component.json": "91624e20669fb044df73c6918662addfea2c87070b592786b3c5e2f484b698a8",
+    "scripts/compatibility-inputs/page-likes-with-favorites.json": "6692d92aed3e8f81690a21b4cfc7b456edb501abe19c412833243db7f61c5c79",
+    "docs/superpowers/compatibility/page-likes/favorites-baseline-component.json": "2c4f89a71eb91e8ae803e39296e8f4c60ef55591a586ac539279a87b5f46ee46",
+    "scripts/compatibility-inputs/page-likes-favorites-baseline.json": "0d31982a1a7b9f34ed8a084b890b3911060e3a5950003c36aec64ae7bdbaf990"
+  },
+  "runs": [
+    {
+      "name": "r2-fixture-failure",
+      "historical": true,
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r2-fixture-failure.log",
+      "logSha256": "ea034ad722633514d9f8200eddd9a71394ddedf8b39e450fcb16e77484159363"
+    },
+    {
+      "name": "r3-assertion-failure",
+      "historical": true,
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r3-assertion-failure.log",
+      "logSha256": "6b30b6892c4a3502d4d58cc2e9d0f2695b789fc263c0aca478878559c004e0a4"
+    },
+    {
+      "name": "r4",
+      "historical": true,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r4.log",
+      "logSha256": "33326c09c7a841fc837598e8183d10c18b9d4822e47d01bbf21c7dcad797cec4"
+    },
+    {
+      "name": "r5",
+      "historical": true,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r5.log",
+      "logSha256": "821bfab90d97c636bfa43cd202d4f8da1cdd99a4347063cc07920fe988268d09"
+    },
+    {
+      "name": "r6-moved-gate-red",
+      "historical": true,
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r6-moved-gate-red.log",
+      "logSha256": "e2cf4e2cdd71b1d73d61669ae3189a41489d75c32b09cfd187b5f89083ac2705"
+    },
+    {
+      "name": "r6-moved-gate-green",
+      "historical": true,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r6-moved-gate-green.log",
+      "logSha256": "9c421a94a0a5d7577e23a7e1a7e26b203ff8d7147ae3e8a09c5f4853443ce1dc"
+    },
+    {
+      "name": "r7-sync",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "sync:check"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:51:38Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "r7-build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:51:39Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "r7-typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:51:40Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "r7-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/page"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:51:43Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-unit.log",
+      "logSha256": "bf346cfac75685705fddfcc178025848c7fdf887a2157db51db4c186e3ed32c3"
+    },
+    {
+      "name": "r7-source-http-pg",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/page-likes.test.ts",
+        "test/integration/page-read.test.ts"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:51:44Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-source-http-pg.log",
+      "logSha256": "766c096d66f6008aca69fdb5ce3c281e85e2b9646643e4797e10016aaa09d21a"
+    },
+    {
+      "name": "r7-contracts",
+      "command": [
+        "node",
+        "--test",
+        "scripts/page-likes-contract.test.mjs",
+        "scripts/page-read-contract.test.mjs"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:52:00Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-contracts.log",
+      "logSha256": "0d9bc417e721808743df4e5d8e5b02b2b72bd3d1dac7d9cf9bd150fb7e89f475"
+    },
+    {
+      "name": "r7-shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "b084056d085e"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:52:00Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r7-shipping.log",
+      "logSha256": "7cc910726b80d446f8ed35897a8079a3478fb3a3516065aff56281ea2062ba94"
+    },
+    {
+      "name": "r8-sync",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "sync:check"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:53:57Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "r8-build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:53:59Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "r8-typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:00Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "r8-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/page"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:03Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-unit.log",
+      "logSha256": "fa7876ced8da73868fcb9e2b0fd605c4766cdd24f5d6dc2e0e2e4fbcc2a90a3c"
+    },
+    {
+      "name": "r8-source-http-pg",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/page-likes.test.ts",
+        "test/integration/page-read.test.ts"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:05Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-source-http-pg.log",
+      "logSha256": "601c098f1eea1729008750b157c12253fcb817b2db33919be4fbdde1725200af"
+    },
+    {
+      "name": "r8-contracts",
+      "command": [
+        "node",
+        "--test",
+        "scripts/page-likes-contract.test.mjs",
+        "scripts/page-read-contract.test.mjs"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:23Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-contracts.log",
+      "logSha256": "4d191bd22544223fb0f3b0918b381eee9c1b1071116194d98b78ceae8cacdece"
+    },
+    {
+      "name": "r8-shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "b084056d085e"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:23Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r8-shipping.log",
+      "logSha256": "7cc910726b80d446f8ed35897a8079a3478fb3a3516065aff56281ea2062ba94"
+    },
+    {
+      "name": "r9-sync",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "sync:check"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:41Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "r9-build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:42Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "r9-typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:43Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "r9-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/page"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:46Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-unit.log",
+      "logSha256": "0bafede19e6e92bc3aaf9164ba0beacbc4c4d732cfe5fae5c2ab762d0a5708a3"
+    },
+    {
+      "name": "r9-source-http-pg",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/page-likes.test.ts",
+        "test/integration/page-read.test.ts"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:54:48Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-source-http-pg.log",
+      "logSha256": "e3cb78aa921057e3de173627e631aa5c0e5186fa16bb69fb4de8c105a468ac2e"
+    },
+    {
+      "name": "r9-contracts",
+      "command": [
+        "node",
+        "--test",
+        "scripts/page-likes-contract.test.mjs",
+        "scripts/page-read-contract.test.mjs"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:55:06Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-contracts.log",
+      "logSha256": "ae172299f00c469c2a9d553524a7efaf6825e91185e42432f9cdceb21ef87fa6"
+    },
+    {
+      "name": "r9-shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "b084056d085e"
+      ],
+      "environment": {
+        "BACKEND_NEXT_TEST_DB_PORT": "55441",
+        "BACKEND_NEXT_TEST_REDIS_PORT": "56391",
+        "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/tira-source-b084",
+        "UPSTREAM_ROOT": "/tmp/tira-source-b084"
+      },
+      "startedAt": "2026-11-30T11:55:06Z",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r9-shipping.log",
+      "logSha256": "7cc910726b80d446f8ed35897a8079a3478fb3a3516065aff56281ea2062ba94"
+    },
+    {
+      "name": "r10-ci-route-red",
+      "command": null,
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-route-red.log",
+      "logSha256": "f7852b5305c3bbf20369e68c6e6fdfac2315b3a4c7779b3ce207377335acddff"
+    },
+    {
+      "name": "r10-ci-route-green",
+      "command": null,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-route-green.log",
+      "logSha256": "7a1d01402ecbbc8590f7c88569449e5f96c763f5a0bc7036be5280b85596b2a3"
+    },
+    {
+      "name": "r10-ci-projection",
+      "command": null,
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-projection.log",
+      "logSha256": "cbc8d60702a4e7430b07cae0771a607b66911bf8254c0ac7b8bada9a2e2e3b34"
+    },
+    {
+      "name": "r10-ci-unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r10-ci-unit.log",
+      "logSha256": "187bc8ed1ac859e4566e227e6fd6b39b6ca1ef6c5cd035a2c1a138276eef3f03"
+    },
+    {
+      "name": "r11-combined-admin-red",
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r11-combined-admin-red.log",
+      "logSha256": "1766cdb22fc0ced545b93e75137c9d059864eade7f399968f7ade5c53ef07a06"
+    },
+    {
+      "name": "r11-components",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r11-components.log",
+      "logSha256": "5c1c286c41404eee74985a3bf52debbf78f47d7a319f48a76b95c8259af99a2c"
+    },
+    {
+      "name": "r11-actual-combined-projection",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r11-actual-combined-projection.log",
+      "logSha256": "79bcd877186647b1fabe45fc1c23217446beefc8ac872a56eaf7022a6486e2a4"
+    },
+    {
+      "name": "r11-shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r11-shipping.log",
+      "logSha256": "61801c3f7043297a1e6e6d7183221b5531a687545a594cc765665a188e25356c"
+    },
+    {
+      "name": "r12-imported-source-write",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-imported-source-write.log",
+      "logSha256": "170201eb4d004567b79a85f9de240fb4efb4eeba0bd22247ef95f57e76979c5b"
+    },
+    {
+      "name": "r12-imported-source-check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-imported-source-check.log",
+      "logSha256": "0ed46b91742d09ce55b86f60a8c241f0b6ffa497b5a0886566a9a9f69f2af8a2"
+    },
+    {
+      "name": "r12-unit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-unit.log",
+      "logSha256": "3a62c536813b302312768ebd53a04cbb842db95f82fa50beed2988a999995340"
+    },
+    {
+      "name": "r12-typecheck",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "r12-contracts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-contracts.log",
+      "logSha256": "b210bcb2fa07f2fe089777a4ea412648e56cc312a9dc160ba4667a6321b9f889"
+    },
+    {
+      "name": "r12-shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-shipping.log",
+      "logSha256": "61801c3f7043297a1e6e6d7183221b5531a687545a594cc765665a188e25356c"
+    },
+    {
+      "name": "r13-combined-favorites-red",
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r13-combined-favorites-red.log",
+      "logSha256": "aff5125d8107ffa4fff05e61f2a8ca7b961741bee32ae1d648a5ef837f00b04e"
+    },
+    {
+      "name": "r13-favorites-test",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r13-favorites-test.log",
+      "logSha256": "ecfe2cc3f2b41dedf3454942e1983f0f9c22a4833917d77cdd9eb19dc1799db6",
+      "mode": "original #654 assertion bodies; own registry plus exact #654 descriptor; read-only combined bytes"
+    },
+    {
+      "name": "r13-components",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r13-components.log",
+      "logSha256": "7c6a69b8deeff1a5d15beeef7e3d21f28981923affafdebd07c63baca1d776a7"
+    },
+    {
+      "name": "r13-shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r13-shipping.log",
+      "logSha256": "61801c3f7043297a1e6e6d7183221b5531a687545a594cc765665a188e25356c"
+    }
+  ],
+  "r9ReceiptRevision": "243389f42fef2f05b74eefb905a2a3937bcdcab5",
+  "previousReceiptRevision": "3373137fc6e13c31863cabf2e185d8977d39ce12"
+}

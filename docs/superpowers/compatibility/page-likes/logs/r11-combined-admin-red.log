@@ -1,0 +1,60 @@
+✔ admin emoji exact additive predecessor and drift rejection: packages/backend-next/src/composition/http-app.ts (1.92186ms)
+✖ admin emoji exact additive predecessor and drift rejection: packages/backend-next/test/unit/composition/http-app.test.ts (1.71028ms)
+✔ admin emoji source fixtures retain exact pinned source identity (0.522473ms)
+✖ admin emoji measurement binds current product and source inputs (1.907769ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.915259
+
+✖ failing tests:
+
+test at scripts/admin-emojis-contract.test.mjs:15:2
+✖ admin emoji exact additive predecessor and drift rejection: packages/backend-next/test/unit/composition/http-app.test.ts (1.71028ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e'
+  - '32ec236ef523e7a4d39db6a7b1da8d4206a53963170490ae4a1a63ebc150259c'
+  
+      at TestContext.<anonymous> (file:///tmp/tira-combine-b084/scripts/admin-emojis-contract.test.mjs:17:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e',
+    expected: '32ec236ef523e7a4d39db6a7b1da8d4206a53963170490ae4a1a63ebc150259c',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/admin-emojis-contract.test.mjs:33:1
+✖ admin emoji measurement binds current product and source inputs (1.907769ms)
+  AssertionError [ERR_ASSERTION]: packages/backend-next/test/unit/composition/http-app.test.ts
+  + actual - expected
+  
+  + 'fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e'
+  - '1156127b957b37d84e1b890f229c9e5abeb825f71026211f557a93a16b1f7dab'
+  
+      at TestContext.<anonymous> (file:///tmp/tira-combine-b084/scripts/admin-emojis-contract.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e',
+    expected: '1156127b957b37d84e1b890f229c9e5abeb825f71026211f557a93a16b1f7dab',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

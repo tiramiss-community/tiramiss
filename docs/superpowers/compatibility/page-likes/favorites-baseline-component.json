@@ -1,0 +1,57 @@
+{
+  "baseline": "a3f512dfe9",
+  "scope": "favorites-654-exact-original-component-under-later-route-assertions",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "8cfae21fa55df672aea7c8bfa17dde332e51024dfcbfa4abb2ec19ebf21e9086",
+      "currentSha256": "fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e",
+      "patches": [
+        {
+          "offset": 2321,
+          "previous": "",
+          "insert": " '/api/notes/state', '/api/notes/show-partial-bulk',"
+        },
+        {
+          "offset": 2630,
+          "previous": "",
+          "insert": "', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify"
+        },
+        {
+          "offset": 3156,
+          "previous": "",
+          "insert": "drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/"
+        },
+        {
+          "offset": 3258,
+          "previous": "",
+          "insert": "', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured"
+        },
+        {
+          "offset": 3546,
+          "previous": "",
+          "insert": "', '/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info"
+        },
+        {
+          "offset": 4028,
+          "previous": "",
+          "insert": "ping', '/api/server-info', '/api/get-online-users-count', '/api/"
+        },
+        {
+          "offset": 4383,
+          "previous": "",
+          "insert": "/list',\n\t\t'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad"
+        },
+        {
+          "offset": 5147,
+          "previous": "",
+          "insert": "admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', '"
+        },
+        {
+          "offset": 5372,
+          "previous": "",
+          "insert": "', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes"
+        }
+      ]
+    }
+  }
+}

@@ -9,9 +9,9 @@ import { createDriveFileStore } from './drive-files.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import type { EntityManager } from 'typeorm';
-import type { PageRow, PagePorts } from '../../modules/page/public.js';
+import type { PageRow, PagePorts, PageListPorts, PageInteractionPorts } from '../../modules/page/public.js';
 import type { DriveFileFacts, DriveFileMediaOptions } from '../../modules/drive/files-public.js';
-export function createPageStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<PagePorts, 'writeFailed'> {
+export function createPageStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<PagePorts, 'writeFailed'> & Omit<PageInteractionPorts, 'newId' | 'countFailed'> & Omit<PageListPorts, 'packMany' | 'idFromDate'> {
 	const pages = manager.getRepository(MiPage);
 	const files = createDriveFileStore(manager, media);
 	const attachmentFacts = (file: MiDriveFile): DriveFileFacts => ({
@@ -27,6 +27,52 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 	});
 	return {
 		createdAtFromId: media.createdAtFromId,
+		async readActor(id) {
+			const user = await manager.getRepository(MiUser).findOneByOrFail({ id });
+			return { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false, movedToUri: user.movedToUri };
+		},
+		findLike: (pageId, userId) => manager.getRepository(MiPageLike).findOneBy({ pageId, userId }),
+		async insertLike(like) {
+			await manager.getRepository(MiPageLike).insert(like);
+		},
+		async deleteLike(id) {
+			await manager.getRepository(MiPageLike).delete(id);
+		},
+		async changeCount(id, delta) {
+			await pages.increment({ id }, 'likedCount', delta);
+		},
+		async listPages(query) {
+			const builder = pages.createQueryBuilder('page');
+			if (query.userId) {
+				builder.andWhere('page.userId = :userId', { userId: query.userId });
+			}
+			if (query.publicOnly) {
+				builder.andWhere('page.visibility = :visibility', { visibility: 'public' });
+			}
+			if (query.featured) {
+				builder.andWhere('page.likedCount > 0').orderBy('page.likedCount', 'DESC');
+			} else {
+				if (query.pagination.sinceId) {
+					builder.andWhere('page.id > :sinceId', { sinceId: query.pagination.sinceId });
+				}
+				if (query.pagination.untilId) {
+					builder.andWhere('page.id < :untilId', { untilId: query.pagination.untilId });
+				}
+				builder.orderBy('page.id', query.pagination.order);
+			}
+			return (await builder.limit(query.limit).getMany()).map(row);
+		},
+		async listLikes(userId, limit, pagination) {
+			const builder = manager.getRepository(MiPageLike).createQueryBuilder('like')
+				.where('like.userId = :userId', { userId }).leftJoinAndSelect('like.page', 'page');
+			if (pagination.sinceId) {
+				builder.andWhere('like.id > :sinceId', { sinceId: pagination.sinceId });
+			}
+			if (pagination.untilId) {
+				builder.andWhere('like.id < :untilId', { untilId: pagination.untilId });
+			}
+			return (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: row(like.page!) }));
+		},
 		async findPage(query) {
 			let page: MiPage | null;
 			if ('pageId' in query) {

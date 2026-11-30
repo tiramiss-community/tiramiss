@@ -1,0 +1,73 @@
+$ vitest run --config vitest.integration.config.ts test/integration/page-likes.test.ts
+
+ RUN  v5.0.3 /tmp/tira-421-b084/packages/backend-next
+
+(node:161) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/page-likes.test.ts (58 tests | 8 failed) 6062ms
+   × normal HTTP and PG match pinned Page source: like-row-failure 33ms
+   × normal HTTP and PG match pinned Page source: unlike-row-failure 35ms
+   × normal HTTP and PG match pinned Page source: like-parallel-same 28ms
+   × normal HTTP and PG match pinned Page source: pages-like-invalid 33ms
+   × normal HTTP and PG match pinned Page source: pages-unlike-invalid 24ms
+   × normal HTTP and PG match pinned Page source: i-pages-invalid 21ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-invalid 31ms
+   × normal HTTP and PG match pinned Page source: users-pages-invalid 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: like-row-failure
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: unlike-row-failure
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: like-parallel-same
+AssertionError: expected 'server' to be Any<String> // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: 'server'
+Received: serializes to the same string
+
+ ❯ test/integration/page-likes.test.ts:118:29
+    116|    const body = response.status === 204 ? undefined : await response.j…
+    117|    if (body?.error) {
+    118|     expect(body.error.kind).toEqual(['INVALID_PARAM', 'INTERNAL_ERROR'…
+       |                             ^
+    119|     delete body.error.kind;
+    120|    }
+ ❯ test/integration/page-likes.test.ts:115:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: pages-like-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: pages-unlike-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-invalid
+AssertionError: expected 'client' to be Any<String> // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: 'client'
+Received: serializes to the same string
+
+ ❯ test/integration/page-likes.test.ts:118:29
+    116|    const body = response.status === 204 ? undefined : await response.j…
+    117|    if (body?.error) {
+    118|     expect(body.error.kind).toEqual(['INVALID_PARAM', 'INTERNAL_ERROR'…
+       |                             ^
+    119|     delete body.error.kind;
+    120|    }
+ ❯ test/integration/page-likes.test.ts:115:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 50 passed (58)
+   Start at  20:45:17
+   Duration  9.56s (tests 64%, transform 25%, import 11%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-421-b084/packages/backend-next
+
