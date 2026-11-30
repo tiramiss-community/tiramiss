@@ -1,0 +1,17 @@
+{
+  "baseline": "a11d252cb88dd2403560f57f4564bace11d0ed93",
+  "scope": "favorites-list-654-with-page-likes-421",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "ee1c28d84a84b22ccf85afb39a6751957cfa6bc58a3028722cb9b143a2076c79",
+      "currentSha256": "17809aec662a9b6a8f38e8dda4ae35913067f624d5b2fa55e53ca54e0715834b",
+      "patches": [
+        {
+          "offset": 4651,
+          "previous": "",
+          "insert": ", '/api/i/favorites'"
+        }
+      ]
+    }
+  }
+}

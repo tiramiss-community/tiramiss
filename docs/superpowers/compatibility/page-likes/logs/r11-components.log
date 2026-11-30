@@ -1,0 +1,26 @@
+✔ admin emoji exact additive predecessor and drift rejection: packages/backend-next/src/composition/http-app.ts (1.939944ms)
+✔ admin emoji exact additive predecessor and drift rejection: packages/backend-next/test/unit/composition/http-app.test.ts (2.079788ms)
+✔ admin emoji source fixtures retain exact pinned source identity (0.489947ms)
+✔ admin emoji measurement binds current product and source inputs (2.329294ms)
+✔ Page like observations bind every fixed source module and the shared corpus (221.944517ms)
+✔ Page like verification retains exact measured inputs and archived logs (2.93997ms)
+✔ the six Page route assertions restore only their exact measured predecessor (1.748524ms)
+✔ Page and favorite route assertions share an exact predecessor and preserve each independent component (6.005271ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/src/composition/http-app.ts (13.709476ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/unit/composition/http-app.test.ts (16.160961ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/.managed-files.json (3.264998ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/exports/entities.ts (2.626927ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/upstream-sync.json (1.227847ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/package-imports.test.ts (1.717738ms)
+✔ Page observations cover the exact corpus and import complete fixed modules (1.292544ms)
+✔ known Page, Relation and combined registration preserve their exact predecessor: packages/backend-next/src/composition/http-app.ts (21.020196ms)
+✔ known Page, Relation and combined registration preserve their exact predecessor: packages/backend-next/test/unit/composition/http-app.test.ts (23.03745ms)
+✔ declared UserMemo-only bytes pass the Page step and reach the existing exact memo predecessor (9.572619ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.117809
