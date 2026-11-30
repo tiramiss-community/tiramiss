@@ -1,0 +1,26 @@
+{
+  "scope": "combined route coverage with #654",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e",
+      "currentSha256": "ecaedc84073cf9a6d936060fe0236d2207c533902b9e25c6d645ed45f522da46",
+      "patches": [
+        {
+          "offset": 2593,
+          "previous": "",
+          "insert": "invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/"
+        },
+        {
+          "offset": 3463,
+          "previous": "",
+          "insert": "', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show"
+        },
+        {
+          "offset": 5313,
+          "previous": "",
+          "insert": "'flash/create', 'flash/update', 'flash/delete', "
+        }
+      ]
+    }
+  }
+}
