@@ -26,7 +26,7 @@ export function createFlashHttp(resources: Pick<RuntimeResources, 'dataSource' |
 	}
 
 	const application = createFlash({
-		...createFlashStore(manager, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),
+		...createFlashStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),
 		newId: () => ids.newId(Date.now()), now: Date.now,
 		limit,
 

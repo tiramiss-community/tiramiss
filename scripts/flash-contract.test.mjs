@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { observeGuestCall } from '../docs/superpowers/compatibility/flash/guest-outcome.mjs';
 import { projectParallelInput } from './parallel-inputs.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -63,4 +64,33 @@ test('R1 archive retains the immutable original evidence without rebinding it to
 		const original = execFileSync('git', ['show', `c097f8888a:${directory}${path}`], { cwd: new URL('../', import.meta.url) });
 		assert.equal(hash(read(directory + 'archive/r1/' + path)), hash(original), path);
 	}
+});
+
+test('guest source observations record successful calls and reject unexpected exception fixtures', async () => {
+	class ApiError extends Error {
+		constructor(code) { super(code); this.code = code; }
+	}
+	assert.equal(await observeGuestCall(async () => {}, ApiError), 'OK');
+	assert.equal(await observeGuestCall(async () => { throw new ApiError('CREDENTIAL_REQUIRED'); }, ApiError), 'CREDENTIAL_REQUIRED');
+	for (const error of [new TypeError('missing stub'), new ReferenceError('missing binding'), { code: 'CREDENTIAL_REQUIRED' }]) {
+		await assert.rejects(observeGuestCall(async () => { throw error; }, ApiError), /Unexpected source gate failure/);
+	}
+});
+
+test('review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts', () => {
+	const witness = JSON.parse(read(directory + 'review-corrections.json'));
+	assert.equal(witness.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
+	assert.deepEqual(witness.reviewComments, [4740764333, 4740764347, 4740764401]);
+	for (const [path, digest] of Object.entries(witness.inputs)) {
+		assert.equal(hash(projectParallelInput(path, read(path), digest)), digest, path);
+	}
+	for (const [path, digest] of Object.entries(witness.preservedReceipts)) {
+		assert.equal(hash(read(path)), digest, path);
+	}
+	for (const run of witness.runs) {
+		assert.equal(run.exitCode, 0, run.name);
+		assert.equal(hash(read(run.log)), run.logSha256, run.name);
+	}
+	assert.equal(witness.measurements.replication, 2);
+	assert.equal(witness.measurements.physicalStandbyReplayPaused, true);
 });

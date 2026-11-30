@@ -4,10 +4,11 @@
  */
 import { In, MoreThan } from 'typeorm';
 import { MiRegistrationTicket, MiUser, MiEmoji } from 'backend-upstream/entities';
+import { createHostRules } from '../../modules/federation/public.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
-import { createHostRules } from '../../modules/federation/public.js';
-import type { EntityManager } from 'typeorm';
+import { readFromPrimary } from './primary-read.js';
+import type { DataSource } from 'typeorm';
 import type { InvitePorts, InviteRow } from '../../modules/invite/public.js';
 
 function toInviteRow(ticket: MiRegistrationTicket): InviteRow {
@@ -15,14 +16,15 @@ function toInviteRow(ticket: MiRegistrationTicket): InviteRow {
 	return { id, code, expiresAt, createdById, usedById, usedAt };
 }
 
-export function createInviteStore(manager: EntityManager, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {
+export function createInviteStore(source: DataSource, options: { url: string; createdAtFromId(id: string): number }): Pick<InvitePorts, 'count' | 'insert' | 'find' | 'delete' | 'list' | 'loadUsers'> {
+	const manager = source.manager;
 	const tickets = manager.getRepository(MiRegistrationTicket);
 	const selectedUsers = new WeakMap<InviteRow, readonly MiUser[]>();
 	return {
 		count: (createdById, afterId) => tickets.countBy({ createdById, id: MoreThan(afterId) }),
 		async insert(row) {
 			await tickets.insert(row);
-			return toInviteRow(await tickets.findOneByOrFail({ id: row.id }));
+			return readFromPrimary(source, async primary => toInviteRow(await primary.getRepository(MiRegistrationTicket).findOneByOrFail({ id: row.id })));
 		},
 		async find(id) {
 			const ticket = await tickets.findOneBy({ id });

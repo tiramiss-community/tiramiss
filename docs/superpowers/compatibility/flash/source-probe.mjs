@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import assert from 'node:assert/strict';
+import { observeGuestCall } from './guest-outcome.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -82,9 +83,7 @@ for (const item of corpus.guestRateCases) {
 	const actors = [], errors = [];
 	let consumed = 0;
 	for (let i = 0; i < item.calls; i++) {
-		try {
-			await gate.call({ config: { enableIpRateLimit: item.enabled }, logger: { warn() {} }, rateLimiterService: { async limit(limit, actor) { actors.push(actor); return ++consumed > limit.max ? { info: { resetMs: 1 } } : null; } } }, { name: `flash/${item.operation}`, meta: endpoints[item.operation].meta }, null, { ip: item.ip });
-		} catch (error) { errors.push(error.code); }
+		errors.push(await observeGuestCall(() => gate.call({ config: { enableIpRateLimit: item.enabled }, logger: { warn() {} }, rateLimiterService: { async limit(limit, actor) { actors.push(actor); return ++consumed > limit.max ? { info: { resetMs: 1 } } : null; } } }, { name: `flash/${item.operation}`, meta: endpoints[item.operation].meta }, null, { ip: item.ip }), ApiError));
 	}
 	guestRateCases.push({ id: item.id, actors, errors });
 }

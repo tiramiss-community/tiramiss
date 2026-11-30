@@ -46,3 +46,12 @@ R2 では固定 `ApiCallService.call` の rate / credential ブロック、`getI
 Flash create / update だけが共通 gate の optional guest quota に opt in する。認証失敗は quota より先、匿名の IP quota は credential required より先。`enableIpRateLimit` の未指定は本家どおり有効、false で無効、production 以外は既存 limiter が消費しない。既存の trusted proxy 解決を共用し、認証済み actor は IP と分離した user 枠を使う。IP は固定本家と同じ `ip-cidr@4.0.2` で IPv4 全体 / IPv6 の64bit prefix を hash 化する。旧 backend の既存 lock snapshot を利用し、依存バージョンは更新しない。既存 endpoint の guest 制限へ一括適用しない。
 
 作成は gate 後、更新は Flash 読取・所有者確認後、監査 ID は削除・作者 username 読取後に `now()` を採る。業務 module の時計は明示した port で渡す。実 PG の認可用 Meta / Flash 読取を lock し、解放後の時刻を保存すること、削除 trigger の遅延後に監査時刻を記録することを確認する。DB trigger で補正された title / likedCount / visibility を作成応答へ返し、再取得できない場合は500でも保存を巻き戻さない。
+
+
+## PR #667 review: 保存直後の primary 読取と probe 検証
+
+`createFlashStore` は通常読取の manager と DataSource を明示して組み立て、insert 直後の saved row の取得だけを既存 `readFromPrimary` へ通す。招待の同型の insert→find も同じ扱いにする。read-only physical standby の WAL 再生を停止した専用試験で、両方とも primary に保存・DB trigger で補正された行を返し、通常の find は未反映の standby を読み null になることを確認する。primary の pool size 1 でも次の SQL を実行でき、SELECT のために接続や transaction を保持しない。load や一覧を含む他の読取へ primary 保証を拡張しない。本家の `miRepository.insertOne` は通常 Repository の再取得なので、ここは新実装の Note と同じ、直後に書いた行だけを取得するための明示的な差異である。
+
+guest probe は各呼出しについて成功を `OK`、既知の `ApiError` を code として必ず1件記録し、TypeError / ReferenceError などは期待値に保存せず検証を失敗させる。既存の匿名 corpus はすべて ApiError となるため、37 CRUD / 4 guest を含む既存 observations の bytes は不変。保存後読取・probe 修正の実測は `review-corrections.json` を参照する。旧 receipt は保持し、変更箇所の有限な差分だけを `review-component.json` に記録する。
+
+削除後の作者取得失敗は [UF-026](../../../backend-next/upstream-findings/packages/backend/src/server/api/endpoints/flash/delete.md) に記録した。`delete-fail-owner` の既存比較を維持し、削除済みのまま500・監査なしとなる境界を変更しない。

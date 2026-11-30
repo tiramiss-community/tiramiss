@@ -8,10 +8,12 @@ import { evaluatePolicies, roleAccessFacts, selectApplicableRoles } from '../../
 import { readRoleAuthorizationFacts } from './role-authorization-facts.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
-import type { EntityManager } from 'typeorm';
+import { readFromPrimary } from './primary-read.js';
+import type { DataSource } from 'typeorm';
 import type { FlashPorts, FlashRow } from '../../modules/flash/public.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
-export function createFlashStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<FlashPorts, 'audit' | 'limit' | 'newId' | 'now'> {
+export function createFlashStore(source: DataSource, media: DriveFileMediaOptions): Omit<FlashPorts, 'audit' | 'limit' | 'newId' | 'now'> {
+	const manager = source.manager;
 	const flashes = manager.getRepository(MiFlash);
 	const row = (flash: MiFlash): FlashRow => ({ id: flash.id, userId: flash.userId, updatedAt: flash.updatedAt, title: flash.title, summary: flash.summary, script: flash.script, permissions: [...flash.permissions], likedCount: flash.likedCount, visibility: flash.visibility });
 	return {
@@ -40,7 +42,7 @@ export function createFlashStore(manager: EntityManager, media: DriveFileMediaOp
 		},
 		async insert(value) {
 			await flashes.insert(value);
-			return row(await flashes.findOneByOrFail({ id: value.id }));
+			return readFromPrimary(source, async primary => row(await primary.getRepository(MiFlash).findOneByOrFail({ id: value.id })));
 		},
 		async update(id, change) {
 			await flashes.update(id, change);

@@ -32,3 +32,8 @@ node --test scripts/invites-contract.test.mjs
 ## 独立レビュー後の追加比較
 
 初回の実測入力・receipt は `archive/initial-inputs.json` と `archive/initial-verification.json` へそのまま保存し、生ログの意味を変更していない。追加の固定本家ケースでは、件数確認中に分境界を越えた場合の ID/期限/code suffix と、一覧 SELECT 後に usedBy の User を削除して ticket が CASCADE 削除される場合の応答を比較する。新実装は creator/usedBy を本家と同じ SELECT で JOIN し、その取得済み User を描画へ渡す。別の制御試験では SELECT 後の creator 名前更新も応答へ混ぜないことを確認する。時刻は count 境界・ID生成・期限計算・code生成それぞれで読み直し、単体試験は各評価点の時計も別々に進める。
+
+
+### 保存直後の primary 読取（PR #667 review の同型修正）
+
+招待の insert 直後の再取得も、既存 `readFromPrimary` を通して primary に保存された行を返す。通常の find / list / UserLite 読取は既存の接続先を維持する。WAL 再生を止めた read-only physical standby と pool size 1 で、補正済みコードを返すこと、通常 find には新規行が見えないこと、次の primary SQL が実行できることを検証する。既存の Note の保存後読取と同じ限定的な差異で、一覧全体へ新しい read-after-write 保証を追加しない。[Flash と共通の実測](../flash/review-corrections.json)と[有限な差分](../flash/review-component.json)に新しい入力を結び、旧 invite receipt の hash とログは変更しない。
