@@ -724,3 +724,8 @@ This child evidence result does not complete posting or actor/effects work: #176
 `capability:server-stats`、serverStats channel、2秒計測責任、Service、timer の行を実装コミット `a693f51505` へ結び付けた。[固定本家7ケース・実測と差異](../server-stats/README.md)は source-method doubles と通常 HTTP 子の実 OS/PG/Redis/WS を分ける。近傍単体330件、process6件と build/typecheck/sync/shipping が成功した。単一 HTTP reader が Xev の stats/log 協調を置き換え、停止では開始済み取得を待ち、timer/購読を解除する。
 
 `enableServerMachineStats` は起動読取だけを検証し、管理 API の reader/writer が残るため partial。daemon 起動責任は ServerStats の Meta・NODE_ENV・MK_NO_DAEMONS 条件だけを検証したため partial。ServerStats/QueueStats の汎用プロセス間協調責任も partial を維持する。#529 の公開 status、他 daemon/stream、#138/#114 全体を完成とはしない。
+
+
+## 選択対象stream（#458 / #460）
+
+[userList・roleTimeline・antennaの比較](../stream/selection/README.md)に基づき、対象3channel・3責任・list timerをverifiedへ進め、製品revision `d93dfb8fee107d657b39301951ed0bf0540e3878` へ固定した。固定literal source75観測とlist timerの開始/更新/解除、新実装のstream単体393件、実HTTP/PG/Redis/WS20件（既存hashtag/stream lifetimeを含む）を区別する。hashtagは既存40観測の再実行と横断検証を追記した。所有・公開条件・membership変更・再pack・消失・切断/置換/停止と開始済readのdrainが範囲で、管理/閲覧API・他channel・親#185/#189/#114全体は未完了。保存済みwithRepliesのprojection漏れは本家どおり引き継ぎ、UF-023へ記録した。
