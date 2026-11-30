@@ -1,0 +1,16 @@
+{
+  "scope": "combined Flash and invite registry contains 51 entities",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "29bd56119a692ddc771def9b06f74b58287915e46b71dedd7879e42bf146a740",
+      "currentSha256": "42d0cfa86befd13c04bc292bded59d4ce4d0f102131ddd1a85d088e122cab5f5",
+      "patches": [
+        {
+          "offset": 6913,
+          "previous": "expect(source.entityMetadatas).toHaveLength(entities.length)",
+          "insert": "expect(source.entityMetadatas).toHaveLength(51)"
+        }
+      ]
+    }
+  }
+}
