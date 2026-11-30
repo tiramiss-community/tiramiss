@@ -1,0 +1,95 @@
+{
+  "baseline": "b084056d085e2adcf3dc2575d8836861c3ce87f0",
+  "files": {
+    "packages/backend-next/src/modules/stream/channel.ts": {
+      "previousSha256": "696adc9792fcce529b85a0de192261e125e3098ab9e66d91a9a63026b9bebbca",
+      "currentSha256": "dae54e064541b9cce0296153d8ee5cae585cf231722e5b19ec3869c814f77abd",
+      "patches": [
+        {
+          "offset": 471,
+          "previous": "",
+          "insert": "SelectionReader {\n\townsList(id: string, userId: string): Promise<boolean>;\n\tlistMemberships(id: string): Promise<ReadonlyMap<string, { withReplies: boolean | undefined }>>;\n\troleAvailable(id: string): Promise<boolean>;\n\townsAntenna(id: string, userId: string): Promise<boolean>;\n}\n\nexport interface Stream"
+        },
+        {
+          "offset": 783,
+          "previous": "",
+          "insert": "\n\tselection?: StreamSelectionReader;\n\t/** Start once immediately, then repeat; cancellation prevents later starts. */\n\trepeat?(callback: () => Promise<void>, milliseconds: number): () => void;"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/registry.ts": {
+      "previousSha256": "44d3a62980725dcc456faa1be0a2e1cffc4b48cde5b17ce3e981f5f3ad3e1e79",
+      "currentSha256": "51e20e7cb34650e6259a7905e3cb8d7af569a51f05291e77d1574fb1ad3f46a5",
+      "patches": [
+        {
+          "offset": 192,
+          "previous": "",
+          "insert": ".js';\nimport { createSelectionChannel } from './selection"
+        },
+        {
+          "offset": 894,
+          "previous": "",
+          "insert": ",\n\t\t...(['userList', 'roleTimeline', 'antenna'] as const).map(name => [name, createSelectionChannel(name, ports)] as const)"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/streaming-server.ts": {
+      "previousSha256": "c99539ceb98dd9508bb1ab71f87a6f5521ed5448a31bf593dd0185ed6ade25b9",
+      "currentSha256": "ee4cfd687ac121dbb79ff61132c1d5d3630cfdb925bcc84acccd9bb9e48c7d21",
+      "patches": [
+        {
+          "offset": 573,
+          "previous": "",
+          "insert": ", StreamSelectionReader"
+        },
+        {
+          "offset": 856,
+          "previous": "",
+          "insert": "\n\tselection?: StreamSelectionReader;"
+        },
+        {
+          "offset": 4933,
+          "previous": "",
+          "insert": "selection: options.ports.selection,\n\t\t\t\t\trepeat: (callback, milliseconds) => {\n\t\t\t\t\t\tif (closed || draining) {\n\t\t\t\t\t\t\treturn () => {};\n\t\t\t\t\t\t}\n\t\t\t\t\t\tbackground(callback());\n\t\t\t\t\t\tconst interval = setInterval(() => background(callback()), milliseconds);\n\t\t\t\t\t\treturn () => clearInterval(interval);\n\t\t\t\t\t},\n\t\t\t\t\t"
+        }
+      ]
+    },
+    "scripts/server-stats-contract.test.mjs": {
+      "previousSha256": "37f904fab6ea5d5b56763bea0991dd3f081a64602e913758ced765e36c570ada",
+      "currentSha256": "99d43ed626208f40ecf9b761e3535b197157c866f992934fa067a0210ef0c067",
+      "patches": [
+        {
+          "offset": 1480,
+          "previous": "",
+          "insert": "projectParallelInput(path, "
+        },
+        {
+          "offset": 1539,
+          "previous": "",
+          "insert": "), expected"
+        }
+      ]
+    },
+    "scripts/stats-channels-contract.test.mjs": {
+      "previousSha256": "de174f69a3e1b90bcea5510ba93554c9a68d9dbc09a6a8952562395931433413",
+      "currentSha256": "ea0f72f76534fb1fb0137b85cdd0517fe87053cefef7efe206665a263f15be66",
+      "patches": [
+        {
+          "offset": 253,
+          "previous": "",
+          "insert": "';\nimport { projectParallelInput } from './parallel-inputs.mjs"
+        },
+        {
+          "offset": 1895,
+          "previous": "",
+          "insert": "projectParallelInput(path, "
+        },
+        {
+          "offset": 1954,
+          "previous": "",
+          "insert": "), expected"
+        }
+      ]
+    }
+  }
+}

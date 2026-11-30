@@ -4350,10 +4350,12 @@
         "packages/backend-next/test/integration/hashtag-websocket.test.ts",
         "docs/superpowers/compatibility/stream/hashtag/README.md",
         "docs/superpowers/compatibility/stream/hashtag/source-cases.json",
-        "docs/superpowers/compatibility/stream/hashtag/upstream-probe.mjs"
+        "docs/superpowers/compatibility/stream/hashtag/upstream-probe.mjs",
+        "packages/backend-next/test/integration/selection-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/selection/README.md"
       ],
-      "note": "#459で公開hashtag channelを標準registryへ登録。OR of AND・NFKC query・可視性・匿名・mute/block・reply/renote・本文hide/反応補完・不正query拒否と切断を固定本家40観測と新実装の実HTTP投稿/PG/Redis/WSで検証。本家full server比較ではない。hashtag集計producer・他channel・#186/#189全体と投稿完成は範囲外。",
-      "evidenceRevision": "f3dde21c0610c5ace48724508a1e223312bf1cea"
+      "note": "#459で公開hashtag channelを標準registryへ登録。OR of AND・NFKC query・可視性・匿名・mute/block・reply/renote・本文hide/反応補完・不正query拒否と切断を固定本家40観測と新実装の実HTTP投稿/PG/Redis/WSで検証。本家full server比較ではない。hashtag集計producer・他channel・#186/#189全体と投稿完成は範囲外。 #460でselection三channelの固定75観測/実接続と合わせて既存hashtag40観測・実HTTP/WSを再実行した。",
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
     "api:hashtags/list": {
       "status": "verified",
@@ -5427,6 +5429,69 @@
       ],
       "evidenceRevision": "d68192415d69bed6e7da3adb7cc1dbb4b80f1309",
       "note": "#464: fixed-source38 service/endpoint/name cases with explicit doubles, unit405+composition19, ordinary authenticated HTTP/PG/isolated Redis39 (new27+existing read12), build/typecheck/sync/shipping PASS. update preserves pinned null-owner folder lookup, saves then self-pack then fileUpdated then current moderator sensitive audit with audit-start ID time; owner alwaysMarkNsfw and pack receive their invocation clocks; move-bulk filters owner and has no event. Source-method oracle is not a booted upstream HTTP/PG server; Role/Meta cache freshness and full Drive/channel #465/#188/#114 remain separate. docs/superpowers/compatibility/drive-file-update/README.md PR662: seven test/docs findings fixed; primary-only pack suggestion not applied because pinned ordinary lookup uses replica SELECT routing."
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:356": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/selection.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/selection.test.ts",
+        "packages/backend-next/test/integration/selection-websocket.test.ts",
+        "packages/backend-next/test/integration/selection-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/selection/README.md",
+        "docs/superpowers/compatibility/stream/selection/source-cases.json",
+        "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
+      ],
+      "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:359": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/selection.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/selection.test.ts",
+        "packages/backend-next/test/integration/selection-websocket.test.ts",
+        "packages/backend-next/test/integration/selection-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/selection/README.md",
+        "docs/superpowers/compatibility/stream/selection/source-cases.json",
+        "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
+      ],
+      "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:360": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/selection.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/selection.test.ts",
+        "packages/backend-next/test/integration/selection-websocket.test.ts",
+        "packages/backend-next/test/integration/selection-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/selection/README.md",
+        "docs/superpowers/compatibility/stream/selection/source-cases.json",
+        "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
+      ],
+      "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     }
   }
 }

@@ -10,12 +10,13 @@ import { createStreamConnection } from '../modules/stream/public.js';
 import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';
-import type { StreamFacts, StreamNote } from '../modules/stream/public.js';
+import type { StreamFacts, StreamNote, StreamSelectionReader } from '../modules/stream/public.js';
 import type { Logger } from './logger.js';
 import type { ServerStatsReader } from '../modules/server-stats/public.js';
 import type { QueueStatsReader } from '../modules/queue/public.js';
 
 export interface StreamingPorts {
+	selection?: StreamSelectionReader;
 	authenticate(token: string | null): Promise<{ userId: string; canReadAccount: boolean; isSuspended: boolean; tokenPermissions?: readonly string[] } | null>;
 	timelinePolicies(userId: string | null): Promise<{ ltlAvailable: boolean; gtlAvailable: boolean }>;
 	readFacts(userId: string | null): Promise<StreamFacts>;
@@ -115,6 +116,15 @@ export async function openStreamingServer(server: Server, options: {
 					}).catch(error => options.logger.error('streaming.event.failed', { error })));
 				};
 				const connection = createStreamConnection({
+					selection: options.ports.selection,
+					repeat: (callback, milliseconds) => {
+						if (closed || draining) {
+							return () => {};
+						}
+						background(callback());
+						const interval = setInterval(() => background(callback()), milliseconds);
+						return () => clearInterval(interval);
+					},
 					timelinePolicies: () => options.ports.timelinePolicies(userId),
 					facts: () => facts, tokenPermissions: actor?.tokenPermissions, now: Date.now, hidingFollowing: () => options.ports.hidingFollowing(userId), queueStats: options.queueStats, serverStats: options.serverStats,
 					send: value => {

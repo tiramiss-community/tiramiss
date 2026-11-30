@@ -6,4 +6,4 @@ export { createStreamConnection } from './connection.js';
 export { emptyStreamFacts, filterHomeNote, hideStreamNote, noteVisible } from './policy.js';
 export type { StreamFacts, StreamNote } from './policy.js';
 export { createStreamChannelRegistry } from './registry.js';
-export type { StreamPorts, StreamChannel, StreamChannelDefinition, StreamPublication } from './channel.js';
+export type { StreamSelectionReader, StreamPorts, StreamChannel, StreamChannelDefinition, StreamPublication } from './channel.js';

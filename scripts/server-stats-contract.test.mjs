@@ -26,7 +26,7 @@ test('serverStats literal source cases bind the pinned source and the full measu
 test('serverStats measured files bind current inputs and preserve only exact predecessor bytes', () => {
 	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
 	for (const [path, expected] of Object.entries(evidence.inputSha256)) {
-		assert.equal(hash(readFileSync(new URL(path, root))), expected, path);
+		assert.equal(hash(projectParallelInput(path, readFileSync(new URL(path, root)), expected)), expected, path);
 	}
 	const previous = JSON.parse(readFileSync(new URL('compatibility-predecessor.json', directory)));
 	for (const [path, binding] of Object.entries(previous.files)) {

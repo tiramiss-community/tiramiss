@@ -63,3 +63,4 @@
 | [UF-020](packages/backend/src/server/api/endpoints/admin/ad/list.md) | `server/api/endpoints/admin/ad/list.ts` | 非掲載広告の未来開始条件がカーソル範囲を越える | 引き継いだ（#540） | 未報告 |
 | [UF-021](packages/backend/src/server/api/endpoints/admin/ad/update.md) | `server/api/endpoints/admin/ad/update.ts` | 時刻0が更新されず空更新が内部エラーになる | 引き継いだ（#540） | 未報告 |
 | [UF-022](packages/backend/src/daemons/ServerStatsService.md) | `daemons/ServerStatsService.ts` | 計測 Promise の失敗が timer 呼出元で処理されない | 変えた（#467） | 未報告 |
+| [UF-023](packages/backend/src/server/api/stream/channels/user-list.md) | `server/api/stream/channels/user-list.ts` | membershipのprojectionにwithRepliesが含まれない | 引き継いだ（#458） | 未報告 |

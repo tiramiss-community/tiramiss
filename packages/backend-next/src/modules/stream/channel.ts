@@ -10,7 +10,17 @@ export function object(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+export interface StreamSelectionReader {
+	ownsList(id: string, userId: string): Promise<boolean>;
+	listMemberships(id: string): Promise<ReadonlyMap<string, { withReplies: boolean | undefined }>>;
+	roleAvailable(id: string): Promise<boolean>;
+	ownsAntenna(id: string, userId: string): Promise<boolean>;
+}
+
 export interface StreamPorts {
+	selection?: StreamSelectionReader;
+	/** Start once immediately, then repeat; cancellation prevents later starts. */
+	repeat?(callback: () => Promise<void>, milliseconds: number): () => void;
 	facts(): StreamFacts;
 	timelinePolicies?(): Promise<{ ltlAvailable: boolean; gtlAvailable: boolean }>;
 	hidingFollowing?(): Promise<ReadonlySet<string>>;

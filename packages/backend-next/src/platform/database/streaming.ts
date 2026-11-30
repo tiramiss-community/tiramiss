@@ -4,7 +4,7 @@
  */
 import { readStreamingTimelinePolicies } from './streaming-timeline-policies.js';
 import { settleAll } from '../settle-all.js';
-import { MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { emptyStreamFacts } from '../../modules/stream/public.js';
 import { readNotePlan, renderNote } from '../../modules/note/public.js';
 import { normalizeReaction } from '../../modules/note/public.js';
@@ -31,6 +31,16 @@ export function createStreamingReader(manager: EntityManager, redis: Redis, logg
 				isSuspended: caller.isSuspended,
 				tokenPermissions: caller.credential.native ? undefined : [...caller.credential.permissions],
 			};
+		},
+		selection: {
+			ownsList: (id: string, userId: string) => manager.getRepository(MiUserList).existsBy({ id, userId }),
+			async listMemberships(id: string) {
+				// Match upstream's projection: withReplies is absent even when enabled in storage.
+				const members = await manager.getRepository(MiUserListMembership).find({ where: { userListId: id }, select: { userId: true } });
+				return new Map(members.map(member => [member.userId, { withReplies: member.withReplies }]));
+			},
+			roleAvailable: (id: string) => manager.getRepository(MiRole).existsBy({ id, isPublic: true, isExplorable: true }),
+			ownsAntenna: (id: string, userId: string) => manager.getRepository(MiAntenna).existsBy({ id, userId }),
 		},
 		timelinePolicies: (userId: string | null) => readStreamingTimelinePolicies(manager, userId, options.createdAtFromId, Date.now()),
 		async readFacts(userId: string | null): Promise<StreamFacts> {

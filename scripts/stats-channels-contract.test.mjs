@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const root = new URL('../', import.meta.url);
 const directory = new URL('docs/superpowers/compatibility/stats-channels/', root);
@@ -33,7 +34,7 @@ test('joint stats corpus binds literal pinned source, both histories and all act
 test('joint stats measurements bind exact runtime, test and source inputs', () => {
 	const evidence = JSON.parse(readFileSync(new URL('current-evidence.json', directory)));
 	for (const [path, expected] of Object.entries(evidence.inputSha256)) {
-		assert.equal(hash(readFileSync(new URL(path, root))), expected, path);
+		assert.equal(hash(projectParallelInput(path, readFileSync(new URL(path, root)), expected)), expected, path);
 	}
 });
 
