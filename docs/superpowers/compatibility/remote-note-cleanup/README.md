@@ -10,6 +10,8 @@ cursor は通常 base Redis の既存 prefix 内 `cleanRemoteNotes:cursor`。job
 
 ## 比較
 
+[実測revision・入力hash・実行ログ・初回失敗](verification.json) は runtime `fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a` に固定する。共有入力の履歴は限定した [runtime-component.json](runtime-component.json) で復元し、過去の測定を今回の成功へ付け替えない。
+
 [corpus.json](corpus.json) の26入力と [observations.json](observations.json) は [source-probe.mjs](source-probe.mjs) が固定本家メソッドをASTからそのまま抽出し、実 PostgreSQL / Redis で実行した結果。NestのDI / logger / 時間とID codecを明示的に置換する。fixtureのIDは比較可能な数値文字列、生成境界は900、時刻復元はNumberで固定し、tree判定とcursorを単独比較する。production ID codecは通常worker process試験でaidxを使って検証する。本家full Nest起動 / HTTP比較ではない。
 
 参照tree / local / 期限 / pin / favorite / localとremote reaction / page / clip、無効 / 空 / 時間上限 / 有効設定変更、保存cursor / 期限外cursorを比較する。候補CTEへ `pg_sleep(0.2)` を挿入し、専用接続の50ms statement timeoutを実際に発生させて100→25→10の縮小・退避・末尾を比較する。削除直前に実参照を追加し、favorite CASCADE / reply SET NULL と、専用RESTRICT参照の23503、trigger由来P0001を観測する。

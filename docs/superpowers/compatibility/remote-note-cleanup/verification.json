@@ -1,0 +1,125 @@
+{
+  "productRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "environment": {
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "postgres": "18",
+    "redis": "8",
+    "composeProject": "tira-515",
+    "postgresPort": 55515,
+    "redisPort": 56515
+  },
+  "inputs": {
+    ".github/workflows/test-backend-next.yml": "a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a",
+    "docs/superpowers/compatibility/remote-note-cleanup/corpus.json": "2144b4b75c4e7d3709e531a8e7181fb4e0096c088eaab365f97c56ebda2f02b5",
+    "docs/superpowers/compatibility/remote-note-cleanup/observations.json": "76809812804cb6a9392bd6e57efd176d1c3926b1730f1b91be388e57c533abf0",
+    "docs/superpowers/compatibility/remote-note-cleanup/runtime-component.json": "512f80b1024ebccc027fdce2b870dadb17abd7d0eaece68360a08f404c0f177d",
+    "docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs": "4a6ad130733a5ba64edae36b61ef31e86094337f78adf1db92e6cc225b636428",
+    "packages/backend-next/src/composition/clean-remote-notes-job.ts": "7970067f32a63e3703d7db008432619e535dc6085e2d02f37e7a5850f863b895",
+    "packages/backend-next/src/composition/queue-workers.ts": "a5884b055b4105723576927a376b4c9a157f55b5a284acbdd69a26c0b83f8f64",
+    "packages/backend-next/src/modules/maintenance/public.ts": "625f4ec23b048d62b2f43835b54a098ec80c68061497149987343e12c09ae4a5",
+    "packages/backend-next/src/platform/connect-resources.ts": "41d730b5c0436f31f75050328813de8b3796e3000e706f68a6b4f4fa7c98bd92",
+    "packages/backend-next/src/platform/database/remote-note-cleanup.ts": "aff86080f45f8ca0ea5ff25a8cd1b7eab10de3ef49b1c39feaa15923b64bedf5",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "ade202ae2cdfe0fb7f31ca0f868308ef52d5d03047a842358d204ebe33f9a945",
+    "packages/backend-next/src/platform/job-queue/clean-remote-notes.ts": "7ef4cb6c4b1e0e82c00487a352f8fbbac08f14f78961cc23cde355026ac14e76",
+    "packages/backend-next/src/platform/job-queue/runtime.ts": "b733edfcb69bee420542f4248afc15675d12c2070ed036d53bb0608d3ed4382c",
+    "packages/backend-next/test/integration/announcement-archive.test.ts": "a5ad74b3c5b122fb5f593f966dc1c9e913eb290e6e19266b0184d813905a10e2",
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "614fcefa452309278eda099d885b12f7757db4a41648ab3d87c1c753bd318c34",
+    "packages/backend-next/test/processes/remote-note-cleanup.test.ts": "f21f77fc790c4f4325ad1cf28aa43de737555fceab74c76a4cc93295e4815cd6",
+    "packages/backend-next/test/unit/maintenance/clean-remote-notes.test.ts": "48445d48216a50fa61b7aaa0f3c112286555f180484b6eac4afa70f611e4d435",
+    "scripts/compatibility-inputs/remote-note-cleanup.json": "9f6fd7425ee4c19f0a3305e8903fdc930f10f2949aff34fc80fbd9fa29085d93"
+  },
+  "runs": [
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/remote-note-cleanup/source-probe.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 26,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/source.log",
+      "logSha256": "29f96870ea3c3fb18412f600001836ab31a35765c45ee2bde00a4c7cf4341a8c"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/maintenance/clean-remote-notes.test.ts test/unit/job-queue/business-jobs.test.ts test/unit/job-queue/runtime.test.ts test/unit/announcement-archive.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 29,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/unit.log",
+      "logSha256": "c7f818f10ddc7cdf13d063d154d4b2b11bdf38c073336460a181b3c104000b86"
+    },
+    {
+      "name": "integration",
+      "command": "pnpm --filter backend-next test:integration test/integration/remote-note-cleanup.test.ts test/integration/announcement-archive.test.ts test/integration/migrations.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 50,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/integration.log",
+      "logSha256": "0809ac12fbed24f20062204b22eceea0294899d774f0813b77a780bf0841d3d0"
+    },
+    {
+      "name": "process",
+      "command": "pnpm --filter backend-next test:process test/processes/remote-note-cleanup.test.ts test/processes/queue-runtime.test.ts",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": 20,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/process.log",
+      "logSha256": "99c4c48db47cea2ca91a68e6b5f82ee7b23aec0b9678d6047bbacf2471d04cb1"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 9cd6d27404",
+      "status": "PASS",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/shipping.log",
+      "logSha256": "9a3f1470cba6a62993f67fc93d0911ea008f72daf9a87e76942f10eb7fd3fddf"
+    }
+  ],
+  "initialFailures": [
+    {
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/process-initial.log",
+      "logSha256": "92462458a06cf31d37e2b9d5bd9383d819da1e3b7a8c6bd6d42a71e0131debde",
+      "reason": "Fixture port0 was rejected as INVALID_CONFIG; corrected to an allocated free port. Queue-runtime18 passed, two new process tests failed."
+    },
+    {
+      "log": "docs/superpowers/compatibility/remote-note-cleanup/logs/integration-initial.log",
+      "logSha256": "c65659f9fc44d493446e153deb03d722b771d80082ecdd16baeaaeec8390966e",
+      "reason": "Two archive assertions counted every system delayed job. Narrowed them to archiveAnnouncement after introducing a legitimate daily scheduler; 48 passed/2 failed."
+    }
+  ],
+  "limits": [
+    "Source methods run with real PG/Redis/BullMQ; Nest DI/logger/clock/ID codec are explicit bindings.",
+    "Normal aidx codec, HTTP-only scheduler, worker restart and progress/job logs are checked by process tests.",
+    "Shared full contract validation is recorded separately; historical product measurements are not renewed."
+  ]
+}

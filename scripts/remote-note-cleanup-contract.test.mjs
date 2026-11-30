@@ -43,3 +43,26 @@ test('remote cleanup preserves only exact shared predecessors and rejects furthe
 		assert.equal(projectParallelInput(path, changed, binding.previousSha256), changed);
 	}
 });
+
+test('remote cleanup measured inputs and successful logs remain tied to the immutable product revision', () => {
+	const receipt = JSON.parse(read(directory + 'verification.json'));
+	assert.equal(receipt.productRevision, 'fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a');
+	assert.equal(receipt.upstreamFullServerMeasured, false);
+	for (const [path, digest] of Object.entries(receipt.inputs)) {
+		assert.equal(hash(projectParallelInput(path, read(path), digest)), digest, path);
+		assert.equal(hash(execFileSync('git', ['show', `${receipt.productRevision}:${path}`])), digest, path);
+	}
+	assert.deepEqual(receipt.runs.map(row => row.name), ['sync', 'build', 'typecheck', 'source', 'unit', 'integration', 'process', 'shipping']);
+	for (const run of receipt.runs) {
+		assert.equal(run.status, 'PASS');
+		assert.equal(run.exitCode, 0);
+		const bytes = read(run.log);
+		assert.equal(hash(bytes), run.logSha256);
+		if (['unit', 'integration', 'process'].includes(run.name)) {
+			assert.match(bytes.toString(), new RegExp(`Tests\\s+${run.testCount} passed \\(${run.testCount}\\)`));
+			assert.doesNotMatch(bytes.toString(), /Tests.*failed/);
+		}
+	}
+	assert.deepEqual(receipt.runs.filter(row => row.testCount !== null).map(row => row.testCount), [26, 29, 50, 20]);
+	for (const failure of receipt.initialFailures) assert.equal(hash(read(failure.log)), failure.logSha256);
+});
