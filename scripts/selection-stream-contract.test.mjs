@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
 import { validateActorEmojiCacheEvidence } from './actor-emoji-cache-evidence.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
@@ -38,5 +40,19 @@ test('selection readers preserve archived actor bytes and reject prior, partial 
 	]) {
 		assert.notEqual(changed, current);
 		assert.throws(() => validateActorEmojiCacheEvidence(undefined, file => file === path ? Buffer.from(changed) : read(file), () => null), /measured current input drift/);
+	}
+});
+
+test('selection stream component patches preserve exact stats inputs and reject other current bytes', () => {
+	const record = JSON.parse(read('docs/superpowers/compatibility/stream/selection/compatibility-predecessor.json'));
+	const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+	for (const [path, binding] of Object.entries(record.files)) {
+		const current = read(path);
+		assert.equal(hash(current), binding.currentSha256, path);
+		const previous = projectParallelInput(path, current, binding.previousSha256);
+		assert.equal(hash(previous), binding.previousSha256, path);
+		assert.notEqual(hash(previous), binding.currentSha256, 'historical bytes are not current input');
+		const changed = Buffer.concat([current, Buffer.from('\n')]);
+		assert.equal(projectParallelInput(path, changed, binding.previousSha256), changed, path);
 	}
 });

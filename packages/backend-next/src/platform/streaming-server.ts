@@ -118,6 +118,9 @@ export async function openStreamingServer(server: Server, options: {
 				const connection = createStreamConnection({
 					selection: options.ports.selection,
 					repeat: (callback, milliseconds) => {
+						if (closed || draining) {
+							return () => {};
+						}
 						background(callback());
 						const interval = setInterval(() => background(callback()), milliseconds);
 						return () => clearInterval(interval);

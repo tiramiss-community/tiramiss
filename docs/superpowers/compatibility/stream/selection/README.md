@@ -27,3 +27,15 @@ BACKEND_NEXT_TEST_DB_PORT=55458 BACKEND_NEXT_TEST_REDIS_PORT=56458 \
 結果: stream単体393件、実依存20件（selection5件・hashtag1件・既存lifecycle14件）、build/typecheck・upstream sync・shippingが成功した。実測結果はPRの検証欄と合わせて確認する。PostgreSQLの既存query並列実行deprecationと、意図的な消失Noteの診断は正常系の成功と区別する。
 
 管理APIの再実装、list/Role/antennaの閲覧一覧API、他channel、#185/#189全体、投稿全体#176・切替#139の完了は含めない。
+
+
+## PR review follow-up
+
+返信先fixtureのuserId/user.idを揃えて固定source75件を再採取し、antenna packのID/閲覧者/detail引数も記録する。実WSでは指定宛先の本文がアンテナ所有者へ見えることを確認する。Redisの否定検証は同じpublication経路のbroadcastマーカーで待ち、membership変更は実DB find完了の観測とpromise継続の完了後に投稿する。socket closeはserver側interval数で同期し、所有確認中の停止後に初回membership取得が始まらないことをRED→GREENで検証する。
+
+重複したmembership取得は本家同様に完了順で適用する。後発の削除結果を適用した後、遅い先発の古い結果で次回pollまで元へ戻る場合がある。この挙動をsource timerと新実装の両方で再現した。開始順の連番guardは本家にない順序保証を追加するため、本件では導入しない。
+
+既存stats/serverStatsのreceiptは変更しない。`compatibility-predecessor.json` はbase `b084056d085e` から独立して増えたchannel契約・registry登録・selection timer接続と、既存guardが投影入口を使う差分だけを有限の逆patchとして固定し、既存の `projectParallelInput` に登録する。guardは新しい現在hash、patchの各byte、復元先hashを確認し、改変した現在入力を受け付けない。過去のstats測定を再実行したとは扱わず、既存stats動作の今回の回帰検証と区別する。
+
+
+今回のfollow-up実測はstream単体394件、実PG/Redis/WS25件/5files（selection6・hashtag1・既存lifecycle14・既存stats4）が成功した。build/typecheckとsource75再採取も成功した。root全契約の先行実行は891件中888成功・2失敗・1既存skipで完了し、残る二つのstats入力guardを有限patch登録後に再実行して成功した。actor証跡・stats・selection guardの関連33件も成功している。全契約の新head成功とCI成功は、この限定再検証だけから主張しない。

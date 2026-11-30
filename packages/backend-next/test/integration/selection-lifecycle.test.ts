@@ -13,7 +13,6 @@ import type { QueueStatsReader } from '../../src/modules/queue/public.js';
 import type { StreamingPorts } from '../../src/platform/streaming-server.js';
 
 const logger = { info() {}, error() {} };
-const delay = () => new Promise(resolve => setTimeout(resolve, 25));
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
@@ -90,7 +89,7 @@ test('real list subscriptions poll every five seconds and disconnect, replacemen
 		const closed = new Promise<void>(resolve => client.socket.once('close', () => resolve()));
 		client.socket.close();
 		await closed;
-		await delay();
+		await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
 		await vi.advanceTimersByTimeAsync(5000);
 		expect(reads).toBe(5);
 	} finally {
@@ -117,7 +116,7 @@ test('shutdown waits for the started membership read and prevents new polls', as
 		const closing = running.close().then(() => {
 			drained = true;
 		});
-		await delay();
+		await vi.waitFor(() => expect(vi.getTimerCount()).toBe(0));
 		expect(drained).toBe(false);
 		await vi.advanceTimersByTimeAsync(15000);
 		expect(reads).toBe(1);
@@ -126,6 +125,36 @@ test('shutdown waits for the started membership read and prevents new polls', as
 		expect(drained).toBe(true);
 	} finally {
 		members.resolve(new Map());
+		client.socket.terminate();
+		await running.close();
+	}
+});
+
+test('shutdown during list ownership lookup does not start membership reads after the lookup completes', async () => {
+	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+	const started = deferred<void>();
+	const ownership = deferred<boolean>();
+	let reads = 0;
+	const reader = selection(async () => {
+		reads++;
+		return new Map();
+	});
+	reader.ownsList = async () => {
+		started.resolve();
+		return ownership.promise;
+	};
+	const running = await start(ports({ selection: reader }));
+	const client = await connect(running.address);
+	try {
+		client.socket.send(JSON.stringify({ type: 'connect', body: { id: 'list', channel: 'userList', params: { listId: 'target' }, pong: true } }));
+		await started.promise;
+		const closing = running.close();
+		await vi.waitFor(() => expect(vi.getTimerCount()).toBe(0));
+		ownership.resolve(true);
+		await closing;
+		expect(reads).toBe(0);
+	} finally {
+		ownership.resolve(true);
 		client.socket.terminate();
 		await running.close();
 	}

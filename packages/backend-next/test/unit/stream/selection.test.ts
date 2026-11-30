@@ -23,13 +23,15 @@ for (const record of corpus.observations) {
 		const sent: unknown[] = [];
 		let available = input.available;
 		let packCalls = 0;
+		const packedIds: string[] = [];
 		let refresh: Promise<void> | undefined;
 		const ports: StreamPorts = {
 			facts: () => facts, now: () => Date.parse('2026-11-07T00:00:00.000Z'),
 			hidingFollowing: async () => new Set(Object.keys(original.hidingFollowing ?? original.following)),
 			send: value => sent.push(JSON.parse(JSON.stringify(value))),
-			repack: async () => {
+			repack: async id => {
 				packCalls++;
+				packedIds.push(id);
 				if (input.missingNote) {
 					throw new Error('MISSING_NOTE');
 				}
@@ -64,6 +66,11 @@ for (const record of corpus.observations) {
 		}
 		expect(sent).toEqual(record.sent);
 		expect(packCalls).toBe(record.packCalls);
+		expect(packedIds).toEqual(record.packArguments.map((call: { id: string }) => call.id));
+		for (const call of record.packArguments) {
+			expect(call.viewerId).toBe(facts.userId);
+			expect(call.detail).toBe(true);
+		}
 		stream.dispose();
 	});
 }
@@ -106,4 +113,36 @@ test('list membership refresh uses five seconds and disconnect, replacement and 
 	await refresh;
 	stream.dispose();
 	expect(scheduled.size).toBe(corpus.lifecycle.timersAfter);
+});
+
+test('overlapping list reads retain the fixed-source completion order', async () => {
+	const pending: ((value: ReadonlyMap<string, { withReplies: undefined }>) => void)[] = [];
+	let refresh!: () => Promise<void>;
+	const sent: any[] = [];
+	const stream = createStreamConnection({
+		facts: () => emptyStreamFacts('viewer'), now: () => 0, send: value => sent.push(value), repack: async () => null, reaction: async () => undefined,
+		selection: {
+			ownsList: async () => true,
+			listMemberships: () => new Promise(resolve => pending.push(resolve)),
+			roleAvailable: async () => true,
+			ownsAntenna: async () => true,
+		},
+		repeat: callback => {
+			refresh = callback;
+			return () => {};
+		},
+	});
+	await stream.receive({ type: 'connect', body: { id: 'list', channel: 'userList', params: { listId: 'target' } } });
+	const earlier = refresh();
+	const later = refresh();
+	const note = { id: 'n', userId: 'author', user: { id: 'author' }, visibility: 'public', text: 'hello', createdAt: '2026-11-07T00:00:00Z' } as StreamNote;
+	pending[1](new Map());
+	await later;
+	await stream.publish({ channel: 'notesStream', message: note });
+	expect(sent.map(value => value.body.body.userId)).toEqual(corpus.lifecycle.completionOrderSnapshots[0]);
+	pending[0](new Map([['author', { withReplies: undefined }]]));
+	await earlier;
+	await stream.publish({ channel: 'notesStream', message: note });
+	expect(sent.map(value => value.body.body.userId)).toEqual(corpus.lifecycle.completionOrderSnapshots[1]);
+	stream.dispose();
 });

@@ -11,6 +11,12 @@
       1
     ],
     "changedMembers": [],
+    "completionOrderSnapshots": [
+      [],
+      [
+        "author"
+      ]
+    ],
     "listenersAfter": [
       0,
       0
@@ -129,6 +135,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -191,6 +198,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -257,6 +265,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -323,6 +332,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -391,6 +401,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -459,6 +470,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -525,6 +537,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -622,6 +635,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -684,6 +698,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -753,6 +768,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -856,6 +872,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -949,6 +966,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1037,6 +1055,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1128,6 +1147,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1218,6 +1238,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1360,6 +1381,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1451,6 +1473,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1541,6 +1564,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1631,6 +1655,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1728,6 +1753,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1790,6 +1816,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1856,6 +1883,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1924,6 +1952,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -1992,6 +2021,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2058,6 +2088,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2124,6 +2155,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2186,6 +2218,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2255,6 +2288,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2324,6 +2358,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2417,6 +2452,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2558,6 +2594,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2702,6 +2739,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2792,6 +2830,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -2934,6 +2973,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3025,6 +3065,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3115,6 +3156,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3205,6 +3247,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3302,6 +3345,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3364,6 +3414,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3430,6 +3481,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3496,6 +3548,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -3564,6 +3617,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3632,6 +3692,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3698,6 +3765,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3795,6 +3869,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3857,6 +3938,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -3926,6 +4014,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4029,6 +4124,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4122,6 +4224,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4263,6 +4372,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4407,6 +4523,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4497,6 +4620,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4639,6 +4769,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4730,6 +4867,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4820,6 +4964,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4910,6 +5061,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -4974,6 +5132,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5040,6 +5199,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5105,6 +5265,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5205,6 +5366,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5292,6 +5454,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5432,6 +5595,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5484,10 +5648,8 @@
             "id": "r",
             "userId": "viewer",
             "user": {
-              "id": "author",
-              "host": null,
-              "requireSigninToViewContents": false,
-              "makeNotesHiddenBefore": null
+              "id": "viewer",
+              "host": null
             },
             "createdAt": "2026-11-06T23:59:00.000Z",
             "text": "text",
@@ -5543,10 +5705,8 @@
                 "id": "r",
                 "userId": "viewer",
                 "user": {
-                  "id": "author",
-                  "host": null,
-                  "requireSigninToViewContents": false,
-                  "makeNotesHiddenBefore": null
+                  "id": "viewer",
+                  "host": null
                 },
                 "createdAt": "2026-11-06T23:59:00.000Z",
                 "text": "text",
@@ -5573,6 +5733,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5714,6 +5875,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5780,6 +5942,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5846,6 +6009,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -5940,6 +6104,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6001,6 +6166,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6064,6 +6230,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6125,6 +6292,7 @@
       "accepted": true,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6183,6 +6351,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6246,6 +6415,7 @@
       "accepted": false,
       "sent": [],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     },
     {
@@ -6366,6 +6536,13 @@
         }
       ],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": null
     },
     {
@@ -6433,6 +6610,13 @@
       "accepted": true,
       "sent": [],
       "packCalls": 1,
+      "packArguments": [
+        {
+          "id": "note",
+          "viewerId": "viewer",
+          "detail": true
+        }
+      ],
       "error": "MISSING_NOTE"
     },
     {
@@ -6491,6 +6675,7 @@
         }
       ],
       "packCalls": 0,
+      "packArguments": [],
       "error": null
     }
   ]

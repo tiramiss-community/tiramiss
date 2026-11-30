@@ -225,8 +225,10 @@ async function observe(channel, id, changes = {}) {
 	const input = { facts: facts(), params: { listId: 'target', roleId: 'target', antennaId: 'target' }, payload: note(), owns: true, available: true, availableOnEvent: true, members: ['author'], ...changes };
 	const { c, sent, entity, hiding } = connection(input.facts);
 	let packCalls = 0;
-	entity.pack = async () => {
+	const packArguments = [];
+	entity.pack = async (noteId, viewer, options) => {
 		packCalls++;
+		packArguments.push({ id: noteId, viewerId: viewer?.id ?? null, detail: options.detail });
 		if (input.missingNote) {
 			throw new Error('MISSING_NOTE');
 		}
@@ -258,7 +260,7 @@ async function observe(channel, id, changes = {}) {
 		error = e.message;
 	}
 	ch.dispose();
-	observed.push({ id: `${channel}:${id}`, channel, input, accepted, sent, packCalls, error });
+	observed.push({ id: `${channel}:${id}`, channel, input, accepted, sent, packCalls, packArguments, error });
 }
 
 for (const channel of Object.keys(classes)) {
@@ -291,7 +293,7 @@ for (const [id, changes] of [
 	['files-present', { params: { listId: 'target', withFiles: true }, payload: note({ fileIds: ['file'] }) }],
 	['renotes-disabled', { params: { listId: 'target', withRenotes: false }, payload: note({ text: null, renoteId: 'r', renote: note({ id: 'r' }) }) }],
 	['quote-enabled', { params: { listId: 'target', withRenotes: false }, payload: note({ text: 'quote', renoteId: 'r', renote: note({ id: 'r' }) }) }],
-	['reply-to-me', { payload: note({ replyId: 'r', reply: note({ id: 'r', userId: 'viewer' }) }) }],
+	['reply-to-me', { payload: note({ replyId: 'r', reply: note({ id: 'r', userId: 'viewer', user: { id: 'viewer', host: null } }) }) }],
 	['self-reply', { payload: note({ replyId: 'r', reply: note({ id: 'r' }) }) }],
 ]) {
 	await observe('userList', id, changes);
@@ -323,6 +325,16 @@ const lifecycle = {
 memberUsers = [];
 await [...timers.values()][0].callback();
 lifecycle.changedMembers = Object.keys(lifecycleChannel.membershipsMap);
+const pendingReads = [];
+lifecycleChannel.userListMembershipsRepository.find = () => new Promise(resolve => pendingReads.push(resolve));
+const earlier = [...timers.values()][0].callback();
+const later = [...timers.values()][0].callback();
+pendingReads[1]([]);
+await later;
+lifecycle.completionOrderSnapshots = [Object.keys(lifecycleChannel.membershipsMap)];
+pendingReads[0]([{ userId: 'author' }]);
+await earlier;
+lifecycle.completionOrderSnapshots.push(Object.keys(lifecycleChannel.membershipsMap));
 lifecycleChannel.dispose();
 lifecycle.listenersAfter = [lifecycleContext.c.subscriber.listenerCount('notesStream'), lifecycleContext.c.subscriber.listenerCount('userListStream:target')];
 lifecycle.timersAfter = timers.size;
