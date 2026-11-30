@@ -4355,7 +4355,7 @@
         "docs/superpowers/compatibility/stream/selection/README.md"
       ],
       "note": "#459で公開hashtag channelを標準registryへ登録。OR of AND・NFKC query・可視性・匿名・mute/block・reply/renote・本文hide/反応補完・不正query拒否と切断を固定本家40観測と新実装の実HTTP投稿/PG/Redis/WSで検証。本家full server比較ではない。hashtag集計producer・他channel・#186/#189全体と投稿完成は範囲外。 #460でselection三channelの固定75観測/実接続と合わせて既存hashtag40観測・実HTTP/WSを再実行した。",
-      "evidenceRevision": "d93dfb8fee107d657b39301951ed0bf0540e3878"
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
     "api:hashtags/list": {
       "status": "verified",
@@ -5449,7 +5449,7 @@
         "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
-      "evidenceRevision": "d93dfb8fee107d657b39301951ed0bf0540e3878"
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
     "stream-channel:packages/backend/src/server/api/stream/Connection.ts:359": {
       "status": "verified",
@@ -5470,7 +5470,7 @@
         "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
-      "evidenceRevision": "d93dfb8fee107d657b39301951ed0bf0540e3878"
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
     "stream-channel:packages/backend/src/server/api/stream/Connection.ts:360": {
       "status": "verified",
@@ -5491,7 +5491,7 @@
         "docs/superpowers/compatibility/stream/selection/upstream-probe.mjs"
       ],
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
-      "evidenceRevision": "d93dfb8fee107d657b39301951ed0bf0540e3878"
+      "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     }
   }
 }

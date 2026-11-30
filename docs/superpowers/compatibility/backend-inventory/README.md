@@ -729,3 +729,6 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## 選択対象stream（#458 / #460）
 
 [userList・roleTimeline・antennaの比較](../stream/selection/README.md)に基づき、対象3channel・3責任・list timerをverifiedへ進め、製品revision `d93dfb8fee107d657b39301951ed0bf0540e3878` へ固定した。固定literal source75観測とlist timerの開始/更新/解除、新実装のstream単体393件、実HTTP/PG/Redis/WS20件（既存hashtag/stream lifetimeを含む）を区別する。hashtagは既存40観測の再実行と横断検証を追記した。所有・公開条件・membership変更・再pack・消失・切断/置換/停止と開始済readのdrainが範囲で、管理/閲覧API・他channel・親#185/#189/#114全体は未完了。保存済みwithRepliesのprojection漏れは本家どおり引き継ぎ、UF-023へ記録した。
+
+
+#664 review follow-up: selection行のevidenceRevisionを `37d644d2e086cd045a835fce0a4b6d9f05788b97` へ更新した。所有確認中の停止後にmembership取得を開始しないguard、Redis経路の否定検証barrier、実DB取得完了・server timer解除への同期、返信先fixtureの整合、antenna pack引数/指定宛先の比較を追加した。重複member取得の完了順適用は固定本家との比較を追加して維持する。最新のstream394件・実依存25件/5files・source75観測・build/typecheck/shipping、有限patchによる既存actor/stats証跡の保持と関連33検査が成功した。先行root実行891件の2stats失敗は別の有限patch登録と再検査で解消し、新head全契約/CIの成功はここから主張しない。
