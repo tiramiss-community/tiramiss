@@ -2,7 +2,8 @@
 
 [#135](https://github.com/tiramiss-community/tiramiss/issues/135) の形式・再現例。
 判断基準は [GOALS](../GOALS.md)、[基本設計 §16.3](../../superpowers/specs/2026-10-15-misskey-backend-redesign-design.md#163-取り込みと移植の進捗)。
-親 [#134](https://github.com/tiramiss-community/tiramiss/issues/134) の移植支援手順は #136 が所有する。
+親 [#134](https://github.com/tiramiss-community/tiramiss/issues/134) の移植支援手順は [porting-upstream-changes](../../../.claude/skills/porting-upstream-changes/SKILL.md)（#136）を使う。
+[機能差分の一巡と固定判断例](porting-136/verification.md) は、この形式を使った独立した手順検証である。
 この形式の完成、固定元の機械同期、個別契約の対応、製品全体のリリース許可はそれぞれ別に判定する。
 
 ## 記録の単位と保存先
