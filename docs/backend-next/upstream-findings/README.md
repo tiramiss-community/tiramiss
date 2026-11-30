@@ -63,3 +63,4 @@
 | [UF-020](packages/backend/src/server/api/endpoints/admin/ad/list.md) | `server/api/endpoints/admin/ad/list.ts` | 非掲載広告の未来開始条件がカーソル範囲を越える | 引き継いだ（#540） | 未報告 |
 | [UF-021](packages/backend/src/server/api/endpoints/admin/ad/update.md) | `server/api/endpoints/admin/ad/update.ts` | 時刻0が更新されず空更新が内部エラーになる | 引き継いだ（#540） | 未報告 |
 | [UF-022](packages/backend/src/daemons/ServerStatsService.md) | `daemons/ServerStatsService.ts` | 計測 Promise の失敗が timer 呼出元で処理されない | 変えた（#467） | 未報告 |
+| [UF-024](packages/backend/src/server/api/endpoints/pages/like.md) | `server/api/endpoints/pages/like.ts`・`unlike.ts` | Like行と独立した非待機件数更新の失敗で件数がずれる | 引き継いだ（失敗は診断、#421） | 未報告 |

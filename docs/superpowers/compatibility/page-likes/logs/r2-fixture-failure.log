@@ -1,0 +1,3068 @@
+$ vitest run --config vitest.integration.config.ts test/integration/page-likes.test.ts
+
+ RUN  v5.0.3 /tmp/tira-421-b084/packages/backend-next
+
+(node:161) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+i-pages-default TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-limit TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-since TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-until TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-both TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-dateuntil TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-dates TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-id-precedes-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-zero-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-default TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-limit TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-since TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-until TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-date TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-zero-date TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-default TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-limit TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-since TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-until TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-both TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-dateuntil TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-dates TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-id-precedes-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+users-pages-zero-date TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+unknown-user TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/users/pages.ts:57:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+featured-guest TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/pages/featured.ts:48:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+featured-viewer TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/pages/featured.ts:48:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-pages-extra-user TypeError: this.userEntityService.packMany is not a function
+    at PageEntityService.packMany (packages/backend/src/core/entities/PageEntityService.ts:104:55)
+    at default_1.handler (packages/backend/src/server/api/endpoints/i/pages.ts:56:49)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+i-page-likes-extra-user TypeError: this.driveFileEntityService.packMany is not a function
+    at PageEntityService.pack (packages/backend/src/core/entities/PageEntityService.ts:97:56)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async PageLikeEntityService.pack (packages/backend/src/core/entities/PageLikeEntityService.ts:31:19)
+    at async Promise.all (index 0)
+    at async execute (file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:93:20)
+    at async file:///tmp/tira-421-b084/docs/superpowers/compatibility/page-likes/source-probe.mjs:100:78
+ ❯ test/integration/page-likes.test.ts (58 tests | 39 failed) 6036ms
+   × normal HTTP and PG match pinned Page source: i-pages-default 113ms
+   × normal HTTP and PG match pinned Page source: i-pages-limit 50ms
+   × normal HTTP and PG match pinned Page source: i-pages-since 39ms
+   × normal HTTP and PG match pinned Page source: i-pages-until 24ms
+   × normal HTTP and PG match pinned Page source: i-pages-both 22ms
+   × normal HTTP and PG match pinned Page source: i-pages-date 31ms
+   × normal HTTP and PG match pinned Page source: i-pages-dateuntil 22ms
+   × normal HTTP and PG match pinned Page source: i-pages-dates 28ms
+   × normal HTTP and PG match pinned Page source: i-pages-id-precedes-date 25ms
+   × normal HTTP and PG match pinned Page source: i-pages-zero-date 32ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-default 34ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-limit 30ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-since 27ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-until 32ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-date 33ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-zero-date 28ms
+   × normal HTTP and PG match pinned Page source: users-pages-default 49ms
+   × normal HTTP and PG match pinned Page source: users-pages-limit 28ms
+   × normal HTTP and PG match pinned Page source: users-pages-since 36ms
+   × normal HTTP and PG match pinned Page source: users-pages-until 32ms
+   × normal HTTP and PG match pinned Page source: users-pages-both 32ms
+   × normal HTTP and PG match pinned Page source: users-pages-date 31ms
+   × normal HTTP and PG match pinned Page source: users-pages-dateuntil 29ms
+   × normal HTTP and PG match pinned Page source: users-pages-dates 27ms
+   × normal HTTP and PG match pinned Page source: users-pages-id-precedes-date 32ms
+   × normal HTTP and PG match pinned Page source: users-pages-zero-date 30ms
+   × normal HTTP and PG match pinned Page source: unknown-user 17ms
+   × normal HTTP and PG match pinned Page source: featured-guest 34ms
+   × normal HTTP and PG match pinned Page source: featured-viewer 39ms
+   × normal HTTP and PG match pinned Page source: like-row-failure 26ms
+   × normal HTTP and PG match pinned Page source: unlike-row-failure 23ms
+   × normal HTTP and PG match pinned Page source: like-parallel-same 25ms
+   × normal HTTP and PG match pinned Page source: pages-like-invalid 19ms
+   × normal HTTP and PG match pinned Page source: pages-unlike-invalid 16ms
+   × normal HTTP and PG match pinned Page source: i-pages-invalid 19ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-invalid 15ms
+   × normal HTTP and PG match pinned Page source: users-pages-invalid 17ms
+   × normal HTTP and PG match pinned Page source: i-pages-extra-user 28ms
+   × normal HTTP and PG match pinned Page source: i-page-likes-extra-user 29ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 39 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-default
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-zero-date
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-extra-user
+AssertionError: expected [ { status: 200, result: [ …(4) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:39.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfj2000000000",
++         "likedCount": 0,
++         "name": "page19",
++         "script": "",
++         "summary": null,
++         "title": "Page 19",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:38.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfia800000000",
++         "likedCount": 0,
++         "name": "page18",
++         "script": "",
++         "summary": null,
++         "title": "Page 18",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:37.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfhig00000000",
++         "likedCount": 0,
++         "name": "page17",
++         "script": "",
++         "summary": null,
++         "title": "Page 17",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
+          },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:36.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfgqo00000000",
++         "likedCount": 0,
++         "name": "page16",
++         "script": "",
++         "summary": null,
++         "title": "Page 16",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-limit
+AssertionError: expected [ { status: 200, result: [ …(2) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:39.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfj2000000000",
++         "likedCount": 0,
++         "name": "page19",
++         "script": "",
++         "summary": null,
++         "title": "Page 19",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:38.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfia800000000",
++         "likedCount": 0,
++         "name": "page18",
++         "script": "",
++         "summary": null,
++         "title": "Page 18",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
+          },
++         "userId": "bob",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-since
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-date
+AssertionError: expected [ { status: 200, result: [ …(4) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:36.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfgqo00000000",
++         "likedCount": 0,
++         "name": "page16",
++         "script": "",
++         "summary": null,
++         "title": "Page 16",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:37.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfhig00000000",
++         "likedCount": 0,
++         "name": "page17",
++         "script": "",
++         "summary": null,
++         "title": "Page 17",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:38.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfia800000000",
++         "likedCount": 0,
++         "name": "page18",
++         "script": "",
++         "summary": null,
++         "title": "Page 18",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
+          },
++         "userId": "bob",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:39.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfj2000000000",
++         "likedCount": 0,
++         "name": "page19",
++         "script": "",
++         "summary": null,
++         "title": "Page 19",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "bob",
++           "username": "bob",
++         },
++         "userId": "bob",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-until
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-both
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-dateuntil
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-dates
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-id-precedes-date
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: unknown-user
+AssertionError: expected [ { status: 200, result: [] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
+-     },
++     "result": [],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-default
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-zero-date
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-extra-user
+AssertionError: expected [ { status: 200, result: [ …(3) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "id": "9m2gg0sw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:32.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gfdnk00000000",
++           "isLiked": true,
++           "likedCount": 12,
++           "name": "page12",
++           "script": "",
++           "summary": null,
++           "title": "Page 12",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gftuw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:23.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf6pk00000000",
++           "isLiked": true,
++           "likedCount": 3,
++           "name": "page3",
++           "script": "",
++           "summary": null,
++           "title": "Page 3",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gfsbc00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:21.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf56000000000",
++           "isLiked": true,
++           "likedCount": 1,
++           "name": "page1",
++           "script": "",
++           "summary": null,
++           "title": "Page 1",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
+            },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-limit
+AssertionError: expected [ { status: 200, result: [ …(2) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "id": "9m2gg0sw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:32.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gfdnk00000000",
++           "isLiked": true,
++           "likedCount": 12,
++           "name": "page12",
++           "script": "",
++           "summary": null,
++           "title": "Page 12",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gftuw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:23.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf6pk00000000",
++           "isLiked": true,
++           "likedCount": 3,
++           "name": "page3",
++           "script": "",
++           "summary": null,
++           "title": "Page 3",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
+            },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-since
+AssertionError: expected [ { status: 200, result: [ …(2) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "id": "9m2gftuw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:23.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf6pk00000000",
++           "isLiked": true,
++           "likedCount": 3,
++           "name": "page3",
++           "script": "",
++           "summary": null,
++           "title": "Page 3",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gg0sw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:32.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gfdnk00000000",
++           "isLiked": true,
++           "likedCount": 12,
++           "name": "page12",
++           "script": "",
++           "summary": null,
++           "title": "Page 12",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
+            },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-until
+AssertionError: expected [ { status: 200, result: [ …(2) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "id": "9m2gftuw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:23.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf6pk00000000",
++           "isLiked": true,
++           "likedCount": 3,
++           "name": "page3",
++           "script": "",
++           "summary": null,
++           "title": "Page 3",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gfsbc00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:21.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf56000000000",
++           "isLiked": true,
++           "likedCount": 1,
++           "name": "page1",
++           "script": "",
++           "summary": null,
++           "title": "Page 1",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
+            },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-date
+AssertionError: expected [ { status: 200, result: [ …(3) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "id": "9m2gfsbc00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:21.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf56000000000",
++           "isLiked": true,
++           "likedCount": 1,
++           "name": "page1",
++           "script": "",
++           "summary": null,
++           "title": "Page 1",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gftuw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:23.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gf6pk00000000",
++           "isLiked": true,
++           "likedCount": 3,
++           "name": "page3",
++           "script": "",
++           "summary": null,
++           "title": "Page 3",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
++           },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++       {
++         "id": "9m2gg0sw00000000",
++         "page": {
++           "alignCenter": true,
++           "attachedFiles": [],
++           "content": [],
++           "createdAt": "2023-11-14T22:13:32.000Z",
++           "eyeCatchingImage": null,
++           "eyeCatchingImageId": null,
++           "font": "sans-serif",
++           "hideTitleWhenPinned": false,
++           "id": "9m2gfdnk00000000",
++           "isLiked": true,
++           "likedCount": 12,
++           "name": "page12",
++           "script": "",
++           "summary": null,
++           "title": "Page 12",
++           "updatedAt": "2023-11-14T22:13:20.000Z",
++           "user": {
++             "id": "alice",
++             "username": "alice",
+            },
++           "userId": "alice",
++           "variables": [],
++         },
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-default
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-zero-date
+AssertionError: expected [ { status: 200, result: [ …(10) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:35.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gffyw00000000",
++         "likedCount": 0,
++         "name": "page15",
++         "script": "",
++         "summary": null,
++         "title": "Page 15",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:30.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfc4000000000",
++         "likedCount": 10,
++         "name": "page10",
++         "script": "",
++         "summary": null,
++         "title": "Page 10",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:29.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfbc800000000",
++         "likedCount": 9,
++         "name": "page9",
++         "script": "",
++         "summary": null,
++         "title": "Page 9",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
+        },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-limit
+AssertionError: expected [ { status: 200, result: [ …(2) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:35.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gffyw00000000",
++         "likedCount": 0,
++         "name": "page15",
++         "script": "",
++         "summary": null,
++         "title": "Page 15",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-since
+AssertionError: expected [ { status: 200, result: [ …(9) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:29.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfbc800000000",
++         "likedCount": 9,
++         "name": "page9",
++         "script": "",
++         "summary": null,
++         "title": "Page 9",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:30.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfc4000000000",
++         "likedCount": 10,
++         "name": "page10",
++         "script": "",
++         "summary": null,
++         "title": "Page 10",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
+        },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:35.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gffyw00000000",
++         "likedCount": 0,
++         "name": "page15",
++         "script": "",
++         "summary": null,
++         "title": "Page 15",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-until
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-id-precedes-date
+AssertionError: expected [ { status: 200, result: [ …(8) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:22.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf5xs00000000",
++         "likedCount": 2,
++         "name": "page2",
++         "script": "",
++         "summary": null,
++         "title": "Page 2",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:21.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf56000000000",
++         "likedCount": 1,
++         "name": "page1",
++         "script": "",
++         "summary": null,
++         "title": "Page 1",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:20.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf4e800000000",
++         "likedCount": 0,
++         "name": "page0",
++         "script": "",
++         "summary": null,
++         "title": "Page 0",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-both
+AssertionError: expected [ { status: 200, result: [ …(5) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
+        },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-date
+AssertionError: expected [ { status: 200, result: [ …(7) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:29.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfbc800000000",
++         "likedCount": 9,
++         "name": "page9",
++         "script": "",
++         "summary": null,
++         "title": "Page 9",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:30.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfc4000000000",
++         "likedCount": 10,
++         "name": "page10",
++         "script": "",
++         "summary": null,
++         "title": "Page 10",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:35.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gffyw00000000",
++         "likedCount": 0,
++         "name": "page15",
++         "script": "",
++         "summary": null,
++         "title": "Page 15",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-dateuntil
+AssertionError: expected [ { status: 200, result: [ …(6) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:22.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf5xs00000000",
++         "likedCount": 2,
++         "name": "page2",
++         "script": "",
++         "summary": null,
++         "title": "Page 2",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:21.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf56000000000",
++         "likedCount": 1,
++         "name": "page1",
++         "script": "",
++         "summary": null,
++         "title": "Page 1",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:20.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf4e800000000",
++         "likedCount": 0,
++         "name": "page0",
++         "script": "",
++         "summary": null,
++         "title": "Page 0",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-dates
+AssertionError: expected [ { status: 200, result: [ …(6) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: featured-guest
+AssertionError: expected [ { status: 200, result: [ …(10) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:30.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfc4000000000",
++         "likedCount": 10,
++         "name": "page10",
++         "script": "",
++         "summary": null,
++         "title": "Page 10",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:29.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfbc800000000",
++         "likedCount": 9,
++         "name": "page9",
++         "script": "",
++         "summary": null,
++         "title": "Page 9",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
+        },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:22.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf5xs00000000",
++         "likedCount": 2,
++         "name": "page2",
++         "script": "",
++         "summary": null,
++         "title": "Page 2",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: featured-viewer
+AssertionError: expected [ { status: 200, result: [ …(10) ] } ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "error": {
+-       "code": "INTERNAL_ERROR",
++     "result": [
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:31.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfcvs00000000",
++         "isLiked": false,
++         "likedCount": 11,
++         "name": "page11",
++         "script": "",
++         "summary": null,
++         "title": "Page 11",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:30.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfc4000000000",
++         "isLiked": false,
++         "likedCount": 10,
++         "name": "page10",
++         "script": "",
++         "summary": null,
++         "title": "Page 10",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:29.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfbc800000000",
++         "isLiked": false,
++         "likedCount": 9,
++         "name": "page9",
++         "script": "",
++         "summary": null,
++         "title": "Page 9",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:28.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gfakg00000000",
++         "isLiked": false,
++         "likedCount": 8,
++         "name": "page8",
++         "script": "",
++         "summary": null,
++         "title": "Page 8",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:27.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf9so00000000",
++         "isLiked": false,
++         "likedCount": 7,
++         "name": "page7",
++         "script": "",
++         "summary": null,
++         "title": "Page 7",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:26.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf90w00000000",
++         "isLiked": false,
++         "likedCount": 6,
++         "name": "page6",
++         "script": "",
++         "summary": null,
++         "title": "Page 6",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:25.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf89400000000",
++         "isLiked": false,
++         "likedCount": 5,
++         "name": "page5",
++         "script": "",
++         "summary": null,
++         "title": "Page 5",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
+          },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:24.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf7hc00000000",
++         "isLiked": false,
++         "likedCount": 4,
++         "name": "page4",
++         "script": "",
++         "summary": null,
++         "title": "Page 4",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:23.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf6pk00000000",
++         "isLiked": true,
++         "likedCount": 3,
++         "name": "page3",
++         "script": "",
++         "summary": null,
++         "title": "Page 3",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++       {
++         "alignCenter": true,
++         "attachedFiles": [],
++         "content": [],
++         "createdAt": "2023-11-14T22:13:22.000Z",
++         "eyeCatchingImage": null,
++         "eyeCatchingImageId": null,
++         "font": "sans-serif",
++         "hideTitleWhenPinned": false,
++         "id": "9m2gf5xs00000000",
++         "isLiked": false,
++         "likedCount": 2,
++         "name": "page2",
++         "script": "",
++         "summary": null,
++         "title": "Page 2",
++         "updatedAt": "2023-11-14T22:13:20.000Z",
++         "user": {
++           "id": "alice",
++           "username": "alice",
++         },
++         "userId": "alice",
++         "variables": [],
++       },
++     ],
++     "status": 200,
+    },
+  ]
+
+ ❯ test/integration/page-likes.test.ts:127:35
+    125|    return row.error && ['INTERNAL_ERROR', 'INVALID_PARAM'].includes(ro…
+    126|   }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))…
+    127|   expect(normalizeError(results)).toEqual(normalizeError(expected.resu…
+       |                                   ^
+    128|   expect({
+    129|    likes: (await likes.find({ order: { pageId: 'ASC', userId: 'ASC' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: like-row-failure
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: unlike-row-failure
+AssertionError: expected 'server' to be Any<String> // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: 'server'
+Received: serializes to the same string
+
+ ❯ test/integration/page-likes.test.ts:118:29
+    116|    const body = response.status === 204 ? undefined : await response.j…
+    117|    if (body?.error) {
+    118|     expect(body.error.kind).toBe(['INVALID_PARAM', 'INTERNAL_ERROR'].i…
+       |                             ^
+    119|     delete body.error.kind;
+    120|    }
+ ❯ test/integration/page-likes.test.ts:115:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: like-parallel-same
+AssertionError: expected 'server' to be Any<String> // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: 'server'
+Received: serializes to the same string
+
+ ❯ test/integration/page-likes.test.ts:118:29
+    116|    const body = response.status === 204 ? undefined : await response.j…
+    117|    if (body?.error) {
+    118|     expect(body.error.kind).toBe(['INVALID_PARAM', 'INTERNAL_ERROR'].i…
+       |                             ^
+    119|     delete body.error.kind;
+    120|    }
+ ❯ test/integration/page-likes.test.ts:115:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/39]⎯
+
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: pages-like-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: pages-unlike-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-pages-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: i-page-likes-invalid
+ FAIL  test/integration/page-likes.test.ts > normal HTTP and PG match pinned Page source: users-pages-invalid
+AssertionError: expected 'client' to be Any<String> // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: 'client'
+Received: serializes to the same string
+
+ ❯ test/integration/page-likes.test.ts:118:29
+    116|    const body = response.status === 204 ? undefined : await response.j…
+    117|    if (body?.error) {
+    118|     expect(body.error.kind).toBe(['INVALID_PARAM', 'INTERNAL_ERROR'].i…
+       |                             ^
+    119|     delete body.error.kind;
+    120|    }
+ ❯ test/integration/page-likes.test.ts:115:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/39]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  39 failed | 19 passed (58)
+   Start at  20:45:05
+   Duration  9.64s (tests 63%, transform 26%, import 11%)
+
+  Transform  transforming modules took 2.49s · 26% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-421-b084/packages/backend-next
+

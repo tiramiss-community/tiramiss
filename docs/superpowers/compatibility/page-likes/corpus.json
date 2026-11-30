@@ -1,0 +1,896 @@
+{
+  "users": [
+    {
+      "id": "alice",
+      "username": "alice",
+      "usernameLower": "alice",
+      "host": null
+    },
+    {
+      "id": "bob",
+      "username": "bob",
+      "usernameLower": "bob",
+      "host": null
+    },
+    {
+      "id": "carol",
+      "username": "carol",
+      "usernameLower": "carol",
+      "host": null
+    }
+  ],
+  "pages": [
+    {
+      "id": "9m2gf4e800000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 0",
+      "name": "page0",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf56000000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 1",
+      "name": "page1",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 1,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf5xs00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 2",
+      "name": "page2",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 2,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf6pk00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 3",
+      "name": "page3",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 3,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf7hc00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 4",
+      "name": "page4",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 4,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf89400000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 5",
+      "name": "page5",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 5,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf90w00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 6",
+      "name": "page6",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 6,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gf9so00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 7",
+      "name": "page7",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 7,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfakg00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 8",
+      "name": "page8",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 8,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfbc800000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 9",
+      "name": "page9",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 9,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfc4000000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 10",
+      "name": "page10",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 10,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfcvs00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 11",
+      "name": "page11",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 11,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfdnk00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 12",
+      "name": "page12",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 12,
+      "visibility": "followers"
+    },
+    {
+      "id": "9m2gfefc00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 13",
+      "name": "page13",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 13,
+      "visibility": "specified"
+    },
+    {
+      "id": "9m2gff7400000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 14",
+      "name": "page14",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "specified"
+    },
+    {
+      "id": "9m2gffyw00000000",
+      "userId": "alice",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 15",
+      "name": "page15",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfgqo00000000",
+      "userId": "bob",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 16",
+      "name": "page16",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfhig00000000",
+      "userId": "bob",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 17",
+      "name": "page17",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfia800000000",
+      "userId": "bob",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 18",
+      "name": "page18",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    },
+    {
+      "id": "9m2gfj2000000000",
+      "userId": "bob",
+      "updatedAt": "2023-11-14T22:13:20.000Z",
+      "content": [],
+      "variables": [],
+      "title": "Page 19",
+      "name": "page19",
+      "summary": null,
+      "hideTitleWhenPinned": false,
+      "alignCenter": true,
+      "font": "sans-serif",
+      "script": "",
+      "eyeCatchingImageId": null,
+      "likedCount": 0,
+      "visibility": "public"
+    }
+  ],
+  "likes": [
+    {
+      "id": "9m2gfsbc00000000",
+      "pageId": "9m2gf56000000000",
+      "userId": "bob"
+    },
+    {
+      "id": "9m2gftuw00000000",
+      "pageId": "9m2gf6pk00000000",
+      "userId": "bob"
+    },
+    {
+      "id": "9m2gg0sw00000000",
+      "pageId": "9m2gfdnk00000000",
+      "userId": "bob"
+    }
+  ],
+  "cases": [
+    {
+      "id": "i-pages-default",
+      "endpoint": "i/pages",
+      "input": {},
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-limit",
+      "endpoint": "i/pages",
+      "input": {
+        "limit": 2
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-since",
+      "endpoint": "i/pages",
+      "input": {
+        "sinceId": "9m2gf6pk00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-until",
+      "endpoint": "i/pages",
+      "input": {
+        "untilId": "9m2gfakg00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-both",
+      "endpoint": "i/pages",
+      "input": {
+        "sinceId": "9m2gf5xs00000000",
+        "untilId": "9m2gfakg00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-date",
+      "endpoint": "i/pages",
+      "input": {
+        "sinceDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-dateuntil",
+      "endpoint": "i/pages",
+      "input": {
+        "untilDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-dates",
+      "endpoint": "i/pages",
+      "input": {
+        "sinceDate": 1700000002000,
+        "untilDate": 1700000008000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-id-precedes-date",
+      "endpoint": "i/pages",
+      "input": {
+        "untilId": "9m2gfakg00000000",
+        "sinceDate": 1700000100000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-zero-date",
+      "endpoint": "i/pages",
+      "input": {
+        "sinceDate": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-default",
+      "endpoint": "i/page-likes",
+      "input": {},
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-limit",
+      "endpoint": "i/page-likes",
+      "input": {
+        "limit": 2
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-since",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceId": "9m2gfsbc00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-until",
+      "endpoint": "i/page-likes",
+      "input": {
+        "untilId": "9m2gg0sw00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-both",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceId": "9m2gf5xs00000000",
+        "untilId": "9m2gfakg00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-date",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-dateuntil",
+      "endpoint": "i/page-likes",
+      "input": {
+        "untilDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-dates",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceDate": 1700000002000,
+        "untilDate": 1700000008000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-id-precedes-date",
+      "endpoint": "i/page-likes",
+      "input": {
+        "untilId": "9m2gfakg00000000",
+        "sinceDate": 1700000100000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-zero-date",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceDate": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-default",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-limit",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "limit": 2
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-since",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "sinceId": "9m2gf6pk00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-until",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "untilId": "9m2gfakg00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-both",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "sinceId": "9m2gf5xs00000000",
+        "untilId": "9m2gfakg00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-date",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "sinceDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-dateuntil",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "untilDate": 1700000005000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-dates",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "sinceDate": 1700000002000,
+        "untilDate": 1700000008000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-id-precedes-date",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "untilId": "9m2gfakg00000000",
+        "sinceDate": 1700000100000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-zero-date",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "alice",
+        "sinceDate": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unknown-user",
+      "endpoint": "users/pages",
+      "input": {
+        "userId": "missing"
+      },
+      "actor": null
+    },
+    {
+      "id": "featured-guest",
+      "endpoint": "pages/featured",
+      "input": {},
+      "actor": null
+    },
+    {
+      "id": "featured-viewer",
+      "endpoint": "pages/featured",
+      "input": {},
+      "actor": "bob"
+    },
+    {
+      "id": "like-normal",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "like-duplicate",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf56000000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "like-private",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gfefc00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "like-own",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gfhig00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "like-unknown",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "missing"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "like-row-failure",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob",
+      "fail": "row"
+    },
+    {
+      "id": "like-count-failure",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob",
+      "fail": "count"
+    },
+    {
+      "id": "unlike-normal",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gf56000000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unlike-not-liked",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unlike-private",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gfdnk00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unlike-own",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gfhig00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unlike-unknown",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "missing"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "unlike-row-failure",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gf56000000000"
+      },
+      "actor": "bob",
+      "fail": "row"
+    },
+    {
+      "id": "unlike-count-failure",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gf56000000000"
+      },
+      "actor": "bob",
+      "fail": "count"
+    },
+    {
+      "id": "like-parallel-same",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob",
+      "parallel": [
+        "bob",
+        "bob"
+      ]
+    },
+    {
+      "id": "like-parallel-distinct",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob",
+      "parallel": [
+        "bob",
+        "carol"
+      ]
+    },
+    {
+      "id": "pages-like-invalid",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "bad-id",
+        "userId": "bad-id",
+        "limit": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "pages-unlike-invalid",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "bad-id",
+        "userId": "bad-id",
+        "limit": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-invalid",
+      "endpoint": "i/pages",
+      "input": {
+        "pageId": "bad-id",
+        "userId": "bad-id",
+        "limit": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-invalid",
+      "endpoint": "i/page-likes",
+      "input": {
+        "pageId": "bad-id",
+        "userId": "bad-id",
+        "limit": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "users-pages-invalid",
+      "endpoint": "users/pages",
+      "input": {
+        "pageId": "bad-id",
+        "userId": "bad-id",
+        "limit": 0
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-pages-extra-user",
+      "endpoint": "i/pages",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "i-page-likes-extra-user",
+      "endpoint": "i/page-likes",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "own-private-pages",
+      "endpoint": "i/pages",
+      "input": {},
+      "actor": "alice"
+    },
+    {
+      "id": "liked-rows-both-cursors",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceId": "9m2gfsbc00000000",
+        "untilId": "9m2gg0sw00000000"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "liked-rows-date-cursors",
+      "endpoint": "i/page-likes",
+      "input": {
+        "sinceDate": 1700000030000,
+        "untilDate": 1700000042000
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "featured-ignores-pagination",
+      "endpoint": "pages/featured",
+      "input": {
+        "limit": 0,
+        "untilId": "bad-id"
+      },
+      "actor": "bob"
+    }
+  ]
+}
