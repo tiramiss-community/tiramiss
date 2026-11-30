@@ -363,12 +363,12 @@
   ],
   "likes": [
     {
-      "id": "9m2gfsbc00000000",
+      "id": "9m2gftuw00000000",
       "pageId": "9m2gf56000000000",
       "userId": "bob"
     },
     {
-      "id": "9m2gftuw00000000",
+      "id": "9m2gfsbc00000000",
       "pageId": "9m2gf6pk00000000",
       "userId": "bob"
     },
@@ -447,7 +447,7 @@
       "id": "i-pages-id-precedes-date",
       "endpoint": "i/pages",
       "input": {
-        "untilId": "9m2gfakg00000000",
+        "untilId": "9m2gfj2000000000",
         "sinceDate": 1700000100000
       },
       "actor": "bob"
@@ -528,7 +528,7 @@
       "id": "i-page-likes-id-precedes-date",
       "endpoint": "i/page-likes",
       "input": {
-        "untilId": "9m2gfakg00000000",
+        "untilId": "9m2gg0sw00000000",
         "sinceDate": 1700000100000
       },
       "actor": "bob"
@@ -891,6 +891,30 @@
         "untilId": "bad-id"
       },
       "actor": "bob"
+    },
+    {
+      "id": "unlike-parallel-same",
+      "endpoint": "pages/unlike",
+      "input": {
+        "pageId": "9m2gf56000000000"
+      },
+      "actor": "bob",
+      "parallel": [
+        "bob",
+        "bob"
+      ]
+    },
+    {
+      "id": "like-parallel-owner",
+      "endpoint": "pages/like",
+      "input": {
+        "pageId": "9m2gf4e800000000"
+      },
+      "actor": "bob",
+      "parallel": [
+        "bob",
+        "alice"
+      ]
     }
   ]
 }

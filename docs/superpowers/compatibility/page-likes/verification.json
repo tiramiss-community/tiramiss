@@ -2,17 +2,17 @@
   "scope": "page-likes-421",
   "baseRevision": "b084056d085e2adcf3dc2575d8836861c3ce87f0",
   "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-  "measurement": "R11 exact independent Page/favorite route components; runtime unchanged from R9",
+  "measurement": "R12 CodeRabbit fixture, barrier, source provenance and gate evidence review; product runtime unchanged",
   "nodeVersion": "v26.13.1",
   "measuredWorkingTree": true,
   "upstreamFullServerMeasured": false,
-  "sourceCases": 60,
-  "normalHttpPgCases": 62,
+  "sourceCases": 62,
+  "normalHttpPgCases": 64,
   "inputs": {
-    "docs/superpowers/compatibility/page-likes/README.md": "75ecafc5f037228b4c29a85c6cde4d71a658f03dcf2814a3a29f47d862b3fa75",
-    "docs/superpowers/compatibility/page-likes/corpus.json": "4154bb170ebbbd4fc0a1862c3b108b0a379a5c4a4cf382b4433aad1dc260a9f1",
-    "docs/superpowers/compatibility/page-likes/observations.json": "a04e9734e784c5f0d1baeb4863926d2d1ae2dae76025b5618c35c6eef73e2fa9",
-    "docs/superpowers/compatibility/page-likes/source-probe.mjs": "6686f9ef04deeb81a88edf5148297f2fbf7d2089621906ce2afcb3c6cf54143a",
+    "docs/superpowers/compatibility/page-likes/README.md": "c69e5d3e0708559cc1b72edd28b55de9898859cd884556fecd673ea9ce8784f5",
+    "docs/superpowers/compatibility/page-likes/corpus.json": "bdad6682e2314eb69fcf15fedb679236fa25413d3f4ab26ce896eb40ae1210b3",
+    "docs/superpowers/compatibility/page-likes/observations.json": "619718622f9010fb9874ecf62dd9e1368d87a69debfb4177c196b39364feddeb",
+    "docs/superpowers/compatibility/page-likes/source-probe.mjs": "008c59f7369c6c58d9782e380ef133a436dc5b3de00f7e44155d2f817e3bd4b2",
     "packages/backend-next/src/composition/pages-http.ts": "c4444dc75d791014ceda89cdc643f06104afb41d38e01164e51927f13040c22c",
     "packages/backend-next/src/http/pages-api.ts": "34ed3690469cae5f560673d46899c9d52886fd9d276b27da47ff14401bd7a06a",
     "packages/backend-next/src/modules/page/interactions.ts": "319ffb28b1ebc3a638069d8de63f815e39fc493e3c9542d0ccfdbab310756be1",
@@ -20,11 +20,11 @@
     "packages/backend-next/src/modules/page/public.ts": "1c023df4b6392afe6f88404cacd1cfb7a6a977f9ce49d4cc877dd7d35ad170aa",
     "packages/backend-next/src/modules/page/read.ts": "3caaab1325c173b263d737f19c37eb85e4e5a554841e6613398990a6342f7a8e",
     "packages/backend-next/src/platform/database/pages.ts": "a7b4ecb6b4646c9abae3be2922d8d6b20cada2773d224c5f83f86deba3a0ba35",
-    "packages/backend-next/test/integration/page-likes.test.ts": "59a12e98af40b4135dbb5e36460dff0c664beef41c383d9c21860327ecfd7b5f",
+    "packages/backend-next/test/integration/page-likes.test.ts": "bba7ff3e4ef51765ded8b6c787993cf21a5c523bc8d265b9449259961566fe5b",
     "packages/backend-next/test/unit/page/interactions.test.ts": "80dd8493e77f23df9f1b6561f3b960fb5fabd234a31b203013ceef012528474d",
-    "packages/backend-next/test/unit/page/likes-source.test.ts": "3f63acd624222a28afda42f6522ba417999c60e08328104748a6029785ee890e",
+    "packages/backend-next/test/unit/page/likes-source.test.ts": "34951840682aa65bc0c71e0b93da9d59bc7e73185fcdc4902068491e6e997547",
     "packages/backend-next/test/unit/page/lists.test.ts": "4d86602651520303b1792560e6d4b0fd2f265131ebd944962e4b5f03d065a6bd",
-    "scripts/page-likes-contract.test.mjs": "ca61af03dde538e30e26ab2d165fc3b431dce99eea3232d0bad875f795e6c179",
+    "scripts/page-likes-contract.test.mjs": "e7ecc07b192f725f2217e5930f05fa0e8db33671b173b359c38b7da227e4b38f",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
     "scripts/compatibility-inputs/page-likes.json": "619987ea18ed0af12d897da682af40f2c83fb76e29847309a36f0f0ddfd8956d",
     "docs/superpowers/compatibility/page-likes/route-component.json": "84341e2bdb779a525c1ce660f8ebd7a749fd9ad6ce48f5613444191452eee184",
@@ -538,7 +538,44 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/page-likes/logs/r11-shipping.log",
       "logSha256": "61801c3f7043297a1e6e6d7183221b5531a687545a594cc765665a188e25356c"
+    },
+    {
+      "name": "r12-imported-source-write",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-imported-source-write.log",
+      "logSha256": "170201eb4d004567b79a85f9de240fb4efb4eeba0bd22247ef95f57e76979c5b"
+    },
+    {
+      "name": "r12-imported-source-check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-imported-source-check.log",
+      "logSha256": "0ed46b91742d09ce55b86f60a8c241f0b6ffa497b5a0886566a9a9f69f2af8a2"
+    },
+    {
+      "name": "r12-unit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-unit.log",
+      "logSha256": "3a62c536813b302312768ebd53a04cbb842db95f82fa50beed2988a999995340"
+    },
+    {
+      "name": "r12-typecheck",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "r12-contracts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-contracts.log",
+      "logSha256": "b210bcb2fa07f2fe089777a4ea412648e56cc312a9dc160ba4667a6321b9f889"
+    },
+    {
+      "name": "r12-shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/page-likes/logs/r12-shipping.log",
+      "logSha256": "61801c3f7043297a1e6e6d7183221b5531a687545a594cc765665a188e25356c"
     }
   ],
-  "r9ReceiptRevision": "243389f42fef2f05b74eefb905a2a3937bcdcab5"
+  "r9ReceiptRevision": "243389f42fef2f05b74eefb905a2a3937bcdcab5",
+  "previousReceiptRevision": "a542c49be152b903189428296ede8dc1f5607336"
 }

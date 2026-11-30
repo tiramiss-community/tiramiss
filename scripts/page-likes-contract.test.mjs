@@ -19,10 +19,14 @@ test('Page like observations bind every fixed source module and the shared corpu
 	assert.equal(observations.corpusSha256, hash(read(directory + 'corpus.json')));
 	assert.deepEqual(observations.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
+	for (const path of ['core/IdService.ts', 'core/QueryService.ts', 'core/entities/PageEntityService.ts', 'core/entities/PageLikeEntityService.ts', 'core/entities/DriveFileEntityService.ts', ...['pages/like', 'pages/unlike', 'pages/featured', 'i/pages', 'i/page-likes', 'users/pages'].map(name => `server/api/endpoints/${name}.ts`)]) {
+		assert(observations.manifest.some(row => row.path === 'packages/backend/src/' + path), `missing required source module: ${path}`);
+	}
+	const sourceRoot = process.env.BACKEND_NEXT_UPSTREAM_PATH ?? new URL('../', import.meta.url).pathname;
 	for (const row of observations.manifest) {
-		const bytes = execFileSync('git', ['show', `${observations.upstreamCommit}:${row.path}`]);
+		const bytes = execFileSync('git', ['-C', sourceRoot, 'show', `${observations.upstreamCommit}:${row.path}`]);
 		assert.equal(hash(bytes), row.sha256, row.path);
-		assert.equal(execFileSync('git', ['rev-parse', `${observations.upstreamCommit}:${row.path}`]).toString().trim(), row.gitBlob);
+		assert.equal(execFileSync('git', ['-C', sourceRoot, 'rev-parse', `${observations.upstreamCommit}:${row.path}`]).toString().trim(), row.gitBlob);
 	}
 	assert.deepEqual(observations.meta.map(row => row.name).sort(), ['i/page-likes', 'i/pages', 'pages/featured', 'pages/like', 'pages/unlike', 'users/pages']);
 });

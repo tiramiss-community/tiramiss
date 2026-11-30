@@ -39,7 +39,7 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: token(user.id) })));
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
 		const observed = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname, '--pg'], {
-			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
 			env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
 		});
 		if (process.env.PAGE_LIKES_WRITE_OBSERVATIONS === '1') {
@@ -111,7 +111,7 @@ for (const c of corpus.cases) {
 		const start = diagnostics.length;
 		let responses: Response[];
 		try {
-			responses = await Promise.all((c.parallel ?? [c.actor]).map(actor => call(c.endpoint, c.input, actor ? token(actor) : null)));
+			responses = await Promise.all((c.parallel ?? [c.actor]).map(actor => call(c.endpoint, c.input, actor ? token(actor) : null).finally(release)));
 			await drainHttpAppWork(app);
 		} finally {
 			spy?.mockRestore();
@@ -175,6 +175,9 @@ test('required credentials, app scopes, suspended and moved gate precede input; 
 	await resources.dataSource.getRepository(MiApp).update('pageapp', { permission: [] });
 	await resources.dataSource.getRepository(MiAccessToken).update('pagetoken', { permission: ['write:page-likes'] });
 	expect(await (await call('pages/unlike', { pageId }, 'page-app-hash')).json()).toHaveProperty('error.code', 'PERMISSION_DENIED');
+	const scopeBeforeInput = await call('pages/unlike', {}, 'page-app-hash');
+	expect(scopeBeforeInput.status).toBe(403);
+	expect(await scopeBeforeInput.json()).toHaveProperty('error.code', 'PERMISSION_DENIED');
 	await resources.dataSource.getRepository(MiUser).update('bob', { isSuspended: true, movedToUri: 'https://elsewhere/users/bob' });
 	for (const bearer of [token('bob'), 'page-app-hash']) {
 		const response = await call('pages/unlike', {}, bearer);

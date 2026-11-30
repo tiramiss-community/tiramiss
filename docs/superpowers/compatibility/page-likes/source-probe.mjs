@@ -87,8 +87,9 @@ try {
   }
   let reads = 0, release;
   const barrier = new Promise(resolve => {release=resolve;});
-  const originalExists = likes.exists.bind(likes);
-  if (c.parallel) likes.exists = async (...args) => { const exists = await originalExists(...args); if (++reads === c.parallel.length) release(); await barrier; return exists; };
+  const readMethod = c.endpoint === 'pages/unlike' ? 'findOneBy' : 'exists';
+  const originalRead = likes[readMethod].bind(likes);
+  if (c.parallel) likes[readMethod] = async (...args) => { const exists = await originalRead(...args); if (++reads === c.parallel.length) release(); await barrier; return exists; };
   async function execute(actor) {
    const endpoint = endpoints.get(c.endpoint), input = structuredClone(c.input);
    try {
@@ -98,11 +99,14 @@ try {
    } catch (error) {
     assert(error.id || (c.fail && error.code === 'P0001') || (c.parallel && error.code === '23505'), `unexpected source failure in ${c.id}: ${error.stack}`);
     return error.code && error.id ? {error:{code:error.code,id:error.id,message:error.message}} : {error:{code:'INTERNAL_ERROR'}};
+   } finally {
+    // An operation rejected before the read barrier must release its waiting peer.
+    if (c.parallel) release();
    }
   }
   const results = (c.parallel ? await Promise.all(c.parallel.map(execute)) : [await execute(c.actor)]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
   await Promise.all(pending.splice(0));
-  likes.exists = originalExists;
+  likes[readMethod] = originalRead;
   if (c.fail) {
    await database.query(`DROP TRIGGER page_like_probe_failure ON ${c.fail === 'count' ? 'page' : 'page_like'}`);
    await database.query('DROP FUNCTION fail_page_like_probe()');

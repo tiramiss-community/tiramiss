@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "corpusSha256": "4154bb170ebbbd4fc0a1862c3b108b0a379a5c4a4cf382b4433aad1dc260a9f1",
+  "corpusSha256": "bdad6682e2314eb69fcf15fedb679236fa25413d3f4ab26ce896eb40ae1210b3",
   "manifest": [
     {
       "path": "packages/backend/src/core/entities/PageEntityService.ts",
@@ -1591,7 +1591,77 @@
       "results": [
         {
           "status": 200,
-          "result": []
+          "result": [
+            {
+              "id": "9m2gfia800000000",
+              "createdAt": "2023-11-14T22:13:38.000Z",
+              "updatedAt": "2023-11-14T22:13:20.000Z",
+              "userId": "bob",
+              "user": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "content": [],
+              "variables": [],
+              "title": "Page 18",
+              "name": "page18",
+              "summary": null,
+              "hideTitleWhenPinned": false,
+              "alignCenter": true,
+              "font": "sans-serif",
+              "script": "",
+              "eyeCatchingImageId": null,
+              "eyeCatchingImage": null,
+              "attachedFiles": [],
+              "likedCount": 0
+            },
+            {
+              "id": "9m2gfhig00000000",
+              "createdAt": "2023-11-14T22:13:37.000Z",
+              "updatedAt": "2023-11-14T22:13:20.000Z",
+              "userId": "bob",
+              "user": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "content": [],
+              "variables": [],
+              "title": "Page 17",
+              "name": "page17",
+              "summary": null,
+              "hideTitleWhenPinned": false,
+              "alignCenter": true,
+              "font": "sans-serif",
+              "script": "",
+              "eyeCatchingImageId": null,
+              "eyeCatchingImage": null,
+              "attachedFiles": [],
+              "likedCount": 0
+            },
+            {
+              "id": "9m2gfgqo00000000",
+              "createdAt": "2023-11-14T22:13:36.000Z",
+              "updatedAt": "2023-11-14T22:13:20.000Z",
+              "userId": "bob",
+              "user": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "content": [],
+              "variables": [],
+              "title": "Page 16",
+              "name": "page16",
+              "summary": null,
+              "hideTitleWhenPinned": false,
+              "alignCenter": true,
+              "font": "sans-serif",
+              "script": "",
+              "eyeCatchingImageId": null,
+              "eyeCatchingImage": null,
+              "attachedFiles": [],
+              "likedCount": 0
+            }
+          ]
         }
       ],
       "state": {
@@ -1931,33 +2001,6 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 3",
-                "name": "page3",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 3,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gfsbc00000000",
-              "page": {
                 "id": "9m2gf56000000000",
                 "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -1979,6 +2022,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
                 "isLiked": true
               }
             }
@@ -2121,8 +2191,8 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
+                "id": "9m2gf56000000000",
+                "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
                 "userId": "alice",
                 "user": {
@@ -2131,8 +2201,8 @@
                 },
                 "content": [],
                 "variables": [],
-                "title": "Page 3",
-                "name": "page3",
+                "title": "Page 1",
+                "name": "page1",
                 "summary": null,
                 "hideTitleWhenPinned": false,
                 "alignCenter": true,
@@ -2141,7 +2211,7 @@
                 "eyeCatchingImageId": null,
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
-                "likedCount": 3,
+                "likedCount": 1,
                 "isLiked": true
               }
             }
@@ -2257,8 +2327,8 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
+                "id": "9m2gf56000000000",
+                "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
                 "userId": "alice",
                 "user": {
@@ -2267,8 +2337,8 @@
                 },
                 "content": [],
                 "variables": [],
-                "title": "Page 3",
-                "name": "page3",
+                "title": "Page 1",
+                "name": "page1",
                 "summary": null,
                 "hideTitleWhenPinned": false,
                 "alignCenter": true,
@@ -2277,7 +2347,7 @@
                 "eyeCatchingImageId": null,
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
-                "likedCount": 3,
+                "likedCount": 1,
                 "isLiked": true
               }
             },
@@ -2420,33 +2490,6 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 3",
-                "name": "page3",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 3,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gfsbc00000000",
-              "page": {
                 "id": "9m2gf56000000000",
                 "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -2468,6 +2511,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
                 "isLiked": true
               }
             }
@@ -2691,33 +2761,6 @@
             {
               "id": "9m2gfsbc00000000",
               "page": {
-                "id": "9m2gf56000000000",
-                "createdAt": "2023-11-14T22:13:21.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 1",
-                "name": "page1",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 1,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gftuw00000000",
-              "page": {
                 "id": "9m2gf6pk00000000",
                 "createdAt": "2023-11-14T22:13:23.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -2739,6 +2782,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 3,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gftuw00000000",
+              "page": {
+                "id": "9m2gf56000000000",
+                "createdAt": "2023-11-14T22:13:21.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 1",
+                "name": "page1",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 1,
                 "isLiked": true
               }
             },
@@ -3093,7 +3163,62 @@
       "results": [
         {
           "status": 200,
-          "result": []
+          "result": [
+            {
+              "id": "9m2gftuw00000000",
+              "page": {
+                "id": "9m2gf56000000000",
+                "createdAt": "2023-11-14T22:13:21.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 1",
+                "name": "page1",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
+                "isLiked": true
+              }
+            }
+          ]
         }
       ],
       "state": {
@@ -3232,33 +3357,6 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 3",
-                "name": "page3",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 3,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gfsbc00000000",
-              "page": {
                 "id": "9m2gf56000000000",
                 "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -3280,6 +3378,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
                 "isLiked": true
               }
             }
@@ -9447,33 +9572,6 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 3",
-                "name": "page3",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 3,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gfsbc00000000",
-              "page": {
                 "id": "9m2gf56000000000",
                 "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -9495,6 +9593,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
                 "isLiked": true
               }
             }
@@ -9949,8 +10074,8 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
+                "id": "9m2gf56000000000",
+                "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
                 "userId": "alice",
                 "user": {
@@ -9959,8 +10084,8 @@
                 },
                 "content": [],
                 "variables": [],
-                "title": "Page 3",
-                "name": "page3",
+                "title": "Page 1",
+                "name": "page1",
                 "summary": null,
                 "hideTitleWhenPinned": false,
                 "alignCenter": true,
@@ -9969,7 +10094,7 @@
                 "eyeCatchingImageId": null,
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
-                "likedCount": 3,
+                "likedCount": 1,
                 "isLiked": true
               }
             }
@@ -10112,33 +10237,6 @@
             {
               "id": "9m2gftuw00000000",
               "page": {
-                "id": "9m2gf6pk00000000",
-                "createdAt": "2023-11-14T22:13:23.000Z",
-                "updatedAt": "2023-11-14T22:13:20.000Z",
-                "userId": "alice",
-                "user": {
-                  "id": "alice",
-                  "username": "alice"
-                },
-                "content": [],
-                "variables": [],
-                "title": "Page 3",
-                "name": "page3",
-                "summary": null,
-                "hideTitleWhenPinned": false,
-                "alignCenter": true,
-                "font": "sans-serif",
-                "script": "",
-                "eyeCatchingImageId": null,
-                "eyeCatchingImage": null,
-                "attachedFiles": [],
-                "likedCount": 3,
-                "isLiked": true
-              }
-            },
-            {
-              "id": "9m2gfsbc00000000",
-              "page": {
                 "id": "9m2gf56000000000",
                 "createdAt": "2023-11-14T22:13:21.000Z",
                 "updatedAt": "2023-11-14T22:13:20.000Z",
@@ -10160,6 +10258,33 @@
                 "eyeCatchingImage": null,
                 "attachedFiles": [],
                 "likedCount": 1,
+                "isLiked": true
+              }
+            },
+            {
+              "id": "9m2gfsbc00000000",
+              "page": {
+                "id": "9m2gf6pk00000000",
+                "createdAt": "2023-11-14T22:13:23.000Z",
+                "updatedAt": "2023-11-14T22:13:20.000Z",
+                "userId": "alice",
+                "user": {
+                  "id": "alice",
+                  "username": "alice"
+                },
+                "content": [],
+                "variables": [],
+                "title": "Page 3",
+                "name": "page3",
+                "summary": null,
+                "hideTitleWhenPinned": false,
+                "alignCenter": true,
+                "font": "sans-serif",
+                "script": "",
+                "eyeCatchingImageId": null,
+                "eyeCatchingImage": null,
+                "attachedFiles": [],
+                "likedCount": 3,
                 "isLiked": true
               }
             }
@@ -10534,6 +10659,230 @@
           {
             "id": "9m2gf4e800000000",
             "likedCount": 0
+          },
+          {
+            "id": "9m2gf56000000000",
+            "likedCount": 1
+          },
+          {
+            "id": "9m2gf5xs00000000",
+            "likedCount": 2
+          },
+          {
+            "id": "9m2gf6pk00000000",
+            "likedCount": 3
+          },
+          {
+            "id": "9m2gf7hc00000000",
+            "likedCount": 4
+          },
+          {
+            "id": "9m2gf89400000000",
+            "likedCount": 5
+          },
+          {
+            "id": "9m2gf90w00000000",
+            "likedCount": 6
+          },
+          {
+            "id": "9m2gf9so00000000",
+            "likedCount": 7
+          },
+          {
+            "id": "9m2gfakg00000000",
+            "likedCount": 8
+          },
+          {
+            "id": "9m2gfbc800000000",
+            "likedCount": 9
+          },
+          {
+            "id": "9m2gfc4000000000",
+            "likedCount": 10
+          },
+          {
+            "id": "9m2gfcvs00000000",
+            "likedCount": 11
+          },
+          {
+            "id": "9m2gfdnk00000000",
+            "likedCount": 12
+          },
+          {
+            "id": "9m2gfefc00000000",
+            "likedCount": 13
+          },
+          {
+            "id": "9m2gff7400000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gffyw00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfgqo00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfhig00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfia800000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfj2000000000",
+            "likedCount": 0
+          }
+        ]
+      },
+      "countFailures": 0
+    },
+    {
+      "id": "unlike-parallel-same",
+      "results": [
+        {
+          "status": 204
+        },
+        {
+          "status": 204
+        }
+      ],
+      "state": {
+        "likes": [
+          {
+            "pageId": "9m2gf6pk00000000",
+            "userId": "bob"
+          },
+          {
+            "pageId": "9m2gfdnk00000000",
+            "userId": "bob"
+          }
+        ],
+        "counts": [
+          {
+            "id": "9m2gf4e800000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gf56000000000",
+            "likedCount": -1
+          },
+          {
+            "id": "9m2gf5xs00000000",
+            "likedCount": 2
+          },
+          {
+            "id": "9m2gf6pk00000000",
+            "likedCount": 3
+          },
+          {
+            "id": "9m2gf7hc00000000",
+            "likedCount": 4
+          },
+          {
+            "id": "9m2gf89400000000",
+            "likedCount": 5
+          },
+          {
+            "id": "9m2gf90w00000000",
+            "likedCount": 6
+          },
+          {
+            "id": "9m2gf9so00000000",
+            "likedCount": 7
+          },
+          {
+            "id": "9m2gfakg00000000",
+            "likedCount": 8
+          },
+          {
+            "id": "9m2gfbc800000000",
+            "likedCount": 9
+          },
+          {
+            "id": "9m2gfc4000000000",
+            "likedCount": 10
+          },
+          {
+            "id": "9m2gfcvs00000000",
+            "likedCount": 11
+          },
+          {
+            "id": "9m2gfdnk00000000",
+            "likedCount": 12
+          },
+          {
+            "id": "9m2gfefc00000000",
+            "likedCount": 13
+          },
+          {
+            "id": "9m2gff7400000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gffyw00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfgqo00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfhig00000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfia800000000",
+            "likedCount": 0
+          },
+          {
+            "id": "9m2gfj2000000000",
+            "likedCount": 0
+          }
+        ]
+      },
+      "countFailures": 0
+    },
+    {
+      "id": "like-parallel-owner",
+      "results": [
+        {
+          "error": {
+            "code": "YOUR_PAGE",
+            "id": "28800466-e6db-40f2-8fae-bf9e82aa92b8",
+            "message": "You cannot like your page."
+          }
+        },
+        {
+          "status": 204
+        }
+      ],
+      "state": {
+        "likes": [
+          {
+            "pageId": "9m2gf4e800000000",
+            "userId": "bob"
+          },
+          {
+            "pageId": "9m2gf56000000000",
+            "userId": "bob"
+          },
+          {
+            "pageId": "9m2gf6pk00000000",
+            "userId": "bob"
+          },
+          {
+            "pageId": "9m2gfdnk00000000",
+            "userId": "bob"
+          }
+        ],
+        "counts": [
+          {
+            "id": "9m2gf4e800000000",
+            "likedCount": 1
           },
           {
             "id": "9m2gf56000000000",
