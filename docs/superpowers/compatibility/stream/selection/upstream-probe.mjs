@@ -126,11 +126,13 @@ function load(relative, customSource) {
 		URL,
 		Buffer,
 		setInterval: (callback, milliseconds) => {
- const token = {}; timers.set(token, { callback, milliseconds }); return token; 
-},
+			const token = {};
+			timers.set(token, { callback, milliseconds });
+			return token;
+		},
 		clearInterval: token => {
- timers.delete(token); 
-},
+			timers.delete(token);
+		},
 	};
 	vm.runInNewContext(compiled, context, { filename: relative });
 	return module.exports;
@@ -207,8 +209,8 @@ function connection(data) {
 	entity.meta = { ugcVisibilityForVisitor: data.ugc };
 	entity.cacheService = { userFollowingsCache: { fetch: async () => data.hidingFollowing ?? data.following } };
 	entity.pack = async () => {
- throw new Error('PACK_NOT_CONFIGURED'); 
-};
+		throw new Error('PACK_NOT_CONFIGURED');
+	};
 	entity.populateMyReaction = async () => ':own:';
 	return { c, sent, entity, hiding: new Hiding(entity.meta, entity) };
 }
@@ -226,8 +228,8 @@ async function observe(channel, id, changes = {}) {
 	entity.pack = async () => {
 		packCalls++;
 		if (input.missingNote) {
- throw new Error('MISSING_NOTE'); 
-}
+			throw new Error('MISSING_NOTE');
+		}
 		return copy(input.packed ?? input.payload);
 	};
 	let available = input.available;
@@ -247,14 +249,14 @@ async function observe(channel, id, changes = {}) {
 		available = input.availableOnEvent;
 		if (accepted) {
 			if (channel === 'userList') {
- await ch.onNote(copy(input.payload)); 
-} else {
- await ch.onEvent({ type: input.eventType ?? 'note', body: copy(input.payload) }); 
-}
+				await ch.onNote(copy(input.payload));
+			} else {
+				await ch.onEvent({ type: input.eventType ?? 'note', body: copy(input.payload) });
+			}
 		}
 	} catch (e) {
- error = e.message; 
-}
+		error = e.message;
+	}
 	ch.dispose();
 	observed.push({ id: `${channel}:${id}`, channel, input, accepted, sent, packCalls, error });
 }
@@ -264,8 +266,8 @@ for (const channel of Object.keys(classes)) {
 	await observe(channel, 'invalid-id', { params: {} });
 	await observe(channel, 'numeric-id', { params: { listId: 3, roleId: 3, antennaId: 3 } });
 	if (channel !== 'roleTimeline') {
- await observe(channel, 'other-owner', { owns: false }); 
-}
+		await observe(channel, 'other-owner', { owns: false });
+	}
 	await observe(channel, 'mute', { facts: facts({ muting: ['author'] }) });
 	await observe(channel, 'block', { facts: facts({ blockingMe: ['author'] }) });
 	await observe(channel, 'instance-mute', { facts: facts({ mutedInstances: ['remote.example'] }), payload: note({ user: { id: 'author', host: 'remote.example' } }) });
@@ -292,7 +294,7 @@ for (const [id, changes] of [
 	['reply-to-me', { payload: note({ replyId: 'r', reply: note({ id: 'r', userId: 'viewer' }) }) }],
 	['self-reply', { payload: note({ replyId: 'r', reply: note({ id: 'r' }) }) }],
 ]) {
- await observe('userList', id, changes); 
+	await observe('userList', id, changes);
 }
 for (const [id, changes] of [
 	['unavailable-init', { available: false }], ['unavailable-event', { availableOnEvent: false }],
@@ -302,7 +304,7 @@ for (const [id, changes] of [
 	['guest-ugc-local', { facts: facts({ user: null, ugc: 'local' }), payload: note({ user: { id: 'author', host: 'remote.example' } }) }],
 	['other-event', { eventType: 'updated', payload: { id: 'event' } }],
 ]) {
- await observe('roleTimeline', id, changes); 
+	await observe('roleTimeline', id, changes);
 }
 await observe('antenna', 'guest', { facts: facts({ user: null }) });
 await observe('antenna', 'repack', { payload: note({ text: 'raw' }), packed: note({ text: 'current' }) });

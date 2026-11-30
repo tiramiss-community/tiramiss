@@ -18,8 +18,8 @@ const delay = () => new Promise(resolve => setTimeout(resolve, 25));
 function deferred<T>() {
 	let resolve!: (value: T) => void;
 	const promise = new Promise<T>(done => {
- resolve = done; 
-});
+		resolve = done;
+	});
 	return { promise, resolve };
 }
 
@@ -42,13 +42,14 @@ async function connect(address: number, autoPong = true) {
 	const messages: any[] = [];
 	socket.on('message', data => messages.push(JSON.parse(data.toString())));
 	await new Promise<void>((resolve, reject) => {
- socket.once('open', resolve); socket.once('error', reject); 
-});
+		socket.once('open', resolve);
+		socket.once('error', reject);
+	});
 	return { socket, messages };
 }
 
 afterEach(() => {
- vi.useRealTimers(); 
+	vi.useRealTimers();
 });
 
 function selection(listMemberships: NonNullable<StreamingPorts['selection']>['listMemberships']): NonNullable<StreamingPorts['selection']> {
@@ -59,8 +60,9 @@ test('real list subscriptions poll every five seconds and disconnect, replacemen
 	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 	let reads = 0;
 	const running = await start(ports({ selection: selection(async () => {
- reads++; return new Map(); 
-}) }));
+		reads++;
+		return new Map();
+	}) }));
 	const client = await connect(running.address);
 	const subscribe = async () => {
 		const before = client.messages.length;
@@ -103,16 +105,18 @@ test('shutdown waits for the started membership read and prevents new polls', as
 	const members = deferred<ReadonlyMap<string, { withReplies: boolean | undefined }>>();
 	let reads = 0;
 	const running = await start(ports({ selection: selection(async () => {
- reads++; started.resolve(); return members.promise; 
-}) }));
+		reads++;
+		started.resolve();
+		return members.promise;
+	}) }));
 	const client = await connect(running.address);
 	try {
 		client.socket.send(JSON.stringify({ type: 'connect', body: { id: 'list', channel: 'userList', params: { listId: 'target' }, pong: true } }));
 		await started.promise;
 		let drained = false;
 		const closing = running.close().then(() => {
- drained = true; 
-});
+			drained = true;
+		});
 		await delay();
 		expect(drained).toBe(false);
 		await vi.advanceTimersByTimeAsync(15000);

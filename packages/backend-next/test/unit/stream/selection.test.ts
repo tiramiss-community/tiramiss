@@ -29,10 +29,12 @@ for (const record of corpus.observations) {
 			hidingFollowing: async () => new Set(Object.keys(original.hidingFollowing ?? original.following)),
 			send: value => sent.push(JSON.parse(JSON.stringify(value))),
 			repack: async () => {
- packCalls++; if (input.missingNote) {
- throw new Error('MISSING_NOTE'); 
-} return structuredClone(input.packed ?? input.payload); 
-},
+				packCalls++;
+				if (input.missingNote) {
+					throw new Error('MISSING_NOTE');
+				}
+				return structuredClone(input.packed ?? input.payload);
+			},
 			reaction: async () => ':own:',
 			selection: {
 				ownsList: async () => input.owns,
@@ -41,8 +43,9 @@ for (const record of corpus.observations) {
 				ownsAntenna: async () => input.owns,
 			},
 			repeat: callback => {
- refresh = callback(); return () => {}; 
-},
+				refresh = callback();
+				return () => {};
+			},
 		};
 		const stream = createStreamConnection(ports);
 		await stream.receive({ type: 'connect', body: { id: 'channel-id', channel: record.channel, params: input.params, pong: true } });
@@ -76,25 +79,31 @@ test('list membership refresh uses five seconds and disconnect, replacement and 
 		facts: () => emptyStreamFacts('viewer'), now: () => 0, send: value => sent.push(value), repack: async () => null, reaction: async () => undefined,
 		selection: { ownsList: async () => true, listMemberships: async () => members, roleAvailable: async () => true, ownsAntenna: async () => true },
 		repeat: (callback, milliseconds) => {
- expect([milliseconds]).toEqual(corpus.lifecycle.intervalMs); scheduled.add(callback); refresh = callback(); return () => {
- scheduled.delete(callback); 
-}; 
-},
+			expect([milliseconds]).toEqual(corpus.lifecycle.intervalMs);
+			scheduled.add(callback);
+			refresh = callback();
+			return () => {
+				scheduled.delete(callback);
+			};
+		},
 	});
 	const connect = () => stream.receive({ type: 'connect', body: { id: 'list', channel: 'userList', params: { listId: 'target' } } });
 	const note = { id: 'n', userId: 'author', user: { id: 'author' }, visibility: 'public', text: 'hello', createdAt: '2026-11-07T00:00:00Z' } as StreamNote;
-	await connect(); await refresh;
+	await connect();
+	await refresh;
 	await stream.publish({ channel: 'notesStream', message: note });
 	expect(sent).toHaveLength(1);
 	members = new Map();
 	await Promise.all([...scheduled].map(callback => callback()));
 	await stream.publish({ channel: 'notesStream', message: note });
 	expect(sent).toHaveLength(1);
-	await connect(); await refresh;
+	await connect();
+	await refresh;
 	expect(scheduled.size).toBe(1);
 	await stream.receive({ type: 'disconnect', body: { id: 'list' } });
 	expect(scheduled.size).toBe(0);
-	await connect(); await refresh;
+	await connect();
+	await refresh;
 	stream.dispose();
 	expect(scheduled.size).toBe(corpus.lifecycle.timersAfter);
 });
