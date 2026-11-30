@@ -29,6 +29,7 @@ export interface FlashPorts {
 	ownerUsername(id: string): Promise<string>;
 	audit(entry: ModerationLogEntry): void;
 	newId(): string;
+	now(): number;
 	createdAtFromId(id: string): number;
 }
 export class FlashError extends Error {
@@ -75,7 +76,7 @@ export function createFlash(ports: FlashPorts) {
 		async create(access: AccessRequest, input: unknown, now: number) {
 			const { userId } = await actor(access, 'create', now);
 			const ps = createInput(input);
-			const row = await ports.insert({ id: ports.newId(), userId, updatedAt: new Date(now), title: ps.title, summary: ps.summary, script: ps.script, permissions: ps.permissions, visibility: ps.visibility });
+			const row = await ports.insert({ id: ports.newId(), userId, updatedAt: new Date(ports.now()), title: ps.title, summary: ps.summary, script: ps.script, permissions: ps.permissions, visibility: ps.visibility });
 			// The source create endpoint deliberately packs without a viewer.
 			return pack(row, null, now);
 		},
@@ -91,7 +92,7 @@ export function createFlash(ports: FlashPorts) {
 				throw new FlashError('ACCESS_DENIED', '08e60c88-5948-478e-a132-02ec701d67b2', 'Access denied.');
 			}
 			const change = Object.fromEntries(Object.entries(ps).filter(([key]) => Object.hasOwn(fields, key)));
-			await ports.update(row.id, { ...change, updatedAt: new Date(now) });
+			await ports.update(row.id, { ...change, updatedAt: new Date(ports.now()) });
 		},
 		async delete(access: AccessRequest, input: unknown, now: number) {
 			const { userId, facts } = await actor(access, 'delete', now);
@@ -103,7 +104,7 @@ export function createFlash(ports: FlashPorts) {
 			await ports.delete(row.id);
 			if (row.userId !== userId) {
 				const username = await ports.ownerUsername(row.userId);
-				ports.audit({ actorId: userId, type: 'deleteFlash', info: { flashId: row.id, flashUserId: row.userId, flashUserUsername: username, flash: row }, occurredAtMs: now });
+				ports.audit({ actorId: userId, type: 'deleteFlash', info: { flashId: row.id, flashUserId: row.userId, flashUserUsername: username, flash: row }, occurredAtMs: ports.now() });
 			}
 		},
 	};

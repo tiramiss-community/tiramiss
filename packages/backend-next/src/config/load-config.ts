@@ -189,6 +189,12 @@ export async function loadConfig(
 
 	return {
 		id,
+		enableIpRateLimit: optional(source.enableIpRateLimit, value => {
+			if (typeof value !== 'boolean') {
+				throw new DiagnosticError('INVALID_CONFIG', { field: 'enableIpRateLimit' });
+			}
+			return value;
+		}),
 		trustProxy: optional(source.trustProxy, value => {
 			if (typeof value === 'boolean' || typeof value === 'number') {
 				return value;

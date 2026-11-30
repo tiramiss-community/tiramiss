@@ -1,9 +1,9 @@
 $ node --test scripts/sync.test.mjs
-✔ copies the pinned Git content, checks tampering and keeps handwritten files (160.336201ms)
-✔ rejects undeclared local and external dependencies before copying (197.399451ms)
-✔ removes obsolete managed files but preserves handwritten files across source updates (195.536865ms)
-✔ copies an explicitly declared shared type definition without changing alias imports (159.459541ms)
-✔ does not allow arbitrary source files when shared types are permitted (72.478519ms)
+✔ copies the pinned Git content, checks tampering and keeps handwritten files (73.673384ms)
+✔ rejects undeclared local and external dependencies before copying (63.75643ms)
+✔ removes obsolete managed files but preserves handwritten files across source updates (66.434368ms)
+✔ copies an explicitly declared shared type definition without changing alias imports (55.666507ms)
+✔ does not allow arbitrary source files when shared types are permitted (26.828349ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -11,4 +11,4 @@ $ node --test scripts/sync.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 893.677934
+ℹ duration_ms 339.190878

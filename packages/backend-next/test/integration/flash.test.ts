@@ -52,8 +52,8 @@ afterAll(async () => {
 	await database?.close();
 });
 
-async function request(operation: string, input: object, token: string | null = tokens.alice) {
-	return fetch(`${url}/api/flash/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
+async function request(operation: string, input: object, token: string | null = tokens.alice, headers: Record<string, string> = {}) {
+	return fetch(`${url}/api/flash/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify({ i: token, ...input }) });
 }
 
 async function reset() {
@@ -65,7 +65,7 @@ async function reset() {
 
 for (const item of corpus.cases) {
 	const sample = item as typeof item & { fail?: string; actor?: string | null; liked?: boolean };
-	if (sample.fail) {
+	if (sample.fail || 'storedChange' in item) {
 		continue;
 	}
 	test(`listening HTTP and persisted PostgreSQL match source: ${item.id}`, async () => {
@@ -275,5 +275,137 @@ test('existing local and remote authors retain host-qualified and empty-URL User
 	} finally {
 		await resources.dataSource.getRepository(MiUser).update('alice', { host: null, emojis: [] });
 		await resources.dataSource.getRepository(MiEmoji).delete(['flashremoteemoji', 'flashemptyemoji', 'flashplainemoji']);
+	}
+});
+
+test('production guest Flash quotas use trusted client IP before credential denial and can be disabled', async () => {
+	const previous = process.env.NODE_ENV;
+	const originalUrl = url;
+	process.env.NODE_ENV = 'production';
+	try {
+		for (const configured of [undefined, false]) {
+			const enabled = configured !== false;
+			const guestApp = createBackendHttpApp(resources, { ...database.config, trustProxy: true, enableIpRateLimit: configured });
+			const guestServer = await listenHttp(guestApp, { port: 0 });
+			url = `http://127.0.0.1:${(guestServer.address() as { port: number }).port}`;
+			try {
+				for (let i = 0; i < 11; i++) {
+					const response = await request('create', {}, null, { 'X-Forwarded-For': '198.51.100.23' });
+					const expected = observations.guestRateCases.find(row => row.id === (enabled ? 'guest-create-ipv4' : 'guest-disabled'))!.errors[i];
+					expect(response.status).toBe(expected === 'RATE_LIMIT_EXCEEDED' ? 429 : 401);
+					expect((await response.json()).error.code).toBe(expected);
+				}
+				if (enabled) {
+					expect((await request('create', {}, null, { 'X-Forwarded-For': '198.51.100.24' })).status).toBe(401);
+					for (let i = 0; i < 10; i++) {
+						expect((await request('create', {}, 'invalidtoken', { 'X-Forwarded-For': '198.51.100.25' })).status).toBe(401);
+					}
+					expect((await request('create', {}, null, { 'X-Forwarded-For': '198.51.100.25' })).status).toBe(401);
+					for (let i = 0; i < 10; i++) {
+						expect((await request('create', {}, null, { 'X-Forwarded-For': '2001:db8:423::1' })).status).toBe(401);
+					}
+					expect((await request('create', {}, null, { 'X-Forwarded-For': '2001:db8:423::2' })).status).toBe(429);
+					expect((await request('create', {}, null, { 'X-Forwarded-For': '2001:db8:424::1' })).status).toBe(401);
+					for (let i = 0; i < 300; i++) {
+						expect((await request('update', {}, null, { 'X-Forwarded-For': '198.51.100.23' })).status).toBe(401);
+					}
+					expect((await request('update', {}, null, { 'X-Forwarded-For': '198.51.100.23' })).status).toBe(429);
+					expect((await request('delete', {}, null, { 'X-Forwarded-For': '198.51.100.23' })).status).toBe(401);
+					expect((await request('create', { title: 'user quota', summary: '', script: '', permissions: [] }, tokens.bob, { 'X-Forwarded-For': '198.51.100.23' })).status).toBe(200);
+				}
+			} finally {
+				await closeHttp(guestServer);
+			}
+		}
+		const untrustedApp = createBackendHttpApp(resources, { ...database.config, trustProxy: false });
+		const untrustedServer = await listenHttp(untrustedApp, { port: 0 });
+		url = `http://127.0.0.1:${(untrustedServer.address() as { port: number }).port}`;
+		try {
+			for (let i = 0; i < 11; i++) {
+				expect((await request('create', {}, null, { 'X-Forwarded-For': `198.51.100.${100 + i}` })).status).toBe(i === 10 ? 429 : 401);
+			}
+		} finally {
+			await closeHttp(untrustedServer);
+		}
+	} finally {
+		url = originalUrl;
+		if (previous === undefined) {
+			delete process.env.NODE_ENV;
+		} else {
+			process.env.NODE_ENV = previous;
+		}
+	}
+});
+
+test('create returns the saved database row after insert triggers, and failed refetch retains the insert', async () => {
+	await reset();
+	await resources.dataSource.query('CREATE FUNCTION change_flash_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.title = \'refetch\' THEN NEW.title = \'stored\'; NEW."likedCount" = 7; NEW.visibility = \'private\'; ELSIF NEW.title = \'hideafter\' THEN DELETE FROM flash WHERE id = NEW.id; END IF; RETURN NEW; END $$');
+	await resources.dataSource.query('CREATE TRIGGER change_flash_insert BEFORE INSERT ON flash FOR EACH ROW EXECUTE FUNCTION change_flash_insert()');
+	try {
+		const response = await request('create', { title: 'refetch', summary: '', script: '', permissions: [] });
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ title: 'stored', likedCount: 7, visibility: 'private' });
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER change_flash_insert ON flash');
+		await resources.dataSource.query('DROP FUNCTION change_flash_insert()');
+	}
+	await resources.dataSource.query('CREATE FUNCTION hide_flash_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE flash SET id = id || \'hidden\' WHERE id = NEW.id; RETURN NEW; END $$');
+	await resources.dataSource.query('CREATE TRIGGER hide_flash_insert AFTER INSERT ON flash FOR EACH ROW EXECUTE FUNCTION hide_flash_insert()');
+	try {
+		expect((await request('create', { title: 'retained after refetch failure', summary: '', script: '', permissions: [] })).status).toBe(500);
+		expect(await resources.dataSource.getRepository(MiFlash).countBy({ title: 'retained after refetch failure' })).toBe(1);
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER hide_flash_insert ON flash');
+		await resources.dataSource.query('DROP FUNCTION hide_flash_insert()');
+	}
+});
+
+test('create and update timestamp after blocked authorization and lookup, and audit timestamps after deletion', async () => {
+	await reset();
+	for (const [operation, table] of [['create', 'meta'], ['update', 'flash']] as const) {
+		const runner = resources.dataSource.createQueryRunner();
+		await runner.connect();
+		await runner.startTransaction();
+		await runner.query(`LOCK TABLE ${table} IN ACCESS EXCLUSIVE MODE`);
+		let response: Promise<Response> | undefined;
+		let releasedAt = 0;
+		try {
+			response = request(operation, operation === 'create' ? { title: 'late create', summary: '', script: '', permissions: [] } : { flashId: 'flash', title: 'late update' });
+			const deadline = Date.now() + 3000;
+			for (;;) {
+				const waiting = await resources.dataSource.query('SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query ILIKE $1', [`%${table}%`]);
+				if (waiting.length) {
+					break;
+				}
+				if (Date.now() > deadline) {
+					throw Error('request did not reach the blocked source boundary');
+				}
+				await new Promise(resolve => setTimeout(resolve, 10));
+			}
+			await new Promise(resolve => setTimeout(resolve, 100));
+			releasedAt = Date.now();
+			await runner.commitTransaction();
+		} finally {
+			if (runner.isTransactionActive) {
+				await runner.rollbackTransaction();
+			}
+			await runner.release();
+		}
+		const result = await response!;
+		expect(result.status).toBe(operation === 'create' ? 200 : 204);
+		const saved = await resources.dataSource.getRepository(MiFlash).findOneByOrFail({ title: operation === 'create' ? 'late create' : 'late update' });
+		expect(saved.updatedAt.getTime()).toBeGreaterThanOrEqual(releasedAt);
+	}
+	await resources.dataSource.query('CREATE FUNCTION delay_flash_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.12); RETURN OLD; END $$');
+	await resources.dataSource.query('CREATE TRIGGER delay_flash_delete AFTER DELETE ON flash FOR EACH ROW EXECUTE FUNCTION delay_flash_delete()');
+	try {
+		const began = Date.now();
+		expect((await request('delete', { flashId: 'flash' }, tokens.moderator)).status).toBe(204);
+		await drainHttpAppWork(app);
+		const audit = await resources.dataSource.getRepository(MiModerationLog).findOneByOrFail({ type: 'deleteFlash' });
+		expect(createIdCodec('aidx').createdAtFromId(audit.id)).toBeGreaterThanOrEqual(began + 100);
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER delay_flash_delete ON flash');
+		await resources.dataSource.query('DROP FUNCTION delay_flash_delete()');
 	}
 });

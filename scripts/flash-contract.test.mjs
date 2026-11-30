@@ -18,7 +18,7 @@ test('Flash observations bind exact pinned endpoint/packer/entity source and the
 	assert.equal(source.corpusSha256, hash(read(directory + 'corpus.json')));
 	assert.deepEqual(source.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
-	assert.equal(source.manifest.length, 9);
+	assert.equal(source.manifest.length, 12);
 	for (const entry of source.manifest) {
 		const bytes = execFileSync('git', ['show', `${source.upstreamCommit}:${entry.path}`], { cwd: new URL('../', import.meta.url) });
 		assert.equal(hash(bytes), entry.sha256, entry.path);
@@ -28,9 +28,14 @@ test('Flash observations bind exact pinned endpoint/packer/entity source and the
 	assert.equal(source.access.delete.prohibitMoved, undefined);
 	assert.equal(source.access.create.limit.max, 10);
 	assert.equal(source.access.update.limit.max, 300);
+	for (const row of source.guestRateCases) {
+		const item = corpus.guestRateCases.find(item => item.id === row.id);
+		assert.equal(row.errors.at(-1), item.enabled ? 'RATE_LIMIT_EXCEEDED' : 'CREDENTIAL_REQUIRED');
+		assert.equal(row.actors.length, item.enabled ? item.calls : 0);
+	}
 });
 test('Flash additions preserve exact measured predecessors and reject unrecorded drift on every read', () => {
-	const component = JSON.parse(read(directory + 'shared-component.json'));
+	const component = { files: { ...JSON.parse(read(directory + 'shared-component.json')).files, ...JSON.parse(read(directory + 'guest-gate-component.json')).files } };
 	for (const [path, binding] of Object.entries(component.files)) {
 		const actual = read(path);
 		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
@@ -50,5 +55,12 @@ test('Flash verification retains successful measurements, logs and exact current
 	for (const run of receipt.runs) {
 		assert.equal(run.exitCode, 0, run.name);
 		assert.equal(hash(read(run.log)), run.logSha256, run.name);
+	}
+});
+
+test('R1 archive retains the immutable original evidence without rebinding it to later measurements', () => {
+	for (const path of ['README.md', 'corpus.json', 'observations.json', 'source-probe.mjs', 'shared-component.json', 'verification.json', ...['build', 'typecheck', 'unit', 'integration', 'sync', 'sync-tests', 'source', 'shipping', 'near-root'].map(name => `logs/${name}.log`)]) {
+		const original = execFileSync('git', ['show', `c097f8888a:${directory}${path}`], { cwd: new URL('../', import.meta.url) });
+		assert.equal(hash(read(directory + 'archive/r1/' + path)), hash(original), path);
 	}
 });

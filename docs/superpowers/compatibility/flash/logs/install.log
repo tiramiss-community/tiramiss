@@ -1,0 +1,15 @@
+Scope: 2 of 19 workspace projects
+[WARN] The store at /home/osamu/.local/share/pnpm/store/v11 is not used because packages cannot be hard linked from it into this project. Using the store at /tmp/.pnpm-store/v11 instead. Set storeDir to choose the store.
+? Verifying lockfile against supply-chain policies (1798 entries)...
+✓ Lockfile passes supply-chain policies (1798 entries in 5.9s)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node_modules/msw postinstall$ node -e "import('./config/scripts/postinstall.js').catch(() => void 0)"
+.../node_modules/bufferutil install$ node-gyp-build
+.../node_modules/utf-8-validate install$ node-gyp-build
+.../node_modules/@parcel/watcher install: Done
+.../node_modules/msw postinstall: Done
+.../node_modules/bufferutil install: Done
+.../node_modules/utf-8-validate install: Done
+Done in 6.4s using pnpm v12.9.1
