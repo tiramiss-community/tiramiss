@@ -66,7 +66,7 @@ test('Page and favorite route assertions share an exact predecessor and preserve
 	const combined = Buffer.from(own.toString().replace("'/api/notes/thread-muting/delete'", "'/api/notes/thread-muting/delete', '/api/i/favorites'"));
 	assert.equal(hash(combined), 'fa396cd61518e53cc5b8d7f81996fab028ec43eda0fc4591e45377bff63ff05e');
 	assert.equal(page.previousSha256, favorite.previousSha256);
-	for (const digest of [page.currentSha256, favorite.currentSha256, page.previousSha256, '32ec236ef523e7a4d39db6a7b1da8d4206a53963170490ae4a1a63ebc150259c']) {
+	for (const digest of [page.currentSha256, favorite.currentSha256, page.previousSha256, '32ec236ef523e7a4d39db6a7b1da8d4206a53963170490ae4a1a63ebc150259c', '03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640', '8cfae21fa55df672aea7c8bfa17dde332e51024dfcbfa4abb2ec19ebf21e9086']) {
 		assert.equal(hash(projectParallelInput(path, combined, digest)), digest);
 		const drift = Buffer.concat([combined, Buffer.from('unexpected drift')]);
 		assert.equal(projectParallelInput(path, drift, digest), drift);
