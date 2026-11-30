@@ -49,6 +49,8 @@
 		"src/models/AnnouncementRead.ts",
 		"src/models/ReversiGame.ts",
 		"src/models/PromoNote.ts",
+		"src/models/Flash.ts",
+		"src/models/FlashLike.ts",
 		"src/models/PromoRead.ts",
 		"src/models/NoteFavorite.ts",
 		"src/models/RegistrationTicket.ts"

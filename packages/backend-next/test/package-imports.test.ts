@@ -122,6 +122,8 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(source.getMetadata('MiUserKeypair').tableName).toBe('user_keypair');
 	expect(source.getMetadata('MiUserPublickey').tableName).toBe('user_publickey');
 	expect(source.getMetadata('MiUsedUsername').tableName).toBe('used_username');
+	expect(source.getMetadata('MiFlash').tableName).toBe('flash');
+	expect(source.getMetadata('MiFlashLike').relations.find(value => value.propertyName === 'flash')?.inverseEntityMetadata.tableName).toBe('flash');
 	expect(source.getMetadata('MiFollowRequest').tableName).toBe('follow_request');
 	for (const relation of ['follower', 'followee']) {
 		expect(source.getMetadata('MiFollowRequest').relations.find(value => value.propertyName === relation)?.inverseEntityMetadata.tableName).toBe('user');
