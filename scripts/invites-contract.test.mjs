@@ -16,7 +16,7 @@ test('invite corpus and observations retain the exact pinned source and cases', 
 	const source = JSON.parse(read(directory + 'observations.json'));
 	assert.equal(source.upstreamCommit, '8e07cf085adf7009583d234a208e30436f020e26');
 	assert.equal(source.corpusSha256, sha(read(directory + 'corpus.json')));
-	assert.equal(corpus.cases.length, 54);
+	assert.equal(corpus.cases.length, 56);
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
 	assert.deepEqual(source.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	for (const path of ['core/entities/InviteCodeEntityService.ts', 'core/QueryService.ts', 'core/IdService.ts', 'misc/generate-invite-code.ts', 'misc/secure-rndstr.ts', 'models/_.ts', 'server/api/ApiCallService.ts', ...['create', 'delete', 'limit', 'list'].map(operation => `server/api/endpoints/invite/${operation}.ts`)]) {
@@ -36,6 +36,18 @@ test('invite receipt binds measured input and every preserved log', () => {
 		assert.equal(sha(projectParallelInput(path, read(path), digest)), digest, path);
 	}
 	for (const run of receipt.runs) {
+		assert.equal(sha(read(run.log)), run.logSha256, run.name);
+	}
+});
+
+
+test('initial invite measurement keeps exact original input bytes and logs', () => {
+	const previous = JSON.parse(read(directory + 'archive/initial-verification.json'));
+	const inputs = JSON.parse(read(directory + 'archive/initial-inputs.json'));
+	for (const [path, digest] of Object.entries(previous.inputs)) {
+		assert.equal(sha(inputs[path]), digest, path);
+	}
+	for (const run of previous.runs) {
 		assert.equal(sha(read(run.log)), run.logSha256, run.name);
 	}
 });

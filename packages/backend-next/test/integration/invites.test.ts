@@ -18,7 +18,7 @@ const directory = new URL('../../../../docs/superpowers/compatibility/invites/',
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	now: number; users: { id: string; username: string; usernameLower: string; host: null }[];
 	tickets: { id: string; code: string; createdById: string | null; usedById: string | null; usedAt: string | null; expiresAt: string | null }[];
-	cases: { id: string; endpoint: string; actor: string; input: object; policies?: object; parallel?: string[]; fail?: boolean; collision?: boolean }[];
+	cases: { id: string; endpoint: string; actor: string; input: object; policies?: object; parallel?: string[]; fail?: boolean; collision?: boolean; clockStart?: number; afterCountNow?: number; mutateSelected?: boolean }[];
 };
 interface Observation { id: string; results: unknown[]; state: unknown }
 let source: { cases: Observation[] };
@@ -91,7 +91,24 @@ for (const c of corpus.cases) {
 	test(`normal HTTP/PG matches fixed invite source: ${c.id}`, async () => {
 		await reset(c.policies);
 		const tickets = resources.dataSource.getRepository(MiRegistrationTicket);
-		vi.spyOn(Date, 'now').mockReturnValue(corpus.now);
+		let clock = c.clockStart ?? corpus.now;
+		vi.spyOn(Date, 'now').mockImplementation(() => clock);
+		if (c.mutateSelected) {
+			const users = resources.dataSource.getRepository(MiUser);
+			await users.insert({ id: 'joinrace', username: 'before', usernameLower: 'before' });
+			await tickets.update(corpus.tickets.find(row => row.usedAt)!.id, { usedById: 'joinrace' });
+			const builder = tickets.createQueryBuilder.bind(tickets);
+			vi.spyOn(tickets, 'createQueryBuilder').mockImplementation((...args) => {
+				const query = builder(...args);
+				const getMany = query.getMany.bind(query);
+				query.getMany = async () => {
+					const rows = await getMany();
+					await users.delete('joinrace');
+					return rows;
+				};
+				return query;
+			});
+		}
 		if (c.collision) {
 			const insert = tickets.insert.bind(tickets);
 			vi.spyOn(tickets, 'insert').mockImplementation(entity => {
@@ -111,6 +128,13 @@ for (const c of corpus.cases) {
 			release = resolve;
 		});
 		const originalCount = tickets.countBy.bind(tickets);
+		if (c.afterCountNow) {
+			vi.spyOn(tickets, 'countBy').mockImplementation(async (...args) => {
+				const count = await originalCount(...args);
+				clock = c.afterCountNow!;
+				return count;
+			});
+		}
 		if (c.parallel && !c.collision) {
 			vi.spyOn(tickets, 'countBy').mockImplementation(async (...args) => {
 				const count = await originalCount(...args);
@@ -184,4 +208,39 @@ test('saved ticket feeds limit/list/delete and assigned policy/administrator dec
 	expect((await call('invite/list', {}, token('mod'))).status).toBe(200);
 	await resources.dataSource.getRepository(MiRoleAssignment).update('modassignment', { expiresAt: new Date(0) });
 	expect(await (await call('invite/list', {}, token('mod'))).json()).toHaveProperty('error.code', 'ROLE_PERMISSION_DENIED');
+});
+
+test('list keeps joined creator and usedBy snapshots when the used account is deleted after SELECT', async () => {
+	await reset();
+	const user = resources.dataSource.getRepository(MiUser);
+	await user.insert({ id: 'joinrace', username: 'before', usernameLower: 'before' });
+	const tickets = resources.dataSource.getRepository(MiRegistrationTicket);
+	const row = corpus.tickets.find(ticket => ticket.usedAt)!;
+	await tickets.update(row.id, { usedById: 'joinrace' });
+	const select = tickets.createQueryBuilder.bind(tickets);
+	let selected = false;
+	const spy = vi.spyOn(tickets, 'createQueryBuilder').mockImplementation((...args) => {
+		const query = select(...args);
+		const getMany = query.getMany.bind(query);
+		query.getMany = async () => {
+			const rows = await getMany();
+			if (!selected) {
+				selected = true;
+				await user.update('alice', { name: 'after SELECT' });
+				await user.delete('joinrace');
+			}
+			return rows;
+		};
+		return query;
+	});
+	try {
+		const response = await call('invite/list', {});
+		expect(response.status).toBe(200);
+		const rows = await response.json();
+		expect(rows).toContainEqual(expect.objectContaining({ id: row.id, used: true, usedBy: expect.objectContaining({ id: 'joinrace', username: 'before' }), createdBy: expect.objectContaining({ id: 'alice', name: null }) }));
+		expect(await tickets.findOneBy({ id: row.id })).toBeNull();
+	} finally {
+		spy.mockRestore();
+		await user.update('alice', { name: null });
+	}
 });

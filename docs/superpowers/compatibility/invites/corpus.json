@@ -574,6 +574,21 @@
         "canInvite": false,
         "inviteLimit": 0
       }
+    },
+    {
+      "id": "create-count-crosses-minute",
+      "endpoint": "invite/create",
+      "actor": "alice",
+      "input": {},
+      "clockStart": 1800000059999,
+      "afterCountNow": 1800000060001
+    },
+    {
+      "id": "list-used-user-deleted-after-select",
+      "endpoint": "invite/list",
+      "actor": "alice",
+      "input": {},
+      "mutateSelected": true
     }
   ]
 }

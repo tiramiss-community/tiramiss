@@ -17,7 +17,7 @@ export function createInvitesHttp(resources: Pick<RuntimeResources, 'dataSource'
 	const { manager } = resources.dataSource;
 	const ids = createIdCodec(config.id);
 	const application = createInvites({
-		...createInviteStore(manager, { url: config.url, createdAtFromId: ids.createdAtFromId }), ...ids, generateCode: generateInviteCode,
+		...createInviteStore(manager, { url: config.url, createdAtFromId: ids.createdAtFromId }), ...ids, generateCode: generateInviteCode, now: () => Date.now(),
 		async readActor(userId, now) {
 			const facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);
 			const access = roleAccessFacts(userId, facts, now);
