@@ -10,6 +10,7 @@ import type { RuntimeConfig } from '../config/types.js';
 
 declare module 'hono' {
 	interface ContextVariableMap {
+		getApiClientIp?: () => string | undefined;
 		recordApiIp?: (userId: string) => void;
 	}
 }
@@ -22,11 +23,17 @@ export function apiIpLogging(record: (userId: string, ip: string) => void, confi
 		: typeof setting === 'number' ? (_address: string, hop: number) => hop < setting
 		: proxyaddr.compile(typeof setting === 'string' ? setting.split(',').map(value => value.trim()) : setting);
 	return createMiddleware(async (context, next) => {
-		context.set('recordApiIp', userId => {
+		context.set('getApiClientIp', () => {
 			const incoming: IncomingMessage | undefined = context.env?.incoming;
 			// app.request has no network peer; do not manufacture an address for it.
 			if (incoming?.socket.remoteAddress) {
-				record(userId, proxyaddr(incoming, trust));
+				return proxyaddr(incoming, trust);
+			}
+		});
+		context.set('recordApiIp', userId => {
+			const ip = readApiClientIp(context);
+			if (ip !== undefined) {
+				record(userId, ip);
 			}
 		});
 		await next();
@@ -40,4 +47,8 @@ export function recordAuthenticatedApiIp(context: Context, userId: string | null
 			context.get('recordApiIp')?.(userId);
 		} catch { /* Request address resolution must not replace the API's business result. */ }
 	}
+}
+
+export function readApiClientIp(context: Context): string | undefined {
+	return context.get('getApiClientIp')?.();
 }

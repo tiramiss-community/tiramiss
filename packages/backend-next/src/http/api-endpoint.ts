@@ -4,8 +4,8 @@
  */
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
-import { recordAuthenticatedApiIp } from './api-ip-log.js';
 import { AccessDenied, AuthenticationFailed, createAccessRequest, requiresCredential } from '../modules/access/public.js';
+import { recordAuthenticatedApiIp, readApiClientIp } from './api-ip-log.js';
 import { apiErrorResponse, AUTHENTICATION_FAILED, commonApiError, INTERNAL_ERROR } from './api-error.js';
 import { readApiRequest, registerApiRoute } from './api-request.js';
 import type { AccessCredential, AccessRequest, AccessRequirement } from '../modules/access/public.js';
@@ -17,6 +17,8 @@ export interface ApiEndpoint {
 	readonly name: string;
 	/** 本家endpoint metaの認可要件。 */
 	readonly access: AccessRequirement;
+	/** Optional source guest quota, charged after authentication and before credential rejection. */
+	limitGuest?(ip: string | undefined): Promise<void>;
 	readonly allowGet?: boolean;
 	readonly cacheSec?: number;
 	/**
@@ -57,6 +59,10 @@ export function createApiEndpoints(options: ApiEndpointsOptions): Hono {
 			}
 
 			try {
+				if (credential === null) {
+					await endpoint.limitGuest?.(readApiClientIp(context));
+				}
+
 				// 資格の有無だけは事実を読まずに判定できるため、UseCaseへ入る前に拒否する。
 				if (credential === null && requiresCredential(endpoint.access)) {
 					throw new AccessDenied('CREDENTIAL_REQUIRED');

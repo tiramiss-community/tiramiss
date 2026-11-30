@@ -244,3 +244,25 @@ describe('apiErrorResponse', () => {
 		expect(response.headers.get('WWW-Authenticate')).toBeNull();
 	});
 });
+
+test('only opted-in guest requests charge their quota after authentication and before credential rejection', async () => {
+	let charged = 0;
+	const app = createApiEndpoints({
+		logger: { info() {}, error() {} },
+		authenticate: async token => {
+			if (token === 'invalid') {
+				throw new AuthenticationFailed();
+			} return token ? { credential: native } : null;
+		},
+		endpoints: [{ name: 'limited', access: { requireCredential: true }, limitGuest: async () => {
+			charged++;
+		}, handle: async access => {
+			access.authorize({ isSuspended: false, isModerator: false, isAdministrator: false });
+		} }, { name: 'unlimited', access: { requireCredential: true }, handle: async () => {} }],
+	});
+	for (const [path, token, status, count] of [['limited', 'invalid', 401, 0], ['limited', 'native', 204, 0], ['unlimited', null, 401, 0], ['limited', null, 401, 1]] as const) {
+		const response = await app.request(`/api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });
+		expect(response.status).toBe(status);
+		expect(charged).toBe(count);
+	}
+});

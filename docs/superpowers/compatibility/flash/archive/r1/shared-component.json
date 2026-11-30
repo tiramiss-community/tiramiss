@@ -1,0 +1,118 @@
+{
+  "baseline": "9cd6d27404",
+  "scope": "flash-423-additions",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "cd3fd6a56614cafc1fd5797b51d35bdef6b61edfaee8e4789f77591c85a3118d",
+      "currentSha256": "2072c074e495d638802872538cd3bc2906954e495bfa07a449e8eba22ac1a2e2",
+      "patches": [
+        {
+          "offset": 1523,
+          "previous": "",
+          "insert": "-http.js';\nimport { createFlashHttp } from './flash"
+        },
+        {
+          "offset": 3414,
+          "previous": "",
+          "insert": "flash = createFlashHttp(resources, config);\n\tconst "
+        },
+        {
+          "offset": 4720,
+          "previous": "",
+          "insert": "flash.app)\n\t\t.route('/', "
+        },
+        {
+          "offset": 5840,
+          "previous": "",
+          "insert": "lash.idle(), f"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
+      "currentSha256": "325005cce7e2e2faa59a54c06091fcf10f70182976acff203c1c52a3ca15938c",
+      "patches": [
+        {
+          "offset": 3380,
+          "previous": "",
+          "insert": " '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',"
+        },
+        {
+          "offset": 5208,
+          "previous": "",
+          "insert": "'flash/create', 'flash/update', 'flash/delete', "
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "2f42e91f411fba17e19a978223144dffed57775b37e2a9d7ade0714fe86b6335",
+      "currentSha256": "325b2f31f86aba4912a36c73f69e4d50ed228dea98da1f365389d91cacb162e5",
+      "patches": [
+        {
+          "offset": 905,
+          "previous": "",
+          "insert": "deleteFlash' | '"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "30b0a00440023940942b5204f7604aa76faad78325d433baa4c1a49e8f1b1958",
+      "currentSha256": "3042c9b12f4db78e5ef66b5b0f983f6cc3d6f74d3f8a2e06860419c7d34061c3",
+      "patches": [
+        {
+          "offset": 6415,
+          "previous": "48",
+          "insert": "entities.length"
+        },
+        {
+          "offset": 8231,
+          "previous": "",
+          "insert": "lash').tableName).toBe('flash');\n\texpect(source.getMetadata('MiFlashLike').relations.find(value => value.propertyName === 'flash')?.inverseEntityMetadata.tableName).toBe('flash');\n\texpect(source.getMetadata('MiF"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "8a5d53214313857f51adf5b131bd50c72ce1c8946c9555683df93af9e7d143d1",
+      "currentSha256": "b8eb98ae6fb984b9795c36b8108e23ed1c8060beedffcdf16f54ce2243785915",
+      "patches": [
+        {
+          "offset": 1480,
+          "previous": "",
+          "insert": "Flash.ts\",\n\t\t\"src/models/FlashLike.ts\",\n\t\t\"src/models/"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "db39a61e2de6e25f78faab33ef8ec0d99e3b2b3d05f2d7057cc644f04388b49d",
+      "currentSha256": "7fa0cad8790bfd4c3ebaa65ca688ccbed3aecd984271a9e5d425308b0c24b33c",
+      "patches": [
+        {
+          "offset": 2818,
+          "previous": "",
+          "insert": "Flash } from '../src/models/Flash.js';\nimport { MiFlashLike } from '../src/models/FlashLike.js';\nimport { Mi"
+        },
+        {
+          "offset": 3664,
+          "previous": "",
+          "insert": "Flash, MiFlashLike, Mi"
+        },
+        {
+          "offset": 4358,
+          "previous": "",
+          "insert": "Flash, MiFlashLike, Mi"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "6ed8caeae00e0aa9888fd266b5f1e9aa32fbe06e80a8468ebca1ba39b4b1f0ab",
+      "currentSha256": "45135e1973a2243c3e11d4a72f5f07734bf28fb93809327ba1f9927a44f8443c",
+      "patches": [
+        {
+          "offset": 17205,
+          "previous": "",
+          "insert": "lash.ts\",\n\t\"src/models/FlashLike.ts\",\n\t\"src/models/F"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "baseline": "e728b9c115",
+  "scope": "flash-423-guest-gate-corrections",
+  "files": {
+    "packages/backend-next/package.json": {
+      "previousSha256": "eb021e154ce11b36cb911fcaa66480cbed3ef10e41167b519442a770e30b2279",
+      "currentSha256": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
+      "patches": [
+        {
+          "offset": 1830,
+          "previous": "",
+          "insert": "\t\t\"ip-cidr\": \"4.0.2\",\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "5c39ac74512971b35f5193b421afe3475b854fca07180376e1e1d60a6c9eb4f7",
+      "currentSha256": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
+      "patches": [
+        {
+          "offset": 26556,
+          "previous": "",
+          "insert": "      ip-cidr:\n        specifier: 4.0.2\n        version: 4.0.2\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "10769e437a19bfa1a902aa6f9e3d6264d12fd500149a5eff1fee2798b3c5e523",
+      "currentSha256": "7c96b45645da7acda69ea62642b00243e3eb506d21fdd5cfacef2a70a9502cb8",
+      "patches": [
+        {
+          "offset": 8217,
+          "previous": "",
+          "insert": "\t\tenableIpRateLimit: optional(source.enableIpRateLimit, value => {\n\t\t\tif (typeof value !== 'boolean') {\n\t\t\t\tthrow new DiagnosticError('INVALID_CONFIG', { field: 'enableIpRateLimit' });\n\t\t\t}\n\t\t\treturn value;\n\t\t}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "6180341f0d3d3f0e2a5cee0bba7777c10827ec65c0af31106dbc6446e268c62b",
+      "currentSha256": "6d849d52329e1ce33919e82fd5a543ac7ca803c69ce20c9391a588b8d6ecf37b",
+      "patches": [
+        {
+          "offset": 1484,
+          "previous": "",
+          "insert": "\tenableIpRateLimit?: boolean;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-endpoint.ts": {
+      "previousSha256": "f3f34ab77b97e193740a2970b3a71b5f4d6977976cf335390d8b6ab8198b4d4c",
+      "currentSha256": "d75a180325ca8306ebe9ed71f1408c22ab28167915d762caa63a1dade8e4e8c5",
+      "patches": [
+        {
+          "offset": 174,
+          "previous": "import { recordAuthenticatedApiIp } from './api-ip-log.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 297,
+          "previous": "",
+          "insert": "import { recordAuthenticatedApiIp, readApiClientIp } from './api-ip-log.js';\n"
+        },
+        {
+          "offset": 935,
+          "previous": "",
+          "insert": "\t/** Optional source guest quota, charged after authentication and before credential rejection. */\n\tlimitGuest?(ip: string | undefined): Promise<void>;\n"
+        },
+        {
+          "offset": 2672,
+          "previous": "",
+          "insert": "\t\t\t\tif (credential === null) {\n\t\t\t\t\tawait endpoint.limitGuest?.(readApiClientIp(context));\n\t\t\t\t}\n\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-ip-log.ts": {
+      "previousSha256": "caaa590a60fc819751bcb6f28cbaab268447182c13d0199ebddc7e3ba0b7b3f6",
+      "currentSha256": "6135c16b91e9b8dc2a006cb54804f27c9ab416d808509f4ccc4d302e34f5bc9d",
+      "patches": [
+        {
+          "offset": 398,
+          "previous": "",
+          "insert": "\t\tgetApiClientIp?: () => string | undefined;\n"
+        },
+        {
+          "offset": 1096,
+          "previous": "\t\tcontext.set('recordApiIp', userId => {\n",
+          "insert": "\t\tcontext.set('getApiClientIp', () => {\n"
+        },
+        {
+          "offset": 1326,
+          "previous": "\t\t\t\trecord(userId, proxyaddr(incoming, trust));\n",
+          "insert": "\t\t\t\treturn proxyaddr(incoming, trust);\n\t\t\t}\n\t\t});\n\t\tcontext.set('recordApiIp', userId => {\n\t\t\tconst ip = readApiClientIp(context);\n\t\t\tif (ip !== undefined) {\n\t\t\t\trecord(userId, ip);\n"
+        },
+        {
+          "offset": 1909,
+          "previous": "",
+          "insert": "\nexport function readApiClientIp(context: Context): string | undefined {\n\treturn context.get('getApiClientIp')?.();\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "04627c5c608961a3d21e0730e9b6532b5004b1e758a1777de3bd08bd9a8fd9ae",
+      "currentSha256": "1bae2a4cac2809c72b80c54427b82a26496df0417d515f258bae513370858a42",
+      "patches": [
+        {
+          "offset": 12132,
+          "previous": "",
+          "insert": "\ntest('preserves the optional source IP rate-limit switch and rejects non-boolean input', async () => {\n\texpect((await loadConfig({ configFile: await config('{}'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).enableIpRateLimit).toBeUndefined();\n\tfor (const enabled of [true, false]) {\n\t\texpect((await loadConfig({ configFile: await config(`enableIpRateLimit: ${enabled}`), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).enableIpRateLimit).toBe(enabled);\n\t}\n\tawait expect(loadConfig({ configFile: await config('enableIpRateLimit: wrong'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).rejects.toMatchObject({ code: 'INVALID_CONFIG' });\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/http/api-endpoint.test.ts": {
+      "previousSha256": "bd44695211adf06c703afd7481567044e5dfa5adec11eae5e2605989d42d273e",
+      "currentSha256": "a294ace26943e84e5e84f74e6cedb63de130e9544c5982c7b5c94c0ac9d4bca0",
+      "patches": [
+        {
+          "offset": 11760,
+          "previous": "",
+          "insert": "\ntest('only opted-in guest requests charge their quota after authentication and before credential rejection', async () => {\n\tlet charged = 0;\n\tconst app = createApiEndpoints({\n\t\tlogger: { info() {}, error() {} },\n\t\tauthenticate: async token => {\n\t\t\tif (token === 'invalid') {\n\t\t\t\tthrow new AuthenticationFailed();\n\t\t\t} return token ? { credential: native } : null;\n\t\t},\n\t\tendpoints: [{ name: 'limited', access: { requireCredential: true }, limitGuest: async () => {\n\t\t\tcharged++;\n\t\t}, handle: async access => {\n\t\t\taccess.authorize({ isSuspended: false, isModerator: false, isAdministrator: false });\n\t\t} }, { name: 'unlimited', access: { requireCredential: true }, handle: async () => {} }],\n\t});\n\tfor (const [path, token, status, count] of [['limited', 'invalid', 401, 0], ['limited', 'native', 204, 0], ['unlimited', null, 401, 0], ['limited', null, 401, 1]] as const) {\n\t\tconst response = await app.request(`/api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });\n\t\texpect(response.status).toBe(status);\n\t\texpect(charged).toBe(count);\n\t}\n});\n"
+        }
+      ]
+    }
+  }
+}

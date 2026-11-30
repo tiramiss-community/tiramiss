@@ -1,0 +1,27 @@
+✔ Page like observations bind every fixed source module and the shared corpus (169.015817ms)
+✔ Page like verification retains exact measured inputs and archived logs (2.86143ms)
+✔ the six Page route assertions restore only their exact measured predecessor (1.853871ms)
+✔ Page and favorite route assertions share an exact predecessor and preserve each independent component (5.411464ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/src/composition/http-app.ts (8.217679ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/unit/composition/http-app.test.ts (14.412444ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/.managed-files.json (3.979359ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/exports/entities.ts (1.73542ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/upstream-sync.json (1.126352ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/package-imports.test.ts (1.074959ms)
+✔ Page observations cover the exact corpus and import complete fixed modules (0.957196ms)
+✔ memo additions preserve the previous measured composition: packages/backend-next/src/composition/http-app.ts (12.432892ms)
+✔ memo additions preserve the previous measured composition: packages/backend-next/test/unit/composition/http-app.test.ts (13.309474ms)
+✔ the exact synthetic memo plus poll composition projects only memo additions to the known poll-only input (6.421308ms)
+✔ memo predecessor leaves unrelated inputs untouched (0.316789ms)
+✔ Entity sync preserves only its exact historic input: packages/backend-upstream/.managed-files.json (2.782745ms)
+✔ Entity sync preserves only its exact historic input: packages/backend-upstream/exports/entities.ts (1.428795ms)
+✔ Entity sync preserves only its exact historic input: packages/backend-upstream/upstream-sync.json (0.753626ms)
+✔ Entity sync preserves only its exact historic input: packages/backend-next/test/package-imports.test.ts (0.870943ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.819574

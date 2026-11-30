@@ -8,7 +8,7 @@ show は visibility を表示し、private にも本家にない閲覧拒否を�
 
 ## 比較と実行範囲
 
-`source-probe.mjs` は固定 Git object から 4 endpoint の callback / meta / schema、`FlashEntityService.pack` と `ModerationLogService.log` の本体を抽出して実行する。35 ケースの CRUD 入力、保存行、応答、エラー、監査と CustomEmojiService の2ケースを `observations.json` に残し、業務 module のテストが同じ corpus を消費する。Repository / UserLite / Role / ID / 時計は明示した double であり、本家 PostgreSQL や full HTTP サーバーの実行ではない。source manifest と corpus hash を root contract test が検証する。
+`source-probe.mjs` は固定 Git object から 4 endpoint の callback / meta / schema、`FlashEntityService.pack` と `ModerationLogService.log` の本体を抽出して実行する。37 ケースの CRUD 入力、保存行、応答、エラー、監査と CustomEmojiService の2ケースを `observations.json` に残し、業務 module のテストが同じ corpus を消費する。Repository / UserLite / Role / ID / 時計は明示した double であり、本家 PostgreSQL や full HTTP サーバーの実行ではない。source manifest と corpus hash を root contract test が検証する。
 
 新実装は通常 listening HTTP・実 PG・Redis と実トークンで検証する。本人・他者・moderator、空文字・未知フィールド・部分更新・不正入力・未知 Flash、private / public、匿名 / 認証済み / liked、認証・scope・凍結・移行済みの優先順位を比較する。DB の title256 / summary1024 / script65536 の境界、保存失敗、削除拒否、監査拒否、削除後作者消失、作成後の表示失敗、like 読取失敗、FK / unique / CASCADE、migration 履歴と schema 差分も確認する。production の create10 / update300 の独立した 1 時間枠と 429 / Retry-After を実 Redis で測る。
 
@@ -36,3 +36,13 @@ node scripts/check-shipping.mjs --base 9cd6d27404
 実測入力と成功ログは `verification.json` と `logs/` を参照する。初回の不足 Role timestamp fixture、旧 Entity 件数48の期待値と lint 書式の失敗を修正し、成功した再実行を別に記録する。既存 receipt は書き換えず、共有 7 入力の exact hash と有限 patch だけを `shared-component.json` に追加し、未記録の byte drift は拒否する。
 
 CHANGELOG 候補: backend-next に Play の作成・更新・削除・表示を追加。
+
+## R2: 独立レビュー後の入口・保存後読取・時刻
+
+R1 の実測 receipt・corpus・observations・probe・README・共有差分・成功ログを `archive/r1/` に byte 単位で保持した。元の実行可能な配置は immutable `c097f8888a` を参照する。相対パスを持つ旧 probe の archive コピーは履歴保存用である。R1 の結果を新しいコードの測定へ付け替えない。
+
+R2 では固定 `ApiCallService.call` の rate / credential ブロック、`getIpHash`、`miRepository.insertOne` も実行する。CRUD は37ケース、絵文字2、IP hash7、guest quota4、時刻3の有限な観測を残す。Repository の insert→findOneOrFail を独立させ、保存済み行のトリガー補正と再読取失敗時の保存保持も比較する。
+
+Flash create / update だけが共通 gate の optional guest quota に opt in する。認証失敗は quota より先、匿名の IP quota は credential required より先。`enableIpRateLimit` の未指定は本家どおり有効、false で無効、production 以外は既存 limiter が消費しない。既存の trusted proxy 解決を共用し、認証済み actor は IP と分離した user 枠を使う。IP は固定本家と同じ `ip-cidr@4.0.2` で IPv4 全体 / IPv6 の64bit prefix を hash 化する。旧 backend の既存 lock snapshot を利用し、依存バージョンは更新しない。既存 endpoint の guest 制限へ一括適用しない。
+
+作成は gate 後、更新は Flash 読取・所有者確認後、監査 ID は削除・作者 username 読取後に `now()` を採る。業務 module の時計は明示した port で渡す。実 PG の認可用 Meta / Flash 読取を lock し、解放後の時刻を保存すること、削除 trigger の遅延後に監査時刻を記録することを確認する。DB trigger で補正された title / likedCount / visibility を作成応答へ返し、再取得できない場合は500でも保存を巻き戻さない。

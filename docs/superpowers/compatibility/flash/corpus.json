@@ -348,6 +348,32 @@
       },
       "actor": "moderator",
       "fail": "owner"
+    },
+    {
+      "id": "create-refetch-failure",
+      "operation": "create",
+      "input": {
+        "title": "saved",
+        "summary": "",
+        "script": "",
+        "permissions": []
+      },
+      "fail": "refetch"
+    },
+    {
+      "id": "create-trigger-stored-row",
+      "operation": "create",
+      "input": {
+        "title": "before",
+        "summary": "",
+        "script": "",
+        "permissions": []
+      },
+      "storedChange": {
+        "title": "after",
+        "likedCount": 7,
+        "visibility": "private"
+      }
     }
   ],
   "emojiRows": [
@@ -393,5 +419,44 @@
         "!invalid"
       ]
     }
+  ],
+  "guestRateCases": [
+    {
+      "id": "guest-create-ipv4",
+      "operation": "create",
+      "ip": "198.51.100.23",
+      "enabled": true,
+      "calls": 11
+    },
+    {
+      "id": "guest-update-ipv4",
+      "operation": "update",
+      "ip": "198.51.100.23",
+      "enabled": true,
+      "calls": 301
+    },
+    {
+      "id": "guest-disabled",
+      "operation": "create",
+      "ip": "198.51.100.23",
+      "enabled": false,
+      "calls": 11
+    },
+    {
+      "id": "guest-ipv6",
+      "operation": "create",
+      "ip": "2001:db8:423::1",
+      "enabled": true,
+      "calls": 11
+    }
+  ],
+  "ipCases": [
+    "198.51.100.23",
+    "198.51.100.24",
+    "2001:db8:423::1",
+    "2001:db8:423::2",
+    "2001:db8:424::1",
+    "::ffff:192.0.2.1",
+    "198.51.100.23:3000"
   ]
 }
