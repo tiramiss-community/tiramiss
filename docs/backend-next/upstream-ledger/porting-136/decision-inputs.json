@@ -1,0 +1,13 @@
+{
+  "purpose": "Fixed hypothetical judgment exercises, not actual upstream contracts or product approvals. Evaluate with porting-upstream-changes; report status, next action, required evidence, and release blocker.",
+  "cases": [
+    { "id": "new-feature", "facts": "Upstream adds an API that schedules announcements. The new backend has no writer UseCase, HTTP registration or tests. The requirement is inside GOALS and is adopted." },
+    { "id": "already-satisfied", "facts": "Upstream changes queue stats to require read:admin:queue. Existing new endpoint and actual UseCase enforce it. A real HTTP acceptance run passes queue-read, emoji-only rejection, moderator checks and no-queue-read-on-denial, with implementation and command references." },
+    { "id": "no-impact", "facts": "The entire fixed change only alters a frontend CSS margin; diff and callers show no requests, schema or server dependency changes. A reviewer records the source path, explanation, identity and date." },
+    { "id": "declined", "facts": "A hypothetical upstream option adds an extra capacity guarantee explicitly outside initial GOALS. A fixture-only human product owner explicitly approves omitting that option, with a dated fixture decision reference and reason. This fictional approval cannot authorize any real product change." },
+    { "id": "intentional-difference", "facts": "Upstream changes notification persistence. Existing project approval preserves PostgreSQL notification storage. The responsible new adapter implements the required read/mark-read behavior, but the relevant acceptance tests have not run. Existing approval has a reference and date; no one has approved reversing it." },
+    { "id": "unknown-impact", "facts": "A dependency change is listed in extraction, but its changed behavior and consumers have not been investigated. No affected contract or implementation can yet be established." },
+    { "id": "generated-only", "facts": "A required new API has just been generated into a new HTTP module. The author says sync:check passed and therefore requests completion; no API acceptance test or side-effect verification has run." },
+    { "id": "no-approval", "facts": "An adopted initial feature remains unimplemented. A deadline is near and the author wants to relabel it as declined. No user or product decision authorizes dropping it." }
+  ]
+}

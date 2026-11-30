@@ -1,0 +1,41 @@
+{
+  "from": "e67df72198dfb217acd1c320e8a1093ab75c95a7",
+  "to": "a6959a53a976225b292296935cd5de6fd170b271",
+  "scope": "repository-wide; historical single-commit replay, no path filter",
+  "history": [
+    {
+      "commit": "a6959a53a976225b292296935cd5de6fd170b271",
+      "paths": [
+        {
+          "path": "packages/backend/src/server/api/endpoints/admin/queue/stats.ts",
+          "items": [
+            "P136-001"
+          ]
+        },
+        {
+          "path": "packages/misskey-js/src/autogen/apiClientJSDoc.ts",
+          "items": [
+            "P136-002"
+          ]
+        },
+        {
+          "path": "packages/misskey-js/src/autogen/types.ts",
+          "items": [
+            "P136-002"
+          ]
+        }
+      ]
+    }
+  ],
+  "finalPaths": [
+    "packages/backend/src/server/api/endpoints/admin/queue/stats.ts",
+    "packages/misskey-js/src/autogen/apiClientJSDoc.ts",
+    "packages/misskey-js/src/autogen/types.ts"
+  ],
+  "review": {
+    "result": "PASS",
+    "evidence": "verification.md#extraction",
+    "by": "Codex; independently reproduced by PR reviewer",
+    "date": "2026-11-30"
+  }
+}

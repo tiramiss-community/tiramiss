@@ -1,0 +1,66 @@
+{
+  "id": "porting-136-functional-replay",
+  "purpose": "Historical fixed functional diff trial; does not replace current full product tracking.",
+  "from": "e67df72198dfb217acd1c320e8a1093ab75c95a7",
+  "to": "a6959a53a976225b292296935cd5de6fd170b271",
+  "forkSnapshot": "b084056d085e2adcf3dc2575d8836861c3ce87f0",
+  "mechanicalSync": {
+    "pinnedCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+    "manifest": "packages/backend-upstream/upstream-sync.json"
+  },
+  "carryIn": [],
+  "carryInReason": "Standalone historical skill rehearsal, not the next production tracking batch. Carry preservation tested separately in check.test.mjs.",
+  "items": [
+    {
+      "id": "P136-001",
+      "commits": [
+        "a6959a53a976225b292296935cd5de6fd170b271"
+      ],
+      "contract": "admin/queue/stats requires read:admin:queue rather than read:admin:emoji; credential, suspension and moderator checks remain.",
+      "impact": "HTTP endpoint requirement and UseCase authorization before queue access.",
+      "owner": "backend-next queue/access",
+      "status": "要対応",
+      "acceptance": [
+        "Moderator with queue-read scope succeeds; emoji-only and queue-write-only scopes fail before queue reads.",
+        "Guest, suspended and ordinary actors remain denied; native moderator succeeds; stats reads do not append audit records."
+      ],
+      "implementation": [
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/modules/access/authorize.ts",
+        "packages/backend-next/src/modules/queue/admin.ts"
+      ],
+      "verification": [],
+      "next": "Run the specific acceptance checks and preserve remaining failures."
+    },
+    {
+      "id": "P136-002",
+      "commits": [
+        "a6959a53a976225b292296935cd5de6fd170b271"
+      ],
+      "contract": "Generated misskey-js documentation declares read:admin:queue for admin/queue/stats in client JSDoc and API paths.",
+      "impact": "Client permission documentation, distinct from runtime authorization.",
+      "owner": "misskey-js generated documentation",
+      "status": "要対応",
+      "acceptance": [
+        "Both generated endpoint documentation sections declare queue-read, and the prior source declares emoji-read."
+      ],
+      "implementation": [
+        "packages/misskey-js/src/autogen/apiClientJSDoc.ts",
+        "packages/misskey-js/src/autogen/types.ts"
+      ],
+      "verification": [],
+      "next": "Run the specific acceptance checks and preserve remaining failures."
+    }
+  ],
+  "releaseDecision": {
+    "target": "a6959a53a976225b292296935cd5de6fd170b271",
+    "result": "BLOCKED",
+    "blockers": [
+      "P136-001",
+      "P136-002"
+    ],
+    "productReleaseApproved": false,
+    "reason": "Acceptance not executed at this recorded intermediate stage.",
+    "date": "2026-11-30"
+  }
+}
