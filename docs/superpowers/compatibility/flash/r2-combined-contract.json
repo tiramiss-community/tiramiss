@@ -1,0 +1,16 @@
+{
+  "scope": "Play R2 contract under combined entity registration",
+  "files": {
+    "scripts/flash-contract.test.mjs": {
+      "previousSha256": "cecb8440e81a47712ff882fdb0b70d48c501879e4db352072f016d50125b3941",
+      "currentSha256": "55d35561dd0fa9c86856cdf5da7e0c70e425ffdb7bf8cde0fad9778698e4e21d",
+      "patches": [
+        {
+          "offset": 2356,
+          "previous": "hash(actual), binding.currentSha256",
+          "insert": "hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256"
+        }
+      ]
+    }
+  }
+}
