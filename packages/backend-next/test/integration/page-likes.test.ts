@@ -33,8 +33,8 @@ const token = (id: string) => `page${id.padEnd(12, '0')}`;
 beforeAll(async () => {
 	database = await createTestDatabase(); await migrateDatabase(database.config.database);
 	resources = await connectResources(database.config, createLogger('page-likes-http', line => {
-	diagnostics.push(line); 
-}));
+		diagnostics.push(line);
+	}));
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: token(user.id) })));
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
@@ -97,8 +97,8 @@ for (const c of corpus.cases) {
 		let reads = 0;
 		let release!: () => void;
 		const barrier = new Promise<void>(resolve => {
-	release = resolve; 
-});
+			release = resolve;
+		});
 		const originalRead = likes.findOneBy.bind(likes);
 		const spy = c.parallel ? vi.spyOn(likes, 'findOneBy').mockImplementation(async (...args) => {
 			const result = await originalRead(...args);

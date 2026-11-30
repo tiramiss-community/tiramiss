@@ -1,0 +1,17 @@
+✔ Page like observations bind every fixed source module and the shared corpus (162.470172ms)
+✔ Page like verification retains exact measured inputs and archived logs (2.010456ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/src/composition/http-app.ts (7.784582ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/unit/composition/http-app.test.ts (12.580437ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/.managed-files.json (1.808393ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/exports/entities.ts (0.94638ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/upstream-sync.json (0.925656ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/package-imports.test.ts (0.935406ms)
+✔ Page observations cover the exact corpus and import complete fixed modules (0.827506ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.2339

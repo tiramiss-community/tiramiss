@@ -52,8 +52,8 @@ test('a throwing diagnostic cannot reject an already successful counter update l
 	const { ports, service } = setup();
 	vi.mocked(ports.changeCount).mockRejectedValue(Error('count failed'));
 	vi.mocked(ports.countFailed).mockImplementation(() => {
- throw Error('logger failed'); 
-});
+		throw Error('logger failed');
+	});
 	await service.execute('like', access(), { pageId: 'page' });
 	await expect(service.idle()).resolves.toBeUndefined();
 });

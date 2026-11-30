@@ -100,7 +100,7 @@ try {
     return error.code && error.id ? {error:{code:error.code,id:error.id,message:error.message}} : {error:{code:'INTERNAL_ERROR'}};
    }
   }
-  const results = (c.parallel ? await Promise.all(c.parallel.map(execute)) : [await execute(c.actor)]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))); 
+  const results = (c.parallel ? await Promise.all(c.parallel.map(execute)) : [await execute(c.actor)]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
   await Promise.all(pending.splice(0));
   likes.exists = originalExists;
   if (c.fail) {
