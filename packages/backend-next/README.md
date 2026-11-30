@@ -4,7 +4,7 @@
 
 Misskeyバックエンド再設計の実行基盤・Role初期実装・投稿参照。
 既存トークンで `admin/roles/show` と `admin/roles/update` を利用できる。
-`notes/show` は保存済み本家データから取得・可視性判定・出力を提供する。通常workerは本家の投票終了ジョブと、既存のaccepted relayへの配送を含むAP配送ジョブを実行する。通常投稿後は[Role timeline producer](../../docs/superpowers/compatibility/note/role-timeline/README.md)も既存の材料評価・Redis cache・pubsubへ接続する。Role閲覧API/WS channelと、その他のAPI・業務ジョブは後続の実装範囲。
+`notes/show` は保存済み本家データから取得・可視性判定・出力を提供する。通常workerは本家の投票終了ジョブと、既存のaccepted relayへの配送を含むAP配送ジョブを実行する。通常投稿後は[Role timeline producer](../../docs/superpowers/compatibility/note/role-timeline/README.md)も既存の材料評価・Redis cache・pubsubへ接続する。Role閲覧APIと、その他のAPI・業務ジョブは後続の実装範囲。
 
 全公開契約の移植状況・保存/副作用・担当Issueは[バックエンド対応表](../../docs/superpowers/compatibility/backend-inventory/README.md)を参照する。
 登録APIだけでなく、非API HTTP、stream、ActivityPub、定期/業務ジョブ、CLIも追跡する。
@@ -390,3 +390,8 @@ Supervisor自然retry試験は通常の60–72秒backoffを待つ（test timeout
 ## アバター装飾の公開取得とキャッシュ（#368 / #367）
 
 通常 HTTP の `POST /api/get-avatar-decorations` は保存済み装飾を返し、ゲストには公開ロール ID だけを含める。本家と同じく公開 API は毎回共有キャッシュを再取得する。通常 reader は30分の TTL と作成・更新・削除の internal event による無効化を持つ。[固定本家との比較・実測と残責任](../../docs/superpowers/compatibility/avatar-decorations/README.md)を参照。管理 writer の実更新・通知と他の User 表示 consumer の移行は、この公開取得の検証には含まれない。
+
+
+## 選択対象のWebSocket購読（#458 / #460）
+
+`/streaming` の `connect` で `userList`（`params: { listId }`）、`roleTimeline`（`params: { roleId }`）、`antenna`（`params: { antennaId }`）を利用できる。listとantennaは所有者を確認し、Roleは匿名でも公開・探索可能な対象を購読できる。既存投稿producerから配信し、list membershipを5秒ごとに更新、Role公開条件をイベントごとに確認、antenna Noteを閲覧者向けに再packする。切断・置換・停止でlist timerを解放する。[固定本家比較・実依存検証と制限](../../docs/superpowers/compatibility/stream/selection/README.md)を参照する。
