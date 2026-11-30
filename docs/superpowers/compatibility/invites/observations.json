@@ -1,0 +1,5539 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "generatedCode": "33333333WMJW2",
+  "corpusSha256": "5ebefe3a604f7b161aba30706a556c1a672a8b3b9ca711e9a3f738e741acb372",
+  "manifest": [
+    {
+      "path": "packages/backend/src/models/_.ts",
+      "sha256": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26",
+      "gitBlob": "c4528e3a7731c98e90d99e9ed5f1a3a78523263b"
+    },
+    {
+      "path": "packages/backend/src/core/IdService.ts",
+      "sha256": "237d9410066fb6acfe872e7e617e6f4ce7b0093989e88baad1c29066b69f4f65",
+      "gitBlob": "223a8de678382fda4ec01e771525e120b41f95ae"
+    },
+    {
+      "path": "packages/backend/src/misc/id/aid.ts",
+      "sha256": "ae7d72425947600d69619d5e6b601e6e5b372d42678978f9de36821c95744b78",
+      "gitBlob": "c0e8478db55a19b2b2905d8d5c629872b08eaefc"
+    },
+    {
+      "path": "packages/backend/src/misc/bigint.ts",
+      "sha256": "5a56dedbc99a7c21d1829c606e454fd86deaf104fe0318ff60bdae0be096bb5f",
+      "gitBlob": "efa1527ec9c4b9144d5ceed4e41c3889c52fbc34"
+    },
+    {
+      "path": "packages/backend/src/misc/id/aidx.ts",
+      "sha256": "613a33f3247823856f861961a05961a8c50151133669d56b8b6441dd0d5e86f9",
+      "gitBlob": "006673a6d013e372226efcfbddf858316ed1115d"
+    },
+    {
+      "path": "packages/backend/src/misc/id/meid.ts",
+      "sha256": "679c4a517b82cbaf6790fd45c25ed114e90edd91023d5e49004eed3e5bda439c",
+      "gitBlob": "563e07ed8fd8cf4fdcdb20e4d1923ea418634d3b"
+    },
+    {
+      "path": "packages/backend/src/misc/id/meidg.ts",
+      "sha256": "cd0ce743802342c5b24f133fc665033ee07566c746c201c525698a7073999fcb",
+      "gitBlob": "b82580711441eb5c893ba07cbfcc7d5fc32047b4"
+    },
+    {
+      "path": "packages/backend/src/misc/id/object-id.ts",
+      "sha256": "5dccac2c6af79f3f27d02c90847f10948dd587c1109b07fe62f62a7ac475e610",
+      "gitBlob": "68409c7a61584b0695f59660254cbb587bd64e0f"
+    },
+    {
+      "path": "packages/backend/src/decorators.ts",
+      "sha256": "207c53166f496fb50e49b765b02ca7334cf7f817343222901a9646442a225f21",
+      "gitBlob": "42f925e1251cf8d5eb48caeb96d5a72fb203c017"
+    },
+    {
+      "path": "packages/backend/src/misc/id/ulid.ts",
+      "sha256": "56ee26e1a0f4666e14aaa0a84bbd2e494f04bf86af5cebbfdfce92039e0d915a",
+      "gitBlob": "291a33385f0e896408bdfe083c8da9f13145c762"
+    },
+    {
+      "path": "packages/backend/src/core/QueryService.ts",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+      "gitBlob": "b75fc805bbbbe07891f1fd79428368f9ac41b97b"
+    },
+    {
+      "path": "packages/backend/src/core/entities/InviteCodeEntityService.ts",
+      "sha256": "474ae828ea680a0eae9c54b08ce605b7dba0099e33a1e543b94d24aa212fb859",
+      "gitBlob": "3e3abd0933e125a39862457a1e8acb145d09d7d4"
+    },
+    {
+      "path": "packages/backend/src/misc/prelude/await-all.ts",
+      "sha256": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873",
+      "gitBlob": "48249fe1ae5373b6367e1d3e15f9d253113c60ba"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/invite/create.ts",
+      "sha256": "30dac76660fa07db8bd0b3291cd842d00ce32d0691d57bfd1c03953201f25f0c",
+      "gitBlob": "f2e683ddf219590a2bd16091eb8787dd62fb952e"
+    },
+    {
+      "path": "packages/backend/src/misc/generate-invite-code.ts",
+      "sha256": "76d790f3c195df44facc4eeb4b271b137d5e7759e1a7b9998622566ec6b5ba29",
+      "gitBlob": "006920cf0ef019f1d160fa26aca07a047c08d04f"
+    },
+    {
+      "path": "packages/backend/src/misc/secure-rndstr.ts",
+      "sha256": "b4e396d67c075dc58e827e0465969184289bb4f49f923b6ba2b0a0119b50adaa",
+      "gitBlob": "7853100d89f4802eee14540a9e2b83bc15478c35"
+    },
+    {
+      "path": "packages/backend/src/server/api/error.ts",
+      "sha256": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+      "gitBlob": "2f8322a5689f42188ba1bda3a8d3ecca01c8736b"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/invite/delete.ts",
+      "sha256": "4d20a7f351ef86b3d9e93509c5e469acdd86b7430230c2574cf57dece2c4e72d",
+      "gitBlob": "06f47e90bc70bf4dea74346de2481feaa3252ae4"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/invite/limit.ts",
+      "sha256": "3e9d03547bb9ab4fdffaeef837211c166f3de9f9aec47267464b2f9973612562",
+      "gitBlob": "0067dce23155b1c880f5381ff64d660ed635333c"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/invite/list.ts",
+      "sha256": "d682dd29f9569ab7169a5d3579ded8782aa197ab98d734bc1e755e260092a918",
+      "gitBlob": "71f8f579a56a99fd17d8ce17811b550b7e0abbaf"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283",
+      "gitBlob": "986949f1f21b0ee12eeaf609a3079f12016466a8"
+    }
+  ],
+  "meta": [
+    {
+      "name": "invite/create",
+      "meta": {
+        "tags": [
+          "meta"
+        ],
+        "requireCredential": true,
+        "requiredRolePolicy": "canInvite",
+        "kind": "write:invite-codes",
+        "errors": {
+          "exceededCreateLimit": {
+            "message": "You have exceeded the limit for creating an invitation code.",
+            "code": "EXCEEDED_LIMIT_OF_CREATE_INVITE_CODE",
+            "id": "8b165dd3-6f37-4557-8db1-73175d63c641"
+          }
+        },
+        "res": {
+          "type": "object",
+          "optional": false,
+          "nullable": false,
+          "ref": "InviteCode"
+        }
+      },
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "invite/delete",
+      "meta": {
+        "tags": [
+          "meta"
+        ],
+        "requireCredential": true,
+        "requiredRolePolicy": "canInvite",
+        "kind": "write:invite-codes",
+        "errors": {
+          "noSuchCode": {
+            "message": "No such invite code.",
+            "code": "NO_SUCH_INVITE_CODE",
+            "id": "cd4f9ae4-7854-4e3e-8df9-c296f051e634"
+          },
+          "cantDelete": {
+            "message": "You can't delete this invite code.",
+            "code": "CAN_NOT_DELETE_INVITE_CODE",
+            "id": "ff17af39-000c-4d4e-abdf-848fa30fc1ce"
+          },
+          "accessDenied": {
+            "message": "Access denied.",
+            "code": "ACCESS_DENIED",
+            "id": "5eb8d909-2540-4970-90b8-dd6f86088121"
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "inviteId": {
+            "type": "string",
+            "format": "misskey:id"
+          }
+        },
+        "required": [
+          "inviteId"
+        ]
+      }
+    },
+    {
+      "name": "invite/limit",
+      "meta": {
+        "tags": [
+          "meta"
+        ],
+        "requireCredential": true,
+        "requiredRolePolicy": "canInvite",
+        "kind": "read:invite-codes",
+        "res": {
+          "type": "object",
+          "optional": false,
+          "nullable": false,
+          "properties": {
+            "remaining": {
+              "type": "integer",
+              "optional": false,
+              "nullable": true
+            }
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "invite/list",
+      "meta": {
+        "tags": [
+          "meta"
+        ],
+        "requireCredential": true,
+        "requiredRolePolicy": "canInvite",
+        "kind": "read:invite-codes",
+        "res": {
+          "type": "array",
+          "optional": false,
+          "nullable": false,
+          "items": {
+            "type": "object",
+            "optional": false,
+            "nullable": false,
+            "ref": "InviteCode"
+          }
+        }
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 30
+          },
+          "sinceId": {
+            "type": "string",
+            "format": "misskey:id"
+          },
+          "untilId": {
+            "type": "string",
+            "format": "misskey:id"
+          },
+          "sinceDate": {
+            "type": "integer"
+          },
+          "untilDate": {
+            "type": "integer"
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "create-limit-0",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-limit-0",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": null
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-limit-1",
+      "results": [
+        {
+          "error": {
+            "code": "EXCEEDED_LIMIT_OF_CREATE_INVITE_CODE",
+            "id": "8b165dd3-6f37-4557-8db1-73175d63c641",
+            "message": "You have exceeded the limit for creating an invitation code.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-limit-1",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 0
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-limit-3",
+      "results": [
+        {
+          "error": {
+            "code": "EXCEEDED_LIMIT_OF_CREATE_INVITE_CODE",
+            "id": "8b165dd3-6f37-4557-8db1-73175d63c641",
+            "message": "You have exceeded the limit for creating an invitation code.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-limit-3",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 0
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-limit-4",
+      "results": [
+        {
+          "error": {
+            "code": "EXCEEDED_LIMIT_OF_CREATE_INVITE_CODE",
+            "id": "8b165dd3-6f37-4557-8db1-73175d63c641",
+            "message": "You have exceeded the limit for creating an invitation code.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-limit-4",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 0
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-limit-10",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-limit-10",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 6
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-cycle-0",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 10
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-cycle-20",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 9
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-cycle-40",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 8
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-cycle-60",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 6
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-cycle-180",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": 4
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-expiration-0",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": null,
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-expiration-1",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:01:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:01:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-expiration-120",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T10:00:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T10:00:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-row-failure",
+      "results": [
+        {
+          "error": {
+            "code": "INTERNAL_ERROR"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-concurrent-exceeds-limit",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        },
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-concurrent-code-collision",
+      "results": [
+        {
+          "error": {
+            "code": "INTERNAL_ERROR"
+          }
+        },
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-0-alice",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-0-mod",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-0-admin",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-1-alice",
+      "results": [
+        {
+          "error": {
+            "code": "CAN_NOT_DELETE_INVITE_CODE",
+            "id": "ff17af39-000c-4d4e-abdf-848fa30fc1ce",
+            "message": "You can't delete this invite code.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-1-mod",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-1-admin",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-4-alice",
+      "results": [
+        {
+          "error": {
+            "code": "ACCESS_DENIED",
+            "id": "5eb8d909-2540-4970-90b8-dd6f86088121",
+            "message": "Access denied.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-4-mod",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-4-admin",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-5-alice",
+      "results": [
+        {
+          "error": {
+            "code": "ACCESS_DENIED",
+            "id": "5eb8d909-2540-4970-90b8-dd6f86088121",
+            "message": "Access denied.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-5-mod",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-5-admin",
+      "results": [
+        {
+          "status": 204
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-unknown",
+      "results": [
+        {
+          "error": {
+            "code": "NO_SUCH_INVITE_CODE",
+            "id": "cd4f9ae4-7854-4e3e-8df9-c296f051e634",
+            "message": "No such invite code.",
+            "kind": "client"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-default",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw05juo0mmmmmmmm",
+              "code": "FIXTURE0",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T06:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-limit",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-since",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-until",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw05juo0mmmmmmmm",
+              "code": "FIXTURE0",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T06:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-both",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-since-date",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-until-date",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw05juo0mmmmmmmm",
+              "code": "FIXTURE0",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T06:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-both-date",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-id-precedence",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-date-zero",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw05juo0mmmmmmmm",
+              "code": "FIXTURE0",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T06:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-own-only",
+      "results": [
+        {
+          "status": 200,
+          "result": [
+            {
+              "id": "aw09hb9cmmmmmmmm",
+              "code": "FIXTURE3",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:50:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw08rlc0mmmmmmmm",
+              "code": "FIXTURE2",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:30:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw081veommmmmmmm",
+              "code": "FIXTURE1",
+              "expiresAt": "2026-01-01T00:00:00.000Z",
+              "createdAt": "2027-01-15T07:10:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": {
+                "id": "bob",
+                "username": "bob"
+              },
+              "usedAt": "2026-01-01T00:00:00.000Z",
+              "used": true
+            },
+            {
+              "id": "aw07p0g0zzzzzzzz",
+              "code": "FIXTUREzzzzzzzz",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw07p0g000000000",
+              "code": "FIXTURE00000000",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T07:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            },
+            {
+              "id": "aw05juo0mmmmmmmm",
+              "code": "FIXTURE0",
+              "expiresAt": null,
+              "createdAt": "2027-01-15T06:00:00.000Z",
+              "createdBy": {
+                "id": "alice",
+                "username": "alice"
+              },
+              "usedBy": null,
+              "usedAt": null,
+              "used": false
+            }
+          ]
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-invalid-limit",
+      "results": [
+        {
+          "error": {
+            "code": "INVALID_PARAM"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-invalid-id",
+      "results": [
+        {
+          "error": {
+            "code": "INVALID_PARAM"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-policy-denied",
+      "results": [
+        {
+          "error": {
+            "code": "ROLE_PERMISSION_DENIED",
+            "id": "7f86f06f-7e15-4057-8561-f4b6d4ac755a",
+            "message": "You are not assigned to a required role.",
+            "kind": "permission"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "delete-policy-denied",
+      "results": [
+        {
+          "error": {
+            "code": "ROLE_PERMISSION_DENIED",
+            "id": "7f86f06f-7e15-4057-8561-f4b6d4ac755a",
+            "message": "You are not assigned to a required role.",
+            "kind": "permission"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-policy-denied",
+      "results": [
+        {
+          "error": {
+            "code": "ROLE_PERMISSION_DENIED",
+            "id": "7f86f06f-7e15-4057-8561-f4b6d4ac755a",
+            "message": "You are not assigned to a required role.",
+            "kind": "permission"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-policy-denied",
+      "results": [
+        {
+          "error": {
+            "code": "ROLE_PERMISSION_DENIED",
+            "id": "7f86f06f-7e15-4057-8561-f4b6d4ac755a",
+            "message": "You are not assigned to a required role.",
+            "kind": "permission"
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "create-root-policy-bypass",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "id": "generated",
+            "code": "RANDOM__WMJW2",
+            "expiresAt": "2027-01-15T08:30:00.000Z",
+            "createdAt": "2027-01-15T08:00:00.000Z",
+            "createdBy": null,
+            "usedBy": null,
+            "usedAt": null,
+            "used": false
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "admin",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2027-01-15T08:30:00.000Z",
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "limit-root-policy-bypass",
+      "results": [
+        {
+          "status": 200,
+          "result": {
+            "remaining": null
+          }
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    },
+    {
+      "id": "list-root-policy-bypass",
+      "results": [
+        {
+          "status": 200,
+          "result": []
+        }
+      ],
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ]
+    }
+  ]
+}

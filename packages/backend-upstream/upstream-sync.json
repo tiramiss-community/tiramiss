@@ -50,7 +50,8 @@
 		"src/models/ReversiGame.ts",
 		"src/models/PromoNote.ts",
 		"src/models/PromoRead.ts",
-		"src/models/NoteFavorite.ts"
+		"src/models/NoteFavorite.ts",
+		"src/models/RegistrationTicket.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "base": "9cd6d27404",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "cd3fd6a56614cafc1fd5797b51d35bdef6b61edfaee8e4789f77591c85a3118d",
+      "currentSha256": "582548edf64655d19d324d52733a6c48310dfa89f0843306c3fe71e74c29fca5",
+      "patches": [
+        {
+          "offset": 1465,
+          "previous": "",
+          "insert": "-http.js';\nimport { createInvitesHttp } from './invites"
+        },
+        {
+          "offset": 4298,
+          "previous": "",
+          "insert": "InvitesHttp(resources, config))\n\t\t.route('/', create"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "1c044739116125db150c8524cf2e248e8481c3faf7f08b81196bf2935369dad3",
+      "currentSha256": "7056b1e50bbf063554f53947dd0d931bb3fc08411580ee9e2770457c8f074d07",
+      "patches": [
+        {
+          "offset": 2584,
+          "previous": "",
+          "insert": "', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "30b0a00440023940942b5204f7604aa76faad78325d433baa4c1a49e8f1b1958",
+      "currentSha256": "e805dab171890c84b4f54baf829bcfc91472c035e3d412ebfabec4594383295a",
+      "patches": [
+        {
+          "offset": 2023,
+          "previous": "",
+          "insert": "\n\tconst invite = source.getMetadata('MiRegistrationTicket');\n\texpect(invite.tableName).toBe('registration_ticket');\n\texpect(invite.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'code')).toBe(true);\n\tfor (const property of ['createdBy', 'usedBy']) {\n\t\texpect(invite.relations.find(relation => relation.propertyName === property)?.inverseEntityMetadata.tableName).toBe('user');\n\t\texpect(invite.relations.find(relation => relation.propertyName === property)?.onDelete).toBe('CASCADE');\n\t}"
+        },
+        {
+          "offset": 6957,
+          "previous": "48",
+          "insert": "entities.length"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "8a5d53214313857f51adf5b131bd50c72ce1c8946c9555683df93af9e7d143d1",
+      "currentSha256": "89cbb6bdec9dbdb675cab9ca6a78f5caa8828c5aa10d9935696823d178f4012c",
+      "patches": [
+        {
+          "offset": 1525,
+          "previous": "",
+          "insert": ",\n\t\t\"src/models/RegistrationTicket.ts\""
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "db39a61e2de6e25f78faab33ef8ec0d99e3b2b3d05f2d7057cc644f04388b49d",
+      "currentSha256": "877e9c84b9b3e6eb95c3c0673dce83a5320111eb1f4d97c780369fc0f1c34ce3",
+      "patches": [
+        {
+          "offset": 2929,
+          "previous": "",
+          "insert": "import { MiRegistrationTicket } from '../src/models/RegistrationTicket.js';\n"
+        },
+        {
+          "offset": 3657,
+          "previous": "",
+          "insert": ", MiRegistrationTicket"
+        },
+        {
+          "offset": 4351,
+          "previous": "",
+          "insert": ", MiRegistrationTicket"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "6ed8caeae00e0aa9888fd266b5f1e9aa32fbe06e80a8468ebca1ba39b4b1f0ab",
+      "currentSha256": "64d6cf5a017f39118e91a0414e3c72474e7fb9d96c0688280ede3ad5b356615b",
+      "patches": [
+        {
+          "offset": 17675,
+          "previous": "",
+          "insert": "gistrationTicket.ts\",\n\t\"src/models/Re"
+        }
+      ]
+    }
+  }
+}
