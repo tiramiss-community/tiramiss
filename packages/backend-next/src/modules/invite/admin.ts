@@ -50,7 +50,9 @@ export function createAdminInvites(ports: AdminInvitePorts) {
 			} else {
 				rows = await ports.listAdmin(listing(raw), ports.now());
 			}
-			const users = operation === 'create' ? new Map<string, unknown>() : await ports.loadUsers(rows, actor.userId, now);
+			const loadedUsers = await ports.loadUsers(rows, actor.userId, now);
+			// packMany loads users before pack discards hints for unjoined creation rows.
+			const users = operation === 'create' ? new Map<string, unknown>() : loadedUsers;
 			return rows.map(row => renderInvite(row, ports.createdAtFromId(row.id), users));
 		},
 	};

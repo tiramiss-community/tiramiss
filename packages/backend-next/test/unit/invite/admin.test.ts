@@ -27,7 +27,7 @@ test('creates requested count without role canInvite limits, logs full saved row
 	expect(f.ports.audit).toHaveBeenCalledWith({ actorId: 'mod', type: 'createInvitation', occurredAtMs: now, info: { invitations: [
 		expect.objectContaining({ id: 'ticket1', createdById: 'mod', pendingUserId: null }), expect.objectContaining({ id: 'ticket2', createdById: 'mod', pendingUserId: null }),
 	] } });
-	expect(f.ports.loadUsers).not.toHaveBeenCalled();
+	expect(f.ports.loadUsers).toHaveBeenCalledOnce();
 });
 test('starts independent inserts and skips log after partial failure', async () => {
 	const f = fixture();
@@ -49,4 +49,13 @@ test('list passes default offset and filter and renders the selected user snapsh
 	await f.app.execute('list', f.access(), {}, now);
 	expect(f.ports.listAdmin).toHaveBeenCalledWith({ limit: 30, offset: 0, type: 'all' }, now);
 	expect(f.ports.loadUsers).toHaveBeenCalledWith([], 'mod', now);
+});
+
+test('creation user loading failure happens after saving all tickets and starting audit', async () => {
+	const f = fixture();
+	vi.mocked(f.ports.loadUsers).mockRejectedValue(new Error('user loading failed'));
+	await expect(f.app.execute('create', f.access(), { count: 2 }, now)).rejects.toThrow('user loading failed');
+	expect(f.ports.insert).toHaveBeenCalledTimes(2);
+	expect(f.ports.audit).toHaveBeenCalledOnce();
+	expect(vi.mocked(f.ports.audit).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(f.ports.loadUsers).mock.invocationCallOrder[0]);
 });

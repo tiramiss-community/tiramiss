@@ -60,7 +60,8 @@ tickets.insertOne = vm.runInNewContext(`(async function(${method.parameters.map(
 const { IdService } = load('core/IdService.ts'); const ids = new IdService({ id: 'aidx' });
 const { QueryService } = load('core/QueryService.ts'); const query = new QueryService(null,null,null,null,null,null,null,null,ids);
 const { InviteCodeEntityService } = load('core/entities/InviteCodeEntityService.ts');
-const packUser = async src => { const user = typeof src === 'string' ? await users.findOneByOrFail({id:src}) : src; return {id:user.id,username:user.username}; };
+let userLoadFail = false;
+const packUser = async src => { if (userLoadFail) throw new Error('injected user loading failure'); const user = typeof src === 'string' ? await users.findOneByOrFail({id:src}) : src; return {id:user.id,username:user.username}; };
 const packer = new InviteCodeEntityService(tickets, {pack:packUser,packMany:src=>Promise.all(src.map(packUser))}, ids);
 const roleService = { getUserRoles: async id => id === 'mod' ? [{isModerator:true}] : [], isModerator: async me => ['mod','admin'].includes(me.id), isAdministrator: async me => me.id === 'admin' };
 const { ModerationLogService } = load('core/ModerationLogService.ts');
@@ -92,7 +93,7 @@ function normalize(value) {
 const observations = [];
 try {
  for (const c of corpus.cases) {
-  now = corpus.now; randomCounter = 0;
+  now = corpus.now; randomCounter = 0; userLoadFail = c.userLoadFail ?? false;
   await logs.createQueryBuilder().delete().execute();
   await tickets.createQueryBuilder().delete().execute();
   await tickets.insert(corpus.tickets.map(row=>({...row,usedAt:row.usedAt?new Date(row.usedAt):null,expiresAt:row.expiresAt?new Date(row.expiresAt):null})));
@@ -113,7 +114,7 @@ try {
    if (!ajv.compile(endpoint.schema)(input)) result = {error:{code:'INVALID_PARAM'}};
    else result = {status:200,result:normalize(await endpoint.handler(input,me))};
   } catch (error) {
-   assert(error.id || c.failAt || c.input.offset < 0, `unexpected source failure in ${c.id}: ${error.stack}`);
+   assert(error.id || c.failAt || c.userLoadFail || c.input.offset < 0, `unexpected source failure in ${c.id}: ${error.stack}`);
    result = error.id ? {error:{code:error.code,id:error.id,message:error.message,kind:error.kind}} : {error:{code:'INTERNAL_ERROR'}};
   }
   await Promise.allSettled(pending); await Promise.all(pendingLogs.splice(0));

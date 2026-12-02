@@ -18,7 +18,7 @@ const directory = new URL('../../../../docs/superpowers/compatibility/admin-invi
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	now: number; users: { id: string; username: string; usernameLower: string; host: null }[];
 	tickets: { id: string; code: string; createdById: string | null; usedById: string | null; usedAt: string | null; expiresAt: string | null }[];
-	cases: { id: string; endpoint: string; actor: string; input: object; failAt?: number; auditFail?: boolean }[];
+	cases: { id: string; endpoint: string; actor: string; input: object; failAt?: number; auditFail?: boolean; userLoadFail?: boolean }[];
 };
 let source: { cases: { id: string; result: unknown; state: unknown; audit: unknown }[] };
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -105,6 +105,9 @@ for (const c of corpus.cases) {
 		if (c.auditFail) {
 			await resources.dataSource.query("CREATE FUNCTION fail_admin_invite_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected audit failure'; END $$");
 			await resources.dataSource.query('CREATE TRIGGER fail_admin_invite_audit BEFORE INSERT ON moderation_log FOR EACH ROW EXECUTE FUNCTION fail_admin_invite_audit()');
+		}
+		if (c.userLoadFail) {
+			vi.spyOn(resources.dataSource.getRepository(MiUser), 'findBy').mockRejectedValue(new Error('injected user loading failure'));
 		}
 		try {
 			const response = await call(c.endpoint, c.input, token(c.actor));

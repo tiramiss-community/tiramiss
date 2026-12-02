@@ -494,6 +494,15 @@
       "endpoint": "admin/invite/create",
       "actor": "admin",
       "input": {}
+    },
+    {
+      "id": "create-user-load-failure",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 2
+      },
+      "userLoadFail": true
     }
   ]
 }

@@ -2,9 +2,9 @@
 
 固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の `admin/invite/create`・`admin/invite/list` と `createInvitation` を通常 HTTP へ接続する。親 #194 と全体 #114、登録時のコード消費は本資料の完了範囲に含めない。旧 backend の API schema は変更せず、misskey-js の再生成は対象外。
 
-`corpus.json` の49ケースを固定 Git blob から読み出した完全な本家 endpoint と InviteCodeEntityService・IdService・招待 code generator、および実際の `miRepository.insertOne` と ModerationLogService に渡す。Nest decorator/Endpoint の登録、RoleService の権限 facts、UserLite identity、entropy/時計を明示 double とし、Repository/QueryBuilder は専用 PostgreSQL で実行する。資格・凍結・moderator・scope の判定は ApiCallService の連続した該当コードを実行する。本家 full Nest HTTP と完全な UserLite の独立比較は行っていない。
+`corpus.json` の50ケースを固定 Git blob から読み出した完全な本家 endpoint と InviteCodeEntityService・IdService・招待 code generator、および実際の `miRepository.insertOne` と ModerationLogService に渡す。Nest decorator/Endpoint の登録、RoleService の権限 facts、UserLite identity、entropy/時計を明示 double とし、Repository/QueryBuilder は専用 PostgreSQL で実行する。ApiCallService の連続した gate 断片は認証済み user と token=null で実行し、source 比較は moderator/root と一般ユーザーの判定に限る。資格なし・scope・凍結・移行済みユーザーは新実装の追加 HTTP 試験で検証する。本家 full Nest HTTP と完全な UserLite の独立比較は行っていない。
 
-新実装は通常 composition の listening HTTP、native/app token、専用 PG/Redis で同じ49ケースを直接比較する。追加1件は実認証と app scope・凍結・移行済み moderator・保存から一覧表示を検証する。先行 #393 の59件も独立 source 再実行と共に回帰検証する。UserLite の比較は id/username、生成 ID と code prefix のみ正規化し、作成日時、期限、code 時刻 suffix、ticket 全保存列、監査 payload を比較する。
+新実装は通常 composition の listening HTTP、native/app token、専用 PG/Redis で同じ50ケースを直接比較する。追加1件は実認証と app scope・凍結・移行済み moderator・保存から一覧表示を検証する。先行 #393 の59件も独立 source 再実行と共に回帰検証する。UserLite の比較は id/username、生成 ID と code prefix のみ正規化し、作成日時、期限、code 時刻 suffix、ticket 全保存列、監査 payload を比較する。
 
 - count 既定1・上限100、null/空期限、過去/現在/未来・offset を含む日時文字列と不正入力。過去期限を拒否しない。
 - moderator は canInvite policy と通常招待上限を参照しない。作成者は認証ユーザー、作成応答の関連ユーザーは null、一覧で全作成者/利用者を表示する。
@@ -24,3 +24,10 @@ node --test scripts/admin-invites-contract.test.mjs scripts/invites-contract.tes
 ```
 
 通常 CI は記録済み observations を使い、新しい integration/unit/contract test を既存 glob で検出する。source を指定すると全観測を再実行し記録との一致を検査する。意図的に corpus/probe を変えるときだけ `ADMIN_INVITES_WRITE_OBSERVATIONS=1` で再記録する。`verification.json` が測定入力と生ログを固定する。初回の probe の権限 double 漏れと、その後の監査失敗注入漏れを含む失敗ログも保持し、最終成功とは分ける。既存の #393 ほかの receipt は変更せず、`component.json` が有限な差分だけを投影する。
+
+
+## R2: packMany の作成後ユーザー読取
+
+独立レビューで、R1 の作成応答は null 関連ユーザーの形だけを合わせ、packMany の先行 UserLite 読取を省略していたことが分かった。#543 のみ、保存と非待機ログ開始の後に loadUsers を待ち、作成時は取得結果を DTO へ表示しないよう修正した。source UserEntityService double と新実装の実 Repository 読取に故障を注入し、500 応答でも2件の ticket と createInvitation が残ることを比較する。成功時の null DTO も既存ケースで確認する。#393 の別の pack 呼出経路は変更しない。R1 の receipt と全入力の元バイト列は archive に残し、R2 の新入力と実測を現在の receipt に記録する。
+
+`with-favorites.json` は #654 と組み合わせた route expectation に対する管理招待2入口の追加だけを記録する。元の favorites / admin-invite の証跡を変更せず、未記録の変更を投影で消さない。

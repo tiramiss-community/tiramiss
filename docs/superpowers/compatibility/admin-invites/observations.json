@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "corpusSha256": "cd9cd903914daf61678e432e54c5c31e701e2c714197525cabad90317eb7f4e5",
+  "corpusSha256": "e81007e0cb3e96584cb28aef658916b61ff9e7ebec38b75fe705635eaa852fa0",
   "manifest": [
     {
       "path": "packages/backend/src/models/_.ts",
@@ -8732,6 +8732,134 @@
                 "usedById": null,
                 "expiresAt": null,
                 "createdById": "admin",
+                "pendingUserId": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-user-load-failure",
+      "result": {
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "state": [
+        {
+          "id": "aw05juo0mmmmmmmm",
+          "code": "FIXTURE0",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g000000000",
+          "code": "FIXTURE00000000",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw07p0g0zzzzzzzz",
+          "code": "FIXTUREzzzzzzzz",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw081veommmmmmmm",
+          "code": "FIXTURE1",
+          "createdById": "alice",
+          "usedById": "bob",
+          "usedAt": "2026-01-01T00:00:00.000Z",
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw08rlc0mmmmmmmm",
+          "code": "FIXTURE2",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": "2026-01-01T00:00:00.000Z",
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09hb9cmmmmmmmm",
+          "code": "FIXTURE3",
+          "createdById": "alice",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09nqqommmmmmmm",
+          "code": "FIXTURE4",
+          "createdById": "bob",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "aw09svxcmmmmmmmm",
+          "code": "FIXTURE5",
+          "createdById": null,
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "mod",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        },
+        {
+          "id": "generated",
+          "code": "RANDOM__WMJW2",
+          "createdById": "mod",
+          "usedById": null,
+          "usedAt": null,
+          "expiresAt": null,
+          "pendingUserId": null
+        }
+      ],
+      "audit": [
+        {
+          "userId": "mod",
+          "type": "createInvitation",
+          "info": {
+            "invitations": [
+              {
+                "id": "generated",
+                "code": "RANDOM__WMJW2",
+                "usedAt": null,
+                "usedById": null,
+                "expiresAt": null,
+                "createdById": "mod",
+                "pendingUserId": null
+              },
+              {
+                "id": "generated",
+                "code": "RANDOM__WMJW2",
+                "usedAt": null,
+                "usedById": null,
+                "expiresAt": null,
+                "createdById": "mod",
                 "pendingUserId": null
               }
             ]
