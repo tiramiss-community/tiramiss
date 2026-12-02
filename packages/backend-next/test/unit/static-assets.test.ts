@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -134,7 +135,9 @@ test('standalone backend-next assets match their fixed input and licensing manif
 
 async function prepareUnavailableProxy() {
 	const reservation = createServer();
-	await new Promise<void>(resolve => reservation.listen(0, '127.0.0.1', resolve));
+	const listening = once(reservation, 'listening');
+	reservation.listen(0, '127.0.0.1');
+	await listening;
 	try {
 		unavailablePort = (reservation.address() as { port: number }).port;
 		const app = createStaticAssetsHttp({ url: 'http://127.0.0.1:3000' }, {

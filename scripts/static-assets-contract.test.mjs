@@ -15,7 +15,7 @@ const receiptBytes = read(directory + 'current-evidence.json');
 const receipt = JSON.parse(receiptBytes);
 
 test('static delivery observations bind all finite cases and actual frozen inputs', () => {
-	assert.equal(sha(receiptBytes), '573de2d96fc6a268e11d8b284e7c41901d94eba5b45d0b9f2c67db979a83ea3b');
+	assert.equal(sha(receiptBytes), '2bf6861d770de0c639e30d6f98ceef7a67bbcb18ce4848746c08750b2d03dec4');
 	assert.equal(receipt.scope, 'static-assets-554');
 	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
 	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');

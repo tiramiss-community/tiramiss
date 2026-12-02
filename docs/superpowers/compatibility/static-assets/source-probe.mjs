@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { mkdtemp, mkdir, writeFile, readFile, utimes, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -79,7 +80,11 @@ try {
  for (const mode of ['built', 'proxy', 'unavailable']) {
   const built = mode === 'built';
   reservation = mode === 'unavailable' ? createServer() : undefined;
-  if (reservation) await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve));
+  if (reservation) {
+   const listening = once(reservation, 'listening');
+   reservation.listen(0, '127.0.0.1');
+   await listening;
+  }
   const port = reservation ? reservation.address().port : fakePort;
   process.env.VITE_PORT = String(port); process.env.EMBED_VITE_PORT = String(port);
   const app = sourceRequire('fastify')();

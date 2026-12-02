@@ -11,7 +11,7 @@
     "packages/backend-next/src/platform/static-assets.ts": "3607fbada433c9c77e215dea30bc7dd6cb18f33ed74a8a3f14bdca152d230860",
     "packages/backend-next/src/composition/static-assets-http.ts": "44e5dcba2a9eb5cfc10844e3316e1193ae0cd9fa80fc40e03e4bec848ab55a7e",
     "packages/backend-next/src/composition/http-app.ts": "77bdc298387c77499abc4efa1ab66932a7f83e35de91f61fcc176df4ea4e386b",
-    "packages/backend-next/test/unit/static-assets.test.ts": "0b821d3a975294d5ea0e21f4a5a6bef6d9faa351a6da1823683cf42a043e28ea",
+    "packages/backend-next/test/unit/static-assets.test.ts": "abdb927f28ec98486108224138c520bee21cdf7fc1a7afbfda4209a214f4a792",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "ae48e66e55a5c9660d2dd76ab37e5a8ce45262c8a0a976cc863bcb329e52c4eb",
     "packages/backend-next/package.json": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
     "pnpm-lock.yaml": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
@@ -53,14 +53,14 @@
     "docs/superpowers/compatibility/static-assets/asset-inputs.json": "e02cdf5b229579e9cb7c1ee8c82f6e3d4e167c0a4d31f367e2d478fa16269b43",
     "docs/superpowers/compatibility/static-assets/corpus.json": "de81d25af7233867eb80d2a0cf051fc69f45321d2faf681a8b8ac8223b4b4981",
     "docs/superpowers/compatibility/static-assets/observations.json": "3b0664918aa37a661078d24b30c02ed91e69bcaeaf58c16c44e44628605ce095",
-    "docs/superpowers/compatibility/static-assets/source-probe.mjs": "36edbc87a3b1d9f232f71a1ec31cbfb37510397144576e45589aa739e610dc15"
+    "docs/superpowers/compatibility/static-assets/source-probe.mjs": "443886604a91e33783e5cc0129549edb8a5418765b9e26eed7e90099c5d5d070"
   },
   "inputsAfter": {
     "packages/backend-next/src/http/static-assets-api.ts": "7655d344f8035d4b0c094c1730e1caf173176bf22b7ab655d8fbf1e92c280984",
     "packages/backend-next/src/platform/static-assets.ts": "3607fbada433c9c77e215dea30bc7dd6cb18f33ed74a8a3f14bdca152d230860",
     "packages/backend-next/src/composition/static-assets-http.ts": "44e5dcba2a9eb5cfc10844e3316e1193ae0cd9fa80fc40e03e4bec848ab55a7e",
     "packages/backend-next/src/composition/http-app.ts": "77bdc298387c77499abc4efa1ab66932a7f83e35de91f61fcc176df4ea4e386b",
-    "packages/backend-next/test/unit/static-assets.test.ts": "0b821d3a975294d5ea0e21f4a5a6bef6d9faa351a6da1823683cf42a043e28ea",
+    "packages/backend-next/test/unit/static-assets.test.ts": "abdb927f28ec98486108224138c520bee21cdf7fc1a7afbfda4209a214f4a792",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "ae48e66e55a5c9660d2dd76ab37e5a8ce45262c8a0a976cc863bcb329e52c4eb",
     "packages/backend-next/package.json": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
     "pnpm-lock.yaml": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
@@ -102,14 +102,14 @@
     "docs/superpowers/compatibility/static-assets/asset-inputs.json": "e02cdf5b229579e9cb7c1ee8c82f6e3d4e167c0a4d31f367e2d478fa16269b43",
     "docs/superpowers/compatibility/static-assets/corpus.json": "de81d25af7233867eb80d2a0cf051fc69f45321d2faf681a8b8ac8223b4b4981",
     "docs/superpowers/compatibility/static-assets/observations.json": "3b0664918aa37a661078d24b30c02ed91e69bcaeaf58c16c44e44628605ce095",
-    "docs/superpowers/compatibility/static-assets/source-probe.mjs": "36edbc87a3b1d9f232f71a1ec31cbfb37510397144576e45589aa739e610dc15"
+    "docs/superpowers/compatibility/static-assets/source-probe.mjs": "443886604a91e33783e5cc0129549edb8a5418765b9e26eed7e90099c5d5d070"
   },
   "runs": [
     {
       "name": "source",
       "command": "BACKEND_NEXT_SOURCE_DEPENDENCIES=/home/osamu/develop/tiramiss/packages/backend/package.json node docs/superpowers/compatibility/static-assets/source-probe.mjs --check",
       "exitCode": 0,
-      "log": "/tmp/static554-r5-source-final.log",
+      "log": "/tmp/static554-r6-source-final.log",
       "logSha256": "770f598a564c87c25cd85afbb139a969de1228106df8a1b079c92e3929af55e0",
       "passed": 187
     },
@@ -117,22 +117,22 @@
       "name": "unit",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next test test/unit/static-assets.test.ts test/unit/composition/http-app.test.ts",
       "exitCode": 0,
-      "log": "/tmp/static554-r5-unit-final.log",
-      "logSha256": "25413e7bb7ca6271cf35d547e947e5f90895a03ddcdd56bd368fc5d399953c07",
+      "log": "/tmp/static554-r6-unit-final.log",
+      "logSha256": "524aacf89fe3351f652af30405aa33d1dacc5b7c22af1ddedf8d3c322430eac9",
       "passed": 212
     },
     {
       "name": "build",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next... build",
       "exitCode": 0,
-      "log": "/tmp/static554-r5-build-final.log",
+      "log": "/tmp/static554-r6-build-final.log",
       "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
     },
     {
       "name": "typecheck",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next typecheck",
       "exitCode": 0,
-      "log": "/tmp/static554-r5-typecheck-final.log",
+      "log": "/tmp/static554-r6-typecheck-final.log",
       "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
     },
     {
@@ -141,8 +141,8 @@
       "exitCode": 0,
       "nodeVersion": "v22.22.2",
       "passed": 192,
-      "log": "/tmp/static554-r5-node22-final.log",
-      "logSha256": "b57a3814ad8e317691bdc21071f798906728ee03eb17990726c7a2c2075f7309"
+      "log": "/tmp/static554-r6-node22-final.log",
+      "logSha256": "d6e8e92f9035f4fd77cfd1bcd4d393924ac0613ec21f0a85fa942ec473f66f7e"
     }
   ],
   "pnpmVersion": "12.9.1",
@@ -154,12 +154,25 @@
     "history/r3-corpus.json": "2ab620fcc25e4e6d104b98d605fb583846194fb47ab5bd6f92979cd6aac3a8ca",
     "history/r3-current-evidence.json": "fe1fc2f1a38763cd7a5b4658b9af5d40408ae7e53529de39e23af693150f5f11",
     "history/r3-observations.json": "6da5814c2e208c6cc5e106c9fc70bc33d49d84cd2d5100f82b175fbbabfd7a38",
-    "history/r4-current-evidence.json": "67dbd60330cd23c0ab864ff37fb30c948b160fddaa14402813b6e19f5cad6fe4"
+    "history/r4-current-evidence.json": "67dbd60330cd23c0ab864ff37fb30c948b160fddaa14402813b6e19f5cad6fe4",
+    "history/r5-current-evidence.json": "573de2d96fc6a268e11d8b284e7c41901d94eba5b45d0b9f2c67db979a83ea3b"
   },
-  "previousImplementationRevision": "7ce64b119aa21464806b42d85da4ec8e319edfb6",
+  "previousImplementationRevision": "3df38697daf0ae527aabb5fab0719f7094af01d7",
   "probeReset": {
-    "log": "/tmp/static554-r5-probe-reset.log",
-    "logSha256": "766f315cc11b17e82143463cc9b2872b2b1284a8f713a8f5b2c5ead8edca336d",
-    "result": "Injected partial upstream response rejects with case ID; temporary asset directory removed."
+    "log": "/tmp/static554-r6-probe-reset.log",
+    "logSha256": "2a61025bfadd414a95cf5de32f6d4759e2e02619f2d3f98fc0deeae0616248a8",
+    "result": "Injected response-body iterator failure rejects with case ID; temporary asset directory removed."
+  },
+  "reservationListenFailure": {
+    "source": {
+      "log": "/tmp/static554-r6-listen-error.log",
+      "logSha256": "484397fbe07e8da31819b9c1215e95108f27ce82f8a5fb76188cf104b7dfedc8",
+      "expectedFailure": true
+    },
+    "unit": {
+      "log": "/tmp/static554-r6-unit-listen-error.log",
+      "logSha256": "d900d09d7916698edd7e39ea59c1f8cc7a120364394026d7aa69aee6cf1e78b6",
+      "expectedFailure": true
+    }
   }
 }
