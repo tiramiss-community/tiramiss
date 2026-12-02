@@ -269,7 +269,69 @@ test('packMany material lookups remain bounded for 100 Flash rows and preserve p
 		expect((await ids('flash/featured', { limit: 100 })).length).toBe(100);
 		expect(queries).toBeLessThanOrEqual(oneHttpQueries + 2);
 		expect(queries).toBeLessThan(30);
+		await resources.dataSource.getRepository(MiFlashLike).insert(Array.from({ length: 100 }, (_, index) => ({ id: 'batchlike' + index.toString(36).padStart(4, '0'), flashId: '0000000a' + index.toString(36).padStart(8, '0'), userId: 'bob' })));
+		queries = 0;
+		expect((await ids('flash/my-likes', { limit: 1 })).length).toBe(1);
+		const oneLikeQueries = queries; queries = 0;
+		expect((await ids('flash/my-likes', { limit: 100 })).length).toBe(100);
+		expect(queries).toBeLessThanOrEqual(oneLikeQueries + 2);
+		expect(queries).toBeLessThan(30);
 	} finally {
 		logger.logQuery = previous;
+	}
+});
+
+test('list adapters return plain domain rows and retain joined private Flash data and like identity', async () => {
+	await reset();
+	await resources.dataSource.getRepository(MiFlash).update('00000004aa', { permissions: ['read:account'] });
+	await resources.dataSource.getRepository(MiFlashLike).insert({ id: 'joinedlike', flashId: '00000004aa', userId: 'bob' });
+	const codec = createIdCodec('aidx');
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	for (const operation of ['featured', 'my-likes'] as const) {
+		const results = await store.list(operation, { limit: 100 }, 'bob');
+		expect(results.length).toBeGreaterThan(0);
+		for (const { row } of results) {
+			expect(Object.getPrototypeOf(row)).toBe(Object.prototype);
+			expect(Object.keys(row).sort()).toEqual(['id', 'userId', 'updatedAt', 'title', 'summary', 'script', 'permissions', 'likedCount', 'visibility'].sort());
+		}
+		if (operation === 'my-likes') {
+			expect(results).toMatchObject([{ likeId: 'joinedlike', row: { id: '00000004aa', userId: 'alice', visibility: 'private', permissions: ['read:account'] } }]);
+		}
+	}
+	const like = await store.findLike('00000004aa', 'bob');
+	expect(like).toEqual({ id: 'joinedlike' });
+	expect(Object.getPrototypeOf(like)).toBe(Object.prototype);
+});
+
+test('batched my-likes derives current viewer state after selecting joined rows, including a removed like', async () => {
+	await reset();
+	await resources.dataSource.getRepository(MiFlashLike).insert([
+		{ id: 'selectedlike', flashId: '00000004aa', userId: 'bob' },
+		{ id: 'keptlike', flashId: '00000001aa', userId: 'bob' },
+	]);
+	const codec = createIdCodec('aidx');
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const selected = await store.list('my-likes', { limit: 100 }, 'bob');
+	await resources.dataSource.getRepository(MiFlashLike).delete('selectedlike');
+	await resources.dataSource.getRepository(MiFlash).delete('00000004aa');
+	const materials = await store.loadMany(selected.map(({ row }) => row), 'bob', Date.now());
+	expect(selected.map(({ likeId }) => likeId).sort()).toEqual(['keptlike', 'selectedlike']);
+	expect(materials.get('00000004aa')?.isLiked).toBe(false);
+	expect(materials.get('00000001aa')?.isLiked).toBe(true);
+	const otherViewer = await store.loadMany(selected.map(({ row }) => row), 'alice', Date.now());
+	expect(otherViewer.get('00000001aa')?.isLiked).toBe(false);
+	const anonymous = await store.loadMany(selected.map(({ row }) => row), null, Date.now());
+	expect(anonymous.get('00000001aa')).not.toHaveProperty('isLiked');
+	const flashEntityService = {
+		flashsRepository: resources.dataSource.getRepository(MiFlash), flashLikesRepository: resources.dataSource.getRepository(MiFlashLike),
+		idService: { parse: (id: string) => ({ date: new Date(codec.createdAtFromId(id)) }) },
+		userEntityService: { pack: async (id: string) => ({ id }) }, pack: pinned.pack,
+	};
+	for (const [viewerId, loaded] of [['bob', materials], ['alice', otherViewer], [null, anonymous]] as const) {
+		for (const { row, likeId } of selected) {
+			const packed = await pinned.packLike.call({ flashEntityService }, { id: likeId, flashId: row.id, flash: row }, viewerId ? { id: viewerId } : null);
+			expect(packed.flash.isLiked).toBe(loaded.get(row.id)?.isLiked);
+			expect(packed.flash.title).toBe(row.title);
+		}
 	}
 });

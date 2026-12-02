@@ -4,7 +4,7 @@
 
 featured は public・likedCount > 0 を count / updatedAt / ID の降順で返し、offset / limit を適用する。search と users/flashs は public 限定、my と my-likes は private も含む。my と users/flashs は本家同様に viewer を pack へ渡さず `isLiked` を省略する。my-likes は Flash ID でなく like ID でページングし、`{ id, flash }` を返す。未知ユーザー一覧は空配列となる。通知は追加しない。
 
-like は本人の Play を拒否し、private への like は拒否しない。保存完了後に非待機で count の更新を開始する。unlike も削除後に非待機で減算する。featured / search / my / users の packMany 経路は、Meta・重複を除いた作者・Role・絵文字・いいね状態を一括取得してから純粋な表示へ渡す。my-likes は固定版の packMany → 個別 pack の境界を維持する。実 SQL 計測では1件と100件の材料取得が同じ8問い合わせ以内であり、通常 HTTP の featured でも件数で増加しないことを検査する。
+like は本人の Play を拒否し、private への like は拒否しない。保存完了後に非待機で count の更新を開始する。unlike も削除後に非待機で減算する。すべての一覧経路は Meta・重複を除いた作者・Role・絵文字・いいね状態を一括取得してから純粋な表示へ渡す。my-likes も `{ id, flash }` を維持したまま一括取得する。固定版の個別 DB 呼出し回数は互換契約とせず、閲覧者別応答・エラー・選択済みの joined Flash の表示を比較する。実 SQL 計測では1件と100件の材料取得が同じ8問い合わせ以内であり、通常 HTTP の featured でも件数で増加しないことを検査する。
 
 通常の再操作は ALREADY_LIKED / NOT_LIKED。保存・削除失敗時は count を変更しない。count 更新失敗でも like の保存・削除は既に確定しており、巻き戻し・自動再試行は行わない。診断し終了時に開始済み処理を待つ点は本家との差異で、既存の非待機監査と同じ運用境界を使う。count と like を原子的にする独自 transaction は追加しない。
 
@@ -18,7 +18,7 @@ like は本人の Play を拒否し、private への like は拒否しない。�
 
 一覧比較は query / 空語 / 順序 / escape / public/private / isLiked / like-ID / exclusive cursor / date・ID優先 / offset・同点順位 / 不正入力を扱う。別の実 HTTP ケースで scope・凍結・移行済みの順序、DB trigger による insert / delete / count 更新失敗を検査する。実装側の UserLite は既存 reader を利用する。source の UserLite と ID parse は明示した double であり、UserLite 内容を除いた Flash 応答を比較する。ID/date cursor の比較は generator の乱数 suffix に依存しない境界を選び、ID generator 自体の一致は主張しない。
 
-本家 full Nest HTTP・Role cache・全 UserLite・同時 like/unlike の race・レプリカ遅延の一致は未測定。既存 #423 の CRUD receipt は書き換えず、今回の composition 差だけを有限な shared component に記録する。親 #191 の他 content / HTML / 全体 #114 の完成を意味しない。
+本家 full Nest HTTP・Role cache・全 UserLite・同時 like 作成やその他の race・レプリカ遅延の一致は未測定。並行 unlike の同じ行への二重削除は UF-028 と実 PG 回帰に別記した。既存 #423 の CRUD receipt は書き換えず、今回の composition 差だけを有限な shared component に記録する。親 #191 の他 content / HTML / 全体 #114 の完成を意味しない。
 
 ## 再実行
 
@@ -45,6 +45,19 @@ CHANGELOG 候補: backend-next に Play のいいね・検索・一覧を追加�
 
 HTTP composition テストの明示一覧に7経路が欠け、期待122に対して実登録129で失敗した。既存 flash/show 行の次へ新しい1行を挿入し、管理招待・favorites の既存行には触れない。単独 composition 19件、固定結合 head `1da8a3d07a` に同じ変更を適用した独立 checkout の composition 19件 / root contract 18件が成功した。
 
-このテストも過去 receipt の入力なので、固定 `161e8bb8f7`・favorites 併用 `5d758a69f9`・favorites と管理招待併用 `1da8a3d07a` の exact bytes から7経路の挿入だけを戻す有限な projection を登録した。各遷移の元 hash、挿入経路、再構成後 hash と未知の drift 拒否を新しい3件の契約テストで検査する。Flash / 管理招待 / favorites のテスト差分を6順序で三方向マージし、すべて結合試験と同じ bytes になることも確認した。この順序検査はテストファイルの範囲で、リポジトリ全体の6順序実行ではない。
+このテストも過去 receipt の入力なので、到達可能な固定 `161e8bb8f7` とコミット済みの favorites / 管理招待の小さな行差分から前提 bytes を再構成し、7経路の挿入だけを戻す有限な projection を登録した。各遷移の元 hash、挿入経路、再構成後 hash と未知の drift 拒否を新しい3件の契約テストで検査する。Flash / 管理招待 / favorites のテスト差分を6順序で三方向マージし、すべて結合試験と同じ bytes になることも確認した。この順序検査はテストファイルの範囲で、リポジトリ全体の6順序実行ではない。
 
 [今回の実行・入力・ログ](composition-verification.json)は別記録とし、既存 `verification.json` の実装測定・件数・ログは変更しない。通常 API の実装を変えた修正ではない。
+
+## Web review: DTO・my-likes・並行 unlike
+
+- `4764774804`: list と my-likes の joined Flash は9フィールドをコピーし、permissions も複製する。findLike も `{ id }` の plain DTO にする。実 PG テストで prototype と公開フィールドを確認する。
+- `4764796475`: my-likes もレスポンス変換前に batch hydration する。1件と100件の通常 HTTP で SQL 数が増えないことを検査する。空 my-likes は本家同様 pack せず返す。選択後に like と Flash が削除されても選択済み joined row を使い、現在の isLiked を材料として読む点を固定 pack / FlashLike pack と比較する。匿名・本人以外の viewer を分離し、Role / UserLite cache の鮮度や取得時刻の厳密な一致は主張しない。
+- `4764774796`: AND 検索の比較は UF-027 の SQL 条件と実束縛の観測を意味する。GOALS の固定本家との同等性に従い、最後の語へ上書きされる挙動を保持する。本家との差異を追加する判断ではない。
+- `4764774784`: 固定 unlike と通常 HTTP を PG の SHARE table lock で同時 DELETE へ進め、削除件数 `[0,1]`・両方成功・count `1→-1` を確認した。後続 retry は NOT_LIKED。UF-028 に記録し、今回の承認範囲で本家と違う原子的削除へ変更しない。
+
+### CI に存在する Git object だけで再構成する
+
+composition の前提 bytes は durable `161e8bb8f7` とコミット済みの小さな favorites / 管理招待の行差分から再構成し、従来の predecessor/current SHA は維持する。ローカル結合 head を git-show する必要はない。`composition-verification.json` の結合 head は当時の実測の識別子であり、CI で取得する Git object の入力ではない。
+
+今回の Web review 修正の83件の実 PG/HTTP・64件の単体・fresh clone の18件、独立結合 checkout の単体64件・契約21件と限界は [review-verification.json](review-verification.json) を参照する。従来の製品・composition receipt とログは過去の測定として保持し、review-component の有限な差分で元の入力 bytes を再構成する。

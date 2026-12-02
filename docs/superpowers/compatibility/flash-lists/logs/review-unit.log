@@ -1,0 +1,13 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-424-161e/packages/backend-next
+
+
+ Test Files  3 passed (3)
+      Tests  64 passed (64)
+   Start at  13:40:08
+   Duration  5.34s (transform 42%, import 34%, tests 24%)
+
+  Transform  transforming modules took 2.10s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

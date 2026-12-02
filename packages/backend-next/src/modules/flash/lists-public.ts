@@ -9,7 +9,7 @@ import type { PaginationInput } from '../shared/pagination.js';
 import type { FlashPorts, FlashRow } from './public.js';
 export type FlashListOperation = 'featured' | 'my' | 'my-likes' | 'search' | 'users';
 export interface FlashListInput extends PaginationInput { limit: number; offset?: number; userId?: string; query?: string; search?: string | null }
-export interface FlashListPorts extends Pick<FlashPorts, 'readActor' | 'find' | 'load' | 'newId' | 'createdAtFromId'> {
+export interface FlashListPorts extends Pick<FlashPorts, 'readActor' | 'find' | 'newId' | 'createdAtFromId'> {
 	list(operation: FlashListOperation, input: FlashListInput, actorId: string | null): Promise<{ row: FlashRow; likeId?: string }[]>;
 	findLike(flashId: string, userId: string): Promise<{ id: string } | null>;
 	insertLike(id: string, flashId: string, userId: string): Promise<void>;
@@ -49,11 +49,14 @@ export function createFlashLists(ports: FlashListPorts) {
 			const ps = listInputs[operation](input);
 			const rows = await ports.list(operation, ps, actorId);
 			const viewer = operation === 'my' || operation === 'users' ? null : actorId;
-			const materials = operation === 'my-likes' ? null : await ports.loadMany(rows.map(({ row }) => row), viewer, now);
-			return Promise.all(rows.map(async ({ row, likeId }) => {
-				const flash = renderFlash(row, materials ? materials.get(row.id)! : await ports.load(row, viewer, now), ports.createdAtFromId);
+			if (operation === 'my-likes' && rows.length === 0) {
+				return [];
+			}
+			const materials = await ports.loadMany(rows.map(({ row }) => row), viewer, now);
+			return rows.map(({ row, likeId }) => {
+				const flash = renderFlash(row, materials.get(row.id)!, ports.createdAtFromId);
 				return operation === 'my-likes' ? { id: likeId!, flash } : flash;
-			}));
+			});
 		},
 		async mutate(operation: 'like' | 'unlike', access: AccessRequest, input: unknown, now: number) {
 			const userId = await actor(access, now, true);

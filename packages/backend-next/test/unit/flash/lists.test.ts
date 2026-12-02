@@ -28,7 +28,6 @@ function fixture() {
 		},
 		list: async () => [{ row, likeId: 'like' }],
 		loadMany: async (_rows, viewer) => new Map([[row.id, { user: { id: 'alice' }, ...(viewer ? { isLiked: true } : {}) }]]),
-		load: async (_row, viewer) => ({ user: { id: 'alice' }, ...(viewer ? { isLiked: true } : {}) }),
 	};
 	return { ports, counts, application: () => createFlashLists(ports) };
 }
@@ -66,4 +65,13 @@ test('my and user lists omit viewer-specific liked state, my-likes wraps the lik
 	}
 	const likes = await app.list('my-likes', access(), {}, 0);
 	expect(likes[0]).toMatchObject({ id: 'like', flash: { id: 'flash', visibility: 'private', isLiked: true } });
+});
+
+test('empty my-likes preserves its no-packing behavior when material readers are unavailable', async () => {
+	const f = fixture();
+	f.ports.list = async () => [];
+	f.ports.loadMany = async () => {
+		throw Error('material reader unavailable');
+	};
+	expect(await f.application().list('my-likes', access(), {}, 0)).toEqual([]);
 });

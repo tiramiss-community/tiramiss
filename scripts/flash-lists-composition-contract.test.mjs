@@ -15,7 +15,16 @@ for (const record of ['shared-component', 'composition-with-favorites', 'composi
 	test(`seven explicit Flash route expectations preserve immutable composition ${record}`, () => {
 		const proof = JSON.parse(readFileSync(new URL(`docs/superpowers/compatibility/flash-lists/${record}.json`, root)));
 		const entry = proof.files[path];
-		const before = execFileSync('git', ['show', `${proof.baseline}:${path}`], { cwd: root });
+		let before = execFileSync('git', ['show', `${proof.baseline}:${path}`], { cwd: root });
+		if (proof.predecessorPatches) {
+			assert.equal(hash(before), proof.baselineSha256);
+			for (const patch of [...proof.predecessorPatches].sort((a, b) => b.offset - a.offset)) {
+				const previous = Buffer.from(patch.previous);
+				assert.ok(Number.isInteger(patch.offset) && patch.offset >= 0 && patch.offset + previous.length <= before.length);
+				assert.ok(before.subarray(patch.offset, patch.offset + previous.length).equals(previous));
+				before = Buffer.concat([before.subarray(0, patch.offset), Buffer.from(patch.insert), before.subarray(patch.offset + previous.length)]);
+			}
+		}
 		assert.equal(hash(before), entry.previousSha256);
 		assert.equal(entry.patches.length, 1);
 		assert.equal(entry.patches[0].previous, '');

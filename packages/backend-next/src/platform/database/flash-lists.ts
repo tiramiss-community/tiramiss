@@ -10,10 +10,12 @@ import { readNoteAuthors } from './note-authors.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
 import { planPagination } from '../../modules/shared/pagination.js';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
+import type { FlashRow } from '../../modules/flash/public.js';
 import type { FlashListPorts } from '../../modules/flash/lists-public.js';
 export function createFlashListStore(manager: EntityManager, idFromDate: (date: number) => string, media: DriveFileMediaOptions): Pick<FlashListPorts, 'list' | 'loadMany' | 'findLike' | 'insertLike' | 'deleteLike'> & { changeCount(id: string, amount: 1 | -1): Promise<void> } {
 	const flashes = manager.getRepository(MiFlash);
 	const likes = manager.getRepository(MiFlashLike);
+	const toRow = (flash: MiFlash): FlashRow => ({ id: flash.id, userId: flash.userId, updatedAt: flash.updatedAt, title: flash.title, summary: flash.summary, script: flash.script, permissions: [...flash.permissions], likedCount: flash.likedCount, visibility: flash.visibility });
 	return {
 		async list(operation, input, actorId) {
 			const paginate = <T extends ObjectLiteral>(query: SelectQueryBuilder<T>) => {
@@ -40,7 +42,7 @@ export function createFlashListStore(manager: EntityManager, idFromDate: (date: 
 				if (input.search != null) {
 					search(query, input.search);
 				}
-				return (await query.limit(input.limit).getMany()).map(like => ({ row: like.flash!, likeId: like.id }));
+				return (await query.limit(input.limit).getMany()).map(like => ({ row: toRow(like.flash!), likeId: like.id }));
 			}
 			let query = flashes.createQueryBuilder('flash');
 			if (operation === 'featured') {
@@ -59,7 +61,7 @@ export function createFlashListStore(manager: EntityManager, idFromDate: (date: 
 					search(query, input.query!);
 				}
 			}
-			return (await query.getMany()).map(row => ({ row }));
+			return (await query.getMany()).map(flash => ({ row: toRow(flash) }));
 		},
 		async loadMany(rows, viewerId, now) {
 			const liked = new Set(viewerId ? (await likes.findBy({ userId: viewerId, flashId: In(rows.map(row => row.id)) })).map(like => like.flashId) : []);
@@ -90,7 +92,10 @@ export function createFlashListStore(manager: EntityManager, idFromDate: (date: 
 				return [row.id, { user: author.view, ...(viewerId ? { isLiked: liked.has(row.id) } : {}) }];
 			}));
 		},
-		findLike: (flashId, userId) => likes.findOneBy({ flashId, userId }),
+		async findLike(flashId, userId) {
+			const like = await likes.findOneBy({ flashId, userId });
+			return like ? { id: like.id } : null;
+		},
 		async insertLike(id, flashId, userId) {
 			await likes.insert({ id, flashId, userId });
 		},

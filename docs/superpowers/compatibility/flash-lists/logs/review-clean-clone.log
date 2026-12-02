@@ -1,0 +1,26 @@
+✔ Flash observations bind exact pinned endpoint/packer/entity source and the entire corpus (39.316457ms)
+✔ Flash additions preserve exact measured predecessors and reject unrecorded drift on every read (12.33951ms)
+✔ Flash verification retains successful measurements, logs and exact current product inputs (3.834367ms)
+✔ R1 archive retains the immutable original evidence without rebinding it to later measurements (36.658785ms)
+✔ guest source observations record successful calls and reject unexpected exception fixtures (1.415993ms)
+✔ review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts (1.11454ms)
+✔ seven explicit Flash route expectations preserve immutable composition shared-component (9.793598ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites (3.574176ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites-and-admin (3.463871ms)
+✔ Flash list comparison binds the 12 exact pinned source files (36.664064ms)
+✔ Flash lists preserve exact previous measured inputs and reject unrecorded drift (1.598086ms)
+✔ Flash list receipt binds real successful runs and their exact product inputs (1.31196ms)
+✔ review corrections preserve exact measured product and composition predecessors (31.00571ms)
+✔ the original product and composition measurements remain tied to their original bytes (2.478029ms)
+✔ Web review verification retains actual successful logs and explicitly bounded conclusions (1.130231ms)
+✔ invite corpus and observations retain the exact pinned source and cases (107.575098ms)
+✔ invite receipt binds measured input and every preserved log (5.271201ms)
+✔ initial invite measurement keeps exact original input bytes and logs (3.196019ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.353168

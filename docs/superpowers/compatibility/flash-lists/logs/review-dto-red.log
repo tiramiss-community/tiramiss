@@ -1,0 +1,45 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-424-161e/packages/backend-next
+
+(node:78) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/flash-lists.test.ts (43 tests | 1 failed | 42 skipped) 3305ms
+   × list adapters return plain domain rows and retain joined private Flash data and like identity 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/flash-lists.test.ts > list adapters return plain domain rows and retain joined private Flash data and like identity
+AssertionError: expected { constructor: [Function MiFlash] } to be { …(12) } // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toEqual"
+
+Expected: { constructor: [Function MiFlash] }
+Received: serializes to the same string
+
+
+- Expected
++ Received
+
+- {}
++ MiFlash {}
+
+ ❯ test/integration/flash-lists.test.ts:287:39
+    285|   expect(results.length).toBeGreaterThan(0);
+    286|   for (const { row } of results) {
+    287|    expect(Object.getPrototypeOf(row)).toBe(Object.prototype);
+       |                                       ^
+    288|    expect(Object.keys(row).sort()).toEqual(['id', 'userId', 'updatedAt…
+    289|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 skipped (43)
+   Start at  13:36:07
+   Duration  9.47s (transform 42%, tests 35%, import 23%)
+
+  Transform  transforming modules took 3.93s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
