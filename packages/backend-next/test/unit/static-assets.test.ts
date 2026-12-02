@@ -21,7 +21,7 @@ let fixtureRoots: StaticAssetRoots;
 const servers: ReturnType<typeof serve>[] = [];
 const ports: Record<string, number> = {};
 let fakePort: number;
-let fakeClosed = false;
+let unavailablePort: number;
 const attempts = new Map<string, number>();
 const fake = createServer(async (req, res) => {
 	const chunks: Buffer[] = [];
@@ -96,9 +96,7 @@ afterAll(async () => {
 	for (const server of servers) {
 		await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
 	}
-	if (!fakeClosed) {
-		await new Promise<void>(resolve => fake.close(() => resolve()));
-	}
+	await new Promise<void>(resolve => fake.close(() => resolve()));
 	if (assets) {
 		await rm(assets, { recursive: true, force: true });
 	}
@@ -134,19 +132,39 @@ test('standalone backend-next assets match their fixed input and licensing manif
 	}
 });
 
+async function prepareUnavailableProxy() {
+	const reservation = createServer();
+	await new Promise<void>(resolve => reservation.listen(0, '127.0.0.1', resolve));
+	try {
+		unavailablePort = (reservation.address() as { port: number }).port;
+		const app = createStaticAssetsHttp({ url: 'http://127.0.0.1:3000' }, {
+			roots: fixtureRoots, built: false, vitePort: String(unavailablePort), embedVitePort: String(unavailablePort), headersTimeoutMs: corpus.proxyHeadersTimeoutMs,
+		});
+		const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
+		servers.push(server);
+		if (!server.listening) {
+			await new Promise<void>(resolve => server.once('listening', resolve));
+		}
+		ports.unavailable = (server.address() as { port: number }).port;
+	} finally {
+		// Reserve the unused upstream port until the isolated request fixture is ready.
+		await new Promise<void>(resolve => reservation.close(() => resolve()));
+	}
+	await new Promise<void>(resolve => setImmediate(resolve));
+}
+
 for (const [mode, cases] of [['built', corpus.cases], ['proxy', corpus.proxyCases]] as const) {
 	for (const item of cases) {
 		test(`static HTTP matches pinned registrations ${mode}: ${item.id}`, async () => {
-			if (item.unavailable && !fakeClosed) {
-				await new Promise<void>(resolve => fake.close(() => resolve()));
-				fakeClosed = true;
+			if (item.unavailable && ports.unavailable === undefined) {
+				await prepareUnavailableProxy();
 			}
 			if (item.remove) {
 				await rm(join(assets, item.remove));
 			}
 			const expected = observations.cases.find(row => row.mode === mode && row.id === item.id)!;
 			const response = await new Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: string }>((resolve, reject) => {
-				const req = request({ hostname: '127.0.0.1', port: ports[mode], path: item.path, method: item.method, headers: item.headers }, async res => {
+				const req = request({ hostname: '127.0.0.1', port: item.unavailable ? ports.unavailable : ports[mode], path: item.path, method: item.method, headers: item.headers }, async res => {
 					const chunks: Buffer[] = [];
 					for await (const chunk of res) {
 						chunks.push(chunk);
@@ -160,7 +178,7 @@ for (const [mode, cases] of [['built', corpus.cases], ['proxy', corpus.proxyCase
 				await writeFile(join(assets, item.remove), corpus.files[item.remove]);
 				await utimes(join(assets, item.remove), 946684800, 946684800);
 			}
-			expect({ id: item.id, mode, status: response.status, headers: Object.fromEntries(Object.keys(expected.headers).map(name => [name, response.headers[name] ?? null])), body: response.body.replaceAll(assets, '<assets>').replaceAll(`127.0.0.1:${fakePort}`, '127.0.0.1:<vite-port>') }).toEqual(expected);
+			expect({ id: item.id, mode, status: response.status, headers: Object.fromEntries(Object.keys(expected.headers).map(name => [name, response.headers[name] ?? null])), body: response.body.replaceAll(assets, '<assets>').replaceAll(`127.0.0.1:${item.unavailable ? unavailablePort : fakePort}`, '127.0.0.1:<vite-port>') }).toEqual(expected);
 		});
 	}
 }

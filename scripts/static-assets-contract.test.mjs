@@ -15,11 +15,12 @@ const receiptBytes = read(directory + 'current-evidence.json');
 const receipt = JSON.parse(receiptBytes);
 
 test('static delivery observations bind all finite cases and actual frozen inputs', () => {
-	assert.equal(sha(receiptBytes), '67dbd60330cd23c0ab864ff37fb30c948b160fddaa14402813b6e19f5cad6fe4');
+	assert.equal(sha(receiptBytes), '573de2d96fc6a268e11d8b284e7c41901d94eba5b45d0b9f2c67db979a83ea3b');
 	assert.equal(receipt.scope, 'static-assets-554');
 	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
 	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
 	assert.equal(receipt.nodeVersion, 'v26.4.0');
+	assert.equal(receipt.pnpmVersion, '12.9.1');
 	assert.equal(receipt.upstreamFullServerMeasured, false);
 	assert.equal(receipt.noInputDrift, true);
 	assert.deepEqual(receipt.inputsAfter, receipt.inputs);
@@ -74,7 +75,7 @@ test('static registration projects exact predecessor bytes and leaves unknown dr
 });
 
 test('static measurement receipts require successful source, HTTP, build and typecheck runs', () => {
-	assert.deepEqual(receipt.runs.map(row => row.name), ['source', 'unit', 'build', 'typecheck']);
+	assert.deepEqual(receipt.runs.map(row => row.name), ['source', 'unit', 'build', 'typecheck', 'node22']);
 	for (const row of receipt.runs) {
 		assert.equal(row.exitCode, 0);
 		let log;
@@ -89,6 +90,9 @@ test('static measurement receipts require successful source, HTTP, build and typ
 		assert.equal(sha(log), row.logSha256);
 		if (row.name === 'unit') {
 			assert.match(log.toString(), /Tests  212 passed \(212\)/);
+		}
+		if (row.name === 'node22') {
+			assert.match(log.toString(), /Tests  192 passed \(192\)/);
 		}
 		if (row.name === 'source') {
 			assert.match(log.toString(), /static source 187 cases PASS/);

@@ -71,13 +71,17 @@ const fake = createServer(async (req, res) => {
  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body), 'x-vite-fixture': 'yes' }); res.end(body);
 });
 await new Promise(resolve => fake.listen(0, '127.0.0.1', resolve));
-const port = fake.address().port;
+const fakePort = fake.address().port;
 const previous = [process.env.VITE_PORT, process.env.EMBED_VITE_PORT];
-process.env.VITE_PORT = String(port); process.env.EMBED_VITE_PORT = String(port);
 const cases = [];
-let fakeClosed = false;
+let reservation;
 try {
- for (const built of [true, false]) {
+ for (const mode of ['built', 'proxy', 'unavailable']) {
+  const built = mode === 'built';
+  reservation = mode === 'unavailable' ? createServer() : undefined;
+  if (reservation) await new Promise(resolve => reservation.listen(0, '127.0.0.1', resolve));
+  const port = reservation ? reservation.address().port : fakePort;
+  process.env.VITE_PORT = String(port); process.env.EMBED_VITE_PORT = String(port);
   const app = sourceRequire('fastify')();
   await app.register(sourceRequire('@fastify/static'), { root: assets, serve: false });
   const instance = new exports.Assets();
@@ -87,8 +91,12 @@ try {
   instance.register(app);
   await app.listen({ port: 0, host: '127.0.0.1' });
   try {
-   for (const item of built ? corpus.cases : corpus.proxyCases) {
-    if (item.unavailable && !fakeClosed) { await new Promise(resolve => fake.close(resolve)); fakeClosed = true; }
+   if (reservation) {
+    await new Promise(resolve => reservation.close(resolve));
+    await new Promise(resolve => setImmediate(resolve));
+   }
+   const selected = built ? corpus.cases : corpus.proxyCases.filter(item => Boolean(item.unavailable) === (mode === 'unavailable'));
+   for (const item of selected) {
     if (item.remove) await rm(join(assets, item.remove));
     const response = await new Promise((resolve, reject) => {
      const req = request({ hostname: '127.0.0.1', port: app.server.address().port, path: item.path, method: item.method, headers: item.headers }, async res => {
@@ -107,7 +115,8 @@ try {
   } finally { await app.close(); }
  }
 } finally {
- if (!fakeClosed) await new Promise(resolve => fake.close(resolve)); await rm(assets, { recursive: true, force: true });
+ if (reservation?.listening) await new Promise(resolve => reservation.close(resolve));
+ await new Promise(resolve => fake.close(resolve)); await rm(assets, { recursive: true, force: true });
  for (const [index, key] of ['VITE_PORT', 'EMBED_VITE_PORT'].entries()) if (previous[index] === undefined) delete process.env[key]; else process.env[key] = previous[index];
 }
 assert.equal(cases.find(row => row.id === 'vite-query').status, 301);
