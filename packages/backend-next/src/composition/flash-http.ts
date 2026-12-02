@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import IPCIDR from 'ip-cidr';
+import { createFlashListsHttp } from './flash-lists-http.js';
 import { createFlash, FlashError } from '../modules/flash/public.js';
 import { createFlashStore } from '../platform/database/flash.js';
 import { createApiRateLimiter } from '../platform/api-rate-limit.js';
@@ -13,6 +14,7 @@ import { createIdCodec } from '../platform/id-codec.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createFlashHttp(resources: Pick<RuntimeResources, 'dataSource' | 'redis' | 'logger'>, config: RuntimeConfig) {
+	const lists = createFlashListsHttp(resources, config);
 	const ids = createIdCodec(config.id);
 	const { manager } = resources.dataSource;
 	const consume = createApiRateLimiter(resources.redis);
@@ -56,7 +58,9 @@ export function createFlashHttp(resources: Pick<RuntimeResources, 'dataSource' |
 			errors: error => error instanceof FlashError ? { code: error.code, id: error.id, message: error.message, ...(error.info ? { info: error.info } : {}), ...(error.code === 'YOUR_ACCOUNT_MOVED' ? { kind: 'permission' as const } : {}), ...(error.code === 'RATE_LIMIT_EXCEEDED' ? { status: 429 } : {}) } : undefined,
 		})),
 	});
+	app.route('/', lists.app);
 	return { app, async idle() {
+		await lists.idle();
 		while (pending.size) {
 			await Promise.all([...pending]);
 		}
