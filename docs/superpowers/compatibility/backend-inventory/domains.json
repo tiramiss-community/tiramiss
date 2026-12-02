@@ -3347,6 +3347,7 @@
       "status": "verified",
       "implementation": [
         "packages/backend-next/src/modules/user-feeds/public.ts",
+        "packages/backend-next/src/modules/user-feeds/error-page.ts",
         "packages/backend-next/src/platform/database/user-feeds.ts",
         "packages/backend-next/src/http/user-feeds-api.ts",
         "packages/backend-next/src/composition/user-feeds-http.ts",
@@ -3354,18 +3355,20 @@
       ],
       "verification": [
         "packages/backend-next/test/unit/user-feeds.test.ts",
+        "packages/backend-next/test/unit/user-feed-errors.test.ts",
         "packages/backend-next/test/integration/user-feeds.test.ts",
         "packages/backend-next/test/helpers/pinned-user-feeds.ts",
         "docs/superpowers/compatibility/user-feeds/README.md",
-        "docs/superpowers/compatibility/user-feeds/results.json"
+        "docs/superpowers/compatibility/user-feeds/error-handler-results.json"
       ],
-      "note": "#553のGET/HEAD Atom・RSS・JSON Feed。固定literal FeedService/route/helpers＋実TypeORM/PG/Fastifyと通常Hono/listening HTTPで71件、近傍単体21件。公開条件・20件選別後の時刻除外・MFM/画像/日時・空404・実DB500・経路優先順位を比較。本家full applicationとweb全体は未完了、汎用未一致HTTPは#563。",
-      "evidenceRevision": "2eeffae24797b0a78c79d6a51639df8c3d2a510d"
+      "note": "#553 R2: 固定setErrorHandler/ErrorPage/replyHtmlを含む実PG/Fastify対通常Honoの72件、単体25件。DB障害は3形式GET/HEADのHTML500と10秒cacheを比較し、ERROR IDだけ正規化。複数画像・欠落fileを含む画像選択とページ1回のDrive取得を実証。旧R1の71件は履歴で、既定JSON stubによる5障害比較と投稿別Drive取得の説明はR2が置き換える。本家full applicationと親#196/#114は未完了。",
+      "evidenceRevision": "0c80158b38e4ff66bd00d696be9cbc5866a838d6"
     },
     "http:packages/backend/src/server/web/ClientServerService.ts:486": {
       "status": "verified",
       "implementation": [
         "packages/backend-next/src/modules/user-feeds/public.ts",
+        "packages/backend-next/src/modules/user-feeds/error-page.ts",
         "packages/backend-next/src/platform/database/user-feeds.ts",
         "packages/backend-next/src/http/user-feeds-api.ts",
         "packages/backend-next/src/composition/user-feeds-http.ts",
@@ -3373,18 +3376,20 @@
       ],
       "verification": [
         "packages/backend-next/test/unit/user-feeds.test.ts",
+        "packages/backend-next/test/unit/user-feed-errors.test.ts",
         "packages/backend-next/test/integration/user-feeds.test.ts",
         "packages/backend-next/test/helpers/pinned-user-feeds.ts",
         "docs/superpowers/compatibility/user-feeds/README.md",
-        "docs/superpowers/compatibility/user-feeds/results.json"
+        "docs/superpowers/compatibility/user-feeds/error-handler-results.json"
       ],
-      "note": "#553のGET/HEAD Atom・RSS・JSON Feed。固定literal FeedService/route/helpers＋実TypeORM/PG/Fastifyと通常Hono/listening HTTPで71件、近傍単体21件。公開条件・20件選別後の時刻除外・MFM/画像/日時・空404・実DB500・経路優先順位を比較。本家full applicationとweb全体は未完了、汎用未一致HTTPは#563。",
-      "evidenceRevision": "2eeffae24797b0a78c79d6a51639df8c3d2a510d"
+      "note": "#553 R2: 固定setErrorHandler/ErrorPage/replyHtmlを含む実PG/Fastify対通常Honoの72件、単体25件。DB障害は3形式GET/HEADのHTML500と10秒cacheを比較し、ERROR IDだけ正規化。複数画像・欠落fileを含む画像選択とページ1回のDrive取得を実証。旧R1の71件は履歴で、既定JSON stubによる5障害比較と投稿別Drive取得の説明はR2が置き換える。本家full applicationと親#196/#114は未完了。",
+      "evidenceRevision": "0c80158b38e4ff66bd00d696be9cbc5866a838d6"
     },
     "http:packages/backend/src/server/web/ClientServerService.ts:501": {
       "status": "verified",
       "implementation": [
         "packages/backend-next/src/modules/user-feeds/public.ts",
+        "packages/backend-next/src/modules/user-feeds/error-page.ts",
         "packages/backend-next/src/platform/database/user-feeds.ts",
         "packages/backend-next/src/http/user-feeds-api.ts",
         "packages/backend-next/src/composition/user-feeds-http.ts",
@@ -3392,13 +3397,14 @@
       ],
       "verification": [
         "packages/backend-next/test/unit/user-feeds.test.ts",
+        "packages/backend-next/test/unit/user-feed-errors.test.ts",
         "packages/backend-next/test/integration/user-feeds.test.ts",
         "packages/backend-next/test/helpers/pinned-user-feeds.ts",
         "docs/superpowers/compatibility/user-feeds/README.md",
-        "docs/superpowers/compatibility/user-feeds/results.json"
+        "docs/superpowers/compatibility/user-feeds/error-handler-results.json"
       ],
-      "note": "#553のGET/HEAD Atom・RSS・JSON Feed。固定literal FeedService/route/helpers＋実TypeORM/PG/Fastifyと通常Hono/listening HTTPで71件、近傍単体21件。公開条件・20件選別後の時刻除外・MFM/画像/日時・空404・実DB500・経路優先順位を比較。本家full applicationとweb全体は未完了、汎用未一致HTTPは#563。",
-      "evidenceRevision": "2eeffae24797b0a78c79d6a51639df8c3d2a510d"
+      "note": "#553 R2: 固定setErrorHandler/ErrorPage/replyHtmlを含む実PG/Fastify対通常Honoの72件、単体25件。DB障害は3形式GET/HEADのHTML500と10秒cacheを比較し、ERROR IDだけ正規化。複数画像・欠落fileを含む画像選択とページ1回のDrive取得を実証。旧R1の71件は履歴で、既定JSON stubによる5障害比較と投稿別Drive取得の説明はR2が置き換える。本家full applicationと親#196/#114は未完了。",
+      "evidenceRevision": "0c80158b38e4ff66bd00d696be9cbc5866a838d6"
     },
     "api:drive/folders/create": {
       "status": "verified",
