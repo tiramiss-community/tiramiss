@@ -94,3 +94,25 @@ test('static measurement receipts require successful source, HTTP, build and typ
 		}
 	}
 });
+
+test('inventory verifies only the twelve assigned static contracts and eight matching audit rows', () => {
+	const catalog = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/contracts.json'));
+	const audit = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/audit-items.json'));
+	const ids = [
+		'http-mount:register fastifyStatic @ServerService.ts:113',
+		...Object.entries({ assets: 272, 'client-assets': 265, embed_vite: 226, 'static-assets': 258, tarball: 280, vite: 219 }).map(([prefix, line]) => `http-mount:register fastifyStatic prefix=/${prefix}/ @ClientServerService.ts:${line}`),
+		...[291, 295, 373, 383].map(line => `http:packages/backend/src/server/web/ClientServerService.ts:${line}`),
+		'responsibility:web-wellknown-nodeinfo:22',
+	];
+	const selected = catalog.contracts.filter(row => ids.includes(row.id));
+	assert.equal(selected.length, 12);
+	assert.equal(audit.items.filter(row => ids.includes(row.id)).length, 8);
+	for (const row of selected) {
+		assert.equal(row.status, 'verified');
+		assert.equal(row.domain, 'web');
+		assert.match(row.note, /#554.*152 HTTP/);
+		assert(row.implementation.includes('packages/backend-next/src/http/static-assets-api.ts'));
+		assert(row.verification.includes(directory + 'current-evidence.json'));
+	}
+	assert.equal(catalog.contracts.find(row => row.id === 'http:packages/backend/src/server/web/ClientServerService.ts:299').evidenceRevision, '397be2c9f3dfb30025f3a97c6fc2efa50d51fccc');
+});

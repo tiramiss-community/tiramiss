@@ -13,6 +13,12 @@
   - 行の `implementation`/`verification` は `domains.json` の `implementationCommit` の木で存在を検査する。#216 の最初の PR で外向き HTTP の行の根拠を参照できるよう `224416b352fa474a37fb286cd4838d8818947fc8` へ、#215 段階 2 の PR で連合の共通土台の行の根拠も参照できるよう、両方を含む `36cad9edcbfd2b990d36b2f6645b677b1e54f0e4` へ、#160 の最初の PR で AP の署名・配送結果の分類の行の根拠も参照できるよう `02612df99fe3c529fc692d76b3bd37498a2e0e1a` へ、#162 の最初の PR で投票終了ジョブと通常 worker の行の根拠も参照できるよう `00c6b5b75ddcf4bb9e5e79291e2f54a9dd4933e4` へ、同じ PR で queue 接続のコメントを直した `ae30e864a06baf64a793d10ab6fb844ee3821502` へ、#171 の最初の PR でノート作成の AP 配送の行の根拠も参照できるよう `d9b718359e583fd9e33711c8321fc06b83c06b53` へ、同じ PR で MFM の `br` の行・起動中の投入口の接続の喪失を直した `47c9c75dd6b5fc9527c3976b86364b06c46f3a04` へ進めた。#172の削除sliceで追加した実装・検証の根拠を参照できるよう `ba51607ba514de5fe2e4a1bf574575d5f0d42fa9` へ進めた。#173第1sliceの通知・stream producerと4 Entityの根拠を参照できるよう `40239a1244b1a088e4fe836e0c57360d0065c912` へ進めた。#174第1sliceのTL producer・設定・休眠判定・ChannelFollowingの根拠を参照できるよう `6a7e2e3e46c7ad49fed7e87f23a7b781c145532c` へ進めた。#173の投稿WebSocket受信sliceの根拠を参照できるよう `6f4a5444ca9f02634972e81b5ffe7368302f7335` へ進めた。#174/#172の検索producerの根拠を参照できるよう `2ed681dcf3ba502865dd325baec2545568333018` へ進めた。#174のRole producerの根拠を参照できるよう `381eb4ff11106d62139f912cd237634385bde256` へ進めた。#174のRenote featured producerの根拠を参照できるよう `399987210060b90db0aaac89ed16bfaa69b95768` へ進めた。#174のnote hashtag producerの根拠を参照できるよう `3a35fec002a26bb681a5c3b44315b247d20f8e24` へ進めた。#174のantenna・channel集計境界修正・remote Instance.notesCountと通常更新全体の監査の根拠を参照できるよう `4d777eda753920a9638ec2ad5df93a3c0ced06c7` へ進めた。監査の判定（`audit`）はこれらの更新で変えていない。
 - 対象: 登録 API と非 API HTTP、WebSocket、AP 受信/公開/送信、業務保存・副作用、job/周期処理、CLI/運用。fork 固有機能は対象外。固定本家の機能を一括で見送らない。
 
+## #554 フロントエンド成果物・静的ファイル配布
+
+六つの prefix と favicon/apple-touch-icon/sw/embed の配布、開発 Vite proxy を通常 Hono HTTP へ接続した。[固定source登録の152 HTTP観測・新実装174近傍test・入力hashと限界](../static-assets/README.md)を根拠に、担当の12契約・8監査行を `verified` とする。未使用の Fastify sendFile 模倣層は追加しない。
+
+比較は実ファイル・cache/range/条件付き取得・不正/欠落pathとfake Viteによるもので、本家full server、HTML、共通header、WebSocket proxy、HTTPS fake、製品配布・切替を証明しない。固定本家assetの35件を新packageへ複製し、SPDX必須コメントだけの差をmanifestへ明示する。親 #196/#114、既存の正式な対応順・保留と他領域は維持する。
+
 ## 現在の到達点
 
 Role 初期対象の `admin/roles/show` と `admin/roles/update` は、新実装・本家比較資料・HTTP/受け入れテストに接続済み。これを `verified`（検証根拠あり）とする。公開 `roles/list`・`roles/show` と Role pack の人数/policy補完、UserDetailed 向け8項目のRole材料は #295 で追加比較済み。根拠は [公開Role比較資料](../role-public/README.md)。その他の Role API、roles/notes・所属ユーザー一覧、UserDetailed全体は各後続Issueに残る。根拠は [Role 比較資料](../role/README.md)、[#115](https://github.com/tiramiss-community/tiramiss/issues/115) と #116–#121。
