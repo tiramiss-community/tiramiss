@@ -1,0 +1,3532 @@
+{
+  "nodeVersion": "v26.4.0",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "2ab620fcc25e4e6d104b98d605fb583846194fb47ab5bd6f92979cd6aac3a8ca",
+  "source": {
+    "path": "packages/backend/src/server/web/ClientServerService.ts",
+    "sha256": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
+    "hookSha256": "1e4fcb39fceb44a3506d7afd343430eb70544b9302ce8407fd10f4d9dee8c910"
+  },
+  "transportOverrides": {
+    "headersTimeoutMs": 1000
+  },
+  "versions": {
+    "fastify": "5.12.5",
+    "@fastify/static": "10.1.5",
+    "@fastify/http-proxy": "11.6.4"
+  },
+  "observationKind": "literal fixed source registrations on real listening Fastify/static/proxy, actual fixture files and fake listening Vite; not full upstream application",
+  "inputs": [
+    {
+      "path": "staticAssets/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "staticAssets/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "staticAssets/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "staticAssets/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "staticAssets/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "staticAssets/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "staticAssets/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "clientAssets/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "clientAssets/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "clientAssets/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "clientAssets/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "clientAssets/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "clientAssets/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "clientAssets/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "assets/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "assets/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "assets/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "assets/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "assets/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "assets/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "assets/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "frontendViteOut/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "frontendViteOut/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "frontendViteOut/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "frontendViteOut/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "frontendViteOut/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "frontendViteOut/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "frontendViteOut/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "frontendEmbedViteOut/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "frontendEmbedViteOut/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "frontendEmbedViteOut/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "frontendEmbedViteOut/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "frontendEmbedViteOut/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "frontendEmbedViteOut/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "frontendEmbedViteOut/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "tarball/test.js",
+      "sha256": "5e7e83b78175680616cf945611e08992e18023ba0c3d0dab9eabc01b9ade749a"
+    },
+    {
+      "path": "tarball/style.css",
+      "sha256": "9767e91e9d4b0334e59a1d389e9801bc6a2c5c4a5500a3c2c7915687965b2c16"
+    },
+    {
+      "path": "tarball/nested/index.html",
+      "sha256": "7497e59e92ef6795b86dfbff7cbe7f6093cdba247df8c192e35b430ae7813efd"
+    },
+    {
+      "path": "tarball/.hidden",
+      "sha256": "e084a3683ef795d1cdbf5e9b253f2ca1f783ae0d0d6e47e419acbbc4fc80bbfa"
+    },
+    {
+      "path": "tarball/unknown.xyzzy",
+      "sha256": "7f51b4fb44dbc72708fac0a474600c2e9d8af4ce3a8b8f1680330454f6a8d68f"
+    },
+    {
+      "path": "tarball/space name.txt",
+      "sha256": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653"
+    },
+    {
+      "path": "tarball/percent%name.txt",
+      "sha256": "bdb529e2b704ffb0987bd7a4aa08212faf219af60205808cd099783fd047c145"
+    },
+    {
+      "path": "staticAssets/favicon.ico",
+      "sha256": "0ce225f2fcbd5abe41011448789b05296a3c7e015e6ffb5e7e70200b0772bab2"
+    },
+    {
+      "path": "staticAssets/apple-touch-icon.png",
+      "sha256": "30fdcb35b425e4c16987ae4795718df48751b6b9f9496acb135d4b86af8c8950"
+    },
+    {
+      "path": "staticAssets/embed.js",
+      "sha256": "6d9a8d8bdc20b65b4555a11b998454d8696a1686243f5e09605279f82ffd1255"
+    },
+    {
+      "path": "swAssets/sw.js",
+      "sha256": "e12827a58d0039c2938bf06cdd3b487ac5e4c5f8992b24f6ed9d4da6ad45d8de"
+    }
+  ],
+  "cases": [
+    {
+      "id": "vite-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "vite-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "vite-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "vite-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "vite-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "87",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/vite/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "vite-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "vite-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "vite-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "vite-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "vite-query",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/vite/test.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "76",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/vite not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed_vite-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "embed_vite-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "embed_vite-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "embed_vite-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "embed_vite-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "93",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/embed_vite/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed_vite-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "embed_vite-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "embed_vite-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "embed_vite-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "embed_vite-query",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/embed_vite/test.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed_vite-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed_vite-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "82",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/embed_vite not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "assets-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "assets-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "assets-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "assets-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "assets-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "89",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "assets-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "assets-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "assets-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "assets-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "assets-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "assets-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "assets-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "78",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "client-assets-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "client-assets-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "client-assets-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "client-assets-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "client-assets-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "96",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/client-assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "client-assets-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "client-assets-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "client-assets-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "client-assets-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "client-assets-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "client-assets-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "client-assets-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "85",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/client-assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "static-assets-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "static-assets-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "static-assets-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "static-assets-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "static-assets-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "96",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/static-assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "static-assets-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "static-assets-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=604800",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "static-assets-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "static-assets-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "static-assets-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "static-assets-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "static-assets-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "85",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/static-assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "tarball-test.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export const fixture = 42;\n"
+    },
+    {
+      "id": "tarball-style.css",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "body { color: red; }\n"
+    },
+    {
+      "id": "tarball-nested/",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "tarball-nested",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "13",
+        "etag": "W/\"d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "<p>index</p>\n"
+    },
+    {
+      "id": "tarball-missing.js",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "90",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/tarball/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "tarball-unknown.xyzzy",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "unknown\n"
+    },
+    {
+      "id": "tarball-.hidden",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "7",
+        "etag": "W/\"7-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "hidden\n"
+    },
+    {
+      "id": "tarball-space%20name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "6",
+        "etag": "W/\"6-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "space\n"
+    },
+    {
+      "id": "tarball-percent%25name.txt",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "8",
+        "etag": "W/\"8-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "percent\n"
+    },
+    {
+      "id": "tarball-query",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/tarball/test.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "tarball-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=2592000, immutable",
+        "content-length": "27",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "tarball-bare",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "79",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/tarball not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "favicon.ico",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/vnd.microsoft.icon",
+        "cache-control": "public, max-age=0",
+        "content-length": "20",
+        "etag": "W/\"14-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture favicon.ico\n"
+    },
+    {
+      "id": "favicon.ico-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/vnd.microsoft.icon",
+        "cache-control": "public, max-age=0",
+        "content-length": "20",
+        "etag": "W/\"14-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "favicon.ico-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/vnd.microsoft.icon",
+        "cache-control": "public, max-age=0",
+        "content-length": "20",
+        "etag": "W/\"14-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture favicon.ico\n"
+    },
+    {
+      "id": "apple-touch-icon.png",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0",
+        "content-length": "29",
+        "etag": "W/\"1d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture apple-touch-icon.png\n"
+    },
+    {
+      "id": "apple-touch-icon.png-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0",
+        "content-length": "29",
+        "etag": "W/\"1d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "apple-touch-icon.png-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0",
+        "content-length": "29",
+        "etag": "W/\"1d-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture apple-touch-icon.png\n"
+    },
+    {
+      "id": "sw.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=600",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "self.fixture = true;\n"
+    },
+    {
+      "id": "sw.js-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=600",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "sw.js-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=600",
+        "content-length": "21",
+        "etag": "W/\"15-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "self.fixture = true;\n"
+    },
+    {
+      "id": "embed.js",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+        "content-length": "17",
+        "etag": "W/\"11-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture embed.js\n"
+    },
+    {
+      "id": "embed.js-head",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+        "content-length": "17",
+        "etag": "W/\"11-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed.js-query",
+      "mode": "built",
+      "status": 200,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+        "content-length": "17",
+        "etag": "W/\"11-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "fixture embed.js\n"
+    },
+    {
+      "id": "traversal",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "encoded-traversal",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "inner-traversal",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "dot",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "double-slash",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "backslash",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "bad-percent",
+      "mode": "built",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "125",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/static-assets/%' is not a valid url component\",\"statusCode\":400}"
+    },
+    {
+      "id": "bad-utf8",
+      "mode": "built",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "127",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/static-assets/%ff' is not a valid url component\",\"statusCode\":400}"
+    },
+    {
+      "id": "null",
+      "mode": "built",
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
+    },
+    {
+      "id": "encoded-prefix",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "95",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/%73tatic-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "encoded-slash",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "105",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/static-assets/nested%2findex.html not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "double-encoded",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "104",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/static-assets/%252e%252e/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "query-missing",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/vite/missing.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "bad-query",
+      "mode": "built",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "120",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/vite/%?v=1' is not a valid url component\",\"statusCode\":400}"
+    },
+    {
+      "id": "empty-query",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/tarball/test.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "range",
+      "mode": "built",
+      "status": 206,
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=604800",
+        "content-length": "6",
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": "bytes 0-5/27",
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "export"
+    },
+    {
+      "id": "range-invalid",
+      "mode": "built",
+      "status": 416,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "84",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": "bytes */27",
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":416,\"error\":\"Range Not Satisfiable\",\"message\":\"Range Not Satisfiable\"}"
+    },
+    {
+      "id": "modified",
+      "mode": "built",
+      "status": 304,
+      "headers": {
+        "content-type": null,
+        "cache-control": "public, max-age=604800",
+        "content-length": null,
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "unmodified-failed",
+      "mode": "built",
+      "status": 412,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "80",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":412,\"error\":\"Precondition Failed\",\"message\":\"Precondition Failed\"}"
+    },
+    {
+      "id": "if-none-match",
+      "mode": "built",
+      "status": 304,
+      "headers": {
+        "content-type": null,
+        "cache-control": "public, max-age=604800",
+        "content-length": null,
+        "etag": "W/\"1b-dc6acfac00\"",
+        "last-modified": "Sat, 01 Jan 2000 00:00:00 GMT",
+        "accept-ranges": "bytes",
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "if-match-failed",
+      "mode": "built",
+      "status": 412,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "80",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":412,\"error\":\"Precondition Failed\",\"message\":\"Precondition Failed\"}"
+    },
+    {
+      "id": "static-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/static-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "static-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "97",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/static-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "favicon.ico-missing-GET",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "83",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/favicon.ico not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "favicon.ico-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "84",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "apple-touch-icon.png-missing-GET",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "92",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/apple-touch-icon.png not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "apple-touch-icon.png-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "93",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed.js-missing-GET",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "80",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/embed.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed.js-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "81",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "sw.js-missing-GET",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "77",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/sw.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "sw.js-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "78",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-missing-HEAD",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": null,
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/vite/missing.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "95",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "vite-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "92",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed_vite-missing-HEAD",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": null,
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/embed_vite/missing.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed_vite-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "101",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/embed_vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed_vite-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "98",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/embed_vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "assets-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "assets-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "97",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "assets-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "client-assets-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "101",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "client-assets-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "104",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/client-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "client-assets-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "101",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/client-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "static-assets-missing-HEAD",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "101",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "static-assets-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "104",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/static-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "static-assets-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "101",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/static-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "tarball-missing-HEAD",
+      "mode": "built",
+      "status": 301,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": null,
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": "/tarball/missing.js",
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "tarball-missing-OPTIONS",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "98",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route OPTIONS:/tarball/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "tarball-missing-POST",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "95",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route POST:/tarball/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "vite",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "40",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite/",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "41",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite/test.js?v=1&v=2",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "56",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?v=1&v=2\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite/nested/../test.js?x=1",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-HEAD",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "53",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-POST",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "58",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"POST\",\"url\":\"/vite/test.js?x=1\",\"body\":\"hello\"}"
+    },
+    {
+      "id": "vite-OPTIONS",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "56",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"OPTIONS\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "46",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite/",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "47",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite/test.js?v=1&v=2",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "62",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?v=1&v=2\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite/nested/../test.js?x=1",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-HEAD",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "59",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "embed_vite-POST",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "64",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"POST\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"hello\"}"
+    },
+    {
+      "id": "embed_vite-OPTIONS",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "62",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"OPTIONS\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "proxy-status-204",
+      "mode": "proxy",
+      "status": 204,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": null,
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "proxy-status-205",
+      "mode": "proxy",
+      "status": 205,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "proxy-status-304",
+      "mode": "proxy",
+      "status": 304,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": ""
+    },
+    {
+      "id": "vite-review-./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "52",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-nested/./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "59",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/nested/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested%2f..%2ftest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested%5c..%5ctest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested/..",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested//test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/nested//test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "58",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "65",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/nested/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested%2f..%2ftest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested%5c..%5ctest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/..",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested//test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "66",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/nested//test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "retry-transient",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "28",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":3}"
+    },
+    {
+      "id": "retry-exhausted",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "29",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":11}"
+    },
+    {
+      "id": "retry-post",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "29",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"POST\",\"attempt\":1}"
+    },
+    {
+      "id": "retry-content-length-zero",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "28",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":1}"
+    },
+    {
+      "id": "request-connection-nomination",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "51",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"nominated\":null,\"extra\":null,\"endToEnd\":\"retain\"}"
+    },
+    {
+      "id": "response-connection-nomination",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": "source-http1-preserves",
+        "x-end-to-end": "retain"
+      },
+      "body": ""
+    },
+    {
+      "id": "headers-timeout",
+      "mode": "proxy",
+      "status": 504,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "112",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":504,\"code\":\"FST_REPLY_FROM_GATEWAY_TIMEOUT\",\"error\":\"Gateway Timeout\",\"message\":\"Gateway Timeout\"}"
+    },
+    {
+      "id": "vite-unavailable",
+      "mode": "proxy",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "145",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":500,\"code\":\"FST_REPLY_FROM_INTERNAL_SERVER_ERROR\",\"error\":\"Internal Server Error\",\"message\":\"connect ECONNREFUSED 127.0.0.1:<vite-port>\"}"
+    },
+    {
+      "id": "embed_vite-unavailable",
+      "mode": "proxy",
+      "status": 500,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "145",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":500,\"code\":\"FST_REPLY_FROM_INTERNAL_SERVER_ERROR\",\"error\":\"Internal Server Error\",\"message\":\"connect ECONNREFUSED 127.0.0.1:<vite-port>\"}"
+    }
+  ]
+}

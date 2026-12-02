@@ -1,0 +1,183 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sourceRoot": "packages/backend/assets",
+  "destinationRoot": "packages/backend-next/assets",
+  "files": [
+    {
+      "path": "apple-touch-icon.png",
+      "sha256": "91a9558194e723029f15ef682bb8dbd622f5a061f337baa29390150674b7fefc",
+      "sourceSha256": "91a9558194e723029f15ef682bb8dbd622f5a061f337baa29390150674b7fefc"
+    },
+    {
+      "path": "avatar.png",
+      "sha256": "d558ad12f011df2865b934e5bcfe8d891e82c1ff10d9efdeeca7315be56bb53a",
+      "sourceSha256": "d558ad12f011df2865b934e5bcfe8d891e82c1ff10d9efdeeca7315be56bb53a"
+    },
+    {
+      "path": "embed.js",
+      "sha256": "a8266218fe48731805eb120e0c8487121c7898cc3e14afb0e7e32d8fa77817e1",
+      "sourceSha256": "a8266218fe48731805eb120e0c8487121c7898cc3e14afb0e7e32d8fa77817e1"
+    },
+    {
+      "path": "emoji-unknown.png",
+      "sha256": "d03c2c53fd6f38b37c0a8e3024062129209ceabcd4bed02bc29aa855972f542c",
+      "sourceSha256": "d03c2c53fd6f38b37c0a8e3024062129209ceabcd4bed02bc29aa855972f542c"
+    },
+    {
+      "path": "favicon.ico",
+      "sha256": "11ddf9107e7ea6edb8fcbb0126a69175ebb45ec1f56b2ab00eb3dbc9acc4c0e8",
+      "sourceSha256": "11ddf9107e7ea6edb8fcbb0126a69175ebb45ec1f56b2ab00eb3dbc9acc4c0e8"
+    },
+    {
+      "path": "favicon.png",
+      "sha256": "4116e451d537265971251f2a07212c45ebeb239af64c259e34c19fd82b96034d",
+      "sourceSha256": "4116e451d537265971251f2a07212c45ebeb239af64c259e34c19fd82b96034d"
+    },
+    {
+      "path": "icons/192.png",
+      "sha256": "e52be5c004c4b889351a2b37a553b2b1f5a0a885d04d4995b199947ce1d76cef",
+      "sourceSha256": "e52be5c004c4b889351a2b37a553b2b1f5a0a885d04d4995b199947ce1d76cef"
+    },
+    {
+      "path": "icons/512.png",
+      "sha256": "a2e311a7cba4d01f4a9d8978ffb544ddacc05ce71f0dff66211bf3cb27e3bcd9",
+      "sourceSha256": "a2e311a7cba4d01f4a9d8978ffb544ddacc05ce71f0dff66211bf3cb27e3bcd9"
+    },
+    {
+      "path": "mi-white.png",
+      "sha256": "6ecc0040d97e5eb7469a5a371738918673004c07950b46bf9234815364ee0ba2",
+      "sourceSha256": "6ecc0040d97e5eb7469a5a371738918673004c07950b46bf9234815364ee0ba2"
+    },
+    {
+      "path": "misc/bios.css",
+      "sha256": "92c78c0456355ff0a7740a29faadc19ad11cf54d3580e6e05336e0de7b2659b3",
+      "sourceSha256": "92c78c0456355ff0a7740a29faadc19ad11cf54d3580e6e05336e0de7b2659b3"
+    },
+    {
+      "path": "misc/bios.js",
+      "sha256": "a8ca03ab2bef309e39b39dda152ecd283a014a0dfa067af1083c3de37b5b5399",
+      "sourceSha256": "a8ca03ab2bef309e39b39dda152ecd283a014a0dfa067af1083c3de37b5b5399"
+    },
+    {
+      "path": "misc/cli.css",
+      "sha256": "128b978b0d5d7bbdaa1e492c46d77b5cc9e332541dd473d3f38641a09b002859",
+      "sourceSha256": "128b978b0d5d7bbdaa1e492c46d77b5cc9e332541dd473d3f38641a09b002859"
+    },
+    {
+      "path": "misc/cli.js",
+      "sha256": "bb07bfabb6b33156be34f4c450150a12432a245fb24c04cfc80e37cad0fcb1fa",
+      "sourceSha256": "bb07bfabb6b33156be34f4c450150a12432a245fb24c04cfc80e37cad0fcb1fa"
+    },
+    {
+      "path": "misc/error.css",
+      "sha256": "51aba9979bbc7d901e7235d590d621b71c29b3e743ed55ef126cc8d42664c950",
+      "sourceSha256": "51aba9979bbc7d901e7235d590d621b71c29b3e743ed55ef126cc8d42664c950"
+    },
+    {
+      "path": "misc/error.js",
+      "sha256": "dd1e3c9ee6b1f78932e74196536e39858e17e58bb5c0ebb39216570fb12cf73b",
+      "sourceSha256": "dd1e3c9ee6b1f78932e74196536e39858e17e58bb5c0ebb39216570fb12cf73b"
+    },
+    {
+      "path": "misc/flush.js",
+      "sha256": "7d01499c02f5b252bc30cbe5410c1a9c7f266be3b3ae5fa490b9c7d892df5b4a",
+      "sourceSha256": "5a85c765e0dd207b59ab4ea5184cef16ae6fb2ab672408ba53b7624ebd7a3e61",
+      "transform": "Prepend repository-required SPDX license comment; script statements unchanged."
+    },
+    {
+      "path": "misc/info-card.css",
+      "sha256": "d5024cfec9762a978ccadc0a6549eee549d307bfc0ae211f1f68f0a27e8ec029",
+      "sourceSha256": "d5024cfec9762a978ccadc0a6549eee549d307bfc0ae211f1f68f0a27e8ec029"
+    },
+    {
+      "path": "splash.png",
+      "sha256": "c7be0070c9293c00375343b7ba9fb04fcd6a0f93a028a56fc74bf63bad162fab",
+      "sourceSha256": "c7be0070c9293c00375343b7ba9fb04fcd6a0f93a028a56fc74bf63bad162fab"
+    },
+    {
+      "path": "tabler-badges/LICENSE",
+      "sha256": "988cac658bfe515368abd4e4538e5e52bc903fe176d52f1071ca318044960258",
+      "sourceSha256": "988cac658bfe515368abd4e4538e5e52bc903fe176d52f1071ca318044960258"
+    },
+    {
+      "path": "tabler-badges/antenna.png",
+      "sha256": "04e2e61d176acd5b68fff26377ae3a225ae746df0760678dbe670d5f8f1f5d45",
+      "sourceSha256": "04e2e61d176acd5b68fff26377ae3a225ae746df0760678dbe670d5f8f1f5d45"
+    },
+    {
+      "path": "tabler-badges/arrow-back-up.png",
+      "sha256": "ca5b317218d595dce30eaf8116af17b58546e75c95f46d7097db3ce01072dad0",
+      "sourceSha256": "ca5b317218d595dce30eaf8116af17b58546e75c95f46d7097db3ce01072dad0"
+    },
+    {
+      "path": "tabler-badges/at.png",
+      "sha256": "d6f690283bebe843f7a132b3c6600f3800e2954d4bd1e949d9fe114ffa0a146a",
+      "sourceSha256": "d6f690283bebe843f7a132b3c6600f3800e2954d4bd1e949d9fe114ffa0a146a"
+    },
+    {
+      "path": "tabler-badges/bell.png",
+      "sha256": "7baf3b6d0c4e35b207c481583baed2fee687264d40b80b0a016d86a120f2f91b",
+      "sourceSha256": "7baf3b6d0c4e35b207c481583baed2fee687264d40b80b0a016d86a120f2f91b"
+    },
+    {
+      "path": "tabler-badges/chart-arrows.png",
+      "sha256": "27518e03f21c519b14bc19f01d2d95ad6031cb59793258346cd515beb10f6c7b",
+      "sourceSha256": "27518e03f21c519b14bc19f01d2d95ad6031cb59793258346cd515beb10f6c7b"
+    },
+    {
+      "path": "tabler-badges/circle-check.png",
+      "sha256": "8faedf55670c73e9c1cfe514f5516259d5b59a85dfac94c4069c2ae30d35549b",
+      "sourceSha256": "8faedf55670c73e9c1cfe514f5516259d5b59a85dfac94c4069c2ae30d35549b"
+    },
+    {
+      "path": "tabler-badges/login-2.png",
+      "sha256": "3acc88c5f8bb72187b56ac00892e78f095c606de13be63142d64c0a61f159927",
+      "sourceSha256": "3acc88c5f8bb72187b56ac00892e78f095c606de13be63142d64c0a61f159927"
+    },
+    {
+      "path": "tabler-badges/medal.png",
+      "sha256": "5a3f12e01a456c93dd96638b367f8039b48d2348cb834495e7b2d3a078d239d5",
+      "sourceSha256": "5a3f12e01a456c93dd96638b367f8039b48d2348cb834495e7b2d3a078d239d5"
+    },
+    {
+      "path": "tabler-badges/messages.png",
+      "sha256": "cb57f425c0e00ac4e2b43da44641a89ebf413fb89d8d52b8c2dee2b0c85459b4",
+      "sourceSha256": "cb57f425c0e00ac4e2b43da44641a89ebf413fb89d8d52b8c2dee2b0c85459b4"
+    },
+    {
+      "path": "tabler-badges/null.png",
+      "sha256": "c1e542d70142b51f0305bc4ae85f7c5c741b7d9239e65e4156e39c3d959931ca",
+      "sourceSha256": "c1e542d70142b51f0305bc4ae85f7c5c741b7d9239e65e4156e39c3d959931ca"
+    },
+    {
+      "path": "tabler-badges/plus.png",
+      "sha256": "6f2de17efc477078f4f7d58e8e4782d678566635e7a4a5296a54d1c49c96575a",
+      "sourceSha256": "6f2de17efc477078f4f7d58e8e4782d678566635e7a4a5296a54d1c49c96575a"
+    },
+    {
+      "path": "tabler-badges/quote.png",
+      "sha256": "147b61f1d1f646d34496d54c4f87805a608842224acabc440ada559f759b35f9",
+      "sourceSha256": "147b61f1d1f646d34496d54c4f87805a608842224acabc440ada559f759b35f9"
+    },
+    {
+      "path": "tabler-badges/repeat.png",
+      "sha256": "1c146547a3e0c2f06db76c00e73c13b1d995a6eba68f6f32511ef3d14c56191e",
+      "sourceSha256": "1c146547a3e0c2f06db76c00e73c13b1d995a6eba68f6f32511ef3d14c56191e"
+    },
+    {
+      "path": "tabler-badges/user-plus.png",
+      "sha256": "bde7549aa1ef72189529441831ea4c14f143d71ee63c62e1072b0bedbb042a8c",
+      "sourceSha256": "bde7549aa1ef72189529441831ea4c14f143d71ee63c62e1072b0bedbb042a8c"
+    },
+    {
+      "path": "tabler-badges/users.png",
+      "sha256": "50a068c1a2f8e87f4fb386843edddaff48d9c8974e15f70390a3230f889e24e0",
+      "sourceSha256": "50a068c1a2f8e87f4fb386843edddaff48d9c8974e15f70390a3230f889e24e0"
+    },
+    {
+      "path": "user-unknown.png",
+      "sha256": "d03c2c53fd6f38b37c0a8e3024062129209ceabcd4bed02bc29aa855972f542c",
+      "sourceSha256": "d03c2c53fd6f38b37c0a8e3024062129209ceabcd4bed02bc29aa855972f542c"
+    }
+  ]
+}

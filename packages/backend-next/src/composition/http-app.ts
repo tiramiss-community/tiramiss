@@ -3,13 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
-import { createAdminStatsHttp } from './admin-stats-http.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
 import { createApiIpLog } from '../platform/api-ip-log.js';
 import { createNoteChartsApi, createUsersChartsApi } from '../http/note-charts-api.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
-import { getAvatarImagesPath } from '../http/avatar-images-api.js';
+import { getStaticAssetsPath } from '../http/static-assets-api.js';
+import { createAdminStatsHttp } from './admin-stats-http.js';
+import { createStaticAssetsHttp } from './static-assets-http.js';
 import { createAdAdminHttp } from './ad-admin-http.js';
 import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.js';
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
@@ -62,7 +63,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
-	const app = new Hono({ getPath: getAvatarImagesPath })
+	const app = new Hono({ getPath: getStaticAssetsPath })
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
@@ -98,6 +99,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', avatarDecorationAdmin.app)
 		.route('/', adAdmin.app)
 		.route('/', createPublicDocumentsHttp(resources, config))
+		.route('/', createStaticAssetsHttp(config))
 		.route('/', createEmojiImagesHttp())
 		.route('/', createAvatarImagesHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))

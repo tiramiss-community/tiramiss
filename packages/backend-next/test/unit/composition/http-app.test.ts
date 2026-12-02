@@ -60,6 +60,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/admin/avatar-decorations/create', '/api/admin/avatar-decorations/update', '/api/admin/avatar-decorations/delete', '/api/admin/avatar-decorations/list',
 		'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad/list',
 		'/manifest.json', '/robots.txt', '/opensearch.xml',
+		'/vite/*', '/embed_vite/*', '/assets/*', '/client-assets/*', '/static-assets/*', '/tarball/*', '/favicon.ico', '/apple-touch-icon.png', '/sw.js', '/embed.js',
 		'/fluent-emoji/*', '/twemoji/*', '/twemoji-badge/*',
 		'/emoji/*', '/avatar/*', '/identicon/*',
 		'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',
@@ -265,4 +266,15 @@ test('personal state composition rejects unauthenticated favorite and thread mut
 		expect(response.status).toBe(401);
 		expect(await response.json()).toHaveProperty('error.code', 'CREDENTIAL_REQUIRED');
 	}
+});
+
+test('ordinary composition serves packaged static assets without legacy backend resources', async () => {
+	const { resources, repository } = fixture();
+	const app = createBackendHttpApp(resources, testConfig());
+	const response = await app.request('/static-assets/user-unknown.png');
+	expect(response.status).toBe(200);
+	expect(response.headers.get('content-type')).toBe('image/png');
+	expect(response.headers.get('cache-control')).toBe('public, max-age=604800');
+	expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);
+	expect(repository.find).not.toHaveBeenCalled();
 });

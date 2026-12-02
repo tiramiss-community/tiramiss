@@ -6466,6 +6466,94 @@
       ],
       "evidenceRevision": "c67d5c53d39870f6f0a9759a72cc165ba0bc0df4",
       "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. R4 admin HTTP52 + predecessor invites59 (111) with outer TZ=UTC, nearest unit32, build/typecheck/shipping PASS. Creation packMany user read failure preserves saved tickets and started audit while failing the response; successful creation keeps null relations. R1/R2/R3 immutable receipt/input archives retained. Actual spaced checkout/fixed-source path HTTP52 plus default-source root1 PASS; file URLs decoded with fileURLToPath. Distinct non-null usedAt timestamps and both non-null/null ties verify ascending and descending directions, with reversal mismatch checked. Comparison fixes pin test/source timezone, preserve generated ticket/code identities and unspecified usedAt ties, and execute pinned Endpoint.exec for full stable INVALID_PARAM fields. Exact favorites/admin combined route projection rejects drift. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:291": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/static-assets-api.ts",
+        "packages/backend-next/src/platform/static-assets.ts",
+        "packages/backend-next/src/composition/static-assets-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/assets/avatar.png"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/static-assets.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/static-assets/README.md",
+        "docs/superpowers/compatibility/static-assets/corpus.json",
+        "docs/superpowers/compatibility/static-assets/observations.json",
+        "docs/superpowers/compatibility/static-assets/source-probe.mjs",
+        "docs/superpowers/compatibility/static-assets/asset-inputs.json",
+        "docs/superpowers/compatibility/static-assets/current-evidence.json"
+      ],
+      "evidenceRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
+      "note": "#554: 固定本家8e07cf0のliteral登録を実listening Fastify/static/proxy・小配布fixture・fake Viteで152 HTTP観測し、新Hono配信と全件比較。6prefix・4単独fileのbytes/MIME/cache/immutable、GET/HEAD、query301、Range/条件付取得、不正path/欠落、manifest分岐、proxy body/204/205/304/接続失敗を確認。新174近傍test・build/typecheck、47入力hashを固定。ServerServiceのsendFile用登録は実配布へ置換。assets35件は固定sourceを複製しflush.jsだけ必須SPDXコメントを追加。HTML/common headers/full upstream boot/WS proxy/HTTPS fake/配布切替と親#196/#114全体は対象外。"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:295": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/static-assets-api.ts",
+        "packages/backend-next/src/platform/static-assets.ts",
+        "packages/backend-next/src/composition/static-assets-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/assets/avatar.png"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/static-assets.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/static-assets/README.md",
+        "docs/superpowers/compatibility/static-assets/corpus.json",
+        "docs/superpowers/compatibility/static-assets/observations.json",
+        "docs/superpowers/compatibility/static-assets/source-probe.mjs",
+        "docs/superpowers/compatibility/static-assets/asset-inputs.json",
+        "docs/superpowers/compatibility/static-assets/current-evidence.json"
+      ],
+      "evidenceRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
+      "note": "#554: 固定本家8e07cf0のliteral登録を実listening Fastify/static/proxy・小配布fixture・fake Viteで152 HTTP観測し、新Hono配信と全件比較。6prefix・4単独fileのbytes/MIME/cache/immutable、GET/HEAD、query301、Range/条件付取得、不正path/欠落、manifest分岐、proxy body/204/205/304/接続失敗を確認。新174近傍test・build/typecheck、47入力hashを固定。ServerServiceのsendFile用登録は実配布へ置換。assets35件は固定sourceを複製しflush.jsだけ必須SPDXコメントを追加。HTML/common headers/full upstream boot/WS proxy/HTTPS fake/配布切替と親#196/#114全体は対象外。"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:373": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/static-assets-api.ts",
+        "packages/backend-next/src/platform/static-assets.ts",
+        "packages/backend-next/src/composition/static-assets-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/assets/avatar.png"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/static-assets.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/static-assets/README.md",
+        "docs/superpowers/compatibility/static-assets/corpus.json",
+        "docs/superpowers/compatibility/static-assets/observations.json",
+        "docs/superpowers/compatibility/static-assets/source-probe.mjs",
+        "docs/superpowers/compatibility/static-assets/asset-inputs.json",
+        "docs/superpowers/compatibility/static-assets/current-evidence.json"
+      ],
+      "evidenceRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
+      "note": "#554: 固定本家8e07cf0のliteral登録を実listening Fastify/static/proxy・小配布fixture・fake Viteで152 HTTP観測し、新Hono配信と全件比較。6prefix・4単独fileのbytes/MIME/cache/immutable、GET/HEAD、query301、Range/条件付取得、不正path/欠落、manifest分岐、proxy body/204/205/304/接続失敗を確認。新174近傍test・build/typecheck、47入力hashを固定。ServerServiceのsendFile用登録は実配布へ置換。assets35件は固定sourceを複製しflush.jsだけ必須SPDXコメントを追加。HTML/common headers/full upstream boot/WS proxy/HTTPS fake/配布切替と親#196/#114全体は対象外。"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:383": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/static-assets-api.ts",
+        "packages/backend-next/src/platform/static-assets.ts",
+        "packages/backend-next/src/composition/static-assets-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/assets/avatar.png"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/static-assets.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/static-assets/README.md",
+        "docs/superpowers/compatibility/static-assets/corpus.json",
+        "docs/superpowers/compatibility/static-assets/observations.json",
+        "docs/superpowers/compatibility/static-assets/source-probe.mjs",
+        "docs/superpowers/compatibility/static-assets/asset-inputs.json",
+        "docs/superpowers/compatibility/static-assets/current-evidence.json"
+      ],
+      "evidenceRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
+      "note": "#554: 固定本家8e07cf0のliteral登録を実listening Fastify/static/proxy・小配布fixture・fake Viteで152 HTTP観測し、新Hono配信と全件比較。6prefix・4単独fileのbytes/MIME/cache/immutable、GET/HEAD、query301、Range/条件付取得、不正path/欠落、manifest分岐、proxy body/204/205/304/接続失敗を確認。新174近傍test・build/typecheck、47入力hashを固定。ServerServiceのsendFile用登録は実配布へ置換。assets35件は固定sourceを複製しflush.jsだけ必須SPDXコメントを追加。HTML/common headers/full upstream boot/WS proxy/HTTPS fake/配布切替と親#196/#114全体は対象外。"
     }
   }
 }
