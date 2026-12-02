@@ -171,9 +171,10 @@ test('two real processes preserve fixed cache refresh, memory expiry and Redis e
 		await resources.redis.del('kvcache:userSwSubscriptions:alice');
 		await repository.insert({ id: 'cached', userId: 'alice', endpoint: 'https://push.example/cache', auth: 'x', publickey: 'y', sendReadMessage: false });
 		const a = await openPushCacheProcess(mode, database.config);
-		const b = await openPushCacheProcess(mode, database.config);
+		let b: Awaited<ReturnType<typeof openPushCacheProcess>> | undefined;
 		const observed = [];
 		try {
+			b = await openPushCacheProcess(mode, database.config);
 			observed.push(await a.send('fetch'), await b.send('fetch'));
 			await repository.update('cached', { sendReadMessage: true });
 			await a.send('refresh');
@@ -193,7 +194,7 @@ test('two real processes preserve fixed cache refresh, memory expiry and Redis e
 			expect(reads.map(rows => rows[0].sendReadMessage)).toEqual([false, false, true, false, true, true, false]);
 			comparisons.push(observed);
 		} finally {
-			await Promise.all([a.close(), b.close()]);
+			await Promise.all([a.close(), b?.close()]);
 		}
 	}
 	expect(comparisons[1]).toEqual(comparisons[0]);

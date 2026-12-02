@@ -42,7 +42,7 @@
     "packages/backend-next/src/platform/push-subscription-cache.ts": "fc72e2907a934cb86a66d7f3028fd7fdd70e5eabe61bc5775beec5daad628ec1",
     "packages/backend-next/test/fixtures/push-registration/cache-worker.mjs": "6223f9fdc1ca07494b512850605c075b9dd5dca74f9e267f23b1bd98adfb9538",
     "packages/backend-next/test/helpers/push-cache-process.ts": "ca4584da40b627b4f4e009a6347a6ba57c20ef2685174f92a398495cf7b03848",
-    "packages/backend-next/test/integration/push-registration.test.ts": "97bfca0f3c7acdacce99a3b4d26850dffe9575d4e11b61fcc75e0a6d3a7adcc4",
+    "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f",
     "packages/backend-next/test/package-imports.test.ts": "090244897b2eb55aff634a3ad679e946f994866b413a3a16fc82b49829871fc0",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "395d8099e654119dc18d5c082de898857c1dc6102ec44eb32303ac59acc6d7d0",
     "packages/backend-next/test/unit/push-registration/cache.test.ts": "59848300a6607ffcec41b778b28bf5feca905dd100bf893bef5f5e70dd0100a7",
@@ -204,6 +204,32 @@
       "node": "26.4.0",
       "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
       "cwd": "."
+    },
+    {
+      "name": "review-cleanup-typecheck",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next typecheck",
+      "cwd": ".",
+      "exitCode": 0,
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "inputSnapshot": {
+        "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f"
+      },
+      "log": "docs/superpowers/compatibility/push-registration/logs/review-cleanup-typecheck.log",
+      "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "review-cleanup-integration",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH BACKEND_NEXT_TEST_DB_PORT=55472 BACKEND_NEXT_TEST_REDIS_PORT=56472 pnpm --filter backend-next test:integration test/integration/push-registration.test.ts",
+      "cwd": ".",
+      "exitCode": 0,
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "inputSnapshot": {
+        "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f"
+      },
+      "log": "docs/superpowers/compatibility/push-registration/logs/review-cleanup-integration.log",
+      "logSha256": "9b6dceded73e60df0f2434c88595a04032d1d30aca881ea8fedfb5e9d084f467"
     }
   ],
   "history": [
@@ -237,5 +263,11 @@
     "No SDK regeneration: old backend API metadata/paramDef/res unchanged.",
     "No legacy backend migration checks: backend-next migration history and schema checks execute in real integration tests."
   ],
-  "correctionScope": "Only machine-generated source formatting changed between the two runtime revisions. Original65/32 runtime comparisons retain their original input provenance; current source-byte compatibility is separately revalidated by sync, build, upstream safeguards and package-import tests."
+  "correctionScope": "Only machine-generated source formatting changed between the two runtime revisions. Original65/32 runtime comparisons retain their original input provenance; current source-byte compatibility is separately revalidated by sync, build, upstream safeguards and package-import tests.",
+  "reviewCleanupCorrection": {
+    "reviewComment": "https://github.com/tiramiss-community/tiramiss/pull/672#discussion_r4770257400",
+    "scope": "Test-only partial process startup cleanup. The first child is protected before starting the second; finally closes each acquired child. No production/runtime code changes.",
+    "inputSha256": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f",
+    "baseRevision": "4c1f3bfccf36244ff294deac3b15c59491f4b9eb"
+  }
 }
