@@ -1,6 +1,6 @@
 {
   "issue": 372,
-  "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+  "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
   "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "forkBase": "b489f358a065218a8dc443fbce2f9030d1363337",
   "upstreamFullServerMeasured": false,
@@ -24,7 +24,7 @@
     "docs/superpowers/compatibility/backend-inventory/contracts.json": "9150670ab0e4aba3ff6e856c2c887472bdcc811dc5670864b14d5288b863321c",
     "docs/superpowers/compatibility/backend-inventory/contracts.md": "e3de76011a4c48f6b9dd605890dd94fed399e8878b1715a8ab036513a4879340",
     "docs/superpowers/compatibility/backend-inventory/domains.json": "afea2a89cc6654b963d8b6a4c3353fa7f90626299dae846c18bebb07e06d60b4",
-    "docs/superpowers/compatibility/push-registration/README.md": "b7e3bb05dad8e1305141717ca4a6293934f4b560974626aef33175f6f7117638",
+    "docs/superpowers/compatibility/push-registration/README.md": "6f7de255f94303be9d91f4cb7ed57d35018af383da4cc4fef31fd9f5abc49306",
     "docs/superpowers/compatibility/push-registration/cache-source.json": "c7265166b1da1aa7fdd6947b2a9e7d94eacb359348d2b9525c8b7ade62da4d96",
     "docs/superpowers/compatibility/push-registration/corpus.json": "004a23fe305ca4409a53336a18a95bf466e4a6e6e263f45b022953ab5e9fffeb",
     "docs/superpowers/compatibility/push-registration/observations.json": "c1436fbf12775315ef0fac61bdb6c2b69a991b1f9d9433266e22a8352070803a",
@@ -50,7 +50,7 @@
     "packages/backend-next/test/unit/push-registration/secure.test.ts": "da9b20587060a59a73d97892303f3c482af32e57bb14847fc52ed17f40ba70c7",
     "packages/backend-upstream/.managed-files.json": "177a79e46a0f05dd1371488c42ec4031ae04b5561aedd633695809da1fccb4d5",
     "packages/backend-upstream/exports/entities.ts": "8d6032bf33ef51d661607e75a503b765fa5bce2d5c6bb72fd893246b7e3b22c7",
-    "packages/backend-upstream/src/models/SwSubscription.ts": "d10da2bae46fb1a348767356db2a02615cf4704a1d74a308500f6fa81bdc8649",
+    "packages/backend-upstream/src/models/SwSubscription.ts": "254158f8aa3ce243307a6cefec0f3da4c5d8c0635b92f7d28b527c15bef2804d",
     "packages/backend-upstream/upstream-sync.json": "7487cef49ef96d6e0a396acf50b4f49c3c710a75116e6522b906226846cf647d",
     "scripts/compatibility-inputs/push-registration.json": "5c691269dc039eef5db8cfb090a47d3ccb2bf582f71e284f569ea325a48d9f07",
     "scripts/push-registration-contract.test.mjs": "8d7851106ce675b1e3f12ca73d613828de4d4f4501148ea493c7f5f5e5c2e96b"
@@ -106,11 +106,11 @@
     },
     {
       "name": "sync",
-      "command": "pnpm --filter backend-upstream sync:check",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-upstream sync:check",
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/sync.log",
-      "logSha256": "bce5d4178a915681a7405f8eeb25dbfd151d9341a5a91a4238690ef5f032e5c1",
-      "node": "26.13.1"
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd",
+      "node": "26.4.0"
     },
     {
       "name": "upstream-test",
@@ -135,6 +135,38 @@
       "log": "docs/superpowers/compatibility/push-registration/logs/source.log",
       "logSha256": "d30702ab8dc850a876bfd55fb3006d6356733d3a85a3cb607bc81c658bf8e0e3",
       "node": "26.13.1"
+    },
+    {
+      "name": "corrected-build",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "node": "26.4.0"
+    },
+    {
+      "name": "corrected-upstream-test",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-upstream test",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-upstream-test.log",
+      "logSha256": "d6967a67dc0679dca7cd6f275fe081455e4c8e30ecbf002078ce0be02bc4ff8f",
+      "node": "26.4.0"
+    },
+    {
+      "name": "corrected-import-test",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node_modules/.bin/vitest run --config vitest.config.ts test/package-imports.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-import-test.log",
+      "logSha256": "cf6cac8f1ff5ada6304a002a5522ca4ad28fa69c891cc0659020fd812ba15764",
+      "node": "26.4.0"
+    },
+    {
+      "name": "corrected-shipping",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node scripts/check-shipping.mjs --base b489f358a0",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-shipping.log",
+      "logSha256": "93787a39d2ce70bbd5956fe7608070fd1b475c249e69a4118e92df28f2e9b531",
+      "node": "26.4.0"
     }
   ],
   "history": [
@@ -151,6 +183,14 @@
     {
       "status": "INTERRUPTED",
       "detail": "Post-binding full unit/root reruns were stopped only in this worktree before the parent-requested conflict-avoiding import move. Final pinned closest tests/proofs pass. Final combined wide validation belongs to delivery parent."
+    },
+    {
+      "status": "FAIL_CORRECTED",
+      "log": "docs/superpowers/compatibility/push-registration/logs/initial-sync-failure.log",
+      "logSha256": "bce5d4178a915681a7405f8eeb25dbfd151d9341a5a91a4238690ef5f032e5c1",
+      "actualExitCode": 1,
+      "previouslyRecordedExitCode": 0,
+      "detail": "Generated SwSubscription.ts was inadvertently formatted after sync. A multi-command shell hid the failed sync status behind a later successful command. CI checks exposed the failure; restored via upstream sync and reran sync:check as an individually checked process. This entry corrects the earlier incorrect PASS claim."
     }
   ],
   "limitations": [

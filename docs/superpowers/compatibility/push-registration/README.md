@@ -33,3 +33,5 @@ node scripts/check-shipping.mjs --base b489f358a0
 CHANGELOG候補: backend-nextでWeb Push購読の登録・参照・更新・解除を実装。
 
 最終検証: 固定source26ケース、近傍単体65件、実HTTP/PG/Redis32件、source/history proof6件、sync5件、build/typecheck・schema/migration・inventory・shippingがPASS。広域単体の初回は旧Entity件数の期待値51により1失敗（他6139 PASS・1 SKIP）し、52へ更新した近傍再検証はPASS。binding前のroot契約は622 PASS・305 FAIL・1 SKIPで共有入力driftを検出した。binding後の広域再実行は、並列trackとのimport位置調整の前に中断した。今回の15入力はexact歴史復元・未知drift拒否を独立検証済みで、広域の最終合成検査は取りまとめ担当が所有する。
+
+CI追補: `SwSubscription.ts` が同期後の書式整形で固定元と異なり、同期検査の失敗を後続コマンドの成功で誤ってPASSと記録していた。CIのchecks失敗を受け、同期スクリプトで固定元bytesへ戻した。同期確認を独立したprocessのexit0として再確認し、初回失敗logと誤記の訂正をreceiptへ保持した。再build・sync5件・package import1件・shippingもPASS。

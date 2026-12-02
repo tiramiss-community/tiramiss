@@ -1,0 +1,14 @@
+$ node --test scripts/sync.test.mjs
+✔ copies the pinned Git content, checks tampering and keeps handwritten files (203.327819ms)
+✔ rejects undeclared local and external dependencies before copying (153.387437ms)
+✔ removes obsolete managed files but preserves handwritten files across source updates (144.613805ms)
+✔ copies an explicitly declared shared type definition without changing alias imports (135.957693ms)
+✔ does not allow arbitrary source files when shared types are permitted (60.032122ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 788.003499

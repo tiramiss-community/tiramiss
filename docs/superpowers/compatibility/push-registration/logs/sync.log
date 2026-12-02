@@ -1,16 +1,1 @@
 $ node scripts/sync.mjs --check
-file:///tmp/tiramiss-push372/packages/backend-upstream/scripts/sync.mjs:151
-			throw new Error(`out of sync: ${[...mismatches, ...obsolete].join(', ')}`);
-			      ^
-
-Error: out of sync: src/models/SwSubscription.ts
-    at sync (file:///tmp/tiramiss-push372/packages/backend-upstream/scripts/sync.mjs:151:10)
-    at async file:///tmp/tiramiss-push372/packages/backend-upstream/scripts/sync.mjs:169:2
-
-Node.js v26.13.1
-[ELIFECYCLE] Command failed with exit code 1.
-Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
-
-  × "pnpm recursive run" failed in /tmp/tiramiss-push372/packages/backend-
-  │ upstream
-
