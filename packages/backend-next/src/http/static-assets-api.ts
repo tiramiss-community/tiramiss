@@ -22,7 +22,17 @@ const prefixes = ['vite', 'embed_vite', 'assets', 'client-assets', 'static-asset
 // dot segments before static dispatch. Existing routes keep their path rules.
 export const getStaticAssetsPath: Hono['getPath'] = (request, options) => {
 	const path = requestTarget(request, options?.env).split('?', 1)[0];
-	return prefixes.some(prefix => path === `/${prefix}` || path.startsWith(`/${prefix}/`)) ? path : getAvatarImagesPath(request, options);
+	if (prefixes.some(prefix => path === `/${prefix}` || path.startsWith(`/${prefix}/`))) {
+		return path;
+	}
+	const boundary = path.indexOf('/', 1);
+	try {
+		const prefix = decodeURIComponent(boundary === -1 ? path : path.slice(0, boundary));
+		if (prefix === '/vite' || prefix === '/embed_vite') {
+			return prefix + (boundary === -1 ? '' : path.slice(boundary));
+		}
+	} catch { /* Other routes keep their existing decoding behavior. */ }
+	return getAvatarImagesPath(request, options);
 };
 
 function json(body: object, status: number, headers: Record<string, string> = {}) {
@@ -76,11 +86,16 @@ export function createStaticAssetsApi(options: {
 			} catch {
 				return json({ error: 'Bad Request', code: 'FST_ERR_BAD_URL', message: `'${target}' is not a valid url component`, statusCode: 400 }, 400, { 'Content-Type': 'application/json' });
 			}
-			if (!pathname.startsWith(`/${prefix}/`) && pathname !== `/${prefix}`) {
+			const developmentProxy = !options.built && (prefix === 'vite' || prefix === 'embed_vite');
+			const boundary = pathname.indexOf('/', 1);
+			const rawPrefix = boundary === -1 ? pathname : pathname.slice(0, boundary);
+			const encodedProxyPrefix = developmentProxy && decodeURIComponent(rawPrefix) === `/${prefix}`;
+			if (!pathname.startsWith(`/${prefix}/`) && pathname !== `/${prefix}` && !encodedProxyPrefix) {
 				return notFound(c.req.method, target);
 			}
-			if (!options.built && (prefix === 'vite' || prefix === 'embed_vite')) {
-				const destination = viteDestination(target, prefix);
+			if (developmentProxy) {
+				const rewritten = `/${prefix}${boundary === -1 ? '' : pathname.slice(boundary)}${target.slice(pathname.length)}`;
+				const destination = viteDestination(rewritten, prefix);
 				if (destination === null) {
 					return json({ statusCode: 400, error: 'Bad Request', message: 'source/request contain invalid characters' }, 400);
 				}

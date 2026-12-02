@@ -15,7 +15,7 @@ const receiptBytes = read(directory + 'current-evidence.json');
 const receipt = JSON.parse(receiptBytes);
 
 test('static delivery observations bind all finite cases and actual frozen inputs', () => {
-	assert.equal(sha(receiptBytes), 'fe1fc2f1a38763cd7a5b4658b9af5d40408ae7e53529de39e23af693150f5f11');
+	assert.equal(sha(receiptBytes), '67dbd60330cd23c0ab864ff37fb30c948b160fddaa14402813b6e19f5cad6fe4');
 	assert.equal(receipt.scope, 'static-assets-554');
 	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
 	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
@@ -33,7 +33,7 @@ test('static delivery observations bind all finite cases and actual frozen input
 	assert.equal(observations.corpusSha256, sha(read(directory + 'corpus.json')));
 	assert.equal(observations.upstreamRevision, receipt.upstreamRevision);
 	assert.equal(observations.nodeVersion, receipt.nodeVersion);
-	assert.equal(observations.cases.length, 175);
+	assert.equal(observations.cases.length, 187);
 	assert.deepEqual(observations.cases.map(row => `${row.mode}:${row.id}`), [
 		...corpus.cases.map(row => `built:${row.id}`), ...corpus.proxyCases.map(row => `proxy:${row.id}`),
 	]);
@@ -88,10 +88,10 @@ test('static measurement receipts require successful source, HTTP, build and typ
 		}
 		assert.equal(sha(log), row.logSha256);
 		if (row.name === 'unit') {
-			assert.match(log.toString(), /Tests  200 passed \(200\)/);
+			assert.match(log.toString(), /Tests  212 passed \(212\)/);
 		}
 		if (row.name === 'source') {
-			assert.match(log.toString(), /static source 175 cases PASS/);
+			assert.match(log.toString(), /static source 187 cases PASS/);
 		}
 	}
 });

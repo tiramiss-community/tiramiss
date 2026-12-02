@@ -644,6 +644,14 @@
       "id": "tarball-missing-POST",
       "path": "/tarball/missing.js?v=1",
       "method": "POST"
+    },
+    {
+      "id": "vite-built-encoded-prefix",
+      "path": "/%76ite/test.js"
+    },
+    {
+      "id": "embed_vite-built-encoded-prefix",
+      "path": "/%65mbed_vite/test.js"
     }
   ],
   "proxyCases": [
@@ -829,6 +837,46 @@
     {
       "id": "headers-timeout",
       "path": "/vite/timeout"
+    },
+    {
+      "id": "vite-review-encoded-prefix/test.js?x=1",
+      "path": "/%76ite/test.js?x=1"
+    },
+    {
+      "id": "vite-review-encoded-prefix",
+      "path": "/%76ite"
+    },
+    {
+      "id": "vite-review-encoded-prefix/%2e/test.js?x=1",
+      "path": "/%76ite/%2e/test.js?x=1"
+    },
+    {
+      "id": "vite-review-encoded-prefix/nested/%2e%2e/test.js",
+      "path": "/%76ite/nested/%2e%2e/test.js"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/test.js?x=1",
+      "path": "/%65mbed_vite/test.js?x=1"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix",
+      "path": "/%65mbed_vite"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/%2e/test.js?x=1",
+      "path": "/%65mbed_vite/%2e/test.js?x=1"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/nested/%2e%2e/test.js",
+      "path": "/%65mbed_vite/nested/%2e%2e/test.js"
+    },
+    {
+      "id": "vite-review-encoded-prefix/../outside",
+      "path": "/%76ite/../outside"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/../outside",
+      "path": "/%65mbed_vite/../outside"
     },
     {
       "id": "vite-unavailable",

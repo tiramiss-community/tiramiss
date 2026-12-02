@@ -1,7 +1,7 @@
 {
   "nodeVersion": "v26.4.0",
   "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-  "corpusSha256": "2ab620fcc25e4e6d104b98d605fb583846194fb47ab5bd6f92979cd6aac3a8ca",
+  "corpusSha256": "de81d25af7233867eb80d2a0cf051fc69f45321d2faf681a8b8ac8223b4b4981",
   "source": {
     "path": "packages/backend/src/server/web/ClientServerService.ts",
     "sha256": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
@@ -2731,6 +2731,44 @@
       "body": "{\"message\":\"Route POST:/tarball/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
     {
+      "id": "vite-built-encoded-prefix",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "86",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/%76ite/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "id": "embed_vite-built-encoded-prefix",
+      "mode": "built",
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "92",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"message\":\"Route GET:/%65mbed_vite/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
       "id": "vite",
       "mode": "proxy",
       "status": 200,
@@ -3489,6 +3527,196 @@
         "x-end-to-end": null
       },
       "body": "{\"statusCode\":504,\"code\":\"FST_REPLY_FROM_GATEWAY_TIMEOUT\",\"error\":\"Gateway Timeout\",\"message\":\"Gateway Timeout\"}"
+    },
+    {
+      "id": "vite-review-encoded-prefix/test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "52",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-encoded-prefix",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "40",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-encoded-prefix/%2e/test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "52",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-encoded-prefix/nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "58",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "46",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/%2e/test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "58",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-encoded-prefix/../outside",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-encoded-prefix/../outside",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
     },
     {
       "id": "vite-unavailable",
