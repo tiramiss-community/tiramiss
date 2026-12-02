@@ -15,7 +15,7 @@ const receiptBytes = read(directory + 'current-evidence.json');
 const receipt = JSON.parse(receiptBytes);
 
 test('static delivery observations bind all finite cases and actual frozen inputs', () => {
-	assert.equal(sha(receiptBytes), 'b2c4c9ff2083705f0885c5304e7fb94163b0caf2e1604168d29082be838b7a88');
+	assert.equal(sha(receiptBytes), 'fe1fc2f1a38763cd7a5b4658b9af5d40408ae7e53529de39e23af693150f5f11');
 	assert.equal(receipt.scope, 'static-assets-554');
 	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
 	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
@@ -88,7 +88,7 @@ test('static measurement receipts require successful source, HTTP, build and typ
 		}
 		assert.equal(sha(log), row.logSha256);
 		if (row.name === 'unit') {
-			assert.match(log.toString(), /Tests  199 passed \(199\)/);
+			assert.match(log.toString(), /Tests  200 passed \(200\)/);
 		}
 		if (row.name === 'source') {
 			assert.match(log.toString(), /static source 175 cases PASS/);

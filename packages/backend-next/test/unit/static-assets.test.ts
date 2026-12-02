@@ -202,3 +202,29 @@ test('Vite header wait ends when the client aborts and releases the upstream con
 		await new Promise<void>(resolve => stalled.close(() => resolve()));
 	}
 });
+
+test('Vite retry releases a discarded 503 body that does not finish', async () => {
+	const { proxyVite } = await import('../../src/platform/static-assets.js');
+	let attempts = 0;
+	const stalled = createServer((_request, response) => {
+		attempts++;
+		if (attempts === 1) {
+			response.writeHead(503, { 'Content-Length': '1000', 'Retry-After': '0' });
+			response.write('unfinished');
+		} else {
+			response.end('recovered');
+		}
+	});
+	await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
+	const controller = new AbortController();
+	const deadline = setTimeout(() => controller.abort(), 500);
+	try {
+		const upstream = new URL(`http://127.0.0.1:${(stalled.address() as { port: number }).port}`);
+		const response = await proxyVite(new Request(upstream, { signal: controller.signal }), '/vite/test.js', upstream, 1000);
+		expect(await response.text()).toBe('recovered');
+		expect(attempts).toBe(2);
+	} finally {
+		clearTimeout(deadline);
+		await new Promise<void>(resolve => stalled.close(() => resolve()));
+	}
+});

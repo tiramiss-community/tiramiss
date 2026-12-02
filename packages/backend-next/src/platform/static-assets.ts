@@ -102,9 +102,7 @@ export async function proxyVite(request: Request, target: string, upstream: URL,
 		if (retryable && incoming.statusCode === 503 && attempt < 10) {
 			// Release the old response before another attempt; never replay uploads.
 			const retryAfter = incoming.headers['retry-after'];
-			for await (const chunk of incoming) {
-				void chunk;
-			}
+			incoming.destroy();
 			await delay(retryAfter === undefined ? 42 * Math.random() * (attempt + 1) : Number(retryAfter), undefined, { signal: request.signal });
 			continue;
 		}

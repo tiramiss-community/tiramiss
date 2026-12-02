@@ -8,10 +8,10 @@
   "noInputDrift": true,
   "inputs": {
     "packages/backend-next/src/http/static-assets-api.ts": "bf1c890e920ef2cce51f675125aec1b0cbf6215dbc71a493efc2a8194b3f7fba",
-    "packages/backend-next/src/platform/static-assets.ts": "2e0c1d5d08723a16fb14566ea85c5debd752a2b0ac42f1d202f4a56d2b7a0d80",
+    "packages/backend-next/src/platform/static-assets.ts": "3607fbada433c9c77e215dea30bc7dd6cb18f33ed74a8a3f14bdca152d230860",
     "packages/backend-next/src/composition/static-assets-http.ts": "44e5dcba2a9eb5cfc10844e3316e1193ae0cd9fa80fc40e03e4bec848ab55a7e",
     "packages/backend-next/src/composition/http-app.ts": "77bdc298387c77499abc4efa1ab66932a7f83e35de91f61fcc176df4ea4e386b",
-    "packages/backend-next/test/unit/static-assets.test.ts": "23fd01e6e8c2fa51e8520f8bc3d5b8dee475802f8676ffb8e6bf890312244d74",
+    "packages/backend-next/test/unit/static-assets.test.ts": "50389a1e5ad90a9a3eaf526010b9cbead8858cfc04d5fa5abf59a496cf54c4d7",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "ae48e66e55a5c9660d2dd76ab37e5a8ce45262c8a0a976cc863bcb329e52c4eb",
     "packages/backend-next/package.json": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
     "pnpm-lock.yaml": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
@@ -57,10 +57,10 @@
   },
   "inputsAfter": {
     "packages/backend-next/src/http/static-assets-api.ts": "bf1c890e920ef2cce51f675125aec1b0cbf6215dbc71a493efc2a8194b3f7fba",
-    "packages/backend-next/src/platform/static-assets.ts": "2e0c1d5d08723a16fb14566ea85c5debd752a2b0ac42f1d202f4a56d2b7a0d80",
+    "packages/backend-next/src/platform/static-assets.ts": "3607fbada433c9c77e215dea30bc7dd6cb18f33ed74a8a3f14bdca152d230860",
     "packages/backend-next/src/composition/static-assets-http.ts": "44e5dcba2a9eb5cfc10844e3316e1193ae0cd9fa80fc40e03e4bec848ab55a7e",
     "packages/backend-next/src/composition/http-app.ts": "77bdc298387c77499abc4efa1ab66932a7f83e35de91f61fcc176df4ea4e386b",
-    "packages/backend-next/test/unit/static-assets.test.ts": "23fd01e6e8c2fa51e8520f8bc3d5b8dee475802f8676ffb8e6bf890312244d74",
+    "packages/backend-next/test/unit/static-assets.test.ts": "50389a1e5ad90a9a3eaf526010b9cbead8858cfc04d5fa5abf59a496cf54c4d7",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "ae48e66e55a5c9660d2dd76ab37e5a8ce45262c8a0a976cc863bcb329e52c4eb",
     "packages/backend-next/package.json": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
     "pnpm-lock.yaml": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
@@ -109,7 +109,7 @@
       "name": "source",
       "command": "BACKEND_NEXT_SOURCE_DEPENDENCIES=/home/osamu/develop/tiramiss/packages/backend/package.json node docs/superpowers/compatibility/static-assets/source-probe.mjs --check",
       "exitCode": 0,
-      "log": "/tmp/static554-r2-source-final.log",
+      "log": "/tmp/static554-r3-source-final.log",
       "logSha256": "ae9e6bb7e8350e102dba0dcd4a436fd6bdac78253d91a0a847167dbdd30db690",
       "passed": 175
     },
@@ -117,31 +117,32 @@
       "name": "unit",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next test test/unit/static-assets.test.ts test/unit/composition/http-app.test.ts",
       "exitCode": 0,
-      "log": "/tmp/static554-r2-unit-final.log",
-      "logSha256": "8a57ee597b544b76743bf918025c2f95a1b15ab5b3e4f7a897da341b566ba208",
-      "passed": 199
+      "log": "/tmp/static554-r3-unit-final.log",
+      "logSha256": "37bafeb7688d5dc7e8700d1d5e162a6d2e25ac2db5d131c4eaee21b4ea819368",
+      "passed": 200
     },
     {
       "name": "build",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next... build",
       "exitCode": 0,
-      "log": "/tmp/static554-r2-build-final.log",
+      "log": "/tmp/static554-r3-build-final.log",
       "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
     },
     {
       "name": "typecheck",
       "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next typecheck",
       "exitCode": 0,
-      "log": "/tmp/static554-r2-typecheck-final.log",
+      "log": "/tmp/static554-r3-typecheck-final.log",
       "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
     }
   ],
   "history": {
     "history/r1-corpus.json": "1c41e9c651fa65b20208e4f42a0af464b7ede3b7d0cc553cf1cac9c3b7d0c9a4",
     "history/r1-current-evidence.json": "bbe3bdde34d66151d60145678cfb8ff084b9a09260cc0d872fd433fb8476de45",
-    "history/r1-observations.json": "d490dfd5ae519aaaddef4edc0ac8103bea50a63e135b8e02c72512fff76df798"
+    "history/r1-observations.json": "d490dfd5ae519aaaddef4edc0ac8103bea50a63e135b8e02c72512fff76df798",
+    "history/r2-current-evidence.json": "b2c4c9ff2083705f0885c5304e7fb94163b0caf2e1604168d29082be838b7a88"
   },
-  "previousImplementationRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
+  "previousImplementationRevision": "4c27908fe2bbe098e8bd2ef96342e67ef50f191c",
   "probeReset": {
     "log": "/tmp/static554-r2-probe-reset.log",
     "logSha256": "766f315cc11b17e82143463cc9b2872b2b1284a8f713a8f5b2c5ead8edca336d",
