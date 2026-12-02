@@ -1,0 +1,17 @@
+{
+  "scope": "promo-probe-output-673",
+  "baseRevision": "3ebf3351f1cc516e8e2079da2cf90cc86923b837",
+  "files": {
+    "docs/superpowers/compatibility/promo/source-probe.mjs": {
+      "previousSha256": "35b9b0cf031898f3dd6918f9c90d44540f6de60a020612aa08722d6c95c21d5e",
+      "currentSha256": "fca2c32e553aa9dff957764006506bde4f784cfaaff86c8f6814badf1dd05de9",
+      "patches": [
+        {
+          "offset": 3447,
+          "previous": "\tdataSource = await createDataSource(request.database).initialize();\n",
+          "insert": "\tconst logger = { info() {}, error() {}, warn(event) { process.stderr.write(`${event}\\n`); } };\n\tdataSource = await createDataSource(request.database, 30000, logger).initialize();\n\tif (request.observeSlowDiagnostic === true) {\n\t\tawait dataSource.query('SELECT pg_sleep(0.35)');\n\t}\n"
+        }
+      ]
+    }
+  }
+}

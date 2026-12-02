@@ -1,0 +1,21 @@
+{
+  "scope": "promo-probe-output-673",
+  "baseRevision": "3ebf3351f1cc516e8e2079da2cf90cc86923b837",
+  "inputs": {
+    "docs/superpowers/compatibility/promo/source-probe.mjs": "fca2c32e553aa9dff957764006506bde4f784cfaaff86c8f6814badf1dd05de9",
+    "packages/backend-next/test/integration/promo-probe-output.test.ts": "0e5a0b8b84704d1f1283f8a1c5f17cfaf2d5f93ab904403ca4a744e59ceef830",
+    "packages/backend-next/src/platform/database/data-source.ts": "6099f03bb992d2386d3170b794813113773ac3e63092574628c391d4f30db4cd",
+    "packages/backend-next/src/platform/database/query-diagnostics.ts": "49f34682a326c20bf79421bd11e7ab7437d1522427cdd1598d80dbf787b675a1"
+  },
+  "regression": "actual pg_sleep(0.35) exceeds the runtime300ms threshold; stdout parses as exactly one JSON array and stderr contains db.query-slow",
+  "run": {
+    "log": "/tmp/user-feeds-673-promo-output-green.log",
+    "logSha256": "2fd8ff9c1d41947ced495a6ee5ee5877e20adf295e7f93da194a2b80427dfeb2",
+    "passed": 21,
+    "exitCode": 0
+  },
+  "failureLog": {
+    "log": "/tmp/user-feeds-673-promo-output-red.log",
+    "logSha256": "01363b424d2fab0f19ac60e8995897adf0a24c7fff7294e8d2bd4d65acba5929"
+  }
+}
