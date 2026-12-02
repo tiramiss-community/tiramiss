@@ -1,0 +1,99 @@
+{
+  "issue": 424,
+  "runtimeRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "sourceMeasurement": "literal pinned endpoints/services/packers, actual TypeORM/PG; explicit UserLite and ID doubles",
+  "environment": {
+    "node": "26.13.1",
+    "pnpm": "12.9.1",
+    "composeProject": "tira-flash-424",
+    "postgresPort": 25424,
+    "redisPort": 26424
+  },
+  "integrationTests": 80,
+  "newIntegrationTests": 42,
+  "unitTests": 44,
+  "inputs": {
+    "packages/backend-next/src/modules/flash/lists-public.ts": "2b5101dfd0cd19abb2b7dc2c3550c7ebbee5008fdc56d121733e8821f82a6932",
+    "packages/backend-next/src/platform/database/flash-lists.ts": "4db9cba0d46613ce6287fee80641adfffb3839066fcd33d1f2191671d016b424",
+    "packages/backend-next/src/composition/flash-lists-http.ts": "d00f4e188ce31bc89c5805f7dd157e29fc89a399e7842f38e2b9d2e5e492d110",
+    "packages/backend-next/src/composition/flash-http.ts": "158f88273a95282958292f2385b61b498ea665609f0dfe77c58c5437b87461f3",
+    "packages/backend-next/src/modules/flash/public.ts": "98384caeae170553d0dd1c3c58b00bc9a75fde810d4468194b61fcf64044d8a6",
+    "packages/backend-next/src/platform/database/flash.ts": "f229dcceac98d3c54f343567af98ac54e491479701217db7fed2e9ab1a9b13d9",
+    "packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+    "packages/backend-next/src/http/api-endpoint.ts": "d75a180325ca8306ebe9ed71f1408c22ab28167915d762caa63a1dade8e4e8c5",
+    "packages/backend-next/src/modules/access/input.ts": "a7d1b0120f109d6db9493e5e816173426fecfd12eb594c997001a5793bc96434",
+    "packages/backend-next/test/helpers/pinned-flash.ts": "282347924eca44af6c02ecb8ebed86a77198d3f0b5000f2e5e70dc52d21e44e6",
+    "packages/backend-next/test/unit/flash/lists.test.ts": "8746fb578c6cda1afdaa338c7f32a8011f2a684f69d7f0ac6a428b4b5beebb3c",
+    "packages/backend-next/test/integration/flash-lists.test.ts": "3b946eaa14b9bc0e8f541989747fbea68e5515f1120adee78cf96da2c3e2f0a4",
+    "packages/backend-next/test/integration/flash.test.ts": "30a96320c1b16a586e5c41db95cedffab7d6d237a05ff3bb8fc433c562af63dd",
+    "docs/superpowers/compatibility/flash-lists/source-manifest.json": "32b6bb83f80b21a1d3156c8951647bf459c49d8bc1ae7d54921813b446bc9f6b",
+    "scripts/flash-lists-contract.test.mjs": "7f91f33cd442116ebecbae6bf711c8ec9d251e716101a2b771b98914425257d3"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.json",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/build.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "typecheck",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.test.json --noEmit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/typecheck.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sync",
+      "command": "node packages/backend-upstream/scripts/sync.mjs --check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/sync.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unit",
+      "command": "(packages/backend-next) node_modules/.bin/vitest run --config vitest.config.ts test/unit/flash",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/unit.log",
+      "logSha256": "dbcde7fbf030360f8a8284c6458b57116889bd5b39c80ff6d346169860005bef"
+    },
+    {
+      "name": "integration",
+      "command": "(packages/backend-next) BACKEND_NEXT_TEST_DB_PORT=25424 BACKEND_NEXT_TEST_REDIS_PORT=26424 node_modules/.bin/vitest run --config vitest.integration.config.ts test/integration/flash-lists.test.ts test/integration/flash.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/integration.log",
+      "logSha256": "9c94ab9a9a43d6d73238595dbfe2e22641edfa48e1f29e7467a06bbda4f48ae7"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 161e8bb8f7",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/shipping.log",
+      "logSha256": "06abb554e5de2559912d9e8ccf1d5de0d40e571faf021a1305b67d83d2a320ac"
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --write",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/inventory.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    }
+  ],
+  "history": [
+    {
+      "log": "docs/superpowers/compatibility/flash-lists/logs/initial-parity-failure.log",
+      "exitCode": 1,
+      "reason": "Two multiword queries differed because initial implementation used unique per-word parameter names; corrected to match observed fixed-source shared binding.",
+      "sha256": "1f4386576d0e2c8aca9127ce5224bb1bbd814eac75deaaf37aac927639c617d9"
+    }
+  ],
+  "limitations": [
+    "Not full upstream Nest HTTP or full UserLite/Role cache parity",
+    "No concurrent like/unlike or replica-delay comparison",
+    "Like/count remain separate and non-atomic; failure diagnosed and drained instead of unhandled rejection",
+    "No entity/migration or old backend API schema changes; SDK regeneration and migration checks not required"
+  ]
+}

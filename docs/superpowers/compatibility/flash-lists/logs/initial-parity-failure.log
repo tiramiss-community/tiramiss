@@ -1,0 +1,124 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-424-161e/packages/backend-next
+
+(node:78) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/flash-lists.test.ts (37 tests | 2 failed) 3892ms
+   × real PostgreSQL/listening HTTP matches literal pinned list/packer 9 search {"query":"absent Beta"} 19ms
+   × real PostgreSQL/listening HTTP matches literal pinned list/packer 22 my-likes {"search":"absent Beta"} 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/flash-lists.test.ts > real PostgreSQL/listening HTTP matches literal pinned list/packer 9 search {"query":"absent Beta"}
+AssertionError: expected [] to deeply equal [ { id: '00000006aa', …(8) }, …(2) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "createdAt": "2000-01-01T00:00:00.006Z",
+-     "id": "00000006aa",
+-     "likedCount": 3,
+-     "script": "",
+-     "summary": "tie",
+-     "title": "Alpha Beta",
+-     "updatedAt": "1970-01-01T00:00:02.000Z",
+-     "userId": "alice",
+-     "visibility": "public",
+-   },
+-   {
+-     "createdAt": "2000-01-01T00:00:00.002Z",
+-     "id": "00000002aa",
+-     "likedCount": 3,
+-     "script": "",
+-     "summary": "BETA",
+-     "title": "alpha",
+-     "updatedAt": "1970-01-01T00:00:02.000Z",
+-     "userId": "alice",
+-     "visibility": "public",
+-   },
+-   {
+-     "createdAt": "2000-01-01T00:00:00.001Z",
+-     "id": "00000001aa",
+-     "likedCount": 3,
+-     "script": "",
+-     "summary": "first",
+-     "title": "Alpha Beta",
+-     "updatedAt": "1970-01-01T00:00:01.000Z",
+-     "userId": "alice",
+-     "visibility": "public",
+-   },
+- ]
++ []
+
+ ❯ test/integration/flash-lists.test.ts:108:87
+    106|  const response = await request(sample.operation === 'users' ? 'users/…
+    107|  if ('error' in expected) { expect(response.status).toBe(400); expect(…
+    108|  else { expect(response.status).toBe(200); expect(withoutUser(await re…
+       |                                                                                       ^
+    109| });
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/flash-lists.test.ts > real PostgreSQL/listening HTTP matches literal pinned list/packer 22 my-likes {"search":"absent Beta"}
+AssertionError: expected [] to deeply equal [ { id: '00000003ll', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "flash": {
+-       "createdAt": "2000-01-01T00:00:00.004Z",
+-       "id": "00000004aa",
+-       "isLiked": true,
+-       "likedCount": 9,
+-       "script": "",
+-       "summary": "private",
+-       "title": "Alpha Beta",
+-       "updatedAt": "1970-01-01T00:00:04.000Z",
+-       "userId": "alice",
+-       "visibility": "private",
+-     },
+-     "id": "00000003ll",
+-   },
+-   {
+-     "flash": {
+-       "createdAt": "2000-01-01T00:00:00.001Z",
+-       "id": "00000001aa",
+-       "isLiked": true,
+-       "likedCount": 3,
+-       "script": "",
+-       "summary": "first",
+-       "title": "Alpha Beta",
+-       "updatedAt": "1970-01-01T00:00:01.000Z",
+-       "userId": "alice",
+-       "visibility": "public",
+-     },
+-     "id": "00000002ll",
+-   },
+- ]
++ []
+
+ ❯ test/integration/flash-lists.test.ts:108:87
+    106|  const response = await request(sample.operation === 'users' ? 'users/…
+    107|  if ('error' in expected) { expect(response.status).toBe(400); expect(…
+    108|  else { expect(response.status).toBe(200); expect(withoutUser(await re…
+       |                                                                                       ^
+    109| });
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 35 passed (37)
+   Start at  13:03:31
+   Duration  9.09s (tests 43%, transform 37%, import 20%)
+
+  Transform  transforming modules took 3.29s · 37% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
