@@ -2,12 +2,16 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { MiFlash, MiFlashLike } from 'backend-upstream/entities';
-import { Brackets } from 'typeorm';
+import { MiFlash, MiFlashLike, MiUser, MiEmoji } from 'backend-upstream/entities';
+import { Brackets, In } from 'typeorm';
+import { createHostRules } from '../../modules/federation/public.js';
+import { readMeta } from './meta.js';
+import { readNoteAuthors } from './note-authors.js';
+import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
 import { planPagination } from '../../modules/shared/pagination.js';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 import type { FlashListPorts } from '../../modules/flash/lists-public.js';
-export function createFlashListStore(manager: EntityManager, idFromDate: (date: number) => string): Pick<FlashListPorts, 'list' | 'findLike' | 'insertLike' | 'deleteLike'> & { changeCount(id: string, amount: 1 | -1): Promise<void> } {
+export function createFlashListStore(manager: EntityManager, idFromDate: (date: number) => string, media: DriveFileMediaOptions): Pick<FlashListPorts, 'list' | 'loadMany' | 'findLike' | 'insertLike' | 'deleteLike'> & { changeCount(id: string, amount: 1 | -1): Promise<void> } {
 	const flashes = manager.getRepository(MiFlash);
 	const likes = manager.getRepository(MiFlashLike);
 	return {
@@ -56,6 +60,35 @@ export function createFlashListStore(manager: EntityManager, idFromDate: (date: 
 				}
 			}
 			return (await query.getMany()).map(row => ({ row }));
+		},
+		async loadMany(rows, viewerId, now) {
+			const liked = new Set(viewerId ? (await likes.findBy({ userId: viewerId, flashId: In(rows.map(row => row.id)) })).map(like => like.flashId) : []);
+			if (rows.length === 0) {
+				return new Map();
+			}
+			const meta = await readMeta(manager);
+			const userIds = [...new Set(rows.map(row => row.userId))];
+			const owners = await manager.getRepository(MiUser).findBy({ id: In(userIds) });
+			const rules = createHostRules(new URL(media.url).host);
+			const conditions = owners.flatMap(owner => owner.emojis.flatMap(value => {
+				const match = value.match(/^([-\w]+)(?:@([\w.-]+))?$/);
+				if (!match) {
+					return [];
+				}
+				const host = rules.emojiHost(match[2], owner.host);
+				return host === null ? [] : [{ host, name: match[1] }];
+			}));
+			const uniqueConditions = [...new Map(conditions.map(value => [`${value.name}@${value.host}`, value])).values()];
+			const emojis = uniqueConditions.length ? await manager.getRepository(MiEmoji).findBy(uniqueConditions) : [];
+			const emojiUrls = new Map(emojis.map(emoji => [`${emoji.name}@${emoji.host}`, emoji.publicUrl || emoji.originalUrl]));
+			const authors = await readNoteAuthors(manager, userIds, viewerId, meta, media, now, emojiUrls, true, owners);
+			return new Map(rows.map(row => {
+				const author = authors.get(row.userId);
+				if (!author) {
+					throw Error('Flash author missing');
+				}
+				return [row.id, { user: author.view, ...(viewerId ? { isLiked: liked.has(row.id) } : {}) }];
+			}));
 		},
 		findLike: (flashId, userId) => likes.findOneBy({ flashId, userId }),
 		async insertLike(id, flashId, userId) {

@@ -15,7 +15,7 @@ import type { RuntimeConfig } from '../config/types.js';
 export function createFlashListsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger'>, config: RuntimeConfig) {
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
-	const store = createFlashListStore(resources.dataSource.manager, ids.newId);
+	const store = createFlashListStore(resources.dataSource.manager, ids.newId, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });
 	const application = createFlashLists({
 		...createFlashStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),
 		...store, newId: () => ids.newId(Date.now()),

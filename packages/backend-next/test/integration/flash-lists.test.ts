@@ -11,6 +11,7 @@ import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
+import { createFlashListStore } from '../../src/platform/database/flash-lists.js';
 import { loadPinnedFlash } from '../helpers/pinned-flash.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import type { Server } from 'node:http';
@@ -237,5 +238,38 @@ test('failed save and delete leave count unchanged; count failure retains saved 
 		expect(await likes.count()).toBe(0); expect((await flashes.findOneByOrFail({ id: '00000001aa' })).likedCount).toBe(3);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_flash_count ON flash'); await resources.dataSource.query('DROP FUNCTION reject_flash_count()');
+	}
+});
+
+test('packMany material lookups remain bounded for 100 Flash rows and preserve per-row liked state', async () => {
+	await reset();
+	const rows = await resources.dataSource.getRepository(MiFlash).find();
+	await resources.dataSource.getRepository(MiFlashLike).insert({ id: 'batchlike', flashId: rows[0].id, userId: 'bob' });
+	const codec = createIdCodec('aidx');
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const logger = resources.dataSource.logger;
+	const previous = logger.logQuery;
+	let queries = 0;
+	logger.logQuery = () => {
+		queries++;
+	};
+	try {
+		await store.loadMany([rows[0]], 'bob', 0);
+		const singleQueries = queries; queries = 0;
+		const many = Array.from({ length: 100 }, (_, i) => ({ ...rows[i % rows.length], id: i === 0 ? rows[0].id : `batch${i}` }));
+		const result = await store.loadMany(many, 'bob', 0);
+		expect(queries).toBe(singleQueries); expect(queries).toBeLessThanOrEqual(8);
+		expect(result.size).toBe(100); expect(result.get(rows[0].id)?.isLiked).toBe(true);
+		expect(result.get('batch1')?.isLiked).toBe(false);
+		expect(result.get('batch99')?.user.id).toBe('alice');
+		await resources.dataSource.getRepository(MiFlash).insert(Array.from({ length: 100 }, (_, index) => ({ ...rows[0], id: '0000000a' + index.toString(36).padStart(8, '0'), visibility: 'public' as const, likedCount: 1 })));
+		queries = 0;
+		expect((await ids('flash/featured', { limit: 1 })).length).toBe(1);
+		const oneHttpQueries = queries; queries = 0;
+		expect((await ids('flash/featured', { limit: 100 })).length).toBe(100);
+		expect(queries).toBeLessThanOrEqual(oneHttpQueries + 2);
+		expect(queries).toBeLessThan(30);
+	} finally {
+		logger.logQuery = previous;
 	}
 });

@@ -27,6 +27,7 @@ function fixture() {
 			counts.push(amount);
 		},
 		list: async () => [{ row, likeId: 'like' }],
+		loadMany: async (_rows, viewer) => new Map([[row.id, { user: { id: 'alice' }, ...(viewer ? { isLiked: true } : {}) }]]),
 		load: async (_row, viewer) => ({ user: { id: 'alice' }, ...(viewer ? { isLiked: true } : {}) }),
 	};
 	return { ports, counts, application: () => createFlashLists(ports) };

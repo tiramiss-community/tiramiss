@@ -15,6 +15,7 @@ export interface FlashListPorts extends Pick<FlashPorts, 'readActor' | 'find' | 
 	insertLike(id: string, flashId: string, userId: string): Promise<void>;
 	deleteLike(id: string): Promise<void>;
 	startCountChange(id: string, amount: 1 | -1): void;
+	loadMany(rows: FlashRow[], viewerId: string | null, now: number): Promise<Map<string, Awaited<ReturnType<FlashPorts['load']>>>>;
 }
 const id = { type: 'string', format: 'misskey:id' };
 const cursors = { sinceId: id, untilId: id, sinceDate: { type: 'integer' }, untilDate: { type: 'integer' } };
@@ -48,8 +49,9 @@ export function createFlashLists(ports: FlashListPorts) {
 			const ps = listInputs[operation](input);
 			const rows = await ports.list(operation, ps, actorId);
 			const viewer = operation === 'my' || operation === 'users' ? null : actorId;
+			const materials = operation === 'my-likes' ? null : await ports.loadMany(rows.map(({ row }) => row), viewer, now);
 			return Promise.all(rows.map(async ({ row, likeId }) => {
-				const flash = renderFlash(row, await ports.load(row, viewer, now), ports.createdAtFromId);
+				const flash = renderFlash(row, materials ? materials.get(row.id)! : await ports.load(row, viewer, now), ports.createdAtFromId);
 				return operation === 'my-likes' ? { id: likeId!, flash } : flash;
 			}));
 		},
