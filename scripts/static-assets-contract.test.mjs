@@ -116,3 +116,22 @@ test('inventory verifies only the twelve assigned static contracts and eight mat
 	}
 	assert.equal(catalog.contracts.find(row => row.id === 'http:packages/backend/src/server/web/ClientServerService.ts:299').evidenceRevision, '397be2c9f3dfb30025f3a97c6fc2efa50d51fccc');
 });
+
+test('static inventory metadata restores four exact b489 inventory inputs for parallel receipts', async () => {
+	const { projectRecordedChanges } = await import('./parallel-inputs.mjs');
+	const recordPath = directory + 'inventory-component.json';
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/static-assets-inventory.json'));
+	assert.equal(descriptor.path, recordPath);
+	assert.equal(sha(read(recordPath)), descriptor.sha256);
+	const component = JSON.parse(read(recordPath));
+	assert.equal(component.baseline, receipt.baseRevision);
+	assert.equal(Object.keys(component.files).length, 4);
+	for (const [path, binding] of Object.entries(component.files)) {
+		const current = projectParallelInput(path, read(path), binding.currentSha256);
+		assert.equal(sha(current), binding.currentSha256, path);
+		const previous = projectRecordedChanges([binding], current, binding.previousSha256);
+		assert.equal(sha(previous), binding.previousSha256, path);
+		const unknown = Buffer.concat([read(path), Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, unknown, binding.previousSha256), unknown);
+	}
+});

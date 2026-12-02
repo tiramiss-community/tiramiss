@@ -1,0 +1,23 @@
+{
+  "baseline": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact measured route expectation change on the same baseline with the #654 route present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5",
+      "currentSha256": "f451f852834b36ce7b4c9daf98a268a9eeb2ed17cf4a3843aa1b19b846a060ae",
+      "patches": [
+        {
+          "offset": 4909,
+          "previous": "",
+          "insert": "\t\t'/vite/*', '/embed_vite/*', '/assets/*', '/client-assets/*', '/static-assets/*', '/tarball/*', '/favicon.ico', '/apple-touch-icon.png', '/sw.js', '/embed.js',\n"
+        },
+        {
+          "offset": 17498,
+          "previous": "",
+          "insert": "\ntest('ordinary composition serves packaged static assets without legacy backend resources', async () => {\n\tconst { resources, repository } = fixture();\n\tconst app = createBackendHttpApp(resources, testConfig());\n\tconst response = await app.request('/static-assets/user-unknown.png');\n\texpect(response.status).toBe(200);\n\texpect(response.headers.get('content-type')).toBe('image/png');\n\texpect(response.headers.get('cache-control')).toBe('public, max-age=604800');\n\texpect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);\n\texpect(repository.find).not.toHaveBeenCalled();\n});\n"
+        }
+      ]
+    }
+  }
+}
