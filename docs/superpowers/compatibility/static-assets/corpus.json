@@ -1,0 +1,741 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "staticAssets/test.js": "export const fixture = 42;\n",
+    "staticAssets/style.css": "body { color: red; }\n",
+    "staticAssets/nested/index.html": "<p>index</p>\n",
+    "staticAssets/.hidden": "hidden\n",
+    "staticAssets/unknown.xyzzy": "unknown\n",
+    "staticAssets/space name.txt": "space\n",
+    "staticAssets/percent%name.txt": "percent\n",
+    "clientAssets/test.js": "export const fixture = 42;\n",
+    "clientAssets/style.css": "body { color: red; }\n",
+    "clientAssets/nested/index.html": "<p>index</p>\n",
+    "clientAssets/.hidden": "hidden\n",
+    "clientAssets/unknown.xyzzy": "unknown\n",
+    "clientAssets/space name.txt": "space\n",
+    "clientAssets/percent%name.txt": "percent\n",
+    "assets/test.js": "export const fixture = 42;\n",
+    "assets/style.css": "body { color: red; }\n",
+    "assets/nested/index.html": "<p>index</p>\n",
+    "assets/.hidden": "hidden\n",
+    "assets/unknown.xyzzy": "unknown\n",
+    "assets/space name.txt": "space\n",
+    "assets/percent%name.txt": "percent\n",
+    "frontendViteOut/test.js": "export const fixture = 42;\n",
+    "frontendViteOut/style.css": "body { color: red; }\n",
+    "frontendViteOut/nested/index.html": "<p>index</p>\n",
+    "frontendViteOut/.hidden": "hidden\n",
+    "frontendViteOut/unknown.xyzzy": "unknown\n",
+    "frontendViteOut/space name.txt": "space\n",
+    "frontendViteOut/percent%name.txt": "percent\n",
+    "frontendEmbedViteOut/test.js": "export const fixture = 42;\n",
+    "frontendEmbedViteOut/style.css": "body { color: red; }\n",
+    "frontendEmbedViteOut/nested/index.html": "<p>index</p>\n",
+    "frontendEmbedViteOut/.hidden": "hidden\n",
+    "frontendEmbedViteOut/unknown.xyzzy": "unknown\n",
+    "frontendEmbedViteOut/space name.txt": "space\n",
+    "frontendEmbedViteOut/percent%name.txt": "percent\n",
+    "tarball/test.js": "export const fixture = 42;\n",
+    "tarball/style.css": "body { color: red; }\n",
+    "tarball/nested/index.html": "<p>index</p>\n",
+    "tarball/.hidden": "hidden\n",
+    "tarball/unknown.xyzzy": "unknown\n",
+    "tarball/space name.txt": "space\n",
+    "tarball/percent%name.txt": "percent\n",
+    "staticAssets/favicon.ico": "fixture favicon.ico\n",
+    "staticAssets/apple-touch-icon.png": "fixture apple-touch-icon.png\n",
+    "staticAssets/embed.js": "fixture embed.js\n",
+    "swAssets/sw.js": "self.fixture = true;\n"
+  },
+  "cases": [
+    {
+      "id": "vite-test.js",
+      "path": "/vite/test.js"
+    },
+    {
+      "id": "vite-style.css",
+      "path": "/vite/style.css"
+    },
+    {
+      "id": "vite-nested/",
+      "path": "/vite/nested/"
+    },
+    {
+      "id": "vite-nested",
+      "path": "/vite/nested"
+    },
+    {
+      "id": "vite-missing.js",
+      "path": "/vite/missing.js"
+    },
+    {
+      "id": "vite-unknown.xyzzy",
+      "path": "/vite/unknown.xyzzy"
+    },
+    {
+      "id": "vite-.hidden",
+      "path": "/vite/.hidden"
+    },
+    {
+      "id": "vite-space%20name.txt",
+      "path": "/vite/space%20name.txt"
+    },
+    {
+      "id": "vite-percent%25name.txt",
+      "path": "/vite/percent%25name.txt"
+    },
+    {
+      "id": "vite-query",
+      "path": "/vite/test.js?v=1&v=2"
+    },
+    {
+      "id": "vite-head",
+      "path": "/vite/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "vite-bare",
+      "path": "/vite"
+    },
+    {
+      "id": "embed_vite-test.js",
+      "path": "/embed_vite/test.js"
+    },
+    {
+      "id": "embed_vite-style.css",
+      "path": "/embed_vite/style.css"
+    },
+    {
+      "id": "embed_vite-nested/",
+      "path": "/embed_vite/nested/"
+    },
+    {
+      "id": "embed_vite-nested",
+      "path": "/embed_vite/nested"
+    },
+    {
+      "id": "embed_vite-missing.js",
+      "path": "/embed_vite/missing.js"
+    },
+    {
+      "id": "embed_vite-unknown.xyzzy",
+      "path": "/embed_vite/unknown.xyzzy"
+    },
+    {
+      "id": "embed_vite-.hidden",
+      "path": "/embed_vite/.hidden"
+    },
+    {
+      "id": "embed_vite-space%20name.txt",
+      "path": "/embed_vite/space%20name.txt"
+    },
+    {
+      "id": "embed_vite-percent%25name.txt",
+      "path": "/embed_vite/percent%25name.txt"
+    },
+    {
+      "id": "embed_vite-query",
+      "path": "/embed_vite/test.js?v=1&v=2"
+    },
+    {
+      "id": "embed_vite-head",
+      "path": "/embed_vite/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "embed_vite-bare",
+      "path": "/embed_vite"
+    },
+    {
+      "id": "assets-test.js",
+      "path": "/assets/test.js"
+    },
+    {
+      "id": "assets-style.css",
+      "path": "/assets/style.css"
+    },
+    {
+      "id": "assets-nested/",
+      "path": "/assets/nested/"
+    },
+    {
+      "id": "assets-nested",
+      "path": "/assets/nested"
+    },
+    {
+      "id": "assets-missing.js",
+      "path": "/assets/missing.js"
+    },
+    {
+      "id": "assets-unknown.xyzzy",
+      "path": "/assets/unknown.xyzzy"
+    },
+    {
+      "id": "assets-.hidden",
+      "path": "/assets/.hidden"
+    },
+    {
+      "id": "assets-space%20name.txt",
+      "path": "/assets/space%20name.txt"
+    },
+    {
+      "id": "assets-percent%25name.txt",
+      "path": "/assets/percent%25name.txt"
+    },
+    {
+      "id": "assets-query",
+      "path": "/assets/test.js?v=1&v=2"
+    },
+    {
+      "id": "assets-head",
+      "path": "/assets/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "assets-bare",
+      "path": "/assets"
+    },
+    {
+      "id": "client-assets-test.js",
+      "path": "/client-assets/test.js"
+    },
+    {
+      "id": "client-assets-style.css",
+      "path": "/client-assets/style.css"
+    },
+    {
+      "id": "client-assets-nested/",
+      "path": "/client-assets/nested/"
+    },
+    {
+      "id": "client-assets-nested",
+      "path": "/client-assets/nested"
+    },
+    {
+      "id": "client-assets-missing.js",
+      "path": "/client-assets/missing.js"
+    },
+    {
+      "id": "client-assets-unknown.xyzzy",
+      "path": "/client-assets/unknown.xyzzy"
+    },
+    {
+      "id": "client-assets-.hidden",
+      "path": "/client-assets/.hidden"
+    },
+    {
+      "id": "client-assets-space%20name.txt",
+      "path": "/client-assets/space%20name.txt"
+    },
+    {
+      "id": "client-assets-percent%25name.txt",
+      "path": "/client-assets/percent%25name.txt"
+    },
+    {
+      "id": "client-assets-query",
+      "path": "/client-assets/test.js?v=1&v=2"
+    },
+    {
+      "id": "client-assets-head",
+      "path": "/client-assets/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "client-assets-bare",
+      "path": "/client-assets"
+    },
+    {
+      "id": "static-assets-test.js",
+      "path": "/static-assets/test.js"
+    },
+    {
+      "id": "static-assets-style.css",
+      "path": "/static-assets/style.css"
+    },
+    {
+      "id": "static-assets-nested/",
+      "path": "/static-assets/nested/"
+    },
+    {
+      "id": "static-assets-nested",
+      "path": "/static-assets/nested"
+    },
+    {
+      "id": "static-assets-missing.js",
+      "path": "/static-assets/missing.js"
+    },
+    {
+      "id": "static-assets-unknown.xyzzy",
+      "path": "/static-assets/unknown.xyzzy"
+    },
+    {
+      "id": "static-assets-.hidden",
+      "path": "/static-assets/.hidden"
+    },
+    {
+      "id": "static-assets-space%20name.txt",
+      "path": "/static-assets/space%20name.txt"
+    },
+    {
+      "id": "static-assets-percent%25name.txt",
+      "path": "/static-assets/percent%25name.txt"
+    },
+    {
+      "id": "static-assets-query",
+      "path": "/static-assets/test.js?v=1&v=2"
+    },
+    {
+      "id": "static-assets-head",
+      "path": "/static-assets/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "static-assets-bare",
+      "path": "/static-assets"
+    },
+    {
+      "id": "tarball-test.js",
+      "path": "/tarball/test.js"
+    },
+    {
+      "id": "tarball-style.css",
+      "path": "/tarball/style.css"
+    },
+    {
+      "id": "tarball-nested/",
+      "path": "/tarball/nested/"
+    },
+    {
+      "id": "tarball-nested",
+      "path": "/tarball/nested"
+    },
+    {
+      "id": "tarball-missing.js",
+      "path": "/tarball/missing.js"
+    },
+    {
+      "id": "tarball-unknown.xyzzy",
+      "path": "/tarball/unknown.xyzzy"
+    },
+    {
+      "id": "tarball-.hidden",
+      "path": "/tarball/.hidden"
+    },
+    {
+      "id": "tarball-space%20name.txt",
+      "path": "/tarball/space%20name.txt"
+    },
+    {
+      "id": "tarball-percent%25name.txt",
+      "path": "/tarball/percent%25name.txt"
+    },
+    {
+      "id": "tarball-query",
+      "path": "/tarball/test.js?v=1&v=2"
+    },
+    {
+      "id": "tarball-head",
+      "path": "/tarball/test.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "tarball-bare",
+      "path": "/tarball"
+    },
+    {
+      "id": "favicon.ico",
+      "path": "/favicon.ico"
+    },
+    {
+      "id": "favicon.ico-head",
+      "path": "/favicon.ico",
+      "method": "HEAD"
+    },
+    {
+      "id": "favicon.ico-query",
+      "path": "/favicon.ico?v=1"
+    },
+    {
+      "id": "apple-touch-icon.png",
+      "path": "/apple-touch-icon.png"
+    },
+    {
+      "id": "apple-touch-icon.png-head",
+      "path": "/apple-touch-icon.png",
+      "method": "HEAD"
+    },
+    {
+      "id": "apple-touch-icon.png-query",
+      "path": "/apple-touch-icon.png?v=1"
+    },
+    {
+      "id": "sw.js",
+      "path": "/sw.js"
+    },
+    {
+      "id": "sw.js-head",
+      "path": "/sw.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "sw.js-query",
+      "path": "/sw.js?v=1"
+    },
+    {
+      "id": "embed.js",
+      "path": "/embed.js"
+    },
+    {
+      "id": "embed.js-head",
+      "path": "/embed.js",
+      "method": "HEAD"
+    },
+    {
+      "id": "embed.js-query",
+      "path": "/embed.js?v=1"
+    },
+    {
+      "id": "traversal",
+      "path": "/static-assets/../outside"
+    },
+    {
+      "id": "encoded-traversal",
+      "path": "/static-assets/%2e%2e/outside"
+    },
+    {
+      "id": "inner-traversal",
+      "path": "/static-assets/nested/../test.js"
+    },
+    {
+      "id": "dot",
+      "path": "/static-assets/./test.js"
+    },
+    {
+      "id": "double-slash",
+      "path": "/static-assets//test.js"
+    },
+    {
+      "id": "backslash",
+      "path": "/static-assets/nested%5c..%5ctest.js"
+    },
+    {
+      "id": "bad-percent",
+      "path": "/static-assets/%"
+    },
+    {
+      "id": "bad-utf8",
+      "path": "/static-assets/%ff"
+    },
+    {
+      "id": "null",
+      "path": "/static-assets/%00.js"
+    },
+    {
+      "id": "encoded-prefix",
+      "path": "/%73tatic-assets/test.js"
+    },
+    {
+      "id": "encoded-slash",
+      "path": "/static-assets/nested%2findex.html"
+    },
+    {
+      "id": "double-encoded",
+      "path": "/static-assets/%252e%252e/test.js"
+    },
+    {
+      "id": "query-missing",
+      "path": "/vite/missing.js?v=1"
+    },
+    {
+      "id": "bad-query",
+      "path": "/vite/%?v=1"
+    },
+    {
+      "id": "empty-query",
+      "path": "/tarball/test.js?"
+    },
+    {
+      "id": "range",
+      "path": "/assets/test.js",
+      "headers": {
+        "Range": "bytes=0-5"
+      }
+    },
+    {
+      "id": "range-invalid",
+      "path": "/assets/test.js",
+      "headers": {
+        "Range": "bytes=999-1000"
+      }
+    },
+    {
+      "id": "modified",
+      "path": "/assets/test.js",
+      "headers": {
+        "If-Modified-Since": "Sat, 01 Jan 2000 00:00:00 GMT"
+      }
+    },
+    {
+      "id": "unmodified-failed",
+      "path": "/assets/test.js",
+      "headers": {
+        "If-Unmodified-Since": "Fri, 31 Dec 1999 00:00:00 GMT"
+      }
+    },
+    {
+      "id": "if-none-match",
+      "path": "/assets/test.js",
+      "headers": {
+        "If-None-Match": "*"
+      }
+    },
+    {
+      "id": "if-match-failed",
+      "path": "/assets/test.js",
+      "headers": {
+        "If-Match": "\"missing\""
+      }
+    },
+    {
+      "id": "static-POST",
+      "path": "/static-assets/test.js",
+      "method": "POST"
+    },
+    {
+      "id": "static-OPTIONS",
+      "path": "/static-assets/test.js",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "favicon.ico-missing-GET",
+      "path": "/favicon.ico",
+      "method": "GET",
+      "remove": "staticAssets/favicon.ico"
+    },
+    {
+      "id": "favicon.ico-missing-HEAD",
+      "path": "/favicon.ico",
+      "method": "HEAD",
+      "remove": "staticAssets/favicon.ico"
+    },
+    {
+      "id": "apple-touch-icon.png-missing-GET",
+      "path": "/apple-touch-icon.png",
+      "method": "GET",
+      "remove": "staticAssets/apple-touch-icon.png"
+    },
+    {
+      "id": "apple-touch-icon.png-missing-HEAD",
+      "path": "/apple-touch-icon.png",
+      "method": "HEAD",
+      "remove": "staticAssets/apple-touch-icon.png"
+    },
+    {
+      "id": "embed.js-missing-GET",
+      "path": "/embed.js",
+      "method": "GET",
+      "remove": "staticAssets/embed.js"
+    },
+    {
+      "id": "embed.js-missing-HEAD",
+      "path": "/embed.js",
+      "method": "HEAD",
+      "remove": "staticAssets/embed.js"
+    },
+    {
+      "id": "sw.js-missing-GET",
+      "path": "/sw.js",
+      "method": "GET",
+      "remove": "swAssets/sw.js"
+    },
+    {
+      "id": "sw.js-missing-HEAD",
+      "path": "/sw.js",
+      "method": "HEAD",
+      "remove": "swAssets/sw.js"
+    },
+    {
+      "id": "vite-missing-HEAD",
+      "path": "/vite/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "vite-missing-OPTIONS",
+      "path": "/vite/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "vite-missing-POST",
+      "path": "/vite/missing.js?v=1",
+      "method": "POST"
+    },
+    {
+      "id": "embed_vite-missing-HEAD",
+      "path": "/embed_vite/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "embed_vite-missing-OPTIONS",
+      "path": "/embed_vite/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "embed_vite-missing-POST",
+      "path": "/embed_vite/missing.js?v=1",
+      "method": "POST"
+    },
+    {
+      "id": "assets-missing-HEAD",
+      "path": "/assets/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "assets-missing-OPTIONS",
+      "path": "/assets/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "assets-missing-POST",
+      "path": "/assets/missing.js?v=1",
+      "method": "POST"
+    },
+    {
+      "id": "client-assets-missing-HEAD",
+      "path": "/client-assets/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "client-assets-missing-OPTIONS",
+      "path": "/client-assets/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "client-assets-missing-POST",
+      "path": "/client-assets/missing.js?v=1",
+      "method": "POST"
+    },
+    {
+      "id": "static-assets-missing-HEAD",
+      "path": "/static-assets/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "static-assets-missing-OPTIONS",
+      "path": "/static-assets/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "static-assets-missing-POST",
+      "path": "/static-assets/missing.js?v=1",
+      "method": "POST"
+    },
+    {
+      "id": "tarball-missing-HEAD",
+      "path": "/tarball/missing.js?v=1",
+      "method": "HEAD"
+    },
+    {
+      "id": "tarball-missing-OPTIONS",
+      "path": "/tarball/missing.js?v=1",
+      "method": "OPTIONS"
+    },
+    {
+      "id": "tarball-missing-POST",
+      "path": "/tarball/missing.js?v=1",
+      "method": "POST"
+    }
+  ],
+  "proxyCases": [
+    {
+      "id": "vite",
+      "path": "/vite"
+    },
+    {
+      "id": "vite/",
+      "path": "/vite/"
+    },
+    {
+      "id": "vite/test.js?v=1&v=2",
+      "path": "/vite/test.js?v=1&v=2"
+    },
+    {
+      "id": "vite/nested/../test.js?x=1",
+      "path": "/vite/nested/../test.js?x=1"
+    },
+    {
+      "id": "vite-HEAD",
+      "path": "/vite/test.js?x=1",
+      "method": "HEAD",
+      "body": ""
+    },
+    {
+      "id": "vite-POST",
+      "path": "/vite/test.js?x=1",
+      "method": "POST",
+      "body": "hello"
+    },
+    {
+      "id": "vite-OPTIONS",
+      "path": "/vite/test.js?x=1",
+      "method": "OPTIONS",
+      "body": ""
+    },
+    {
+      "id": "embed_vite",
+      "path": "/embed_vite"
+    },
+    {
+      "id": "embed_vite/",
+      "path": "/embed_vite/"
+    },
+    {
+      "id": "embed_vite/test.js?v=1&v=2",
+      "path": "/embed_vite/test.js?v=1&v=2"
+    },
+    {
+      "id": "embed_vite/nested/../test.js?x=1",
+      "path": "/embed_vite/nested/../test.js?x=1"
+    },
+    {
+      "id": "embed_vite-HEAD",
+      "path": "/embed_vite/test.js?x=1",
+      "method": "HEAD",
+      "body": ""
+    },
+    {
+      "id": "embed_vite-POST",
+      "path": "/embed_vite/test.js?x=1",
+      "method": "POST",
+      "body": "hello"
+    },
+    {
+      "id": "embed_vite-OPTIONS",
+      "path": "/embed_vite/test.js?x=1",
+      "method": "OPTIONS",
+      "body": ""
+    },
+    {
+      "id": "proxy-status-204",
+      "path": "/vite/status/204"
+    },
+    {
+      "id": "proxy-status-205",
+      "path": "/vite/status/205"
+    },
+    {
+      "id": "proxy-status-304",
+      "path": "/vite/status/304"
+    },
+    {
+      "id": "vite-unavailable",
+      "path": "/vite/unavailable",
+      "unavailable": true
+    },
+    {
+      "id": "embed_vite-unavailable",
+      "path": "/embed_vite/unavailable",
+      "unavailable": true
+    }
+  ]
+}

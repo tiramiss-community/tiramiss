@@ -1,0 +1,96 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
+
+const directory = 'docs/superpowers/compatibility/static-assets/';
+const read = path => readFileSync(new URL('../' + path, import.meta.url));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const receiptBytes = read(directory + 'current-evidence.json');
+const receipt = JSON.parse(receiptBytes);
+
+test('static delivery observations bind all finite cases and actual frozen inputs', () => {
+	assert.equal(sha(receiptBytes), 'bbe3bdde34d66151d60145678cfb8ff084b9a09260cc0d872fd433fb8476de45');
+	assert.equal(receipt.scope, 'static-assets-554');
+	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
+	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
+	assert.equal(receipt.nodeVersion, 'v26.4.0');
+	assert.equal(receipt.upstreamFullServerMeasured, false);
+	assert.equal(receipt.noInputDrift, true);
+	assert.deepEqual(receipt.inputsAfter, receipt.inputs);
+	assert.equal(Object.keys(receipt.inputs).length, 47);
+	for (const [path, digest] of Object.entries(receipt.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), digest)), digest, `static asset measured input drift: ${path}`);
+	}
+
+	const corpus = JSON.parse(read(directory + 'corpus.json'));
+	const observations = JSON.parse(read(directory + 'observations.json'));
+	assert.equal(observations.corpusSha256, sha(read(directory + 'corpus.json')));
+	assert.equal(observations.upstreamRevision, receipt.upstreamRevision);
+	assert.equal(observations.nodeVersion, receipt.nodeVersion);
+	assert.equal(observations.cases.length, 152);
+	assert.deepEqual(observations.cases.map(row => `${row.mode}:${row.id}`), [
+		...corpus.cases.map(row => `built:${row.id}`), ...corpus.proxyCases.map(row => `proxy:${row.id}`),
+	]);
+	assert.match(observations.observationKind, /literal fixed source registrations.*real listening/);
+	assert.deepEqual(observations.versions, { fastify: '5.12.5', '@fastify/static': '10.1.5', '@fastify/http-proxy': '11.6.4' });
+});
+
+test('fixed asset provenance permits only the repository-required SPDX comment transform', () => {
+	const manifest = JSON.parse(read(directory + 'asset-inputs.json'));
+	assert.equal(manifest.upstreamRevision, receipt.upstreamRevision);
+	assert.equal(manifest.files.length, 35);
+	const changed = manifest.files.filter(row => row.sourceSha256 !== row.sha256);
+	assert.deepEqual(changed.map(row => row.path), ['misc/flush.js']);
+	assert.match(changed[0].transform, /SPDX license comment/);
+	for (const row of manifest.files) {
+		const bytes = read(manifest.destinationRoot + '/' + row.path);
+		assert.equal(sha(bytes), row.sha256);
+		if (row.path === 'misc/flush.js') {
+			assert.equal(sha(bytes.subarray(bytes.indexOf('*/') + 4)), row.sourceSha256);
+		}
+	}
+});
+
+test('static registration projects exact predecessor bytes and leaves unknown drift visible', () => {
+	const recordPath = directory + 'compatibility-predecessor.json';
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/static-assets.json'));
+	assert.equal(descriptor.path, recordPath);
+	assert.equal(sha(read(recordPath)), descriptor.sha256);
+	const proof = JSON.parse(read(recordPath));
+	assert.equal(proof.baseRevision, receipt.baseRevision);
+	assert.deepEqual(Object.keys(proof.files), ['packages/backend-next/src/composition/http-app.ts', 'packages/backend-next/test/unit/composition/http-app.test.ts']);
+	for (const [path, binding] of Object.entries(proof.files)) {
+		assert.equal(sha(projectParallelInput(path, read(path), binding.previousSha256)), binding.previousSha256);
+		const unknown = Buffer.concat([read(path), Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, unknown, binding.previousSha256), unknown);
+	}
+});
+
+test('static measurement receipts require successful source, HTTP, build and typecheck runs', () => {
+	assert.deepEqual(receipt.runs.map(row => row.name), ['source', 'unit', 'build', 'typecheck']);
+	for (const row of receipt.runs) {
+		assert.equal(row.exitCode, 0);
+		let log;
+		try {
+			log = readFileSync(row.log);
+		} catch (error) {
+			if (error.code === 'ENOENT') {
+				continue;
+			}
+			throw error;
+		}
+		assert.equal(sha(log), row.logSha256);
+		if (row.name === 'unit') {
+			assert.match(log.toString(), /Tests  174 passed \(174\)/);
+		}
+		if (row.name === 'source') {
+			assert.match(log.toString(), /static source 152 cases PASS/);
+		}
+	}
+});

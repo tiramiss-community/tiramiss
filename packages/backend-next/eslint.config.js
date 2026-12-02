@@ -9,7 +9,8 @@ import shared from '../shared/eslint.config.js';
 export default [
 	...shared,
 	{ languageOptions: { globals: globals.node } },
-	{ ignores: ['built/**'] },
+	// Fixed upstream browser assets are vendored inputs, not Node source.
+	{ ignores: ['built/**', 'assets/**'] },
 	{
 		files: ['**/*.ts'],
 		languageOptions: {
