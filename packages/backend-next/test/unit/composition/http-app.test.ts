@@ -64,7 +64,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/vite/*', '/embed_vite/*', '/assets/*', '/client-assets/*', '/static-assets/*', '/tarball/*', '/favicon.ico', '/apple-touch-icon.png', '/sw.js', '/embed.js',
 		'/fluent-emoji/*', '/twemoji/*', '/twemoji-badge/*',
 		'/emoji/*', '/avatar/*', '/identicon/*',
-		'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',
+		'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',
 		'/api/drive/folders/create', '/api/drive/folders/delete', '/api/drive/folders/find', '/api/drive/folders/show', '/api/drive/folders/update',
 		'/api/notes/polls/recommendation', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',
 	]);

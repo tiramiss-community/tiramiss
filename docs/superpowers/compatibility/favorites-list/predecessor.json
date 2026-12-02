@@ -1,0 +1,42 @@
+{
+  "baseline": "a3f512dfe9",
+  "files": {
+    "packages/backend-next/src/composition/note-personal-state-http.ts": {
+      "previousSha256": "b7fd8baac011d01cb139ad474734ff398f840af9e5d7e79aa33a7cba7ea342f2",
+      "currentSha256": "df64e15b40544ff9160e182871214ab581be2602b98b34c72bdeb096e8d219c8",
+      "patches": [
+        {
+          "offset": 603,
+          "previous": "",
+          "insert": "import { createListFavorites } from '../modules/note-personal-state/list-favorites.js';\nimport { createFavoriteListReader } from '../platform/database/favorites-list.js';\n"
+        },
+        {
+          "offset": 1145,
+          "previous": "",
+          "insert": "\tconst store = createNotePersonalStateStore(resources.dataSource.manager, codec.createdAtFromId);\n\tconst favorites = createListFavorites({\n\t\t...createFavoriteListReader(resources.dataSource.manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis),\n\t\treadActor: store.readActor,\n\t\tidFromDate: date => codec.newId(date),\n\t\tcreatedAtFromId: codec.createdAtFromId,\n\t});\n"
+        },
+        {
+          "offset": 1641,
+          "previous": "\t\t...createNotePersonalStateStore(resources.dataSource.manager, codec.createdAtFromId),\n",
+          "insert": "\t\t...store,\n"
+        },
+        {
+          "offset": 2155,
+          "previous": "\treturn createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), endpoints: createNotePersonalStateEndpoints(application), logger: resources.logger });\n",
+          "insert": "\treturn createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), endpoints: [...createNotePersonalStateEndpoints(application), { name: 'i/favorites', access: { requireCredential: true, kind: 'read:favorites' }, handle: (access, input) => favorites.execute(access, input, Date.now()) }], logger: resources.logger });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "03ce198de406105fdafe55f4639c610b9ef83b1c0ec80ab890bce0e216261640",
+      "currentSha256": "8cfae21fa55df672aea7c8bfa17dde332e51024dfcbfa4abb2ec19ebf21e9086",
+      "patches": [
+        {
+          "offset": 4058,
+          "previous": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',\n",
+          "insert": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',\n"
+        }
+      ]
+    }
+  }
+}
