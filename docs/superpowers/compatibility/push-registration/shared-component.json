@@ -88,10 +88,10 @@
     },
     "packages/backend-next/src/composition/http-app.ts": {
       "previousSha256": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
-      "currentSha256": "e9e67b7863e73371f04560d64cb250a2cb77a8a17086f9ad3759ffeca3b55f2c",
+      "currentSha256": "1411f8016102a3fe2440b17cd855338058fb7dcd6341ebf30c7db925f7c6009e",
       "patches": [
         {
-          "offset": 132,
+          "offset": 1655,
           "previous": "",
           "insert": "import { createPushRegistrationHttp } from './push-registration-http.js';\n"
         },

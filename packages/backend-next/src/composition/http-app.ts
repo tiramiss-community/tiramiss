@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
-import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createAdminStatsHttp } from './admin-stats-http.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
@@ -27,6 +26,7 @@ import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
+import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createFlashHttp } from './flash-http.js';
 import { createPagesHttp } from './pages-http.js';
 import { createDriveFileMutationsHttp } from './drive-file-update-http.js';
