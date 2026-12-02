@@ -8,7 +8,7 @@ import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 export type InviteOperation = 'create' | 'delete' | 'limit' | 'list';
 export interface InviteRow {
-	id: string; code: string; createdById: string | null; usedById: string | null; expiresAt: Date | null; usedAt: Date | null;
+	pendingUserId?: string | null; id: string; code: string; createdById: string | null; usedById: string | null; expiresAt: Date | null; usedAt: Date | null;
 }
 export interface InvitePorts {
 	readActor(id: string, now: number): Promise<AccessFacts & { policies: { canInvite: boolean; inviteLimit: number; inviteLimitCycle: number; inviteExpirationTime: number } }>;

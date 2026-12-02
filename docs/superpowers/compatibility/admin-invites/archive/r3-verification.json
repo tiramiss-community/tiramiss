@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "161e8bb8f7",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "boundary": "literal endpoints/packer/id/generator/ModerationLogService and repository/gate fragments with real PG; role/UserLite doubles; new listening HTTP/PG/Redis",
+  "inputs": {
+    "docs/superpowers/compatibility/admin-invites/component.json": "20ba046ae05baf5785c1c333797a8b9e0b8934aa79cace5f77bd28cc48e97806",
+    "docs/superpowers/compatibility/admin-invites/source-probe.mjs": "ea9919e179794ea7360ca91647ddb6efe598686e5184b9d1c4588e38410884cb",
+    "docs/superpowers/compatibility/admin-invites/README.md": "faca8da4e00a71652acedc19352d4baa22e6b8d8474b45cf5c7d6fb394a45423",
+    "docs/superpowers/compatibility/admin-invites/corpus.json": "e81007e0cb3e96584cb28aef658916b61ff9e7ebec38b75fe705635eaa852fa0",
+    "docs/superpowers/compatibility/admin-invites/observations.json": "48dabf25a0d9db05827bd94ce13553e27c778f42318809ccce3c12ae483c5717",
+    "scripts/admin-invites-contract.test.mjs": "74ca1a3f6f43a209cf60912cfdb374ba0d1a69f2c973107931dcb2094717e969",
+    "scripts/compatibility-inputs/admin-invites.json": "3dc4381f56ea4720a12bfe7a7ba26d97ffe516dc40dd277b4484673c45f142ed",
+    "packages/backend-next/src/composition/admin-invites-http.ts": "28a30664b6486f782cb376c7074fa84e1c4ce31c3fdb2fae417634c329f48e42",
+    "packages/backend-next/src/composition/http-app.ts": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
+    "packages/backend-next/src/modules/invite/admin.ts": "846e9980b135dca0025c1ed8363da3707f890708a8c1fa4cef28dcd910523d1f",
+    "packages/backend-next/src/modules/invite/public.ts": "017271f78b69a034009d207fa09041980f81007a5464bf102a9b7e7ed8ef9246",
+    "packages/backend-next/src/modules/audit/public.ts": "77ae940ff0039ec49a5ed989db300d4525109d748f62c87189520422fa1cda15",
+    "packages/backend-next/src/platform/database/invites.ts": "50bee8cbec2634d574ec4811bc41e14ff377266bc5c5472a5425400dac603d44",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+    "packages/backend-next/src/platform/id-codec.ts": "c89fec1028aef8d92776d0017f316938cf5f1af259b4d0e699e9c5995677e8cb",
+    "packages/backend-next/src/platform/invite-code.ts": "9dd0a45c556d5e8c0b7371f4d2621f79d7b6936e69ce77b1f44bec219ceaa9a0",
+    "packages/backend-next/test/integration/admin-invites.test.ts": "e0187cb644be8f352923a0e367c78ba990ac2d010a0a7c871d6c9c150830c9d7",
+    "packages/backend-next/test/unit/invite/admin.test.ts": "ca6c455abf1bd2413e5966eb6bb3c0381522fa73c4163d57e15f088587ff4bd8",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "4e4e83b3fcb647046cb9dfadb17e19a996caa41184d72ce137852fdfd7a98bf3",
+    "docs/superpowers/compatibility/admin-invites/archive/r1-inputs.json": "e93686047941082f5d7f20c2a42fe97d8caf70a58244f28cfa155a8185352eb5",
+    "docs/superpowers/compatibility/admin-invites/archive/r1-verification.json": "64796e23ccd7f21664e7f44a238d3e4bf227f14fad5833366481339138ee4831",
+    "docs/superpowers/compatibility/admin-invites/with-favorites.json": "714789fa212b0191e5a48c26bab94eef607124d26aa84e10943d75f792f97633",
+    "scripts/compatibility-inputs/admin-invites-with-favorites.json": "ab6c84e8a5e3976263e39291092419d197cc3471eb1b92698ce9a1e6c01471d6",
+    "docs/superpowers/compatibility/admin-invites/archive/r2-inputs.json": "ec9e408bffb8ec25a8fe1d2c7aebe340bf7a44eca148eea812867d7804187db9",
+    "docs/superpowers/compatibility/admin-invites/archive/r2-verification.json": "59d8d5643af0c2335baadd62b243708f619be83b3ba361691314d73ca08d8126",
+    "packages/backend-next/test/helpers/admin-invite-comparison.ts": "6ce140b9c8fd6d3f0e5a8572d0e8dfb40e0e60984e5bd227185f0f37fefe7198",
+    "packages/backend-next/test/unit/invite/comparison.test.ts": "8c1f42be020296f03c51ec0eca2bf22e754055ee9d89d86f3fa12c10038a50ac"
+  },
+  "runs": [
+    {
+      "name": "first",
+      "result": "FAIL",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/first.log",
+      "logSha256": "8a481c0a75f54ee5cf0cad60754815b33f9aa15e46531453b4692d533ddac6bd"
+    },
+    {
+      "name": "second",
+      "result": "FAIL",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/second.log",
+      "logSha256": "b1ec8186ee6026aca50c7e7012e40de8ab1d88761c1299515566a15636751f12"
+    },
+    {
+      "name": "shipping",
+      "result": "FAIL",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/shipping.log",
+      "logSha256": "3d9830b7eb49d17f138a57d20f99f154a8faa0f24220df864523f72f1be579c0"
+    },
+    {
+      "name": "build-final",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/build-final.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck-final",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/typecheck-final.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "integration-final",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-final.log",
+      "logSha256": "38bffbbcc827e29368bd9d90d846a6eb1ea8118041d0ca0fddbdf2cc432959bb"
+    },
+    {
+      "name": "unit-final",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/unit-final.log",
+      "logSha256": "478fb070ed832e1d9c86b6005f431dc9deacfbcc655d7c1f9e0741f994fc4067"
+    },
+    {
+      "name": "shipping-final",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/shipping-final.log",
+      "logSha256": "56a055cb13269546e5a2ce3f4b5f8b3c38ec687e59194640c167afe6c55243cf"
+    },
+    {
+      "name": "build-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/build-r2.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/typecheck-r2.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "integration-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r2.log",
+      "logSha256": "2d225f26e774b03cd4613d90c2b440f8a69da0c2a62bc80a23699ebd9ea71538"
+    },
+    {
+      "name": "unit-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/unit-r2.log",
+      "logSha256": "1a47661e5356616383bc726af38fa79f5798d14be3c92a8a91a19e618128fb6c"
+    },
+    {
+      "name": "shipping-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/shipping-r2.log",
+      "logSha256": "56a055cb13269546e5a2ce3f4b5f8b3c38ec687e59194640c167afe6c55243cf"
+    },
+    {
+      "name": "projection-r2",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/projection-r2.log",
+      "logSha256": "9311756dab21733b33a1c2aee3c89fa0483bf36757c3e487e1904c51c0caebf8"
+    },
+    {
+      "name": "binding",
+      "result": "PASS",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/binding.log",
+      "logSha256": "5443bbce6c6b77574bc6c217e08588761f4463d66c2939384b1038d920c1a4e0"
+    },
+    {
+      "name": "typecheck-r3",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/typecheck-r3.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "integration-r3",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r3.log",
+      "logSha256": "685cf3e50e15eb59ac51a57348fe24e475be5db1d08a0a44608022949ad624b5"
+    },
+    {
+      "name": "integration-r3-final",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r3-final.log",
+      "logSha256": "6d6960975dce6ceb42cd10082902f20b1a147cd4d9b6272da38196c397cae73f"
+    },
+    {
+      "name": "unit-r3",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/unit-r3.log",
+      "logSha256": "0039888fccc046af121c7b9b8cfd9b2a22b81a3ba312e54e872cff1488e8b81e"
+    },
+    {
+      "name": "shipping-r3",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/shipping-r3.log",
+      "logSha256": "6cb70594ec2ac926b4d278670537a5615bbf9201558d572abc9d252b20094155"
+    }
+  ]
+}

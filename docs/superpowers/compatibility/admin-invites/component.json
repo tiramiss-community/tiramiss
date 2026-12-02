@@ -1,0 +1,96 @@
+{
+  "baseline": "161e8bb8f7",
+  "scope": "admin invitation slice; preserve previous public-invite and shared composition proof",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "c47a9e5529939009049cfb2e5ddf801baff9d407e26aeb40d81a024b2753b09c",
+      "currentSha256": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
+      "patches": [
+        {
+          "offset": 1465,
+          "previous": "",
+          "insert": "-http.js';\nimport { createAdminInvitesHttp } from './admin-invites"
+        },
+        {
+          "offset": 3655,
+          "previous": "",
+          "insert": "minInvites = createAdminInvitesHttp(resources, config);\n\tconst ad"
+        },
+        {
+          "offset": 4561,
+          "previous": "",
+          "insert": ")\n\t\t.route('/', adminInvites.app"
+        },
+        {
+          "offset": 6259,
+          "previous": "",
+          "insert": "adminInvites.idle(), "
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "325b2f31f86aba4912a36c73f69e4d50ed228dea98da1f365389d91cacb162e5",
+      "currentSha256": "77ae940ff0039ec49a5ed989db300d4525109d748f62c87189520422fa1cda15",
+      "patches": [
+        {
+          "offset": 905,
+          "previous": "",
+          "insert": "createInvitation' | '"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/invite/public.ts": {
+      "previousSha256": "cda26c11637caf1af0131baf8ac2657be29433aae255bb0810649b6210e8e688",
+      "currentSha256": "017271f78b69a034009d207fa09041980f81007a5464bf102a9b7e7ed8ef9246",
+      "patches": [
+        {
+          "offset": 497,
+          "previous": "",
+          "insert": "pendingUserId?: string | null; "
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/invites.ts": {
+      "previousSha256": "54aea679d18664abc1e94484e8f7d0dd25e9fb3974522da1d8ffdacb8a9a3ad9",
+      "currentSha256": "50bee8cbec2634d574ec4811bc41e14ff377266bc5c5472a5425400dac603d44",
+      "patches": [
+        {
+          "offset": 497,
+          "previous": "",
+          "insert": "AdminInviteListInput } from '../../modules/invite/admin.js';\nimport type { "
+        },
+        {
+          "offset": 760,
+          "previous": "",
+          "insert": ", pendingUserId"
+        },
+        {
+          "offset": 848,
+          "previous": "",
+          "insert": ", pendingUserId"
+        },
+        {
+          "offset": 1068,
+          "previous": "",
+          "insert": " & { listAdmin(input: AdminInviteListInput, now: number): Promise<InviteRow[]> }"
+        },
+        {
+          "offset": 2360,
+          "previous": "",
+          "insert": "t).getMany();\n\t\t\treturn rows.map(ticket => {\n\t\t\t\tconst row = toInviteRow(ticket);\n\t\t\t\tselectedUsers.set(row, [ticket.createdBy, ticket.usedBy].filter((user): user is MiUser => user != null));\n\t\t\t\treturn row;\n\t\t\t});\n\t\t},\n\t\tasync listAdmin(input, now) {\n\t\t\tconst query = tickets.createQueryBuilder('ticket')\n\t\t\t\t.leftJoinAndSelect('ticket.createdBy', 'createdBy').leftJoinAndSelect('ticket.usedBy', 'usedBy');\n\t\t\tif (input.type === 'unused' || input.type === 'used') {\n\t\t\t\tquery.andWhere(`ticket.usedBy IS ${input.type === 'used' ? 'NOT ' : ''}NULL`);\n\t\t\t} else if (input.type === 'expired') {\n\t\t\t\tquery.andWhere('ticket.expiresAt < :now', { now: new Date(now) });\n\t\t\t}\n\t\t\tswitch (input.sort) {\n\t\t\t\tcase '-createdAt': query.orderBy('ticket.id', 'ASC'); break;\n\t\t\t\tcase '+usedAt': query.orderBy('ticket.usedAt', 'DESC', 'NULLS LAST'); break;\n\t\t\t\tcase '-usedAt': query.orderBy('ticket.usedAt', 'ASC', 'NULLS FIRST'); break;\n\t\t\t\tdefault: query.orderBy('ticket.id', 'DESC'); break;\n\t\t\t}\n\t\t\tconst rows = await query.limit(input.limit).offset(input.offse"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a",
+      "currentSha256": "4e4e83b3fcb647046cb9dfadb17e19a996caa41184d72ce137852fdfd7a98bf3",
+      "patches": [
+        {
+          "offset": 2657,
+          "previous": "",
+          "insert": "/invite/list', '/api/admin/invite/create', '/api/admin"
+        }
+      ]
+    }
+  }
+}

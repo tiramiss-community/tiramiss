@@ -23,6 +23,7 @@ import { createReversiHttp } from './reversi-read-http.js';
 import { createNoteTranslateHttp } from './note-translate-http.js';
 import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
+import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createFlashHttp } from './flash-http.js';
@@ -58,6 +59,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const pages = createPagesHttp(resources, config);
 	const flash = createFlashHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
+	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getAvatarImagesPath })
@@ -68,6 +70,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
 		.route('/', createInvitesHttp(resources, config))
+		.route('/', adminInvites.app)
 		.route('/', createPromoHttp(resources, config))
 		.route('/', reversi.app)
 		.route('/', createNoteTranslateHttp(resources, config))
@@ -100,7 +103,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await Promise.all([flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), ipLog.close()]);
+		await Promise.all([flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));

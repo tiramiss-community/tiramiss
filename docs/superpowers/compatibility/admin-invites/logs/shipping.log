@@ -1,0 +1,23 @@
+Lint: packages/backend-next (9 files)
+
+/tmp/tiramiss-543-161e/packages/backend-next/test/integration/admin-invites.test.ts
+  65:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+  71:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+  74:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+  75:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+  87:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+
+/tmp/tiramiss-543-161e/packages/backend-next/test/unit/invite/admin.test.ts
+  10:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+  20:1  error  Expected blank line before this statement  @stylistic/padding-line-between-statements
+
+✖ 7 problems (7 errors, 0 warnings)
+  7 errors and 0 warnings potentially fixable with the `--fix` option.
+
+SPDX: OK — CI 判定と HTML コメント形式を対象 3874 ファイルが通過した。追加確認は不要。
+Locale safety: PASS
+
+Shipping checks:
+Lint:          FAIL
+SPDX:          PASS
+Locale safety: PASS

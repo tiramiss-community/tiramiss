@@ -1,0 +1,19 @@
+{
+  "baseline": "161e8bb8f7",
+  "componentRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact admin invite route expectation addition with reviewed favorites route present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "ecaedc84073cf9a6d936060fe0236d2207c533902b9e25c6d645ed45f522da46",
+      "currentSha256": "379380436825fb1923b8eb5975599827e526c68061d0354eaeea74280a53dc69",
+      "patches": [
+        {
+          "offset": 2672,
+          "previous": "",
+          "insert": "'/api/admin/invite/create', '/api/admin/invite/list', "
+        }
+      ]
+    }
+  }
+}

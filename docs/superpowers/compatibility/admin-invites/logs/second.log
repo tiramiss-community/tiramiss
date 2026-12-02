@@ -1,0 +1,64 @@
+$ vitest run --config vitest.integration.config.ts test/integration/admin-invites.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-543-161e/packages/backend-next
+
+(node:23241) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/admin-invites.test.ts (50 tests | 1 failed) 5010ms
+   × admin invite normal HTTP/PG matches pinned source: create-audit-failure 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/admin-invites.test.ts > admin invite normal HTTP/PG matches pinned source: create-audit-failure
+AssertionError: expected [ { userId: 'mod', …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "info": {
++       "invitations": [
++         {
++           "code": "RANDOM__WMJW2",
++           "createdById": "mod",
++           "expiresAt": null,
++           "id": "generated",
++           "pendingUserId": null,
++           "usedAt": null,
++           "usedById": null,
++         },
++       ],
++     },
++     "type": "createInvitation",
++     "userId": "mod",
++   },
++ ]
+
+ ❯ test/integration/admin-invites.test.ts:123:18
+    121|    expect(state).toEqual(expected.state);
+    122|    const audit = normalize((await resources.dataSource.getRepository(M…
+    123|    expect(audit).toEqual(expected.audit);
+       |                  ^
+    124|   } finally {
+    125|    vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 49 passed (50)
+   Start at  13:01:25
+   Duration  9.77s (tests 52%, transform 35%, import 13%)
+
+  Transform  transforming modules took 3.34s · 35% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-543-161e/packages/backend-
+  │ next
+
