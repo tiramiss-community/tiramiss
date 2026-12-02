@@ -2,20 +2,23 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
-import { buildUserFeed } from '../modules/user-feeds/public.js';
+import { buildUserFeed, renderUserFeedError } from '../modules/user-feeds/public.js';
 import type { UserFeedReader } from '../modules/user-feeds/public.js';
 
 export function createUserFeedsApi(options: {
 	reader: UserFeedReader; url: string; now(): number;
+	reportError?(error: Error, id: string): void;
 	readSettings(): Promise<{ ugcVisibilityForVisitor: string; iconUrl: string | null; proxyRemoteFiles: boolean }>;
 }) {
 	const app = new Hono();
-	app.onError((error, c) => c.json({
-		statusCode: 500,
-		...('code' in error && typeof error.code === 'string' ? { code: error.code } : {}),
-		error: 'Internal Server Error', message: error.message,
-	}, 500, { 'Content-Type': 'application/json; charset=utf-8' }));
+	app.onError((error, c) => {
+		const id = randomUUID();
+		options.reportError?.(error, id);
+		const code = 'code' in error && typeof error.code === 'string' ? error.code : undefined;
+		return c.body(renderUserFeedError(code, id), 500, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=10, must-revalidate' });
+	});
 	for (const format of ['atom', 'rss', 'json'] as const) {
 		app.get(`/:user{@[^/]+\\.${format}}`, async c => {
 			const pathname = new URL(c.req.url).pathname;

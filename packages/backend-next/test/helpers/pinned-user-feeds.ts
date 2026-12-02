@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
 import { Feed } from 'feed';
 import { parse as mfmParse } from 'mfm-js';
@@ -21,6 +23,16 @@ const sources = Object.fromEntries(Object.entries(manifest.files as Record<strin
 	assert.equal(createHash('sha256').update(text).digest('hex'), record.sha256);
 	return [name, text];
 }));
+export function pinnedFeedErrorPage(code: string | undefined, id: string): string {
+	const require = createRequire(import.meta.url);
+	const exports: Record<string, any> = {};
+	const common = compile(sources['view-common'].replace(/^import .*\n/gm, '').replaceAll('export ', ''), {}, 'comment');
+	const javascript = ts.transpileModule(sources.error.replace(/^import .*\n/gm, ''), {
+		fileName: 'error.tsx', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, jsxImportSource: '@kitajs/html' },
+	}).outputText;
+	new Function('require', 'exports', 'comment', javascript)(require, exports, common);
+	return exports.ErrorPage({ code, id });
+}
 
 function method(file: string, className: string, name: string) {
 	const ast = ts.createSourceFile(file, sources[file], ts.ScriptTarget.Latest, true);
@@ -65,9 +77,15 @@ export async function createPinnedUserFeeds(source: DataSource, config: { url: s
 	const start = sources.client.indexOf('const getFeed = async');
 	const end = sources.client.indexOf('//#region SSR', start);
 	assert.ok(start > 0 && end > start);
+	const errorStart = sources.client.indexOf('fastify.setErrorHandler<FastifyError>');
+	const errorEnd = sources.client.indexOf('\n\t\t});', errorStart) + '\n\t\t});'.length;
+	assert.ok(errorStart > end && errorEnd > errorStart);
+	const HtmlTemplateService = compile(`class Html { ${method('html-template', 'HtmlTemplateService', 'replyHtml')} }`, {}, 'Html');
 	const Acct = { parse: compile(declaration('acct', ['parse']), {}, 'parse') };
-	const routes = compile(`class Routes { register(fastify) { ${sources.client.slice(start, end)} } }`, { Acct, IsNull }, 'new Routes()');
-	Object.assign(routes, { usersRepository: source.getRepository(MiUser), meta, feedService });
+	const routes = compile(`class Routes { register(fastify) { ${sources.client.slice(start, end)} ${sources.client.slice(errorStart, errorEnd)} } }`, {
+		Acct, IsNull, randomUUID, HtmlTemplateService, ErrorPage: ({ code, id }: { code: string; id: string }) => pinnedFeedErrorPage(code, id),
+	}, 'new Routes()');
+	Object.assign(routes, { usersRepository: source.getRepository(MiUser), meta, feedService, clientLoggerService: { logger: { error() {} } } });
 	const app = Fastify();
 	routes.register(app);
 	await app.listen({ host: '127.0.0.1', port: 0 });

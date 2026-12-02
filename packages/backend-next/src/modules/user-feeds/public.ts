@@ -52,3 +52,5 @@ export function buildUserFeed({ user, profile, notes: candidates }: FeedFacts, o
 	}
 	return format === 'atom' ? feed.atom1() : format === 'rss' ? feed.rss2() : feed.json1();
 }
+
+export { renderUserFeedError } from './error-page.js';

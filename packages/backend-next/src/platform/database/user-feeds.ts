@@ -23,15 +23,13 @@ export function createUserFeedReader(manager: EntityManager, options: PublicFile
 		async facts(user, proxyRemoteFiles, now) {
 			const profile = await manager.getRepository(MiUserProfile).findOneByOrFail({ userId: user.id });
 			const notes = await manager.getRepository(MiNote).find({ where: { userId: user.id, renoteId: IsNull(), visibility: In(['public', 'home']) }, order: { id: 'DESC' }, take: 20 });
-			const projected = [];
-			for (const note of notes) {
-				if (hiddenByTime(user.makeNotesHiddenBefore, options.createdAtFromId(note.id), now) || hiddenByTime(user.makeNotesFollowersOnlyBefore, options.createdAtFromId(note.id), now)) {
-					continue;
-				}
-				const files = note.fileIds.length ? await manager.getRepository(MiDriveFile).findBy({ id: In(note.fileIds) }) : [];
-				const image = files.find(file => file.type.startsWith('image/'));
-				projected.push({ id: note.id, text: note.text, cw: note.cw, mentionedRemoteUsers: note.mentionedRemoteUsers, createdAt: options.createdAtFromId(note.id), image: image ? publicFileUrl(image, proxyRemoteFiles, options) : undefined });
-			}
+			const visible = notes.map(note => ({ note, createdAt: options.createdAtFromId(note.id) })).filter(({ createdAt }) => !hiddenByTime(user.makeNotesHiddenBefore, createdAt, now) && !hiddenByTime(user.makeNotesFollowersOnlyBefore, createdAt, now));
+			const fileIds = [...new Set(visible.flatMap(({ note }) => note.fileIds))];
+			const files = fileIds.length ? await manager.getRepository(MiDriveFile).findBy({ id: In(fileIds) }) : [];
+			const projected = visible.map(({ note, createdAt }) => {
+				const image = files.find(file => note.fileIds.includes(file.id) && file.type.startsWith('image/'));
+				return { id: note.id, text: note.text, cw: note.cw, mentionedRemoteUsers: note.mentionedRemoteUsers, createdAt, image: image ? publicFileUrl(image, proxyRemoteFiles, options) : undefined };
+			});
 			return { user, profile: { description: profile.description, followingVisibility: profile.followingVisibility, followersVisibility: profile.followersVisibility }, notes: projected };
 		},
 	};

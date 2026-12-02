@@ -29,7 +29,8 @@ const feedConfig = { url: 'https://local.test', mediaProxy: 'https://proxy.test'
 async function compare(path: string, method = 'GET', accept = '*/*') {
 	const read = async (base: string) => {
 		const response = await fetch(`${base}${path}`, { method, headers: { Accept: accept } });
-		return { status: response.status, contentType: response.headers.get('content-type'), body: await response.text() };
+		const body = (await response.text()).replace(/(ERROR ID: )[0-9a-f]{8}-[0-9a-f-]{27}/g, '$1ERROR_ID');
+		return { status: response.status, contentType: response.headers.get('content-type'), cacheControl: response.headers.get('cache-control'), body };
 	};
 	const expected = await read(upstream.origin);
 	const actual = await read(origin);
@@ -163,6 +164,21 @@ test('profile absence propagates the same ordinary failure', async () => {
 	}
 });
 
+test('multiple images and absent files preserve the pinned choice with one attachment query for the page', async () => {
+	await settings('all');
+	await resources.dataSource.getRepository(MiNote).update(selected, { fileIds: ['file2', 'missing-file', 'file1'] });
+	const expected = await (await fetch(`${upstream.origin}/@Alice.json`)).text();
+	const read = vi.spyOn(resources.dataSource.getRepository(MiDriveFile), 'findBy');
+	try {
+		const actual = await (await fetch(`${origin}/@Alice.json`)).text();
+		expect(actual).toBe(expected);
+		expect(read).toHaveBeenCalledTimes(1);
+	} finally {
+		read.mockRestore();
+		await resources.dataSource.getRepository(MiNote).update(selected, { fileIds: ['file2'] });
+	}
+});
+
 test('feed route accepts one path component and preserves the ordinary unmatched route response', async () => {
 	const missing = await fetch(`${origin}/a-missing-route`);
 	const expected = { status: missing.status, contentType: missing.headers.get('content-type'), body: await missing.text() };
@@ -233,9 +249,19 @@ for (const table of ['user', 'user_profile', 'note', 'drive_file']) {
 		await settings('all');
 		await resources.dataSource.query(`ALTER TABLE "${table}" RENAME TO "${table}_unavailable"`);
 		try {
-			const result = await compare('/@Alice.json');
-			expect(result.status).toBe(500);
-			expect(JSON.parse(result.body)).toMatchObject({ statusCode: 500, code: '42P01' });
+			for (const format of ['atom', 'rss', 'json']) {
+				for (const method of ['GET', 'HEAD']) {
+					const result = await compare(`/@Alice.${format}`, method);
+					expect(result.status).toBe(500);
+					expect(result.contentType).toBe('text/html; charset=utf-8');
+					expect(result.cacheControl).toBe('max-age=10, must-revalidate');
+					if (method === 'GET') {
+						expect(result.body).toContain('ERROR CODE: 42P01');
+					} else {
+						expect(result.body).toBe('');
+					}
+				}
+			}
 		} finally {
 			await resources.dataSource.query(`ALTER TABLE "${table}_unavailable" RENAME TO "${table}"`);
 		}
