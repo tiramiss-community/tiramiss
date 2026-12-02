@@ -858,6 +858,9 @@ importers:
       cacheable-lookup:
         specifier: 7.0.0
         version: 7.0.0
+      feed:
+        specifier: 6.0.0
+        version: 6.0.0
       file-type:
         specifier: 22.1.1
         version: 22.1.1(supports-color@10.2.2)
@@ -940,6 +943,9 @@ importers:
         specifier: 8.22.0
         version: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     devDependencies:
+      fastify:
+        specifier: 5.12.5
+        version: 5.12.5
       '@types/fluent-ffmpeg':
         specifier: 2.1.28
         version: 2.1.28

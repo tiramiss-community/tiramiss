@@ -1,0 +1,61 @@
+{
+  "scope": "user-feeds-553",
+  "baseRevision": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamManifestSha256": "a9631be4cb18db748c6e0c68b7cb6b52bda4031d8d88a8fdaa3d43395c31215e",
+  "nodeVersion": "v26.4.0",
+  "pnpmVersion": "12.9.1",
+  "upstreamFullServerMeasured": false,
+  "comparison": "literal pinned FeedService, MFM/URL/id helpers, getFeed and three route callbacks; real Fastify 5.12.5 and TypeORM repositories over the same migrated isolated PostgreSQL; production Hono composition and listening HTTP",
+  "inputs": {
+    "packages/backend-next/package.json": "091f27c1743d6297faca67f1536204d5724f72a0594b14aaf9d354fe7f1210ad",
+    "packages/backend-next/src/composition/http-app.ts": "2ecd4dcf99c7bc5115ccafb346e79ed891604f1835b52314c4f2ea16980805d0",
+    "packages/backend-next/src/composition/user-feeds-http.ts": "5b7222c7001f8b72769d6cfdc1122f276fdc1053ea3ab77465b32b889793e7c3",
+    "packages/backend-next/src/http/user-feeds-api.ts": "4aa031ac60c155411d1694a05212a5b6e1bebf59dc61d4aed4ff6b7f7147000f",
+    "packages/backend-next/src/modules/user-feeds/public.ts": "5ab83944d072c94a9b7549132fa39cd074738d5b23b2601ebcdf4528a8986f6d",
+    "packages/backend-next/src/platform/database/user-feeds.ts": "d979dff061f64149c510e80aad4731dcd4a69c4b3614fad816406b6ddd31041b",
+    "packages/backend-next/test/fixtures/user-feeds/acct.ts.txt": "6271dec045b5a12a9d617491b7b3eba17907877a5d5428387b5a296a9fb771d6",
+    "packages/backend-next/test/fixtures/user-feeds/aidx.ts.txt": "613a33f3247823856f861961a05961a8c50151133669d56b8b6441dd0d5e86f9",
+    "packages/backend-next/test/fixtures/user-feeds/array.ts.txt": "8319bf6a858b2afb934e50595798c2d914388c077d6bf49a2338a5f0520bcdc4",
+    "packages/backend-next/test/fixtures/user-feeds/client.ts.txt": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
+    "packages/backend-next/test/fixtures/user-feeds/escape.ts.txt": "35236da6de026b969f0af3f27d873d1d81d8678fb60ab3cdfdf8c0d04cca67df",
+    "packages/backend-next/test/fixtures/user-feeds/feed.ts.txt": "43c6b0339ee023844b19000fdf2fb5ffd736ba721e5a5d3179332c775ec07a56",
+    "packages/backend-next/test/fixtures/user-feeds/file.ts.txt": "a48a07792b784a3ded4364594d346e2cd2d9a7e0a506b56b082325a8f41ca738",
+    "packages/backend-next/test/fixtures/user-feeds/hide.ts.txt": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc",
+    "packages/backend-next/test/fixtures/user-feeds/id.ts.txt": "237d9410066fb6acfe872e7e617e6f4ce7b0093989e88baad1c29066b69f4f65",
+    "packages/backend-next/test/fixtures/user-feeds/manifest.json": "3214029823a4cd9f0c95b28525ff64c5e372c482c5d48bf58ce88b7e2b3fe145",
+    "packages/backend-next/test/fixtures/user-feeds/mfm.ts.txt": "494918ebbe07f3e1850f923df5f57fffdb3241c35a08066efe417e542496b6c0",
+    "packages/backend-next/test/fixtures/user-feeds/url.ts.txt": "23157930e879afe70598a81c2e2671e2ceaee6a71023afc2f7b4a15fecb58e9d",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/helpers/pinned-user-feeds.ts": "b8e9e0dae1f536fcf93c430d5b9df0d0947ff5e44e9ed96d47cae09ad474dcc3",
+    "packages/backend-next/test/integration/user-feeds.test.ts": "aa7edbad03923d92804b2ff1b545aeddca7e5d843c1fc40c6a0c8a95fdb25200",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "006da5fbb6f6875c774406647344ab3166b2b1b717d440ce8e1c8f87d2e5f31f",
+    "packages/backend-next/test/unit/user-feeds.test.ts": "8789ed253a0adfb39b33e396b3bbbad51a6e803aec1dce0c18755f770a84245b",
+    "packages/backend-upstream/upstream-sync.json": "a9631be4cb18db748c6e0c68b7cb6b52bda4031d8d88a8fdaa3d43395c31215e",
+    "pnpm-lock.yaml": "2107cf4b6e6c3de13c1cca5b0d0b27ef0c7c0927706be631e4a7db120653dfce"
+  },
+  "noInputDrift": true,
+  "runs": [
+    {
+      "name": "integration",
+      "log": "/tmp/user-feeds-553-measured-final.log",
+      "logSha256": "8d17987755773538d0b34f09cc2c37214b7add12159b4b03bfcb65fb088d5639",
+      "passed": 71,
+      "exitCode": 0
+    },
+    {
+      "name": "unit",
+      "log": "/tmp/user-feeds-553-measured-unit.log",
+      "logSha256": "9eddaee520957c42f74c91d10fb05379a23e46048ebd56b06efda1cd112013da",
+      "passed": 21,
+      "exitCode": 0
+    }
+  ],
+  "limitations": [
+    "not a full upstream Nest application comparison",
+    "aidx fixture dates; existing shared ID codecs are reused for all runtime ID configurations",
+    "generic unmatched-route body/headers belong to #563; nested paths retain existing Hono not-found behavior",
+    "per-note Drive reads preserve upstream file selection and failure boundaries",
+    "#196/#114 remain incomplete; no runtime query cache, migrations, or new storage contract introduced"
+  ]
+}

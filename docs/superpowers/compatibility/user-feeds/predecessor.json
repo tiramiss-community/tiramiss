@@ -1,0 +1,65 @@
+{
+  "baseRevision": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "scope": "user-feeds-553",
+  "files": {
+    "packages/backend-next/package.json": {
+      "previousSha256": "5c250797188dff9f4c0e86c61e2c655ea8577b547c1d26dc7669240f1af194ac",
+      "currentSha256": "091f27c1743d6297faca67f1536204d5724f72a0594b14aaf9d354fe7f1210ad",
+      "patches": [
+        {
+          "offset": 1098,
+          "previous": "",
+          "insert": "\t\t\"feed\": \"6.0.0\",\n"
+        },
+        {
+          "offset": 2349,
+          "previous": "",
+          "insert": "\t\t\"fastify\": \"5.12.5\",\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "3829d979da4480508ae283652bc1597afa9f0fee730a9e32cc874e30c7891274",
+      "currentSha256": "2107cf4b6e6c3de13c1cca5b0d0b27ef0c7c0927706be631e4a7db120653dfce",
+      "patches": [
+        {
+          "offset": 26162,
+          "previous": "",
+          "insert": "      feed:\n        specifier: 6.0.0\n        version: 6.0.0\n"
+        },
+        {
+          "offset": 28225,
+          "previous": "",
+          "insert": "      fastify:\n        specifier: 5.12.5\n        version: 5.12.5\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
+      "currentSha256": "2ecd4dcf99c7bc5115ccafb346e79ed891604f1835b52314c4f2ea16980805d0",
+      "patches": [
+        {
+          "offset": 2351,
+          "previous": "",
+          "insert": "import { createUserFeedsHttp } from './user-feeds-http.js';\n"
+        },
+        {
+          "offset": 5061,
+          "previous": "",
+          "insert": "\t\t.route('/', createUserFeedsHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "c2b4b9ebae9b24b1346e45dc571a4915bc3ec9ea92e35fba0dd1c1307e2c33e7",
+      "currentSha256": "006da5fbb6f6875c774406647344ab3166b2b1b717d440ce8e1c8f87d2e5f31f",
+      "patches": [
+        {
+          "offset": 3749,
+          "previous": "",
+          "insert": "\t\t'/:user{@[^/]+\\\\.atom}', '/:user{@[^/]+\\\\.rss}', '/:user{@[^/]+\\\\.json}',\n"
+        }
+      ]
+    }
+  }
+}
