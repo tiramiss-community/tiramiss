@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import type { Queue } from 'bullmq';
+import type { Redis } from 'ioredis';
 import { createServer } from 'node:net';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { createTestDatabase } from '../helpers/database.js';
@@ -9,8 +11,8 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { createLogger } from '../../src/platform/logger.js';
 
 const runtimeHooks = vi.hoisted(() => ({
-	afterReady: undefined as undefined | (() => Promise<void>),
-	onError: undefined as undefined | ((event: { reason: string }) => void),
+	afterReady: undefined as undefined | ((systemQueue: Queue) => Promise<void>),
+	onError: undefined as undefined | ((event: { reason: string; queue: string }) => void),
 }));
 vi.mock('../../src/platform/job-queue/runtime.js', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('../../src/platform/job-queue/runtime.js')>();
@@ -24,7 +26,13 @@ vi.mock('../../src/platform/job-queue/runtime.js', async (importOriginal) => {
 			const ready = owner.runtime.ready.bind(owner.runtime);
 			owner.runtime.ready = async (...args) => {
 				await ready(...args);
-				await runtimeHooks.afterReady?.();
+				if (runtimeHooks.afterReady) {
+					const system = args[0]?.find(queue => queue.name === 'system');
+					if (!system) {
+						throw Error('System queue was not prepared');
+					}
+					await runtimeHooks.afterReady(owner.queue(system) as Queue);
+				}
 			};
 			return owner;
 		},
@@ -39,6 +47,14 @@ afterAll(async () => {
 	await database?.close();
 });
 const logger = createLogger('test', () => {});
+
+async function killQueueConnection(control: Redis, queue: Queue) {
+	const connection = await queue.getBackend().client;
+	// This integration uses the concrete ioredis backend's native CLIENT command.
+	const native = connection as typeof connection & Pick<Redis, 'client'>;
+	await control.client('KILL', 'ID', String(await native.client('ID')));
+}
+
 test('connects to real dependencies and closes them idempotently', async () => {
 	const resources = await connectResources(database.config, logger);
 	expect(await resources.redis.ping()).toBe('PONG');
@@ -104,16 +120,11 @@ test('fails startup on connection loss after producer readiness while later init
 	const control = new Redis(database.config.redis);
 	let lossObserved = false;
 	runtimeHooks.onError = event => {
-		lossObserved ||= event.reason === 'connection-ended';
+		lossObserved ||= event.reason === 'connection-ended' && event.queue === 'system';
 	};
-	runtimeHooks.afterReady = async () => {
-		// 3 queue 共通の connectionName で投入口の接続を選び、1本を切断する。
-		// client ID の順序と queue の対応は前提にしない。
-		const ids = String(await control.client('LIST')).split('\n')
-			.filter(line => line.includes(`name=${connectionName} `))
-			.map(line => Number(line.match(/^id=(\d+)/)![1]));
-		expect(ids).not.toHaveLength(0);
-		await control.client('KILL', 'ID', String(Math.min(...ids)));
+	runtimeHooks.afterReady = async systemQueue => {
+		expect(systemQueue.name).toBe('system');
+		await killQueueConnection(control, systemQueue);
 		await vi.waitFor(() => expect(lossObserved).toBe(true));
 	};
 	try {
@@ -124,7 +135,7 @@ test('fails startup on connection loss after producer readiness while later init
 			}, (error: unknown) => error);
 		expect(outcome).toMatchObject({
 			code: 'JOB_QUEUE_REDIS_ENDED',
-			details: { queue: expect.stringMatching(/^(endedPollNotification|deliver|userWebhookDeliver|system)$/) },
+			details: { queue: 'system' },
 		});
 	} finally {
 		runtimeHooks.afterReady = undefined;
@@ -138,6 +149,53 @@ test('fails startup on connection loss after producer readiness while later init
 	);
 	expect(rows[0].count).toBe(1);
 	await check.close();
+});
+
+test.each([false, true])('scheduler rejection preserves its cause unless queue loss was observed (lost=%s)', async lost => {
+	const { Redis } = await import('ioredis');
+	const { randomUUID } = await import('node:crypto');
+	const connectionName = `scheduler-${randomUUID()}`;
+	const control = new Redis(database.config.redis);
+	const schedulerFailure = new Error('scheduler command failed');
+	let lossObserved = false;
+	let restore: (() => void) | undefined;
+	runtimeHooks.onError = event => {
+		lossObserved ||= event.reason === 'connection-ended' && event.queue === 'system';
+	};
+	runtimeHooks.afterReady = async systemQueue => {
+		restore = vi.spyOn(systemQueue, 'upsertJobScheduler').mockImplementationOnce(async () => {
+			if (lost) {
+				await killQueueConnection(control, systemQueue);
+				await vi.waitFor(() => expect(lossObserved).toBe(true));
+			}
+			throw schedulerFailure;
+		}).mockRestore;
+	};
+	try {
+		const outcome = await connectResources({ ...database.config, redisForJobQueue: { ...database.config.redisForJobQueue, connectionName } }, logger)
+			.then(async resources => {
+				await resources.close();
+				return 'started';
+			}, (error: unknown) => error);
+		if (lost) {
+			expect(outcome).toMatchObject({ code: 'JOB_QUEUE_REDIS_ENDED', details: { queue: 'system' } });
+		} else {
+			expect(outcome).toBe(schedulerFailure);
+		}
+		await vi.waitFor(async () => expect(String(await control.client('LIST')).split('\n').filter(line => line.includes(`name=${connectionName} `))).toEqual([]));
+	} finally {
+		runtimeHooks.afterReady = undefined;
+		runtimeHooks.onError = undefined;
+		restore?.();
+		control.disconnect();
+	}
+	const check = await connectResources(database.config, logger);
+	try {
+		const rows = await check.dataSource.query('SELECT count(*)::int AS count FROM pg_stat_activity WHERE datname = current_database()');
+		expect(rows[0].count).toBe(1);
+	} finally {
+		await check.close();
+	}
 });
 
 test('fails on unavailable database before opening Redis', async () => {

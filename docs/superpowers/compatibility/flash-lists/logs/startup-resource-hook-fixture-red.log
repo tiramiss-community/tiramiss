@@ -1,0 +1,65 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-424-161e/packages/backend-next
+
+ ❯ test/integration/resources.test.ts (17 tests | 2 failed | 14 skipped) 282ms
+   × fails startup on connection loss after producer readiness while later initialization is held 78ms
+   × scheduler rejection preserves its cause unless queue loss was observed (lost=true) 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/resources.test.ts > fails startup on connection loss after producer readiness while later initialization is held
+AssertionError: expected TypeError: Cannot read properties of unde… to match object { code: 'JOB_QUEUE_REDIS_ENDED', …(1) }
+
+- Expected
++ Received
+
+- {
+-   "code": "JOB_QUEUE_REDIS_ENDED",
+-   "details": {
+-     "queue": "system",
+-   },
++ TypeError {
++   "message": "Cannot read properties of undefined (reading 'client')",
+  }
+
+ ❯ test/integration/resources.test.ts:127:19
+    125|     return 'started';
+    126|    }, (error: unknown) => error);
+    127|   expect(outcome).toMatchObject({
+       |                   ^
+    128|    code: 'JOB_QUEUE_REDIS_ENDED',
+    129|    details: { queue: 'system' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/resources.test.ts > scheduler rejection preserves its cause unless queue loss was observed (lost=true)
+AssertionError: expected TypeError: Cannot read properties of unde… to match object { code: 'JOB_QUEUE_REDIS_ENDED', …(1) }
+
+- Expected
++ Received
+
+- {
+-   "code": "JOB_QUEUE_REDIS_ENDED",
+-   "details": {
+-     "queue": "system",
+-   },
++ TypeError {
++   "message": "Cannot read properties of undefined (reading 'client')",
+  }
+
+ ❯ test/integration/resources.test.ts:173:20
+    171|    }, (error: unknown) => error);
+    172|   if (lost) {
+    173|    expect(outcome).toMatchObject({ code: 'JOB_QUEUE_REDIS_ENDED', deta…
+       |                    ^
+    174|   } else {
+    175|    expect(outcome).toBe(schedulerFailure);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 14 skipped (17)
+   Start at  13:59:35
+   Duration  2.13s (transform 56%, import 30%, tests 14%)
+

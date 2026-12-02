@@ -61,3 +61,11 @@ HTTP composition テストの明示一覧に7経路が欠け、期待122に対�
 composition の前提 bytes は durable `161e8bb8f7` とコミット済みの小さな favorites / 管理招待の行差分から再構成し、従来の predecessor/current SHA は維持する。ローカル結合 head を git-show する必要はない。`composition-verification.json` の結合 head は当時の実測の識別子であり、CI で取得する Git object の入力ではない。
 
 今回の Web review 修正の83件の実 PG/HTTP・64件の単体・fresh clone の18件、独立結合 checkout の単体64件・契約21件と限界は [review-verification.json](review-verification.json) を参照する。従来の製品・composition receipt とログは過去の測定として保持し、review-component の有限な差分で元の入力 bytes を再構成する。
+
+## PR #670 CI: 起動時の Redis 喪失と scheduler 登録
+
+CI の2つの head で、producer ready 後に切断した接続が system queue の場合、cleanRemoteNotes の初期 scheduler 登録が先に `Connection is closed` を返し、既存契約の `JOB_QUEUE_REDIS_ENDED` 判定へ到達しなかった。元のテストは同名の4接続から最小 client ID を選んでおり、どの queue を切るかを固定していなかった。
+
+producer ready の直後に観測済みの喪失を確認し、初期 scheduler 登録の失敗時にも喪失が実際に観測されていれば型付き診断を返す。観測していない通常の scheduler エラーは同じ Error オブジェクトで伝える。リトライ、再接続、終了処理の順序は変更しない。
+
+テストは具体的な system Queue の Redis backend client ID を取得し、その1本だけを切断する。ready 後の喪失、scheduler 呼出し中に観測された喪失、切断のない scheduler 失敗を分け、後片付け後の Redis client と PG 接続数も確認する。[実行・反復・限界](startup-resource-verification.json)。connect-resources の過去の実測入力は有限な component で保持し、旧 receipt を再測定へ付け替えない。
