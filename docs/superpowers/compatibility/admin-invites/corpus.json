@@ -1,0 +1,499 @@
+{
+  "now": 1800000000000,
+  "users": [
+    {
+      "id": "alice",
+      "username": "alice",
+      "usernameLower": "alice",
+      "host": null
+    },
+    {
+      "id": "bob",
+      "username": "bob",
+      "usernameLower": "bob",
+      "host": null
+    },
+    {
+      "id": "mod",
+      "username": "mod",
+      "usernameLower": "mod",
+      "host": null
+    },
+    {
+      "id": "admin",
+      "username": "admin",
+      "usernameLower": "admin",
+      "host": null
+    }
+  ],
+  "tickets": [
+    {
+      "id": "aw05juo0mmmmmmmm",
+      "code": "FIXTURE0",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw081veommmmmmmm",
+      "code": "FIXTURE1",
+      "createdById": "alice",
+      "usedById": "bob",
+      "usedAt": "2026-01-01T00:00:00.000Z",
+      "expiresAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "aw08rlc0mmmmmmmm",
+      "code": "FIXTURE2",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "aw09hb9cmmmmmmmm",
+      "code": "FIXTURE3",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw09nqqommmmmmmm",
+      "code": "FIXTURE4",
+      "createdById": "bob",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw09svxcmmmmmmmm",
+      "code": "FIXTURE5",
+      "createdById": null,
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw07p0g000000000",
+      "code": "FIXTURE00000000",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    },
+    {
+      "id": "aw07p0g0zzzzzzzz",
+      "code": "FIXTUREzzzzzzzz",
+      "createdById": "alice",
+      "usedById": null,
+      "usedAt": null,
+      "expiresAt": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "list-all-None",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "all"
+      }
+    },
+    {
+      "id": "list-all-+createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "all",
+        "sort": "+createdAt"
+      }
+    },
+    {
+      "id": "list-all--createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "all",
+        "sort": "-createdAt"
+      }
+    },
+    {
+      "id": "list-all-+usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "all",
+        "sort": "+usedAt"
+      }
+    },
+    {
+      "id": "list-all--usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "all",
+        "sort": "-usedAt"
+      }
+    },
+    {
+      "id": "list-unused-None",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "unused"
+      }
+    },
+    {
+      "id": "list-unused-+createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "unused",
+        "sort": "+createdAt"
+      }
+    },
+    {
+      "id": "list-unused--createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "unused",
+        "sort": "-createdAt"
+      }
+    },
+    {
+      "id": "list-unused-+usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "unused",
+        "sort": "+usedAt"
+      }
+    },
+    {
+      "id": "list-unused--usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "unused",
+        "sort": "-usedAt"
+      }
+    },
+    {
+      "id": "list-used-None",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "used"
+      }
+    },
+    {
+      "id": "list-used-+createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "used",
+        "sort": "+createdAt"
+      }
+    },
+    {
+      "id": "list-used--createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "used",
+        "sort": "-createdAt"
+      }
+    },
+    {
+      "id": "list-used-+usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "used",
+        "sort": "+usedAt"
+      }
+    },
+    {
+      "id": "list-used--usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "used",
+        "sort": "-usedAt"
+      }
+    },
+    {
+      "id": "list-expired-None",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "expired"
+      }
+    },
+    {
+      "id": "list-expired-+createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "expired",
+        "sort": "+createdAt"
+      }
+    },
+    {
+      "id": "list-expired--createdAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "expired",
+        "sort": "-createdAt"
+      }
+    },
+    {
+      "id": "list-expired-+usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "expired",
+        "sort": "+usedAt"
+      }
+    },
+    {
+      "id": "list-expired--usedAt",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "expired",
+        "sort": "-usedAt"
+      }
+    },
+    {
+      "id": "list-{'limit': 1}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "limit": 1
+      }
+    },
+    {
+      "id": "list-{'limit': 2, 'offset': 1}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "limit": 2,
+        "offset": 1
+      }
+    },
+    {
+      "id": "list-{'offset': 999}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "offset": 999
+      }
+    },
+    {
+      "id": "list-{'offset': -1}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "offset": -1
+      }
+    },
+    {
+      "id": "list-{'limit': 0}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "limit": 0
+      }
+    },
+    {
+      "id": "list-{'limit': 101}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "limit": 101
+      }
+    },
+    {
+      "id": "list-{'type': 'bad'}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "type": "bad"
+      }
+    },
+    {
+      "id": "list-{'sort': 'bad'}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "sort": "bad"
+      }
+    },
+    {
+      "id": "list-{'offset': 1.5}",
+      "endpoint": "admin/invite/list",
+      "actor": "mod",
+      "input": {
+        "offset": 1.5
+      }
+    },
+    {
+      "id": "create-default",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {}
+    },
+    {
+      "id": "create-three",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 3
+      }
+    },
+    {
+      "id": "create-maximum",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 100
+      }
+    },
+    {
+      "id": "create-past",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": "2000-01-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "create-present",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": "2027-01-15T08:00:00Z"
+      }
+    },
+    {
+      "id": "create-future",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": "2040-01-01T00:00:00+09:00"
+      }
+    },
+    {
+      "id": "create-null",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": null
+      }
+    },
+    {
+      "id": "create-empty",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": ""
+      }
+    },
+    {
+      "id": "create-loose-date",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": "January 1, 2040"
+      }
+    },
+    {
+      "id": "create-invalid-date",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": "garbage"
+      }
+    },
+    {
+      "id": "create-bad-date-type",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "expiresAt": 10
+      }
+    },
+    {
+      "id": "create-zero",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 0
+      }
+    },
+    {
+      "id": "create-over",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 101
+      }
+    },
+    {
+      "id": "create-fraction",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 1.5
+      }
+    },
+    {
+      "id": "create-partial",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {
+        "count": 3
+      },
+      "failAt": 2
+    },
+    {
+      "id": "create-insert-failure",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {},
+      "failAt": 1
+    },
+    {
+      "id": "create-audit-failure",
+      "endpoint": "admin/invite/create",
+      "actor": "mod",
+      "input": {},
+      "auditFail": true
+    },
+    {
+      "id": "create-user-denied",
+      "endpoint": "admin/invite/create",
+      "actor": "alice",
+      "input": {
+        "count": 0
+      }
+    },
+    {
+      "id": "list-user-denied",
+      "endpoint": "admin/invite/list",
+      "actor": "alice",
+      "input": {}
+    },
+    {
+      "id": "create-admin",
+      "endpoint": "admin/invite/create",
+      "actor": "admin",
+      "input": {}
+    }
+  ]
+}

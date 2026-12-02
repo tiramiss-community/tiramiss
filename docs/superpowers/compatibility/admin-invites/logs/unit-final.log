@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/invite test/unit/composition/http-app.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-543-161e/packages/backend-next
+
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  13:04:26
+   Duration  3.12s (transform 62%, import 30%, tests 8%, worker 1%)
+
+    Isolate  4 workers spawned · ~95ms startup each (spawn + environment, per file)
+             at least ~284ms faster with isolate: false — reuses workers across files instead of one per file
+

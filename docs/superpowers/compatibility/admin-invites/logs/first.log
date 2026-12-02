@@ -1,0 +1,80 @@
+$ vitest run --config vitest.integration.config.ts test/integration/admin-invites.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-543-161e/packages/backend-next
+
+(node:22032) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: unexpected source failure in list-all-None: TypeError: this.roleService.getUserRoles is not a function
+    at Object.gate (evalmachine.<anonymous>:34:48)
+    at file:///tmp/tiramiss-543-161e/docs/superpowers/compatibility/admin-invites/source-probe.mjs:112:34
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///tmp/tiramiss-543-161e/docs/superpowers/compatibility/admin-invites/source-probe.mjs:116:4
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.1
+ ❯ test/integration/admin-invites.test.ts (50 tests | 50 skipped) 3402ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/admin-invites.test.ts [ test/integration/admin-invites.test.ts ]
+Error: Command failed: /usr/local/bin/node /tmp/tiramiss-543-161e/docs/superpowers/compatibility/admin-invites/source-probe.mjs --pg
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: unexpected source failure in list-all-None: TypeError: this.roleService.getUserRoles is not a function
+    at Object.gate (evalmachine.<anonymous>:34:48)
+    at file:///tmp/tiramiss-543-161e/docs/superpowers/compatibility/admin-invites/source-probe.mjs:112:34
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///tmp/tiramiss-543-161e/docs/superpowers/compatibility/admin-invites/source-probe.mjs:116:4
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.13.1
+
+ ❯ Object.gate evalmachine.<anonymous>:34:48
+ ❯ ../../docs/superpowers/compatibility/admin-invites/source-probe.mjs:112:34
+ ❯ ../../docs/superpowers/compatibility/admin-invites/source-probe.mjs:116:4
+ ❯ test/integration/admin-invites.test.ts:39:20
+     37|  await resources.dataSource.getRepository(MiRoleAssignment).insert({ i…
+     38|  if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
+     39|   const observed = execFileSync(process.execPath, [new URL('source-pro…
+       |                    ^
+     40|    input: JSON.stringify({ database: database.config.database }), enco…
+     41|    env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPST…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  50 skipped (50)
+   Start at  13:00:44
+   Duration  7.57s (tests 46%, transform 38%, import 16%)
+
+  Transform  transforming modules took 2.84s · 38% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-543-161e/packages/backend-
+  │ next
+
