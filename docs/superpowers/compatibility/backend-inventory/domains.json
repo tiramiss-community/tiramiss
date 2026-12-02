@@ -6231,6 +6231,57 @@
       ],
       "note": "#515: fixed source methods with real PG/Redis compare 26 finite scenarios: remote/root/reply/renote/reference protection, disabled/empty/duration/resume, real57014 adaptive fallback, reference additions, class23 and ordinary DB failure. Normal worker/scheduler and restart preserve base-Redis cursor; existing archive/3 queues remain. UF-025 reference races and 11-root timeout skip retained. Full upstream Nest/HTTP not measured; settings admin writer #194, other system handlers #199/#200 and conservative system cutover #526 remain unfinished.",
       "evidenceRevision": "fe5d9e4b1208e6e3db5cf895c5d9b4f92ce32c9a"
+    },
+    "api:admin/invite/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/admin.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/composition/admin-invites-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/admin.test.ts",
+        "packages/backend-next/test/integration/admin-invites.test.ts",
+        "scripts/admin-invites-contract.test.mjs",
+        "docs/superpowers/compatibility/admin-invites/README.md"
+      ],
+      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+    },
+    "api:admin/invite/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/admin.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/composition/admin-invites-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/admin.test.ts",
+        "packages/backend-next/test/integration/admin-invites.test.ts",
+        "scripts/admin-invites-contract.test.mjs",
+        "docs/superpowers/compatibility/admin-invites/README.md"
+      ],
+      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+    },
+    "moderation-log-type:createInvitation": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/invite/admin.ts",
+        "packages/backend-next/src/platform/database/invites.ts",
+        "packages/backend-next/src/composition/admin-invites-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/invite/admin.test.ts",
+        "packages/backend-next/test/integration/admin-invites.test.ts",
+        "scripts/admin-invites-contract.test.mjs",
+        "docs/superpowers/compatibility/admin-invites/README.md"
+      ],
+      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
     }
   }
 }
