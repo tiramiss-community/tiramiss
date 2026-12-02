@@ -1,0 +1,45 @@
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-push372/packages/backend-next
+
+ ❯ test/package-imports.test.ts (1 test | 1 failed) 247ms
+   × loads copied entities without eagerly loading migration dependencies 245ms
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-02T13:06:33.706Z","level":"error","event":"webfinger.failed","process":"http","pid":336797}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-02T13:06:33.710Z","level":"error","event":"webfinger.failed","process":"http","pid":336797}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/package-imports.test.ts > loads copied entities without eagerly loading migration dependencies
+AssertionError: expected [ EntityMetadata{ …(88) }, …(51) ] to have a length of 51 but got 52
+
+- Expected
++ Received
+
+- 51
++ 52
+
+ ❯ test/package-imports.test.ts:107:33
+    105|  expect(source.getMetadata('MiAd').tableName).toBe('ad');
+    106|  expect(source.getMetadata('MiReversiGame').tableName).toBe('reversi_g…
+    107|  expect(source.entityMetadatas).toHaveLength(51);
+       |                                 ^
+    108|  expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
+    109|  expect(source.getMetadata('MiWebhook').relations.find(value => value.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 204 passed (205)
+      Tests  1 failed | 6139 passed | 1 skipped (6141)
+   Start at  22:06:03
+   Duration  88.32s (tests 48%, import 42%, transform 9%, worker 1%)
+
+     Import  1126 modules were evaluated 2526 times · 27.83s total, 42% of tracked time
+             ~15.42s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-push372/packages/backend-next
+

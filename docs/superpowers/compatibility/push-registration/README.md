@@ -26,8 +26,10 @@ node scripts/backend-contract-inventory.mjs --check
 node scripts/check-shipping.mjs --base b489f358a0
 ```
 
-専用Compose project `codex-push372`（PG55472・Redis56472）。共有misskey-infraは使用しない。Node26.13.1・pnpm12.9.1、worktree独立node_modulesを使用。実行結果は `current-evidence.json`。CIは既存backend-next unit/integration自動収集へ接続する。fixture childを含むためintegration実行前のbuildが必要。
+専用Compose project `codex-push372`（PG55472・Redis56472）。共有misskey-infraは使用しない。最終検証は固定Node26.4.0・pnpm12.9.1、worktree独立node_modulesを使用。実行結果は `current-evidence.json`。最終検証では `/tmp/node-v26.4.0-linux-x64/bin` をPATHの先頭に設定した。CIは既存backend-next unit/integration自動収集へ接続する。fixture childを含むためintegration実行前のbuildが必要。
 
 #374の外向き配送・410失効・全既読Push、#177全体、切替#139は未完了。エンドポイント検証responsibility行は送信時検査が残るためpartialを維持する。既存のPG通知保存に関する意図的差異は変更しない。
 
 CHANGELOG候補: backend-nextでWeb Push購読の登録・参照・更新・解除を実装。
+
+最終検証: 固定source26ケース、近傍単体65件、実HTTP/PG/Redis32件、source/history proof6件、sync5件、build/typecheck・schema/migration・inventory・shippingがPASS。広域単体の初回は旧Entity件数の期待値51により1失敗（他6139 PASS・1 SKIP）し、52へ更新した近傍再検証はPASS。binding前のroot契約は622 PASS・305 FAIL・1 SKIPで共有入力driftを検出した。binding後の広域再実行は、並列trackとのimport位置調整の前に中断した。今回の15入力はexact歴史復元・未知drift拒否を独立検証済みで、広域の最終合成検査は取りまとめ担当が所有する。

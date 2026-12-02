@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/push-registration test/unit/access test/unit/http/endpoint-access.test.ts test/unit/composition/http-app.test.ts test/package-imports.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-push372/packages/backend-next
+
+
+ Test Files  7 passed (7)
+      Tests  65 passed (65)
+   Start at  22:16:03
+   Duration  4.33s (transform 53%, import 32%, tests 14%, worker 1%)
+
+    Isolate  7 workers spawned · ~97ms startup each (spawn + environment, per file)
+             at least ~583ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,16 @@
+$ vitest run --config vitest.integration.config.ts test/integration/push-registration.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-push372/packages/backend-next
+
+(node:393329) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  22:16:08
+   Duration  11.06s (tests 57%, transform 31%, import 11%)
+
+  Transform  transforming modules took 3.43s · 31% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
