@@ -27,7 +27,7 @@
 | 途中失敗の残存状態・再実行結果と復元不能な情報を明記 | 履歴・近似候補の違いは上表と #132 に記録済み。chart の Notes 失敗時の Users 未実行、hour/day 部分保存、期間境界と再実行は #478 の比較対象。追加コマンドがないため、本 Issue 固有の失敗 fixture は対象なし |
 | 対象なしなら比較表と既存担当への対応を成果物とする | 本表と #132 の比較表で充足し、動作しないコマンドを作らない |
 
-**#133 は追加対象なしの対応レビューにより閉じられる。** chart 保守や完全停止切替の実行完了は示さない。照合基点では users chart に `resync()` が存在するが、`queue-workers.ts` に chart system handler 登録はなく、既存の `handoff-policy.ts` は scheduler と未対応 queue を拒否する。#132 の調査基点以降の部分実装を、#478 全体の完成や保守コマンドの利用可能性に読み替えない。
+**#133 は追加対象なしの対応レビューにより閉じられる。** chart 保守や完全停止切替の実行完了は示さない。照合基点では users chart に `resync()` が存在するが、`queue-workers.ts` に chart system handler 登録はなく、既存の `handoff-policy.ts` は scheduler と未対応 queue の未完了・failed job を拒否する。#132 の調査基点以降の部分実装を、#478 全体の完成や保守コマンドの利用可能性に読み替えない。
 
 親 #131 は必要な保守の実装・比較と「再送しない」確認が残るため、本判定だけでは閉じない。#200/#478 と #139 も未完了のまま扱う。停止切替では全 writer/scheduler の停止、受理済み処理の drain/flush、DB・通常/専用 timeline Redis・Meili と設定の同一切替点での保全、再開後の旧 writer 不在を #139 が検証する。失敗・未対応 job/scheduler をデータの clear で回避しない。
 
