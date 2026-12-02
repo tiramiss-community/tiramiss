@@ -18,9 +18,9 @@
 pnpm install --frozen-lockfile --filter backend-next...
 pnpm --filter backend-next... build
 BACKEND_NEXT_TEST_DB_PORT=25433 BACKEND_NEXT_TEST_REDIS_PORT=26433 docker compose -p tira-543 -f packages/backend-next/compose.test.yml up -d --wait postgres redis
-BACKEND_NEXT_TEST_DB_PORT=25433 BACKEND_NEXT_TEST_REDIS_PORT=26433 BACKEND_NEXT_UPSTREAM_PATH=/path/to/fixed-upstream pnpm --filter backend-next test:integration test/integration/admin-invites.test.ts test/integration/invites.test.ts
+TZ=Asia/Tokyo BACKEND_NEXT_TEST_DB_PORT=25433 BACKEND_NEXT_TEST_REDIS_PORT=26433 BACKEND_NEXT_UPSTREAM_PATH=/path/to/fixed-upstream pnpm --filter backend-next test:integration test/integration/admin-invites.test.ts test/integration/invites.test.ts
 pnpm --filter backend-next test test/unit/invite test/unit/composition/http-app.test.ts
-node --test scripts/admin-invites-contract.test.mjs scripts/invites-contract.test.mjs
+BACKEND_NEXT_UPSTREAM_PATH=/path/to/fixed-upstream node --test scripts/admin-invites-contract.test.mjs scripts/invites-contract.test.mjs
 ```
 
 通常 CI は記録済み observations を使い、新しい integration/unit/contract test を既存 glob で検出する。source を指定すると全観測を再実行し記録との一致を検査する。意図的に corpus/probe を変えるときだけ `ADMIN_INVITES_WRITE_OBSERVATIONS=1` で再記録する。`verification.json` が測定入力と生ログを固定する。初回の probe の権限 double 漏れと、その後の監査失敗注入漏れを含む失敗ログも保持し、最終成功とは分ける。既存の #393 ほかの receipt は変更せず、`component.json` が有限な差分だけを投影する。
@@ -31,3 +31,10 @@ node --test scripts/admin-invites-contract.test.mjs scripts/invites-contract.tes
 独立レビューで、R1 の作成応答は null 関連ユーザーの形だけを合わせ、packMany の先行 UserLite 読取を省略していたことが分かった。#543 のみ、保存と非待機ログ開始の後に loadUsers を待ち、作成時は取得結果を DTO へ表示しないよう修正した。source UserEntityService double と新実装の実 Repository 読取に故障を注入し、500 応答でも2件の ticket と createInvitation が残ることを比較する。成功時の null DTO も既存ケースで確認する。#393 の別の pack 呼出経路は変更しない。R1 の receipt と全入力の元バイト列は archive に残し、R2 の新入力と実測を現在の receipt に記録する。
 
 `with-favorites.json` は #654 と組み合わせた route expectation に対する管理招待2入口の追加だけを記録する。元の favorites / admin-invite の証跡を変更せず、未記録の変更を投影で消さない。
+
+
+## R3: 外部レビュー後の比較精度と再現性
+
+日時解釈の環境差を避けるため、この比較の HTTP テストと source probe を Asia/Tokyo に固定する。製品の Date.parse とタイムゾーンなし入力は変更しない。usedAt ソートでは SQL が保証しない同値行だけを比較時に ID 順へ揃え、異なる時刻の群順と null の位置は保持する。source の保存観測は取得順をそのまま残す。
+
+生成 ticket は保存済み行の ID 昇順から実行内の個別ラベルを作り、ID と code の対応を応答・保存・監査で共用する。監査の逆順・重複・別 ticket の code を混ぜる変異が比較で見えることを単体試験する。入力不正は固定 Endpoint.exec の schema 拒否を実行し、INVALID_PARAM の code/id/message/kind/info を比較する。R2 の receipt と全入力元バイト列も archive に保存する。

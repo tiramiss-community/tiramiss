@@ -12,6 +12,7 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
+import { compareUsedAtTies, createTicketNormalizer } from '../helpers/admin-invite-comparison.js';
 import { createTestDatabase } from '../helpers/database.js';
 import type { Server } from 'node:http';
 const directory = new URL('../../../../docs/superpowers/compatibility/admin-invites/', import.meta.url);
@@ -28,6 +29,7 @@ let server: Server;
 let origin: string;
 const token = (id: string) => `invite${id.padEnd(10, '0')}`;
 beforeAll(async () => {
+	process.env.TZ = 'Asia/Tokyo';
 	database = await createTestDatabase();
 	await migrateDatabase(database.config.database);
 	resources = await connectResources(database.config, createLogger('admin-invites-http', () => {}));
@@ -38,12 +40,13 @@ beforeAll(async () => {
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
 		const observed = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname, '--pg'], {
 			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024,
-			env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
+			env: { ...process.env, TZ: 'Asia/Tokyo', UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
 		});
 		if (process.env.ADMIN_INVITES_WRITE_OBSERVATIONS === '1') {
 			writeFileSync(new URL('observations.json', directory), observed);
 		} else {
-			expect(JSON.parse(observed)).toEqual(JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')));
+			const compare = (record: typeof source) => ({ ...record, cases: record.cases.map(row => ({ ...row, result: compareUsedAtTies(corpus.cases.find(c => c.id === row.id)!.input, row.result) })) });
+			expect(compare(JSON.parse(observed))).toEqual(compare(JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8'))));
 		}
 	}
 	source = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as typeof source;
@@ -74,21 +77,6 @@ async function call(endpoint: string, input: object, bearer: string | null = tok
 	return fetch(`${origin}/api/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) }, body: JSON.stringify(input) });
 }
 
-const fixtureIds = new Set(corpus.tickets.map(row => row.id));
-
-function normalize(value: unknown): unknown {
-	if (Array.isArray(value)) {
-		return value.map(normalize);
-	}
-	if (value && typeof value === 'object') {
-		return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
-			(key === 'createdBy' || key === 'usedBy') && item ? { id: item.id, username: item.username }
-				: key === 'id' && !fixtureIds.has(item) && !corpus.users.some(user => user.id === item) ? 'generated'
-					: key === 'code' && !item.startsWith('FIXTURE') ? 'RANDOM__' + item.slice(8) : normalize(item)]));
-	}
-	return value;
-}
-
 for (const c of corpus.cases) {
 	test(`admin invite normal HTTP/PG matches pinned source: ${c.id}`, async () => {
 		await reset();
@@ -114,11 +102,13 @@ for (const c of corpus.cases) {
 			const body = await response.json();
 			await Promise.allSettled(pending);
 			await drainHttpAppWork(app);
-			const result = body.error ? { error: ['INVALID_PARAM', 'INTERNAL_ERROR'].includes(body.error.code) ? { code: body.error.code } : body.error } : { status: response.status, result: normalize(body) };
+			const saved = await tickets.find({ order: { id: 'ASC' } });
+			const normalize = createTicketNormalizer(saved, corpus.tickets);
+			const result = body.error ? { error: body.error.code === 'INTERNAL_ERROR' ? { code: body.error.code } : body.error } : { status: response.status, result: normalize(body) };
 			const expected = source.cases.find(row => row.id === c.id)!;
-			expect(result).toEqual(expected.result);
+			expect(compareUsedAtTies(c.input, result)).toEqual(compareUsedAtTies(c.input, expected.result));
 			expect(response.status).toBe(body.error ? body.error.code === 'INTERNAL_ERROR' ? 500 : body.error.kind === 'permission' ? 403 : 400 : 200);
-			const state = normalize((await tickets.find({ order: { id: 'ASC' } })).map(({ id, code, createdById, usedById, usedAt, expiresAt, pendingUserId }) => ({ id, code, createdById, usedById, usedAt: usedAt?.toISOString() ?? null, expiresAt: expiresAt?.toISOString() ?? null, pendingUserId })));
+			const state = normalize(saved.map(({ id, code, createdById, usedById, usedAt, expiresAt, pendingUserId }) => ({ id, code, createdById, usedById, usedAt: usedAt?.toISOString() ?? null, expiresAt: expiresAt?.toISOString() ?? null, pendingUserId })));
 			expect(state).toEqual(expected.state);
 			const audit = normalize((await resources.dataSource.getRepository(MiModerationLog).find()).map(({ userId, type, info }) => ({ userId, type, info })));
 			expect(audit).toEqual(expected.audit);

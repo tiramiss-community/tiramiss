@@ -20,7 +20,7 @@ test('admin invite observations use exact pinned sources, inputs and all cases',
 	assert.equal(corpus.cases.length, 50);
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
 	assert.deepEqual(observations.cases.map(row => row.id), corpus.cases.map(row => row.id));
-	for (const path of ['core/ModerationLogService.ts', 'core/entities/InviteCodeEntityService.ts', 'models/_.ts', 'server/api/ApiCallService.ts', ...['create', 'list'].map(name => `server/api/endpoints/admin/invite/${name}.ts`)]) {
+	for (const path of ['core/ModerationLogService.ts', 'core/entities/InviteCodeEntityService.ts', 'models/_.ts', 'server/api/ApiCallService.ts', 'server/api/endpoint-base.ts', ...['create', 'list'].map(name => `server/api/endpoints/admin/invite/${name}.ts`)]) {
 		assert(observations.manifest.some(row => row.path === 'packages/backend/src/' + path), path);
 	}
 	for (const row of observations.manifest) {
@@ -44,6 +44,18 @@ test('admin invite receipt binds all implementation inputs and original run logs
 test('original admin invite measurement retains original input bytes and logs', () => {
 	const receipt = JSON.parse(read(directory + 'archive/r1-verification.json'));
 	const inputs = JSON.parse(read(directory + 'archive/r1-inputs.json'));
+	for (const [path, digest] of Object.entries(receipt.inputs)) {
+		assert.equal(sha(inputs[path]), digest, path);
+	}
+	for (const run of receipt.runs) {
+		assert.equal(sha(read(run.log)), run.logSha256, run.name);
+	}
+});
+
+
+test('R2 admin invite measurement retains original input bytes and logs', () => {
+	const receipt = JSON.parse(read(directory + 'archive/r2-verification.json'));
+	const inputs = JSON.parse(read(directory + 'archive/r2-inputs.json'));
 	for (const [path, digest] of Object.entries(receipt.inputs)) {
 		assert.equal(sha(inputs[path]), digest, path);
 	}
