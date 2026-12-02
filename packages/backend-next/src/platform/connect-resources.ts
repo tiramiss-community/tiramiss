@@ -13,6 +13,9 @@ import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes } from 'node:crypto';
 import { MiInstance } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
+import { createPushSubscriptionCache } from './push-subscription-cache.js';
+import { createPushRegistrationStore } from './database/push-registration.js';
+
 import { CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob } from './job-queue/clean-remote-notes.js';
 import { createUrlPreview } from '../modules/url-preview/public.js';
 import { createActorInstanceRegistration } from '../composition/actor-instance-registration.js';
@@ -337,6 +340,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		scope.defer(postingSearch.close);
 		const postingStream = createPostingStream(rolePublisher, config.url);
 		const timelineCache = createTimelineCache(timelinesRedis, { createdAtFromId: createIdCodec(config.id).createdAtFromId, currentTime: Date.now, random: () => Math.random() });
+		const pushSubscriptions = createPushSubscriptionCache({ redis, read: userId => createPushRegistrationStore(dataSource.manager).findAll({ userId }) });
+		scope.defer(pushSubscriptions.close);
 		const actorEmojis = createActorEmojiCache(dataSource.manager, redis);
 		scope.defer(actorEmojis.close);
 		const postingNotifications = createPostingNotifications({
@@ -491,6 +496,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			instanceAdministration,
 			dataSource,
 			redis,
+			pushSubscriptions,
 			reactionsRedis,
 			timelinesRedis,
 			roleMaterials,

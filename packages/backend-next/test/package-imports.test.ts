@@ -104,7 +104,10 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	}
 	expect(source.getMetadata('MiAd').tableName).toBe('ad');
 	expect(source.getMetadata('MiReversiGame').tableName).toBe('reversi_game');
-	expect(source.entityMetadatas).toHaveLength(51);
+	const subscription = source.getMetadata('MiSwSubscription');
+	expect(subscription.tableName).toBe('sw_subscription');
+	expect(subscription.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');
+	expect(source.entityMetadatas).toHaveLength(52);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {

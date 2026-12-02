@@ -1,0 +1,506 @@
+{
+  "newId": "new",
+  "publicKey": "vapid-key",
+  "doubles": [
+    "Endpoint callbacks extracted verbatim from fixed Git blobs; repositories use in-memory rows; ID and Meta fixed; refresh recorded. Input validation uses source paramDef and AJV. HTTP auth and PostgreSQL/Redis are verified separately."
+  ],
+  "cases": [
+    {
+      "id": "register-default",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-read",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub",
+        "sendReadMessage": true
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-duplicate-preserves-read",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "register-other-key",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "new",
+        "publickey": "pub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "register-http",
+      "operation": "register",
+      "input": {
+        "endpoint": "http://push.example/a",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-credentials",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://a:b@push.example/a",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-malformed",
+      "operation": "register",
+      "input": {
+        "endpoint": "bad",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-username",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://a@push.example/a",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-https-port",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example:8443/a#hash",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-type",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub",
+        "sendReadMessage": "true"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "register-missing",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "show-found",
+      "operation": "show-registration",
+      "input": {
+        "endpoint": "https://push.example/sub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "show-other-user",
+      "operation": "show-registration",
+      "input": {
+        "endpoint": "https://push.example/sub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "bob"
+    },
+    {
+      "id": "show-arbitrary-string",
+      "operation": "show-registration",
+      "input": {
+        "endpoint": "not a URL"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "show-type",
+      "operation": "show-registration",
+      "input": {
+        "endpoint": null
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "update-read",
+      "operation": "update-registration",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "update-omitted",
+      "operation": "update-registration",
+      "input": {
+        "endpoint": "https://push.example/sub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "update-unknown",
+      "operation": "update-registration",
+      "input": {
+        "endpoint": "not a URL"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "update-type",
+      "operation": "update-registration",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": null
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "unregister-authenticated",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": "alice"
+    },
+    {
+      "id": "unregister-guest",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": null
+    },
+    {
+      "id": "unregister-mismatch",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "wrong"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": null
+    },
+    {
+      "id": "unregister-unknown-url",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "not a URL",
+        "auth": "secret",
+        "publickey": "pub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": null
+    },
+    {
+      "id": "unregister-missing-secret",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "https://push.example/sub"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": null
+    },
+    {
+      "id": "register-ignores-extra-identity",
+      "operation": "register",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub",
+        "id": "injected",
+        "userId": "bob",
+        "user": "invalid"
+      },
+      "rows": [],
+      "actor": "alice"
+    },
+    {
+      "id": "unregister-ignores-extra-identity",
+      "operation": "unregister",
+      "input": {
+        "endpoint": "https://push.example/sub",
+        "auth": "secret",
+        "publickey": "pub",
+        "userId": "bob"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "actor": null
+    }
+  ]
+}

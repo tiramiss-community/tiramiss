@@ -26,6 +26,7 @@ export const AUTHENTICATION_FAILED: ApiErrorBody = {
 };
 
 const accessDenied: Record<AccessDeniedReason, ApiErrorBody> = {
+	ACCESS_DENIED: { message: 'Access denied.', code: 'ACCESS_DENIED', id: '56f35758-7dd5-468b-8439-5d6fb8ec9b8e' },
 	CREDENTIAL_REQUIRED: { message: 'Credential required.', code: 'CREDENTIAL_REQUIRED', id: '1384574d-a912-4b81-8601-c7b1c4085df1', status: 401 },
 	YOUR_ACCOUNT_SUSPENDED: { message: 'Your account has been suspended.', code: 'YOUR_ACCOUNT_SUSPENDED', id: 'a8c724b3-6e9c-4b46-b1a8-bc3ed6258370', kind: 'permission' },
 	MODERATOR_REQUIRED: { message: 'You are not assigned to a moderator role.', code: 'ROLE_PERMISSION_DENIED', id: 'd33d5333-db36-423d-a8f9-1a2b9549da41', kind: 'permission' },

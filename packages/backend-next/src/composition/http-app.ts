@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createAdminStatsHttp } from './admin-stats-http.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
@@ -69,6 +70,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', createPushRegistrationHttp(resources, config))
 		.route('/', createInvitesHttp(resources, config))
 		.route('/', adminInvites.app)
 		.route('/', createPromoHttp(resources, config))
