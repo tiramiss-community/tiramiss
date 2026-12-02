@@ -1,0 +1,155 @@
+{
+  "baseline": "152db3f8b5ac9db8a6738a98adacf4594c777915",
+  "scope": "PR670 DTO boundaries, my-likes batch hydration and durable composition predecessor reconstruction; previous measurements remain historical",
+  "files": {
+    "packages/backend-next/src/modules/flash/lists-public.ts": {
+      "previousSha256": "2b5101dfd0cd19abb2b7dc2c3550c7ebbee5008fdc56d121733e8821f82a6932",
+      "currentSha256": "73893624aeef79d95edd4730f34f7c20dc463351d1b3524d9e3cb1564a41d3e3",
+      "patches": [
+        {
+          "offset": 656,
+          "previous": "export interface FlashListPorts extends Pick<FlashPorts, 'readActor' | 'find' | 'load' | 'newId' | 'createdAtFromId'> {\n",
+          "insert": "export interface FlashListPorts extends Pick<FlashPorts, 'readActor' | 'find' | 'newId' | 'createdAtFromId'> {\n"
+        },
+        {
+          "offset": 3397,
+          "previous": "\t\t\tconst materials = operation === 'my-likes' ? null : await ports.loadMany(rows.map(({ row }) => row), viewer, now);\n\t\t\treturn Promise.all(rows.map(async ({ row, likeId }) => {\n\t\t\t\tconst flash = renderFlash(row, materials ? materials.get(row.id)! : await ports.load(row, viewer, now), ports.createdAtFromId);\n",
+          "insert": "\t\t\tif (operation === 'my-likes' && rows.length === 0) {\n\t\t\t\treturn [];\n\t\t\t}\n\t\t\tconst materials = await ports.loadMany(rows.map(({ row }) => row), viewer, now);\n\t\t\treturn rows.map(({ row, likeId }) => {\n\t\t\t\tconst flash = renderFlash(row, materials.get(row.id)!, ports.createdAtFromId);\n"
+        },
+        {
+          "offset": 3752,
+          "previous": "\t\t\t}));\n",
+          "insert": "\t\t\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/flash-lists.ts": {
+      "previousSha256": "4db9cba0d46613ce6287fee80641adfffb3839066fcd33d1f2191671d016b424",
+      "currentSha256": "236109a3c9fb917fb8d6c908fd33f943d225880df341196095cec8328a13a56d",
+      "patches": [
+        {
+          "offset": 619,
+          "previous": "",
+          "insert": "import type { FlashRow } from '../../modules/flash/public.js';\n"
+        },
+        {
+          "offset": 1135,
+          "previous": "",
+          "insert": "\tconst toRow = (flash: MiFlash): FlashRow => ({ id: flash.id, userId: flash.userId, updatedAt: flash.updatedAt, title: flash.title, summary: flash.summary, script: flash.script, permissions: [...flash.permissions], likedCount: flash.likedCount, visibility: flash.visibility });\n"
+        },
+        {
+          "offset": 2652,
+          "previous": "\t\t\t\treturn (await query.limit(input.limit).getMany()).map(like => ({ row: like.flash!, likeId: like.id }));\n",
+          "insert": "\t\t\t\treturn (await query.limit(input.limit).getMany()).map(like => ({ row: toRow(like.flash!), likeId: like.id }));\n"
+        },
+        {
+          "offset": 3561,
+          "previous": "\t\t\treturn (await query.getMany()).map(row => ({ row }));\n",
+          "insert": "\t\t\treturn (await query.getMany()).map(flash => ({ row: toRow(flash) }));\n"
+        },
+        {
+          "offset": 5151,
+          "previous": "\t\tfindLike: (flashId, userId) => likes.findOneBy({ flashId, userId }),\n",
+          "insert": "\t\tasync findLike(flashId, userId) {\n\t\t\tconst like = await likes.findOneBy({ flashId, userId });\n\t\t\treturn like ? { id: like.id } : null;\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/flash-lists.test.ts": {
+      "previousSha256": "3b946eaa14b9bc0e8f541989747fbea68e5515f1120adee78cf96da2c3e2f0a4",
+      "currentSha256": "121fb95aff5ead5bd93210e66e1884b60f3a53fe07940dce2924c8048792c363",
+      "patches": [
+        {
+          "offset": 16889,
+          "previous": "",
+          "insert": "\t\tawait resources.dataSource.getRepository(MiFlashLike).insert(Array.from({ length: 100 }, (_, index) => ({ id: 'batchlike' + index.toString(36).padStart(4, '0'), flashId: '0000000a' + index.toString(36).padStart(8, '0'), userId: 'bob' })));\n\t\tqueries = 0;\n\t\texpect((await ids('flash/my-likes', { limit: 1 })).length).toBe(1);\n\t\tconst oneLikeQueries = queries; queries = 0;\n\t\texpect((await ids('flash/my-likes', { limit: 100 })).length).toBe(100);\n\t\texpect(queries).toBeLessThanOrEqual(oneLikeQueries + 2);\n\t\texpect(queries).toBeLessThan(30);\n"
+        },
+        {
+          "offset": 17482,
+          "previous": "",
+          "insert": "\ntest('list adapters return plain domain rows and retain joined private Flash data and like identity', async () => {\n\tawait reset();\n\tawait resources.dataSource.getRepository(MiFlash).update('00000004aa', { permissions: ['read:account'] });\n\tawait resources.dataSource.getRepository(MiFlashLike).insert({ id: 'joinedlike', flashId: '00000004aa', userId: 'bob' });\n\tconst codec = createIdCodec('aidx');\n\tconst store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });\n\tfor (const operation of ['featured', 'my-likes'] as const) {\n\t\tconst results = await store.list(operation, { limit: 100 }, 'bob');\n\t\texpect(results.length).toBeGreaterThan(0);\n\t\tfor (const { row } of results) {\n\t\t\texpect(Object.getPrototypeOf(row)).toBe(Object.prototype);\n\t\t\texpect(Object.keys(row).sort()).toEqual(['id', 'userId', 'updatedAt', 'title', 'summary', 'script', 'permissions', 'likedCount', 'visibility'].sort());\n\t\t}\n\t\tif (operation === 'my-likes') {\n\t\t\texpect(results).toMatchObject([{ likeId: 'joinedlike', row: { id: '00000004aa', userId: 'alice', visibility: 'private', permissions: ['read:account'] } }]);\n\t\t}\n\t}\n\tconst like = await store.findLike('00000004aa', 'bob');\n\texpect(like).toEqual({ id: 'joinedlike' });\n\texpect(Object.getPrototypeOf(like)).toBe(Object.prototype);\n});\n\ntest('batched my-likes derives current viewer state after selecting joined rows, including a removed like', async () => {\n\tawait reset();\n\tawait resources.dataSource.getRepository(MiFlashLike).insert([\n\t\t{ id: 'selectedlike', flashId: '00000004aa', userId: 'bob' },\n\t\t{ id: 'keptlike', flashId: '00000001aa', userId: 'bob' },\n\t]);\n\tconst codec = createIdCodec('aidx');\n\tconst store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });\n\tconst selected = await store.list('my-likes', { limit: 100 }, 'bob');\n\tawait resources.dataSource.getRepository(MiFlashLike).delete('selectedlike');\n\tawait resources.dataSource.getRepository(MiFlash).delete('00000004aa');\n\tconst materials = await store.loadMany(selected.map(({ row }) => row), 'bob', Date.now());\n\texpect(selected.map(({ likeId }) => likeId).sort()).toEqual(['keptlike', 'selectedlike']);\n\texpect(materials.get('00000004aa')?.isLiked).toBe(false);\n\texpect(materials.get('00000001aa')?.isLiked).toBe(true);\n\tconst otherViewer = await store.loadMany(selected.map(({ row }) => row), 'alice', Date.now());\n\texpect(otherViewer.get('00000001aa')?.isLiked).toBe(false);\n\tconst anonymous = await store.loadMany(selected.map(({ row }) => row), null, Date.now());\n\texpect(anonymous.get('00000001aa')).not.toHaveProperty('isLiked');\n\tconst flashEntityService = {\n\t\tflashsRepository: resources.dataSource.getRepository(MiFlash), flashLikesRepository: resources.dataSource.getRepository(MiFlashLike),\n\t\tidService: { parse: (id: string) => ({ date: new Date(codec.createdAtFromId(id)) }) },\n\t\tuserEntityService: { pack: async (id: string) => ({ id }) }, pack: pinned.pack,\n\t};\n\tfor (const [viewerId, loaded] of [['bob', materials], ['alice', otherViewer], [null, anonymous]] as const) {\n\t\tfor (const { row, likeId } of selected) {\n\t\t\tconst packed = await pinned.packLike.call({ flashEntityService }, { id: likeId, flashId: row.id, flash: row }, viewerId ? { id: viewerId } : null);\n\t\t\texpect(packed.flash.isLiked).toBe(loaded.get(row.id)?.isLiked);\n\t\t\texpect(packed.flash.title).toBe(row.title);\n\t\t}\n\t}\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/flash/lists.test.ts": {
+      "previousSha256": "8746fb578c6cda1afdaa338c7f32a8011f2a684f69d7f0ac6a428b4b5beebb3c",
+      "currentSha256": "061f12c587bd15494793a439b3efeef10e2d60d703b721e79adf2c0c5327d056",
+      "patches": [
+        {
+          "offset": 1585,
+          "previous": "\t\tload: async (_row, viewer) => ({ user: { id: 'alice' }, ...(viewer ? { isLiked: true } : {}) }),\n",
+          "insert": ""
+        },
+        {
+          "offset": 3637,
+          "previous": "",
+          "insert": "\ntest('empty my-likes preserves its no-packing behavior when material readers are unavailable', async () => {\n\tconst f = fixture();\n\tf.ports.list = async () => [];\n\tf.ports.loadMany = async () => {\n\t\tthrow Error('material reader unavailable');\n\t};\n\texpect(await f.application().list('my-likes', access(), {}, 0)).toEqual([]);\n});\n"
+        }
+      ]
+    },
+    "scripts/flash-lists-composition-contract.test.mjs": {
+      "previousSha256": "73214e7526ccebdb46bdf5952450b1d4cc8a5d01ab6199d07f70f354964e5df6",
+      "currentSha256": "f427c8a005f6756e46009812cec60c6e3e47d7166703b9c0e221dda7a66d8628",
+      "patches": [
+        {
+          "offset": 930,
+          "previous": "\t\tconst before = execFileSync('git', ['show', `${proof.baseline}:${path}`], { cwd: root });\n",
+          "insert": "\t\tlet before = execFileSync('git', ['show', `${proof.baseline}:${path}`], { cwd: root });\n\t\tif (proof.predecessorPatches) {\n\t\t\tassert.equal(hash(before), proof.baselineSha256);\n\t\t\tfor (const patch of [...proof.predecessorPatches].sort((a, b) => b.offset - a.offset)) {\n\t\t\t\tconst previous = Buffer.from(patch.previous);\n\t\t\t\tassert.ok(Number.isInteger(patch.offset) && patch.offset >= 0 && patch.offset + previous.length <= before.length);\n\t\t\t\tassert.ok(before.subarray(patch.offset, patch.offset + previous.length).equals(previous));\n\t\t\t\tbefore = Buffer.concat([before.subarray(0, patch.offset), Buffer.from(patch.insert), before.subarray(patch.offset + previous.length)]);\n\t\t\t}\n\t\t}\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites.json": {
+      "previousSha256": "282136d36abc6bd8ba9470835219191a699cde070d0c65e2f379e2346488d1ca",
+      "currentSha256": "f18108d46cc4cfe6b5f962476b200ecc71ecb7fdd431f8f3c8cf8e5a07ccb6bf",
+      "patches": [
+        {
+          "offset": 2,
+          "previous": "  \"baseline\": \"5d758a69f915bcff14774e26c7d68c1bdaeb4b6b\",\n  \"scope\": \"Exact seven-path Flash list expectation insertion on a known immutable composition; no runtime or measurement replacement\",\n",
+          "insert": "  \"baseline\": \"161e8bb8f7d74a5fc976a34bc6188820314a9b02\",\n  \"scope\": \"Exact seven-path Flash expectation insertion on a durable baseline plus committed feature byte patches; no runtime or measurement replacement\",\n"
+        },
+        {
+          "offset": 760,
+          "previous": "  }\n",
+          "insert": "  },\n  \"baselineSha256\": \"249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a\",\n  \"predecessorPatches\": [\n    {\n      \"offset\": 4806,\n      \"previous\": \"\\t\\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',\\n\",\n      \"insert\": \"\\t\\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',\\n\"\n    }\n  ]\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites-and-admin.json": {
+      "previousSha256": "a56ee95b69923d497959dd483957e83c630bbe3d1139b58aaa2470eb36907e7b",
+      "currentSha256": "a9cee4e29f151108ad59c32a528318a67eef8e6b2d4d93eb2d3ad33beffd5d39",
+      "patches": [
+        {
+          "offset": 2,
+          "previous": "  \"baseline\": \"1da8a3d07ae026b8d69d6093745d475d4101c71c\",\n  \"scope\": \"Exact seven-path Flash list expectation insertion on a known immutable composition; no runtime or measurement replacement\",\n",
+          "insert": "  \"baseline\": \"161e8bb8f7d74a5fc976a34bc6188820314a9b02\",\n  \"scope\": \"Exact seven-path Flash expectation insertion on a durable baseline plus committed feature byte patches; no runtime or measurement replacement\",\n"
+        },
+        {
+          "offset": 760,
+          "previous": "  }\n",
+          "insert": "  },\n  \"baselineSha256\": \"249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a\",\n  \"predecessorPatches\": [\n    {\n      \"offset\": 2559,\n      \"previous\": \"\\t\\t'/api/users/update-memo', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\\n\",\n      \"insert\": \"\\t\\t'/api/users/update-memo', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\\n\"\n    },\n    {\n      \"offset\": 4806,\n      \"previous\": \"\\t\\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',\\n\",\n      \"insert\": \"\\t\\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',\\n\"\n    }\n  ]\n"
+        }
+      ]
+    },
+    "scripts/compatibility-inputs/flash-lists-with-favorites.json": {
+      "previousSha256": "9bdfbc088fd37079a7c56024002c9bf5140d9896e14bd0e0bf3610068ac782bc",
+      "currentSha256": "43e4723ddc08ca321d8da7f89fa28671422b96deecdc1277f40fe1ef6b4bc0a3",
+      "patches": [
+        {
+          "offset": 90,
+          "previous": "  \"sha256\": \"282136d36abc6bd8ba9470835219191a699cde070d0c65e2f379e2346488d1ca\"\n",
+          "insert": "  \"sha256\": \"f18108d46cc4cfe6b5f962476b200ecc71ecb7fdd431f8f3c8cf8e5a07ccb6bf\"\n"
+        }
+      ]
+    },
+    "scripts/compatibility-inputs/flash-lists-with-favorites-and-admin.json": {
+      "previousSha256": "17b0b5ecd784801c77c7a0edfcff8ed7a63d7f5a92a7af51c20005f715372a51",
+      "currentSha256": "303ba8663ae70b2dc0fb0c9fff5fb663533c74c846e70895ade0e8967b873098",
+      "patches": [
+        {
+          "offset": 100,
+          "previous": "  \"sha256\": \"a56ee95b69923d497959dd483957e83c630bbe3d1139b58aaa2470eb36907e7b\"\n",
+          "insert": "  \"sha256\": \"a9cee4e29f151108ad59c32a528318a67eef8e6b2d4d93eb2d3ad33beffd5d39\"\n"
+        }
+      ]
+    }
+  }
+}

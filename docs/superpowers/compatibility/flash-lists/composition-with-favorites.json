@@ -1,0 +1,25 @@
+{
+  "baseline": "161e8bb8f7d74a5fc976a34bc6188820314a9b02",
+  "scope": "Exact seven-path Flash expectation insertion on a durable baseline plus committed feature byte patches; no runtime or measurement replacement",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "ecaedc84073cf9a6d936060fe0236d2207c533902b9e25c6d645ed45f522da46",
+      "currentSha256": "98e2c814f3850bd169a968e62b4583475e8874f6cbf922da20e5ee7fb9636fc3",
+      "patches": [
+        {
+          "offset": 3548,
+          "previous": "",
+          "insert": "\t\t'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',\n"
+        }
+      ]
+    }
+  },
+  "baselineSha256": "249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a",
+  "predecessorPatches": [
+    {
+      "offset": 4806,
+      "previous": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',\n",
+      "insert": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',\n"
+    }
+  ]
+}

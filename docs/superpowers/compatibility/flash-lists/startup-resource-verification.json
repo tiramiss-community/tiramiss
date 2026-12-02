@@ -1,0 +1,95 @@
+{
+  "purpose": "PR670 CI startup Redis failure: preserve captured system queue loss across initial scheduler registration",
+  "previousRevision": "5a7f15d2807dfea8b2d4de37671cf8b1c491465b",
+  "latestFailedCIJob": 143224526571,
+  "resourcesTestsPerIteration": 17,
+  "resourcesIterations": 5,
+  "unitPassed": 6104,
+  "unitSkipped": 1,
+  "unitSkipReason": "Existing optional pinned Page source reexecution requires BACKEND_NEXT_UPSTREAM_PATH",
+  "processPassed": 31,
+  "historicalContractTests": 25,
+  "faultBoundaries": [
+    "Observed system connection-ended immediately after producer readiness",
+    "Observed system connection-ended during rejected scheduler registration",
+    "Ordinary scheduler error preserved by object identity",
+    "No named producer Redis clients or extra PG connections after rejected startup"
+  ],
+  "behavior": "Typed JOB_QUEUE_REDIS_ENDED only when queue loss was captured; original scheduler errors retained otherwise; no reconnect/retry/lifecycle ordering changes",
+  "inputs": {
+    "packages/backend-next/src/platform/connect-resources.ts": "6fc6f6ac090dab3181f43eec447f15e2ee6153f93e4b6552c2c649d13ac2f3d3",
+    "packages/backend-next/test/integration/resources.test.ts": "89fe45fddd9920fff063ddd993b087d43005d29f5543643db256cda02ac733af",
+    "docs/superpowers/compatibility/flash-lists/startup-resource-component.json": "ae5bb26d28c0b22169bfdf9c60d06926da5d92866f0b78f5efe34a8f4f0ebc6f",
+    "scripts/compatibility-inputs/flash-redis-startup.json": "1cca492f590101c0f46d22e0c793d64e4d331bf7e5752c7f6b823c10930c9e38",
+    "scripts/flash-redis-startup-contract.test.mjs": "d2dee7a21bd5042a13021cdb3223aa4792b310816eb3b5b46ef83fe465890c8d"
+  },
+  "runs": [
+    {
+      "name": "startup-resources-repeat",
+      "command": "5 iterations of real PG25424/Redis26424 vitest test/integration/resources.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-repeat.log",
+      "logSha256": "9d2483d1aea0b7148e45ecf4c7ed4ff778ad57d9558bca04acfe42dcae4b0e95"
+    },
+    {
+      "name": "startup-resources-unit",
+      "command": "backend-next node_modules/.bin/vitest run --config vitest.config.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-unit.log",
+      "logSha256": "7d2d51e642d27e0a3c05a7ada8283e5daf3375c99a9a772d03cd056319fbb20c"
+    },
+    {
+      "name": "startup-resources-process",
+      "command": "real PG25424/Redis26424 vitest process queue-runtime + children",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-process.log",
+      "logSha256": "ee304e3eb03f592a90077dadb0b687eea87da98ca1f91d63fb650f224e585547"
+    },
+    {
+      "name": "startup-resources-typecheck",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.test.json --noEmit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-typecheck.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "startup-resources-build",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.json",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-build.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "startup-resources-history",
+      "command": "node --test Flash/invite/composition/review/remote-note-cleanup contract tests",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-history.log",
+      "logSha256": "b3db19661b3e8c37e5e4440eb6f974f8d5dd7422e9c4492e5df3e9c59028ada8"
+    },
+    {
+      "name": "startup-resources-shipping",
+      "command": "node scripts/check-shipping.mjs --base 161e8bb8f7",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-shipping.log",
+      "logSha256": "21cf1ef4b399f827d885497bf726cf1e07739487b194df2460bf8b92d962eb11"
+    }
+  ],
+  "history": [
+    {
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resource-hook-fixture-red.log",
+      "exitCode": 1,
+      "reason": "Initial concrete client fixture used the removed BullMQ Queue.client access before switching to getBackend().client",
+      "logSha256": "8121e76fb768aaa73d618f4087e93c22f1e1d40f46878cba36f3e44ff3e8cdf5"
+    },
+    {
+      "log": "docs/superpowers/compatibility/flash-lists/logs/startup-resources-red.log",
+      "exitCode": 1,
+      "reason": "Deterministic system connection loss reproduces raw closed error and pending scheduler rejection instead of typed diagnostics; ordinary rejection is unchanged",
+      "logSha256": "9a192417e831b19c80b0c41fdaf74282cce9e751ce7462e3b98bf88d400cbff2"
+    }
+  ],
+  "limitations": [
+    "Focused queue-runtime and children process files; other process files were not rerun",
+    "Full integration suite not rerun locally; deterministic resource file repeated five times plus full unit and focused process checks"
+  ]
+}

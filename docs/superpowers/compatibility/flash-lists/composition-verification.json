@@ -1,0 +1,126 @@
+{
+  "purpose": "PR #670 CI: seven missing explicit route expectations; product runtime and original measurements unchanged",
+  "baseRevision": "7b55dd5c06cef7a71aa179ed97c108df52ea1dde",
+  "combinedBaseRevision": "1da8a3d07ae026b8d69d6093745d475d4101c71c",
+  "originalProductReceiptSha256": "6a427687513b342a06061fe47418463c4f8be642e40bbb3fff85d63747ce7604",
+  "standaloneCompositionTests": 19,
+  "combinedCompositionTests": 19,
+  "combinedContractTests": 18,
+  "standaloneContractTests": 15,
+  "mergeOrderCheckScope": "git merge-file on exact composition test bytes only; all six orders of Flash/admin-invite/favorites deltas produce the combined tested file",
+  "mergeOrderSources": {
+    "base": "161e8bb8f7d74a5fc976a34bc6188820314a9b02",
+    "admin": "60493028ac2dc3f6fe00dd90ca21603f5b129ac3",
+    "favorites": "5d758a69f915bcff14774e26c7d68c1bdaeb4b6b"
+  },
+  "mergeOrderChecks": [
+    {
+      "order": [
+        "flash",
+        "admin",
+        "favorites"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    },
+    {
+      "order": [
+        "flash",
+        "favorites",
+        "admin"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    },
+    {
+      "order": [
+        "admin",
+        "flash",
+        "favorites"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    },
+    {
+      "order": [
+        "admin",
+        "favorites",
+        "flash"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    },
+    {
+      "order": [
+        "favorites",
+        "flash",
+        "admin"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    },
+    {
+      "order": [
+        "favorites",
+        "admin",
+        "flash"
+      ],
+      "exitCode": 0,
+      "resultSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5"
+    }
+  ],
+  "inputs": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "1e533638921d18dfd8a8adaee7b980e16fe0895592ec8dedf29cbb3221f86c3e",
+    "scripts/flash-lists-composition-contract.test.mjs": "73214e7526ccebdb46bdf5952450b1d4cc8a5d01ab6199d07f70f354964e5df6",
+    "docs/superpowers/compatibility/flash-lists/shared-component.json": "54a9b18b98a494099987f9b7d0708816742dd0788e7dc77bb56f5efb3bc0922a",
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites.json": "282136d36abc6bd8ba9470835219191a699cde070d0c65e2f379e2346488d1ca",
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites-and-admin.json": "a56ee95b69923d497959dd483957e83c630bbe3d1139b58aaa2470eb36907e7b",
+    "scripts/compatibility-inputs/flash-lists.json": "97457c41b0238dd8b9a89a03722ff8d4232af654977be4a497472e6ce8eaf412",
+    "scripts/compatibility-inputs/flash-lists-with-favorites.json": "9bdfbc088fd37079a7c56024002c9bf5140d9896e14bd0e0bf3610068ac782bc",
+    "scripts/compatibility-inputs/flash-lists-with-favorites-and-admin.json": "17b0b5ecd784801c77c7a0edfcff8ed7a63d7f5a92a7af51c20005f715372a51"
+  },
+  "runs": [
+    {
+      "name": "composition-red",
+      "command": "backend-next vitest unit/composition/http-app.test.ts before correction",
+      "exitCode": 1,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-red.log",
+      "logSha256": "21ce5796012e1631928f36981132413d7f1860f634c9b43a5a85d93592abf65b"
+    },
+    {
+      "name": "composition-unit",
+      "command": "backend-next vitest unit/composition/http-app.test.ts with explicit seven-path correction",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-unit.log",
+      "logSha256": "3be386b1298085f94351075d0da2b02ddf300ec7d4f767dd2318df8b9151b3ff"
+    },
+    {
+      "name": "composition-contracts",
+      "command": "node --test scripts/{flash,flash-lists,flash-lists-composition,invites}-contract.test.mjs",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-contracts.log",
+      "logSha256": "5fd44eed90ee8ddebf9836e52b84a5ddfe57b9367f525b6205e241551758e005"
+    },
+    {
+      "name": "composition-combined-unit",
+      "command": "isolated 1da8a3d07a + correction: backend-next vitest unit/composition/http-app.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-combined-unit.log",
+      "logSha256": "4a84b8f36afc8251d77a0ac6fea70f26ded61d04e099826d17fdd636dac34a32"
+    },
+    {
+      "name": "composition-combined-contracts",
+      "command": "isolated 1da8a3d07a + correction: node --test scripts/{flash,flash-lists,flash-lists-composition,invites,admin-invites}-contract.test.mjs",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-combined-contracts.log",
+      "logSha256": "afc8c60cc28fcd122608e4e20187ee819b3762a6837e1dc1d0b3b4dfea982ebf"
+    },
+    {
+      "name": "composition-shipping",
+      "command": "node scripts/check-shipping.mjs --base 161e8bb8f7",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/composition-shipping.log",
+      "logSha256": "4ab7c6b5cf966585f771a4755ef09eaf6ff231461582bd6b360ff9e5408ba8a9"
+    }
+  ]
+}

@@ -3750,6 +3750,176 @@
       "evidenceRevision": "113b919b116077ed3caaf3d703d0dfdc7ab120f3",
       "note": "#393: invite/create・delete・limit・list、RegistrationTicket同期、InviteCode表示とcode生成を通常HTTPへ接続。固定本家literal endpoint/packer/query/ID/generator、miRepository.insertOneとApiCallService gate断片を実PGで56ケース比較し、通常HTTP/PG59件、migration/schema6件、単体/composition/import26件、同期5件がPASS。周期内の使用済み/期限切れ、同時count上限超過、コード衝突による一意制約500、権限/期限/ページング/残数、一覧取得中のユーザー削除と件数確認中の分境界を確認。作成応答の関連userはnull、一覧はUserLite identityだけを独立比較。RoleService doubleと本家cache/full Nest HTTP/全UserLiteは未測定。signup消費・親#179/#114は未完了。"
     },
+    "api:flash/like": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:flash/unlike": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:flash/featured": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:flash/my": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:flash/my-likes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:flash/search": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "api:users/flashs": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "packer:FlashLikeEntityService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "service:FlashService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
+    "responsibility:notifications-events-misc-domains:24": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts",
+        "packages/backend-next/src/composition/flash-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
+      ],
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
+    },
     "api:flash/create": {
       "status": "verified",
       "implementation": [
@@ -3894,13 +4064,16 @@
       "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
     },
     "entity:flash_like": {
-      "status": "partial",
+      "status": "verified",
       "implementation": [
         "packages/backend-upstream/src/models/FlashLike.ts",
         "packages/backend-next/src/modules/flash/public.ts",
         "packages/backend-next/src/platform/database/flash.ts",
         "packages/backend-next/src/composition/flash-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/flash/crud.test.ts",
@@ -3914,10 +4087,14 @@
         "scripts/flash-contract.test.mjs",
         "packages/backend-next/test/unit/config.test.ts",
         "packages/backend-next/test/unit/http/api-endpoint.test.ts",
-        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+        "docs/superpowers/compatibility/flash/guest-gate-component.json",
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
       ],
-      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
-      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 FlashLikeは同期・isLiked読取・unique/FK/CASCADEのみ。like更新は#424。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+      "note": "#424: 通常HTTPのlike/unlike/featured/my/my-likes/search/users/flashsを実装。固定本家literal callback/FlashService/QueryService/Flash/FlashLike packerと実PGで一覧・検索・保存を比較。public/privateの一覧別条件、viewer有無、like再操作・count、語順/LIKE escape/空白、順位同点・offset・ID/date境界、認証/権限/移行済み順序と保存/削除/count失敗を確認。複数語検索は共通:searchの上書きをUF-027として引き継ぐ。countは本家同様非待機で保存と非原子的、失敗診断/終了drainのみ追加。UserLiteはidentity double、本家full Nest HTTP/Role cache/全UserLite・同時操作は未比較。親#191/#114全体は未完了。",
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299"
     },
     "packer:FlashEntityService": {
       "status": "partial",
@@ -3925,7 +4102,10 @@
         "packages/backend-next/src/modules/flash/public.ts",
         "packages/backend-next/src/platform/database/flash.ts",
         "packages/backend-next/src/composition/flash-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/modules/flash/lists-public.ts",
+        "packages/backend-next/src/platform/database/flash-lists.ts",
+        "packages/backend-next/src/composition/flash-lists-http.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/flash/crud.test.ts",
@@ -3939,10 +4119,14 @@
         "scripts/flash-contract.test.mjs",
         "packages/backend-next/test/unit/config.test.ts",
         "packages/backend-next/test/unit/http/api-endpoint.test.ts",
-        "docs/superpowers/compatibility/flash/guest-gate-component.json"
+        "docs/superpowers/compatibility/flash/guest-gate-component.json",
+        "packages/backend-next/test/unit/flash/lists.test.ts",
+        "packages/backend-next/test/integration/flash-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-flash.ts",
+        "docs/superpowers/compatibility/flash-lists/source-manifest.json"
       ],
-      "evidenceRevision": "2265ea58345dd42ed8a08a5e758df717dfa69460",
-      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 単一packのみ検証済み。packManyと一覧は#424。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。"
+      "evidenceRevision": "e4fab456a12b9a7d79a31212eb22544c51c14299",
+      "note": "#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest HTTP・UserLite全体とcache鮮度・Play実行、#191/#114全体は未完了。 #423は単一packの有限比較。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。 #424追記: 固定FlashEntityService.packManyを実PGへ接続し、featured/search/my/usersの一覧とviewer分岐を通常HTTPのbatch材料読取・純粋表示と比較。100件と1件のSQL数が有界なことも通常HTTPで検査。my-likesは固定FlashLike packManyからの個別packを比較。既存#423 receiptは不変の履歴であり、今回の比較へ付け替えない。全UserLite・Role cache・full Nest HTTPの一致は引き続き未測定。 docs/superpowers/compatibility/flash-lists/README.md"
     },
     "moderation-log-type:deleteFlash": {
       "status": "verified",

@@ -1,0 +1,30 @@
+{
+  "baseline": "161e8bb8f7d74a5fc976a34bc6188820314a9b02",
+  "scope": "Exact seven-path Flash expectation insertion on a durable baseline plus committed feature byte patches; no runtime or measurement replacement",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "379380436825fb1923b8eb5975599827e526c68061d0354eaeea74280a53dc69",
+      "currentSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5",
+      "patches": [
+        {
+          "offset": 3602,
+          "previous": "",
+          "insert": "\t\t'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',\n"
+        }
+      ]
+    }
+  },
+  "baselineSha256": "249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a",
+  "predecessorPatches": [
+    {
+      "offset": 2559,
+      "previous": "\t\t'/api/users/update-memo', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n",
+      "insert": "\t\t'/api/users/update-memo', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n"
+    },
+    {
+      "offset": 4806,
+      "previous": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',\n",
+      "insert": "\t\t'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete', '/api/i/favorites',\n"
+    }
+  ]
+}

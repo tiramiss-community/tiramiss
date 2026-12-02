@@ -1,0 +1,29 @@
+✔ admin invite observations use exact pinned sources, inputs and all cases (93.814648ms)
+✔ admin invite receipt binds all implementation inputs and original run logs (9.999625ms)
+✔ original admin invite measurement retains original input bytes and logs (2.443646ms)
+✔ Flash observations bind exact pinned endpoint/packer/entity source and the entire corpus (55.550674ms)
+✔ Flash additions preserve exact measured predecessors and reject unrecorded drift on every read (21.59016ms)
+✔ Flash verification retains successful measurements, logs and exact current product inputs (9.880991ms)
+✔ R1 archive retains the immutable original evidence without rebinding it to later measurements (63.534576ms)
+✔ guest source observations record successful calls and reject unexpected exception fixtures (1.91024ms)
+✔ review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts (1.686883ms)
+✔ seven explicit Flash route expectations preserve immutable composition shared-component (13.604076ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites (4.743534ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites-and-admin (5.72527ms)
+✔ Flash list comparison binds the 12 exact pinned source files (51.447099ms)
+✔ Flash lists preserve exact previous measured inputs and reject unrecorded drift (14.590099ms)
+✔ Flash list receipt binds real successful runs and their exact product inputs (2.078531ms)
+✔ review corrections preserve exact measured product and composition predecessors (47.231315ms)
+✔ the original product and composition measurements remain tied to their original bytes (9.115314ms)
+✔ Web review verification retains actual successful logs and explicitly bounded conclusions (0.838391ms)
+✔ invite corpus and observations retain the exact pinned source and cases (177.733389ms)
+✔ invite receipt binds measured input and every preserved log (12.136614ms)
+✔ initial invite measurement keeps exact original input bytes and logs (2.373083ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.989221

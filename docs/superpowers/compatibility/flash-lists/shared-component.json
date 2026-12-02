@@ -1,0 +1,43 @@
+{
+  "baseline": "161e8bb8f7",
+  "scope": "Issue #424 Flash route composition and seven-path HTTP registration expectation; preserves measured product/test inputs without rebinding evidence",
+  "files": {
+    "packages/backend-next/src/composition/flash-http.ts": {
+      "previousSha256": "a47cf27e56e5fe3dbc59c36677981a8f45d623a301007970f88a54d040d217c1",
+      "currentSha256": "158f88273a95282958292f2385b61b498ea665609f0dfe77c58c5437b87461f3",
+      "patches": [
+        {
+          "offset": 133,
+          "previous": "",
+          "insert": "import { createFlashListsHttp } from './flash-lists-http.js';\n"
+        },
+        {
+          "offset": 924,
+          "previous": "",
+          "insert": "\tconst lists = createFlashListsHttp(resources, config);\n"
+        },
+        {
+          "offset": 3192,
+          "previous": "",
+          "insert": "\tapp.route('/', lists.app);\n"
+        },
+        {
+          "offset": 3250,
+          "previous": "",
+          "insert": "\t\tawait lists.idle();\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "249f92ea8001e4887902879dcee36ea0f56bb0d4abc1932a1eb13d17995c109a",
+      "currentSha256": "1e533638921d18dfd8a8adaee7b980e16fe0895592ec8dedf29cbb3221f86c3e",
+      "patches": [
+        {
+          "offset": 3548,
+          "previous": "",
+          "insert": "\t\t'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',\n"
+        }
+      ]
+    }
+  }
+}

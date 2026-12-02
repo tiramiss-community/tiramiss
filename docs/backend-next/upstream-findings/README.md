@@ -67,3 +67,5 @@
 | [UF-022](packages/backend/src/daemons/ServerStatsService.md) | `daemons/ServerStatsService.ts` | 計測 Promise の失敗が timer 呼出元で処理されない | 変えた（#467） | 未報告 |
 | [UF-023](packages/backend/src/server/api/stream/channels/user-list.md) | `server/api/stream/channels/user-list.ts` | membershipのprojectionにwithRepliesが含まれない | 引き継いだ（#458） | 未報告 |
 | [UF-025](packages/backend/src/queue/processors/CleanRemoteNotesProcessorService.md) | `queue/processors/CleanRemoteNotesProcessorService.ts` | 候補判定後の参照追加はCASCADE/SET NULL、最小timeout退避は11 rootを飛ばす | 引き継いだ（#515） | 未報告 |
+| [UF-027](packages/backend/src/core/FlashService.md) | `core/FlashService.ts` | Play 複数語検索のパラメーターが最後の語で上書きされる | 引き継いだ（#424） | 未報告 |
+| [UF-028](packages/backend/src/server/api/endpoints/flash/unlike.md) | `server/api/endpoints/flash/unlike.ts` | 同じ like の並行 unlike は削除0件でも count を減らす | 引き継いだ（#424） | 未報告 |

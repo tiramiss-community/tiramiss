@@ -1,0 +1,117 @@
+{
+  "previousRevision": "152db3f8b5ac9db8a6738a98adacf4594c777915",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamFullServerMeasured": false,
+  "integrationTests": 83,
+  "unitTests": 64,
+  "originalReceipts": {
+    "verification.json": "6a427687513b342a06061fe47418463c4f8be642e40bbb3fff85d63747ce7604",
+    "composition-verification.json": "0665a1490a5c1a4bda99d562f9508dbf9159d2762ac85841c552a15e3bbcd0ed"
+  },
+  "reviewFindings": {
+    "4764774784": "pinned double-decrement attested with deterministic PG/HTTP regression, preserved and UF-028 recorded",
+    "4764774796": "pinned parameter overwrite retained under GOALS/source parity; acceptance wording clarified in UF-027",
+    "4764774804": "explicit domain DTO mapping for lists/joined Flash/findLike, prototype/field regression",
+    "4764796475": "all list materials hydrated before conversion; my-likes HTTP query bound1/100 and selected/removed joined row viewer comparison"
+  },
+  "cleanClone": {
+    "command": "git clone --no-local --single-branch --branch feat/424-flash-list-like /home/osamu/develop/tiramiss /tmp/tiramiss-424-cleanclone",
+    "synthetic5d758Absent": true,
+    "synthetic1da8Absent": true,
+    "reconstructionBase": "161e8bb8f7d74a5fc976a34bc6188820314a9b02",
+    "note": "Corrected files overlaid onto fresh clone at previousRevision; no synthetic objects or other local refs were copied",
+    "contractTests": 18
+  },
+  "limitations": [
+    "No full upstream Nest HTTP or full UserLite/Role cache freshness parity",
+    "Selected joined values are retained; batch reads do not promise the same per-item read timing as source",
+    "The demonstrated concurrent unlike anomaly is preserved; other race patterns and replicas remain unmeasured"
+  ],
+  "inputs": {
+    "packages/backend-next/src/modules/flash/lists-public.ts": "73893624aeef79d95edd4730f34f7c20dc463351d1b3524d9e3cb1564a41d3e3",
+    "packages/backend-next/src/platform/database/flash-lists.ts": "236109a3c9fb917fb8d6c908fd33f943d225880df341196095cec8328a13a56d",
+    "packages/backend-next/test/integration/flash-lists.test.ts": "121fb95aff5ead5bd93210e66e1884b60f3a53fe07940dce2924c8048792c363",
+    "packages/backend-next/test/unit/flash/lists.test.ts": "061f12c587bd15494793a439b3efeef10e2d60d703b721e79adf2c0c5327d056",
+    "scripts/flash-lists-composition-contract.test.mjs": "f427c8a005f6756e46009812cec60c6e3e47d7166703b9c0e221dda7a66d8628",
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites.json": "f18108d46cc4cfe6b5f962476b200ecc71ecb7fdd431f8f3c8cf8e5a07ccb6bf",
+    "docs/superpowers/compatibility/flash-lists/composition-with-favorites-and-admin.json": "a9cee4e29f151108ad59c32a528318a67eef8e6b2d4d93eb2d3ad33beffd5d39",
+    "scripts/compatibility-inputs/flash-lists-with-favorites.json": "43e4723ddc08ca321d8da7f89fa28671422b96deecdc1277f40fe1ef6b4bc0a3",
+    "scripts/compatibility-inputs/flash-lists-with-favorites-and-admin.json": "303ba8663ae70b2dc0fb0c9fff5fb663533c74c846e70895ade0e8967b873098",
+    "packages/backend-next/test/integration/flash-unlike-concurrency.test.ts": "bedebf2cc2ef1ac8173fb1ce332256906f8f023379db9776d93ba397b22d19e7",
+    "scripts/flash-lists-review-contract.test.mjs": "7bdc9b22e41d5f557e1082bdc73cc52c8de6d93b369f103d5e45d7c8414c65bd",
+    "docs/superpowers/compatibility/flash-lists/review-component.json": "41a3f1e464477225adaf7744475329091168953a6997932322f7533ed349973b",
+    "scripts/compatibility-inputs/flash-lists-review.json": "8681609789d713587a5c6a50cefaa3d5ccd5249b75ac5eb5f3101b7121c8128c"
+  },
+  "runs": [
+    {
+      "name": "review-build",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.json",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-build.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "review-typecheck",
+      "command": "node_modules/.bin/tsc6 -p packages/backend-next/tsconfig.test.json --noEmit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-typecheck.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "review-unit",
+      "command": "backend-next vitest test/unit/flash test/unit/composition/http-app.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-unit.log",
+      "logSha256": "3b01ddb23ea9e859567c8a1071e65a909fed574bc7ea40e5be10b79dff6a9c02"
+    },
+    {
+      "name": "review-integration",
+      "command": "PG25424/Redis26424 backend-next vitest integration flash-lists + flash + flash-unlike-concurrency",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-integration.log",
+      "logSha256": "e3b4d9d3fd5c04b14c870d168b75e1653a7bec030e7f4eac827170cf1c01ba87"
+    },
+    {
+      "name": "review-clean-clone",
+      "command": "fresh single-branch no-local clone without synthetic objects: node --test Flash/composition/review/invites contracts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-clean-clone.log",
+      "logSha256": "bab86f37491d330a48c1876d643d802f15b7131ea1a896bf00ae28dfff32a580"
+    },
+    {
+      "name": "review-shipping",
+      "command": "node scripts/check-shipping.mjs --base 161e8bb8f7",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-shipping.log",
+      "logSha256": "391286192a692858e29dc4d06190e836a861666dadc1188a1e58cd4998494b13"
+    },
+    {
+      "name": "review-combined-unit",
+      "command": "isolated combined1da8a3d07a + current review corrections: unit Flash/composition",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-combined-unit.log",
+      "logSha256": "0dcc6ab3f79b1a6a08a52f20d924829d552e3a7dabb24a67df8fa1f6dd539fa3"
+    },
+    {
+      "name": "review-combined-contracts",
+      "command": "isolated combined1da8a3d07a + current review corrections: Flash/review/composition/invites/admin-invites contracts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-combined-contracts.log",
+      "logSha256": "b4bacc7c56807b9db2fc3dbe32e991b4b8b6220d0db4144e597d5efff25389ac"
+    }
+  ],
+  "history": [
+    {
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-dto-red.log",
+      "exitCode": 1,
+      "reason": "New boundary regression first observed MiFlash Entity prototype before mapping"
+    },
+    {
+      "log": "docs/superpowers/compatibility/flash-lists/logs/review-unlike-fixture-failure.log",
+      "exitCode": 1,
+      "reason": "Initial regression fixture exceeded existing token varchar length; fixture corrected before measuring source race"
+    }
+  ],
+  "combinedUnitTests": 64,
+  "combinedContractTests": 21
+}

@@ -293,7 +293,17 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (cancelled) {
 			throw timeout;
 		}
-		await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
+		if (lostQueue !== undefined) {
+			throw new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });
+		}
+		try {
+			await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
+		} catch (error) {
+			if (lostQueue !== undefined) {
+				throw new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });
+			}
+			throw error;
+		}
 		const jobs = createBusinessJobProducers(producer, definitions, jobConfig);
 		const announcementArchives = createAnnouncementArchives({
 			...createAnnouncementArchiveStore(dataSource.manager), schedule: jobs.scheduleAnnouncementArchive, now: () => new Date(),

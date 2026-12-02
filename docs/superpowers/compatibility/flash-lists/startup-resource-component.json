@@ -1,0 +1,17 @@
+{
+  "baseline": "5a7f15d2807dfea8b2d4de37671cf8b1c491465b",
+  "scope": "Typed startup queue loss across initial scheduler registration; exact product predecessor preserved",
+  "files": {
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "41d730b5c0436f31f75050328813de8b3796e3000e706f68a6b4f4fa7c98bd92",
+      "currentSha256": "6fc6f6ac090dab3181f43eec447f15e2ee6153f93e4b6552c2c649d13ac2f3d3",
+      "patches": [
+        {
+          "offset": 12629,
+          "previous": "\t\tawait producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);\n",
+          "insert": "\t\tif (lostQueue !== undefined) {\n\t\t\tthrow new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });\n\t\t}\n\t\ttry {\n\t\t\tawait producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);\n\t\t} catch (error) {\n\t\t\tif (lostQueue !== undefined) {\n\t\t\t\tthrow new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });\n\t\t\t}\n\t\t\tthrow error;\n\t\t}\n"
+        }
+      ]
+    }
+  }
+}

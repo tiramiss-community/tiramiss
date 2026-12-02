@@ -1,0 +1,33 @@
+✔ Flash observations bind exact pinned endpoint/packer/entity source and the entire corpus (52.640162ms)
+✔ Flash additions preserve exact measured predecessors and reject unrecorded drift on every read (15.130824ms)
+✔ Flash verification retains successful measurements, logs and exact current product inputs (5.071492ms)
+✔ R1 archive retains the immutable original evidence without rebinding it to later measurements (62.29066ms)
+✔ guest source observations record successful calls and reject unexpected exception fixtures (1.291925ms)
+✔ review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts (1.20285ms)
+✔ seven explicit Flash route expectations preserve immutable composition shared-component (10.625397ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites (4.973355ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites-and-admin (5.640779ms)
+✔ Flash list comparison binds the 12 exact pinned source files (52.478103ms)
+✔ Flash lists preserve exact previous measured inputs and reject unrecorded drift (2.710339ms)
+✔ Flash list receipt binds real successful runs and their exact product inputs (1.951948ms)
+✔ review corrections preserve exact measured product and composition predecessors (47.4348ms)
+✔ the original product and composition measurements remain tied to their original bytes (1.406651ms)
+✔ Web review verification retains actual successful logs and explicitly bounded conclusions (1.453019ms)
+✔ invite corpus and observations retain the exact pinned source and cases (150.11578ms)
+✔ invite receipt binds measured input and every preserved log (4.830196ms)
+✔ initial invite measurement keeps exact original input bytes and logs (3.140537ms)
+✔ remote cleanup observations bind fixed source and all finite fixture cases (18.142556ms)
+✔ remote cleanup preserves only exact shared predecessors and rejects further input drift (1.888435ms)
+✔ remote cleanup measured inputs and successful logs remain tied to the immutable product revision (74.472091ms)
+✔ cleanup CI mock updates preserve exactly three historical test inputs (0.668678ms)
+✔ cleanup CI validation keeps the runtime receipt and full isolated unit result distinct (1.393557ms)
+✔ cleanup payload metadata preserves exact runtime and affected test predecessors (0.801174ms)
+✔ cleanup payload version validation keeps pinned source observations unchanged and binds fresh runs (1.454379ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.236189
