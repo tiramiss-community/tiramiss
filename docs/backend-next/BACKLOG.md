@@ -87,6 +87,8 @@ chartの未決事項は [200-chart-storage-contract · #273](https://github.com/
 
 [132-data-authority · #132](https://github.com/tiramiss-community/tiramiss/issues/132) → [133-selected-rebuild · #133](https://github.com/tiramiss-community/tiramiss/issues/133) は投稿派生値・検索・TL・chartの正本と通常更新/保持を比較し、既存担当で充足しない最初の具体対象を確定して実装する。本家のresyncCharts（Drive・Notes・Users）と追加保守を区別し、履歴再現・Redis全損復旧など新保証や汎用再構築を追加しない。
 
+2026-12-02: #132 は PR #611 でマージ・CLOSED済み。[#133 の対応レビュー](selected-maintenance-133.md)は全5候補を既存担当へ対応付け、追加の専用再構築対象なしを確定した。元snapshotの #133 waiting は当時の履歴として保持し、現在の選定ではこの結論を優先する。#133 は対応レビューで閉じられるが、親 #131・chart 保守 #200/#478・切替 #139 の完成は示さない。
+
 - #115は初期Roleの限定範囲完了だが管理上OPENを維持し、残Role APIは #181 で追跡する。
 - #122は通常3 handlerの限定成果を継承する。残る通常業務・定期ジョブが未完了であり、queue名の登録を完成としない。
 - #124/#163/#164/#165はCLOSEDの限定成果をそのまま保持し、今回の再編で再開しない。
