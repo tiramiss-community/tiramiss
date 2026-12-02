@@ -9,6 +9,7 @@ import type { AccessCredential } from './credential.js';
 /** 本家endpoint metaのうち、共通gateが判定する項目。 */
 export interface AccessRequirement {
 	readonly requireCredential?: boolean;
+	readonly secure?: boolean;
 	readonly requireModerator?: boolean;
 	readonly requireAdmin?: boolean;
 	readonly kind?: string;

@@ -1,0 +1,546 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/sw/register.ts",
+      "gitBlob": "e0067a6168d22009e21de8b59de83f2a74d6433b",
+      "sha256": "47af6e587df42f81b0aa3ac87a8099dbb076c3d409aa3bb6c6cc27f56db8cef7"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/sw/show-registration.ts",
+      "gitBlob": "797e4fd34d0d30b68f0a44238a2e3c5968ec2e86",
+      "sha256": "e544c648edd17c803e6d7ad09efa9fd57652b92d0fbe09a2d1a2c1e988abd78c"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/sw/update-registration.ts",
+      "gitBlob": "839a07c770b04fe1ff9a7c200a06c1107fbc406f",
+      "sha256": "8d1b19030e5bfcaa282324737d0a90f9b222a55c7a0796a07572ba4189441b0d"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/sw/unregister.ts",
+      "gitBlob": "0acf31d59fdb7a2c57bbc4505404c139a526f376",
+      "sha256": "1a6adbeae7f87a22b7f0fd416fd2d9d0842af8ad3b312ab20836cd27cadfd94d"
+    },
+    {
+      "path": "packages/backend/src/core/PushNotificationService.ts",
+      "gitBlob": "95f0ac8ae610f8466eb3286a54cef3d79d373ba6",
+      "sha256": "fd8324305a32da5c51976fc2e4a0856eb5cd791fb393f1251952afe35c9b3269"
+    },
+    {
+      "path": "packages/backend/src/models/SwSubscription.ts",
+      "gitBlob": "a95aede44f23b3861ff2c60ee6a26553865ddb1e",
+      "sha256": "254158f8aa3ce243307a6cefec0f3da4c5d8c0635b92f7d28b527c15bef2804d"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "gitBlob": "986949f1f21b0ee12eeaf609a3079f12016466a8",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    },
+    {
+      "path": "packages/backend/src/misc/cache.ts",
+      "gitBlob": "936b049f0063a02057a33f0377114b8edbbbd612",
+      "sha256": "99ea27bbf1287bbc6b2fc08fb7ce083395f30cdca7d6f5d9aca6048d5d9ef95c"
+    }
+  ],
+  "corpusSha256": "004a23fe305ca4409a53336a18a95bf466e4a6e6e263f45b022953ab5e9fffeb",
+  "doubles": [
+    "Endpoint callbacks extracted verbatim from fixed Git blobs; repositories use in-memory rows; ID and Meta fixed; refresh recorded. Input validation uses source paramDef and AJV. HTTP auth and PostgreSQL/Redis are verified separately."
+  ],
+  "access": {
+    "register": {
+      "requireCredential": true,
+      "secure": true
+    },
+    "show-registration": {
+      "requireCredential": true,
+      "secure": true
+    },
+    "update-registration": {
+      "requireCredential": true,
+      "secure": true
+    },
+    "unregister": {
+      "requireCredential": false,
+      "secure": false
+    }
+  },
+  "cases": [
+    {
+      "id": "register-default",
+      "result": {
+        "state": "subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "new",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": false
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "register-read",
+      "result": {
+        "state": "subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": true
+      },
+      "rows": [
+        {
+          "id": "new",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "register-duplicate-preserves-read",
+      "result": {
+        "state": "already-subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": true
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "register-other-key",
+      "result": {
+        "state": "subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "new",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "new",
+          "publickey": "pub",
+          "sendReadMessage": false
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "register-http",
+      "error": {
+        "code": "INVALID_ENDPOINT",
+        "id": "4432adbe-17c0-4f9f-b43c-9ceb2f8910fe"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "register-credentials",
+      "error": {
+        "code": "INVALID_ENDPOINT",
+        "id": "4432adbe-17c0-4f9f-b43c-9ceb2f8910fe"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "register-malformed",
+      "error": {
+        "code": "INVALID_ENDPOINT",
+        "id": "4432adbe-17c0-4f9f-b43c-9ceb2f8910fe"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "register-username",
+      "error": {
+        "code": "INVALID_ENDPOINT",
+        "id": "4432adbe-17c0-4f9f-b43c-9ceb2f8910fe"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "register-https-port",
+      "result": {
+        "state": "subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example:8443/a#hash",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "new",
+          "userId": "alice",
+          "endpoint": "https://push.example:8443/a#hash",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": false
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "register-type",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "register-missing",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "show-found",
+      "result": {
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": true
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "show-other-user",
+      "result": null,
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "show-arbitrary-string",
+      "result": null,
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "show-type",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [],
+      "refreshes": []
+    },
+    {
+      "id": "update-read",
+      "result": {
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": false
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "update-omitted",
+      "result": {
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": true
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "update-unknown",
+      "error": {
+        "code": "NO_SUCH_REGISTRATION",
+        "id": " b09d8066-8064-5613-efb6-0e963b21d012"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "update-type",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "unregister-authenticated",
+      "result": null,
+      "rows": [
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "unregister-guest",
+      "result": null,
+      "rows": [
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "id": "unregister-mismatch",
+      "result": null,
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "unregister-unknown-url",
+      "result": null,
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "unregister-missing-secret",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "old",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "bobsub",
+          "userId": "bob",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": true
+        },
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": []
+    },
+    {
+      "id": "register-ignores-extra-identity",
+      "result": {
+        "state": "subscribed",
+        "key": "vapid-key",
+        "userId": "alice",
+        "endpoint": "https://push.example/sub",
+        "sendReadMessage": false
+      },
+      "rows": [
+        {
+          "id": "new",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "secret",
+          "publickey": "pub",
+          "sendReadMessage": false
+        }
+      ],
+      "refreshes": [
+        "alice"
+      ]
+    },
+    {
+      "id": "unregister-ignores-extra-identity",
+      "result": null,
+      "rows": [
+        {
+          "id": "different",
+          "userId": "alice",
+          "endpoint": "https://push.example/sub",
+          "auth": "other",
+          "publickey": "pub",
+          "sendReadMessage": true
+        }
+      ],
+      "refreshes": [
+        "alice",
+        "bob"
+      ]
+    }
+  ]
+}

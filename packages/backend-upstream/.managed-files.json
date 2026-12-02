@@ -389,6 +389,7 @@
 	"src/models/ReversiGame.ts",
 	"src/models/Role.ts",
 	"src/models/RoleAssignment.ts",
+	"src/models/SwSubscription.ts",
 	"src/models/SystemAccount.ts",
 	"src/models/UsedUsername.ts",
 	"src/models/User.ts",

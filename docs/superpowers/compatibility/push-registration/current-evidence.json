@@ -1,0 +1,273 @@
+{
+  "issue": 372,
+  "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "forkBase": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "upstreamFullServerMeasured": false,
+  "sourceComparison": "26 fixed callbacks/schema/state/refresh observations; source and new cache classes in separate child processes against actual PG/Redis; fake clock advances memory TTL; actual Redis TTL and expiry checked",
+  "environment": {
+    "node": "26.4.0",
+    "pnpm": "12.9.1",
+    "composeProject": "codex-push372",
+    "postgresPort": 55472,
+    "redisPort": 56472
+  },
+  "counts": {
+    "fixedSource": 26,
+    "unit": 65,
+    "integration": 32,
+    "rootNearest": 6,
+    "upstreamSyncTests": 5
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "2d51e8591001bee260e8991247cb1ab93675542292b348fcbe1f40da2a2b129a",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "9150670ab0e4aba3ff6e856c2c887472bdcc811dc5670864b14d5288b863321c",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "e3de76011a4c48f6b9dd605890dd94fed399e8878b1715a8ab036513a4879340",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "afea2a89cc6654b963d8b6a4c3353fa7f90626299dae846c18bebb07e06d60b4",
+    "docs/superpowers/compatibility/push-registration/README.md": "6f7de255f94303be9d91f4cb7ed57d35018af383da4cc4fef31fd9f5abc49306",
+    "docs/superpowers/compatibility/push-registration/cache-source.json": "c7265166b1da1aa7fdd6947b2a9e7d94eacb359348d2b9525c8b7ade62da4d96",
+    "docs/superpowers/compatibility/push-registration/corpus.json": "004a23fe305ca4409a53336a18a95bf466e4a6e6e263f45b022953ab5e9fffeb",
+    "docs/superpowers/compatibility/push-registration/observations.json": "c1436fbf12775315ef0fac61bdb6c2b69a991b1f9d9433266e22a8352070803a",
+    "docs/superpowers/compatibility/push-registration/shared-component.json": "aad5e186fd140b3094f3d592452afdc54a0ed5d971bedccba2d9297a64baea26",
+    "docs/superpowers/compatibility/push-registration/source-probe.mjs": "1b5daa45dc4f87dddf231eb9ac4a892164defa1964a16a7f1446f09165a105de",
+    "packages/backend-next/src/composition/http-app.ts": "1411f8016102a3fe2440b17cd855338058fb7dcd6341ebf30c7db925f7c6009e",
+    "packages/backend-next/src/composition/push-registration-http.ts": "5f9ab64b1b62356e450882d7750cdec90207f606064b75b32fd023307b1de4bf",
+    "packages/backend-next/src/http/api-endpoint.ts": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+    "packages/backend-next/src/http/api-error.ts": "6d34984ac183c2ba5839a9e252a6ade2e2eeb93ae574c3f534aef85e23b1bd07",
+    "packages/backend-next/src/modules/access/authorize.ts": "9c9a1c1f94bfdc4ed26c3898f0d0a6fa1daabb7c8b3f9aa3b8a82b5104371ffe",
+    "packages/backend-next/src/modules/access/errors.ts": "8df0aa75345a58563244206c8604689bf5c606b2451192b9d9f023815069aaa2",
+    "packages/backend-next/src/modules/push-registration/public.ts": "7a8d3ac524d0a0205cfe73beaf8321a105c2ba5a023dceed93225d3e01addd43",
+    "packages/backend-next/src/platform/connect-resources.ts": "bd8a4bcccee75e02d73e6f95d903cbc7b28308824d47fd37e84f7ad01ed16649",
+    "packages/backend-next/src/platform/database/push-registration.ts": "d1f0312aba7dd2b8186b2f1a3b0711014aaaa33709b7d8e4a56bbc7959aeeb3e",
+    "packages/backend-next/src/platform/push-subscription-cache.ts": "fc72e2907a934cb86a66d7f3028fd7fdd70e5eabe61bc5775beec5daad628ec1",
+    "packages/backend-next/test/fixtures/push-registration/cache-worker.mjs": "6223f9fdc1ca07494b512850605c075b9dd5dca74f9e267f23b1bd98adfb9538",
+    "packages/backend-next/test/helpers/push-cache-process.ts": "ca4584da40b627b4f4e009a6347a6ba57c20ef2685174f92a398495cf7b03848",
+    "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f",
+    "packages/backend-next/test/package-imports.test.ts": "090244897b2eb55aff634a3ad679e946f994866b413a3a16fc82b49829871fc0",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "395d8099e654119dc18d5c082de898857c1dc6102ec44eb32303ac59acc6d7d0",
+    "packages/backend-next/test/unit/push-registration/cache.test.ts": "59848300a6607ffcec41b778b28bf5feca905dd100bf893bef5f5e70dd0100a7",
+    "packages/backend-next/test/unit/push-registration/registration.test.ts": "47c18b56413f8f54410700bce0a2d31a242f58ce6357376d841cb9e332c0a69c",
+    "packages/backend-next/test/unit/push-registration/secure.test.ts": "da9b20587060a59a73d97892303f3c482af32e57bb14847fc52ed17f40ba70c7",
+    "packages/backend-upstream/.managed-files.json": "177a79e46a0f05dd1371488c42ec4031ae04b5561aedd633695809da1fccb4d5",
+    "packages/backend-upstream/exports/entities.ts": "8d6032bf33ef51d661607e75a503b765fa5bce2d5c6bb72fd893246b7e3b22c7",
+    "packages/backend-upstream/src/models/SwSubscription.ts": "254158f8aa3ce243307a6cefec0f3da4c5d8c0635b92f7d28b527c15bef2804d",
+    "packages/backend-upstream/upstream-sync.json": "7487cef49ef96d6e0a396acf50b4f49c3c710a75116e6522b906226846cf647d",
+    "scripts/compatibility-inputs/push-registration.json": "5c691269dc039eef5db8cfb090a47d3ccb2bf582f71e284f569ea325a48d9f07",
+    "scripts/push-registration-contract.test.mjs": "8d7851106ce675b1e3f12ca73d613828de4d4f4501148ea493c7f5f5e5c2e96b"
+  },
+  "runs": [
+    {
+      "name": "pinned-build",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "pinned-typecheck",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "pinned-unit",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next test test/unit/push-registration test/unit/access test/unit/http/endpoint-access.test.ts test/unit/composition/http-app.test.ts test/package-imports.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-unit.log",
+      "logSha256": "acb439e7a5ff424ff5f185e39041724f39609b30830edd463c3e2f9642f1d29c",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "pinned-integration",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH BACKEND_NEXT_TEST_DB_PORT=55472 BACKEND_NEXT_TEST_REDIS_PORT=56472 pnpm --filter backend-next test:integration test/integration/push-registration.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-integration.log",
+      "logSha256": "5ae59041655633ff467849470d8e56de127a035695fd6b0c56ad2902cc2c5066",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "pinned-contract",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node --test scripts/push-registration-contract.test.mjs scripts/parallel-inputs-contract.test.mjs",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-contract.log",
+      "logSha256": "35647d3de8b6e385850ca2d63e8907d0b2a599ad12cf1b0d33b267e599311c1c",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "pinned-shipping",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node scripts/check-shipping.mjs --base b489f358a0",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/pinned-shipping.log",
+      "logSha256": "93787a39d2ce70bbd5956fe7608070fd1b475c249e69a4118e92df28f2e9b531",
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "sync",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-upstream sync:check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd",
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
+    },
+    {
+      "name": "upstream-test",
+      "command": "pnpm --filter backend-upstream test",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/upstream-test.log",
+      "logSha256": "f2fd5ec2c740a52121ba9c4df39aabc8e815d9bc5016742510091aa434742df5",
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "inventory-check",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/inventory-check.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/push-registration/source-probe.mjs --check",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/source.log",
+      "logSha256": "d30702ab8dc850a876bfd55fb3006d6356733d3a85a3cb607bc81c658bf8e0e3",
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
+    },
+    {
+      "name": "corrected-build",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
+    },
+    {
+      "name": "corrected-upstream-test",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-upstream test",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-upstream-test.log",
+      "logSha256": "d6967a67dc0679dca7cd6f275fe081455e4c8e30ecbf002078ce0be02bc4ff8f",
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
+    },
+    {
+      "name": "corrected-import-test",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node_modules/.bin/vitest run --config vitest.config.ts test/package-imports.test.ts",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-import-test.log",
+      "logSha256": "cf6cac8f1ff5ada6304a002a5522ca4ad28fa69c891cc0659020fd812ba15764",
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "packages/backend-next"
+    },
+    {
+      "name": "corrected-shipping",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH node scripts/check-shipping.mjs --base b489f358a0",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/push-registration/logs/corrected-shipping.log",
+      "logSha256": "93787a39d2ce70bbd5956fe7608070fd1b475c249e69a4118e92df28f2e9b531",
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
+    },
+    {
+      "name": "review-cleanup-typecheck",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH pnpm --filter backend-next typecheck",
+      "cwd": ".",
+      "exitCode": 0,
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "inputSnapshot": {
+        "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f"
+      },
+      "log": "docs/superpowers/compatibility/push-registration/logs/review-cleanup-typecheck.log",
+      "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "review-cleanup-integration",
+      "command": "PATH=/tmp/node-v26.4.0-linux-x64/bin:$PATH BACKEND_NEXT_TEST_DB_PORT=55472 BACKEND_NEXT_TEST_REDIS_PORT=56472 pnpm --filter backend-next test:integration test/integration/push-registration.test.ts",
+      "cwd": ".",
+      "exitCode": 0,
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "inputSnapshot": {
+        "packages/backend-next/test/integration/push-registration.test.ts": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f"
+      },
+      "log": "docs/superpowers/compatibility/push-registration/logs/review-cleanup-integration.log",
+      "logSha256": "9b6dceded73e60df0f2434c88595a04032d1d30aca881ea8fedfb5e9d084f467"
+    }
+  ],
+  "history": [
+    {
+      "status": "FAIL_CORRECTED",
+      "log": "docs/superpowers/compatibility/push-registration/logs/initial-unit-failure.log",
+      "logSha256": "41203a72dc8fa74a95840ace4367d35e475c526c39a809dc9388b41a38639a32",
+      "detail": "Initial complete unit run: 6139 PASS, 1 failure (expected Entity metadata count 51 rather than new 52), 1 SKIP. Corrected count plus subscription cascade assertion; closest tests pass."
+    },
+    {
+      "status": "FAIL_RECORDED",
+      "detail": "Before own history binding: root contracts 622 PASS / 305 FAIL / 1 SKIP; new shared bytes rejected by existing exact input guards. Full log remains /tmp/push372-validation/contracts.log."
+    },
+    {
+      "status": "INTERRUPTED",
+      "detail": "Post-binding full unit/root reruns were stopped only in this worktree before the parent-requested conflict-avoiding import move. Final pinned closest tests/proofs pass. Final combined wide validation belongs to delivery parent."
+    },
+    {
+      "status": "FAIL_CORRECTED",
+      "log": "docs/superpowers/compatibility/push-registration/logs/initial-sync-failure.log",
+      "logSha256": "bce5d4178a915681a7405f8eeb25dbfd151d9341a5a91a4238690ef5f032e5c1",
+      "actualExitCode": 1,
+      "previouslyRecordedExitCode": 0,
+      "detail": "Generated SwSubscription.ts was inadvertently formatted after sync. A multi-command shell hid the failed sync status behind a later successful command. CI checks exposed the failure; restored via upstream sync and reran sync:check as an individually checked process. This entry corrects the earlier incorrect PASS claim."
+    }
+  ],
+  "limitations": [
+    "Full upstream Nest HTTP server was not started; callback/schema/repository doubles are explicit.",
+    "Outbound Push delivery and 410 expiry are #374; responsibility endpoint validation remains partial for its send-time branch.",
+    "No added instantaneous cross-process invalidation or stronger concurrent registration guarantees.",
+    "No SDK regeneration: old backend API metadata/paramDef/res unchanged.",
+    "No legacy backend migration checks: backend-next migration history and schema checks execute in real integration tests."
+  ],
+  "correctionScope": "Only machine-generated source formatting changed between the two runtime revisions. Original65/32 runtime comparisons retain their original input provenance; current source-byte compatibility is separately revalidated by sync, build, upstream safeguards and package-import tests.",
+  "reviewCleanupCorrection": {
+    "reviewComment": "https://github.com/tiramiss-community/tiramiss/pull/672#discussion_r4770257400",
+    "scope": "Test-only partial process startup cleanup. The first child is protected before starting the second; finally closes each acquired child. No production/runtime code changes.",
+    "inputSha256": "fe8be92304d0169b995fcf9f8e31cbef880f78d706c684083e56af3a7ae0eb3f",
+    "baseRevision": "4c1f3bfccf36244ff294deac3b15c59491f4b9eb"
+  }
+}

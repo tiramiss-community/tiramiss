@@ -52,6 +52,7 @@
 		"src/models/Flash.ts",
 		"src/models/FlashLike.ts",
 		"src/models/PromoRead.ts",
+		"src/models/SwSubscription.ts",
 		"src/models/NoteFavorite.ts",
 		"src/models/RegistrationTicket.ts"
 	],

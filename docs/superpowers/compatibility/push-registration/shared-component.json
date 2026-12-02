@@ -1,0 +1,231 @@
+{
+  "baseline": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "scope": "Issue #372 Web Push registration routes, optional secure gate, runtime subscription cache, Entity sync and finite inventory additions. Historical measurements retain their original inputs.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "ed4f57cbc2ce9757136a7bf8f2b7a2acb14560e3788b7efb758fadab7be26389",
+      "currentSha256": "2d51e8591001bee260e8991247cb1ab93675542292b348fcbe1f40da2a2b129a",
+      "patches": [
+        {
+          "offset": 104835,
+          "previous": "    {\"id\": \"entity:sw_subscription\", \"kind\": \"entity\", \"name\": \"sw_subscription\", \"source\": \"packages/backend/src/models/SwSubscription.ts\", \"line\": 1, \"domain\": \"notifications\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"entity:sw_subscription\", \"kind\": \"entity\", \"name\": \"sw_subscription\", \"source\": \"packages/backend/src/models/SwSubscription.ts\", \"line\": 1, \"domain\": \"notifications\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/push-registration/public.ts\", \"packages/backend-next/src/platform/database/push-registration.ts\", \"packages/backend-next/src/platform/push-subscription-cache.ts\", \"packages/backend-next/src/composition/push-registration-http.ts\", \"packages/backend-upstream/src/models/SwSubscription.ts\"], \"verification\": [\"packages/backend-next/test/unit/push-registration/registration.test.ts\", \"packages/backend-next/test/unit/push-registration/secure.test.ts\", \"packages/backend-next/test/integration/push-registration.test.ts\", \"docs/superpowers/compatibility/push-registration/README.md\", \"docs/superpowers/compatibility/push-registration/source-probe.mjs\", \"docs/superpowers/compatibility/push-registration/observations.json\"], \"note\": \"#372: fixed upstream Entity and registration/cache behavior compared using HTTP/PG/Redis and separate source/new cache processes. Push sending remains #374.\", \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        },
+        {
+          "offset": 546492,
+          "previous": "    {\"id\": \"responsibility:notifications-events-misc-domains:09\", \"kind\": \"responsibility\", \"name\": \"Web Push のエンドポイント検証(https のみ・認証情報禁止)\", \"source\": \"packages/backend/src/core/PushNotificationService.ts\", \"line\": 79, \"domain\": \"notifications\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:notifications-events-misc-domains:09\", \"kind\": \"responsibility\", \"name\": \"Web Push のエンドポイント検証(https のみ・認証情報禁止)\", \"source\": \"packages/backend/src/core/PushNotificationService.ts\", \"line\": 79, \"domain\": \"notifications\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/push-registration/public.ts\", \"packages/backend-next/src/platform/database/push-registration.ts\", \"packages/backend-next/src/platform/push-subscription-cache.ts\", \"packages/backend-next/src/composition/push-registration-http.ts\"], \"verification\": [\"packages/backend-next/test/unit/push-registration/registration.test.ts\", \"packages/backend-next/test/unit/push-registration/secure.test.ts\", \"packages/backend-next/test/integration/push-registration.test.ts\", \"docs/superpowers/compatibility/push-registration/README.md\", \"docs/superpowers/compatibility/push-registration/source-probe.mjs\", \"docs/superpowers/compatibility/push-registration/observations.json\"], \"note\": \"#372: registration HTTPS/no-credentials validation implemented and compared; send-time validation remains #374.\", \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        },
+        {
+          "offset": 548445,
+          "previous": "    {\"id\": \"responsibility:notifications-events-misc-domains:12\", \"kind\": \"responsibility\", \"name\": \"Web Push 購読キャッシュ(Redis+メモリ)\", \"source\": \"packages/backend/src/core/PushNotificationService.ts\", \"line\": 69, \"domain\": \"notifications\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}},\n",
+          "insert": "    {\"id\": \"responsibility:notifications-events-misc-domains:12\", \"kind\": \"responsibility\", \"name\": \"Web Push 購読キャッシュ(Redis+メモリ)\", \"source\": \"packages/backend/src/core/PushNotificationService.ts\", \"line\": 69, \"domain\": \"notifications\", \"status\": \"verified\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/push-registration/public.ts\", \"packages/backend-next/src/platform/database/push-registration.ts\", \"packages/backend-next/src/platform/push-subscription-cache.ts\", \"packages/backend-next/src/composition/push-registration-http.ts\"], \"verification\": [\"packages/backend-next/test/unit/push-registration/registration.test.ts\", \"packages/backend-next/test/unit/push-registration/secure.test.ts\", \"packages/backend-next/test/integration/push-registration.test.ts\", \"docs/superpowers/compatibility/push-registration/README.md\", \"docs/superpowers/compatibility/push-registration/source-probe.mjs\", \"docs/superpowers/compatibility/push-registration/observations.json\"], \"note\": \"#372: fixed upstream Entity and registration/cache behavior compared using HTTP/PG/Redis and separate source/new cache processes. Push sending remains #374.\", \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f0a525e70609e67157afb6b13b7fb006b557845b85ddcbf88caec4b8ae2fb99b",
+      "currentSha256": "9150670ab0e4aba3ff6e856c2c887472bdcc811dc5670864b14d5288b863321c",
+      "patches": [
+        {
+          "offset": 292994,
+          "previous": "    {\"id\":\"api:sw/register\",\"name\":\"sw/register\",\"source\":\"packages/backend/src/server/api/endpoints/sw/register.ts\",\"line\":1,\"registryLine\":386,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:sw/show-registration\",\"name\":\"sw/show-registration\",\"source\":\"packages/backend/src/server/api/endpoints/sw/show-registration.ts\",\"line\":1,\"registryLine\":387,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:sw/unregister\",\"name\":\"sw/unregister\",\"source\":\"packages/backend/src/server/api/endpoints/sw/unregister.ts\",\"line\":1,\"registryLine\":388,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:sw/update-registration\",\"name\":\"sw/update-registration\",\"source\":\"packages/backend/src/server/api/endpoints/sw/update-registration.ts\",\"line\":1,\"registryLine\":389,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:sw/register\",\"name\":\"sw/register\",\"source\":\"packages/backend/src/server/api/endpoints/sw/register.ts\",\"line\":1,\"registryLine\":386,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n    {\"id\":\"api:sw/show-registration\",\"name\":\"sw/show-registration\",\"source\":\"packages/backend/src/server/api/endpoints/sw/show-registration.ts\",\"line\":1,\"registryLine\":387,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n    {\"id\":\"api:sw/unregister\",\"name\":\"sw/unregister\",\"source\":\"packages/backend/src/server/api/endpoints/sw/unregister.ts\",\"line\":1,\"registryLine\":388,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n    {\"id\":\"api:sw/update-registration\",\"name\":\"sw/update-registration\",\"source\":\"packages/backend/src/server/api/endpoints/sw/update-registration.ts\",\"line\":1,\"registryLine\":389,\"kind\":\"api\",\"domain\":\"notifications\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        },
+        {
+          "offset": 411687,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:sw_subscription\",\"kind\":\"entity\",\"name\":\"sw_subscription\",\"source\":\"packages/backend/src/models/SwSubscription.ts\",\"line\":1,\"domain\":\"notifications\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"entity:sw_subscription\",\"kind\":\"entity\",\"name\":\"sw_subscription\",\"source\":\"packages/backend/src/models/SwSubscription.ts\",\"line\":1,\"domain\":\"notifications\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\",\"packages/backend-upstream/src/models/SwSubscription.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed upstream Entity and registration/cache behavior compared using HTTP/PG/Redis and separate source/new cache processes. Push sending remains #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        },
+        {
+          "offset": 953871,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:notifications-events-misc-domains:09\",\"kind\":\"responsibility\",\"name\":\"Web Push のエンドポイント検証(https のみ・認証情報禁止)\",\"source\":\"packages/backend/src/core/PushNotificationService.ts\",\"line\":79,\"domain\":\"notifications\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"responsibility:notifications-events-misc-domains:09\",\"kind\":\"responsibility\",\"name\":\"Web Push のエンドポイント検証(https のみ・認証情報禁止)\",\"source\":\"packages/backend/src/core/PushNotificationService.ts\",\"line\":79,\"domain\":\"notifications\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: registration HTTPS/no-credentials validation implemented and compared; send-time validation remains #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        },
+        {
+          "offset": 955754,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:notifications-events-misc-domains:12\",\"kind\":\"responsibility\",\"name\":\"Web Push 購読キャッシュ(Redis+メモリ)\",\"source\":\"packages/backend/src/core/PushNotificationService.ts\",\"line\":69,\"domain\":\"notifications\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:notifications-events-misc-domains:12\",\"kind\":\"responsibility\",\"name\":\"Web Push 購読キャッシュ(Redis+メモリ)\",\"source\":\"packages/backend/src/core/PushNotificationService.ts\",\"line\":69,\"domain\":\"notifications\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/push-registration/public.ts\",\"packages/backend-next/src/platform/database/push-registration.ts\",\"packages/backend-next/src/platform/push-subscription-cache.ts\",\"packages/backend-next/src/composition/push-registration-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/push-registration/registration.test.ts\",\"packages/backend-next/test/unit/push-registration/secure.test.ts\",\"packages/backend-next/test/integration/push-registration.test.ts\",\"docs/superpowers/compatibility/push-registration/README.md\",\"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\"docs/superpowers/compatibility/push-registration/observations.json\"],\"note\":\"#372: fixed upstream Entity and registration/cache behavior compared using HTTP/PG/Redis and separate source/new cache processes. Push sending remains #374.\",\"evidenceRevision\":\"5004b1d18ce671ab86f53bd18a5c3d7239897693\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "88ae622cc67b2e5f20c9fdbbdd525dc2c82310c2e26960fed6975b360c63c00c",
+      "currentSha256": "e3de76011a4c48f6b9dd605890dd94fed399e8878b1715a8ab036513a4879340",
+      "patches": [
+        {
+          "offset": 312841,
+          "previous": "| sw/register | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/register.ts#L1)  | — |\n| sw/show-registration | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/show-registration.ts#L1)  | — |\n| sw/unregister | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/unregister.ts#L1)  | — |\n| sw/update-registration | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/update-registration.ts#L1)  | — |\n",
+          "insert": "| sw/register | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/register.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n| sw/show-registration | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/show-registration.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n| sw/unregister | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/unregister.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n| sw/update-registration | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/sw/update-registration.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n"
+        },
+        {
+          "offset": 447523,
+          "previous": "| sw_subscription | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/SwSubscription.ts#L1)  | — |\n",
+          "insert": "| sw_subscription | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/SwSubscription.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [SwSubscription.ts](../../../../packages/backend-upstream/src/models/SwSubscription.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n"
+        },
+        {
+          "offset": 1024987,
+          "previous": "| Web Push のエンドポイント検証(https のみ・認証情報禁止) | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PushNotificationService.ts#L79)  | — |\n",
+          "insert": "| Web Push のエンドポイント検証(https のみ・認証情報禁止) | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PushNotificationService.ts#L79)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n"
+        },
+        {
+          "offset": 1027242,
+          "previous": "| Web Push 購読キャッシュ(Redis+メモリ)（監査: 曖昧） | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PushNotificationService.ts#L69)  | — |\n",
+          "insert": "| Web Push 購読キャッシュ(Redis+メモリ)（監査: 曖昧） | [通知・未読/既読・push](README.md#domain-notifications) / [#177](https://github.com/tiramiss-community/tiramiss/issues/177) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PushNotificationService.ts#L69)  | [public.ts](../../../../packages/backend-next/src/modules/push-registration/public.ts) / [push-registration.ts](../../../../packages/backend-next/src/platform/database/push-registration.ts) / [push-subscription-cache.ts](../../../../packages/backend-next/src/platform/push-subscription-cache.ts) / [push-registration-http.ts](../../../../packages/backend-next/src/composition/push-registration-http.ts) / [registration.test.ts](../../../../packages/backend-next/test/unit/push-registration/registration.test.ts) / [secure.test.ts](../../../../packages/backend-next/test/unit/push-registration/secure.test.ts) / [push-registration.test.ts](../../../../packages/backend-next/test/integration/push-registration.test.ts) / [README.md](../../../../docs/superpowers/compatibility/push-registration/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/push-registration/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/push-registration/observations.json) / 証跡参照revision: `5004b1d18ce671ab86f53bd18a5c3d7239897693` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "155ab841981712373e2a8be39ff969a8bb0c0daca9ba4af87a4b5c066c23190f",
+      "currentSha256": "afea2a89cc6654b963d8b6a4c3353fa7f90626299dae846c18bebb07e06d60b4",
+      "patches": [
+        {
+          "offset": 292316,
+          "previous": "",
+          "insert": "    \"api:sw/register\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/push-registration/public.ts\",\n        \"packages/backend-next/src/platform/database/push-registration.ts\",\n        \"packages/backend-next/src/platform/push-subscription-cache.ts\",\n        \"packages/backend-next/src/composition/push-registration-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/push-registration/registration.test.ts\",\n        \"packages/backend-next/test/unit/push-registration/secure.test.ts\",\n        \"packages/backend-next/test/integration/push-registration.test.ts\",\n        \"docs/superpowers/compatibility/push-registration/README.md\",\n        \"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\n        \"docs/superpowers/compatibility/push-registration/observations.json\"\n      ],\n      \"note\": \"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\n      \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"\n    },\n    \"api:sw/show-registration\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/push-registration/public.ts\",\n        \"packages/backend-next/src/platform/database/push-registration.ts\",\n        \"packages/backend-next/src/platform/push-subscription-cache.ts\",\n        \"packages/backend-next/src/composition/push-registration-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/push-registration/registration.test.ts\",\n        \"packages/backend-next/test/unit/push-registration/secure.test.ts\",\n        \"packages/backend-next/test/integration/push-registration.test.ts\",\n        \"docs/superpowers/compatibility/push-registration/README.md\",\n        \"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\n        \"docs/superpowers/compatibility/push-registration/observations.json\"\n      ],\n      \"note\": \"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\n      \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"\n    },\n    \"api:sw/update-registration\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/push-registration/public.ts\",\n        \"packages/backend-next/src/platform/database/push-registration.ts\",\n        \"packages/backend-next/src/platform/push-subscription-cache.ts\",\n        \"packages/backend-next/src/composition/push-registration-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/push-registration/registration.test.ts\",\n        \"packages/backend-next/test/unit/push-registration/secure.test.ts\",\n        \"packages/backend-next/test/integration/push-registration.test.ts\",\n        \"docs/superpowers/compatibility/push-registration/README.md\",\n        \"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\n        \"docs/superpowers/compatibility/push-registration/observations.json\"\n      ],\n      \"note\": \"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\n      \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"\n    },\n    \"api:sw/unregister\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/push-registration/public.ts\",\n        \"packages/backend-next/src/platform/database/push-registration.ts\",\n        \"packages/backend-next/src/platform/push-subscription-cache.ts\",\n        \"packages/backend-next/src/composition/push-registration-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/push-registration/registration.test.ts\",\n        \"packages/backend-next/test/unit/push-registration/secure.test.ts\",\n        \"packages/backend-next/test/integration/push-registration.test.ts\",\n        \"docs/superpowers/compatibility/push-registration/README.md\",\n        \"docs/superpowers/compatibility/push-registration/source-probe.mjs\",\n        \"docs/superpowers/compatibility/push-registration/observations.json\"\n      ],\n      \"note\": \"#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.\",\n      \"evidenceRevision\": \"5004b1d18ce671ab86f53bd18a5c3d7239897693\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
+      "currentSha256": "1411f8016102a3fe2440b17cd855338058fb7dcd6341ebf30c7db925f7c6009e",
+      "patches": [
+        {
+          "offset": 1655,
+          "previous": "",
+          "insert": "import { createPushRegistrationHttp } from './push-registration-http.js';\n"
+        },
+        {
+          "offset": 4585,
+          "previous": "",
+          "insert": "\t\t.route('/', createPushRegistrationHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-endpoint.ts": {
+      "previousSha256": "d75a180325ca8306ebe9ed71f1408c22ab28167915d762caa63a1dade8e4e8c5",
+      "currentSha256": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+      "patches": [
+        {
+          "offset": 2672,
+          "previous": "",
+          "insert": "\t\t\t\tif (endpoint.access.secure && !credential?.native) {\n\t\t\t\t\tthrow new AccessDenied('ACCESS_DENIED');\n\t\t\t\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-error.ts": {
+      "previousSha256": "2161d5e01366ed1e2c16552af674c9a6ba5091c8109768f0c9ecda9375a32ae6",
+      "currentSha256": "6d34984ac183c2ba5839a9e252a6ade2e2eeb93ae574c3f534aef85e23b1bd07",
+      "patches": [
+        {
+          "offset": 1044,
+          "previous": "",
+          "insert": "\tACCESS_DENIED: { message: 'Access denied.', code: 'ACCESS_DENIED', id: '56f35758-7dd5-468b-8439-5d6fb8ec9b8e' },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/access/authorize.ts": {
+      "previousSha256": "88ddaae296231983e71461486cd3e9d6ed3703b0e5e8d0e4c4f79d69d2a953f3",
+      "currentSha256": "9c9a1c1f94bfdc4ed26c3898f0d0a6fa1daabb7c8b3f9aa3b8a82b5104371ffe",
+      "patches": [
+        {
+          "offset": 406,
+          "previous": "",
+          "insert": "\treadonly secure?: boolean;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/access/errors.ts": {
+      "previousSha256": "03e467ef15e3d7a2ca34e89c808a5092bf2e4616fcda4e9e00e84ae4f78ee013",
+      "currentSha256": "8df0aa75345a58563244206c8604689bf5c606b2451192b9d9f023815069aaa2",
+      "patches": [
+        {
+          "offset": 162,
+          "previous": "",
+          "insert": "\t| 'ACCESS_DENIED'\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "6fc6f6ac090dab3181f43eec447f15e2ee6153f93e4b6552c2c649d13ac2f3d3",
+      "currentSha256": "bd8a4bcccee75e02d73e6f95d903cbc7b28308824d47fd37e84f7ad01ed16649",
+      "patches": [
+        {
+          "offset": 849,
+          "previous": "",
+          "insert": "import { createPushSubscriptionCache } from './push-subscription-cache.js';\nimport { createPushRegistrationStore } from './database/push-registration.js';\n\n"
+        },
+        {
+          "offset": 15290,
+          "previous": "",
+          "insert": "\t\tconst pushSubscriptions = createPushSubscriptionCache({ redis, read: userId => createPushRegistrationStore(dataSource.manager).findAll({ userId }) });\n\t\tscope.defer(pushSubscriptions.close);\n"
+        },
+        {
+          "offset": 23929,
+          "previous": "",
+          "insert": "\t\t\tpushSubscriptions,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "42d0cfa86befd13c04bc292bded59d4ce4d0f102131ddd1a85d088e122cab5f5",
+      "currentSha256": "090244897b2eb55aff634a3ad679e946f994866b413a3a16fc82b49829871fc0",
+      "patches": [
+        {
+          "offset": 6912,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(51);\n",
+          "insert": "\tconst subscription = source.getMetadata('MiSwSubscription');\n\texpect(subscription.tableName).toBe('sw_subscription');\n\texpect(subscription.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');\n\texpect(source.entityMetadatas).toHaveLength(52);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "c2b4b9ebae9b24b1346e45dc571a4915bc3ec9ea92e35fba0dd1c1307e2c33e7",
+      "currentSha256": "395d8099e654119dc18d5c082de898857c1dc6102ec44eb32303ac59acc6d7d0",
+      "patches": [
+        {
+          "offset": 2559,
+          "previous": "\t\t'/api/users/update-memo', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n",
+          "insert": "\t\t'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "ac75ed92fe44a61c0415fe502f94f0dffc04ce4cffe9936cc315f6a86fafe7cd",
+      "currentSha256": "177a79e46a0f05dd1371488c42ec4031ae04b5561aedd633695809da1fccb4d5",
+      "patches": [
+        {
+          "offset": 17890,
+          "previous": "",
+          "insert": "\t\"src/models/SwSubscription.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "d509b38c7cf04277da57ad92f5a4a4b98faca027031afac1e4cc82107a03a62e",
+      "currentSha256": "8d6032bf33ef51d661607e75a503b765fa5bce2d5c6bb72fd893246b7e3b22c7",
+      "patches": [
+        {
+          "offset": 2973,
+          "previous": "",
+          "insert": "import { MiSwSubscription } from '../src/models/SwSubscription.js';\n"
+        },
+        {
+          "offset": 3181,
+          "previous": "export { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiNoteFavorite, MiRegistrationTicket };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiNoteFavorite, MiRegistrationTicket];\n",
+          "insert": "export { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "a9631be4cb18db748c6e0c68b7cb6b52bda4031d8d88a8fdaa3d43395c31215e",
+      "currentSha256": "7487cef49ef96d6e0a396acf50b4f49c3c710a75116e6522b906226846cf647d",
+      "patches": [
+        {
+          "offset": 1549,
+          "previous": "",
+          "insert": "\t\t\"src/models/SwSubscription.ts\",\n"
+        }
+      ]
+    }
+  }
+}

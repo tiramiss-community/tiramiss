@@ -27,6 +27,7 @@ import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
+import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createFlashHttp } from './flash-http.js';
 import { createPagesHttp } from './pages-http.js';
 import { createDriveFileMutationsHttp } from './drive-file-update-http.js';
@@ -70,6 +71,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', createPushRegistrationHttp(resources, config))
 		.route('/', createInvitesHttp(resources, config))
 		.route('/', adminInvites.app)
 		.route('/', createPromoHttp(resources, config))

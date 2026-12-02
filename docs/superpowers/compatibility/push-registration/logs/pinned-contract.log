@@ -1,0 +1,14 @@
+✔ independently measured transitions reconstruct the common input and each included component (3.415483ms)
+✔ unrecorded changes remain visible on individual and combined results (0.923814ms)
+✔ historical readers retain the text representation for UTF-8 inputs (0.301451ms)
+✔ a recorded shortcut across merge bases preserves the intermediate measured input (0.68994ms)
+✔ Web Push registration fixture remains bound to the fixed source and complete input corpus (551.262596ms)
+✔ Web Push shared input records restore exact historical bytes and preserve unknown changes (141.786712ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 768.702622

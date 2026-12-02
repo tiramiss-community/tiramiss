@@ -59,6 +59,9 @@ export function createApiEndpoints(options: ApiEndpointsOptions): Hono {
 			}
 
 			try {
+				if (endpoint.access.secure && !credential?.native) {
+					throw new AccessDenied('ACCESS_DENIED');
+				}
 				if (credential === null) {
 					await endpoint.limitGuest?.(readApiClientIp(context));
 				}

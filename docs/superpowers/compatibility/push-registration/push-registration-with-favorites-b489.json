@@ -1,0 +1,18 @@
+{
+  "baseline": "b489f358a065218a8dc443fbce2f9030d1363337",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact measured route expectation change on the same baseline with the #654 route present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5",
+      "currentSha256": "6edc7c34102cffabf37b62725da56c3afa4ac4c6e85a389650f9f5961fbe9cba",
+      "patches": [
+        {
+          "offset": 2593,
+          "previous": "",
+          "insert": "sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/"
+        }
+      ]
+    }
+  }
+}
