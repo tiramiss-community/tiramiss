@@ -6246,8 +6246,8 @@
         "scripts/admin-invites-contract.test.mjs",
         "docs/superpowers/compatibility/admin-invites/README.md"
       ],
-      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
-      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+      "evidenceRevision": "2444b3cd4338b7e6d601f9cc3520b7e440d8f8e5",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. R2 admin HTTP51 + predecessor invites59 (110), nearest unit30, build/typecheck/shipping PASS. Creation packMany user read failure preserves saved tickets and started audit while failing the response; successful creation keeps null relations. R1 immutable receipt/input archive retained. Exact favorites/admin combined route projection rejects drift. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
     },
     "api:admin/invite/list": {
       "status": "verified",
@@ -6263,8 +6263,8 @@
         "scripts/admin-invites-contract.test.mjs",
         "docs/superpowers/compatibility/admin-invites/README.md"
       ],
-      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
-      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+      "evidenceRevision": "2444b3cd4338b7e6d601f9cc3520b7e440d8f8e5",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. R2 admin HTTP51 + predecessor invites59 (110), nearest unit30, build/typecheck/shipping PASS. Creation packMany user read failure preserves saved tickets and started audit while failing the response; successful creation keeps null relations. R1 immutable receipt/input archive retained. Exact favorites/admin combined route projection rejects drift. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
     },
     "moderation-log-type:createInvitation": {
       "status": "verified",
@@ -6280,8 +6280,8 @@
         "scripts/admin-invites-contract.test.mjs",
         "docs/superpowers/compatibility/admin-invites/README.md"
       ],
-      "evidenceRevision": "753d08efbafe3bca46245b22e72adb6f9e1d397f",
-      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. Admin HTTP50 + predecessor invites59 (109), nearest unit29, build/typecheck/shipping PASS. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
+      "evidenceRevision": "2444b3cd4338b7e6d601f9cc3520b7e440d8f8e5",
+      "note": "#543: ordinary HTTP admin/invite create/list and createInvitation. Pinned literal endpoints/packer/ID/generator/ModerationLogService with real PG; source authorization fragment with explicit role facts, UserLite identity double. R2 admin HTTP51 + predecessor invites59 (110), nearest unit30, build/typecheck/shipping PASS. Creation packMany user read failure preserves saved tickets and started audit while failing the response; successful creation keeps null relations. R1 immutable receipt/input archive retained. Exact favorites/admin combined route projection rejects drift. Parallel insert partial success/no audit, full saved ticket audit payload, audit insert failure, date validation/past expiry, usedBy filtering/null ordering, offset and scope checked. Full upstream Nest HTTP and signup code consumption outside this bounded proof; parents #194/#114 remain open."
     }
   }
 }
