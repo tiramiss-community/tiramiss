@@ -12,6 +12,7 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const directory = 'docs/superpowers/compatibility/user-feeds/';
 const predecessor = JSON.parse(read(directory + 'predecessor.json'));
+const inventory = JSON.parse(read(directory + 'inventory-predecessor.json'));
 const receipt = JSON.parse(read(directory + 'results.json'));
 
 test('user feeds retain the fixed sources and successful current PostgreSQL/HTTP inputs', () => {
@@ -42,7 +43,7 @@ test('user feeds retain the fixed sources and successful current PostgreSQL/HTTP
 	}
 });
 
-for (const [path, binding] of Object.entries(predecessor.files)) {
+for (const [path, binding] of Object.entries({ ...predecessor.files, ...inventory.files })) {
 	test(`only the measured feed additions restore their exact predecessor: ${path}`, () => {
 		const actual = read(path);
 		assert.equal(sha(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);

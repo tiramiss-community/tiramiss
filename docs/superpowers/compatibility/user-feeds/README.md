@@ -19,7 +19,7 @@
 
 比較は [固定 source fixture と manifest](../../../../packages/backend-next/test/fixtures/user-feeds/manifest.json) から、FeedService.packFeed、getFeed と3 callback、MFM/URL/identicon/日時 helper の literal code を取り出す。本家側も実 TypeORM Repository・feed 6.0.0・Fastify 5.12.5・listening HTTP を使う。外部bindingは config・Meta snapshot・Nest composition相当のrepository注入。本家 Nest application 全体を起動した比較ではない。fixture の日時は aidx で、runtime の他 ID 設定には既存 codec を使う。
 
-[predecessor.json](predecessor.json) と既存の `parallel-inputs` descriptor は、依存追加・通常登録・composition期待経路の4入力の正確な追加だけを元の hash へ結ぶ。歴史的receiptを更新せず、未知の追加は既存guardへ渡す。今回のフィード経路以外の共通HTTPヘッダ・未一致エラー本文は #563 の責任で、Hono の既存404本文と本家Fastifyの汎用404本文の同一性は主張しない。
+[predecessor.json](predecessor.json) と既存の `parallel-inputs` descriptor は、依存追加・通常登録・composition期待経路の4入力の正確な追加だけを元の hash へ結ぶ。歴史的receiptを更新せず、未知の追加は既存guardへ渡す。[inventory-predecessor.json](inventory-predecessor.json) は4つの対応表入力についても基準 b489 の正確な差分だけを登録し、並行PRの組合せで過去の対応表検証へ接続する。過去の対応表receiptは更新しない。今回のフィード経路以外の共通HTTPヘッダ・未一致エラー本文は #563 の責任で、Hono の既存404本文と本家Fastifyの汎用404本文の同一性は主張しない。
 
 #553 の有限なフィード契約を扱い、親 #196/#114 全体、HTML/SPA/SSR、外部RSS取得、配布・本番切替の完成を意味しない。
 
