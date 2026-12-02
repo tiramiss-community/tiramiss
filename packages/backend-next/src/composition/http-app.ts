@@ -39,6 +39,7 @@ import { createUrlPreviewHttp } from './url-preview-http.js';
 import { createPublicDocumentsHttp } from './public-documents-http.js';
 import { createEmojiImagesHttp } from './emoji-images-http.js';
 import { createAvatarImagesHttp } from './avatar-images-http.js';
+import { createUserFeedsHttp } from './user-feeds-http.js';
 import { createNodeInfoHttp } from './nodeinfo-http.js';
 import { createWebfingerHttp } from './webfinger-http.js';
 import { createFollowCollectionsHttp } from './follow-collections-http.js';
@@ -84,6 +85,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', fileMutations.app)
 		.route('/', pages.app)
 		.route('/', flash.app)
+		.route('/', createUserFeedsHttp(resources, config))
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
 		.route('/', createAdminStatsHttp(resources, config))

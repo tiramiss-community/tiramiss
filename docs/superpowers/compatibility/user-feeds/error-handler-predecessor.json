@@ -1,0 +1,150 @@
+{
+  "baseRevision": "3ebf3351f1cc516e8e2079da2cf90cc86923b837",
+  "scope": "user-feeds-553-error-handler",
+  "files": {
+    "packages/backend-next/package.json": {
+      "previousSha256": "091f27c1743d6297faca67f1536204d5724f72a0594b14aaf9d354fe7f1210ad",
+      "currentSha256": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
+      "patches": [
+        {
+          "offset": 2349,
+          "previous": "",
+          "insert": "\t\t\"@kitajs/html\": \"4.2.13\",\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/user-feeds-http.ts": {
+      "previousSha256": "5b7222c7001f8b72769d6cfdc1122f276fdc1053ea3ab77465b32b889793e7c3",
+      "currentSha256": "3b09c2845611b7ff2ed7dc6506443595443618b51e8ae20c0bdda55bf8f37a16",
+      "patches": [
+        {
+          "offset": 418,
+          "previous": "export function createUserFeedsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'meta'>, config: RuntimeConfig) {\n",
+          "insert": "export function createUserFeedsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'meta' | 'logger'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 810,
+          "previous": "",
+          "insert": "\t\treportError: (error, id) => resources.logger.error('web.feed-error', { error, id }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/user-feeds-api.ts": {
+      "previousSha256": "4aa031ac60c155411d1694a05212a5b6e1bebf59dc61d4aed4ff6b7f7147000f",
+      "currentSha256": "2fe53273b4040dc5d538726d242f58065f8ce99b676275d92e32e7456e087182",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { randomUUID } from 'node:crypto';\n"
+        },
+        {
+          "offset": 174,
+          "previous": "import { buildUserFeed } from '../modules/user-feeds/public.js';\n",
+          "insert": "import { buildUserFeed, renderUserFeedError } from '../modules/user-feeds/public.js';\n"
+        },
+        {
+          "offset": 431,
+          "previous": "",
+          "insert": "\treportError?(error: Error, id: string): void;\n"
+        },
+        {
+          "offset": 622,
+          "previous": "\tapp.onError((error, c) => c.json({\n\t\tstatusCode: 500,\n\t\t...('code' in error && typeof error.code === 'string' ? { code: error.code } : {}),\n\t\terror: 'Internal Server Error', message: error.message,\n\t}, 500, { 'Content-Type': 'application/json; charset=utf-8' }));\n",
+          "insert": "\tapp.onError((error, c) => {\n\t\tconst id = randomUUID();\n\t\toptions.reportError?.(error, id);\n\t\tconst code = 'code' in error && typeof error.code === 'string' ? error.code : undefined;\n\t\treturn c.body(renderUserFeedError(code, id), 500, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=10, must-revalidate' });\n\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-feeds/public.ts": {
+      "previousSha256": "5ab83944d072c94a9b7549132fa39cd074738d5b23b2601ebcdf4528a8986f6d",
+      "currentSha256": "09c391f5f5192cb3ea4b4848bfa6904640cea32e072567b18526d8f5502b52f5",
+      "patches": [
+        {
+          "offset": 2745,
+          "previous": "",
+          "insert": "\nexport { renderUserFeedError } from './error-page.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/user-feeds.ts": {
+      "previousSha256": "d979dff061f64149c510e80aad4731dcd4a69c4b3614fad816406b6ddd31041b",
+      "currentSha256": "e82329f98671f948f48b2d9ad6f66c145bd179bfce4726e342272eee78a1908e",
+      "patches": [
+        {
+          "offset": 1628,
+          "previous": "\t\t\tconst projected = [];\n\t\t\tfor (const note of notes) {\n\t\t\t\tif (hiddenByTime(user.makeNotesHiddenBefore, options.createdAtFromId(note.id), now) || hiddenByTime(user.makeNotesFollowersOnlyBefore, options.createdAtFromId(note.id), now)) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\tconst files = note.fileIds.length ? await manager.getRepository(MiDriveFile).findBy({ id: In(note.fileIds) }) : [];\n\t\t\t\tconst image = files.find(file => file.type.startsWith('image/'));\n\t\t\t\tprojected.push({ id: note.id, text: note.text, cw: note.cw, mentionedRemoteUsers: note.mentionedRemoteUsers, createdAt: options.createdAtFromId(note.id), image: image ? publicFileUrl(image, proxyRemoteFiles, options) : undefined });\n\t\t\t}\n",
+          "insert": "\t\t\tconst visible = notes.map(note => ({ note, createdAt: options.createdAtFromId(note.id) })).filter(({ createdAt }) => !hiddenByTime(user.makeNotesHiddenBefore, createdAt, now) && !hiddenByTime(user.makeNotesFollowersOnlyBefore, createdAt, now));\n\t\t\tconst fileIds = [...new Set(visible.flatMap(({ note }) => note.fileIds))];\n\t\t\tconst files = fileIds.length ? await manager.getRepository(MiDriveFile).findBy({ id: In(fileIds) }) : [];\n\t\t\tconst projected = visible.map(({ note, createdAt }) => {\n\t\t\t\tconst image = files.find(file => note.fileIds.includes(file.id) && file.type.startsWith('image/'));\n\t\t\t\treturn { id: note.id, text: note.text, cw: note.cw, mentionedRemoteUsers: note.mentionedRemoteUsers, createdAt, image: image ? publicFileUrl(image, proxyRemoteFiles, options) : undefined };\n\t\t\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/fixtures/user-feeds/manifest.json": {
+      "previousSha256": "3214029823a4cd9f0c95b28525ff64c5e372c482c5d48bf58ce88b7e2b3fe145",
+      "currentSha256": "a0b75e3da2d6a38487757d3e67a7dd1fd68ad2d9190b90625fae3182a0452500",
+      "patches": [
+        {
+          "offset": 2065,
+          "previous": "",
+          "insert": "    },\n    \"error\": {\n      \"path\": \"packages/backend/src/server/web/views/error.tsx\",\n      \"sha256\": \"d7cc16ff54283a99ef2fb829c4fb99c742d2c233f8ed89c2dfba8d89c68266d8\"\n    },\n    \"view-common\": {\n      \"path\": \"packages/backend/src/server/web/views/_.ts\",\n      \"sha256\": \"80ec8314b7a2eb09409b4c86608f9d5c235d5c964584811481b9b0a57dbd2833\"\n    },\n    \"html-template\": {\n      \"path\": \"packages/backend/src/server/web/HtmlTemplateService.ts\",\n      \"sha256\": \"061331ce9f35097a0189ab4054beba38e45fffa71c3e434916f6a9612a82e747\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/pinned-user-feeds.ts": {
+      "previousSha256": "b8e9e0dae1f536fcf93c430d5b9df0d0947ff5e44e9ed96d47cae09ad474dcc3",
+      "currentSha256": "ae14ca54ac10d96fa1efafd933d7458af05930f12607031b3086dcb16a437aa6",
+      "patches": [
+        {
+          "offset": 226,
+          "previous": "",
+          "insert": "import { createRequire } from 'node:module';\nimport { randomUUID } from 'node:crypto';\n"
+        },
+        {
+          "offset": 1162,
+          "previous": "",
+          "insert": "export function pinnedFeedErrorPage(code: string | undefined, id: string): string {\n\tconst require = createRequire(import.meta.url);\n\tconst exports: Record<string, any> = {};\n\tconst common = compile(sources['view-common'].replace(/^import .*\\n/gm, '').replaceAll('export ', ''), {}, 'comment');\n\tconst javascript = ts.transpileModule(sources.error.replace(/^import .*\\n/gm, ''), {\n\t\tfileName: 'error.tsx', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, jsxImportSource: '@kitajs/html' },\n\t}).outputText;\n\tnew Function('require', 'exports', 'comment', javascript)(require, exports, common);\n\treturn exports.ErrorPage({ code, id });\n}\n"
+        },
+        {
+          "offset": 5118,
+          "previous": "",
+          "insert": "\tconst errorStart = sources.client.indexOf('fastify.setErrorHandler<FastifyError>');\n\tconst errorEnd = sources.client.indexOf('\\n\\t\\t});', errorStart) + '\\n\\t\\t});'.length;\n\tassert.ok(errorStart > end && errorEnd > errorStart);\n\tconst HtmlTemplateService = compile(`class Html { ${method('html-template', 'HtmlTemplateService', 'replyHtml')} }`, {}, 'Html');\n"
+        },
+        {
+          "offset": 5556,
+          "previous": "\tconst routes = compile(`class Routes { register(fastify) { ${sources.client.slice(start, end)} } }`, { Acct, IsNull }, 'new Routes()');\n\tObject.assign(routes, { usersRepository: source.getRepository(MiUser), meta, feedService });\n",
+          "insert": "\tconst routes = compile(`class Routes { register(fastify) { ${sources.client.slice(start, end)} ${sources.client.slice(errorStart, errorEnd)} } }`, {\n\t\tAcct, IsNull, randomUUID, HtmlTemplateService, ErrorPage: ({ code, id }: { code: string; id: string }) => pinnedFeedErrorPage(code, id),\n\t}, 'new Routes()');\n\tObject.assign(routes, { usersRepository: source.getRepository(MiUser), meta, feedService, clientLoggerService: { logger: { error() {} } } });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-feeds.test.ts": {
+      "previousSha256": "aa7edbad03923d92804b2ff1b545aeddca7e5d843c1fc40c6a0c8a95fdb25200",
+      "currentSha256": "b81205e67c9f5b418b8478eeb3a7450cdd4eba16aef9afce72117a1ed4ee8858",
+      "patches": [
+        {
+          "offset": 1694,
+          "previous": "\t\treturn { status: response.status, contentType: response.headers.get('content-type'), body: await response.text() };\n",
+          "insert": "\t\tconst body = (await response.text()).replace(/(ERROR ID: )[0-9a-f]{8}-[0-9a-f-]{27}/g, '$1ERROR_ID');\n\t\treturn { status: response.status, contentType: response.headers.get('content-type'), cacheControl: response.headers.get('cache-control'), body };\n"
+        },
+        {
+          "offset": 8685,
+          "previous": "",
+          "insert": "test('multiple images and absent files preserve the pinned choice with one attachment query for the page', async () => {\n\tawait settings('all');\n\tawait resources.dataSource.getRepository(MiNote).update(selected, { fileIds: ['file2', 'missing-file', 'file1'] });\n\tconst expected = await (await fetch(`${upstream.origin}/@Alice.json`)).text();\n\tconst read = vi.spyOn(resources.dataSource.getRepository(MiDriveFile), 'findBy');\n\ttry {\n\t\tconst actual = await (await fetch(`${origin}/@Alice.json`)).text();\n\t\texpect(actual).toBe(expected);\n\t\texpect(read).toHaveBeenCalledTimes(1);\n\t} finally {\n\t\tread.mockRestore();\n\t\tawait resources.dataSource.getRepository(MiNote).update(selected, { fileIds: ['file2'] });\n\t}\n});\n\n"
+        },
+        {
+          "offset": 13030,
+          "previous": "\t\t\tconst result = await compare('/@Alice.json');\n\t\t\texpect(result.status).toBe(500);\n\t\t\texpect(JSON.parse(result.body)).toMatchObject({ statusCode: 500, code: '42P01' });\n",
+          "insert": "\t\t\tfor (const format of ['atom', 'rss', 'json']) {\n\t\t\t\tfor (const method of ['GET', 'HEAD']) {\n\t\t\t\t\tconst result = await compare(`/@Alice.${format}`, method);\n\t\t\t\t\texpect(result.status).toBe(500);\n\t\t\t\t\texpect(result.contentType).toBe('text/html; charset=utf-8');\n\t\t\t\t\texpect(result.cacheControl).toBe('max-age=10, must-revalidate');\n\t\t\t\t\tif (method === 'GET') {\n\t\t\t\t\t\texpect(result.body).toContain('ERROR CODE: 42P01');\n\t\t\t\t\t} else {\n\t\t\t\t\t\texpect(result.body).toBe('');\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "2107cf4b6e6c3de13c1cca5b0d0b27ef0c7c0927706be631e4a7db120653dfce",
+      "currentSha256": "772457676f058da222e3214a9a7fad88d90498d505350b1defd0a8dcb97c08ae",
+      "patches": [
+        {
+          "offset": 28225,
+          "previous": "",
+          "insert": "      '@kitajs/html':\n        specifier: 4.2.13\n        version: 4.2.13\n"
+        }
+      ]
+    }
+  }
+}

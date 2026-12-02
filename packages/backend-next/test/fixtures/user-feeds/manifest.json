@@ -1,0 +1,65 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "feed": {
+      "path": "packages/backend/src/server/web/FeedService.ts",
+      "sha256": "43c6b0339ee023844b19000fdf2fb5ffd736ba721e5a5d3179332c775ec07a56"
+    },
+    "client": {
+      "path": "packages/backend/src/server/web/ClientServerService.ts",
+      "sha256": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4"
+    },
+    "mfm": {
+      "path": "packages/backend/src/core/MfmService.ts",
+      "sha256": "494918ebbe07f3e1850f923df5f57fffdb3241c35a08066efe417e542496b6c0"
+    },
+    "file": {
+      "path": "packages/backend/src/core/entities/DriveFileEntityService.ts",
+      "sha256": "a48a07792b784a3ded4364594d346e2cd2d9a7e0a506b56b082325a8f41ca738"
+    },
+    "user": {
+      "path": "packages/backend/src/core/entities/UserEntityService.ts",
+      "sha256": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464"
+    },
+    "hide": {
+      "path": "packages/backend/src/misc/should-hide-note-by-time.ts",
+      "sha256": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc"
+    },
+    "acct": {
+      "path": "packages/misskey-js/src/acct.ts",
+      "sha256": "6271dec045b5a12a9d617491b7b3eba17907877a5d5428387b5a296a9fb771d6"
+    },
+    "escape": {
+      "path": "packages/backend/src/misc/escape-html.ts",
+      "sha256": "35236da6de026b969f0af3f27d873d1d81d8678fb60ab3cdfdf8c0d04cca67df"
+    },
+    "array": {
+      "path": "packages/backend/src/misc/prelude/array.ts",
+      "sha256": "8319bf6a858b2afb934e50595798c2d914388c077d6bf49a2338a5f0520bcdc4"
+    },
+    "id": {
+      "path": "packages/backend/src/core/IdService.ts",
+      "sha256": "237d9410066fb6acfe872e7e617e6f4ce7b0093989e88baad1c29066b69f4f65"
+    },
+    "aidx": {
+      "path": "packages/backend/src/misc/id/aidx.ts",
+      "sha256": "613a33f3247823856f861961a05961a8c50151133669d56b8b6441dd0d5e86f9"
+    },
+    "url": {
+      "path": "packages/backend/src/misc/prelude/url.ts",
+      "sha256": "23157930e879afe70598a81c2e2671e2ceaee6a71023afc2f7b4a15fecb58e9d"
+    },
+    "error": {
+      "path": "packages/backend/src/server/web/views/error.tsx",
+      "sha256": "d7cc16ff54283a99ef2fb829c4fb99c742d2c233f8ed89c2dfba8d89c68266d8"
+    },
+    "view-common": {
+      "path": "packages/backend/src/server/web/views/_.ts",
+      "sha256": "80ec8314b7a2eb09409b4c86608f9d5c235d5c964584811481b9b0a57dbd2833"
+    },
+    "html-template": {
+      "path": "packages/backend/src/server/web/HtmlTemplateService.ts",
+      "sha256": "061331ce9f35097a0189ab4054beba38e45fffa71c3e434916f6a9612a82e747"
+    }
+  }
+}
