@@ -25,3 +25,19 @@ test('Web Push registration fixture remains bound to the fixed source and comple
 	assert.deepEqual(observations.access.unregister,{ requireCredential: false,secure: false });
 	execFileSync(process.execPath,[new URL(directory+'source-probe.mjs',root).pathname,'--check'],{ cwd: root });
 });
+
+test('Web Push shared input records restore exact historical bytes and preserve unknown changes', async () => {
+	const { projectParallelInput, projectRecordedChanges } = await import('./parallel-inputs.mjs');
+	const component = JSON.parse(readFileSync(new URL(directory + 'shared-component.json', root)));
+	assert.equal(Object.keys(component.files).length, 15);
+	for (const [path, binding] of Object.entries(component.files)) {
+		const actual = readFileSync(new URL(path, root));
+		const own = projectParallelInput(path, actual, binding.currentSha256);
+		assert.equal(hash(own), binding.currentSha256, path);
+		const previous = projectRecordedChanges([binding], own, binding.previousSha256);
+		assert.equal(hash(previous), binding.previousSha256, path);
+		assert.deepEqual(previous, execFileSync('git', ['show', `${component.baseline}:${path}`], { cwd: root, maxBuffer: 16 * 1024 * 1024 }));
+		const changed = Buffer.concat([actual, Buffer.from('\nunknown change\n')]);
+		assert.deepEqual(projectParallelInput(path, changed, binding.previousSha256), changed, path);
+	}
+});
