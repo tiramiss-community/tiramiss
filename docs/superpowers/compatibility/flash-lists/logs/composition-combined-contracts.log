@@ -1,0 +1,26 @@
+✔ admin invite observations use exact pinned sources, inputs and all cases (74.438768ms)
+✔ admin invite receipt binds all implementation inputs and original run logs (9.604292ms)
+✔ original admin invite measurement retains original input bytes and logs (2.617319ms)
+✔ Flash observations bind exact pinned endpoint/packer/entity source and the entire corpus (49.312928ms)
+✔ Flash additions preserve exact measured predecessors and reject unrecorded drift on every read (19.436642ms)
+✔ Flash verification retains successful measurements, logs and exact current product inputs (6.249004ms)
+✔ R1 archive retains the immutable original evidence without rebinding it to later measurements (52.120692ms)
+✔ guest source observations record successful calls and reject unexpected exception fixtures (1.422182ms)
+✔ review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts (1.242406ms)
+✔ seven explicit Flash route expectations preserve immutable composition shared-component (10.669723ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites (4.782354ms)
+✔ seven explicit Flash route expectations preserve immutable composition composition-with-favorites-and-admin (5.702311ms)
+✔ Flash list comparison binds the 12 exact pinned source files (51.118791ms)
+✔ Flash lists preserve exact previous measured inputs and reject unrecorded drift (12.235575ms)
+✔ Flash list receipt binds real successful runs and their exact product inputs (1.085627ms)
+✔ invite corpus and observations retain the exact pinned source and cases (133.32752ms)
+✔ invite receipt binds measured input and every preserved log (8.717929ms)
+✔ initial invite measurement keeps exact original input bytes and logs (2.25031ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 228.276223

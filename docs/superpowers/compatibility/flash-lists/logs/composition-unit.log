@@ -1,0 +1,9 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-424-161e/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  13:28:16
+   Duration  2.31s (transform 64%, import 28%, tests 7%)
+

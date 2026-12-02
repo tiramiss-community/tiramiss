@@ -40,3 +40,11 @@ node scripts/check-shipping.mjs --base 161e8bb8f7
 成功ログと入力 hash は `verification.json` に固定する。初回の2件の語順差の失敗ログも保存し、成功測定へ付け替えない。管理対象の既存 manifest / receipt を更新して過去の実測を今回へ付け替えることはしない。
 
 CHANGELOG 候補: backend-next に Play のいいね・検索・一覧を追加。
+
+## PR #670 CI: HTTP 経路一覧の期待値
+
+HTTP composition テストの明示一覧に7経路が欠け、期待122に対して実登録129で失敗した。既存 flash/show 行の次へ新しい1行を挿入し、管理招待・favorites の既存行には触れない。単独 composition 19件、固定結合 head `1da8a3d07a` に同じ変更を適用した独立 checkout の composition 19件 / root contract 18件が成功した。
+
+このテストも過去 receipt の入力なので、固定 `161e8bb8f7`・favorites 併用 `5d758a69f9`・favorites と管理招待併用 `1da8a3d07a` の exact bytes から7経路の挿入だけを戻す有限な projection を登録した。各遷移の元 hash、挿入経路、再構成後 hash と未知の drift 拒否を新しい3件の契約テストで検査する。Flash / 管理招待 / favorites のテスト差分を6順序で三方向マージし、すべて結合試験と同じ bytes になることも確認した。この順序検査はテストファイルの範囲で、リポジトリ全体の6順序実行ではない。
+
+[今回の実行・入力・ログ](composition-verification.json)は別記録とし、既存 `verification.json` の実装測定・件数・ログは変更しない。通常 API の実装を変えた修正ではない。

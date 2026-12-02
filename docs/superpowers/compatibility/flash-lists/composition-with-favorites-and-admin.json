@@ -1,0 +1,17 @@
+{
+  "baseline": "1da8a3d07ae026b8d69d6093745d475d4101c71c",
+  "scope": "Exact seven-path Flash list expectation insertion on a known immutable composition; no runtime or measurement replacement",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "379380436825fb1923b8eb5975599827e526c68061d0354eaeea74280a53dc69",
+      "currentSha256": "298027cd4e070eab20882705abed9429801e9316a4dbb76f0379c287d0a1b4e5",
+      "patches": [
+        {
+          "offset": 3602,
+          "previous": "",
+          "insert": "\t\t'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',\n"
+        }
+      ]
+    }
+  }
+}
