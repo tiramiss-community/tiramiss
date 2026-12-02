@@ -4,7 +4,7 @@
 
 `corpus.json` の50ケースを固定 Git blob から読み出した完全な本家 endpoint と InviteCodeEntityService・IdService・招待 code generator、および実際の `miRepository.insertOne` と ModerationLogService に渡す。Nest decorator/Endpoint の登録、RoleService の権限 facts、UserLite identity、entropy/時計を明示 double とし、Repository/QueryBuilder は専用 PostgreSQL で実行する。ApiCallService の連続した gate 断片は認証済み user と token=null で実行し、source 比較は moderator/root と一般ユーザーの判定に限る。資格なし・scope・凍結・移行済みユーザーは新実装の追加 HTTP 試験で検証する。本家 full Nest HTTP と完全な UserLite の独立比較は行っていない。
 
-新実装は通常 composition の listening HTTP、native/app token、専用 PG/Redis で同じ50ケースを直接比較する。追加1件は実認証と app scope・凍結・移行済み moderator・保存から一覧表示を検証する。先行 #393 の59件も独立 source 再実行と共に回帰検証する。UserLite の比較は id/username、生成 ID と code prefix のみ正規化し、作成日時、期限、code 時刻 suffix、ticket 全保存列、監査 payload を比較する。
+新実装は通常 composition の listening HTTP、native/app token、専用 PG/Redis で同じ50ケースを直接比較する。追加2件は実認証と app scope・凍結・移行済み moderator・保存から一覧表示、および複数の非 null 利用日時のソート方向を検証する。先行 #393 の59件も独立 source 再実行と共に回帰検証する。UserLite の比較は id/username、生成 ID と code prefix のみ正規化し、作成日時、期限、code 時刻 suffix、ticket 全保存列、監査 payload を比較する。
 
 - count 既定1・上限100、null/空期限、過去/現在/未来・offset を含む日時文字列と不正入力。過去期限を拒否しない。
 - moderator は canInvite policy と通常招待上限を参照しない。作成者は認証ユーザー、作成応答の関連ユーザーは null、一覧で全作成者/利用者を表示する。
@@ -38,3 +38,10 @@ BACKEND_NEXT_UPSTREAM_PATH=/path/to/fixed-upstream node --test scripts/admin-inv
 日時解釈の環境差を避けるため、この比較の HTTP テストと source probe を Asia/Tokyo に固定する。製品の Date.parse とタイムゾーンなし入力は変更しない。usedAt ソートでは SQL が保証しない同値行だけを比較時に ID 順へ揃え、異なる時刻の群順と null の位置は保持する。source の保存観測は取得順をそのまま残す。
 
 生成 ticket は保存済み行の ID 昇順から実行内の個別ラベルを作り、ID と code の対応を応答・保存・監査で共用する。監査の逆順・重複・別 ticket の code を混ぜる変異が比較で見えることを単体試験する。入力不正は固定 Endpoint.exec の schema 拒否を実行し、INVALID_PARAM の code/id/message/kind/info を比較する。R2 の receipt と全入力元バイト列も archive に保存する。
+
+
+## R4: 空白パスと usedAt の両方向
+
+probe の起動引数と本資料の契約テストの checkout 既定値は fileURLToPath で OS パスへ変換する。空白を含む実 checkout から、外側 TZ=UTC と固定本家を指定して通常 HTTP/PG 比較を実行する。
+
+コーパスに異なる非 null の利用日時と同日時の使用済み行を追加し、null 群も残す。実 HTTP の昇順・降順と固定 source の配列を比較し、同値群内の順序だけを許容したまま、時刻群の方向を逆にすると一致しないことを確認する。SQL の並び替えは変更しない。R3 receipt と元入力は archive に保存する。

@@ -90,6 +90,22 @@
       "usedById": null,
       "usedAt": null,
       "expiresAt": null
+    },
+    {
+      "id": "aw09zzzzmmmmmmmm",
+      "code": "FIXTURE6",
+      "createdById": "bob",
+      "usedById": "alice",
+      "usedAt": "2026-02-01T00:00:00.000Z",
+      "expiresAt": null
+    },
+    {
+      "id": "aw0aaaaammmmmmmm",
+      "code": "FIXTURE7",
+      "createdById": "bob",
+      "usedById": "mod",
+      "usedAt": "2026-02-01T00:00:00.000Z",
+      "expiresAt": null
     }
   ],
   "cases": [

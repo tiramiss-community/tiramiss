@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiRegistrationTicket, MiModerationLog, MiUser, MiMeta, MiRole, MiRoleAssignment, MiApp, MiAccessToken } from 'backend-upstream/entities';
@@ -38,7 +39,7 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiRole).insert({ id: 'moderator', name: 'Moderator', description: '', target: 'manual', updatedAt: new Date(), lastUsedAt: new Date(), isModerator: true });
 	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: 'modassignment', roleId: 'moderator', userId: 'mod' });
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
-		const observed = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname, '--pg'], {
+		const observed = execFileSync(process.execPath, [fileURLToPath(new URL('source-probe.mjs', directory)), '--pg'], {
 			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024,
 			env: { ...process.env, TZ: 'Asia/Tokyo', UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
 		});
@@ -141,4 +142,24 @@ test('native, scoped application, suspended and moved credentials preserve moder
 	expect(rows[0].createdBy).toBeNull();
 	const listed = await (await call('admin/invite/list', {})).json();
 	expect(listed).toContainEqual(expect.objectContaining({ id: rows[0].id, createdBy: expect.objectContaining({ id: 'mod' }) }));
+});
+
+test('live usedAt ordering distinguishes both non-null directions while keeping ties and nulls', async () => {
+	await reset();
+	for (const sort of ['+usedAt', '-usedAt']) {
+		const response = await call('admin/invite/list', { type: 'all', sort });
+		expect(response.status).toBe(200);
+		const rows = await response.json() as { usedAt: string | null }[];
+		const actual = rows.map(row => row.usedAt);
+		const expected = (source.cases.find(row => row.id === `list-all-${sort}`)!.result as { result: { usedAt: string | null }[] }).result.map(row => row.usedAt);
+		expect(actual).toEqual(expected);
+		const used = actual.filter((date): date is string => date !== null);
+		expect(new Set(used).size).toBe(2);
+		expect(used.length).toBeGreaterThan(new Set(used).size);
+		const nulls = actual.filter(date => date === null);
+		expect(nulls.length).toBeGreaterThan(1);
+		const reversed = [...used].reverse();
+		const wrongDirection = sort === '+usedAt' ? [...reversed, ...nulls] : [...nulls, ...reversed];
+		expect(wrongDirection).not.toEqual(expected);
+	}
 });

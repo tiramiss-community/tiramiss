@@ -7,10 +7,10 @@
   "inputs": {
     "docs/superpowers/compatibility/admin-invites/component.json": "20ba046ae05baf5785c1c333797a8b9e0b8934aa79cace5f77bd28cc48e97806",
     "docs/superpowers/compatibility/admin-invites/source-probe.mjs": "ea9919e179794ea7360ca91647ddb6efe598686e5184b9d1c4588e38410884cb",
-    "docs/superpowers/compatibility/admin-invites/README.md": "faca8da4e00a71652acedc19352d4baa22e6b8d8474b45cf5c7d6fb394a45423",
-    "docs/superpowers/compatibility/admin-invites/corpus.json": "e81007e0cb3e96584cb28aef658916b61ff9e7ebec38b75fe705635eaa852fa0",
-    "docs/superpowers/compatibility/admin-invites/observations.json": "48dabf25a0d9db05827bd94ce13553e27c778f42318809ccce3c12ae483c5717",
-    "scripts/admin-invites-contract.test.mjs": "74ca1a3f6f43a209cf60912cfdb374ba0d1a69f2c973107931dcb2094717e969",
+    "docs/superpowers/compatibility/admin-invites/README.md": "02a609778a1b72ec4a9e5fcd3a2f1fc19bb924e7a9ca3796241acf1ef8b6f10b",
+    "docs/superpowers/compatibility/admin-invites/corpus.json": "299fbc6922a9938ce44aead919740b84a846bb8a559e0e8c25641df5ca92718c",
+    "docs/superpowers/compatibility/admin-invites/observations.json": "88fed3505b1574ad14bbb5f475a0ec0db46c70c436977e53a29328cbe134af40",
+    "scripts/admin-invites-contract.test.mjs": "359f34f8a1c6d9c051d6ceb84a4744e63adbfd33882d38ba6e489583512212b6",
     "scripts/compatibility-inputs/admin-invites.json": "3dc4381f56ea4720a12bfe7a7ba26d97ffe516dc40dd277b4484673c45f142ed",
     "packages/backend-next/src/composition/admin-invites-http.ts": "28a30664b6486f782cb376c7074fa84e1c4ce31c3fdb2fae417634c329f48e42",
     "packages/backend-next/src/composition/http-app.ts": "1d46a2d2ca60cd85e68315637bcbb4c4925c8dd66f421403b6950ec33f16bf01",
@@ -21,7 +21,7 @@
     "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
     "packages/backend-next/src/platform/id-codec.ts": "c89fec1028aef8d92776d0017f316938cf5f1af259b4d0e699e9c5995677e8cb",
     "packages/backend-next/src/platform/invite-code.ts": "9dd0a45c556d5e8c0b7371f4d2621f79d7b6936e69ce77b1f44bec219ceaa9a0",
-    "packages/backend-next/test/integration/admin-invites.test.ts": "e0187cb644be8f352923a0e367c78ba990ac2d010a0a7c871d6c9c150830c9d7",
+    "packages/backend-next/test/integration/admin-invites.test.ts": "28f6a42885f6f53447e59014b96241011a3e336374aed87f51abb9e9c5823255",
     "packages/backend-next/test/unit/invite/admin.test.ts": "ca6c455abf1bd2413e5966eb6bb3c0381522fa73c4163d57e15f088587ff4bd8",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "4e4e83b3fcb647046cb9dfadb17e19a996caa41184d72ce137852fdfd7a98bf3",
     "docs/superpowers/compatibility/admin-invites/archive/r1-inputs.json": "e93686047941082f5d7f20c2a42fe97d8caf70a58244f28cfa155a8185352eb5",
@@ -31,7 +31,9 @@
     "docs/superpowers/compatibility/admin-invites/archive/r2-inputs.json": "ec9e408bffb8ec25a8fe1d2c7aebe340bf7a44eca148eea812867d7804187db9",
     "docs/superpowers/compatibility/admin-invites/archive/r2-verification.json": "59d8d5643af0c2335baadd62b243708f619be83b3ba361691314d73ca08d8126",
     "packages/backend-next/test/helpers/admin-invite-comparison.ts": "6ce140b9c8fd6d3f0e5a8572d0e8dfb40e0e60984e5bd227185f0f37fefe7198",
-    "packages/backend-next/test/unit/invite/comparison.test.ts": "8c1f42be020296f03c51ec0eca2bf22e754055ee9d89d86f3fa12c10038a50ac"
+    "packages/backend-next/test/unit/invite/comparison.test.ts": "8c1f42be020296f03c51ec0eca2bf22e754055ee9d89d86f3fa12c10038a50ac",
+    "docs/superpowers/compatibility/admin-invites/archive/r3-inputs.json": "b9569926952f28453cb781bd5dfbae3d78e7181b2ad1f481efe2fdccb3339501",
+    "docs/superpowers/compatibility/admin-invites/archive/r3-verification.json": "e6b6c933e17d56d8616a16bedfb6bfb770b20eda77cd0ab73298e0be6119bf7e"
   },
   "runs": [
     {
@@ -142,37 +144,108 @@
     {
       "name": "typecheck-r3",
       "result": "PASS",
-      "currentInputs": true,
+      "currentInputs": false,
       "log": "docs/superpowers/compatibility/admin-invites/logs/typecheck-r3.log",
       "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
     },
     {
       "name": "integration-r3",
       "result": "PASS",
-      "currentInputs": true,
+      "currentInputs": false,
       "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r3.log",
       "logSha256": "685cf3e50e15eb59ac51a57348fe24e475be5db1d08a0a44608022949ad624b5"
     },
     {
       "name": "integration-r3-final",
       "result": "PASS",
-      "currentInputs": true,
+      "currentInputs": false,
       "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r3-final.log",
       "logSha256": "6d6960975dce6ceb42cd10082902f20b1a147cd4d9b6272da38196c397cae73f"
     },
     {
       "name": "unit-r3",
       "result": "PASS",
-      "currentInputs": true,
+      "currentInputs": false,
       "log": "docs/superpowers/compatibility/admin-invites/logs/unit-r3.log",
       "logSha256": "0039888fccc046af121c7b9b8cfd9b2a22b81a3ba312e54e872cff1488e8b81e"
     },
     {
       "name": "shipping-r3",
       "result": "PASS",
-      "currentInputs": true,
+      "currentInputs": false,
       "log": "docs/superpowers/compatibility/admin-invites/logs/shipping-r3.log",
       "logSha256": "6cb70594ec2ac926b4d278670537a5615bbf9201558d572abc9d252b20094155"
+    },
+    {
+      "name": "typecheck-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/typecheck-r4.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "integration-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r4.log",
+      "logSha256": "b33f2dc79bebdda440b3e76ec270987426fb2f39b01ab1ea3a2159ec851bdb14"
+    },
+    {
+      "name": "integration-r4-final",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/integration-r4-final.log",
+      "logSha256": "3f705fa1ca8a1312ba38ac750ed01c790f8cbebd62d1f55a166d53b944ed93aa"
+    },
+    {
+      "name": "unit-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/unit-r4.log",
+      "logSha256": "09f9423bc311fe3c3080fc3c2d3f0008f265d8f6c21272ed23ae969c2d078308"
+    },
+    {
+      "name": "shipping-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/shipping-r4.log",
+      "logSha256": "6cb70594ec2ac926b4d278670537a5615bbf9201558d572abc9d252b20094155"
+    },
+    {
+      "name": "space-r4",
+      "result": "BASELINE",
+      "currentInputs": false,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/space-r4.log",
+      "logSha256": "c31eab00a83b6b1cc65df563d626566aaf5eb2f116dc669b9278c23d9bcb20db",
+      "reason": "pnpm rejected a symlinked task state directory before test startup; replaced with an independent install and verified in space-r4-final"
+    },
+    {
+      "name": "space-install-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/space-install-r4.log",
+      "logSha256": "58b6519e8220f5441f08612913db929703a14f4ff077900abb77f3dfff25ea77"
+    },
+    {
+      "name": "space-build-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/space-build-r4.log",
+      "logSha256": "ea72072a2129d8ea40b3073121023e587fc2c823f6713dd42ebea648e63dd7a7"
+    },
+    {
+      "name": "space-r4-final",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/space-r4-final.log",
+      "logSha256": "44b1dacc17f8395ddc7ee9a459ca419477b5795b902c81c714579252cc2a813b"
+    },
+    {
+      "name": "space-contract-r4",
+      "result": "PASS",
+      "currentInputs": true,
+      "log": "docs/superpowers/compatibility/admin-invites/logs/space-contract-r4.log",
+      "logSha256": "f739f4126003c013ce071f8f04a7a75fe262efe31333c861954a3f330b828715"
     }
   ]
 }

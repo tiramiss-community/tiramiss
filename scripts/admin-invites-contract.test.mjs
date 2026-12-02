@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -24,7 +25,7 @@ test('admin invite observations use exact pinned sources, inputs and all cases',
 		assert(observations.manifest.some(row => row.path === 'packages/backend/src/' + path), path);
 	}
 	for (const row of observations.manifest) {
-		const root = process.env.BACKEND_NEXT_UPSTREAM_PATH ?? new URL('../', import.meta.url).pathname;
+		const root = process.env.BACKEND_NEXT_UPSTREAM_PATH ?? fileURLToPath(new URL('../', import.meta.url));
 		assert.equal(sha(execFileSync('git', ['-C', root, 'show', `${observations.upstreamCommit}:${row.path}`])), row.sha256, row.path);
 	}
 });
@@ -56,6 +57,18 @@ test('original admin invite measurement retains original input bytes and logs', 
 test('R2 admin invite measurement retains original input bytes and logs', () => {
 	const receipt = JSON.parse(read(directory + 'archive/r2-verification.json'));
 	const inputs = JSON.parse(read(directory + 'archive/r2-inputs.json'));
+	for (const [path, digest] of Object.entries(receipt.inputs)) {
+		assert.equal(sha(inputs[path]), digest, path);
+	}
+	for (const run of receipt.runs) {
+		assert.equal(sha(read(run.log)), run.logSha256, run.name);
+	}
+});
+
+
+test('R3 admin invite measurement retains original input bytes and logs', () => {
+	const receipt = JSON.parse(read(directory + 'archive/r3-verification.json'));
+	const inputs = JSON.parse(read(directory + 'archive/r3-inputs.json'));
 	for (const [path, digest] of Object.entries(receipt.inputs)) {
 		assert.equal(sha(inputs[path]), digest, path);
 	}
