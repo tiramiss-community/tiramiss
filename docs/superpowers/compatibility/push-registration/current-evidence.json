@@ -62,7 +62,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-build.log",
       "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "pinned-typecheck",
@@ -70,7 +73,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-typecheck.log",
       "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "pinned-unit",
@@ -78,7 +84,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-unit.log",
       "logSha256": "acb439e7a5ff424ff5f185e39041724f39609b30830edd463c3e2f9642f1d29c",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "pinned-integration",
@@ -86,7 +95,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-integration.log",
       "logSha256": "5ae59041655633ff467849470d8e56de127a035695fd6b0c56ad2902cc2c5066",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "pinned-contract",
@@ -94,7 +106,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-contract.log",
       "logSha256": "35647d3de8b6e385850ca2d63e8907d0b2a599ad12cf1b0d33b267e599311c1c",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "pinned-shipping",
@@ -102,7 +117,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/pinned-shipping.log",
       "logSha256": "93787a39d2ce70bbd5956fe7608070fd1b475c249e69a4118e92df28f2e9b531",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "sync",
@@ -110,7 +128,9 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/sync.log",
       "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
     },
     {
       "name": "upstream-test",
@@ -118,7 +138,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/upstream-test.log",
       "logSha256": "f2fd5ec2c740a52121ba9c4df39aabc8e815d9bc5016742510091aa434742df5",
-      "node": "26.13.1"
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "inventory-check",
@@ -126,7 +149,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/inventory-check.log",
       "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4",
-      "node": "26.13.1"
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "source",
@@ -134,7 +160,10 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/source.log",
       "logSha256": "d30702ab8dc850a876bfd55fb3006d6356733d3a85a3cb607bc81c658bf8e0e3",
-      "node": "26.13.1"
+      "node": "26.13.1",
+      "runtimeRevision": "5f359cb5caf561e41f72a9d7d446ec10d10bd46c",
+      "inputsFromRevision": "b5867403c3a3e5fc5072f736ba72097d9b9995f0:docs/superpowers/compatibility/push-registration/current-evidence.json",
+      "cwd": "."
     },
     {
       "name": "corrected-build",
@@ -142,7 +171,9 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/corrected-build.log",
       "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
     },
     {
       "name": "corrected-upstream-test",
@@ -150,7 +181,9 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/corrected-upstream-test.log",
       "logSha256": "d6967a67dc0679dca7cd6f275fe081455e4c8e30ecbf002078ce0be02bc4ff8f",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
     },
     {
       "name": "corrected-import-test",
@@ -158,7 +191,9 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/corrected-import-test.log",
       "logSha256": "cf6cac8f1ff5ada6304a002a5522ca4ad28fa69c891cc0659020fd812ba15764",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "packages/backend-next"
     },
     {
       "name": "corrected-shipping",
@@ -166,7 +201,9 @@
       "exitCode": 0,
       "log": "docs/superpowers/compatibility/push-registration/logs/corrected-shipping.log",
       "logSha256": "93787a39d2ce70bbd5956fe7608070fd1b475c249e69a4118e92df28f2e9b531",
-      "node": "26.4.0"
+      "node": "26.4.0",
+      "runtimeRevision": "fb6d541b492b60494fb9e6418d149c3d5268890a",
+      "cwd": "."
     }
   ],
   "history": [
@@ -199,5 +236,6 @@
     "No added instantaneous cross-process invalidation or stronger concurrent registration guarantees.",
     "No SDK regeneration: old backend API metadata/paramDef/res unchanged.",
     "No legacy backend migration checks: backend-next migration history and schema checks execute in real integration tests."
-  ]
+  ],
+  "correctionScope": "Only machine-generated source formatting changed between the two runtime revisions. Original65/32 runtime comparisons retain their original input provenance; current source-byte compatibility is separately revalidated by sync, build, upstream safeguards and package-import tests."
 }
