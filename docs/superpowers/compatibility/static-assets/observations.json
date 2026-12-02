@@ -1,11 +1,14 @@
 {
   "nodeVersion": "v26.4.0",
   "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-  "corpusSha256": "1c41e9c651fa65b20208e4f42a0af464b7ede3b7d0cc553cf1cac9c3b7d0c9a4",
+  "corpusSha256": "2ab620fcc25e4e6d104b98d605fb583846194fb47ab5bd6f92979cd6aac3a8ca",
   "source": {
     "path": "packages/backend/src/server/web/ClientServerService.ts",
     "sha256": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
     "hookSha256": "1e4fcb39fceb44a3506d7afd343430eb70544b9302ce8407fd10f4d9dee8c910"
+  },
+  "transportOverrides": {
+    "headersTimeoutMs": 1000
   },
   "versions": {
     "fastify": "5.12.5",
@@ -213,7 +216,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -230,7 +235,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -247,7 +254,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -264,7 +273,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -281,7 +292,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/vite/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -298,7 +311,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -315,7 +330,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -332,7 +349,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -349,7 +368,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -366,7 +387,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/vite/test.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -383,7 +406,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -400,7 +425,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/vite not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -417,7 +444,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -434,7 +463,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -451,7 +482,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -468,7 +501,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -485,7 +520,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/embed_vite/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -502,7 +539,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -519,7 +558,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -536,7 +577,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -553,7 +596,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -570,7 +615,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/embed_vite/test.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -587,7 +634,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -604,7 +653,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/embed_vite not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -621,7 +672,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -638,7 +691,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -655,7 +710,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -672,7 +729,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -689,7 +748,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -706,7 +767,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -723,7 +786,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -740,7 +805,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -757,7 +824,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -774,7 +843,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -791,7 +862,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -808,7 +881,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -825,7 +900,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -842,7 +919,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -859,7 +938,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -876,7 +957,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -893,7 +976,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/client-assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -910,7 +995,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -927,7 +1014,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -944,7 +1033,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -961,7 +1052,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -978,7 +1071,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -995,7 +1090,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1012,7 +1109,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/client-assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1029,7 +1128,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -1046,7 +1147,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -1063,7 +1166,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -1080,7 +1185,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -1097,7 +1204,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/static-assets/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1114,7 +1223,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -1131,7 +1242,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -1148,7 +1261,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -1165,7 +1280,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -1182,7 +1299,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -1199,7 +1318,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1216,7 +1337,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/static-assets not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1233,7 +1356,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export const fixture = 42;\n"
     },
@@ -1250,7 +1375,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "body { color: red; }\n"
     },
@@ -1267,7 +1394,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -1284,7 +1413,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "<p>index</p>\n"
     },
@@ -1301,7 +1432,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/tarball/missing.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1318,7 +1451,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "unknown\n"
     },
@@ -1335,7 +1470,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "hidden\n"
     },
@@ -1352,7 +1489,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "space\n"
     },
@@ -1369,7 +1508,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "percent\n"
     },
@@ -1386,7 +1527,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/tarball/test.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1403,7 +1546,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1420,7 +1565,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/tarball not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1437,7 +1584,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture favicon.ico\n"
     },
@@ -1454,7 +1603,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1471,7 +1622,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture favicon.ico\n"
     },
@@ -1488,7 +1641,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture apple-touch-icon.png\n"
     },
@@ -1505,7 +1660,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1522,7 +1679,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture apple-touch-icon.png\n"
     },
@@ -1539,7 +1698,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "self.fixture = true;\n"
     },
@@ -1556,7 +1717,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1573,7 +1736,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "self.fixture = true;\n"
     },
@@ -1590,7 +1755,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture embed.js\n"
     },
@@ -1607,7 +1774,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1624,7 +1793,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "fixture embed.js\n"
     },
@@ -1641,7 +1812,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1658,7 +1831,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1675,7 +1850,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1692,7 +1869,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1709,7 +1888,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1726,7 +1907,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1743,7 +1926,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/static-assets/%' is not a valid url component\",\"statusCode\":400}"
     },
@@ -1760,7 +1945,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/static-assets/%ff' is not a valid url component\",\"statusCode\":400}"
     },
@@ -1777,7 +1964,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\"}"
     },
@@ -1794,7 +1983,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/%73tatic-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1811,7 +2002,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/static-assets/nested%2findex.html not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1828,7 +2021,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/static-assets/%252e%252e/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -1845,7 +2040,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/vite/missing.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1862,7 +2059,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"error\":\"Bad Request\",\"code\":\"FST_ERR_BAD_URL\",\"message\":\"'/vite/%?v=1' is not a valid url component\",\"statusCode\":400}"
     },
@@ -1879,7 +2078,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/tarball/test.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1896,7 +2097,9 @@
         "accept-ranges": "bytes",
         "content-range": "bytes 0-5/27",
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "export"
     },
@@ -1913,7 +2116,9 @@
         "accept-ranges": null,
         "content-range": "bytes */27",
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":416,\"error\":\"Range Not Satisfiable\",\"message\":\"Range Not Satisfiable\"}"
     },
@@ -1930,7 +2135,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1947,7 +2154,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":412,\"error\":\"Precondition Failed\",\"message\":\"Precondition Failed\"}"
     },
@@ -1964,7 +2173,9 @@
         "accept-ranges": "bytes",
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -1981,7 +2192,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":412,\"error\":\"Precondition Failed\",\"message\":\"Precondition Failed\"}"
     },
@@ -1998,7 +2211,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/static-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2015,7 +2230,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/static-assets/test.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2032,7 +2249,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/favicon.ico not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2049,7 +2268,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2066,7 +2287,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/apple-touch-icon.png not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2083,7 +2306,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2100,7 +2325,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/embed.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2117,7 +2344,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2134,7 +2363,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route GET:/sw.js not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2151,7 +2382,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2168,7 +2401,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/vite/missing.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2185,7 +2420,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2202,7 +2439,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2219,7 +2458,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/embed_vite/missing.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2236,7 +2477,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/embed_vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2253,7 +2496,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/embed_vite/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2270,7 +2515,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2287,7 +2534,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2304,7 +2553,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2321,7 +2572,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2338,7 +2591,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/client-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2355,7 +2610,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/client-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2372,7 +2629,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2389,7 +2648,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/static-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2406,7 +2667,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/static-assets/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2423,7 +2686,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": "/tarball/missing.js",
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2440,7 +2705,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route OPTIONS:/tarball/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2457,7 +2724,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"message\":\"Route POST:/tarball/missing.js?v=1 not found\",\"error\":\"Not Found\",\"statusCode\":404}"
     },
@@ -2474,7 +2743,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/vite\",\"body\":\"\"}"
     },
@@ -2491,7 +2762,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/vite/\",\"body\":\"\"}"
     },
@@ -2508,7 +2781,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?v=1&v=2\",\"body\":\"\"}"
     },
@@ -2525,7 +2800,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
     },
@@ -2542,7 +2819,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2559,7 +2838,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"POST\",\"url\":\"/vite/test.js?x=1\",\"body\":\"hello\"}"
     },
@@ -2576,7 +2857,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"OPTIONS\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
     },
@@ -2593,7 +2876,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/embed_vite\",\"body\":\"\"}"
     },
@@ -2610,7 +2895,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/\",\"body\":\"\"}"
     },
@@ -2627,7 +2914,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?v=1&v=2\",\"body\":\"\"}"
     },
@@ -2644,7 +2933,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
     },
@@ -2661,7 +2952,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2678,7 +2971,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"POST\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"hello\"}"
     },
@@ -2695,7 +2990,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"method\":\"OPTIONS\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
     },
@@ -2712,7 +3009,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2729,7 +3028,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
     },
@@ -2746,9 +3047,448 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": "yes"
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": ""
+    },
+    {
+      "id": "vite-review-./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "52",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-nested/./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "59",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/nested/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "vite-review-%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested%2f..%2ftest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested%5c..%5ctest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested/..",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "vite-review-nested//test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "60",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/vite/nested//test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "58",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/./test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "65",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/nested/test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "embed_vite-review-%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/%2e%2e/test.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested%2f..%2ftest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested%5c..%5ctest.js",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested/..",
+      "mode": "proxy",
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "94",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":400,\"error\":\"Bad Request\",\"message\":\"source/request contain invalid characters\"}"
+    },
+    {
+      "id": "embed_vite-review-nested//test.js?x=1",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-length": "66",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": "yes",
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"url\":\"/embed_vite/nested//test.js?x=1\",\"body\":\"\"}"
+    },
+    {
+      "id": "retry-transient",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "28",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":3}"
+    },
+    {
+      "id": "retry-exhausted",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "29",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":11}"
+    },
+    {
+      "id": "retry-post",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "29",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"POST\",\"attempt\":1}"
+    },
+    {
+      "id": "retry-content-length-zero",
+      "mode": "proxy",
+      "status": 503,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "28",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"method\":\"GET\",\"attempt\":1}"
+    },
+    {
+      "id": "request-connection-nomination",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": null,
+        "content-length": "51",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"nominated\":null,\"extra\":null,\"endToEnd\":\"retain\"}"
+    },
+    {
+      "id": "response-connection-nomination",
+      "mode": "proxy",
+      "status": 200,
+      "headers": {
+        "content-type": null,
+        "cache-control": null,
+        "content-length": "0",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": "source-http1-preserves",
+        "x-end-to-end": "retain"
+      },
+      "body": ""
+    },
+    {
+      "id": "headers-timeout",
+      "mode": "proxy",
+      "status": 504,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": null,
+        "content-length": "112",
+        "etag": null,
+        "last-modified": null,
+        "accept-ranges": null,
+        "content-range": null,
+        "location": null,
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
+      },
+      "body": "{\"statusCode\":504,\"code\":\"FST_REPLY_FROM_GATEWAY_TIMEOUT\",\"error\":\"Gateway Timeout\",\"message\":\"Gateway Timeout\"}"
     },
     {
       "id": "vite-unavailable",
@@ -2763,7 +3503,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":500,\"code\":\"FST_REPLY_FROM_INTERNAL_SERVER_ERROR\",\"error\":\"Internal Server Error\",\"message\":\"connect ECONNREFUSED 127.0.0.1:<vite-port>\"}"
     },
@@ -2780,7 +3522,9 @@
         "accept-ranges": null,
         "content-range": null,
         "location": null,
-        "x-vite-fixture": null
+        "x-vite-fixture": null,
+        "x-connection-diagnostic": null,
+        "x-end-to-end": null
       },
       "body": "{\"statusCode\":500,\"code\":\"FST_REPLY_FROM_INTERNAL_SERVER_ERROR\",\"error\":\"Internal Server Error\",\"message\":\"connect ECONNREFUSED 127.0.0.1:<vite-port>\"}"
     }

@@ -5,6 +5,7 @@
 import { STATUS_CODES } from 'node:http';
 import { Readable } from 'node:stream';
 import { Hono } from 'hono';
+import { ViteHeadersTimeout } from '../platform/static-assets.js';
 import { getAvatarImagesPath } from './avatar-images-api.js';
 import type { createStaticAssetReader } from '../platform/static-assets.js';
 
@@ -33,6 +34,25 @@ function notFound(method: string, target: string) {
 	return json({ message: `Route ${method}:${target} not found`, error: 'Not Found', statusCode: 404 }, 404);
 }
 
+function viteDestination(target: string, prefix: string): string | null {
+	const query = target.indexOf('?');
+	const pathname = query === -1 ? target : target.slice(0, query);
+	const reference = pathname.replaceAll('\t', '').replaceAll('\n', '').replaceAll('\r', '').replaceAll('\0', '').trimStart().replaceAll('\\', '/');
+	if (/^[a-z][a-z\d+.-]*:/i.test(reference) || reference.startsWith('//')) {
+		return null;
+	}
+	const decoded = decodeURIComponent(reference).replaceAll('\\', '/');
+	if (decoded.split('/').includes('..')) {
+		return null;
+	}
+	const base = 'http://vite.invalid';
+	const resolved = new URL(pathname, base);
+	if (resolved.origin !== base || (resolved.pathname !== `/${prefix}` && !resolved.pathname.startsWith(`/${prefix}/`))) {
+		return null;
+	}
+	return resolved.pathname + (query === -1 ? '' : target.slice(query));
+}
+
 export function createStaticAssetsApi(options: {
 	built: boolean;
 	file: ReturnType<typeof createStaticAssetReader>;
@@ -52,7 +72,7 @@ export function createStaticAssetsApi(options: {
 			const pathname = target.split('?', 1)[0];
 			// find-my-way validates percent encodings before route hooks run.
 			try {
-				decodeURIComponent(pathname); 
+				decodeURIComponent(pathname);
 			} catch {
 				return json({ error: 'Bad Request', code: 'FST_ERR_BAD_URL', message: `'${target}' is not a valid url component`, statusCode: 400 }, 400, { 'Content-Type': 'application/json' });
 			}
@@ -60,12 +80,16 @@ export function createStaticAssetsApi(options: {
 				return notFound(c.req.method, target);
 			}
 			if (!options.built && (prefix === 'vite' || prefix === 'embed_vite')) {
-				if (pathname.includes('/../') || pathname.includes('/./')) {
+				const destination = viteDestination(target, prefix);
+				if (destination === null) {
 					return json({ statusCode: 400, error: 'Bad Request', message: 'source/request contain invalid characters' }, 400);
 				}
 				try {
-					return await options.proxy(c.req.raw, target, prefix === 'embed_vite'); 
+					return await options.proxy(c.req.raw, destination, prefix === 'embed_vite');
 				} catch (error) {
+					if (error instanceof ViteHeadersTimeout) {
+						return json({ statusCode: 504, code: 'FST_REPLY_FROM_GATEWAY_TIMEOUT', error: 'Gateway Timeout', message: 'Gateway Timeout' }, 504);
+					}
 					return json({ statusCode: 500, code: 'FST_REPLY_FROM_INTERNAL_SERVER_ERROR', error: 'Internal Server Error', message: error instanceof Error ? error.message : 'Internal Server Error' }, 500);
 				}
 			}

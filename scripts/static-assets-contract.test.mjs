@@ -15,7 +15,7 @@ const receiptBytes = read(directory + 'current-evidence.json');
 const receipt = JSON.parse(receiptBytes);
 
 test('static delivery observations bind all finite cases and actual frozen inputs', () => {
-	assert.equal(sha(receiptBytes), 'bbe3bdde34d66151d60145678cfb8ff084b9a09260cc0d872fd433fb8476de45');
+	assert.equal(sha(receiptBytes), 'b2c4c9ff2083705f0885c5304e7fb94163b0caf2e1604168d29082be838b7a88');
 	assert.equal(receipt.scope, 'static-assets-554');
 	assert.equal(receipt.baseRevision, 'b489f358a065218a8dc443fbce2f9030d1363337');
 	assert.equal(receipt.upstreamRevision, '8e07cf085adf7009583d234a208e30436f020e26');
@@ -33,11 +33,12 @@ test('static delivery observations bind all finite cases and actual frozen input
 	assert.equal(observations.corpusSha256, sha(read(directory + 'corpus.json')));
 	assert.equal(observations.upstreamRevision, receipt.upstreamRevision);
 	assert.equal(observations.nodeVersion, receipt.nodeVersion);
-	assert.equal(observations.cases.length, 152);
+	assert.equal(observations.cases.length, 175);
 	assert.deepEqual(observations.cases.map(row => `${row.mode}:${row.id}`), [
 		...corpus.cases.map(row => `built:${row.id}`), ...corpus.proxyCases.map(row => `proxy:${row.id}`),
 	]);
 	assert.match(observations.observationKind, /literal fixed source registrations.*real listening/);
+	assert.deepEqual(observations.transportOverrides, { headersTimeoutMs: 1000 });
 	assert.deepEqual(observations.versions, { fastify: '5.12.5', '@fastify/static': '10.1.5', '@fastify/http-proxy': '11.6.4' });
 });
 
@@ -87,10 +88,10 @@ test('static measurement receipts require successful source, HTTP, build and typ
 		}
 		assert.equal(sha(log), row.logSha256);
 		if (row.name === 'unit') {
-			assert.match(log.toString(), /Tests  174 passed \(174\)/);
+			assert.match(log.toString(), /Tests  199 passed \(199\)/);
 		}
 		if (row.name === 'source') {
-			assert.match(log.toString(), /static source 152 cases PASS/);
+			assert.match(log.toString(), /static source 175 cases PASS/);
 		}
 	}
 });
@@ -134,4 +135,16 @@ test('static inventory metadata restores four exact b489 inventory inputs for pa
 		const unknown = Buffer.concat([read(path), Buffer.from('\nunknown drift')]);
 		assert.equal(projectParallelInput(path, unknown, binding.previousSha256), unknown);
 	}
+});
+
+
+test('Web review renewal preserves the exact initial source corpus and measurements', () => {
+	for (const [path, digest] of Object.entries(receipt.history)) {
+		assert.equal(sha(read(directory + path)), digest, path);
+	}
+	const previous = JSON.parse(read(directory + 'history/r1-current-evidence.json'));
+	assert.equal(previous.scope, receipt.scope);
+	assert.deepEqual(Object.keys(previous.inputs), Object.keys(receipt.inputs));
+	const initial = JSON.parse(read(directory + 'history/r1-observations.json'));
+	assert.equal(initial.cases.length, 152);
 });

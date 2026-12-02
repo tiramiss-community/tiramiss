@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createStaticAssetsApi } from '../http/static-assets-api.js';
 import { createStaticAssetReader, proxyVite, type StaticAssetRoots } from '../platform/static-assets.js';
 
-export function createStaticAssetsHttp(config: { url: string }, overrides: { roots?: StaticAssetRoots; built?: boolean; vitePort?: string; embedVitePort?: string } = {}) {
+export function createStaticAssetsHttp(config: { url: string }, overrides: { roots?: StaticAssetRoots; built?: boolean; vitePort?: string; embedVitePort?: string; headersTimeoutMs?: number } = {}) {
 	const root = fileURLToPath(new URL('../../../../', import.meta.url));
 	const roots = overrides.roots ?? {
 		staticAssets: fileURLToPath(new URL('../../assets/', import.meta.url)),
@@ -25,6 +25,6 @@ export function createStaticAssetsHttp(config: { url: string }, overrides: { roo
 	return createStaticAssetsApi({
 		built: overrides.built ?? existsSync(resolve(roots.frontendEmbedViteOut, 'manifest.json')),
 		file: createStaticAssetReader(roots),
-		proxy: (request, target, embed) => proxyVite(request, target, new URL(`${origin}:${embed ? embedVitePort : vitePort}`)),
+		proxy: (request, target, embed) => proxyVite(request, target, new URL(`${origin}:${embed ? embedVitePort : vitePort}`), overrides.headersTimeoutMs),
 	});
 }

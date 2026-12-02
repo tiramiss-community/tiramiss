@@ -43,7 +43,7 @@ const exports = {};
 const code = `export class Assets { register(fastify) { const configUrl = new URL(this.config.url); ${statements.map(node => node.getText(ast)).join('\n')} } }`;
 const hookExports = {};
 vm.runInNewContext(ts.transpileModule(hooks.toString(), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: hookExports });
-vm.runInNewContext(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, { exports, URL, process, console: { log() {} }, fastifyStatic: sourceRequire('@fastify/static'), fastifyProxy: sourceRequire('@fastify/http-proxy'), ms: sourceRequire('ms').default, handleRequestRedirectToOmitSearch: hookExports.handleRequestRedirectToOmitSearch });
+vm.runInNewContext(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, { exports, URL, process, console: { log() {} }, fastifyStatic: sourceRequire('@fastify/static'), fastifyProxy: Object.assign((app, options, done) => sourceRequire('@fastify/http-proxy')(app, { ...options, undici: { headersTimeout: corpus.proxyHeadersTimeoutMs } }, done), sourceRequire('@fastify/http-proxy')), ms: sourceRequire('ms').default, handleRequestRedirectToOmitSearch: hookExports.handleRequestRedirectToOmitSearch });
 const assets = await mkdtemp(join(tmpdir(), 'static-assets-source-'));
 const inputs = [];
 for (const [path, content] of Object.entries(corpus.files)) {
@@ -51,8 +51,21 @@ for (const [path, content] of Object.entries(corpus.files)) {
  await mkdir(dirname(target), { recursive: true }); await writeFile(target, content); await utimes(target, 946684800, 946684800);
  inputs.push({ path, sha256: sha(content) });
 }
+const attempts = new Map();
 const fake = createServer(async (req, res) => {
  const chunks = []; for await (const chunk of req) chunks.push(chunk);
+ if (req.url === '/vite/timeout') return;
+ if (req.url.startsWith('/vite/retry/')) {
+  const attempt = (attempts.get(req.url) ?? 0) + 1; attempts.set(req.url, attempt);
+  const status = req.url.endsWith('/exhausted') || (req.url.endsWith('/transient') && attempt < 3) || req.url.endsWith('/post') || req.url.endsWith('/content-length-zero') ? 503 : 200;
+  const body = JSON.stringify({ method: req.method, attempt });
+  res.writeHead(status, { 'content-type': 'application/json', 'retry-after': '0', 'content-length': Buffer.byteLength(body) }); res.end(body); return;
+ }
+ if (req.url === '/vite/header-echo') {
+  const body = JSON.stringify({ nominated: req.headers['x-connection-diagnostic'] ?? null, extra: req.headers['x-remove'] ?? null, endToEnd: req.headers['x-end-to-end'] });
+  res.writeHead(200, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) }); res.end(body); return;
+ }
+ if (req.url === '/vite/response-headers') { res.writeHead(200, { connection: 'X-Connection-Diagnostic', 'x-connection-diagnostic': 'source-http1-preserves', 'x-end-to-end': 'retain', 'content-length': '0' }); res.end(); return; }
  if (req.url.startsWith('/vite/status/')) { res.writeHead(Number(req.url.split('/').pop()), { 'x-vite-fixture': 'yes', 'content-length': '0' }); res.end(); return; }
  const body = JSON.stringify({ method: req.method, url: req.url, body: Buffer.concat(chunks).toString() });
  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body), 'x-vite-fixture': 'yes' }); res.end(body);
@@ -79,11 +92,15 @@ try {
     if (item.remove) await rm(join(assets, item.remove));
     const response = await new Promise((resolve, reject) => {
      const req = request({ hostname: '127.0.0.1', port: app.server.address().port, path: item.path, method: item.method, headers: item.headers }, async res => {
-      const chunks = []; for await (const chunk of res) chunks.push(chunk);
-      resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() });
+      try {
+       const chunks = []; for await (const chunk of res) chunks.push(chunk);
+       resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() });
+      } catch (error) {
+       reject(new Error(`case ${item.id}: response body read failed`, { cause: error }));
+      }
      }); req.on('error', reject); req.end(item.body);
     });
-    const headers = Object.fromEntries(['content-type', 'cache-control', 'content-length', 'etag', 'last-modified', 'accept-ranges', 'content-range', 'location', 'x-vite-fixture'].map(name => [name, response.headers[name] ?? null]));
+    const headers = Object.fromEntries(['content-type', 'cache-control', 'content-length', 'etag', 'last-modified', 'accept-ranges', 'content-range', 'location', 'x-vite-fixture', 'x-connection-diagnostic', 'x-end-to-end'].map(name => [name, response.headers[name] ?? null]));
     if (item.remove) { await writeFile(join(assets, item.remove), corpus.files[item.remove]); await utimes(join(assets, item.remove), 946684800, 946684800); }
     cases.push({ id: item.id, mode: built ? 'built' : 'proxy', status: response.status, headers, body: response.body.replaceAll(assets, '<assets>').replaceAll(`127.0.0.1:${port}`, '127.0.0.1:<vite-port>') });
    }
@@ -96,7 +113,7 @@ try {
 assert.equal(cases.find(row => row.id === 'vite-query').status, 301);
 assert.equal(cases.find(row => row.id === 'assets-query').status, 200);
 assert.equal(cases.find(row => row.id === 'vite/test.js?v=1&v=2').status, 200);
-const output = JSON.stringify({ nodeVersion: process.version, upstreamRevision: pin, corpusSha256: sha(corpusBytes), source: { path: sourcePath, sha256: sha(source), hookSha256: sha(hooks) }, versions: Object.fromEntries(['fastify', '@fastify/static', '@fastify/http-proxy'].map(name => [name, sourceRequire(name + '/package.json').version])), observationKind: 'literal fixed source registrations on real listening Fastify/static/proxy, actual fixture files and fake listening Vite; not full upstream application', inputs, cases }, null, 2) + '\n';
+const output = JSON.stringify({ nodeVersion: process.version, upstreamRevision: pin, corpusSha256: sha(corpusBytes), source: { path: sourcePath, sha256: sha(source), hookSha256: sha(hooks) }, transportOverrides: { headersTimeoutMs: corpus.proxyHeadersTimeoutMs }, versions: Object.fromEntries(['fastify', '@fastify/static', '@fastify/http-proxy'].map(name => [name, sourceRequire(name + '/package.json').version])), observationKind: 'literal fixed source registrations on real listening Fastify/static/proxy, actual fixture files and fake listening Vite; not full upstream application', inputs, cases }, null, 2) + '\n';
 const target = new URL('observations.json', import.meta.url);
 if (process.argv.includes('--check')) assert.equal(await readFile(target, 'utf8'), output, 'static observations drift');
 else await writeFile(target, output);

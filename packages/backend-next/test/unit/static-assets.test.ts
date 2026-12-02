@@ -14,7 +14,7 @@ import type { StaticAssetRoots } from '../../src/platform/static-assets.js';
 
 const directory = new URL('../../../../docs/superpowers/compatibility/static-assets/', import.meta.url);
 interface Case { id: string; path: string; method?: string; headers?: Record<string, string>; body?: string; remove?: string; unavailable?: boolean }
-const corpus = JSON.parse(await readFile(new URL('corpus.json', directory), 'utf8')) as { files: Record<string, string>; cases: Case[]; proxyCases: Case[] };
+const corpus = JSON.parse(await readFile(new URL('corpus.json', directory), 'utf8')) as { files: Record<string, string>; cases: Case[]; proxyCases: Case[]; proxyHeadersTimeoutMs: number };
 const observations = JSON.parse(await readFile(new URL('observations.json', directory), 'utf8')) as { cases: { id: string; mode: string; status: number; headers: Record<string, string | null>; body: string }[] };
 let assets: string;
 let fixtureRoots: StaticAssetRoots;
@@ -22,10 +22,34 @@ const servers: ReturnType<typeof serve>[] = [];
 const ports: Record<string, number> = {};
 let fakePort: number;
 let fakeClosed = false;
+const attempts = new Map<string, number>();
 const fake = createServer(async (req, res) => {
 	const chunks: Buffer[] = [];
 	for await (const chunk of req) {
 		chunks.push(chunk);
+	}
+	if (req.url === '/vite/timeout') {
+		return;
+	}
+	if (req.url?.startsWith('/vite/retry/')) {
+		const attempt = (attempts.get(req.url) ?? 0) + 1;
+		attempts.set(req.url, attempt);
+		const status = req.url.endsWith('/exhausted') || (req.url.endsWith('/transient') && attempt < 3) || req.url.endsWith('/post') || req.url.endsWith('/content-length-zero') ? 503 : 200;
+		const body = JSON.stringify({ method: req.method, attempt });
+		res.writeHead(status, { 'content-type': 'application/json', 'retry-after': '0', 'content-length': Buffer.byteLength(body) });
+		res.end(body);
+		return;
+	}
+	if (req.url === '/vite/header-echo') {
+		const body = JSON.stringify({ nominated: req.headers['x-connection-diagnostic'] ?? null, extra: req.headers['x-remove'] ?? null, endToEnd: req.headers['x-end-to-end'] });
+		res.writeHead(200, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) });
+		res.end(body);
+		return;
+	}
+	if (req.url === '/vite/response-headers') {
+		res.writeHead(200, { connection: 'X-Connection-Diagnostic', 'x-connection-diagnostic': 'source-http1-preserves', 'x-end-to-end': 'retain', 'content-length': '0' });
+		res.end();
+		return;
 	}
 	if (req.url!.startsWith('/vite/status/')) {
 		res.writeHead(Number(req.url!.split('/').pop()), { 'x-vite-fixture': 'yes', 'content-length': '0' });
@@ -54,7 +78,7 @@ beforeAll(async () => {
 	const roots = Object.fromEntries(['staticAssets', 'clientAssets', 'assets', 'frontendViteOut', 'frontendEmbedViteOut', 'swAssets', 'tarball'].map(name => [name, join(assets, name)])) as unknown as StaticAssetRoots;
 	fixtureRoots = roots;
 	for (const built of [true, false]) {
-		const app = createStaticAssetsHttp({ url: 'http://127.0.0.1:3000' }, { roots, built, vitePort: String(fakeAddress.port), embedVitePort: String(fakeAddress.port) });
+		const app = createStaticAssetsHttp({ url: 'http://127.0.0.1:3000' }, { roots, built, vitePort: String(fakeAddress.port), embedVitePort: String(fakeAddress.port), headersTimeoutMs: corpus.proxyHeadersTimeoutMs });
 		const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
 		servers.push(server);
 		if (!server.listening) {
@@ -140,3 +164,41 @@ for (const [mode, cases] of [['built', corpus.cases], ['proxy', corpus.proxyCase
 		});
 	}
 }
+
+test('Vite header deadline stops after headers while a response body is still streaming', async () => {
+	const { proxyVite } = await import('../../src/platform/static-assets.js');
+	const slow = createServer((_request, response) => {
+		response.writeHead(200, { 'Content-Type': 'text/plain' });
+		response.flushHeaders();
+		setTimeout(() => response.end('delayed body'), 350);
+	});
+	await new Promise<void>(resolve => slow.listen(0, '127.0.0.1', resolve));
+	try {
+		const upstream = new URL(`http://127.0.0.1:${(slow.address() as { port: number }).port}`);
+		const response = await proxyVite(new Request(upstream), '/vite/test.js', upstream, 200);
+		expect(await response.text()).toBe('delayed body');
+	} finally {
+		await new Promise<void>(resolve => slow.close(() => resolve()));
+	}
+});
+
+test('Vite header wait ends when the client aborts and releases the upstream connection', async () => {
+	const { proxyVite } = await import('../../src/platform/static-assets.js');
+	let arrived: () => void;
+	const waiting = new Promise<void>(resolve => {
+		arrived = resolve;
+	});
+	const stalled = createServer(() => arrived());
+	await new Promise<void>(resolve => stalled.listen(0, '127.0.0.1', resolve));
+	try {
+		const upstream = new URL(`http://127.0.0.1:${(stalled.address() as { port: number }).port}`);
+		const controller = new AbortController();
+		const work = proxyVite(new Request(upstream, { signal: controller.signal }), '/vite/test.js', upstream, 1000);
+		const rejection = expect(work).rejects.toMatchObject({ name: 'AbortError' });
+		await waiting;
+		controller.abort();
+		await rejection;
+	} finally {
+		await new Promise<void>(resolve => stalled.close(() => resolve()));
+	}
+});

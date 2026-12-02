@@ -2,10 +2,11 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
+import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { posix } from 'node:path';
 import { Readable } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
 import send from '@fastify/send';
 
 export interface StaticAssetRoots {
@@ -57,41 +58,76 @@ export function createStaticAssetReader(roots: StaticAssetRoots) {
 
 const hopByHop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
-function forwardHeaders(source: IncomingHttpHeaders | Headers) {
+function forwardHeaders(source: IncomingHttpHeaders | Headers, stripNominated = false) {
 	const entries = source instanceof Headers ? [...source.entries()] : Object.entries(source);
-	return Object.fromEntries(entries.filter(([name, value]) => value !== undefined && !hopByHop.has(name.toLowerCase()))) as Record<string, string | string[]>;
+	const connection = source instanceof Headers ? source.get('connection') : source.connection;
+	const nominated = new Set(stripNominated ? String(connection ?? '').toLowerCase().split(',').map(value => value.trim()) : []);
+	return Object.fromEntries(entries.filter(([name, value]) => value !== undefined && !hopByHop.has(name.toLowerCase()) && !nominated.has(name.toLowerCase()))) as Record<string, string | string[]>;
 }
 
-export function proxyVite(request: Request, target: string, upstream: URL): Promise<Response> {
+export class ViteHeadersTimeout extends Error {
+	constructor() {
+		super('Gateway Timeout');
+	}
+}
+
+function requestVite(request: Request, target: string, upstream: URL, headersTimeoutMs: number): Promise<IncomingMessage> {
 	return new Promise((resolve, reject) => {
-		const headers = forwardHeaders(request.headers);
+		const headers = forwardHeaders(request.headers, true);
 		headers.host = upstream.host;
+		const cleanup = () => clearTimeout(timer);
 		const outgoing = (upstream.protocol === 'https:' ? httpsRequest : httpRequest)({ protocol: upstream.protocol, hostname: upstream.hostname.replace(/^\[|\]$/g, ''), port: upstream.port, method: request.method, path: target, headers, signal: request.signal }, incoming => {
-			try {
-				const body = request.method === 'HEAD' || [204, 205, 304].includes(incoming.statusCode!) ? null : Readable.toWeb(incoming) as ReadableStream<Uint8Array>;
-				if (body === null) {
-					incoming.resume();
-				}
-				const headers = new Headers();
-				for (const [name, value] of Object.entries(forwardHeaders(incoming.headers))) {
-					for (const entry of Array.isArray(value) ? value : [value]) {
-						headers.append(name, entry);
-					}
-				}
-				if (incoming.statusCode === 204) {
-					headers.delete('content-length');
-				}
-				resolve(new Response(body, { status: incoming.statusCode, headers }));
-			} catch (error) {
-				incoming.destroy();
-				reject(error);
-			}
+			cleanup();
+			resolve(incoming);
 		});
-		outgoing.on('error', reject);
+		const timer = setTimeout(() => outgoing.destroy(new ViteHeadersTimeout()), headersTimeoutMs);
+		timer.unref();
+		outgoing.once('close', cleanup);
+		outgoing.on('error', error => {
+			cleanup();
+			reject(error);
+		});
 		if (request.body) {
 			Readable.fromWeb(request.body as import('node:stream/web').ReadableStream).on('error', error => outgoing.destroy(error)).pipe(outgoing);
 		} else {
 			outgoing.end();
 		}
 	});
+}
+
+export async function proxyVite(request: Request, target: string, upstream: URL, headersTimeoutMs = 300000): Promise<Response> {
+	const retryable = request.method === 'GET' && !request.headers.get('content-length') && request.body === null;
+	for (let attempt = 0; ; attempt++) {
+		const incoming = await requestVite(request, target, upstream, headersTimeoutMs);
+		if (retryable && incoming.statusCode === 503 && attempt < 10) {
+			// Release the old response before another attempt; never replay uploads.
+			const retryAfter = incoming.headers['retry-after'];
+			for await (const chunk of incoming) {
+				void chunk;
+			}
+			await delay(retryAfter === undefined ? 42 * Math.random() * (attempt + 1) : Number(retryAfter), undefined, { signal: request.signal });
+			continue;
+		}
+		try {
+			const body = request.method === 'HEAD' || [204, 205, 304].includes(incoming.statusCode!) || incoming.headers['content-length'] === '0' ? null : Readable.toWeb(incoming) as ReadableStream<Uint8Array>;
+			if (body === null) {
+				incoming.resume();
+			}
+			const headers = new Headers();
+			// The pinned HTTP/1 source preserves response nomination fields. Only
+			// request nomination stripping is shared with its HTTP/2-only helper.
+			for (const [name, value] of Object.entries(forwardHeaders(incoming.headers))) {
+				for (const entry of Array.isArray(value) ? value : [value]) {
+					headers.append(name, entry);
+				}
+			}
+			if (incoming.statusCode === 204) {
+				headers.delete('content-length');
+			}
+			return new Response(body, { status: incoming.statusCode, headers });
+		} catch (error) {
+			incoming.destroy();
+			throw error;
+		}
+	}
 }

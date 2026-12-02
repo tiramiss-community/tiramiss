@@ -728,6 +728,109 @@
       "path": "/vite/status/304"
     },
     {
+      "id": "vite-review-./test.js?x=1",
+      "path": "/vite/./test.js?x=1"
+    },
+    {
+      "id": "vite-review-nested/./test.js?x=1",
+      "path": "/vite/nested/./test.js?x=1"
+    },
+    {
+      "id": "vite-review-%2e%2e/test.js",
+      "path": "/vite/%2e%2e/test.js"
+    },
+    {
+      "id": "vite-review-nested/%2e%2e/test.js",
+      "path": "/vite/nested/%2e%2e/test.js"
+    },
+    {
+      "id": "vite-review-nested%2f..%2ftest.js",
+      "path": "/vite/nested%2f..%2ftest.js"
+    },
+    {
+      "id": "vite-review-nested%5c..%5ctest.js",
+      "path": "/vite/nested%5c..%5ctest.js"
+    },
+    {
+      "id": "vite-review-nested/..",
+      "path": "/vite/nested/.."
+    },
+    {
+      "id": "vite-review-nested//test.js?x=1",
+      "path": "/vite/nested//test.js?x=1"
+    },
+    {
+      "id": "embed_vite-review-./test.js?x=1",
+      "path": "/embed_vite/./test.js?x=1"
+    },
+    {
+      "id": "embed_vite-review-nested/./test.js?x=1",
+      "path": "/embed_vite/nested/./test.js?x=1"
+    },
+    {
+      "id": "embed_vite-review-%2e%2e/test.js",
+      "path": "/embed_vite/%2e%2e/test.js"
+    },
+    {
+      "id": "embed_vite-review-nested/%2e%2e/test.js",
+      "path": "/embed_vite/nested/%2e%2e/test.js"
+    },
+    {
+      "id": "embed_vite-review-nested%2f..%2ftest.js",
+      "path": "/embed_vite/nested%2f..%2ftest.js"
+    },
+    {
+      "id": "embed_vite-review-nested%5c..%5ctest.js",
+      "path": "/embed_vite/nested%5c..%5ctest.js"
+    },
+    {
+      "id": "embed_vite-review-nested/..",
+      "path": "/embed_vite/nested/.."
+    },
+    {
+      "id": "embed_vite-review-nested//test.js?x=1",
+      "path": "/embed_vite/nested//test.js?x=1"
+    },
+    {
+      "id": "retry-transient",
+      "path": "/vite/retry/transient"
+    },
+    {
+      "id": "retry-exhausted",
+      "path": "/vite/retry/exhausted"
+    },
+    {
+      "id": "retry-post",
+      "path": "/vite/retry/post",
+      "method": "POST",
+      "body": "payload"
+    },
+    {
+      "id": "retry-content-length-zero",
+      "path": "/vite/retry/content-length-zero",
+      "headers": {
+        "Content-Length": "0"
+      }
+    },
+    {
+      "id": "request-connection-nomination",
+      "path": "/vite/header-echo",
+      "headers": {
+        "Connection": " X-Connection-Diagnostic , x-remove ",
+        "X-Connection-Diagnostic": "strip-me",
+        "X-Remove": "strip-too",
+        "X-End-To-End": "retain"
+      }
+    },
+    {
+      "id": "response-connection-nomination",
+      "path": "/vite/response-headers"
+    },
+    {
+      "id": "headers-timeout",
+      "path": "/vite/timeout"
+    },
+    {
       "id": "vite-unavailable",
       "path": "/vite/unavailable",
       "unavailable": true
@@ -737,5 +840,6 @@
       "path": "/embed_vite/unavailable",
       "unavailable": true
     }
-  ]
+  ],
+  "proxyHeadersTimeoutMs": 1000
 }
