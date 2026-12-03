@@ -1,7 +1,6 @@
 {
 	"baseline": "09b3872d9e0d7646cc707eaba56b2febdd936dbe",
 	"scope": "healthz-only exact changes; historical measurements remain at their original inputs",
-	"implementationRevision": "9bd2816b4bc55687605422b3ca9f1e8582fa8b87",
 	"files": {
 		"docs/superpowers/compatibility/backend-inventory/README.md": {
 			"previousSha256": "4eef275eb4e675ba6e47dc560930f588bfe86b51f783529feeba9a7a5d819990",
@@ -104,10 +103,10 @@
 		},
 		"docs/superpowers/compatibility/backend-inventory/domains.json": {
 			"previousSha256": "275cccdb7c596aa7027d681487c6a25d1cd1ad4ca26e8cabd5bc53f7c198b8f8",
-			"currentSha256": "9792aefbddd41b3ae0fb5ce95868e09baffc36ad784c87be9a3a9b2229e37312",
+			"currentSha256": "af0618b8c0af24d76e251b52ab31cb687c2a89cac4943c3b8c3b7c7328ec08a5",
 			"patches": [
 				{
-					"offset": 59410,
+					"offset": 274511,
 					"previous": "",
 					"insert": "    \"http:packages/backend/src/server/HealthServerService.ts:42\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/http/health.ts\",\n        \"packages/backend-next/src/platform/health.ts\",\n        \"packages/backend-next/src/processes/http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/http/health.test.ts\",\n        \"packages/backend-next/test/integration/health.test.ts\",\n        \"packages/backend-next/test/processes/health.test.ts\",\n        \"docs/superpowers/compatibility/healthz/README.md\"\n      ],\n      \"evidenceRevision\": \"1e93527a3596fce916c5b976a8a079d9bbcce763\",\n      \"note\": \"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"\n    },\n"
 				}
@@ -284,5 +283,6 @@
 				}
 			]
 		}
-	}
+	},
+	"runtimeRevision": "1e93527a3596fce916c5b976a8a079d9bbcce763"
 }
