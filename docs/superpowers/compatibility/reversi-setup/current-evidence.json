@@ -33,7 +33,15 @@
 			"One sequential-ready scenario exposed that envelope acknowledgement precedes asynchronous persistence; the test now waits observed cache state between sequential commands. Upstream non-atomic concurrency is unchanged.",
 			"Independent review reproduced a stale-cache/missing-row start failure before adding an explicit zero-row UPDATE guard; the new source/product regression passes."
 		],
-		"review": "Independent local review: zero-row UPDATE finding reproduced and fixed; CodeRabbit CLI egress rejected by automatic approval, no upload attempted."
+		"review": "Independent local review: zero-row UPDATE finding reproduced and fixed; CodeRabbit CLI egress rejected by automatic approval, no upload attempted.",
+		"rootContracts": {
+			"passed": 20,
+			"failed": 0,
+			"skipped": 0,
+			"scope": "Reversi setup/matchmaking/read, selection stream and backend inventory tests"
+		},
+		"inventory": "PASS: backend-contract-inventory --write and row references pinned to cbeeabb6310f7bb391d163f2c4cd31df290af4e0",
+		"optionalBroadContracts": "INTERRUPTED after several minutes; no all-root success claim. Scoped final 20 tests pass."
 	},
 	"inputSha256": {
 		".github/workflows/test-backend-next.yml": "d9d5665fc05fc27de55e0c4dff7179e8ecd1e1e84a6c2b7346e4e4314f47e8b6",
