@@ -35,3 +35,5 @@ BACKEND_NEXT_TEST_DB_PORT=57447 BACKEND_NEXT_TEST_REDIS_PORT=58447 pnpm --filter
 実測: typecheck PASS、固定source/入力単体26件 PASS、実PG/Redis/HTTP35件 PASS（新規監査13件＋既存CRUD22件）、失敗0・skip0。既存pg並行query deprecation warningを出す。コマンドの出力と入力hashは [evidence.json](evidence.json) と [verification.txt](verification.txt) に記録する。source単体26件は初回Node26での実行であり、実依存35件・typecheckのNode24実行とは区別する。runtime変更はない。
 
 今回の証拠で createRole / deleteRole の2種別だけを `verified` とする。assignRole / unassignRole は `not_implemented` を維持し、#547 / #181 / #194 / #114 の完了や本番切替承認を主張しない。#313 実装後、割当・解除の成功・無権限・不存在・保存失敗を同じ監査観点で実測し、#547へ集約する。
+
+対応表更新は実測のコミット `e0ff8d413eea887e138f31bf83a629e3d3581acc` を参照し、2種別だけを変更する。[有限の旧入力差分](predecessor.json)を既存projectorへ登録し、過去のCRUD/Role/監査証跡を再測定へ読み替えず復元する。対応表・証拠bindingの42件、公開Roleの4件、既存監査の4件とinventory --check・最終shippingがPASS。結果は[metadata-verification.txt](metadata-verification.txt)を参照する。

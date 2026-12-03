@@ -1,0 +1,55 @@
+{
+  "baseRevision": "6a8fba2ff88d5d6c90109568f177d6db4a5aeec4",
+  "implementationRevision": "e0ff8d413eea887e138f31bf83a629e3d3581acc",
+  "scope": "role-audit-547-create-delete",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "533d9bf21aa18586699ef86c0cf0dc9e366215fff383fcfe8385e637f3ff7863",
+      "currentSha256": "93eaa56bbffaa6a49daf7e060f3522450acc37588460bb5ee08217192b554f24",
+      "patches": [
+        {
+          "offset": 224992,
+          "previous": "    {\"id\": \"moderation-log-type:createRole\", \"kind\": \"moderation-log-type\", \"name\": \"createRole\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"moderation-log-type:createRole\",\"kind\":\"moderation-log-type\",\"name\":\"createRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/role-audit.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"docs/superpowers/compatibility/role-audit/README.md\",\"docs/superpowers/compatibility/role-audit/evidence.json\"],\"evidenceRevision\":\"e0ff8d413eea887e138f31bf83a629e3d3581acc\",\"note\":\"#547 bounded CRUD audit proof: real HTTP/PG compares root/admin/scoped actor, exact type/full info and one audit per success with pinned literal service methods. Denied/missing/storage-failed operations emit no audit. Real INSERT/DELETE trigger failures and audit CHECK rollback measured; transactional audit is the existing approved difference. Full upstream HTTP/PG not measured. assignRole/unassignRole remain unimplemented under #313 and #547 remains incomplete.\"},\n"
+        },
+        {
+          "offset": 232481,
+          "previous": "    {\"id\": \"moderation-log-type:deleteRole\", \"kind\": \"moderation-log-type\", \"name\": \"deleteRole\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"moderation-log-type:deleteRole\",\"kind\":\"moderation-log-type\",\"name\":\"deleteRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/role-audit.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"docs/superpowers/compatibility/role-audit/README.md\",\"docs/superpowers/compatibility/role-audit/evidence.json\"],\"evidenceRevision\":\"e0ff8d413eea887e138f31bf83a629e3d3581acc\",\"note\":\"#547 bounded CRUD audit proof: real HTTP/PG compares root/admin/scoped actor, exact type/full info and one audit per success with pinned literal service methods. Denied/missing/storage-failed operations emit no audit. Real INSERT/DELETE trigger failures and audit CHECK rollback measured; transactional audit is the existing approved difference. Full upstream HTTP/PG not measured. assignRole/unassignRole remain unimplemented under #313 and #547 remains incomplete.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "aed214b629c5d15a37a0e4290accce85f7de1c0eff5d6a422943854128c50c37",
+      "currentSha256": "7f225a5e7ea154d81999edc5f720ed010758c7bb3f87a3c77913f6ed1f756be9",
+      "patches": [
+        {
+          "offset": 650610,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:createRole\",\"kind\":\"moderation-log-type\",\"name\":\"createRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:createRole\",\"kind\":\"moderation-log-type\",\"name\":\"createRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/role-audit.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"docs/superpowers/compatibility/role-audit/README.md\",\"docs/superpowers/compatibility/role-audit/evidence.json\"],\"evidenceRevision\":\"e0ff8d413eea887e138f31bf83a629e3d3581acc\",\"note\":\"#547 bounded CRUD audit proof: real HTTP/PG compares root/admin/scoped actor, exact type/full info and one audit per success with pinned literal service methods. Denied/missing/storage-failed operations emit no audit. Real INSERT/DELETE trigger failures and audit CHECK rollback measured; transactional audit is the existing approved difference. Full upstream HTTP/PG not measured. assignRole/unassignRole remain unimplemented under #313 and #547 remains incomplete.\"},\n"
+        },
+        {
+          "offset": 661501,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:deleteRole\",\"kind\":\"moderation-log-type\",\"name\":\"deleteRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:deleteRole\",\"kind\":\"moderation-log-type\",\"name\":\"deleteRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/role-audit.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"docs/superpowers/compatibility/role-audit/README.md\",\"docs/superpowers/compatibility/role-audit/evidence.json\"],\"evidenceRevision\":\"e0ff8d413eea887e138f31bf83a629e3d3581acc\",\"note\":\"#547 bounded CRUD audit proof: real HTTP/PG compares root/admin/scoped actor, exact type/full info and one audit per success with pinned literal service methods. Denied/missing/storage-failed operations emit no audit. Real INSERT/DELETE trigger failures and audit CHECK rollback measured; transactional audit is the existing approved difference. Full upstream HTTP/PG not measured. assignRole/unassignRole remain unimplemented under #313 and #547 remains incomplete.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "6f15df951d1027f118b722c308693137aa062a1aaed791755e5be5ba2b5a88bd",
+      "currentSha256": "77ddf5d54e0343ad69da987fe9688a821084e1a246e37b9e9f2528973278893b",
+      "patches": [
+        {
+          "offset": 682162,
+          "previous": "| createRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| createRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [role-audit.test.ts](../../../../packages/backend-next/test/integration/role-audit.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-audit/README.md) / [evidence.json](../../../../docs/superpowers/compatibility/role-audit/evidence.json) / 証跡参照revision: `e0ff8d413eea887e138f31bf83a629e3d3581acc` |\n"
+        },
+        {
+          "offset": 692082,
+          "previous": "| deleteRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| deleteRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [role-audit.test.ts](../../../../packages/backend-next/test/integration/role-audit.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-audit/README.md) / [evidence.json](../../../../docs/superpowers/compatibility/role-audit/evidence.json) / 証跡参照revision: `e0ff8d413eea887e138f31bf83a629e3d3581acc` |\n"
+        }
+      ]
+    }
+  }
+}
