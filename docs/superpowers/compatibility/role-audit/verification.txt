@@ -1,0 +1,47 @@
+Fixed baseline: 6a8fba2ff88d5d6c90109568f177d6db4a5aeec4
+Date: 2026-12-03
+
+Node v26.13.1: source-only unit
+
+ RUN  v5.0.3 /tmp/tiramiss-547/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  19:53:46
+   Duration  967ms (import 55%, transform 38%, tests 6%)
+
+
+Node v24.17.0: isolated dependencies
+$ tsc -p tsconfig.json && tsc-alias -p tsconfig.json
+$ node ./build.js
+[misskey-reversi] start building...
+[misskey-reversi] build succeeded.
+[misskey-reversi] finish building.
+$ tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
+$ vitest run --config vitest.integration.config.ts test/integration/role-audit.test.ts test/integration/role-crud.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-547/packages/backend-next
+
+(node:195) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:235) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  19:57:31
+   Duration  16.03s (tests 55%, transform 26%, import 19%)
+
+  Transform  transforming modules took 4.12s · 26% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+Lint: packages/backend-next (1 files)
+SPDX: OK — CI 判定と HTML コメント形式を対象 3998 ファイルが通過した。追加確認は不要。
+Locale safety: PASS
+
+Shipping checks:
+Lint:          PASS
+SPDX:          PASS
+Locale safety: PASS
