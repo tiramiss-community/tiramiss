@@ -20,13 +20,13 @@
       "name": "unit",
       "result": "PASS",
       "log": "docs/superpowers/compatibility/announcement-admin-list/unit-log.txt",
-      "sha256": "b8c2e15ee488d2e8eb57b7e9fbdf58ebb93205795b1a7b347cf647faa4ab54dd"
+      "sha256": "532d3dbde9003fdf30c7779de692db3a2e488929dcf2e1b39c877a71f71f8017"
     },
     {
       "name": "integration",
       "result": "PASS",
       "log": "docs/superpowers/compatibility/announcement-admin-list/integration-log.txt",
-      "sha256": "97524070471a1a6bbc875d0e083ae31f33009c517fadeb2f35f9865a01e43f80"
+      "sha256": "cbfd3a016e59652649a6f65abd3959a1f3103319ec8e02be2db7733c99b38061"
     },
     {
       "name": "build",

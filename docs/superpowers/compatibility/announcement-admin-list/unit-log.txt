@@ -10,4 +10,3 @@ $ vitest run --config vitest.config.ts test/unit/announcement-admin-list.test.ts
 
     Isolate  4 workers spawned · ~96ms startup each (spawn + environment, per file)
              at least ~288ms faster with isolate: false — reuses workers across files instead of one per file
-

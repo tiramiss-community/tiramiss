@@ -11,4 +11,3 @@ $ vitest run --config vitest.integration.config.ts test/integration/announcement
       Tests  61 passed (61)
    Start at  21:34:09
    Duration  11.57s (tests 54%, transform 25%, import 21%)
-
