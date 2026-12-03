@@ -6754,6 +6754,111 @@
       "note": "#458/#460: userList/roleTimeline/antennaを通常registryへ接続。所有・5秒membership更新・Roleのイベントごとの公開/探索条件・antenna再pack・可視性/mute/block・本文hide/反応を固定本家75観測とtimer lifecycleで比較。実HTTP投稿/PG/Redis/WSと明示clockで変更/消失/非配信/置換/切断/socket close/停止/drainを検証。本家full server比較ではない。userListのwithReplies未projectionをUF-023として維持。管理/閲覧API・他channel・#185/#189全体は範囲外。",
       "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
+    "config:deactivateAntennaThreshold": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/reversi-cleanup.ts",
+        "packages/backend-next/src/composition/daily-cleanup-job.ts",
+        "packages/backend-next/src/platform/job-queue/daily-cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts",
+        "packages/backend-next/test/integration/daily-cleanup.test.ts",
+        "packages/backend-next/test/processes/daily-cleanup.test.ts",
+        "packages/backend-next/test/helpers/daily-cleanup-source.ts"
+      ],
+      "note": "#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.",
+      "evidenceRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:178": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/reversi-cleanup.ts",
+        "packages/backend-next/src/composition/daily-cleanup-job.ts",
+        "packages/backend-next/src/platform/job-queue/daily-cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts",
+        "packages/backend-next/test/integration/daily-cleanup.test.ts",
+        "packages/backend-next/test/processes/daily-cleanup.test.ts",
+        "packages/backend-next/test/helpers/daily-cleanup-source.ts"
+      ],
+      "note": "#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.",
+      "evidenceRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883"
+    },
+    "processor:Clean": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/reversi-cleanup.ts",
+        "packages/backend-next/src/composition/daily-cleanup-job.ts",
+        "packages/backend-next/src/platform/job-queue/daily-cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts",
+        "packages/backend-next/test/integration/daily-cleanup.test.ts",
+        "packages/backend-next/test/processes/daily-cleanup.test.ts",
+        "packages/backend-next/test/helpers/daily-cleanup-source.ts"
+      ],
+      "note": "#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.",
+      "evidenceRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883"
+    },
+    "responsibility:job-processors:17": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/reversi-cleanup.ts",
+        "packages/backend-next/src/composition/daily-cleanup-job.ts",
+        "packages/backend-next/src/platform/job-queue/daily-cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts",
+        "packages/backend-next/test/integration/daily-cleanup.test.ts",
+        "packages/backend-next/test/processes/daily-cleanup.test.ts",
+        "packages/backend-next/test/helpers/daily-cleanup-source.ts"
+      ],
+      "note": "#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.",
+      "evidenceRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883"
+    },
+    "schedule:clean": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/maintenance/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/daily-cleanup.ts",
+        "packages/backend-next/src/platform/database/reversi-cleanup.ts",
+        "packages/backend-next/src/composition/daily-cleanup-job.ts",
+        "packages/backend-next/src/platform/job-queue/daily-cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts",
+        "packages/backend-next/test/integration/daily-cleanup.test.ts",
+        "packages/backend-next/test/processes/daily-cleanup.test.ts",
+        "packages/backend-next/test/helpers/daily-cleanup-source.ts"
+      ],
+      "note": "#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.",
+      "evidenceRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883"
+    },
     "job:packages/backend/src/queue/QueueProcessorService.ts:179": {
       "status": "verified",
       "implementation": [

@@ -1,0 +1,12 @@
+$ vitest run --config vitest.config.ts test/unit/maintenance/daily-cleanup.test.ts test/unit/maintenance/clean-remote-notes.test.ts test/unit/config.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-514/packages/backend-next
+
+
+ Test Files  3 passed (3)
+      Tests  89 passed (89)
+   Start at  15:15:19
+   Duration  3.54s (import 37%, tests 31%, transform 31%, worker 1%)
+
+    Isolate  3 workers spawned · ~208ms startup each (spawn + environment, per file)
+             at least ~415ms faster with isolate: false — reuses workers across files instead of one per file

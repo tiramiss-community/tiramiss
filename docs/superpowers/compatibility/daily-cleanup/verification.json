@@ -1,0 +1,78 @@
+{
+	"baseRevision": "09b3872d9e",
+	"implementationRevision": "0ca5594a6cd9bc309a58deea3621b5032a2b6883",
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"upstreamFullServerMeasured": false,
+	"inputSha256": {
+		"packages/backend-next/src/composition/daily-cleanup-job.ts": "7825f72492b26677019a17f5f34b205a1b6894f2703d786b66dc3b50c5c6ee57",
+		"packages/backend-next/src/composition/queue-workers.ts": "ce57392bbc6cf1641613cae0fd34d0b1b39ad6543ba91fe1166d49b504c5f50b",
+		"packages/backend-next/src/config/load-config.ts": "1a3a58519a39ce7dc63bd8582aec7d6ab3f385cbedc9c2ab65176f3984c47287",
+		"packages/backend-next/src/config/types.ts": "c6e6ca03d93f22b7cf356953d064e825819cfbc7331fff0e3005b6a27e448d28",
+		"packages/backend-next/src/modules/maintenance/daily-cleanup.ts": "eb927fb30ae00a075657ecbe351f7012bc47b2a7534dc4c5508b89da1bd32931",
+		"packages/backend-next/src/modules/maintenance/public.ts": "01282ca4289804ce28b23715431b5e7237425439c50bb727eedcf8fee8bd47b3",
+		"packages/backend-next/src/platform/connect-resources.ts": "7e6453f9cfa5c22ee859b190189f8daa6350862ada67299c31f72b00baaad7e4",
+		"packages/backend-next/src/platform/database/daily-cleanup.ts": "a62605526046d760be1aca0f345597c70b7c3ba79cf6d072d8a18b8e6e19419d",
+		"packages/backend-next/src/platform/database/reversi-cleanup.ts": "f054fc717234d466d5fd38e59c763bb7f71fc928d412689899dc69b1b1a93e75",
+		"packages/backend-next/src/platform/database/reversi-setup.ts": "5c96587876c2bd799749251bc765ff79b81c6df9e96e7fcf8fd5aad9f3e38324",
+		"packages/backend-next/src/platform/job-queue/business-jobs.ts": "a229caf777455565839868f8084c96601e18eca50384d44cc8a3686e321d7ec9",
+		"packages/backend-next/src/platform/job-queue/daily-cleanup.ts": "b7979f131aa0f24d93981686423f8effa7061b4feb244237e2bb22bfb5be3a93",
+		"packages/backend-next/test/fixtures/daily-cleanup/manifest.json": "35afddf9b18fc76e8b4b363818027ac515c9305e74ead038f00eabb3773f5fdc",
+		"packages/backend-next/test/fixtures/daily-cleanup/processor.ts.txt": "12c90ce955fe25cbe39218b0d099b25d79a9a9c9d1729cf5701f52df1cee3a8f",
+		"packages/backend-next/test/fixtures/daily-cleanup/queue.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+		"packages/backend-next/test/fixtures/daily-cleanup/reversi.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
+		"packages/backend-next/test/helpers/daily-cleanup-source.ts": "22b540741e01b2708f74fd46cdcb7b9557634ff36a18e64caa024596349f0b9b",
+		"packages/backend-next/test/helpers/process.ts": "4cb81f6234f26926796c066fccfef5a5d29f05f5bd08b30dc5e330619cb4aede",
+		"packages/backend-next/test/integration/daily-cleanup.test.ts": "b3c0f6815b468c039404d5dd9aac55793238b324555693c25f7ce03fe175f0b9",
+		"packages/backend-next/test/integration/remote-note-cleanup.test.ts": "8f9e08d160e3b69c720e967e9fdb1ff3da956ffdae02eeff5b3aac9a71fd2913",
+		"packages/backend-next/test/processes/daily-cleanup.test.ts": "d7be02274071c786bb3f26f4556b1f60f552ea457e0f2bababd18b399067b850",
+		"packages/backend-next/test/unit/config.test.ts": "c928738832882938d754e4a3816a4cdf8e4ad72be9fb795f1276ecab2758fe1a",
+		"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts": "e160a3f2a45a5f2c0b8bccbc549cad375f90f1551b8485ba13c01db715fcbbf9"
+	},
+	"runs": [
+		{
+			"name": "build",
+			"command": "pnpm --filter backend-next... build",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": null,
+			"log": "docs/superpowers/compatibility/daily-cleanup/logs/build.log",
+			"logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+		},
+		{
+			"name": "typecheck",
+			"command": "pnpm --filter backend-next... typecheck",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": null,
+			"log": "docs/superpowers/compatibility/daily-cleanup/logs/typecheck.log",
+			"logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+		},
+		{
+			"name": "unit",
+			"command": "pnpm --filter backend-next test test/unit/maintenance/daily-cleanup.test.ts test/unit/maintenance/clean-remote-notes.test.ts test/unit/config.test.ts",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 89,
+			"log": "docs/superpowers/compatibility/daily-cleanup/logs/unit.log",
+			"logSha256": "14c153dea19441dff83cdadee27c4fe05071ee48a3d8d4ad5a83e79b1a75d7ab"
+		},
+		{
+			"name": "integration",
+			"command": "BACKEND_NEXT_TEST_DB_PORT=55454 BACKEND_NEXT_TEST_REDIS_PORT=56394 pnpm --filter backend-next test:integration test/integration/daily-cleanup.test.ts test/integration/remote-note-cleanup.test.ts test/integration/reversi-setup.test.ts",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 48,
+			"log": "docs/superpowers/compatibility/daily-cleanup/logs/integration.log",
+			"logSha256": "97da8a65bd6e141498f8abe15cd4a4e81d2396c60bde2c181ffb05e61e45bc01"
+		},
+		{
+			"name": "process",
+			"command": "BACKEND_NEXT_TEST_DB_PORT=55454 BACKEND_NEXT_TEST_REDIS_PORT=56394 pnpm --filter backend-next test:process test/processes/daily-cleanup.test.ts",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 3,
+			"log": "docs/superpowers/compatibility/daily-cleanup/logs/process.log",
+			"logSha256": "503ab762ec66194654a9b3be0639f242ba50ae00a721ed5694d0f2157044fd4f"
+		}
+	]
+}
