@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { defineJob } from '@mokurokujs/core';
 import { defineQueueForBullMQ } from '@mokurokujs/bullmq-adapter';
+import { CLEAN } from './daily-cleanup.js';
 import { CLEAN_REMOTE_NOTES } from './clean-remote-notes.js';
 import { baseQueueOptions, baseWorkerOptions } from './connection.js';
 import { DELIVER, deliverJobs, deliverWorkerOptions, httpRelatedBackoff } from './deliver.js';
@@ -31,6 +32,7 @@ export interface BusinessJobConfig {
 }
 export interface BusinessJobDefinitions {
 	readonly queues: readonly [BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition];
+	readonly clean: JobDefinition<Record<string, unknown>, void>;
 	readonly cleanRemoteNotes: JobDefinition<Record<string, unknown>, CleanRemoteNotesResult>;
 	readonly announcementArchive: JobDefinition<AnnouncementArchiveJob, void>;
 	readonly pollEnded: JobDefinition<PollEndedJob, void>;
@@ -68,6 +70,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 	}).build();
 	return {
 		queues: [poll, deliver, webhook, system],
+		clean: defineJob<Record<string, unknown>, void>(CLEAN, { queue: system }),
 		cleanRemoteNotes: defineJob<Record<string, unknown>, CleanRemoteNotesResult>(CLEAN_REMOTE_NOTES, { queue: system }),
 		announcementArchive: defineJob<AnnouncementArchiveJob, void>(ARCHIVE_ANNOUNCEMENT, { queue: system }),
 		pollEnded: defineJob<PollEndedJob, void>(ENDED_POLL_NOTIFICATION, { queue: poll }),

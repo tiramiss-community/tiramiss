@@ -140,3 +140,6 @@ export function createCleanRemoteNotes(dependencies: CleanRemoteNotesDependencie
 		return { ...stats, cursor: cursorLeft === '0' ? null : cursorLeft, skipped: false, transientErrors };
 	};
 }
+
+export { createDailyCleanup } from './daily-cleanup.js';
+export type { DailyCleanupDependencies } from './daily-cleanup.js';

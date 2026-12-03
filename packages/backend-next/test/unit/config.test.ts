@@ -202,3 +202,9 @@ test('preserves the optional source IP rate-limit switch and rejects non-boolean
 	}
 	await expect(loadConfig({ configFile: await config('enableIpRateLimit: wrong'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).rejects.toMatchObject({ code: 'INVALID_CONFIG' });
 });
+
+ test.each([undefined, 0, -1, 123])('daily cleanup antenna threshold keeps upstream default/disable semantics: %s', async threshold => {
+  const file = await configFrom({ url: 'https://example.test', port: 3000, db: { host: 'localhost', port: 5432 }, redis: { host: 'localhost', port: 6379 }, deactivateAntennaThreshold: threshold });
+  const loaded = await loadConfig({ configFile: file, env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
+  expect(loaded.deactivateAntennaThreshold).toBe(threshold ?? 7 * 86400000);
+ });

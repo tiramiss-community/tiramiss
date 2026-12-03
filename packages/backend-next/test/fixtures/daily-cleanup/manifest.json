@@ -1,0 +1,21 @@
+{
+  "repository": "misskey-dev/misskey",
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "processor": {
+      "path": "packages/backend/src/queue/processors/CleanProcessorService.ts",
+      "fixture": "processor.ts.txt",
+      "sha256": "12c90ce955fe25cbe39218b0d099b25d79a9a9c9d1729cf5701f52df1cee3a8f"
+    },
+    "reversi": {
+      "path": "packages/backend/src/core/ReversiService.ts",
+      "fixture": "reversi.ts.txt",
+      "sha256": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424"
+    },
+    "queue": {
+      "path": "packages/backend/src/core/QueueService.ts",
+      "fixture": "queue.ts.txt",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+    }
+  }
+}
