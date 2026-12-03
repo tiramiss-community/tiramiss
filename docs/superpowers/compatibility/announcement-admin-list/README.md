@@ -10,7 +10,7 @@
 
 `test/fixtures/announcement-admin-list/manifest.json` の2 snapshotは固定Git blobと同一であることを確認した。helper は SHA256 を検査し、literal endpoint callback/paramDef/metadata と QueryService.makePaginationQuery を抽出実行する。両実装へ同じ実 PostgreSQL repository を渡し、本家の時刻・ID生成/解析は明示入力にする。本家 Nest/Fastify 全体を起動した測定ではない。新実装は通常 composition、listening HTTP、実トークン/Role/PG/Redisを使う。認証 gate は既存の共通契約を利用し、Role cache鮮度の同等性を今回新規に証明しない。
 
-global/個人宛の active/archived/all、期限境界、保存属性・既読2人、ID/日付11種の選択・ページング、空結果、権限7種とscope/無認証/入力不正/GET/cacheを比較した。announcement と announcement_read を別々に rename する障害注入で、本家callbackの失敗、新HTTPの500、private cache、復旧・保存行の不変を確認する。管理一覧はqueue投入・監査・通知の契約を持たず、それらの移植を主張しない。
+global/個人宛の active/archived/all、期限境界、保存属性・既読2人、ID/日付11種の選択・ページング、空結果、権限7種とscope/無認証/入力不正/GET/cacheを比較した。announcement と announcement_read を別々に rename する障害注入で、本家callbackの失敗、新HTTPの500、private cache、復旧・保存行の不変を確認する。既読数は選択済IDを一括集計し、既読なしを0にする。選択結果が空なら既読表を取得せず、同表が利用不能でも空配列を返す。本家の逐次countByは比較側にそのまま保持する。管理一覧はqueue投入・監査・通知の契約を持たず、それらの移植を主張しない。
 
 ## 再実行と実測
 
@@ -31,6 +31,6 @@ BACKEND_NEXT_TEST_DB_PORT=55531 BACKEND_NEXT_TEST_REDIS_PORT=56531 docker compos
 
 PASS: 近傍unit62件、listening HTTP/PG61件（新一覧27+既存お知らせ34）、build/typecheck、lint/SPDX/locale safety。初回のmain checkout依存共有では古いupstream buildとRE2 ABI不一致により検証を開始できず、分離したoffline install/buildで解消した。初回のdate比較では両生成器の同一ミリ秒末尾の差が現れ、上記の分離した日付入力へ修正した。初回lintの空行違反とroute一覧期待値も修正済み。これらをPASS件数へ含めない。
 
-過去の比較receiptは更新せず、変更した共有入力だけを finite predecessor に記録する。#529 の公開3APIはPR #659の成果を継承し、MIME保存・配信consumer #284/#321待ちを維持する。#530のpromo/readはPR #639済み、pinned-usersは#297待ち、#494は#483の候補filter待ちのため、このsliceでは変更していない。
+過去の比較receiptは更新せず、変更した共有入力だけを finite predecessor に記録する。
 
 CHANGELOG候補: backend-nextに管理者向けお知らせ一覧APIを追加。

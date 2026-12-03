@@ -121,6 +121,13 @@ test('announcement/read query failures are HTTP 500 and recover without changing
 		await resources.dataSource.query(`ALTER TABLE "${table}" RENAME TO "${table}_fault"`);
 		try {
 			await expect(source.call({ status: 'all' })).rejects.toThrow();
+			if (table === 'announcement_read') {
+				const emptyInput = { userId: seed.actors.root.id };
+				expect(await source.call(emptyInput)).toEqual([]);
+				const empty = await request(emptyInput);
+				expect(empty.status).toBe(200);
+				expect(await empty.json()).toEqual([]);
+			}
 			const response = await request({ status: 'all' });
 			expect(response.status).toBe(500);
 			expect((await response.json()).error.code).toBe('INTERNAL_ERROR');

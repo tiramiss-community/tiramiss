@@ -27,11 +27,14 @@ export function createAnnouncementAdminListReader(manager: EntityManager) {
 			query.andWhere('announcement.id < :untilId', { untilId: page.untilId });
 		}
 		const rows = await query.orderBy('announcement.id', page.order).limit(limit).getMany();
-		const result = [];
-		for (const row of rows) {
-			const reads = await manager.getRepository(MiAnnouncementRead).countBy({ announcementId: row.id });
-			result.push({ ...row, reads });
+		if (rows.length === 0) {
+			return [];
 		}
-		return result;
+		const counts = await manager.getRepository(MiAnnouncementRead).createQueryBuilder('read')
+			.select('read.announcementId', 'announcementId').addSelect('COUNT(*)', 'reads')
+			.where('read.announcementId IN (:...ids)', { ids: rows.map(row => row.id) })
+			.groupBy('read.announcementId').getRawMany<{ announcementId: string; reads: string }>();
+		const reads = new Map(counts.map(row => [row.announcementId, Number(row.reads)]));
+		return rows.map(row => ({ ...row, reads: reads.get(row.id) ?? 0 }));
 	};
 }
