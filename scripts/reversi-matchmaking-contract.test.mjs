@@ -23,9 +23,11 @@ test('matchmaking source fixtures bind the fixed upstream files', () => {
 });
 
 test('matchmaking evidence binds measured inputs and exact predecessor projections', () => {
-	const evidence = JSON.parse(read(directory + 'current-evidence.json'));
-	for (const [path, expected] of Object.entries(evidence.inputSha256)) {
-		assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+	for (const name of ['current-evidence.json', 'history/r1-current-evidence.json']) {
+		const evidence = JSON.parse(read(directory + name));
+		for (const [path, expected] of Object.entries(evidence.inputSha256)) {
+			assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+		}
 	}
 	const predecessor = JSON.parse(read(directory + 'predecessor.json'));
 	for (const [path, binding] of Object.entries(predecessor.files)) {

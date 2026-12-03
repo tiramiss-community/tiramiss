@@ -28,10 +28,19 @@ node --test scripts/reversi-read-contract.test.mjs
 node scripts/check-shipping.mjs --base 97dcecd005
 ```
 
-専用Compose project `tira-471`、PG57471 / Redis58471を使用し、既存開発DBや他担当の環境は利用しない。新17件と既存read43件、近傍単体44件、build/typecheckとshippingがPASS。初回のfixture token長・Profile不足・UserLite比較projection・access token長の失敗は、成功件数に含めない。
+専用Compose project `tira-471`、PG57471 / Redis58471を使用し、既存開発DBや他担当の環境は利用しない。新21件と既存read43件、近傍単体44件、build/typecheckとshippingがPASS。初回のfixture token長・Profile不足・UserLite比較projection・access token長の失敗は、成功件数に含めない。
 
 ## 差異と残範囲
 
 本家の非待機cache書込・stream発行は、開始した仕事を診断しHTTP終了時に待つ。診断自体の例外も未処理拒否へ変えない。DBとRedis/Pubsubのatomic commit、Redis消失からの復旧、並行承諾の唯一性や取消の強い保証は追加しない。操作中のゲーム、開始待ちtimerや手番期限、清掃接続は後続の所有範囲を維持する。#192 / #114全体や本番切替の完成を意味しない。
 
 `predecessor.json` と `scripts/compatibility-inputs/reversi-matchmaking.json` は変更した共有入力の正確な追加差分だけを履歴へ投影する。過去のread測定を新しい測定へ付け替えず、今回のread回帰43件は別の実測として扱う。
+
+
+## Webレビュー後の比較補強
+
+保存行ごとのIDを `game-1` / `game-2` へ写し、DB・HTTP・cache・matchedイベントの参照関係を保って比較する。保存行にないIDは置換せず、複数対局の取り違えも検出する。複数招待の応答順は各系で実際に選択したDB行順と照合し、その後の系間比較だけをID順へ揃える。通常WSのactivity更新によってDBの物理順が変わっても、無ORDERの選択へ新しい順序保証を加えない。
+
+source harness の非待機失敗は拒否handlerで保持し、完了後の `idle()` でも一度観測する。修正前に失敗の見落としと未処理rejection、全IDを一つへ置換する検査の欠落を再現し、修正後の全integration64件（新21 + read43、失敗/skip 0）で再測定した。最初の60件のreceiptは `history/r1-current-evidence.json` にbyte単位で残す。
+
+実Redisの専用ACLでZADDだけを拒否すると、特定招待・ランダム待機とも固定本家/新実装は204・未保存になる。`pipeline.exec()` がコマンド別の拒否を結果配列へ返す本家の境界を引き継ぐ。接続をRedis側の `CLIENT KILL` で切断してから要求すると、両系とも読取失敗で500・未保存になる。[UF-029](../../../backend-next/upstream-findings/packages/backend/src/core/ReversiService.md) に制約を記録した。Webレビューの提案で、このエラー境界をHTTP失敗へ変更する追加契約は採用しない。

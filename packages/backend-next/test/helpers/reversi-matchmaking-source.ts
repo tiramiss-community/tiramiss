@@ -33,10 +33,22 @@ function source(name: string) {
 export async function openReversiSource(dataSource: DataSource, redis: Redis, config: RuntimeConfig) {
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<unknown>>();
+	const failures: unknown[] = [];
 	const track = (promise: Promise<unknown>) => {
 		pending.add(promise);
-		void promise.finally(() => pending.delete(promise));
+		void promise.then(() => pending.delete(promise), error => {
+			pending.delete(promise);
+			failures.push(error);
+		});
 	};
+
+	async function idle() {
+		await Promise.allSettled([...pending]);
+		if (failures.length) {
+			throw new AggregateError(failures.splice(0), 'source background work failed');
+		}
+	}
+
 	const globals = {
 		MoreThan, INVITATION_TIMEOUT_MS: 20000, Reversi: { maps: { eighteight: { data: ['--------', '--------', '--------', '---wb---', '---bw---', '--------', '--------', '--------'] } } },
 		assertBw: (bw: string) => ['random', '1', '2'].includes(bw), Math, Date,
@@ -155,13 +167,13 @@ export async function openReversiSource(dataSource: DataSource, redis: Redis, co
 	});
 	return {
 		server,
-		idle: () => Promise.all([...pending]),
+		idle,
 		async close() {
 			for (const client of wss.clients) {
 				client.terminate();
 			}
 			await new Promise<void>(resolve => wss.close(() => resolve()));
-			await closeHttp(server); await subscriber.quit(); await Promise.all([...pending]);
+			await closeHttp(server); await subscriber.quit(); await idle();
 		},
 	};
 }

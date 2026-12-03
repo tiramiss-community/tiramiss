@@ -59,9 +59,9 @@ async function request(server: Server, endpoint: string, input: object, actor: s
 	return { status: response.status, body };
 }
 
-function normalize(value: any): any {
+function normalize(value: any, identities: ReadonlyMap<string, string> = new Map()): any {
 	if (Array.isArray(value)) {
-		return value.map(normalize);
+		return value.map(item => normalize(item, identities));
 	}
 	if (value && typeof value === 'object') {
 		if (value.username && value.id) {
@@ -72,7 +72,7 @@ function normalize(value: any): any {
 		}
 		return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
 			['user', 'user1', 'user2', 'winner'].includes(key) && item ? { id: (item as any).id, name: (item as any).name, username: (item as any).username } :
-				key === 'id' && typeof item === 'string' && !userIds.includes(item) ? '<game>' : normalize(item)]));
+				key === 'id' && typeof item === 'string' ? identities.get(item) ?? item : normalize(item, identities)]));
 	}
 	return value;
 }
@@ -110,7 +110,7 @@ async function snapshot() {
 		});
 	}
 	return {
-		rows: normalize(rows.map(({ user1: _u1, user2: _u2, ...row }) => row)), caches,
+		rows: rows.map(({ user1: _u1, user2: _u2, ...row }) => row), caches,
 		waiting: await resources.redis.zrange('reversi:matchAny', 0, -1, 'WITHSCORES'),
 		invitations: await Promise.all(userIds.map(id => resources.redis.zrange(`reversi:matchSpecific:${id}`, 0, -1, 'WITHSCORES'))),
 	};
@@ -160,9 +160,29 @@ test.each(scenarios)('literal pinned source vs normal HTTP/PG/Redis/WS: %s', asy
 						await call('match', { userId: 'alice' }); await call('match', { userId: 'missing' }); await call('match', { userId: 'bad-id' }); break;
 					case 'newest-waiter':
 						await resources.redis.zadd('reversi:matchAny', now - 10, 'alice', now, 'carol:noIrregularRules'); await call('match', {}, 'bob'); break;
-					case 'stale-and-multiple-invitations':
+					case 'stale-and-multiple-invitations': {
 						await resources.redis.zadd('reversi:matchSpecific:bob', now, 'gone', now - 1, 'carol', now - 2, 'alice');
-						await call('invitations', {}, 'bob'); break;
+						const repository = resources.dataSource.getRepository(MiUser);
+						const original = repository.findBy.bind(repository);
+						const selections: string[][] = [];
+						const selected = vi.spyOn(repository, 'findBy').mockImplementation(async where => {
+							const users = await original(where);
+							if (users.some(user => user.id === 'alice') && users.some(user => user.id === 'carol')) {
+								selections.push(users.map(user => user.id));
+							}
+							return users;
+						});
+						try {
+							const response = await call('invitations', {}, 'bob');
+							expect(selections).toHaveLength(1);
+							expect(response.body.map((user: { id: string }) => user.id)).toEqual(selections[0]);
+							// PostgreSQL's unordered selection may differ after WS activity updates.
+							response.body.sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id));
+						} finally {
+							selected.mockRestore();
+						}
+						break;
+					}
 					case 'expiry-nx':
 						await call('match', { userId: 'bob' }); await resources.redis.expire('reversi:matchSpecific:bob', 30);
 						await call('match', { userId: 'bob' }); expect(await resources.redis.ttl('reversi:matchSpecific:bob')).toBeLessThanOrEqual(30);
@@ -178,7 +198,9 @@ test.each(scenarios)('literal pinned source vs normal HTTP/PG/Redis/WS: %s', asy
 					'invalid-target': 0, 'newest-waiter': 1, 'expiry-nx': 2, 'stale-and-multiple-invitations': 0,
 				}[scenario];
 				await vi.waitFor(() => expect(clients.flatMap(client => client.messages).filter(message => message.type === 'channel')).toHaveLength(expectedEvents));
-				results.push(normalize({ responses, state: await snapshot(), events: clients.map(client => client.messages.filter(message => message.type === 'channel')) }));
+				const state = await snapshot();
+				const identities = new Map(state.rows.map((row, index) => [row.id, `game-${index + 1}`]));
+				results.push(normalize({ responses, state, events: clients.map(client => client.messages.filter(message => message.type === 'channel')) }, identities));
 			} finally {
 				await Promise.all(clients.map(client => new Promise<void>(resolve => {
 					client.ws.once('close', () => resolve()); client.ws.close();
@@ -218,7 +240,8 @@ test('cancel after Redis selection retains the pinned non-atomic race outcome', 
 				await selection; await request(running, 'cancel-match', {}); release();
 				const result = await match;
 				expect(result.status).toBe(200);
-				results.push(normalize(result));
+				const saved = await resources.dataSource.getRepository(MiReversiGame).find({ order: { id: 'ASC' } });
+				results.push(normalize(result, new Map(saved.map((row, index) => [row.id, `game-${index + 1}`]))));
 			} finally {
 				release(); spy.mockRestore();
 			}
@@ -309,4 +332,83 @@ test('accepted matches survive cache/publication failures and throwing diagnosti
 	} finally {
 		cache.mockRestore(); publication.mockRestore(); diagnostic.mockRestore();
 	}
+});
+
+test('source background failure is retained until idle and does not escape as an unhandled rejection', async () => {
+	await reset();
+	const publish = vi.spyOn(resources.redis, 'publish').mockRejectedValueOnce(new Error('source publication unavailable'));
+	try {
+		expect((await request(source.server, 'match', { userId: 'bob' })).status).toBe(204);
+		await new Promise<void>(resolve => setImmediate(resolve));
+		await expect(source.idle()).rejects.toThrow('source background work failed');
+		await expect(source.idle()).resolves.toBeUndefined();
+	} finally {
+		publish.mockRestore();
+	}
+});
+
+test('game normalization distinguishes saved identities and leaves unsaved IDs visible', () => {
+	const identities = new Map([['saved-first', 'game-1'], ['saved-second', 'game-2']]);
+	expect(normalize({ id: 'saved-first' }, identities)).toEqual({ id: 'game-1' });
+	expect(normalize({ id: 'saved-second' }, identities)).toEqual({ id: 'game-2' });
+	expect(normalize({ id: 'unsaved' }, identities)).toEqual({ id: 'unsaved' });
+	expect(normalize({ id: 'saved-first' }, identities)).not.toEqual(normalize({ id: 'saved-second' }, identities));
+});
+
+test('real Redis ZADD command rejection keeps the pinned pipeline-result behavior', async () => {
+	const account = `${database.config.database.database}_zadd`;
+	await resources.redis.acl('SETUSER', account, 'on', '>comparison-only', '~*', '&*', '+@all', '-zadd');
+	try {
+		for (const input of [{ userId: 'bob' }, {}]) {
+			const results = [];
+			for (const running of [source.server, server]) {
+				await reset();
+				await resources.redis.auth(account, 'comparison-only');
+				try {
+					const replies = await resources.redis.pipeline().zadd('reversi:probe', now, 'alice').exec();
+					expect(replies?.[0][0]?.message).toMatch(/NOPERM/);
+					results.push(await request(running, 'match', input));
+					await source.idle(); await drainHttpAppWork(app);
+					expect(await resources.redis.zcard('reversi:matchAny')).toBe(0);
+					expect(await resources.redis.zcard('reversi:matchSpecific:bob')).toBe(0);
+				} finally {
+					await resources.redis.auth('default', 'comparison-only');
+				}
+			}
+			expect(results).toEqual([{ status: 204, body: null }, { status: 204, body: null }]);
+		}
+	} finally {
+		await resources.redis.auth('default', 'comparison-only');
+		await resources.redis.acl('DELUSER', account);
+	}
+});
+
+test('real Redis disconnect before matchmaking reads rejects source and product requests', async () => {
+	const results = [];
+	for (const mode of ['source', 'product'] as const) {
+		await reset();
+		const isolated = resources.redis.duplicate({ retryStrategy: () => null, maxRetriesPerRequest: 0, enableOfflineQueue: false, lazyConnect: true });
+		await isolated.connect();
+		const clientId = await isolated.call('CLIENT', 'ID') as number;
+		const isolatedApp = mode === 'product' ? createBackendHttpApp({ ...resources, redis: isolated }, database.config) : null;
+		const isolatedSource = mode === 'source' ? await openReversiSource(resources.dataSource, isolated, database.config) : null;
+		const isolatedServer = isolatedSource?.server ?? await listenHttp(isolatedApp!, { port: 0 });
+		try {
+			const ended = new Promise<void>(resolve => isolated.once('end', resolve));
+			await resources.redis.call('CLIENT', 'KILL', 'ID', clientId);
+			await ended;
+			const response = await request(isolatedServer, 'match', {});
+			expect(response.status).toBe(500);
+			results.push(normalize(response));
+			expect(await resources.redis.zcard('reversi:matchAny')).toBe(0);
+		} finally {
+			isolated.disconnect();
+			if (isolatedSource) {
+				await isolatedSource.close();
+			} else {
+				await closeHttp(isolatedServer); await drainHttpAppWork(isolatedApp!);
+			}
+		}
+	}
+	expect(results[1]).toEqual(results[0]);
 });

@@ -1,9 +1,9 @@
 {
 	"issue": 471,
 	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-	"baseCommit": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+	"baseCommit": "bb440f4e6fd1499b3942300a738f0ffc5ec90603",
 	"measuredAt": "2026-12-03",
-	"scope": "13 paired pinned literal-method real HTTP/PG/Redis/WS scenarios, 1 paired cancellation race; 3 product auth/channel/failure tests; 43 existing read regressions. Upstream Nest bootstrap, full common auth/Connection protocol and UserLite beyond identity are explicit doubles or outside comparison.",
+	"scope": "13 paired pinned-source lifecycle scenarios, paired cancellation race, real Redis ACL ZADD-denial and CLIENT KILL disconnect comparisons, 3 product auth/channel/failure tests, source background failure regression, distinct saved-ID normalization; 43 existing read regressions. UserLite identity, packMany selection, ID service, HTTP/WS bridge and common auth/Connection bootstrap limits remain explicit.",
 	"results": {
 		"build": "PASS",
 		"typecheck": "PASS",
@@ -16,7 +16,7 @@
 		},
 		"integration": {
 			"files": 2,
-			"passed": 60,
+			"passed": 64,
 			"failed": 0,
 			"skipped": 0
 		},
@@ -26,6 +26,11 @@
 			"failed": 1,
 			"skipped": 1,
 			"note": "Broad initial run had one strict selection registry byte assertion; adjusted only that check through exact predecessor projection, then reran the affected contract and new/nearby contracts."
+		},
+		"reviewFollowup": {
+			"accepted": 2,
+			"upstreamBehaviorPreserved": 1,
+			"redReproduction": "2 focused failures plus one unhandled rejection before the harness fixes; final 64 integration cases pass with zero skips."
 		}
 	},
 	"inputSha256": {
@@ -52,11 +57,11 @@
 		"packages/backend-next/test/fixtures/reversi-matchmaking/match.ts.txt": "a13789014cfe60e5be104a9fc8734eb9e6b0ef563129c19ff35f1d48cfc9cfd6",
 		"packages/backend-next/test/fixtures/reversi-matchmaking/packer.ts.txt": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
 		"packages/backend-next/test/fixtures/reversi-matchmaking/service.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
-		"packages/backend-next/test/helpers/reversi-matchmaking-source.ts": "0c8ac9887cf68a78fdf1e71a23dedd41556e9b0f789b47ad50995c1a8b269c27",
-		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": "22b518e42f25811228984eb1ae96db653c36bc32e1e60dbd912ce7a50abd39af",
+		"packages/backend-next/test/helpers/reversi-matchmaking-source.ts": "973c01ea23d9267beb77a9c61fe589ec3659b4bc02c9ec1188e81a68422fa9a7",
+		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": "55a69db69fa1952e30a7a1cc71f13149deb8f3d01ac1c796d0c430eed79aa0c8",
 		"packages/backend-next/test/unit/composition/http-app.test.ts": "a07eebc69acb70c1e7b426cba56a13369a686c6400932cb76a30778a81fc6964",
 		"packages/backend-next/test/unit/reversi/matchmaking.test.ts": "ab6f8c30f9fb2faecca64c97cd1a850478ab360c51b9aa516797b76a4042ff20",
-		"scripts/reversi-matchmaking-contract.test.mjs": "ebf0c5104664360dccdc1997ee04b7ae0754cd8b126ba290ea0b1596aacd52dc",
+		"scripts/reversi-matchmaking-contract.test.mjs": "f3bfe2c8d153edc9b725c385ce4cde42cb2248ba04106db15d45e33b7f2dc7d2",
 		"scripts/selection-stream-contract.test.mjs": "0a1e3757ffe6984958a5882c542b651f7f43db6208e937997e65604066bdbb70"
 	}
 }
