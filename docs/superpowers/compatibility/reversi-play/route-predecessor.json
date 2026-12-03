@@ -1,0 +1,21 @@
+{
+	"baseline": "09b3872d9e0d7646cc707eaba56b2febdd936dbe",
+	"files": {
+		"packages/backend-next/test/unit/composition/http-app.test.ts": {
+			"previousSha256": "8d4d664308238693a4211feb242292bec6fd5311bef48cf2bccdc958ddb1bfd0",
+			"currentSha256": "d411cd0d80d314b43befd6c8513ad0f3708e53fe163088e85730ecc72327b924",
+			"patches": [
+				{
+					"offset": 2873,
+					"previous": "\t\t'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n",
+					"insert": "\t\t'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n\t\t'/api/reversi/surrender',\n\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n"
+				},
+				{
+					"offset": 6288,
+					"previous": "\tfor (const path of ['flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update']) {\n",
+					"insert": "\tfor (const path of [\n\t\t'reversi/surrender',\n\t\t'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update']) {\n"
+				}
+			]
+		}
+	}
+}

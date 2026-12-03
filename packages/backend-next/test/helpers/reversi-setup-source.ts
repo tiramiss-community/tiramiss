@@ -71,13 +71,36 @@ export async function openReversiSetupSource(dataSource: DataSource, redis: Redi
 			track(redis.publish('reversi-setup-source.test', JSON.stringify({ channel: `reversiGameStream:${id}`, message: { type, body } })));
 		} } };
 	const sf = source(manifest.serviceFixture, manifest.serviceSha256);
-	for (const name of ['get', 'getBakeProps', 'cacheGame', 'deleteGameCache', 'isValidReversiUpdateKey', 'isValidReversiUpdateValue', 'gameReady', 'updateSettings', 'cancelGame', 'startGame', 'endGame', 'cleanOutdatedGames']) {
+	for (const name of ['get', 'getBakeProps', 'cacheGame', 'deleteGameCache', 'isValidReversiUpdateKey', 'isValidReversiUpdateValue', 'gameReady', 'updateSettings', 'cancelGame', 'startGame', 'endGame', 'cleanOutdatedGames', 'putStoneToGame', 'checkTimeout', 'surrender']) {
 		const run = method(sf, name);
 		service[name] = (...args: unknown[]) => track(run.apply(service, args));
 	}
 	const channel = source('channel.ts.txt', manifest.channel.sha256);
-	const methods = Object.fromEntries(['init', 'dispose', 'onMessage', 'ready', 'updateSettings', 'cancelGame'].map(name => [name, method(channel, name)]));
-	const server = await listenHttp(new Hono(), { port: 0 });
+	const methods = Object.fromEntries(['init', 'dispose', 'onMessage', 'ready', 'updateSettings', 'cancelGame', 'putStone', 'claimTimeIsUp'].map(name => [name, method(channel, name)]));
+	const endpoint = source('surrender.ts.txt', manifest.surrender.sha256);
+	const variables = endpoint.statements.flatMap(node => ts.isVariableStatement(node) ? [...node.declarationList.declarations] : []);
+	const evaluate = (text: string): any => vm.runInNewContext(ts.transpile(text, { target: ts.ScriptTarget.ES2022 }), {
+		ApiError: class extends Error {
+			constructor(meta: object) {
+ super(); Object.assign(this, meta); 
+}
+		},
+	});
+	const meta = evaluate(`(${variables.find(node => node.name.getText(endpoint) === 'meta')!.initializer!.getText(endpoint)})`);
+	const constructor = endpoint.statements.find(ts.isClassDeclaration)!.members.find(ts.isConstructorDeclaration)!;
+	const call = (constructor.body!.statements[0] as ts.ExpressionStatement).expression as ts.CallExpression;
+	const callback = call.arguments[2] as ts.ArrowFunction;
+	const run = evaluate(`((meta) => async function(ps, me) ${callback.body.getText(endpoint)})`)(meta);
+	const app = new Hono().post('/api/reversi/surrender', async context => {
+		const me = await users.findOneByOrFail({ token: context.req.header('Authorization')!.slice(7) });
+		try {
+			await run.call({ reversiService: service }, await context.req.json(), me);
+			return context.body(null, 204);
+		} catch (error: any) {
+			return context.json({ error: { code: error.code ?? 'INTERNAL_ERROR', id: error.id, message: error.message, kind: 'client' } }, error.code ? 400 : 500);
+		}
+	});
+	const server = await listenHttp(app, { port: 0 });
 	const subscriber = new Redis({ ...config.redisForPubsub, keyPrefix: '' });
 	await subscriber.subscribe('reversi-setup-source.test');
 	const events = new EventEmitter();

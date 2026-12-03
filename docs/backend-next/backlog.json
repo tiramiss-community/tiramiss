@@ -13556,10 +13556,10 @@
         "本家の空 dispose を移植完了条件にせず、既存プロセス停止契約に接続する"
       ],
       "validation": [
-        "盤面の単体検証、実 Redis/DB/WS、停止時の限定 process 検証を追加する。今回は未実行"
+        "#474: unit40・実PG/Redis/WS94（新play14＋既存80）・通常HTTP子停止再起動2 PASS。固定本家literal method比較の範囲と限界は docs/superpowers/compatibility/reversi-play/README.md。"
       ],
-      "readiness": "waiting",
-      "readiness_reason": "開始処理とキャッシュ読み戻しが先行",
+      "readiness": "ready",
+      "readiness_reason": "#472/#473の開始・読戻しを引継ぎ、#474の着手・投了・終局を実装比較済み。PRの統合と#475の追加channel比較は別管理。",
       "size": "L",
       "contract_ids": [
         "api:reversi/surrender",
