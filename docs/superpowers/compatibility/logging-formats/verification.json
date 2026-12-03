@@ -1,0 +1,99 @@
+{
+  "baseRevision": "599afd50bfbf6223a272e07f1fbab8c20463f810",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "issueComplete": false,
+  "upstreamFullServerMeasured": false,
+  "productReleaseApproved": false,
+  "environment": {
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "isolation": "Independent /tmp worktree and copied node_modules (no shared install/rebuild). No DB/Redis services started.",
+    "shippingWrapper": "/tmp/578-formats-bin/pnpm executes pinned pnpm with --config.verifyDepsBeforeRun=false, avoiding sandbox dependency-verification lock failures; changed-file ESLint ran."
+  },
+  "inputSha256": {
+    "docs/superpowers/compatibility/logging-formats/README.md": "7f0bc8b4cf83c31c68109e7455e3e129c9da0d3cf7978e5324759dc7d58e305d",
+    "docs/superpowers/compatibility/logging-formats/predecessor.json": "ec6849838b5606e598f65d4af8066865eab9a77761c3e410cb68fec9e0a84e2f",
+    "docs/superpowers/compatibility/logging-formats/reference-formats.cjs": "63f6e5d6baaa8184d8a0d06019190cbcdcba878be6b5dcc79a6c5223c1907c07",
+    "docs/superpowers/compatibility/logging-formats/source-observations.json": "a463abd41067e6ea413923e6046d4d3ed89b24f0db97ce933acbf4a00cb9bdf2",
+    "docs/superpowers/compatibility/logging-formats/source/JsonConsoleBackend.ts.txt": "bd351be0e1b0a7c0bd817c54186f6d1789e8da87898b3ca1ee7fde75920c63ef",
+    "docs/superpowers/compatibility/logging-formats/source/PrettyConsoleBackend.ts.txt": "341699f199e8532c9b3a0d014da21f969d2d70f726ee1d2a6d45ad4412596b30",
+    "docs/superpowers/compatibility/logging-formats/source/env.ts.txt": "110cc45d73e417af1074a25b5be877093c9f63bab3e8dde0515bafc4f00751d6",
+    "docs/superpowers/compatibility/logging-formats/source/logging-runtime.ts.txt": "64247430b0df005bdc715400eb32e0dea301d04aa87b2d8d83a474b98526bca5",
+    "docs/superpowers/compatibility/logging-formats/source/types.ts.txt": "259df33fea8d6da06db9c244aef87dbd76802e1a9a59151031a09ac479fcab48",
+    "packages/backend-next/package.json": "d4658f293de0803a6a50c7b08480ae37fcf0e6b7164f250ecf7e6028065921c2",
+    "packages/backend-next/src/composition/create-runtime.ts": "3dc3d52f3313e22928dda168c057270766d44cfa508b56edab0cef5823c861a2",
+    "packages/backend-next/src/config/load-config.ts": "585e574f7fbfe83edfb8c66c42fa4a94d1b675ceea8e9880f94d72a76a724ab9",
+    "packages/backend-next/src/config/logging.ts": "4b19adee60949689c8a3180b9f24d41bf00c67298ac57f80a6812dc54f98d54e",
+    "packages/backend-next/src/entrypoints/run-child.ts": "a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a",
+    "packages/backend-next/src/entrypoints/supervisor.ts": "377dce73f4f7b522b4771ad2cbfbf38928d32766c8230d8ce4977d7e6fc7809d",
+    "packages/backend-next/src/platform/log-format.ts": "3b2973b9c3f1cc431c709ec16e5bfc2c062bb62be2fd5bfc426badf624202bdb",
+    "packages/backend-next/src/platform/logger.ts": "683831423c5d8295f35ea3475e89316f63683aee21e48573c158f8ee16c0a892",
+    "packages/backend-next/test/processes/logging-format.test.ts": "a4e827bd7a398b4a09346e187cfa471201591519d22630eb2dbab35b4456ad70",
+    "packages/backend-next/test/unit/config.test.ts": "e743591ee1611eb999c0b92d7913bba50d066a950b20ccade9d045ad97c76d52",
+    "packages/backend-next/test/unit/job-queue/worker-logging-source.test.ts": "d54477d7f44c1dfc47ff044f1b917abc26027da752c31f6d4cda35f9b768d543",
+    "packages/backend-next/test/unit/log-environment.test.ts": "786602a1aaa97a9a35772ed818ac75846300803b3d6471518f6c952c4f88dfa4",
+    "packages/backend-next/test/unit/log-thresholds-source.test.ts": "acd191e0c1df764435c1f484e3647f0fafba4e4ba24217576d8cf094377e9112",
+    "packages/backend-next/test/unit/logger.test.ts": "67dadc947e721881f192cfb3ea6b2910f12eb68578fc035e9069d4e635e409f9",
+    "packages/backend-next/test/unit/logging-format-source.test.ts": "d3a20d317274924cf745e2a59f7c250d7a6fefd8d9bcb8609a65aced8584b691",
+    "packages/backend-next/test/unit/logging-format.test.ts": "3eea05d15412c4d213e77a69c8b53f0db37372a4998bd965d884c21f6b292d6f",
+    "pnpm-lock.yaml": "1b2ce8b4962c060dc917bc01ef09c4295f7aab373a06d34549461aa5b8839e83",
+    "scripts/compatibility-inputs/logging-formats.json": "17f446db499170536c346156a9b7e1aa4a2f906c0410f1137db48160726d40cc",
+    "scripts/logging-formats-contract.test.mjs": "1457c74c0a006c09274bbdeb00d1edb8c8caba8ce13861787976d422e5375331"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next... build",
+      "cwd": ".",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/build.txt",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --config.verifyDepsBeforeRun=false --filter backend-next... typecheck",
+      "cwd": ".",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/typecheck.txt",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "command": "./node_modules/.bin/vitest run --config vitest.config.ts test/unit/logging-format.test.ts test/unit/logging-format-source.test.ts test/unit/logger.test.ts test/unit/config.test.ts test/unit/log-environment.test.ts test/unit/log-thresholds-source.test.ts test/unit/job-queue/worker-logging-source.test.ts --reporter=default --reporter=json --outputFile.json=/tmp/578-formats-near.json",
+      "cwd": "packages/backend-next",
+      "exitCode": 0,
+      "testCount": 615,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/unit.txt",
+      "logSha256": "2d49e09d91510341f0ceb690bd48a7cdde5af7af3489d60f9007d16073f28e9e"
+    },
+    {
+      "name": "process",
+      "command": "./node_modules/.bin/vitest run --config vitest.process.config.ts test/processes/logging-format.test.ts --reporter=default --reporter=json --outputFile.json=/tmp/578-formats-process.json",
+      "cwd": "packages/backend-next",
+      "exitCode": 0,
+      "testCount": 6,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/process.txt",
+      "logSha256": "34192a4068141fdf88e3764a67acc98a3cb94a9effba763d57bd2cf8d634d8ab"
+    },
+    {
+      "name": "shipping",
+      "command": "PATH=/tmp/578-formats-bin:$PATH node scripts/check-shipping.mjs --base 599afd50bf",
+      "cwd": ".",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/shipping.txt",
+      "logSha256": "582713b941be1278f6705deeb1a7a576d6aefa5507ff5f5e44f634fff15cf808"
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "cwd": ".",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-formats/logs/inventory.txt",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    }
+  ]
+}

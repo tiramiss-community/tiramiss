@@ -1,0 +1,16 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-format-578/packages/backend-next
+
+ ✓ test/processes/logging-format.test.ts (6 tests) 4237ms
+   ✓ normal Supervisor and children retain JSON diagnostics with format "json" 934ms
+   ✓ normal Supervisor and children retain JSON diagnostics with format undefined 796ms
+   ✓ normal Supervisor and children select pretty diagnostics in piped production stdout, with time "" 812ms
+   ✓ normal Supervisor and children select pretty diagnostics in piped production stdout, with time "1" 825ms
+   ✓ quiet still suppresses pretty startup failures across Supervisor and children 799ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:32:11
+   Duration  4.40s (tests 99%, transform 1%)
+
+JSON report written to /tmp/578-formats-process.json

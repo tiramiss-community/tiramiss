@@ -1,0 +1,103 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "scope": "literal fixed runtime/backend methods with explicit LogManager, color, date and env doubles; not full upstream startup",
+  "sources": {
+    "packages/backend/src/logging/logging-runtime.ts": "64247430b0df005bdc715400eb32e0dea301d04aa87b2d8d83a474b98526bca5",
+    "packages/backend/src/logging/JsonConsoleBackend.ts": "bd351be0e1b0a7c0bd817c54186f6d1789e8da87898b3ca1ee7fde75920c63ef",
+    "packages/backend/src/logging/PrettyConsoleBackend.ts": "341699f199e8532c9b3a0d014da21f969d2d70f726ee1d2a6d45ad4412596b30",
+    "packages/backend/src/logging/types.ts": "259df33fea8d6da06db9c244aef87dbd76802e1a9a59151031a09ac479fcab48",
+    "packages/backend/src/env.ts": "110cc45d73e417af1074a25b5be877093c9f63bab3e8dde0515bafc4f00751d6"
+  },
+  "selections": [
+    {
+      "input": "__undefined",
+      "backend": "PrettyConsoleBackend"
+    },
+    {
+      "input": null,
+      "backend": "PrettyConsoleBackend"
+    },
+    {
+      "input": "pretty",
+      "backend": "PrettyConsoleBackend"
+    },
+    {
+      "input": "json",
+      "backend": "JsonConsoleBackend"
+    },
+    {
+      "input": "xml",
+      "error": "logging.format must be either pretty or json"
+    },
+    {
+      "input": false,
+      "error": "logging.format must be either pretty or json"
+    },
+    {
+      "input": 4,
+      "error": "logging.format must be either pretty or json"
+    },
+    {
+      "input": [],
+      "error": "logging.format must be either pretty or json"
+    },
+    {
+      "input": {},
+      "error": "logging.format must be either pretty or json"
+    }
+  ],
+  "pretty": [
+    {
+      "level": "debug",
+      "withLogTime": false,
+      "prefix": "VERB 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "debug",
+      "withLogTime": true,
+      "prefix": "03:04:05 VERB 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "info",
+      "withLogTime": false,
+      "prefix": "INFO 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "info",
+      "withLogTime": true,
+      "prefix": "03:04:05 INFO 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "warn",
+      "withLogTime": false,
+      "prefix": "WARN 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "warn",
+      "withLogTime": true,
+      "prefix": "03:04:05 WARN 42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "error",
+      "withLogTime": false,
+      "prefix": "ERR  42\t[http]\tprocess.ready"
+    },
+    {
+      "level": "error",
+      "withLogTime": true,
+      "prefix": "03:04:05 ERR  42\t[http]\tprocess.ready"
+    }
+  ],
+  "json": [
+    {
+      "timestamp": "2026-12-03T03:04:05.000Z",
+      "level": "info",
+      "message": "process.ready",
+      "loggerName": "http",
+      "eventName": "process.ready",
+      "processId": 42,
+      "isPrimary": false,
+      "workerId": 42
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { DiagnosticError } from '../platform/diagnostic-error.js';
 export const logLevels = ['debug', 'info', 'warn', 'error', 'fatal', 'off'] as const;
 export type LogLevelSetting = typeof logLevels[number];
 export interface LoggingConfig {
+	readonly format?: 'pretty' | 'json';
 	readonly level?: LogLevelSetting;
 	readonly domains?: Readonly<Record<string, LogLevelSetting>>;
 }
@@ -20,6 +21,9 @@ export function parseLoggingConfig(value: unknown): LoggingConfig | undefined {
 	};
 	// Upstream passes logging through verbatim and reads optional properties, even on scalars/arrays.
 	const source = value as Record<string, unknown>;
+	if (source.format != null && source.format !== 'pretty' && source.format !== 'json') {
+		return invalid('logging.format');
+	}
 	const level = (value: unknown, field: string): LogLevelSetting | undefined => {
 		if (value === undefined) {
 			return undefined;
@@ -47,5 +51,5 @@ export function parseLoggingConfig(value: unknown): LoggingConfig | undefined {
 			return [domain, parsed];
 		}));
 	}
-	return { level: configuredLevel, domains };
+	return { ...(source.format != null ? { format: source.format as 'pretty' | 'json' } : {}), level: configuredLevel, domains };
 }
