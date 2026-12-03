@@ -6,7 +6,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { expect, expectTypeOf, test } from 'vitest';
 import { DataSource } from 'typeorm';
-import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike } from 'backend-upstream/entities';
+import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem } from 'backend-upstream/entities';
 import type { MiNote } from 'backend-upstream/entities';
 
 test('loads copied entities without eagerly loading migration dependencies', async () => {
@@ -107,7 +107,15 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	const subscription = source.getMetadata('MiSwSubscription');
 	expect(subscription.tableName).toBe('sw_subscription');
 	expect(subscription.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');
-	expect(source.entityMetadatas).toHaveLength(52);
+	const registry = source.getMetadata(MiRegistryItem);
+	expect(registry.tableName).toBe('registry_item');
+	expect(registry.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
+	expect(registry.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');
+	expect(registry.columns.find(value => value.propertyName === 'value')).toMatchObject({ type: 'jsonb', isNullable: true });
+	expect(registry.columns.find(value => value.propertyName === 'scope')).toMatchObject({ isArray: true, length: '1024' });
+	expect(registry.columns.find(value => value.propertyName === 'domain')).toMatchObject({ isNullable: true, length: '512' });
+	expect(registry.indices.some(value => value.isUnique)).toBe(false);
+	expect(source.entityMetadatas).toHaveLength(53);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {

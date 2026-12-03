@@ -384,6 +384,7 @@
 	"src/models/PromoNote.ts",
 	"src/models/PromoRead.ts",
 	"src/models/RegistrationTicket.ts",
+	"src/models/RegistryItem.ts",
 	"src/models/Relay.ts",
 	"src/models/RenoteMuting.ts",
 	"src/models/ReversiGame.ts",

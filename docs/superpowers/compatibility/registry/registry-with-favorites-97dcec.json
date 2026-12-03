@@ -1,0 +1,18 @@
+{
+  "baseline": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact route registration expectation for this feature on the same develop baseline with PR #654 present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "91322ea795691bd94ea0a1f3747db1dad01dfbe7ce429c78798d7a9d08150cc0",
+      "currentSha256": "1f56db7b5bff3f9521fed6bb8bbf4d31a22fd132a3297bae021c8ec1a46b0b74",
+      "patches": [
+        {
+          "offset": 2423,
+          "previous": "",
+          "insert": "\t\t'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',\n"
+        }
+      ]
+    }
+  }
+}

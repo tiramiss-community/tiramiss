@@ -48,6 +48,6 @@ export function createTokenAuthenticator(manager: EntityManager, logger: Logger)
 		} catch (error) {
 			logger.error('credential-usage.failed', { error });
 		}
-		return { credential: { userId: user.id, native: false, permissions: new Set(permission) }, isSuspended: user.isSuspended };
+		return { credential: { userId: user.id, native: false, tokenId: accessToken.id, permissions: new Set(permission) }, isSuspended: user.isSuspended };
 	};
 }

@@ -1,0 +1,67 @@
+{
+  "scope": "registry-405-package-import-followup",
+  "baseRevision": "00fd99e3349489ebb4ec380e96e58fd3045083f9",
+  "cause": "The copied RegistryItem raises the registered entity count from 52 to 53; the shared test retained 52 and failed. New metadata assertions verify the named public export, registry_item table, jsonb nullable value, scope array, domain size, owner cascade and unchanged absence of unique indices.",
+  "entityCount": 53,
+  "historicalEvidencePolicy": "Historical 38-entity receipt and prior frozen registry records are unchanged. Only the exact additive package-imports.test.ts delta is projected through a new finite descriptor.",
+  "inputs": {
+    "packages/backend-next/test/package-imports.test.ts": "8ca7894ab66c83f3c3b0c2148913a5656af7b056b76f341472c730ec451dafb4",
+    "scripts/registry-contract.test.mjs": "beeab3c601193d5f237afd35a069c08f0eb23a866ec212a8487bc323e671ce42",
+    "docs/superpowers/compatibility/registry/package-imports-predecessor.json": "7342f72f213a929a1fa02f464008c64c12594fdd775b6d471db6052513960911",
+    "scripts/compatibility-inputs/registry-package-imports.json": "5ceac1be9e3227906c53089116e6ec2bc2c0bf1ac5ae53b78b21937f54636662"
+  },
+  "runs": [
+    {
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test"
+      ],
+      "exitCode": 0,
+      "passed": 6342,
+      "skipped": 1,
+      "failed": 0,
+      "skipReason": "Existing optional pinned upstream page-source rerun is not configured.",
+      "log": "/tmp/registry405-package-import-full-unit.log",
+      "logSha256": "6f1be89a68b6af056e114d0c1e402704f438e259e0b2fbad934b4da424982b68"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "scripts/registry-contract.test.mjs",
+        "scripts/package-imports-contract.test.mjs",
+        "scripts/user-memo-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "passed": 29,
+      "skipped": 0,
+      "failed": 0,
+      "log": "/tmp/registry405-package-import-contracts.log",
+      "logSha256": "7c622b213216b51405297214df3297a20dac7eeb81e9eabf3724a70ca392882d"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-package-import-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "97dcecd005"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-package-import-shipping.log",
+      "logSha256": "653ff4d1a15c4b04c2dccea3ef6d7e2fbccf99c32036125d2ca1e4ea3a126bf3"
+    }
+  ]
+}

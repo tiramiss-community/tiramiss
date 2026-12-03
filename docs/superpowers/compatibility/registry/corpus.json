@@ -1,0 +1,394 @@
+{
+  "steps": [
+    {
+      "id": "missing-get",
+      "operation": "get",
+      "input": {
+        "key": "missing"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "missing-detail",
+      "operation": "get-detail",
+      "input": {
+        "key": "missing"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-number",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "value": 42
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-string",
+      "operation": "set",
+      "input": {
+        "key": "string",
+        "value": "hello"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-boolean",
+      "operation": "set",
+      "input": {
+        "key": "boolean",
+        "value": false
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-null",
+      "operation": "set",
+      "input": {
+        "key": "null",
+        "value": null
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-array",
+      "operation": "set",
+      "input": {
+        "key": "array",
+        "value": [
+          1,
+          {
+            "x": true
+          }
+        ]
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "set-object",
+      "operation": "set",
+      "input": {
+        "key": "object",
+        "value": {
+          "nested": {
+            "a": 1
+          }
+        }
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "all-values",
+      "operation": "get-all",
+      "input": {},
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "all-types",
+      "operation": "keys-with-type",
+      "input": {},
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "all-keys",
+      "operation": "keys",
+      "input": {},
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "null-get",
+      "operation": "get",
+      "input": {
+        "key": "null"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "detail",
+      "operation": "get-detail",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "upsert",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "value": 43
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "other-user",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "value": 99
+      },
+      "userId": "bob",
+      "tokenId": null
+    },
+    {
+      "id": "alice-isolated",
+      "operation": "get",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "domain-set",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "domain": "example",
+        "value": "domain"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "domain-read",
+      "operation": "get",
+      "input": {
+        "key": "number",
+        "domain": "example"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "scope-set",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "scope": [
+          "client",
+          "settings"
+        ],
+        "value": "scope"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "scope-prefix",
+      "operation": "get-all",
+      "input": {
+        "scope": [
+          "client"
+        ]
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "scope-read",
+      "operation": "get",
+      "input": {
+        "key": "number",
+        "scope": [
+          "client",
+          "settings"
+        ]
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "app-set",
+      "operation": "set",
+      "input": {
+        "key": "number",
+        "domain": "example",
+        "value": "app"
+      },
+      "userId": "alice",
+      "tokenId": "appone"
+    },
+    {
+      "id": "app-read",
+      "operation": "get",
+      "input": {
+        "key": "number",
+        "domain": null
+      },
+      "userId": "alice",
+      "tokenId": "appone"
+    },
+    {
+      "id": "app-two",
+      "operation": "get",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": "apptwo"
+    },
+    {
+      "id": "scopes",
+      "operation": "scopes-with-domain",
+      "input": {},
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "remove",
+      "operation": "remove",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "remove-missing",
+      "operation": "remove",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "removed",
+      "operation": "get",
+      "input": {
+        "key": "number"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "empty-domain-insert",
+      "operation": "set",
+      "input": {
+        "key": "empty",
+        "domain": "",
+        "value": "empty"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "empty-domain-read",
+      "operation": "get",
+      "input": {
+        "key": "empty",
+        "domain": ""
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "empty-domain-remove",
+      "operation": "remove",
+      "input": {
+        "key": "empty",
+        "domain": ""
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "empty-domain-still-exists",
+      "operation": "get",
+      "input": {
+        "key": "empty",
+        "domain": ""
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "invalid-scope",
+      "operation": "set",
+      "input": {
+        "key": "key",
+        "value": 1,
+        "scope": [
+          "not.valid"
+        ]
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "empty-key",
+      "operation": "set",
+      "input": {
+        "key": "",
+        "value": 1
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "missing-value",
+      "operation": "set",
+      "input": {
+        "key": "key"
+      },
+      "userId": "alice",
+      "tokenId": null
+    },
+    {
+      "id": "failed-insert",
+      "operation": "set",
+      "input": {
+        "key": "failed",
+        "value": 1
+      },
+      "userId": "alice",
+      "tokenId": null,
+      "fail": "insert"
+    },
+    {
+      "id": "failed-update",
+      "operation": "set",
+      "input": {
+        "key": "string",
+        "value": 2
+      },
+      "userId": "alice",
+      "tokenId": null,
+      "fail": "update"
+    },
+    {
+      "id": "failed-delete",
+      "operation": "remove",
+      "input": {
+        "key": "string"
+      },
+      "userId": "alice",
+      "tokenId": null,
+      "fail": "delete"
+    },
+    {
+      "id": "final-values",
+      "operation": "get-all",
+      "input": {},
+      "userId": "alice",
+      "tokenId": null
+    }
+  ]
+}

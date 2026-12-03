@@ -54,7 +54,8 @@
 		"src/models/PromoRead.ts",
 		"src/models/SwSubscription.ts",
 		"src/models/NoteFavorite.ts",
-		"src/models/RegistrationTicket.ts"
+		"src/models/RegistrationTicket.ts",
+		"src/models/RegistryItem.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [

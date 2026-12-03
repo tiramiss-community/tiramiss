@@ -9,7 +9,7 @@
  */
 export type AccessCredential =
 	| { readonly userId: string; readonly native: true }
-	| { readonly userId: string; readonly native: false; readonly permissions: ReadonlySet<string> };
+	| { readonly userId: string; readonly native: false; readonly tokenId?: string; readonly permissions: ReadonlySet<string> };
 
 export function allowsPermission(credential: AccessCredential, permission: string): boolean {
 	return credential.native || credential.permissions.has(permission);

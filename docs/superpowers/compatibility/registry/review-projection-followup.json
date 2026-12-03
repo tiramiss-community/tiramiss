@@ -1,0 +1,90 @@
+{
+  "scope": "registry-405-web-review-projection",
+  "baseRevision": "0a6b0318d13a10f53e8e9c20088bdcfb58c68327",
+  "review": "https://github.com/tiramiss-community/tiramiss/pull/676#discussion_r4778687487",
+  "sourceCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sourceMethods": [
+    "RegistryApiService.getAllScopeAndDomains selects scope/domain",
+    "RegistryApiService.getAllKeysOfScope selects key"
+  ],
+  "change": "Narrow scope-list port to scope/domain records, select scope/domain in adapter, and dispatch keys through a separate key-only query. Preserve user/domain/scope filtering and source grouping. A real listening HTTP/PG regression inspects executed SELECT columns while storing a 64 KiB JSON value.",
+  "inputsBefore": {
+    "packages/backend-next/src/modules/registry/public.ts": "a17626a3b03c0e9a477f0fa058bc2ba678d83b328e3e70ee4c66cdaef0094743",
+    "packages/backend-next/src/platform/database/registry.ts": "073e128f33402e01f36526fe6a7ca025ad21baa2c624aa640fab9ece1bca51b3",
+    "packages/backend-next/test/unit/registry.test.ts": "0e6ed02c66b6359055b3bf8abe6d80291bbf25a3641e07f747128f8034dcf946",
+    "packages/backend-next/test/integration/registry.test.ts": "ef37127c50b393abbc6955fc7a945593dd892162c21462043a793a1027a5e140",
+    "docs/superpowers/compatibility/registry/README.md": "ee20a4d74d3353cf0127fe47bab04aa591f242179e067279384b5ac2e11eb33d"
+  },
+  "inputsAfter": {
+    "packages/backend-next/src/modules/registry/public.ts": "a17626a3b03c0e9a477f0fa058bc2ba678d83b328e3e70ee4c66cdaef0094743",
+    "packages/backend-next/src/platform/database/registry.ts": "073e128f33402e01f36526fe6a7ca025ad21baa2c624aa640fab9ece1bca51b3",
+    "packages/backend-next/test/unit/registry.test.ts": "0e6ed02c66b6359055b3bf8abe6d80291bbf25a3641e07f747128f8034dcf946",
+    "packages/backend-next/test/integration/registry.test.ts": "ef37127c50b393abbc6955fc7a945593dd892162c21462043a793a1027a5e140",
+    "docs/superpowers/compatibility/registry/README.md": "ee20a4d74d3353cf0127fe47bab04aa591f242179e067279384b5ac2e11eb33d"
+  },
+  "noInputDrift": true,
+  "runs": [
+    {
+      "name": "unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/registry.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-review-unit.log",
+      "logSha256": "8546e42c7c591a2727ea5f85b2d26163c3212efc288a3a42c1ad03eaf0c67494"
+    },
+    {
+      "name": "http-pg-redis",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/registry.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-review-http-pg-redis.log",
+      "logSha256": "e2ca8dedd5340a559342b9c30022ff912bae3eae57d08aff82e04a3f48561805"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-review-typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "source-contracts",
+      "command": [
+        "node",
+        "--test",
+        "scripts/registry-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-review-source-contracts.log",
+      "logSha256": "c72992a4832728c717ef01857488974c4f9f5a17cdaaed02e713885546e3f0d1"
+    },
+    {
+      "name": "shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "97dcecd005"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-review-shipping.log",
+      "logSha256": "653ff4d1a15c4b04c2dccea3ef6d7e2fbccf99c32036125d2ca1e4ea3a126bf3"
+    }
+  ],
+  "priorHistory": "The earlier registry evidence and source 39 observations are unchanged. The first added SQL projection regression failed before the fix on selected value. Initial follow-up typecheck rejected only a test fixture DeepPartial JSON assignment; casting the opaque JSON fixture to the upstream value type preserves the tested bytes."
+}

@@ -1,0 +1,382 @@
+{
+  "scope": "registry-405",
+  "baseRevision": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+  "runtimeImplementationRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "nodeVersion": "v26.13.1",
+  "upstreamFullServerMeasured": false,
+  "normalNewHttpPgRedisMainWebSocketMeasured": true,
+  "scopeLimit": "Registry #405 only; parent #180/#114 remain incomplete. IDs and updatedAt are checked in PG but normalized for cross-environment snapshot equality. Source methods use explicit repository/date/id/event doubles. No new concurrent uniqueness or atomic-upsert guarantee.",
+  "startedAt": "2026-12-03T00:21:23.217999+00:00",
+  "completedAt": "2026-12-03T00:33:58.076562+00:00",
+  "inputsBefore": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "fcc60d83c0e2d9e38ac079bb1b5aaed045005db1d9ed3abf5f65abc4ff710f4b",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "d7a13b53965eddcad97d5e30b0e67993a631a108d8cafe0732f794eb6b24052c",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "c06056a1a547eaf4a54baa5266c2a92131afd5be4f8d8033e66508dabb0ccfde",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "2431cde399957af4939044c6a907d522b1aa86c9067e7e6f588b11e5bbb36084",
+    "docs/superpowers/compatibility/registry/README.md": "0f388332a631ae12a0adcf124bc13256709160cb546f5c5643fd3817fe04c31c",
+    "docs/superpowers/compatibility/registry/corpus.json": "5475229c1cd57580a0fde64bf2a9490b8bfb01afd891c13eaad34d74f88b92db",
+    "docs/superpowers/compatibility/registry/observations.json": "2dceeef638e87f3896cb5439e61d2b5f43805736af1dff42ab75587473354953",
+    "docs/superpowers/compatibility/registry/predecessor.json": "cc066c043e27cb7ce60b0841793285a1300be22ef70bbe234d386813f450ca07",
+    "docs/superpowers/compatibility/registry/source-probe.mjs": "243e89605788bc5e6129b42503d9f802cebe2b0227fa9df799926842242bc30b",
+    "packages/backend-next/package.json": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
+    "packages/backend-next/src/composition/http-app.ts": "8b1f5a948c21195c533d4a56660945391d55c77c50528da90d15d5aa1730e51a",
+    "packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+    "packages/backend-next/src/composition/registry-http.ts": "1f6f67b506a4c52426cfcc3bd43cf39c702081b0e1f620f056725686a46c04cb",
+    "packages/backend-next/src/http/api-endpoint.ts": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+    "packages/backend-next/src/http/api-request.ts": "d3d76bd84e7d96a7ee16137e8993b14f24a4620d6ed66f6895788781a635621a",
+    "packages/backend-next/src/http/registry-api.ts": "80c78e8bdc6388a1918c6a38f752cc2acf40849236cab388f2f12aa602c3df42",
+    "packages/backend-next/src/modules/access/authorize.ts": "9c9a1c1f94bfdc4ed26c3898f0d0a6fa1daabb7c8b3f9aa3b8a82b5104371ffe",
+    "packages/backend-next/src/modules/access/credential.ts": "f1f789523497d26cb8a0fb562715f7f3ab8948c34cf5ff153926da30517d85cb",
+    "packages/backend-next/src/modules/access/input.ts": "a7d1b0120f109d6db9493e5e816173426fecfd12eb594c997001a5793bc96434",
+    "packages/backend-next/src/modules/registry/public.ts": "d9f01ad1ef0ddcd2e32a1002a694b01bafa2a9b0179f80bd00d0431019a17823",
+    "packages/backend-next/src/platform/database/authenticate.ts": "194de0f8efcb89e793d264ac7d0d7712d538c53f30eb4d970e127c202127ddc9",
+    "packages/backend-next/src/platform/database/registry.ts": "456619db3f3dae4e870674d30f8c7c338da66c9ebf2c91cd75e0c173744559bc",
+    "packages/backend-next/src/platform/database/streaming.ts": "d5f567a0876d084cc5c8a7761573da4f69f8bc26f2638e9e0623ab61cb6fac3d",
+    "packages/backend-next/src/platform/posting-stream.ts": "c66f14f9c3454a51404d7c02e72e53c9bce97801ba01ea9f2ee3acf04983f9d5",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/integration/registry.test.ts": "66893c126626eb51d1278be46e2830c6382869ea63fe524eb52f68cd2568259f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "a8cd5cd445175c5c8b6e0c565f66ac7945a7f7c148cbcc6782dc072789f1d82a",
+    "packages/backend-next/test/unit/registry.test.ts": "fdb188944c6ea3557339e765554b56471fc7f7dc994d0fd7b48ce52a210da14f",
+    "packages/backend-upstream/.managed-files.json": "f7a2db26742919bf45b1121dca81babd5528f2d5d90a973da9eff60a5d0bbbff",
+    "packages/backend-upstream/exports/entities.ts": "62c92dc30325936b23ca880b659912e1e7689f367d0e1322290f499b851d1786",
+    "packages/backend-upstream/package.json": "d1a95f10bf8816890eef6dd9a8392d0bb3e6d2613f8b746ab54c385ed90a7421",
+    "packages/backend-upstream/src/models/RegistryItem.ts": "388c597778f560794322831d9ab212af4faf18b8daa355e398059f10a0489203",
+    "packages/backend-upstream/upstream-sync.json": "851471e535d137d6d4a56d88e9fb7d6854aaa84e5651616f2c97b686f90b522a",
+    "pnpm-lock.yaml": "772457676f058da222e3214a9a7fad88d90498d505350b1defd0a8dcb97c08ae",
+    "scripts/compatibility-inputs/registry.json": "3875974ea4b3172dd355c1be1c171843093db613ad84be0aad7edfc4a5add34a",
+    "scripts/registry-contract.test.mjs": "c839e8571737a38cf0e6cc824cae4c3287752fa6423365f6c4886883d7fd9a40"
+  },
+  "inputsAfter": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "fcc60d83c0e2d9e38ac079bb1b5aaed045005db1d9ed3abf5f65abc4ff710f4b",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "d7a13b53965eddcad97d5e30b0e67993a631a108d8cafe0732f794eb6b24052c",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "c06056a1a547eaf4a54baa5266c2a92131afd5be4f8d8033e66508dabb0ccfde",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "2431cde399957af4939044c6a907d522b1aa86c9067e7e6f588b11e5bbb36084",
+    "docs/superpowers/compatibility/registry/README.md": "0f388332a631ae12a0adcf124bc13256709160cb546f5c5643fd3817fe04c31c",
+    "docs/superpowers/compatibility/registry/corpus.json": "5475229c1cd57580a0fde64bf2a9490b8bfb01afd891c13eaad34d74f88b92db",
+    "docs/superpowers/compatibility/registry/observations.json": "2dceeef638e87f3896cb5439e61d2b5f43805736af1dff42ab75587473354953",
+    "docs/superpowers/compatibility/registry/predecessor.json": "cc066c043e27cb7ce60b0841793285a1300be22ef70bbe234d386813f450ca07",
+    "docs/superpowers/compatibility/registry/source-probe.mjs": "243e89605788bc5e6129b42503d9f802cebe2b0227fa9df799926842242bc30b",
+    "packages/backend-next/package.json": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
+    "packages/backend-next/src/composition/http-app.ts": "8b1f5a948c21195c533d4a56660945391d55c77c50528da90d15d5aa1730e51a",
+    "packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+    "packages/backend-next/src/composition/registry-http.ts": "1f6f67b506a4c52426cfcc3bd43cf39c702081b0e1f620f056725686a46c04cb",
+    "packages/backend-next/src/http/api-endpoint.ts": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+    "packages/backend-next/src/http/api-request.ts": "d3d76bd84e7d96a7ee16137e8993b14f24a4620d6ed66f6895788781a635621a",
+    "packages/backend-next/src/http/registry-api.ts": "80c78e8bdc6388a1918c6a38f752cc2acf40849236cab388f2f12aa602c3df42",
+    "packages/backend-next/src/modules/access/authorize.ts": "9c9a1c1f94bfdc4ed26c3898f0d0a6fa1daabb7c8b3f9aa3b8a82b5104371ffe",
+    "packages/backend-next/src/modules/access/credential.ts": "f1f789523497d26cb8a0fb562715f7f3ab8948c34cf5ff153926da30517d85cb",
+    "packages/backend-next/src/modules/access/input.ts": "a7d1b0120f109d6db9493e5e816173426fecfd12eb594c997001a5793bc96434",
+    "packages/backend-next/src/modules/registry/public.ts": "d9f01ad1ef0ddcd2e32a1002a694b01bafa2a9b0179f80bd00d0431019a17823",
+    "packages/backend-next/src/platform/database/authenticate.ts": "194de0f8efcb89e793d264ac7d0d7712d538c53f30eb4d970e127c202127ddc9",
+    "packages/backend-next/src/platform/database/registry.ts": "456619db3f3dae4e870674d30f8c7c338da66c9ebf2c91cd75e0c173744559bc",
+    "packages/backend-next/src/platform/database/streaming.ts": "d5f567a0876d084cc5c8a7761573da4f69f8bc26f2638e9e0623ab61cb6fac3d",
+    "packages/backend-next/src/platform/posting-stream.ts": "c66f14f9c3454a51404d7c02e72e53c9bce97801ba01ea9f2ee3acf04983f9d5",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/integration/registry.test.ts": "66893c126626eb51d1278be46e2830c6382869ea63fe524eb52f68cd2568259f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "a8cd5cd445175c5c8b6e0c565f66ac7945a7f7c148cbcc6782dc072789f1d82a",
+    "packages/backend-next/test/unit/registry.test.ts": "fdb188944c6ea3557339e765554b56471fc7f7dc994d0fd7b48ce52a210da14f",
+    "packages/backend-upstream/.managed-files.json": "f7a2db26742919bf45b1121dca81babd5528f2d5d90a973da9eff60a5d0bbbff",
+    "packages/backend-upstream/exports/entities.ts": "62c92dc30325936b23ca880b659912e1e7689f367d0e1322290f499b851d1786",
+    "packages/backend-upstream/package.json": "d1a95f10bf8816890eef6dd9a8392d0bb3e6d2613f8b746ab54c385ed90a7421",
+    "packages/backend-upstream/src/models/RegistryItem.ts": "388c597778f560794322831d9ab212af4faf18b8daa355e398059f10a0489203",
+    "packages/backend-upstream/upstream-sync.json": "851471e535d137d6d4a56d88e9fb7d6854aaa84e5651616f2c97b686f90b522a",
+    "pnpm-lock.yaml": "772457676f058da222e3214a9a7fad88d90498d505350b1defd0a8dcb97c08ae",
+    "scripts/compatibility-inputs/registry.json": "3875974ea4b3172dd355c1be1c171843093db613ad84be0aad7edfc4a5add34a",
+    "scripts/registry-contract.test.mjs": "c839e8571737a38cf0e6cc824cae4c3287752fa6423365f6c4886883d7fd9a40"
+  },
+  "noInputDrift": true,
+  "runs": [
+    {
+      "name": "sync",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "sync:check"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "upstream-tests",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-upstream",
+        "test"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/upstream-tests.log",
+      "logSha256": "f2be31bd40c0da07a6b4c2b79fc08c1c6bfaf9c76fd2b2d38f8672068f3c06e6"
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "build"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/build.log",
+      "logSha256": "c30fe0078b4bbd94f79302718a987aef63421c38a9507681972c71104a67ca2c"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next...",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/typecheck.log",
+      "logSha256": "aefb4b13a499d552cfdddcb15928bd976cc686f7f7bd7cc1fd00b4db58dcbb9e"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test",
+        "test/unit/registry.test.ts",
+        "test/unit/access",
+        "test/unit/http/api-endpoint.test.ts",
+        "test/unit/composition/http-app.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/unit.log",
+      "logSha256": "12aabd8dbd97d47eafbf5843f181da96a051a443ea012062ad384807d41150bf"
+    },
+    {
+      "name": "http-pg-redis-schema",
+      "command": [
+        "pnpm",
+        "--filter",
+        "backend-next",
+        "test:integration",
+        "test/integration/registry.test.ts",
+        "test/integration/user-memo.test.ts",
+        "test/integration/migrations.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/http-pg-redis-schema.log",
+      "logSha256": "11bce537964bf6101fb7b8394e4bc70554a605b7c690871b0524112c422a77d7"
+    },
+    {
+      "name": "source",
+      "command": [
+        "node",
+        "docs/superpowers/compatibility/registry/source-probe.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/source.log",
+      "logSha256": "08dea34f05b522d43cf543685fe36de3608e88e881923b91b5c1491d8c494117"
+    },
+    {
+      "name": "root-contracts",
+      "command": [
+        "node",
+        "--test",
+        "scripts/actor-image-removal-contract.test.mjs",
+        "scripts/actor-instance-registration-contract.test.mjs",
+        "scripts/admin-emojis-contract.test.mjs",
+        "scripts/admin-invites-contract.test.mjs",
+        "scripts/announcement-archive-contract.test.mjs",
+        "scripts/api-ip-log-contract.test.mjs",
+        "scripts/avatar-decorations-contract.test.mjs",
+        "scripts/backend-contract-inventory.test.mjs",
+        "scripts/backend-next-ci-contract.test.mjs",
+        "scripts/database-options-contract.test.mjs",
+        "scripts/drive-attached-notes-contract.test.mjs",
+        "scripts/drive-files-contract.test.mjs",
+        "scripts/drive-folder-observation-contract.test.mjs",
+        "scripts/drive-folder-pubsub-contract.test.mjs",
+        "scripts/drive-folders-contract.test.mjs",
+        "scripts/drive-list-usage-contract.test.mjs",
+        "scripts/evidence-validation-scope-contract.test.mjs",
+        "scripts/flash-contract.test.mjs",
+        "scripts/flash-lists-composition-contract.test.mjs",
+        "scripts/flash-lists-contract.test.mjs",
+        "scripts/flash-lists-review-contract.test.mjs",
+        "scripts/flash-redis-startup-contract.test.mjs",
+        "scripts/hashtag-catalog-contract.test.mjs",
+        "scripts/hashtag-oracle-evidence-contract.test.mjs",
+        "scripts/id-codec-contract.test.mjs",
+        "scripts/image-ingest-contract.test.mjs",
+        "scripts/instance-admin-contract.test.mjs",
+        "scripts/instance-metadata-contract.test.mjs",
+        "scripts/internal-events-contract.test.mjs",
+        "scripts/invites-contract.test.mjs",
+        "scripts/joint-drive-meta-contract.test.mjs",
+        "scripts/local-actor-alias-key-contract.test.mjs",
+        "scripts/local-actor-fields-contract.test.mjs",
+        "scripts/local-actor-images-contract.test.mjs",
+        "scripts/local-actor-profile-contract.test.mjs",
+        "scripts/local-actor-tags-contract.test.mjs",
+        "scripts/local-emoji-object-contract.test.mjs",
+        "scripts/local-emoji-object-evidence-contract.test.mjs",
+        "scripts/local-featured-contract.test.mjs",
+        "scripts/local-follow-collections-contract.test.mjs",
+        "scripts/local-follow-collections-history-contract.test.mjs",
+        "scripts/local-outbox-activity-contract.test.mjs",
+        "scripts/local-webfinger-contract.test.mjs",
+        "scripts/meta-cache-ci-fixtures-contract.test.mjs",
+        "scripts/meta-cache-contract.test.mjs",
+        "scripts/meta-initialization-history-contract.test.mjs",
+        "scripts/migration-proof-contract.test.mjs",
+        "scripts/moderation-log-contract-proof.test.mjs",
+        "scripts/nodeinfo-contract.test.mjs",
+        "scripts/note-charts-contract.test.mjs",
+        "scripts/note-contract-fixtures.test.mjs",
+        "scripts/note-contract-posting-proof.test.mjs",
+        "scripts/note-contract-posting.test.mjs",
+        "scripts/note-contract-review.test.mjs",
+        "scripts/note-personal-state-contract.test.mjs",
+        "scripts/note-state-read-contract.test.mjs",
+        "scripts/note-translate-contract.test.mjs",
+        "scripts/notes-pagination-contract.test.mjs",
+        "scripts/oauth-client-contract.test.mjs",
+        "scripts/package-imports-contract.test.mjs",
+        "scripts/page-likes-contract.test.mjs",
+        "scripts/page-read-contract.test.mjs",
+        "scripts/page-relation-contract.test.mjs",
+        "scripts/parallel-inputs-contract.test.mjs",
+        "scripts/poll-recommendation-contract.test.mjs",
+        "scripts/promo-contract.test.mjs",
+        "scripts/promo-probe-output-contract.test.mjs",
+        "scripts/promo-read-contract.test.mjs",
+        "scripts/public-documents-contract.test.mjs",
+        "scripts/public-emojis-contract.test.mjs",
+        "scripts/public-status-contract.test.mjs",
+        "scripts/push-registration-contract.test.mjs",
+        "scripts/queue-session-observation-contract.test.mjs",
+        "scripts/registry-contract.test.mjs",
+        "scripts/remote-emojis-contract.test.mjs",
+        "scripts/remote-note-cleanup-contract.test.mjs",
+        "scripts/remote-profile-contract.test.mjs",
+        "scripts/remote-user-contract.test.mjs",
+        "scripts/reversi-read-contract.test.mjs",
+        "scripts/role-public-contract.test.mjs",
+        "scripts/selection-stream-contract.test.mjs",
+        "scripts/server-stats-contract.test.mjs",
+        "scripts/static-assets-contract.test.mjs",
+        "scripts/stats-channels-contract.test.mjs",
+        "scripts/unrenote-contract.test.mjs",
+        "scripts/url-preview-contract.test.mjs",
+        "scripts/url-preview-fixture-contract.test.mjs",
+        "scripts/user-feeds-contract.test.mjs",
+        "scripts/user-memo-contract.test.mjs",
+        "scripts/user-relation-contract.test.mjs",
+        "scripts/users-charts-contract.test.mjs",
+        "scripts/video-ingest-contract.test.mjs",
+        "scripts/well-known-contract.test.mjs",
+        "scripts/worker-logging-contract.test.mjs",
+        "scripts/worker-logging-integration-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/root-contracts.log",
+      "logSha256": "fe504adfd534ec52d0e628af29a3e1d559de5e17a54a748789a507bbfee7c316"
+    },
+    {
+      "name": "inventory",
+      "command": [
+        "node",
+        "scripts/backend-contract-inventory.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/registry405-validation/inventory.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "shipping",
+      "command": [
+        "node",
+        "scripts/check-shipping.mjs",
+        "--base",
+        "97dcecd005"
+      ],
+      "exitCode": 1,
+      "log": "/tmp/registry405-validation/shipping.log",
+      "logSha256": "9cf8db7d042f44ea7ebe2d0f1b26a0fb86af35c6d54e640804b9b8dc86506b22"
+    }
+  ],
+  "proofRevision": "4b6d9beeaa4ba421965501c36988e763f73af974",
+  "measurementNotes": "The complete R1 input window was frozen and had no drift. All runtime/source/inventory gates passed; R1 shipping failed only on an extra blank line in the newly added access-metadata test. Commit 4b6d9beeaa removes that blank line and fixes its indentation. The final focused unit run and shipping run below pass on the committed proof head. R1 output and hashes are retained; no earlier results are reassigned to changed bytes.",
+  "rootContractResult": {
+    "passed": 979,
+    "failed": 0,
+    "skipped": 1,
+    "skipReason": "Existing optional upstream migration-proof comparison is not configured; unrelated to registry."
+  },
+  "finalFollowup": {
+    "revision": "4b6d9beeaa4ba421965501c36988e763f73af974",
+    "changedInputs": {
+      "packages/backend-next/test/unit/registry.test.ts": {
+        "measuredSha256": "fdb188944c6ea3557339e765554b56471fc7f7dc994d0fd7b48ce52a210da14f",
+        "finalSha256": "039399acf5211ebf8ed5e76f07c1f97b72313243ed43f52860850d30a6804515"
+      }
+    },
+    "runtimeInputDrift": false,
+    "runs": [
+      {
+        "name": "unit",
+        "command": [
+          "pnpm",
+          "--filter",
+          "backend-next",
+          "test",
+          "test/unit/registry.test.ts"
+        ],
+        "exitCode": 0,
+        "log": "/tmp/registry405-unit-final.log",
+        "logSha256": "b9f95f07887d267c8a7a986b21a1d4578ed1f1c5b082bfb6a905eaf2d832b664"
+      },
+      {
+        "name": "shipping",
+        "command": [
+          "node",
+          "scripts/check-shipping.mjs",
+          "--base",
+          "97dcecd005"
+        ],
+        "exitCode": 0,
+        "log": "/tmp/registry405-shipping-final.log",
+        "logSha256": "61061a43f8ac536a263fd347e06cba24d2fdd640e1fec3bc21cc4dcafce8615f"
+      }
+    ]
+  },
+  "testFormattingFollowup": {
+    "baseRevision": "268011d525",
+    "scope": "Two new registry test files only. TypeScript AST syntax and literal structure unchanged; remove trailing whitespace and split same-line statements. Production code and earlier frozen measurements are unchanged.",
+    "inputs": {
+      "packages/backend-next/test/unit/registry.test.ts": "676de8cae2922ac65848c905656b1c163edbd7edb5a9bd83b66eb337aa167a5f",
+      "packages/backend-next/test/integration/registry.test.ts": "b2b1eb6dab2c13fdbfaefccdf6e065c2eb903fd1db9698acf9238fada3c104f1"
+    },
+    "runs": [
+      {
+        "name": "unit",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-unit.log",
+        "logSha256": "fc02333a08e312197f2565bd217286bb1399ac50b1e555a34df6cd70a4f820f5"
+      },
+      {
+        "name": "http-pg-redis-schema",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-integration.log",
+        "logSha256": "817fe31c7920a1ed564b4804caf3ae442ccf2acc8e13e693ed334e86e0d899d5"
+      },
+      {
+        "name": "shipping",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-shipping.log",
+        "logSha256": "61061a43f8ac536a263fd347e06cba24d2fdd640e1fec3bc21cc4dcafce8615f"
+      }
+    ]
+  }
+}

@@ -98,7 +98,9 @@
       "id": "accounts",
       "title": "ユーザー・設定・クライアントregistry",
       "issue": 180,
-      "relatedIssues": [],
+      "relatedIssues": [
+        405
+      ],
       "scope": "ユーザー表示/プロフィール/個人設定/registry/achievement/メモ等。ログイン発行とアカウント削除・移動は別の所有者。",
       "persistence": [
         "User/Profile/registry/achievement/関連設定"
@@ -120,7 +122,9 @@
       ],
       "implementation": [],
       "verification": [],
-      "differences": []
+      "differences": [
+        "#405 registry only: source comparison uses literal service/endpoint methods and explicit doubles; real new HTTP/PG/Redis/main WS is verified. No new uniqueness/atomic-upsert guarantee. Other accounts work and parent #180/#114 remain incomplete."
+      ]
     },
     {
       "id": "roles",
@@ -4685,6 +4689,279 @@
       ],
       "note": "#372: fixed source endpoint/schema comparison, native-only secure gate, credential-tuple unregister and real HTTP/PG/Redis validation. Outbound delivery belongs to #374.",
       "evidenceRevision": "5004b1d18ce671ab86f53bd18a5c3d7239897693"
+    },
+    "api:i/registry/get": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/get-all": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/get-detail": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/keys": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/keys-with-type": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/remove": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/scopes-with-domain": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "api:i/registry/set": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "entity:registry_item": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "responsibility:notifications-events-misc-domains:27": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "responsibility:notifications-events-misc-domains:28": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "service:RegistryApiService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
+    },
+    "stream-event:MainEvent.registryUpdated": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/registry/public.ts",
+        "packages/backend-next/src/platform/database/registry.ts",
+        "packages/backend-next/src/http/registry-api.ts",
+        "packages/backend-next/src/composition/registry-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-upstream/src/models/RegistryItem.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/registry.test.ts",
+        "packages/backend-next/test/integration/registry.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/registry/README.md",
+        "docs/superpowers/compatibility/registry/observations.json"
+      ],
+      "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
+      "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
     },
     "api:users/update-memo": {
       "status": "verified",

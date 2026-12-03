@@ -1,0 +1,6360 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/core/RegistryApiService.ts",
+      "gitBlob": "2c8877d8a8d9bd31b1669fb5f2e79970c4a0173e",
+      "sha256": "90e74e02c25fca49c235c77b30fb6f1eb68f10432ed104901f3d0f282798ecdb"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/get.ts",
+      "gitBlob": "d9a8fdd4499f905bd8c29e724970e9dcd203b961",
+      "sha256": "696436e4deddf4977e01ab081698cb9c80b7690e08513a82fe0b534dd4594fa7"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/get-all.ts",
+      "gitBlob": "f1797cfde7bb6b0a9cfac472b866593ac3e4bead",
+      "sha256": "f07857d93fa45d0d0e5849d1563c62899d1ed03d60bd9d9797efd441c18f2c56"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/get-detail.ts",
+      "gitBlob": "d53c390460abc3ae573edf02358f697eb985093f",
+      "sha256": "d75325814778eccc24d5a22741a362b6f6bfade8b6806bce2dfb751faef78c27"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/keys.ts",
+      "gitBlob": "28f158c62d6caa6707ecff5d8183649d2361355e",
+      "sha256": "875c566438f49fbe4443866813a16d8ad36ca092d34851d9139fd999d82e2805"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/keys-with-type.ts",
+      "gitBlob": "3fe339606dbd080e5fdb3c18182fc06b53f5ee03",
+      "sha256": "bf60d3e25e01e15915f99d3cfb38e1e0c4d262e6503680cac0b18ee805239c4f"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/remove.ts",
+      "gitBlob": "cf965ba0cf60cb4e7e20c1eb6793e2b564d21be6",
+      "sha256": "37d9315118c2c6fe758d5013aaa417c66e1a6da61134e38c4ac9060dd7a7ec73"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/scopes-with-domain.ts",
+      "gitBlob": "67a99b028a4f7d90427e1eee7127207c8c4b5542",
+      "sha256": "6e0ce08c0299c156db8cb40613ffa4a9f5c04a9e4c4ece67459f3e25d11852e5"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/i/registry/set.ts",
+      "gitBlob": "8723035d84c7a352a8709f9092500f63d7385bdb",
+      "sha256": "563a5ea706d6509342c8d6cfb69252152f9b2d480cc11542d3d7a2a2d05833b6"
+    },
+    {
+      "path": "packages/backend/src/models/RegistryItem.ts",
+      "gitBlob": "869980bbffd4c6165823fcd61564400935c5dbf0",
+      "sha256": "388c597778f560794322831d9ab212af4faf18b8daa355e398059f10a0489203"
+    }
+  ],
+  "corpusSha256": "5475229c1cd57580a0fde64bf2a9490b8bfb01afd891c13eaad34d74f88b92db",
+  "doubles": [
+    "Repository QueryBuilder, insert/update/delete in memory; no PostgreSQL",
+    "Date and generated ID",
+    "Main stream publication records; no Redis",
+    "Literal endpoint callbacks and schemas; no upstream full HTTP gate"
+  ],
+  "access": {
+    "get": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "get-all": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "get-detail": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "keys": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "keys-with-type": {
+      "requireCredential": true,
+      "kind": "read:account"
+    },
+    "remove": {
+      "requireCredential": true,
+      "kind": "write:account"
+    },
+    "scopes-with-domain": {
+      "requireCredential": true,
+      "secure": true
+    },
+    "set": {
+      "requireCredential": true,
+      "kind": "write:account"
+    }
+  },
+  "observations": [
+    {
+      "id": "missing-get",
+      "error": {
+        "code": "NO_SUCH_KEY",
+        "id": "ac3ed68a-62f0-422b-a7bc-d5e09e8f6a6a",
+        "message": "No such key."
+      },
+      "rows": [],
+      "events": []
+    },
+    {
+      "id": "missing-detail",
+      "error": {
+        "code": "NO_SUCH_KEY",
+        "id": "97a1e8e7-c0f7-47d2-957a-92e61256e01a",
+        "message": "No such key."
+      },
+      "rows": [],
+      "events": []
+    },
+    {
+      "id": "set-number",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-string",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-boolean",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-null",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-array",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "set-object",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-values",
+      "status": 200,
+      "value": {
+        "number": 42,
+        "string": "hello",
+        "boolean": false,
+        "null": null,
+        "array": [
+          1,
+          {
+            "x": true
+          }
+        ],
+        "object": {
+          "nested": {
+            "a": 1
+          }
+        }
+      },
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-types",
+      "status": 200,
+      "value": {
+        "number": "number",
+        "string": "string",
+        "boolean": "boolean",
+        "null": "null",
+        "array": "array",
+        "object": "object"
+      },
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-keys",
+      "status": 200,
+      "value": [
+        "number",
+        "string",
+        "boolean",
+        "null",
+        "array",
+        "object"
+      ],
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-get",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "status": 200,
+      "value": {
+        "updatedAt": "2026-12-03T00:00:00.000Z",
+        "value": 42
+      },
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 42
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "upsert",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-user",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        }
+      ]
+    },
+    {
+      "id": "alice-isolated",
+      "status": 200,
+      "value": 43,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        }
+      ]
+    },
+    {
+      "id": "domain-set",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        }
+      ]
+    },
+    {
+      "id": "domain-read",
+      "status": 200,
+      "value": "domain",
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-set",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-prefix",
+      "status": 200,
+      "value": {},
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-read",
+      "status": 200,
+      "value": "scope",
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app-set",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app-read",
+      "status": 200,
+      "value": "app",
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app-two",
+      "error": {
+        "code": "NO_SUCH_KEY",
+        "id": "ac3ed68a-62f0-422b-a7bc-d5e09e8f6a6a",
+        "message": "No such key."
+      },
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scopes",
+      "status": 200,
+      "value": [
+        {
+          "domain": null,
+          "scopes": [
+            [],
+            [
+              "client",
+              "settings"
+            ]
+          ]
+        },
+        {
+          "domain": "example",
+          "scopes": [
+            []
+          ]
+        },
+        {
+          "domain": "appone",
+          "scopes": [
+            []
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": "row1",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 43
+        },
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remove-missing",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "removed",
+      "error": {
+        "code": "NO_SUCH_KEY",
+        "id": "ac3ed68a-62f0-422b-a7bc-d5e09e8f6a6a",
+        "message": "No such key."
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-domain-insert",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-domain-read",
+      "status": 200,
+      "value": "empty",
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-domain-remove",
+      "status": 204,
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-domain-still-exists",
+      "status": 200,
+      "value": "empty",
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid-scope",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-key",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-value",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-insert",
+      "error": {
+        "message": "insert unavailable"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-update",
+      "error": {
+        "message": "update unavailable"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-delete",
+      "error": {
+        "message": "delete unavailable"
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    },
+    {
+      "id": "final-values",
+      "status": 200,
+      "value": {
+        "string": "hello",
+        "boolean": false,
+        "null": null,
+        "array": [
+          1,
+          {
+            "x": true
+          }
+        ],
+        "object": {
+          "nested": {
+            "a": 1
+          }
+        }
+      },
+      "rows": [
+        {
+          "id": "row2",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "string",
+          "value": "hello"
+        },
+        {
+          "id": "row3",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "boolean",
+          "value": false
+        },
+        {
+          "id": "row4",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "null",
+          "value": null
+        },
+        {
+          "id": "row5",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "array",
+          "value": [
+            1,
+            {
+              "x": true
+            }
+          ]
+        },
+        {
+          "id": "row6",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [],
+          "key": "object",
+          "value": {
+            "nested": {
+              "a": 1
+            }
+          }
+        },
+        {
+          "id": "row7",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "bob",
+          "domain": null,
+          "scope": [],
+          "key": "number",
+          "value": 99
+        },
+        {
+          "id": "row8",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "example",
+          "scope": [],
+          "key": "number",
+          "value": "domain"
+        },
+        {
+          "id": "row9",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": null,
+          "scope": [
+            "client",
+            "settings"
+          ],
+          "key": "number",
+          "value": "scope"
+        },
+        {
+          "id": "row10",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "appone",
+          "scope": [],
+          "key": "number",
+          "value": "app"
+        },
+        {
+          "id": "row11",
+          "updatedAt": "2026-12-03T00:00:00.000Z",
+          "userId": "alice",
+          "domain": "",
+          "scope": [],
+          "key": "empty",
+          "value": "empty"
+        }
+      ],
+      "events": [
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 42
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "string",
+            "value": "hello"
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "boolean",
+            "value": false
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "null",
+            "value": null
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "array",
+            "value": [
+              1,
+              {
+                "x": true
+              }
+            ]
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "object",
+            "value": {
+              "nested": {
+                "a": 1
+              }
+            }
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 43
+          }
+        },
+        {
+          "userId": "bob",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [],
+            "key": "number",
+            "value": 99
+          }
+        },
+        {
+          "userId": "alice",
+          "type": "registryUpdated",
+          "body": {
+            "scope": [
+              "client",
+              "settings"
+            ],
+            "key": "number",
+            "value": "scope"
+          }
+        }
+      ]
+    }
+  ]
+}
