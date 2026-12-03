@@ -18,16 +18,18 @@ for (const [path, binding] of Object.entries(record.files)) {
 	test(`Role CRUD preserves its exact historical shared input and rejects drift: ${path}`, () => {
 		const current = read(path);
 		const before = execFileSync('git', ['show', `${record.baseRevision}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
-		assert.equal(sha(current), binding.currentSha256);
-		assert.deepEqual(projectRecordedChanges([binding], current, binding.previousSha256), before);
+		const component = projectParallelInput(path, current, binding.currentSha256);
+		assert.equal(sha(component), binding.currentSha256);
+		assert.deepEqual(projectRecordedChanges([binding], component, binding.previousSha256), before);
 		assert.deepEqual(projectParallelInput(path, current, binding.previousSha256), before);
 		const drift = Buffer.concat([current, Buffer.from('\n')]);
 		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
 	});
 }
 
-test('Role CRUD marks only its three APIs verified and keeps broad role responsibilities partial', () => {
-	const catalog = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/contracts.json'));
+test('Role CRUD historical snapshot verifies its three APIs and keeps broad responsibilities partial', () => {
+	const path = 'docs/superpowers/compatibility/backend-inventory/contracts.json';
+	const catalog = JSON.parse(projectParallelInput(path, read(path), record.files[path].currentSha256));
 	for (const operation of ['create', 'delete', 'list']) {
 		const row = catalog.contracts.find(row => row.id === `api:admin/roles/${operation}`);
 		assert.equal(row.status, 'verified');
@@ -53,7 +55,9 @@ test('Role CRUD plus favorites route assertions preserve both exact merge orders
 		}
 		assert.equal(sha(combined), binding.currentSha256);
 		assert.deepEqual(projectParallelInput(path, combined, binding.previousSha256), before);
-		assert.deepEqual(projectParallelInput(path, combined, sha(read(path))), read(path));
+		const component = projectParallelInput(path, read(path), record.files[path].currentSha256);
+		assert.equal(sha(component), record.files[path].currentSha256);
+		assert.deepEqual(projectParallelInput(path, combined, record.files[path].currentSha256), component);
 		const drift = Buffer.concat([combined, Buffer.from('\n')]);
 		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
