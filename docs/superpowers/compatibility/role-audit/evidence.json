@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "issue": 547,
+  "parent": 194,
+  "date": "2026-12-03",
+  "baseline": "6a8fba2ff88d5d6c90109568f177d6db4a5aeec4",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "runtimeChanged": false,
+  "upstreamFullServerMeasured": false,
+  "issueComplete": false,
+  "verifiedIds": [
+    "moderation-log-type:createRole",
+    "moderation-log-type:deleteRole"
+  ],
+  "blockedIds": {
+    "moderation-log-type:assignRole": {
+      "owner": 313,
+      "reason": "Assignment API and audit not implemented at baseline"
+    },
+    "moderation-log-type:unassignRole": {
+      "owner": 313,
+      "reason": "Unassignment API and audit not implemented at baseline"
+    }
+  },
+  "measurements": [
+    {
+      "command": "node node_modules/vitest/vitest.mjs run --config vitest.config.ts test/unit/role/crud-source.test.ts",
+      "cwd": "packages/backend-next",
+      "node": "v26.13.1",
+      "result": "PASS",
+      "tests": 26,
+      "failures": 0,
+      "skips": 0
+    },
+    {
+      "command": "pnpm --filter backend-next typecheck",
+      "node": "v24.17.0",
+      "result": "PASS"
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=57447 BACKEND_NEXT_TEST_REDIS_PORT=58447 pnpm --filter backend-next test:integration test/integration/role-audit.test.ts test/integration/role-crud.test.ts",
+      "node": "v24.17.0",
+      "result": "PASS",
+      "tests": 35,
+      "newAuditTests": 13,
+      "existingCrudTests": 22,
+      "failures": 0,
+      "skips": 0
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base 6a8fba2ff8",
+      "node": "v24.17.0",
+      "result": "PASS"
+    }
+  ],
+  "sourceScope": "Literal pinned create/delete service methods with repository/ID/event/log doubles; endpoint access metadata compared by existing source unit tests. Success repository returns actual next PG row to compare audit projection, not independent Role storage values.",
+  "knownDifferences": [
+    {
+      "id": "role-transactional-audit",
+      "disposition": "approved-difference",
+      "references": [
+        "docs/superpowers/compatibility/role-crud/README.md",
+        "docs/superpowers/specs/2026-10-17-role-compatibility-contract.md"
+      ]
+    }
+  ],
+  "inspectedInputs": {
+    "packages/backend-next/src/modules/role/crud.ts": "b6232ea3957d8fcadd333bcbba3df8fa1b118711d22aad3c41180056a8eabc31",
+    "packages/backend-next/src/http/role-api.ts": "79e7360d8bf5e81b73a59eec6f27226bff5ae36429f95b1b163f30f2be107a8f",
+    "packages/backend-next/src/composition/role-http.ts": "6fd4354dbfdc7b460cdd1eab88af92492460b0a7627ef7e65f0abc31e53c70d8",
+    "packages/backend-next/src/platform/database/role-crud.ts": "aacbe145c0d0da51ffe75c68cbbace229ab69252b71ad82b45b62b8681797a9c",
+    "packages/backend-next/src/platform/database/role-update-audit.ts": "c2dc83786916b2445e8b17d4d34238132b923d87364e2c9b07c56df6b525a8a3",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+    "packages/backend-next/test/fixtures/role-crud/manifest.json": "1f4cdfa27224b7a1e0224829c646957a9309069b451405d29eb8329cb57c7115",
+    "packages/backend-next/test/fixtures/role-crud/RoleService.methods.ts.txt": "f3ded6d7db55ce99cda250c8dfa6d9f5386c42ce36a326a45ed99d7a83ae54c4",
+    "packages/backend-next/test/unit/role/crud-source.test.ts": "1e16095901befe959e8dbdaddc71a3c0cff54fbb9c0d21561ea732aac219843b",
+    "packages/backend-next/test/integration/role-crud.test.ts": "221ca94daeda09a8f9d2072feb3fe263618de1b4124e8db7a33a792bf3a0a41c",
+    "packages/backend-next/test/integration/role-audit.test.ts": "cd452a6139f9dd18c01127f716a917b6eb7dfd3c9763cacc4e3d3cabcac654ec"
+  },
+  "artifacts": {
+    "docs/superpowers/compatibility/role-audit/verification.txt": "1abdc7a769125db086c1e334ac7710ef41dcf7043042b39db929537f854a38fe"
+  }
+}

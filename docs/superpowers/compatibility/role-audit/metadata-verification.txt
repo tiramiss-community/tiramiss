@@ -1,0 +1,94 @@
+Node v26.13.1; baseline 6a8fba2ff88d5d6c90109568f177d6db4a5aeec4
+node --test scripts/role-audit-contract.test.mjs scripts/role-crud-contract.test.mjs scripts/backend-contract-inventory.test.mjs
+✔ API registry uses exported names and ignores nearby tests and comments (7.125828ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.49853ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (7.612126ms)
+✔ switch inventory includes stream command aliases and relationship actions (1.28628ms)
+✔ HTTP route constants resolve only explicit string declarations (1.492446ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (2.119462ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.38869ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.609009ms)
+✔ verified or partial status requires existing implementation and test evidence (0.391061ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.415033ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.505215ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/modules/role/crud.ts (1.134207ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/http/role-api.ts (0.323452ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/composition/role-http.ts (0.211556ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/platform/database/role-crud.ts (0.145964ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/platform/database/role-update-audit.ts (0.180979ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/src/platform/database/moderation-log.ts (0.123821ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/test/fixtures/role-crud/manifest.json (0.144695ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/test/fixtures/role-crud/RoleService.methods.ts.txt (0.161163ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/test/unit/role/crud-source.test.ts (0.172824ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/test/integration/role-crud.test.ts (0.208166ms)
+✔ Role audit measured input remains identifiable: packages/backend-next/test/integration/role-audit.test.ts (0.119071ms)
+✔ Role audit preserves historical inventory and rejects drift: docs/superpowers/compatibility/backend-inventory/audit-items.json (23.220482ms)
+✔ Role audit preserves historical inventory and rejects drift: docs/superpowers/compatibility/backend-inventory/contracts.json (35.414023ms)
+✔ Role audit preserves historical inventory and rejects drift: docs/superpowers/compatibility/backend-inventory/contracts.md (34.966077ms)
+✔ Role audit proves only create/delete and keeps assignment blockers explicit (9.222815ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: docs/superpowers/compatibility/backend-inventory/audit-items.json (39.410425ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: docs/superpowers/compatibility/backend-inventory/contracts.json (53.711358ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: docs/superpowers/compatibility/backend-inventory/contracts.md (54.182793ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: docs/superpowers/compatibility/backend-inventory/domains.json (25.183705ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/composition/role-http.ts (7.77617ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/http/role-api.ts (5.05147ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/modules/audit/public.ts (4.005961ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/modules/role/input.ts (3.888015ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/modules/role/public.ts (3.802264ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/platform/connect-resources.ts (4.505292ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/platform/database/role-show.ts (3.758746ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/src/platform/database/role-update-audit.ts (3.866641ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/test/unit/composition/http-app.test.ts (5.659837ms)
+✔ Role CRUD preserves its exact historical shared input and rejects drift: packages/backend-next/test/unit/role/role-show-count-query.test.ts (4.068321ms)
+✔ Role CRUD historical snapshot verifies its three APIs and keeps broad responsibilities partial (21.282551ms)
+✔ Role CRUD plus favorites route assertions preserve both exact merge orders and reject drift (17.863327ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.762881
+
+node --test scripts/role-public-contract.test.mjs
+✔ Role observation bytes bind to the shared corpus and contain actual successful public responses (2.00977ms)
+✔ only the exact public Role assertion projects to its immutable predecessor (41.614694ms)
+✔ standalone Announcement and combined Role/Announcement bytes preserve exact shared predecessors and reject drift (73.081754ms)
+✔ Announcement publisher fix restores only its frozen root bytes through the direct Page entry (6.12081ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 366.080927
+
+node --test scripts/moderation-log-contract-proof.test.mjs
+✔ finite moderation-log evidence names both callers and preserves execution boundaries (3.126594ms)
+✔ the recorded observation and named caller assertions remain linked (4.406836ms)
+✔ historical input hashes match their immutable revisions when history is available (295.185251ms)
+✔ the added source observation retains whole finite info and author/time limitations (0.421751ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.473564
+
+node scripts/backend-contract-inventory.mjs --check
+Inventory: OK {"ap-inbound":14,"ap-module":22,"ap-render":32,"ap-send-site":27,"api":438,"capability":39,"chart":12,"cli":3,"config":45,"entity":76,"env":8,"http":84,"http-mount":23,"job":35,"meta-setting":132,"migration":1,"moderation-log-type":55,"notification-type":20,"packer":39,"processor":36,"queue-name":10,"queue-producer":40,"responsibility":592,"role-condition":19,"role-policy":39,"schedule":9,"service":130,"stream-channel":19,"stream-command":10,"stream-event":87,"system-webhook-event":5,"timer":10,"user-webhook-event":8}
+
+Node v24.17.0 / pnpm12.9.1
+node scripts/check-shipping.mjs --base 6a8fba2ff8
+Lint: packages/backend-next (1 files)
+SPDX: OK — CI 判定と HTML コメント形式を対象 3999 ファイルが通過した。追加確認は不要。
+Locale safety: PASS
+
+Shipping checks:
+Lint:          PASS
+SPDX:          PASS
+Locale safety: PASS
