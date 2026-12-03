@@ -1,0 +1,41 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { projectParallelInput, projectRecordedChanges } from './parallel-inputs.mjs';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const record = JSON.parse(read('docs/superpowers/compatibility/role-crud/predecessor.json'));
+
+for (const [path, binding] of Object.entries(record.files)) {
+	test(`Role CRUD preserves its exact historical shared input and rejects drift: ${path}`, () => {
+		const current = read(path);
+		const before = execFileSync('git', ['show', `${record.baseRevision}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
+		assert.equal(sha(current), binding.currentSha256);
+		assert.deepEqual(projectRecordedChanges([binding], current, binding.previousSha256), before);
+		assert.deepEqual(projectParallelInput(path, current, binding.previousSha256), before);
+		const drift = Buffer.concat([current, Buffer.from('\n')]);
+		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
+	});
+}
+
+test('Role CRUD marks only its three APIs verified and keeps broad role responsibilities partial', () => {
+	const catalog = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/contracts.json'));
+	for (const operation of ['create', 'delete', 'list']) {
+		const row = catalog.contracts.find(row => row.id === `api:admin/roles/${operation}`);
+		assert.equal(row.status, 'verified');
+		assert.equal(row.evidenceRevision, record.implementationRevision);
+		assert(row.implementation.includes('packages/backend-next/src/modules/role/crud.ts'));
+		assert(row.verification.includes('packages/backend-next/test/integration/role-crud.test.ts'));
+	}
+	for (const id of ['entity:role', 'responsibility:instance-moderation:13']) {
+		assert.equal(catalog.contracts.find(row => row.id === id).status, 'partial');
+	}
+});

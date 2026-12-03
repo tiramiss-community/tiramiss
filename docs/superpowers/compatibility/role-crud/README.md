@@ -32,6 +32,6 @@ node scripts/check-shipping.mjs --base bf8bf47206
 
 既存 Role acceptance 65件/2 files PASS。独立レビューで管理一覧のロールごとの count query を集約クエリへ変更し、公開/管理両方の件数と bind 数の回帰を確認した。初回実装 `8bab703330` の全 unit は6423件成功・既存skip1件/214 files。レビュー修正後は近傍202件と実依存44件、build/typecheckを再実行した。
 
-共有 route assertion と Role helper、対応表の変更は [predecessor.json](predecessor.json) と `scripts/compatibility-inputs/role-crud-414.json` に全 byte の限定差分として登録する。旧 receipt を再測定扱いにせず、既存 projector が固定された前段へ戻せることと未知 drift を拒否することを確認する。広域 root test の初回326件失敗は登録前の共有入力差分。登録後の広域任意 run は時間を要したため途中停止し、影響する current/history checker を選んで再検証する。
+共有 route assertion と Role helper、対応表の変更は [predecessor.json](predecessor.json) と `scripts/compatibility-inputs/role-crud-414.json` に全 byte の限定差分として登録する。旧 receipt を再測定扱いにせず、既存 projector が固定された前段へ戻せることと未知 drift を拒否することを確認する。広域 root test の初回326件失敗は登録前の共有入力差分。登録後の広域任意 run は時間を要したため途中停止し、影響する current/history checker（Role CRUD・public Role・registry・Meta cache・package import・inventory）90件を選んで再検証し、すべて PASS。inventory --check と最終 shipping（変更lint・SPDX・locale）も PASS。
 
 本家の full Nest/PG/Redis server・本家の認証全体は測定していない。Role 割当/解除 #313、所属一覧 #351、追加更新経路の全反映比較 #416、親 #181/#114 全体は未完了。既存 show/update の業務処理は共有 snapshot helper の公開以外は変更しない。対応表の責務行は作成・削除の有限範囲として記録し、未実装の割当や既存 update の event 契約を完成扱いしない。

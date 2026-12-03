@@ -1,0 +1,235 @@
+{
+  "baseRevision": "bf8bf47206714f5c0ee5aed47d13a63eff039868",
+  "implementationRevision": "fa2be70b52bbea1fd0b0a7c60af99928b36a784a",
+  "scope": "role-crud-414",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "4d55c0b252325beb297ce2ef29a66d9c46b9aa7377b6c5c7ccdbfd42dc724961",
+      "currentSha256": "34895f2df8e45bcc8bf91e6ebd56e02f465079f47f4f84868a0f1de3a9980a10",
+      "patches": [
+        {
+          "offset": 105430,
+          "previous": "    {\"id\": \"entity:role\", \"kind\": \"entity\", \"name\": \"role\", \"source\": \"packages/backend/src/models/Role.ts\", \"line\": 1, \"domain\": \"roles\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"entity:role\",\"kind\":\"entity\",\"name\":\"role\",\"source\":\"packages/backend/src/models/Role.ts\",\"line\":1,\"domain\":\"roles\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice. Existing show/update remain; this row is partial because #181-wide role flows and existing update internal-event compatibility are not established by #414.\"},\n"
+        },
+        {
+          "offset": 432475,
+          "previous": "    {\"id\": \"responsibility:instance-moderation:13\", \"kind\": \"responsibility\", \"name\": \"ロールCRUD時のinternalイベントとモデレーションログ\", \"source\": \"packages/backend/src/core/RoleService.ts\", \"line\": 666, \"domain\": \"roles\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"responsibility:instance-moderation:13\",\"kind\":\"responsibility\",\"name\":\"ロールCRUD時のinternalイベントとモデレーションログ\",\"source\":\"packages/backend/src/core/RoleService.ts\",\"line\":666,\"domain\":\"roles\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice. Existing show/update remain; this row is partial because #181-wide role flows and existing update internal-event compatibility are not established by #414.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "497b0492e277d29dd94f4f145afbdafb161853c257d255f2c90b962b15f8a9ff",
+      "currentSha256": "d6a116ae85af9c65d5f9900646bf4d26cd53c9d4cf639e4012d83bda8025b227",
+      "patches": [
+        {
+          "offset": 107689,
+          "previous": "    {\"id\":\"api:admin/roles/create\",\"name\":\"admin/roles/create\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/create.ts\",\"line\":1,\"registryLine\":87,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:admin/roles/delete\",\"name\":\"admin/roles/delete\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/delete.ts\",\"line\":1,\"registryLine\":88,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:admin/roles/list\",\"name\":\"admin/roles/list\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/list.ts\",\"line\":1,\"registryLine\":89,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/roles/create\",\"name\":\"admin/roles/create\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/create.ts\",\"line\":1,\"registryLine\":87,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"},\n    {\"id\":\"api:admin/roles/delete\",\"name\":\"admin/roles/delete\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/delete.ts\",\"line\":1,\"registryLine\":88,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"},\n    {\"id\":\"api:admin/roles/list\",\"name\":\"admin/roles/list\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/list.ts\",\"line\":1,\"registryLine\":89,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"},\n"
+        },
+        {
+          "offset": 433737,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:role\",\"kind\":\"entity\",\"name\":\"role\",\"source\":\"packages/backend/src/models/Role.ts\",\"line\":1,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:role\",\"kind\":\"entity\",\"name\":\"role\",\"source\":\"packages/backend/src/models/Role.ts\",\"line\":1,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice. Existing show/update remain; this row is partial because #181-wide role flows and existing update internal-event compatibility are not established by #414.\"},\n"
+        },
+        {
+          "offset": 874429,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:instance-moderation:13\",\"kind\":\"responsibility\",\"name\":\"ロールCRUD時のinternalイベントとモデレーションログ\",\"source\":\"packages/backend/src/core/RoleService.ts\",\"line\":666,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"responsibility:instance-moderation:13\",\"kind\":\"responsibility\",\"name\":\"ロールCRUD時のinternalイベントとモデレーションログ\",\"source\":\"packages/backend/src/core/RoleService.ts\",\"line\":666,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/crud.ts\",\"packages/backend-next/src/platform/database/role-crud.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-next/src/composition/role-crud.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/crud-source.test.ts\",\"packages/backend-next/test/integration/role-crud.test.ts\",\"docs/superpowers/compatibility/role-crud/README.md\"],\"evidenceRevision\":\"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\"note\":\"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice. Existing show/update remain; this row is partial because #181-wide role flows and existing update internal-event compatibility are not established by #414.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "43da6369a1a26bb51000564743b10d3580aa9713e9fe45bbf7d18be254f71947",
+      "currentSha256": "e0b0d399d033c49d9509eb4ed600f5bc5a6ed4d5c64b893cb4a71e60d911b5e4",
+      "patches": [
+        {
+          "offset": 109538,
+          "previous": "| admin/roles/create | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/create.ts#L1)  | — |\n| admin/roles/delete | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/delete.ts#L1)  | — |\n| admin/roles/list | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/list.ts#L1)  | — |\n",
+          "insert": "| admin/roles/create | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/create.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [role-crud.ts](../../../../packages/backend-next/src/composition/role-crud.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-crud/README.md) / 証跡参照revision: `fa2be70b52bbea1fd0b0a7c60af99928b36a784a` |\n| admin/roles/delete | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/delete.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [role-crud.ts](../../../../packages/backend-next/src/composition/role-crud.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-crud/README.md) / 証跡参照revision: `fa2be70b52bbea1fd0b0a7c60af99928b36a784a` |\n| admin/roles/list | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/list.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [role-crud.ts](../../../../packages/backend-next/src/composition/role-crud.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-crud/README.md) / 証跡参照revision: `fa2be70b52bbea1fd0b0a7c60af99928b36a784a` |\n"
+        },
+        {
+          "offset": 465425,
+          "previous": "| role | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Role.ts#L1)  | — |\n",
+          "insert": "| role | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Role.ts#L1)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [role-crud.ts](../../../../packages/backend-next/src/composition/role-crud.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-crud/README.md) / 証跡参照revision: `fa2be70b52bbea1fd0b0a7c60af99928b36a784a` |\n"
+        },
+        {
+          "offset": 924973,
+          "previous": "| ロールCRUD時のinternalイベントとモデレーションログ | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/RoleService.ts#L666)  | — |\n",
+          "insert": "| ロールCRUD時のinternalイベントとモデレーションログ | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/RoleService.ts#L666)  | [crud.ts](../../../../packages/backend-next/src/modules/role/crud.ts) / [role-crud.ts](../../../../packages/backend-next/src/platform/database/role-crud.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [role-crud.ts](../../../../packages/backend-next/src/composition/role-crud.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [crud-source.test.ts](../../../../packages/backend-next/test/unit/role/crud-source.test.ts) / [role-crud.test.ts](../../../../packages/backend-next/test/integration/role-crud.test.ts) / [README.md](../../../../docs/superpowers/compatibility/role-crud/README.md) / 証跡参照revision: `fa2be70b52bbea1fd0b0a7c60af99928b36a784a` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "03575d73928b322967aee11b7e7cce898f200aa5b2ad5d050f22a12cc9ed2ff4",
+      "currentSha256": "59ef426b23035112c6a827d4a87f52ed9e838dc709dfdfcd649371cf73716060",
+      "patches": [
+        {
+          "offset": 495477,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/roles/create\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/role/crud.ts\",\n        \"packages/backend-next/src/platform/database/role-crud.ts\",\n        \"packages/backend-next/src/platform/database/role-show.ts\",\n        \"packages/backend-next/src/composition/role-crud.ts\",\n        \"packages/backend-next/src/http/role-api.ts\",\n        \"packages/backend-next/src/composition/role-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/role/crud-source.test.ts\",\n        \"packages/backend-next/test/integration/role-crud.test.ts\",\n        \"docs/superpowers/compatibility/role-crud/README.md\"\n      ],\n      \"evidenceRevision\": \"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\n      \"note\": \"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"\n    },\n    \"api:admin/roles/delete\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/role/crud.ts\",\n        \"packages/backend-next/src/platform/database/role-crud.ts\",\n        \"packages/backend-next/src/platform/database/role-show.ts\",\n        \"packages/backend-next/src/composition/role-crud.ts\",\n        \"packages/backend-next/src/http/role-api.ts\",\n        \"packages/backend-next/src/composition/role-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/role/crud-source.test.ts\",\n        \"packages/backend-next/test/integration/role-crud.test.ts\",\n        \"docs/superpowers/compatibility/role-crud/README.md\"\n      ],\n      \"evidenceRevision\": \"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\n      \"note\": \"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"\n    },\n    \"api:admin/roles/list\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/role/crud.ts\",\n        \"packages/backend-next/src/platform/database/role-crud.ts\",\n        \"packages/backend-next/src/platform/database/role-show.ts\",\n        \"packages/backend-next/src/composition/role-crud.ts\",\n        \"packages/backend-next/src/http/role-api.ts\",\n        \"packages/backend-next/src/composition/role-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/role/crud-source.test.ts\",\n        \"packages/backend-next/test/integration/role-crud.test.ts\",\n        \"docs/superpowers/compatibility/role-crud/README.md\"\n      ],\n      \"evidenceRevision\": \"fa2be70b52bbea1fd0b0a7c60af99928b36a784a\",\n      \"note\": \"#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice.\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/role-http.ts": {
+      "previousSha256": "b4e58e7cf93600ab2201ed8205bbe87229e4754ca98cab66b99c65ddd42e331d",
+      "currentSha256": "6fd4354dbfdc7b460cdd1eab88af92492460b0a7627ef7e65f0abc31e53c70d8",
+      "patches": [
+        {
+          "offset": 165,
+          "previous": "import { createPublicRoleEndpoints, createRoleEndpoints } from '../http/role-api.js';\n",
+          "insert": "import { createPublicRoleEndpoints, createRoleCrudEndpoints, createRoleEndpoints } from '../http/role-api.js';\n"
+        },
+        {
+          "offset": 414,
+          "previous": "",
+          "insert": "import { createRoleCrudApplication } from './role-crud.js';\n"
+        },
+        {
+          "offset": 679,
+          "previous": "\tresources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'defaultRolePolicies'> & {\n",
+          "insert": "\tresources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'defaultRolePolicies' | 'publishInternalEvent'> & {\n"
+        },
+        {
+          "offset": 1255,
+          "previous": "",
+          "insert": "\t\t\t...createRoleCrudEndpoints(createRoleCrudApplication({\n\t\t\t\tdataSource: resources.dataSource, ids: codec, changes: resources.roleMaterials.changes,\n\t\t\t\tpublishInternalEvent: (type, body) => resources.publishInternalEvent(type, body),\n\t\t\t})),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/role-api.ts": {
+      "previousSha256": "88e1be38597180ab68fb70dad08d9a4a50ed6604cc5e1c7d806f1cc271d0d385",
+      "currentSha256": "79e7360d8bf5e81b73a59eec6f27226bff5ae36429f95b1b163f30f2be107a8f",
+      "patches": [
+        {
+          "offset": 2594,
+          "previous": "",
+          "insert": "\nexport function createRoleCrudEndpoints(dependencies: {\n\tcreateRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData>;\n\tdeleteRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<void>;\n\tlistAdminRoles(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData[]>;\n}): ApiEndpoint[] {\n\treturn [\n\t\t{\n\t\t\tname: 'admin/roles/create',\n\t\t\taccess: { requireCredential: true, requireAdmin: true, kind: 'write:admin:roles' },\n\t\t\thandle: (access, input) => withEvaluation(async evaluation => roleResponse(await dependencies.createRole(access, input, evaluation))),\n\t\t},\n\t\t{\n\t\t\tname: 'admin/roles/delete',\n\t\t\taccess: { requireCredential: true, requireAdmin: true, kind: 'write:admin:roles' },\n\t\t\thandle: (access, input) => withEvaluation(evaluation => dependencies.deleteRole(access, input, evaluation)),\n\t\t\terrors: noSuchRole('de0d6ecd-8e0a-4253-88ff-74bc89ae3d45'),\n\t\t},\n\t\t{\n\t\t\tname: 'admin/roles/list',\n\t\t\taccess: { requireCredential: true, requireModerator: true, kind: 'read:admin:roles' },\n\t\t\thandle: (access, input) => withEvaluation(async evaluation => (await dependencies.listAdminRoles(access, input, evaluation)).map(roleResponse)),\n\t\t},\n\t];\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "77ae940ff0039ec49a5ed989db300d4525109d748f62c87189520422fa1cda15",
+      "currentSha256": "31349f4011f829df58af1c0a677394d8335bea772149cca2122741339a5efa9f",
+      "patches": [
+        {
+          "offset": 872,
+          "previous": "export type ModerationLogType = 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n",
+          "insert": "export type ModerationLogType = 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/role/input.ts": {
+      "previousSha256": "016d9ecf8eb874c226b83472a5d8ec5b4d4d1a2ba04b80c50ed49f66014b35d3",
+      "currentSha256": "74378c3ede414c692e5270bcb498de20cb91337ee9b6a7617b34100e10734288",
+      "patches": [
+        {
+          "offset": 211,
+          "previous": "const properties = {\n",
+          "insert": "export const roleInputProperties = {\n"
+        },
+        {
+          "offset": 884,
+          "previous": "",
+          "insert": "const properties = roleInputProperties;\n"
+        },
+        {
+          "offset": 1642,
+          "previous": "export function prepareRoleInput(input: unknown, operation: 'show' | 'update'): () => { roleId: string; patch: RolePatch } {\n const fields = operation === 'show' ? ['roleId'] : Object.keys(properties);\n const selected = input !== null && typeof input === 'object' && !Array.isArray(input)\n  ? Object.fromEntries(fields.filter(key => Object.hasOwn(input, key))\n   .map(key => [key, (input as Record<string, unknown>)[key]]))\n  : input;\n try {\n  // 未知の入力は無視する。コピーの失敗も、サスペンド・資格・scopeの拒否より先に返さない。\n  const snapshot = structuredClone(selected);\n  return () => parseRoleInput(snapshot, operation);\n } catch (error) {\n  return () => {\n   parseRoleInput(selected, operation);\n   throw error;\n  };\n }\n",
+          "insert": "export function prepareRoleInput(input: unknown, operation: 'create'): () => unknown;\nexport function prepareRoleInput(input: unknown, operation: 'show' | 'update'): () => { roleId: string; patch: RolePatch };\nexport function prepareRoleInput(input: unknown, operation: 'show' | 'update' | 'create'): () => unknown {\n\tconst fields = operation === 'show' ? ['roleId'] : Object.keys(properties);\n\tconst selected = input !== null && typeof input === 'object' && !Array.isArray(input)\n\t\t? Object.fromEntries(fields.filter(key => Object.hasOwn(input, key))\n\t\t\t.map(key => [key, (input as Record<string, unknown>)[key]]))\n\t\t: input;\n\ttry {\n\t\t// 未知の入力は無視する。コピーの失敗も、サスペンド・資格・scopeの拒否より先に返さない。\n\t\tconst snapshot = structuredClone(selected);\n\t\treturn () => operation === 'create' ? snapshot : parseRoleInput(snapshot, operation);\n\t} catch (error) {\n\t\treturn () => {\n\t\t\tif (operation !== 'create') {\n\t\t\t\tparseRoleInput(selected, operation);\n\t\t\t}\n\t\t\tthrow error;\n\t\t};\n\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/role/public.ts": {
+      "previousSha256": "5ca4682ea9b590edb030632cb4852ba3fce11fd8589418caba739b963013c363",
+      "currentSha256": "34294b3cdbc19465c2dfe35cfe96bd6ffdc02ef8e9df52e7d2515d40857e7eb9",
+      "patches": [
+        {
+          "offset": 1340,
+          "previous": "",
+          "insert": "export { createRoleCrud, type RoleCrudScope } from './crud.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/role-show.ts": {
+      "previousSha256": "c4e3544030b4e01540dce860ab91076aadc7383392a9db0ca7f77682dc6239ca",
+      "currentSha256": "538e7888c1476f85ddd9ba9f6ac280a41023967c57ed9702f65b586cb6088261",
+      "patches": [
+        {
+          "offset": 1318,
+          "previous": "",
+          "insert": "\tconst packMany = async (rows: RoleRow[], atMs: number): Promise<RoleShowData[]> => {\n\t\tif (rows.length === 0) {\n\t\t\treturn [];\n\t\t}\n\t\tconst counts = await manager.getRepository(MiRoleAssignment).createQueryBuilder('assignment')\n\t\t\t.select('assignment.roleId', 'roleId').addSelect('COUNT(*)', 'count')\n\t\t\t.where('assignment.roleId = ANY(:roleIds)', { roleIds: rows.map(row => row.id) })\n\t\t\t.andWhere('(assignment.expiresAt IS NULL OR assignment.expiresAt > :at)', { at: new Date(atMs) })\n\t\t\t.groupBy('assignment.roleId').getRawMany<{ roleId: string; count: string }>();\n\t\tconst byRole = new Map(counts.map(row => [row.roleId, Number(row.count)]));\n\t\treturn rows.map(row => present(row, byRole.get(row.id) ?? 0));\n\t};\n"
+        },
+        {
+          "offset": 2043,
+          "previous": "",
+          "insert": "\t\tasync listAdmin(atMs: number): Promise<RoleShowData[]> {\n\t\t\treturn packMany(await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } }), atMs);\n\t\t},\n"
+        },
+        {
+          "offset": 2270,
+          "previous": "\t\t\tconst rows = await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true });\n\t\t\tif (rows.length === 0) {\n\t\t\t\treturn [];\n\t\t\t}\n\t\t\tconst counts = await manager.getRepository(MiRoleAssignment).createQueryBuilder('assignment')\n\t\t\t\t.select('assignment.roleId', 'roleId').addSelect('COUNT(*)', 'count')\n\t\t\t\t.where('assignment.roleId = ANY(:roleIds)', { roleIds: rows.map(row => row.id) })\n\t\t\t\t.andWhere('(assignment.expiresAt IS NULL OR assignment.expiresAt > :at)', { at: new Date(atMs) })\n\t\t\t\t.groupBy('assignment.roleId').getRawMany<{ roleId: string; count: string }>();\n\t\t\tconst byRole = new Map(counts.map(row => [row.roleId, Number(row.count)]));\n\t\t\treturn rows.map(row => present(row, byRole.get(row.id) ?? 0));\n",
+          "insert": "\t\t\treturn packMany(await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true }), atMs);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/role-update-audit.ts": {
+      "previousSha256": "17244001a3ea8a59ff3c6ef0cd061277681e5fc898afeb936535af565e501bb5",
+      "currentSha256": "c2dc83786916b2445e8b17d4d34238132b923d87364e2c9b07c56df6b525a8a3",
+      "patches": [
+        {
+          "offset": 299,
+          "previous": "function snapshot(value: RoleUpdateSnapshot) {\n",
+          "insert": "export function roleSnapshot(value: RoleUpdateSnapshot) {\n"
+        },
+        {
+          "offset": 823,
+          "previous": "\t\tinfo: { roleId: record.roleId, before: snapshot(record.before), after: snapshot(record.after) },\n",
+          "insert": "\t\tinfo: { roleId: record.roleId, before: roleSnapshot(record.before), after: roleSnapshot(record.after) },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "9555465acc861bb457d4ecf4186321072fa2eb7462e99d3e72693e066da30f3c",
+      "currentSha256": "8d4d664308238693a4211feb242292bec6fd5311bef48cf2bccdc958ddb1bfd0",
+      "patches": [
+        {
+          "offset": 2133,
+          "previous": "\texpect(events).toEqual(['note', 'role']);\n",
+          "insert": "\texpect(events).toEqual(['note', 'role', 'role']);\n"
+        },
+        {
+          "offset": 2658,
+          "previous": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n",
+          "insert": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/role/role-show-count-query.test.ts": {
+      "previousSha256": "c02c2c89dab6612bc6ed7c4386c2d93eb1cff36bf3a1c7fdfb43363d9f2b20e5",
+      "currentSha256": "9516510d4e2fca2047e25c33106fbab5975a6042f77d9c680e91fb3b3617841a",
+      "patches": [
+        {
+          "offset": 636,
+          "previous": "test.each([0, 1, 65535])('public list with %i roles keeps assignment binds within a constant size', async count => {\n",
+          "insert": "test.each([\n\t['public', 0], ['public', 1], ['public', 65535],\n\t['admin', 0], ['admin', 1], ['admin', 500],\n] as const)('%s list with %i roles keeps assignment binds within a constant size', async (operation, count) => {\n"
+        },
+        {
+          "offset": 1418,
+          "previous": "",
+          "insert": "\tvi.spyOn(roles, 'find').mockResolvedValue(rows);\n"
+        },
+        {
+          "offset": 1768,
+          "previous": "",
+          "insert": "\tvi.spyOn(query, 'getCount').mockResolvedValue(0);\n"
+        },
+        {
+          "offset": 1889,
+          "previous": "\tconst result = await createRoleShowReader(source.manager, () => atMs).listPublic(atMs);\n",
+          "insert": "\tconst reader = createRoleShowReader(source.manager, () => atMs);\n\tconst result = operation === 'public' ? await reader.listPublic(atMs) : await reader.listAdmin(atMs);\n"
+        }
+      ]
+    }
+  }
+}
