@@ -4328,7 +4328,7 @@
         "packages/backend-next/test/processes/health.test.ts",
         "docs/superpowers/compatibility/healthz/README.md"
       ],
-      "evidenceRevision": "1e93527a3596fce916c5b976a8a079d9bbcce763",
+      "evidenceRevision": "2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f",
       "note": "#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。"
     },
     "cli:packages/backend/src/boot/cli.ts:27": {
