@@ -8136,10 +8136,10 @@
         "切断・停止後に購読が残らず、ゲームtimerと接続寿命を混同しない。"
       ],
       "validation": [
-        "#192の実状態変更試験と通常WebSocket比較。"
+        "#475: 固定本家literal channel/serviceと通常WSでgame宛先・参加者/観戦者/guest配送・購読置換/解除・同時着手を比較。既存match/setup/read/playと停止試験も再実行。詳細は docs/superpowers/compatibility/stream/reversi/README.md。"
       ],
-      "readiness": "waiting",
-      "readiness_reason": "match・setupを含むゲーム操作の実装が必要。",
+      "readiness": "ready",
+      "readiness_reason": "#354/#474統合済み。#475で通常channelと実状態変更の横断比較を実行。PR統合は別管理で、親#189/#192/#114全体の完了を意味しない。",
       "size": "M",
       "contract_ids": [
         "responsibility:stream-channels:25",

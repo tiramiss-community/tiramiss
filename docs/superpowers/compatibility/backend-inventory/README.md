@@ -51,6 +51,10 @@ cache優先・1時間TTL・日時復元・参加者snapshot、guest/my一覧、I
 
 通常WS/HTTPから盤面・ログ・CRC・Redis期限・終局保存を固定本家literal methodsと比較した。[測定入力・実測・限界](../reversi-play/README.md)。対象10契約/6監査行へ証拠を接続し、games全体・ReversiService全体・追加channel比較はpartialのまま残す。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子の停止再起動2件がPASS。UserLite/DI/IdService/envelopeは明示doubleで、本家full Nest/childや強い復旧保証の完成を意味しない。#475/#514とbubble game、親#192/#114の残責任を維持する。
 
+## #475 Reversi channel横断比較（2026-12-03）
+
+`reversi`・`reversiGame` の実状態変更・配送・資格と接続寿命を[固定本家比較](../stream/reversi/README.md)へ接続した。2つのchannel契約をverifiedとし、driveを含む共有責任はpartialを維持する。ゲームtimerと接続寿命を区別し、非原子的な同時着手の結果も比較する。親#189/#192/#114全体の完成は主張しない。
+
 ## #468 serverStats / queueStats の横断比較（2026-11-29）
 
 両 channel の公開配送・履歴・資格・寿命を [横断比較](../stats-channels/README.md) へ接続し、`responsibility:stream-channels:29` は `partial` を維持する。公開配送・履歴・購読寿命は比較済みだが、行名が示す Xev 経由プロセス間協調は未導入・未実測であり、公開 channel の検証済み範囲と区別する。固定本家5ソースの literal method と double で即時/2秒/10秒・各最新先頭200件・40履歴要求・3資格の Connection を比較する。実 PG/Redis/BullMQ/listening WS の3資格同時購読と購読者分離・ID置換・切断・停止を確認し、単一 HTTP の QueueEvents blocking接続は2本から停止後0本となる。新横断試験の metric/interval は double、実 OS と通常 HTTP 子/SIGTERM は別の既存 process 試験を再実行した。
