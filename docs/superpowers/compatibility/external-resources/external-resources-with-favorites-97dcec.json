@@ -1,0 +1,23 @@
+{
+  "baseline": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact route registration expectation for this feature on the same develop baseline with PR #654 present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "91322ea795691bd94ea0a1f3747db1dad01dfbe7ce429c78798d7a9d08150cc0",
+      "currentSha256": "044ce5d939ea9d0d7c60d980f3e24d4c146b1b8354515a71a5462680ed3d6431",
+      "patches": [
+        {
+          "offset": 3851,
+          "previous": "",
+          "insert": "\t\t'/api/fetch-external-resources', '/api/fetch-rss',\n"
+        },
+        {
+          "offset": 18318,
+          "previous": "",
+          "insert": "\ntest('normal HTTP composition mounts external RSS with the shared outbound client', async () => {\n\tconst { resources } = fixture();\n\tconst send = vi.spyOn(resources.outboundHttp, 'send').mockResolvedValue({ status: 200, statusText: 'OK', finalUrl: 'https://example.test/feed', header: () => null, json: async () => ({}), text: async () => '<rss version=\"2.0\"><channel><title>Composed feed</title></channel></rss>' });\n\tconst app = createBackendHttpApp(resources, testConfig());\n\tconst response = await app.request('/api/fetch-rss?url=https%3A%2F%2Fexample.test%2Ffeed');\n\texpect(response.status).toBe(200);\n\texpect(response.headers.get('cache-control')).toBe('public, max-age=180');\n\texpect(await response.json()).toMatchObject({ title: 'Composed feed', items: [] });\n\texpect(send).toHaveBeenCalledTimes(1);\n\tconst denied = await app.request('/api/fetch-external-resources', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });\n\texpect(await denied.json()).toMatchObject({ error: { code: 'ACCESS_DENIED' } });\n});\n"
+        }
+      ]
+    }
+  }
+}

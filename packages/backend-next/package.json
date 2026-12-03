@@ -25,6 +25,7 @@
 	},
 	"dependencies": {
 		"feed": "6.0.0",
+		"rss-parser": "3.13.0",
 		"@fastify/send": "4.1.1",
 		"@fastify/proxy-addr": "5.1.1",
 		"@misskey-dev/emoji-assets": "17.0.3",

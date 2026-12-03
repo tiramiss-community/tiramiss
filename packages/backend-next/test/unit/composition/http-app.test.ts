@@ -52,6 +52,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',
 		'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',
 		'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',
+		'/api/fetch-external-resources', '/api/fetch-rss',
 		'/:user{@[^/]+\\.atom}', '/:user{@[^/]+\\.rss}', '/:user{@[^/]+\\.json}',
 		'/users/:id', '/:acct{@[^/]*}', '/users/:user{[^/]*}/publickey',
 		'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata', '/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',
@@ -278,4 +279,17 @@ test('ordinary composition serves packaged static assets without legacy backend 
 	expect(response.headers.get('cache-control')).toBe('public, max-age=604800');
 	expect((await response.arrayBuffer()).byteLength).toBeGreaterThan(0);
 	expect(repository.find).not.toHaveBeenCalled();
+});
+
+test('normal HTTP composition mounts external RSS with the shared outbound client', async () => {
+	const { resources } = fixture();
+	const send = vi.spyOn(resources.outboundHttp, 'send').mockResolvedValue({ status: 200, statusText: 'OK', finalUrl: 'https://example.test/feed', header: () => null, json: async () => ({}), text: async () => '<rss version="2.0"><channel><title>Composed feed</title></channel></rss>' });
+	const app = createBackendHttpApp(resources, testConfig());
+	const response = await app.request('/api/fetch-rss?url=https%3A%2F%2Fexample.test%2Ffeed');
+	expect(response.status).toBe(200);
+	expect(response.headers.get('cache-control')).toBe('public, max-age=180');
+	expect(await response.json()).toMatchObject({ title: 'Composed feed', items: [] });
+	expect(send).toHaveBeenCalledTimes(1);
+	const denied = await app.request('/api/fetch-external-resources', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+	expect(await denied.json()).toMatchObject({ error: { code: 'ACCESS_DENIED' } });
 });
