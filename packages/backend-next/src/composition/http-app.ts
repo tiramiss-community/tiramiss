@@ -26,6 +26,7 @@ import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
+import { createRegistryHttp } from './registry-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createFlashHttp } from './flash-http.js';
@@ -56,6 +57,7 @@ import type { RuntimeConfig } from '../config/types.js';
 
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono) {
 	const note = prepareNoteRoutes(resources, config);
+	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
 	const fileMutations = createDriveFileMutationsHttp(resources, config);
 	const reversi = createReversiHttp(resources, config);
@@ -70,6 +72,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
+		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
 		.route('/', createPushRegistrationHttp(resources, config))
@@ -109,7 +112,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await Promise.all([flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
+		await Promise.all([registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));
