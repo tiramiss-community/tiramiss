@@ -106,13 +106,14 @@ DB/Redisのhostにはコンテナから到達できる名前を指定する。�
 # 既存サービスを完全停止し、バックアップ後に実行する。
 docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" backend-next:local migrate
 docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" backend-next:local check-migrations
-docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" -p 3000:3000 backend-next:local
+docker run --rm --stop-timeout 35 --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" -p 3000:3000 backend-next:local
 ```
 
 引数なし/`start` はSupervisor、`start:http`・`start:worker` は単独プロセスを起動する。
 `migrate`・`check-migrations`・`check-schema`・`check:connect`・`check-queue-handoff`・`cli` も同じイメージで実行できる（例: `backend-next:local cli ping`）。
 `check-schema` は検証用DBで実行する。追加引数は各入口へ渡す。
 通常起動はmigrationを適用せず、履歴欠落・未適用migrationでは異常終了する。`docker stop` はtiniを経て停止要求を伝える。
+Dockerの停止猶予は `backendNext.shutdownTimeoutMs`（既定30秒）より長くする。例では `--stop-timeout 35` を指定しており、終了期限を変更する場合は停止猶予も合わせて調整する。
 
 配布smokeはDockerだけを前提にし、専用network・一時PostgreSQL 18/Redis 8を作って終了時に削除する。
 hostへのport公開や既存のDB/Compose環境は使わない。
