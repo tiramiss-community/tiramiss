@@ -10,12 +10,13 @@ import { createStreamConnection } from '../modules/stream/public.js';
 import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';
-import type { StreamFacts, StreamNote, StreamSelectionReader } from '../modules/stream/public.js';
+import type { StreamFacts, StreamNote, StreamSelectionReader, StreamPorts } from '../modules/stream/public.js';
 import type { Logger } from './logger.js';
 import type { ServerStatsReader } from '../modules/server-stats/public.js';
 import type { QueueStatsReader } from '../modules/queue/public.js';
 
 export interface StreamingPorts {
+	reversiGame?: StreamPorts['reversiGame'];
 	selection?: StreamSelectionReader;
 	authenticate(token: string | null): Promise<{ userId: string; canReadAccount: boolean; isSuspended: boolean; tokenPermissions?: readonly string[] } | null>;
 	timelinePolicies(userId: string | null): Promise<{ ltlAvailable: boolean; gtlAvailable: boolean }>;
@@ -116,7 +117,7 @@ export async function openStreamingServer(server: Server, options: {
 					}).catch(error => options.logger.error('streaming.event.failed', { error })));
 				};
 				const connection = createStreamConnection({
-					selection: options.ports.selection,
+					selection: options.ports.selection, reversiGame: options.ports.reversiGame,
 					repeat: (callback, milliseconds) => {
 						if (closed || draining) {
 							return () => {};

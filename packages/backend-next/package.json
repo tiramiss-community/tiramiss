@@ -71,7 +71,8 @@
 		"file-type": "22.1.1",
 		"is-svg": "6.1.0",
 		"probe-image-size": "7.4.0",
-		"fluent-ffmpeg": "2.1.3"
+		"fluent-ffmpeg": "2.1.3",
+		"misskey-reversi": "workspace:*"
 	},
 	"devDependencies": {
 		"@kitajs/html": "4.2.13",
