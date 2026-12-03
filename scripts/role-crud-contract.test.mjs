@@ -44,16 +44,23 @@ test('Role CRUD historical snapshot verifies its three APIs and keeps broad resp
 
 test('Role CRUD plus favorites route assertions preserve both exact merge orders and reject drift', () => {
 	const companion = JSON.parse(read('docs/superpowers/compatibility/role-crud/with-favorites-654.json'));
-	for (const [path, binding] of Object.entries(companion.files)) {
-		let combined = execFileSync('git', ['show', `${companion.baseline}:${path}`], { cwd: root });
-		assert.equal(sha(combined), binding.previousSha256);
-		const before = Buffer.from(combined);
+	const favorites = JSON.parse(read('docs/superpowers/compatibility/favorites-list-bf8bf4.json'));
+	const forward = (before, binding) => {
+		let current = Buffer.from(before);
+		assert.equal(sha(current), binding.previousSha256);
 		for (const patch of binding.patches) {
 			const previous = Buffer.from(patch.previous);
-			assert.deepEqual(combined.subarray(patch.offset, patch.offset + previous.length), previous);
-			combined = Buffer.concat([combined.subarray(0, patch.offset), Buffer.from(patch.insert), combined.subarray(patch.offset + previous.length)]);
+			assert.deepEqual(current.subarray(patch.offset, patch.offset + previous.length), previous);
+			current = Buffer.concat([current.subarray(0, patch.offset), Buffer.from(patch.insert), current.subarray(patch.offset + previous.length)]);
 		}
-		assert.equal(sha(combined), binding.currentSha256);
+		assert.equal(sha(current), binding.currentSha256);
+		return current;
+	};
+	for (const [path, binding] of Object.entries(companion.files)) {
+		const baseline = execFileSync('git', ['show', `${favorites.baseline}:${path}`], { cwd: root });
+		const before = forward(baseline, favorites.files[path]);
+		assert.deepEqual(projectRecordedChanges([favorites.files[path]], before, favorites.files[path].previousSha256), baseline);
+		const combined = forward(before, binding);
 		assert.deepEqual(projectParallelInput(path, combined, binding.previousSha256), before);
 		const component = projectParallelInput(path, read(path), record.files[path].currentSha256);
 		assert.equal(sha(component), record.files[path].currentSha256);
