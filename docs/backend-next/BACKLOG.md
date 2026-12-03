@@ -4,6 +4,8 @@
 
 source baseline は PR #271 マージ後の [`110ef5d3af7bb7263337876c2f38be1652c0a23b`](https://github.com/tiramiss-community/tiramiss/commit/110ef5d3af7bb7263337876c2f38be1652c0a23b)。固定本家は [`8e07cf085adf7009583d234a208e30436f020e26`](https://github.com/misskey-dev/misskey/commit/8e07cf085adf7009583d234a208e30436f020e26)。fork固有機能は移植せず、独自の配送保証・容量契約・汎用再構築を初期必須に加えない。
 
+**2026-12-03の#528補正**: bubble-game の登録・ランキングは通常HTTPへ実装し、固定本家literal sourceと実PG/Redis/HTTPの28件を比較した。GET/cache/scope/rateの既存契約を利用できるため、元snapshotのwaiting理由は現在の着手待ち条件として扱わない。[比較範囲と検証](../superpowers/compatibility/bubble-game/README.md)と `currentCorrections` を重ねる。公開・CI/Webレビュー・mergeは別工程であり、#528のIssue閉鎖と親#192/#114の完了を示さない。
+
 **2026-11-15の選定訂正**: #361はwaiting。usersと両relation入口がUserDetailedNotMeを要求し、followingは本人followeeにも到達するため、共通詳細表示#297と本人分岐#338が必要である。[根拠と入口別の依存](instance-read-361-readiness.md)と、`backlog.json`末尾の`currentCorrections`を現在の選定では元snapshotへ重ねる。元のunits/parents/counts/nativeDependenciesは2026-11-14の履歴を保持する。この1件だけの補正ではready68/waiting248・葉依存751となるが、全Issueの現在状態の再集計ではない。
 
 S1では#272/#323/#324/#325/#362はCLOSED、PR #589（Emoji）/#590（instance管理）/#591（CI並列化）はMERGEDを確認済み。以下の表の「最初」とready件数は元棚卸し時点であり、現在の選定では閉鎖済み作業を除き、#361の補正を優先する。独立した#377/#560（URL previewとagent）は同一PRで進められる。GitHub #114/#195の本文・Relationshipsはこの文書変更では更新していない。

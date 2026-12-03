@@ -7391,6 +7391,42 @@
       ],
       "evidenceRevision": "606cb36569834867a436764b43faea6db6e31658",
       "note": "#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice."
+    },
+    "api:bubble-game/register": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/bubble-game/public.ts",
+        "packages/backend-next/src/platform/database/bubble-game.ts",
+        "packages/backend-next/src/composition/bubble-game-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/bubble-game/public.test.ts",
+        "packages/backend-next/test/integration/bubble-game.test.ts",
+        "packages/backend-next/test/helpers/bubble-game-source.ts",
+        "packages/backend-next/test/fixtures/bubble-game/manifest.json",
+        "docs/superpowers/compatibility/bubble-game/README.md"
+      ],
+      "note": "#528: 固定本家literal endpoint/gate/limiterと実PG/Redis、通常listening HTTPを比較。登録保存・seed境界・mode/7日/score降順10件・認証/scope/rate/DB/Redis失敗を検証。sourceの認証解決・policy・UserLiteは明示double（UserLiteはID比較）；実readerの公開表示は別assertion。full本家server比較ではない。親#192/#114は未完了。詳細はbubble-game/README.md。",
+      "evidenceRevision": "0a2fa108ec33e23e9312a33a27c399667ffb99f8"
+    },
+    "api:bubble-game/ranking": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/bubble-game/public.ts",
+        "packages/backend-next/src/platform/database/bubble-game.ts",
+        "packages/backend-next/src/composition/bubble-game-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/bubble-game/public.test.ts",
+        "packages/backend-next/test/integration/bubble-game.test.ts",
+        "packages/backend-next/test/helpers/bubble-game-source.ts",
+        "packages/backend-next/test/fixtures/bubble-game/manifest.json",
+        "docs/superpowers/compatibility/bubble-game/README.md"
+      ],
+      "note": "#528: 固定本家literal endpoint/gate/limiterと実PG/Redis、通常listening HTTPを比較。登録保存・seed境界・mode/7日/score降順10件・認証/scope/rate/DB/Redis失敗を検証。sourceの認証解決・policy・UserLiteは明示double（UserLiteはID比較）；実readerの公開表示は別assertion。full本家server比較ではない。親#192/#114は未完了。詳細はbubble-game/README.md。",
+      "evidenceRevision": "0a2fa108ec33e23e9312a33a27c399667ffb99f8"
     }
   }
 }

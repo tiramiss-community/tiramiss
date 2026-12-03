@@ -55,7 +55,8 @@
 		"src/models/SwSubscription.ts",
 		"src/models/NoteFavorite.ts",
 		"src/models/RegistrationTicket.ts",
-		"src/models/RegistryItem.ts"
+		"src/models/RegistryItem.ts",
+		"src/models/BubbleGameRecord.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [

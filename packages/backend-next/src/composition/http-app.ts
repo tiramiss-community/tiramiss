@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createBubbleGameHttp } from './bubble-game-http.js';
 import { createHealthHttpApp } from '../http/health.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
@@ -78,6 +79,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', createBubbleGameHttp(resources, config))
 		.route('/', createPushRegistrationHttp(resources, config))
 		.route('/', createInvitesHttp(resources, config))
 		.route('/', adminInvites.app)
