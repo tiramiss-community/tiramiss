@@ -1,7 +1,7 @@
 {
 	"issue": 471,
 	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-	"baseCommit": "bb440f4e6fd1499b3942300a738f0ffc5ec90603",
+	"baseCommit": "04906a5fa7ed56d06b23c8b316a62dfb2c3ea0f6",
 	"measuredAt": "2026-12-03",
 	"scope": "13 paired pinned-source lifecycle scenarios, paired cancellation race, real Redis ACL ZADD-denial and CLIENT KILL disconnect comparisons, 3 product auth/channel/failure tests, source background failure regression, distinct saved-ID normalization; 43 existing read regressions. UserLite identity, packMany selection, ID service, HTTP/WS bridge and common auth/Connection bootstrap limits remain explicit.",
 	"results": {
@@ -31,7 +31,8 @@
 			"accepted": 2,
 			"upstreamBehaviorPreserved": 1,
 			"redReproduction": "2 focused failures plus one unhandled rejection before the harness fixes; final 64 integration cases pass with zero skips."
-		}
+		},
+		"cacheIdentityFollowup": "Explicit cache.id === stored row.id assertion and cache ID included in the saved-ID mapping; exact input remeasured with all 64 integration cases passing and typecheck passing; R2 archived byte-identically."
 	},
 	"inputSha256": {
 		"packages/backend-next/package.json": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
@@ -58,7 +59,7 @@
 		"packages/backend-next/test/fixtures/reversi-matchmaking/packer.ts.txt": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
 		"packages/backend-next/test/fixtures/reversi-matchmaking/service.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
 		"packages/backend-next/test/helpers/reversi-matchmaking-source.ts": "973c01ea23d9267beb77a9c61fe589ec3659b4bc02c9ec1188e81a68422fa9a7",
-		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": "55a69db69fa1952e30a7a1cc71f13149deb8f3d01ac1c796d0c430eed79aa0c8",
+		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": "959fe47aa8de77430f56b574aea14d3c335f29b56cd95181245a445b368232f6",
 		"packages/backend-next/test/unit/composition/http-app.test.ts": "a07eebc69acb70c1e7b426cba56a13369a686c6400932cb76a30778a81fc6964",
 		"packages/backend-next/test/unit/reversi/matchmaking.test.ts": "ab6f8c30f9fb2faecca64c97cd1a850478ab360c51b9aa516797b76a4042ff20",
 		"scripts/reversi-matchmaking-contract.test.mjs": "f3bfe2c8d153edc9b725c385ce4cde42cb2248ba04106db15d45e33b7f2dc7d2",

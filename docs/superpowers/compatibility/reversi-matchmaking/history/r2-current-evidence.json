@@ -1,0 +1,67 @@
+{
+	"issue": 471,
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"baseCommit": "bb440f4e6fd1499b3942300a738f0ffc5ec90603",
+	"measuredAt": "2026-12-03",
+	"scope": "13 paired pinned-source lifecycle scenarios, paired cancellation race, real Redis ACL ZADD-denial and CLIENT KILL disconnect comparisons, 3 product auth/channel/failure tests, source background failure regression, distinct saved-ID normalization; 43 existing read regressions. UserLite identity, packMany selection, ID service, HTTP/WS bridge and common auth/Connection bootstrap limits remain explicit.",
+	"results": {
+		"build": "PASS",
+		"typecheck": "PASS",
+		"upstreamSync": "PASS",
+		"unit": {
+			"files": 4,
+			"passed": 44,
+			"failed": 0,
+			"skipped": 0
+		},
+		"integration": {
+			"files": 2,
+			"passed": 64,
+			"failed": 0,
+			"skipped": 0
+		},
+		"shipping": "PASS",
+		"rootContracts": {
+			"passed": 835,
+			"failed": 1,
+			"skipped": 1,
+			"note": "Broad initial run had one strict selection registry byte assertion; adjusted only that check through exact predecessor projection, then reran the affected contract and new/nearby contracts."
+		},
+		"reviewFollowup": {
+			"accepted": 2,
+			"upstreamBehaviorPreserved": 1,
+			"redReproduction": "2 focused failures plus one unhandled rejection before the harness fixes; final 64 integration cases pass with zero skips."
+		}
+	},
+	"inputSha256": {
+		"packages/backend-next/package.json": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
+		"packages/backend-next/src/composition/posting-websocket.ts": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+		"packages/backend-next/src/composition/reversi-read-http.ts": "5d59752f8e6aecfb1214a6b5b05fd61321f43d09ba4ff6ec3356792cb457fc3f",
+		"packages/backend-next/src/http/api-endpoint.ts": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+		"packages/backend-next/src/http/reversi-matchmaking-api.ts": "6e049d066d7d63ca96df525c09c1495b35d2c4405ab62096f41c9a2cd7e92eb3",
+		"packages/backend-next/src/modules/access/authorize.ts": "9c9a1c1f94bfdc4ed26c3898f0d0a6fa1daabb7c8b3f9aa3b8a82b5104371ffe",
+		"packages/backend-next/src/modules/reversi/matchmaking.ts": "d6c0f3f0507a9e5dd043132455edd0548390eb2c380dbfc8ccdbb965f2222541",
+		"packages/backend-next/src/modules/reversi/read.ts": "3bf223cd92f8ade421938342e5f97fd980a6c1528a30bcdd02c72738b7d78dd6",
+		"packages/backend-next/src/modules/stream/registry.ts": "abf101acfa09e9bf30915583ba48234aa7327b0dea2eba8e0acc5eec4f2b6997",
+		"packages/backend-next/src/modules/stream/reversi.ts": "9e20c3c4e2eeb6ed275d0a7e0d1e755695af0265ec5fe794e09937246b12a478",
+		"packages/backend-next/src/platform/database/note-authors.ts": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+		"packages/backend-next/src/platform/database/reversi-matchmaking.ts": "e90f52c3317e6eb0500ed09c1ea7740468bd768858a6ff455bcf1b50786671b0",
+		"packages/backend-next/src/platform/database/reversi-read.ts": "b855ad724c981d5e9b195e10e4737647aa23baec0f91cab0c4d944c14e7f45f6",
+		"packages/backend-next/src/platform/database/streaming.ts": "d5f567a0876d084cc5c8a7761573da4f69f8bc26f2638e9e0623ab61cb6fac3d",
+		"packages/backend-next/src/platform/posting-stream.ts": "90ceec021af8018ce061fcb5e700ecbe7b45b74e2e56006c38ad7b36d0c9f862",
+		"packages/backend-next/src/platform/streaming-server.ts": "ee4cfd687ac121dbb79ff61132c1d5d3630cfdb925bcc84acccd9bb9e48c7d21",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/cancel-match.ts.txt": "0e0917d036cf3912f423a40d0e58a51a5d86b73852a995c285efbd336136ebb0",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/channel.ts.txt": "81e25457780c405e7ed38e16e57f02af8f71454313322c5d80aebe7e3207fdac",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/invitations.ts.txt": "af40db478e06483d87a3cc9dd924f59e28813952d14fc68ffa787b4a87eb933f",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/manifest.json": "b6f66697b1c55a6f64c793b44d05ddbbc26caa2738339a1ee858943e4767f6cf",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/match.ts.txt": "a13789014cfe60e5be104a9fc8734eb9e6b0ef563129c19ff35f1d48cfc9cfd6",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/packer.ts.txt": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/service.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
+		"packages/backend-next/test/helpers/reversi-matchmaking-source.ts": "973c01ea23d9267beb77a9c61fe589ec3659b4bc02c9ec1188e81a68422fa9a7",
+		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": "55a69db69fa1952e30a7a1cc71f13149deb8f3d01ac1c796d0c430eed79aa0c8",
+		"packages/backend-next/test/unit/composition/http-app.test.ts": "a07eebc69acb70c1e7b426cba56a13369a686c6400932cb76a30778a81fc6964",
+		"packages/backend-next/test/unit/reversi/matchmaking.test.ts": "ab6f8c30f9fb2faecca64c97cd1a850478ab360c51b9aa516797b76a4042ff20",
+		"scripts/reversi-matchmaking-contract.test.mjs": "f3bfe2c8d153edc9b725c385ce4cde42cb2248ba04106db15d45e33b7f2dc7d2",
+		"scripts/selection-stream-contract.test.mjs": "0a1e3757ffe6984958a5882c542b651f7f43db6208e937997e65604066bdbb70"
+	}
+}

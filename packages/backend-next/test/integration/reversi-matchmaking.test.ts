@@ -103,9 +103,10 @@ async function snapshot() {
 		await vi.waitFor(async () => expect(await resources.redis.exists(`reversi:game:cache:${row.id}`)).toBe(1));
 		const key = `reversi:game:cache:${row.id}`;
 		const cache = JSON.parse((await resources.redis.get(key))!);
+		expect(cache.id).toBe(row.id);
 		expect(await resources.redis.ttl(key)).toBeGreaterThan(3590);
 		caches.push({
-			user1: cache.user1.id, user2: cache.user2.id, user1Name: cache.user1.name, user2Name: cache.user2.name,
+			id: cache.id, user1: cache.user1.id, user2: cache.user2.id, user1Name: cache.user1.name, user2Name: cache.user2.name,
 			startedAt: cache.startedAt, map: cache.map, noIrregularRules: cache.noIrregularRules
 		});
 	}
