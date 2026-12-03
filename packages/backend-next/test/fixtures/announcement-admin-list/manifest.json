@@ -1,0 +1,13 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "list": {
+      "source": "packages/backend/src/server/api/endpoints/admin/announcements/list.ts",
+      "sha256": "9a18c18d09eeaf1e9bdd3ea8f9aa0c749916e3324d61806eb6df8cccf1bf16ed"
+    },
+    "QueryService": {
+      "source": "packages/backend/src/core/QueryService.ts",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    }
+  }
+}
