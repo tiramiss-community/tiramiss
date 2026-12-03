@@ -23,7 +23,7 @@ export function runSupervisor(config: RuntimeConfig, overrides: Partial<Supervis
 				stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
 			}),
 		signals: process,
-		logger: createLogger('supervisor'),
+		logger: overrides.logger ?? createLogger('supervisor', undefined, config.logging),
 		onReady: () => {},
 		...overrides,
 	};

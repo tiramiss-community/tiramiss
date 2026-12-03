@@ -53,3 +53,22 @@ test.each(defaults.defaultLevels)('default debug threshold follows pinned NODE_E
 	logger.error('job.failed');
 	expect(lines.map(line => line.level)).toEqual(threshold === 'info' ? ['info', 'warn', 'error'] : ['debug', 'info', 'warn', 'error']);
 });
+
+// Explicit settings are evaluated before constructing the diagnostic fields.
+test('configured error threshold suppresses info and warn, while off suppresses every level', () => {
+ const lines: string[] = [];
+ const logger = createLogger('worker', line => lines.push(line), { level: 'error' });
+ logger.info('ready'); logger.warn('retry'); logger.error('failed');
+ expect(lines.map(line => JSON.parse(line).level)).toEqual(['error']);
+ const off = createLogger('worker', line => lines.push(line), { level: 'off' });
+ off.error('hidden');
+ expect(lines).toHaveLength(1);
+});
+test('the longest matching dotted logger domain wins, with segment boundaries', () => {
+ const lines: string[] = [];
+ const configuration = { level: 'off' as const, domains: { worker: 'error' as const, 'worker.delivery': 'debug' as const } };
+ createLogger('worker.delivery.child', line => lines.push(line), configuration).debug('shown');
+ createLogger('worker.deliveryOther', line => lines.push(line), configuration).debug('hidden');
+ createLogger('workerOther', line => lines.push(line), configuration).error('hidden');
+ expect(lines.map(line => JSON.parse(line).event)).toEqual(['shown']);
+});

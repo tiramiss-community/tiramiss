@@ -208,3 +208,8 @@ test('preserves the optional source IP rate-limit switch and rejects non-boolean
   const loaded = await loadConfig({ configFile: file, env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
   expect(loaded.deactivateAntennaThreshold).toBe(threshold ?? 7 * 86400000);
  });
+
+test('loads explicit logging levels and domain settings for normal runtime consumers', async () => {
+ const value = await loadConfig({ configFile: await config('logging: { level: warn, domains: { worker: off, "worker.delivery": debug } }'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
+ expect(value.logging).toEqual({ level: 'warn', domains: { worker: 'off', 'worker.delivery': 'debug' } });
+});
