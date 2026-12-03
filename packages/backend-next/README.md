@@ -87,6 +87,44 @@ pause/resumeは制御完了を待つ。clear/promote/retry/removeと監査は本
 
 現在の業務queueは `deliver` / `endedPollNotification` / `userWebhookDeliver` の3つ。成功7日/30件・失敗7日/100件を各jobに指定し、同じqueue・同じ終端状態への次の遷移時に清掃する。静かな履歴の7日後の消去は保証しない。Queue/Workerの保持fallbackはなく、無設定jobも後続jobの共有終端集合の清掃対象にはなり得る。終端限定clearは未完了jobを残すが、明示`*`/非終端clearは破棄操作である。全10名の管理handleは残る7業務producer/Workerの完成を意味しない。通知本体の保持は#177、保守/定期jobは#199/#200などの各担当へ残る。
 
+## コンテナ配布（#564）
+
+リポジトリルートで専用イメージをビルドする。
+`Dockerfile.backend-next.dockerignore` が旧backend・Git履歴・ローカル設定・既存のビルド成果物をコンテキストから除外する。
+`backend-upstream` → `backend-next` の順でビルドし、runnerにはコンパイル済みコード、専用static assets、production依存だけを配置する。FFmpeg/ffprobeも同梱する。
+
+```sh
+docker build -f Dockerfile.backend-next -t backend-next:local .
+```
+
+本家形式の設定を `/misskey/.config/default.yml` に読み取り専用でマウントする。
+DB/Redisのhostにはコンテナから到達できる名前を指定する。設定された `port` へpublishし、Unix socketの場合はsocketの親ディレクトリを共有する。
+実行ユーザーは `node`（UID/GID 1000）なので、設定の読取とsocketディレクトリへの書込を許可する。
+ファイル名を変更する場合は `MISSKEY_CONFIG_YML` を指定できる。
+
+```sh
+# 既存サービスを完全停止し、バックアップ後に実行する。
+docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" backend-next:local migrate
+docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" backend-next:local check-migrations
+docker run --rm --network YOUR_NETWORK -v "$PWD/.config:/misskey/.config:ro" -p 3000:3000 backend-next:local
+```
+
+引数なし/`start` はSupervisor、`start:http`・`start:worker` は単独プロセスを起動する。
+`migrate`・`check-migrations`・`check-schema`・`check:connect`・`check-queue-handoff`・`cli` も同じイメージで実行できる（例: `backend-next:local cli ping`）。
+`check-schema` は検証用DBで実行する。追加引数は各入口へ渡す。
+通常起動はmigrationを適用せず、履歴欠落・未適用migrationでは異常終了する。`docker stop` はtiniを経て停止要求を伝える。
+
+配布smokeはDockerだけを前提にし、専用network・一時PostgreSQL 18/Redis 8を作って終了時に削除する。
+hostへのport公開や既存のDB/Compose環境は使わない。
+
+```sh
+node scripts/smoke-backend-next-distribution.mjs backend-next:local
+```
+
+CIの `distribution` jobと同じ手順で、旧backendなしの公開Entity/migration読込、設定ファイルの選択、明示migration/check、履歴欠落/未適用時の全通常入口の拒否とDB不変、Supervisor・単独HTTP/worker、TCP/static asset・Unix socket、SIGTERM正常終了を検証する。
+固定本家 `8e07cf085adf7009583d234a208e30436f020e26` のEntity/migrationと本家設定形式を利用する配布契約の検証であり、本家コンテナとの業務比較ではない。UIビルド成果物はこのイメージに同梱しない。別途配信する場合は設定したreverse proxyから接続する。
+全業務の互換性・未実装の移植・本番切替判定は #138/#139 と各所有Issueで継続する。
+
 ## 接続事前確認（#577）
 
 ビルド後、通常と同じ設定で `pnpm --filter backend-next check:connect` を実行する。
