@@ -350,5 +350,33 @@
         "logSha256": "61061a43f8ac536a263fd347e06cba24d2fdd640e1fec3bc21cc4dcafce8615f"
       }
     ]
+  },
+  "testFormattingFollowup": {
+    "baseRevision": "268011d525",
+    "scope": "Two new registry test files only. TypeScript AST syntax and literal structure unchanged; remove trailing whitespace and split same-line statements. Production code and earlier frozen measurements are unchanged.",
+    "inputs": {
+      "packages/backend-next/test/unit/registry.test.ts": "676de8cae2922ac65848c905656b1c163edbd7edb5a9bd83b66eb337aa167a5f",
+      "packages/backend-next/test/integration/registry.test.ts": "b2b1eb6dab2c13fdbfaefccdf6e065c2eb903fd1db9698acf9238fada3c104f1"
+    },
+    "runs": [
+      {
+        "name": "unit",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-unit.log",
+        "logSha256": "fc02333a08e312197f2565bd217286bb1399ac50b1e555a34df6cd70a4f820f5"
+      },
+      {
+        "name": "http-pg-redis-schema",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-integration.log",
+        "logSha256": "817fe31c7920a1ed564b4804caf3ae442ccf2acc8e13e693ed334e86e0d899d5"
+      },
+      {
+        "name": "shipping",
+        "exitCode": 0,
+        "log": "/tmp/registry405-format-shipping.log",
+        "logSha256": "61061a43f8ac536a263fd347e06cba24d2fdd640e1fec3bc21cc4dcafce8615f"
+      }
+    ]
   }
 }

@@ -19,10 +19,10 @@ test('set publishes only after a successful native-domain write', async () => {
 		save: async () => {
 			if (fail) {
 				throw Error('save unavailable');
-			} 
+			}
 		},
 		newId: () => 'id', now: () => new Date(0), publish: (...args) => {
-			events.push(args); 
+			events.push(args);
 		},
 	});
 	const access = () => createAccessRequest({ requireCredential: true, kind: 'write:account' }, { userId: 'alice', native: true });
@@ -56,11 +56,12 @@ test('all registry callbacks reproduce the fixed source sequence, including fail
 		remove: async identity => {
 			if (failure === 'delete') {
 				throw Error('delete unavailable');
-			} rows = rows.filter(row => !matches(row, identity)); 
+			}
+			rows = rows.filter(row => !matches(row, identity));
 		},
 		now: () => new Date('2026-12-03T00:00:00.000Z'), newId: () => `row${++counter}`,
 		publish: (userId, body) => {
-			events.push({ userId, type: 'registryUpdated', body }); 
+			events.push({ userId, type: 'registryUpdated', body });
 		},
 	});
 	for (const [index, step] of corpus.steps.entries()) {
@@ -71,7 +72,7 @@ test('all registry callbacks reproduce the fixed source sequence, including fail
 		const access = createAccessRequest(source.access[operation], credential);
 		let result: unknown, error: unknown;
 		try {
-			result = await application.execute(operation, access, structuredClone(step.input)); 
+			result = await application.execute(operation, access, structuredClone(step.input));
 		} catch (caught) {
 			const value = caught as Error & { code?: string; id?: string; reason?: string };
 			error = caught instanceof InputInvalid ? { code: 'INVALID_PARAM' } : value.code ? { code: value.code, id: value.id, message: value.message } : { message: value.message };

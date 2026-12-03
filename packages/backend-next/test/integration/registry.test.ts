@@ -54,7 +54,8 @@ beforeAll(async () => {
 	socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=${tokens.alice}`);
 	socket.on('message', data => messages.push(JSON.parse(data.toString())));
 	await new Promise<void>((resolve, reject) => {
-		socket.once('open', resolve); socket.once('error', reject); 
+		socket.once('open', resolve);
+		socket.once('error', reject);
 	});
 	socket.send(JSON.stringify({ type: 'connect', body: { channel: 'main', id: 'registry-main' } }));
 	// A successful round trip on the same Redis subscriber/socket confirms the main subscription is active.
@@ -93,7 +94,8 @@ test('normal listening HTTP, PostgreSQL and Redis main events match all fixed so
 			response = await request(step.operation, step.input, step.tokenId ? step.tokenId === 'appone' ? 'app-one-token' : 'app-two-token' : tokens[step.userId]);
 		} finally {
 			if (step.fail) {
-				await resources.dataSource.query('DROP TRIGGER registry_fail ON registry_item'); await resources.dataSource.query('DROP FUNCTION registry_fail()'); 
+				await resources.dataSource.query('DROP TRIGGER registry_fail ON registry_item');
+				await resources.dataSource.query('DROP FUNCTION registry_fail()');
 			}
 		}
 		if (expected.error) {
@@ -143,7 +145,7 @@ test('auth, permissions, suspension, secure listing, and invalid input cannot sa
 	try {
 		expect((await (await request('set', {}, 'read-only-token')).json()).error.code).toBe('YOUR_ACCOUNT_SUSPENDED');
 	} finally {
-		await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: false }); 
+		await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: false });
 	}
 	for (const operation of ['get-all', 'keys', 'keys-with-type']) {
 		expect((await request(operation, { key: 123 })).status).toBe(200);
@@ -162,21 +164,22 @@ test('copied registry entity matches migrated schema and cascades on owner delet
 });
 
 test('publication rejection preserves the committed write and is diagnosed', async () => {
- const original = resources.postingStream.main;
- const error = vi.spyOn(resources.logger, 'error');
- resources.postingStream.main = async () => {
- throw Error('pubsub unavailable'); 
-};
- try {
-  expect((await request('set', { key: 'pubsub-failure', value: 42 })).status).toBe(204);
-  expect(await resources.dataSource.getRepository(MiRegistryItem).findOneByOrFail({ userId: 'alice', key: 'pubsub-failure' })).toMatchObject({ value: 42 });
-  await vi.waitFor(() => expect(error).toHaveBeenCalledWith('registry.publish-failed', expect.anything()));
+	const original = resources.postingStream.main;
+	const error = vi.spyOn(resources.logger, 'error');
+	resources.postingStream.main = async () => {
+		throw Error('pubsub unavailable');
+	};
+	try {
+		expect((await request('set', { key: 'pubsub-failure', value: 42 })).status).toBe(204);
+		expect(await resources.dataSource.getRepository(MiRegistryItem).findOneByOrFail({ userId: 'alice', key: 'pubsub-failure' })).toMatchObject({ value: 42 });
+		await vi.waitFor(() => expect(error).toHaveBeenCalledWith('registry.publish-failed', expect.anything()));
 		error.mockImplementation(() => {
- throw Error('diagnostic unavailable'); 
-});
+			throw Error('diagnostic unavailable');
+		});
 		expect((await request('set', { key: 'diagnostic-failure', value: 43 })).status).toBe(204);
 		expect(await resources.dataSource.getRepository(MiRegistryItem).findOneByOrFail({ userId: 'alice', key: 'diagnostic-failure' })).toMatchObject({ value: 43 });
- } finally {
- resources.postingStream.main = original; error.mockRestore(); 
-}
+	} finally {
+		resources.postingStream.main = original;
+		error.mockRestore();
+	}
 });
