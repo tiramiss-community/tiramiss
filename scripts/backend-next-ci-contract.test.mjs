@@ -5,8 +5,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { load } from 'js-yaml';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const workflow = load(readFileSync(new URL('../.github/workflows/test-backend-next.yml', import.meta.url), 'utf8'));
 const sourceLanes = ['contracts', 'checks', 'integration', 'process'];
@@ -27,13 +29,24 @@ const originalPaths = [
  'docs/superpowers/compatibility/ap-deliver/**', 'packages/backend-next/**', 'packages/backend-upstream/**',
  'packages/shared/eslint.config.js', 'package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', '.node-version',
  '.github/workflows/test-backend-next.yml',
- 'Dockerfile.backend-next*', 'packages/misskey-reversi/**', 'LICENSE', 'COPYING',
+ 'Dockerfile.backend-next*', 'LICENSE', 'COPYING',
 ];
 const services = {
  postgres: { image: 'postgres:18', env: { POSTGRES_USER: 'postgres', POSTGRES_PASSWORD: 'foundation-test-only', POSTGRES_DB: 'backend_next_test' }, ports: ['55432:5432'], options: '--health-cmd "pg_isready -U postgres -d backend_next_test" --health-interval 1s --health-timeout 3s --health-retries 30' },
  redis: { image: 'redis:8', ports: ['56379:6379'], options: '--health-cmd "redis-cli ping" --health-interval 1s --health-timeout 3s --health-retries 30' },
  meilisearch: { image: 'getmeili/meilisearch:v1.3.4', env: { MEILI_NO_ANALYTICS: 'true', MEILI_ENV: 'development' }, ports: ['57779:7700'], options: '--health-cmd "curl -f http://localhost:7700/health" --health-interval 1s --health-timeout 3s --health-retries 30' },
 };
+
+test('distribution CI projects only its exact workflow delta for historical comparisons', () => {
+ const path = '.github/workflows/test-backend-next.yml';
+ const actual = readFileSync(new URL('../' + path, import.meta.url));
+ const baseline = 'a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a';
+ const previous = projectParallelInput(path, actual, baseline);
+ assert.equal(createHash('sha256').update(previous).digest('hex'), baseline);
+ assert.equal(projectParallelInput(path, previous, baseline), previous);
+ const drift = Buffer.concat([actual, Buffer.from('\n')]);
+ assert.equal(projectParallelInput(path, drift, baseline), drift);
+});
 
 test('existing triggers remain and every script helper change triggers the checks', () => {
  assert.deepEqual(workflow.on.push.branches, ['master', 'develop']);
