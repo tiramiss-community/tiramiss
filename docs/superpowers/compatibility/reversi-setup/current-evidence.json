@@ -41,7 +41,8 @@
 			"scope": "Reversi setup/matchmaking/read, selection stream and backend inventory tests"
 		},
 		"inventory": "PASS: backend-contract-inventory --write and row references pinned to cbeeabb6310f7bb391d163f2c4cd31df290af4e0",
-		"optionalBroadContracts": "INTERRUPTED after several minutes; no all-root success claim. Scoped final 20 tests pass."
+		"optionalBroadContracts": "INTERRUPTED after several minutes; no all-root success claim. Scoped final 20 tests pass.",
+		"invalidIdCommandFollowup": "The existing invalid-ID subscription case additionally sends ready: source background failure and product diagnostic both leave the valid game and observer events unchanged. Final full integration 80/80 and typecheck rerun PASS; production source unchanged."
 	},
 	"inputSha256": {
 		".github/workflows/test-backend-next.yml": "d9d5665fc05fc27de55e0c4dff7179e8ecd1e1e84a6c2b7346e4e4314f47e8b6",
@@ -62,7 +63,7 @@
 		"packages/backend-next/test/fixtures/reversi-setup/channel.ts.txt": "0e5d548d83be22366dc1568942d16091520c65f534fe78bab843259dac7891ab",
 		"packages/backend-next/test/fixtures/reversi-setup/manifest.json": "482e765f6bd96b5be180f3e6ec15d02d88fd910969aede561e8018d79fbcd781",
 		"packages/backend-next/test/helpers/reversi-setup-source.ts": "f77481cc4fa97f6c71e26c5ebee357baef1753c252cd4abd6ce6d0a85155a69f",
-		"packages/backend-next/test/integration/reversi-setup.test.ts": "850203d123f43eb30168b437ed4ead940ac184d22bfb082eacf4d08a1cc0605a",
+		"packages/backend-next/test/integration/reversi-setup.test.ts": "dc5d6eae6df7069a617ca4d51f3ad8581c7d26fe87bd79d82a0dbf3b54e3adc4",
 		"packages/backend-next/test/unit/reversi/setup.test.ts": "77b75ac65b0e8e9128234dda80f8d120d9248b1476fedb24cdf210a5403f9ca1",
 		"packages/misskey-reversi/src/game.ts": "e26c2c15765d96ba98ee200516e75509139652cb7dbf546bb2de754736260e1f",
 		"packages/misskey-reversi/src/index.ts": "b43c225d7372d3f75f632d78b62850d2c564a76e4b6ac9a9aadeb4ab13f08a88",

@@ -14,7 +14,7 @@ channelは公開・非共有で、文字列の不正gameIdも購読できる。g
 
 明示doubleはDI、UserLiteのidentity、IdService、WS envelope、制御可能なtimer。UserLiteの比較projectionはid/username/nameだけで、全UserLiteフィールドの独立比較を主張しない。sourceとproductの保存IDは共通の固定生成時刻とsuffixを使い、未知IDを正規化で隠さない。清掃の境界判定では双方のIdService生成値を同じ境界IDへ固定する。日時はDateだけを固定し、pollingには実時計を使う。
 
-比較シナリオは参加者両側・観戦者・guestの設定/ready/取消権限、DBを変えない開始前cache保存、本人ready後の設定拒否、双方readyの遅延開始と初期CRC、開始済み操作拒否、開始時DB行欠落の失敗、直前ready解除/取消、黒勝ち/白勝ち/引分の初期終局、不正ID/不正設定と購読解除、清掃の厳密境界、実際の3秒待機と参加者切断後の開始を含む。通常productだけで終了時のtimer解除・受理済失敗のdrainと診断自体の失敗を確認する。unitは全設定keyの値検証と繰返しtimerの再判定を追加する。
+比較シナリオは参加者両側・観戦者・guestの設定/ready/取消権限、DBを変えない開始前cache保存、本人ready後の設定拒否、双方readyの遅延開始と初期CRC、開始済み操作拒否、開始時DB行欠落の失敗、直前ready解除/取消、黒勝ち/白勝ち/引分の初期終局、不正IDの購読とready command失敗・不正設定と購読解除、清掃の厳密境界、実際の3秒待機と参加者切断後の開始を含む。通常productだけで終了時のtimer解除・受理済失敗のdrainと診断自体の失敗を確認する。unitは全設定keyの値検証と繰返しtimerの再判定を追加する。
 
 専用Compose project `backend-next-472`、PG57472 / Redis58472を使用した。新16件＋既存matchmaking21件＋read43件のintegration **80件**、近傍unit **429件**。初回harnessの未注入定数、ランダムID・UserLite projection、Dateを進めるpolling、必須bw不足の失敗はPASSに数えない。
 

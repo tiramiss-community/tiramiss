@@ -272,6 +272,19 @@ test('invalid IDs subscribe, malformed settings are ignored, detach and socket c
 	for (const running of [source.server, server]) {
 		const id = await reset(); const a = await client(running, id); const invalid = await client(running, 'missing'); const malformed = await client(running, 42);
 		try {
+			const diagnostic = vi.spyOn(resources.logger, 'error');
+			try {
+				if (running === source.server) {
+					await expect(invalid.command('ready', true)).rejects.toThrow('source background work failed');
+				} else {
+					await invalid.command('ready', true);
+					await waitFor(() => expect(diagnostic).toHaveBeenCalledWith('reversi.operation-failed', expect.anything()));
+				}
+				expect((await snapshot(id)).row!.user1Ready).toBe(false);
+				expect(a.events()).toHaveLength(0);
+			} finally {
+				diagnostic.mockRestore();
+			}
 			for (const body of [{ key: 'bogus', value: true }, { key: 'bw', value: '3' }, { key: 'map', value: [4] }, { key: 'timeLimitForEachTurn', value: -1 }, { key: 'loopedBoard', value: 1 }, null]) {
 				await a.command('updateSettings', body);
 			}
