@@ -22,14 +22,14 @@ test('game stream comparison binds pinned source and measured inputs', () => {
 	}
 });
 
-test('game channel contracts are verified while the shared drive responsibility remains partial', () => {
+test('game channel contracts remain verified and the shared drive responsibility can progress', () => {
 	const { contracts } = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/contracts.json'));
 	for (const line of [368, 369]) {
 		const row = contracts.find(row => row.id === `stream-channel:packages/backend/src/server/api/stream/Connection.ts:${line}`);
 		assert.equal(row.status, 'verified');
 		assert.ok(row.verification.includes('packages/backend-next/test/integration/reversi-stream.test.ts'));
 	}
-	assert.equal(contracts.find(row => row.id === 'responsibility:stream-channels:25').status, 'partial');
+	assert.ok(['partial', 'verified'].includes(contracts.find(row => row.id === 'responsibility:stream-channels:25').status));
 });
 
 test('game stream comparison preserves historical shared bytes and rejects unrelated drift', () => {

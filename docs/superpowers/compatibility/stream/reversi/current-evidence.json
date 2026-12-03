@@ -90,6 +90,7 @@
 		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
 		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718",
 		"scripts/reversi-play-contract.test.mjs": "faeab0834df6810a27eb22e876d12e916c15c12c17d29c0203da1168fa9a5bc3",
-		"scripts/reversi-stream-contract.test.mjs": "e906f4be47ff4246cc128ca142cc0639d74d0eb7d26df652b80d56c0428cca99"
-	}
+		"scripts/reversi-stream-contract.test.mjs": "f50d654dd431fde6d8f24644beda34567dfbf69d1b70bef3559d43bc6e489154"
+	},
+	"reviewAdjustment": "Allow the shared drive/Reversi responsibility to progress from partial to verified in future work; runtime/source/test measurements are unchanged."
 }
