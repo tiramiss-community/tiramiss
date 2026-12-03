@@ -766,7 +766,7 @@
       "title": "HTML・feed・preview・公開配布経路",
       "issue": 196,
       "relatedIssues": [],
-      "scope": "AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/assets/tarball、URL preview/RSS等を扱う。",
+      "scope": "AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/assets/tarball、URL preview/RSS等を扱う。外部リソース/RSS取得API #562の限定完了は対象2契約の行別evidenceRevisionへ結び、SSRなど親全体の完了と区別する。",
       "persistence": [
         "公開Note/User/コンテンツ/設定",
         "preview cache"
@@ -1520,6 +1520,44 @@
     }
   ],
   "overrides": {
+    "api:fetch-external-resources": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/external-resources/public.ts",
+        "packages/backend-next/src/http/external-resources-api.ts",
+        "packages/backend-next/src/composition/external-resources-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/external-resources.test.ts",
+        "packages/backend-next/test/unit/external-resources-network.test.ts",
+        "packages/backend-next/test/unit/external-resources-composition.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/external-resources/README.md",
+        "docs/superpowers/compatibility/external-resources/observations.json"
+      ],
+      "evidenceRevision": "ee67dcddf01b225c9ea69a10ed2dd433c9738b6e",
+      "note": "#562: 固定本家のJSON truthiness・CRLF正規化SHA-512・一致/不一致・malformedと通信/解析失敗を比較。通常HTTP compositionへsecure/凍結/Role別rate limitと既存OutboundHttpで接続。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。"
+    },
+    "api:fetch-rss": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/external-resources/public.ts",
+        "packages/backend-next/src/http/external-resources-api.ts",
+        "packages/backend-next/src/composition/external-resources-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/external-resources.test.ts",
+        "packages/backend-next/test/unit/external-resources-network.test.ts",
+        "packages/backend-next/test/unit/external-resources-composition.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/external-resources/README.md",
+        "docs/superpowers/compatibility/external-resources/observations.json"
+      ],
+      "evidenceRevision": "ee67dcddf01b225c9ea69a10ed2dd433c9738b6e",
+      "note": "#562: 固定本家のURL正規化・同時URL共有・32実行上限・失敗後解放とParser結果を比較。実HTTPでredirect/1MiB/本文5秒timeout/失敗後回復、通常HTTPの匿名GET/cacheとユーザー/IP limitを確認。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [
