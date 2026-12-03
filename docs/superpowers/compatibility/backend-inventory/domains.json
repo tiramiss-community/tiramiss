@@ -1520,6 +1520,1398 @@
     }
   ],
   "overrides": {
+    "api:admin/roles/update-default-policies": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/role/update-default-policies.ts",
+        "packages/backend-next/src/platform/database/default-role-policies.ts",
+        "packages/backend-next/src/composition/default-role-policies.ts",
+        "packages/backend-next/src/composition/role-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/role/update-default-policies.test.ts",
+        "packages/backend-next/test/unit/role/default-policies-source.test.ts",
+        "packages/backend-next/test/integration/default-role-policies.test.ts",
+        "docs/superpowers/compatibility/default-role-policies/README.md"
+      ],
+      "note": "#415: default-policy update, raw JSON replacement, audit and metaUpdated/policiesUpdated notifications; subsequent anonymous/normal-user evaluation and warm remote Meta cache. Pinned literal endpoint comparison uses service doubles; full upstream server/PG and individual policy consumers are outside this slice.",
+      "evidenceRevision": "391dec7dff0beb74e99e187175bd4331a066b6c1"
+    },
+    "api:charts/notes": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/platform/note-chart-flush.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/note-charts.test.ts",
+        "packages/backend-next/test/unit/chart/flush.test.ts",
+        "packages/backend-next/test/unit/chart/api.test.ts",
+        "packages/backend-next/test/integration/note-charts.test.ts",
+        "docs/superpowers/compatibility/note-charts/README.md"
+      ],
+      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
+      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
+    },
+    "chart:users": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/modules/note/create-note.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/users-charts.test.ts",
+        "packages/backend-next/test/unit/chart/api.test.ts",
+        "packages/backend-next/test/integration/users-charts.test.ts",
+        "packages/backend-next/test/integration/remote-user.test.ts",
+        "docs/superpowers/compatibility/users-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/users-charts/source-observations.json",
+        "docs/superpowers/compatibility/users-charts/README.md"
+      ],
+      "note": "#319: usersのtotal/inc/dec・hour/day・既存履歴・GET/POST・20分/終了flush・実データresync。実公開remote actor登録とcanonical重複復帰を接続。固定source4 update/2 tickMajor/24 readと通常listening HTTP/PG/Redisを比較。local signup/deleteAccount callerは#402/#341/#583、system schedulerは#478へ残す。本家full server/PG比較ではない。",
+      "evidenceRevision": "ce4f8f416993cbe2bd32be810ad48d98a38ce0e7"
+    },
+    "api:charts/users": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/modules/note/create-note.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/users-charts.test.ts",
+        "packages/backend-next/test/unit/chart/api.test.ts",
+        "packages/backend-next/test/integration/users-charts.test.ts",
+        "packages/backend-next/test/integration/remote-user.test.ts",
+        "docs/superpowers/compatibility/users-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/users-charts/source-observations.json",
+        "docs/superpowers/compatibility/users-charts/README.md"
+      ],
+      "note": "#319: usersのtotal/inc/dec・hour/day・既存履歴・GET/POST・20分/終了flush・実データresync。実公開remote actor登録とcanonical重複復帰を接続。固定source4 update/2 tickMajor/24 readと通常listening HTTP/PG/Redisを比較。local signup/deleteAccount callerは#402/#341/#583、system schedulerは#478へ残す。本家full server/PG比較ではない。",
+      "evidenceRevision": "ce4f8f416993cbe2bd32be810ad48d98a38ce0e7"
+    },
+    "api:charts/user/notes": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/platform/note-chart-flush.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/note-charts.test.ts",
+        "packages/backend-next/test/unit/chart/flush.test.ts",
+        "packages/backend-next/test/unit/chart/api.test.ts",
+        "packages/backend-next/test/integration/note-charts.test.ts",
+        "docs/superpowers/compatibility/note-charts/README.md"
+      ],
+      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
+      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
+    },
+    "capability:chart-flush": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/platform/note-chart-flush.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/note-charts.test.ts",
+        "packages/backend-next/test/unit/chart/flush.test.ts",
+        "packages/backend-next/test/unit/chart/api.test.ts",
+        "packages/backend-next/test/integration/note-charts.test.ts",
+        "docs/superpowers/compatibility/note-charts/README.md"
+      ],
+      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
+      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
+    },
+    "capability:roles": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/role/public.ts",
+        "packages/backend-next/src/http/role-api.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/role-acceptance.test.ts"
+      ]
+    },
+    "capability:notes": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/note/create-note.ts",
+        "packages/backend-next/src/platform/note-post-save.ts",
+        "packages/backend-next/src/platform/database/note-writer.ts",
+        "packages/backend-next/src/modules/federation/note-delivery.ts",
+        "packages/backend-next/src/platform/database/note-post-save-counts.ts",
+        "packages/backend-next/src/modules/note/created-events.ts",
+        "packages/backend-next/src/platform/note-instance-counts.ts",
+        "packages/backend-next/src/platform/instance-ledger.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/modules/note/delete-note.ts",
+        "packages/backend-next/src/platform/note-post-delete.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-create.test.ts",
+        "packages/backend-next/test/unit/note/post-save.test.ts",
+        "packages/backend-next/test/unit/federation/note-delivery.test.ts",
+        "packages/backend-next/test/unit/note/created-events.test.ts",
+        "packages/backend-next/test/integration/note-antennas.test.ts",
+        "docs/superpowers/compatibility/note/derived-updates/reference-channel.cjs",
+        "docs/superpowers/compatibility/note/derived-updates/channel-observations.json",
+        "docs/superpowers/compatibility/note/derived-updates/README.md",
+        "packages/backend-next/test/unit/note/instance-counts.test.ts",
+        "packages/backend-next/test/unit/note/delete-note.test.ts",
+        "packages/backend-next/test/integration/note-instance-counts.test.ts",
+        "packages/backend-next/test/processes/note-antennas.test.ts",
+        "packages/backend-next/test/fixtures/note-instance-counts.mjs",
+        "docs/superpowers/compatibility/note/derived-updates/reference-instance-counter.cjs",
+        "docs/superpowers/compatibility/note/derived-updates/instance-counter-observations.json"
+      ],
+      "note": "既存投稿フローにchannel集計の準備成功境界/独立statement修正と、remote Instance.notesCount作成5分集約/削除直接減算を接続。通常派生更新の全source棚卸しと再構築材料をderived-updatesへ引き継ぐ。remote AP入口 #195、chart #200、残る投稿機能と全体縦断 #176 を完成扱いしない。"
+    },
+    "capability:notifications": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/database/notification/persistence.ts",
+        "packages/backend-next/src/modules/note/created-events.ts",
+        "packages/backend-next/src/composition/posting-notifications.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/notification.test.ts",
+        "packages/backend-next/test/integration/note-notifications.test.ts",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
+      ],
+      "note": "承認済みPG直接保存と投稿6種の通知/Redis発行、main受信路を接続。実processはmention/pollEndedの保存と受信を確認。全通知API/未読/既読/push/移行は#177、他channel/WS操作は#189。"
+    },
+    "capability:ap-outbound": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/note-delivery.ts",
+        "packages/backend-next/src/modules/federation/deliver-job.ts",
+        "packages/backend-next/src/platform/job-queue/deliver.ts",
+        "packages/backend-next/src/composition/deliver-job.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/processes/note-deliver.test.ts",
+        "packages/backend-next/test/integration/deliver-queue.test.ts",
+        "packages/backend-next/test/integration/deliver-processor.test.ts"
+      ],
+      "note": "#171の最初のPRでノート作成のCreate/Announce・宛先・deliver queue/Worker・インスタンス台帳を接続し、本家probeとnoteのC9（relayを除く）と照合。relay・Delete/Undo（#172）は未接続"
+    },
+    "capability:operations": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/processes/supervisor.ts",
+        "packages/backend-next/src/processes/lifecycle.ts",
+        "packages/backend-next/src/platform/database/migrate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/processes/children.test.ts",
+        "packages/backend-next/test/processes/poll-ended.test.ts",
+        "packages/backend-next/test/processes/note-deliver.test.ts"
+      ]
+    },
+    "api:admin/roles/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/role-http.test.ts",
+        "packages/backend-next/test/integration/role-acceptance.test.ts"
+      ],
+      "differences": [
+        "ロール更新と監査を同時確定。HTTPの既知差異はdocs/superpowers/specs/2026-10-17-role-compatibility-contract.mdとcompatibility/role/README.mdを参照。"
+      ]
+    },
+    "api:admin/roles/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/role-http.test.ts",
+        "packages/backend-next/test/integration/role-acceptance.test.ts"
+      ],
+      "differences": [
+        "ロール更新と監査を同時確定。HTTPの既知差異はdocs/superpowers/specs/2026-10-17-role-compatibility-contract.mdとcompatibility/role/README.mdを参照。"
+      ]
+    },
+    "api:notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/notes-list-api.ts",
+        "packages/backend-next/src/modules/note/list-notes.ts",
+        "packages/backend-next/src/modules/shared/pagination.ts",
+        "packages/backend-next/src/platform/database/note-list.ts",
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts",
+        "packages/backend-next/src/platform/database/note-authors.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/shared/pagination.test.ts",
+        "packages/backend-next/test/unit/note/list-notes.test.ts",
+        "packages/backend-next/test/integration/notes-list.test.ts",
+        "docs/superpowers/compatibility/notes-pagination/README.md",
+        "docs/superpowers/compatibility/notes-pagination/observations.json",
+        "docs/superpowers/compatibility/notes-pagination/source-probe.mjs",
+        "docs/superpowers/compatibility/notes-pagination/current-evidence.json"
+      ],
+      "differences": [
+        "既存D7参照予算64階層/256 Note・循環500を引継ぐ。source callback/QueryServiceと同一PGの132入力でID順序を直接比較。full upstream server/packer比較ではない。"
+      ],
+      "note": "#305: ID/日時優先順位・昇降順・exclusive境界・limit、notes固有条件、guest UGCと認証時もguest packingを通常HTTPへ接続。joined snapshot・参照作者のID補完/fallbackは4barrierで確認。親#185と投稿partialは未完了。",
+      "evidenceRevision": "435f3741d57b9bb91a1958dcf4c0014df780bee5"
+    },
+    "api:notes/polls/recommendation": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/poll-recommendation/public.ts",
+        "packages/backend-next/src/modules/poll-recommendation/recommend-polls.ts",
+        "packages/backend-next/src/platform/database/poll-recommendation.ts",
+        "packages/backend-next/src/http/poll-recommendation-api.ts",
+        "packages/backend-next/src/composition/poll-recommendation-http.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note/recommend-polls.test.ts",
+        "packages/backend-next/test/integration/poll-recommendation.test.ts",
+        "docs/superpowers/compatibility/poll-recommendation/README.md",
+        "docs/superpowers/compatibility/poll-recommendation/source-probe.mjs",
+        "docs/superpowers/compatibility/poll-recommendation/auth-source-probe.mjs",
+        "docs/superpowers/compatibility/poll-recommendation/source-observations.json",
+        "docs/superpowers/compatibility/poll-recommendation/pg-observations.json",
+        "docs/superpowers/compatibility/poll-recommendation/auth-observations.json",
+        "docs/superpowers/compatibility/poll-recommendation/current-evidence.json"
+      ],
+      "differences": [
+        "既存Note描画のD7 64階層/256 Note・循環500とMeta/cache境界を引継ぐ。固定source callbackを同一PGの9入力で通常HTTPと比較、未認証gate/ApiErrorをliteral実行。full upstream server/packer比較ではない。"
+      ],
+      "note": "#489: local・本人以外・public・未期限切れ・未投票・mute除外・excludeChannelsとoffset/limit、Poll選択後のNote再取得降順、viewer付きdetail描画を通常HTTPへ接続。保存不変。投票更新・TL共通filter一律適用と親#184の完了は含まない。",
+      "evidenceRevision": "96d051373b2c4a5a442a32ca235df4e518d852ff"
+    },
+    "api:notes/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/note-api.ts",
+        "packages/backend-next/src/modules/note/show-note.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-show.test.ts"
+      ],
+      "differences": [
+        "参照予算D7（64階層/256 Note、循環は500）。docs/superpowers/compatibility/note/README.mdとintentional-differences.jsonを参照。"
+      ]
+    },
+    "api:notes/create": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/note-create-api.ts",
+        "packages/backend-next/src/modules/note/create-note.ts",
+        "packages/backend-next/src/platform/database/note-writer.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/modules/search/public.ts",
+        "packages/backend-next/src/platform/search-index.ts",
+        "packages/backend-next/src/composition/posting-search.ts",
+        "packages/backend-next/src/platform/database/role-timelines.ts",
+        "packages/backend-next/src/composition/posting-role-timelines.ts",
+        "packages/backend-next/src/modules/note/created-events.ts",
+        "packages/backend-next/src/platform/posting-stream.ts",
+        "packages/backend-next/src/composition/posting-notifications.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/modules/role/applicable-roles.ts",
+        "packages/backend-next/src/modules/role/public.ts",
+        "packages/backend-next/src/modules/note/featured-plan.ts",
+        "packages/backend-next/src/platform/featured-ranking.ts",
+        "packages/backend-next/src/composition/posting-featured.ts",
+        "packages/backend-next/src/platform/note-post-save.ts",
+        "packages/backend-next/src/modules/note/hashtag-plan.ts",
+        "packages/backend-next/src/platform/database/note-hashtags.ts",
+        "packages/backend-next/src/platform/hashtag-ranking.ts",
+        "packages/backend-next/src/composition/posting-hashtags.ts",
+        "packages/backend-next/src/modules/note/antenna-plan.ts",
+        "packages/backend-next/src/platform/database/note-antennas.ts",
+        "packages/backend-next/src/platform/note-antennas.ts",
+        "packages/backend-next/src/composition/posting-antennas.ts",
+        "packages/backend-next/src/composition/remote-users.ts",
+        "packages/backend-next/src/modules/federation/remote-user.ts",
+        "packages/backend-next/src/modules/federation/remote-actor.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-create.test.ts",
+        "packages/backend-next/test/processes/note-create.test.ts",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/note-search-index.test.ts",
+        "packages/backend-next/test/processes/note-search-index.test.ts",
+        "docs/superpowers/compatibility/note/search/reference-search.cjs",
+        "docs/superpowers/compatibility/note/search/README.md",
+        "packages/backend-next/test/unit/note/role-timelines.test.ts",
+        "packages/backend-next/test/unit/note/created-events.test.ts",
+        "packages/backend-next/test/integration/note-role-timelines.test.ts",
+        "packages/backend-next/test/processes/note-role-timelines.test.ts",
+        "docs/superpowers/compatibility/note/role-timeline/reference-role-timeline.mjs",
+        "docs/superpowers/compatibility/note/role-timeline/source-observations.json",
+        "docs/superpowers/compatibility/note/role-timeline/README.md",
+        "packages/backend-next/test/unit/note/featured.test.ts",
+        "packages/backend-next/test/unit/note/post-save.test.ts",
+        "packages/backend-next/test/integration/note-featured.test.ts",
+        "packages/backend-next/test/processes/note-featured.test.ts",
+        "docs/superpowers/compatibility/note/featured/reference-featured.mjs",
+        "docs/superpowers/compatibility/note/featured/source-observations.json",
+        "docs/superpowers/compatibility/note/featured/README.md",
+        "packages/backend-next/test/unit/note/hashtags.test.ts",
+        "packages/backend-next/test/integration/note-hashtags.test.ts",
+        "packages/backend-next/test/processes/note-hashtags.test.ts",
+        "docs/superpowers/compatibility/note/hashtag/reference-hashtag.mjs",
+        "docs/superpowers/compatibility/note/hashtag/source-observations.json",
+        "docs/superpowers/compatibility/note/hashtag/README.md",
+        "packages/backend-next/test/unit/note/antennas.test.ts",
+        "packages/backend-next/test/unit/note/antenna-lifecycle.test.ts",
+        "packages/backend-next/test/integration/note-antennas.test.ts",
+        "packages/backend-next/test/processes/note-antennas.test.ts",
+        "docs/superpowers/compatibility/note/antenna/reference-antenna.mjs",
+        "docs/superpowers/compatibility/note/antenna/source-observations.json",
+        "docs/superpowers/compatibility/note/antenna/README.md",
+        "packages/backend-next/test/unit/federation/remote-user.test.ts",
+        "packages/backend-next/test/unit/federation/remote-actor.test.ts",
+        "packages/backend-next/test/integration/remote-user.test.ts",
+        "packages/backend-next/test/integration/activitypub-actor.test.ts",
+        "packages/backend-next/test/processes/remote-mentions.test.ts",
+        "packages/backend-next/test/unit/federation/remote-profile.test.ts",
+        "docs/superpowers/compatibility/remote-user/remote-profile-results.md",
+        "packages/backend-next/test/unit/note/create-note.test.ts",
+        "packages/backend-next/test/integration/note-application.test.ts",
+        "docs/superpowers/compatibility/remote-user/actor-image-removal-results.md"
+      ],
+      "differences": [
+        "#195 core remote取得/refreshと失敗出現の省略は33e67182e3dea5a39bd2b7c251ba9ee9ec4e0f45で接続済み。旧501/stale省略はN7歴史証跡であり、現行coreの制限ではない。media/emoji #188/#195、user hashtag関係 #195、instance usersCount/metadata #215、chart #200、featured/Move/full actor/inbox/remote Notes #195、cache/remoteUserUpdated #217は未完了。全95 unitケースは95 real HTTPケースではない。postingComplete:falseとnotes/create partialを維持（docs/superpowers/compatibility/remote-user/runtime-results.md）。"
+      ],
+      "note": "既存post-save producerにremote mention取得/core保存/refresh・最小actor/key公開・通常worker署名配送を接続。rich actor副作用、閲覧/API/WS等の既存所有者は残る。N7 C2/C10の比較は#250で完了し、#176は残る初期機能の実装・比較待ち。#195/#176/#127全体は未完了。 Remote-profile attachment selection/error-priority regression is covered by fixed 68-source finite observations, 69 unit cases and 100 real HTTP/PG integration cases; result: ../remote-user/remote-profile-results.md. This establishes neither full upstream HTTP coverage nor a changed public HTTP/persisted outcome; notes/create remains partial. public notes/createのremote mention作成またはcanonical重複復旧後、両画像不在時のみID指定で6画像フィールドをnullに更新し、失敗を報告してmentionを継続。instance登録を非awaitのhashtagより先に開始し、作成時またはcanonicalのsnapshotを使う。refresh、画像取得・混在時など残りの副作用は未完了。"
+    },
+    "processor:EndedPollNotification": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/notification/poll-ended.ts",
+        "packages/backend-next/src/platform/job-queue/ended-poll-notification.ts",
+        "packages/backend-next/src/composition/poll-ended-job.ts",
+        "packages/backend-next/src/composition/posting-notifications.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/notification/poll-ended.test.ts",
+        "packages/backend-next/test/integration/poll-ended-job.test.ts",
+        "packages/backend-next/test/processes/poll-ended.test.ts",
+        "packages/backend-next/test/integration/note-notifications.test.ts",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
+      ],
+      "note": "#162の通常worker・PG保存、#173のRedis通知発行とmain実WS受信を通常processで確認。未読/既読/pushは#177、他WS機能は#189。"
+    },
+    "processor:Deliver": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/deliver-job.ts",
+        "packages/backend-next/src/platform/job-queue/deliver.ts",
+        "packages/backend-next/src/platform/instance-ledger.ts",
+        "packages/backend-next/src/composition/deliver-job.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/deliver-processor.test.ts",
+        "packages/backend-next/test/integration/deliver-queue.test.ts",
+        "packages/backend-next/test/unit/job-queue/deliver.test.ts",
+        "packages/backend-next/test/processes/note-deliver.test.ts"
+      ],
+      "note": "#171で通常workerへ接続し、スキップ判定・署名付き送信・インスタンス台帳・BullMQへの写像を本家probe（processor-cases・job-cases）と比較。チャートは#200、成功時のfetchInstanceMetadataは#215段階5"
+    },
+    "api:notes/delete": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/note-delete-api.ts",
+        "packages/backend-next/src/modules/note/delete-note.ts",
+        "packages/backend-next/src/platform/database/note-deleter.ts",
+        "packages/backend-next/src/platform/posting-stream.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/modules/search/public.ts",
+        "packages/backend-next/src/platform/search-index.ts",
+        "packages/backend-next/src/composition/posting-search.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note/delete-note.test.ts",
+        "packages/backend-next/test/integration/note-delete.test.ts",
+        "packages/backend-next/test/processes/note-delete.test.ts",
+        "docs/superpowers/compatibility/note/reference-delete.unit.ts",
+        "packages/backend-next/test/integration/note-notifications.test.ts",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/note-search-index.test.ts",
+        "packages/backend-next/test/processes/note-search-index.test.ts",
+        "docs/superpowers/compatibility/note/search/reference-search.cjs",
+        "docs/superpowers/compatibility/note/search/README.md"
+      ],
+      "note": "認可・物理削除・返信数・監査・Delete/Undo配送、DELETE前publicationとsubNote実WS受信に、DB DELETE前の検索解除を接続。DELETE失敗でも解除開始を維持。固定本家に削除webhookはない。チャート#200・全体縦断#176は未完了。"
+    },
+    "capability:timeline": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/note/timeline-plan.ts",
+        "packages/backend-next/src/composition/posting-timelines.ts",
+        "packages/backend-next/src/platform/database/note-timelines.ts",
+        "packages/backend-next/src/platform/timeline-cache.ts",
+        "packages/backend-next/src/platform/database/role-timelines.ts",
+        "packages/backend-next/src/composition/posting-role-timelines.ts",
+        "packages/backend-next/src/modules/note/created-events.ts",
+        "packages/backend-next/src/platform/posting-stream.ts",
+        "packages/backend-next/src/composition/posting-notifications.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/modules/role/applicable-roles.ts",
+        "packages/backend-next/src/modules/role/public.ts",
+        "packages/backend-next/src/modules/note/featured-plan.ts",
+        "packages/backend-next/src/platform/featured-ranking.ts",
+        "packages/backend-next/src/composition/posting-featured.ts",
+        "packages/backend-next/src/platform/note-post-save.ts",
+        "packages/backend-next/src/modules/note/antenna-plan.ts",
+        "packages/backend-next/src/platform/database/note-antennas.ts",
+        "packages/backend-next/src/platform/note-antennas.ts",
+        "packages/backend-next/src/composition/posting-antennas.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/note/timeline-plan.test.ts",
+        "packages/backend-next/test/unit/note/timeline-cache.test.ts",
+        "packages/backend-next/test/integration/note-timelines.test.ts",
+        "packages/backend-next/test/processes/note-timelines.test.ts",
+        "docs/superpowers/compatibility/note/timeline/reference-timeline.mjs",
+        "packages/backend-next/test/unit/note/role-timelines.test.ts",
+        "packages/backend-next/test/unit/note/created-events.test.ts",
+        "packages/backend-next/test/integration/note-role-timelines.test.ts",
+        "packages/backend-next/test/processes/note-role-timelines.test.ts",
+        "docs/superpowers/compatibility/note/role-timeline/reference-role-timeline.mjs",
+        "docs/superpowers/compatibility/note/role-timeline/source-observations.json",
+        "docs/superpowers/compatibility/note/role-timeline/README.md",
+        "packages/backend-next/test/unit/note/featured.test.ts",
+        "packages/backend-next/test/unit/note/post-save.test.ts",
+        "packages/backend-next/test/integration/note-featured.test.ts",
+        "packages/backend-next/test/processes/note-featured.test.ts",
+        "docs/superpowers/compatibility/note/featured/reference-featured.mjs",
+        "docs/superpowers/compatibility/note/featured/source-observations.json",
+        "docs/superpowers/compatibility/note/featured/README.md",
+        "packages/backend-next/test/unit/note/antennas.test.ts",
+        "packages/backend-next/test/unit/note/antenna-lifecycle.test.ts",
+        "packages/backend-next/test/integration/note-antennas.test.ts",
+        "packages/backend-next/test/processes/note-antennas.test.ts",
+        "docs/superpowers/compatibility/note/antenna/reference-antenna.mjs",
+        "docs/superpowers/compatibility/note/antenna/source-observations.json",
+        "docs/superpowers/compatibility/note/antenna/README.md"
+      ],
+      "note": "home/local/user/list/channelのRedis書込と休眠判定、Role TL、Renote featured、note hashtagに、antennaの照合/active一覧/internal受信/TL/raw publicationを接続。閲覧API #185、検索/hashtag API #186、featured取得 #185・reaction側 #184、Role/antenna WS #189、再構築 #132/#133 は未完了。"
+    },
+    "processor:UserWebhookDeliver": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/job-queue/user-webhook.ts",
+        "packages/backend-next/src/platform/user-webhooks.ts",
+        "packages/backend-next/src/modules/note/created-events.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/user-webhook.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "packages/backend-next/test/processes/user-webhook.test.ts"
+      ],
+      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。"
+    },
+    "capability:user-webhook": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/job-queue/user-webhook.ts",
+        "packages/backend-next/src/platform/user-webhooks.ts",
+        "packages/backend-next/src/modules/note/created-events.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/user-webhook.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "packages/backend-next/test/processes/user-webhook.test.ts",
+        "packages/backend-next/test/unit/user-webhooks-reconnect.test.ts"
+      ],
+      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 差異W1: 再接続時にactive設定cacheを破棄し次のenqueueで再取得。再接続・設定通知より古い取得結果を採用しない。固定本家との差異と理由はdocs/superpowers/compatibility/user-webhook/README.md。"
+    },
+    "capability:stream": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:351": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "packages/backend-next/test/unit/stream/registry.test.ts",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/registry-cases.json"
+      ],
+      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。",
+      "evidenceRevision": "3c27e44f4ad85e1e8d6fac0df34412149619aace"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:352": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "packages/backend-next/test/unit/stream/registry.test.ts",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/registry-cases.json"
+      ],
+      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。",
+      "evidenceRevision": "3c27e44f4ad85e1e8d6fac0df34412149619aace"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:160": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:161": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:162": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:163": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:164": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:165": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:166": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/modules/stream/policy.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/receiver.test.ts",
+        "packages/backend-next/test/unit/stream/source-compat.test.ts",
+        "docs/superpowers/compatibility/stream/source-cases.json",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts",
+        "docs/superpowers/compatibility/stream/README.md",
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "capability:search": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/search/public.ts",
+        "packages/backend-next/src/platform/search-index.ts",
+        "packages/backend-next/src/composition/posting-search.ts",
+        "packages/backend-next/src/modules/note/hashtag-plan.ts",
+        "packages/backend-next/src/platform/database/note-hashtags.ts",
+        "packages/backend-next/src/platform/hashtag-ranking.ts",
+        "packages/backend-next/src/composition/posting-hashtags.ts",
+        "packages/backend-next/src/modules/hashtag/catalog.ts",
+        "packages/backend-next/src/platform/database/hashtag-catalog.ts",
+        "packages/backend-next/src/http/hashtag-catalog-api.ts",
+        "packages/backend-next/src/composition/hashtag-catalog-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/search.test.ts",
+        "packages/backend-next/test/unit/search-index.test.ts",
+        "packages/backend-next/test/integration/note-search-index.test.ts",
+        "packages/backend-next/test/processes/note-search-index.test.ts",
+        "docs/superpowers/compatibility/note/search/reference-search.cjs",
+        "docs/superpowers/compatibility/note/search/README.md",
+        "packages/backend-next/test/unit/note/hashtags.test.ts",
+        "packages/backend-next/test/unit/note/post-save.test.ts",
+        "packages/backend-next/test/integration/note-hashtags.test.ts",
+        "packages/backend-next/test/processes/note-hashtags.test.ts",
+        "docs/superpowers/compatibility/note/hashtag/reference-hashtag.mjs",
+        "docs/superpowers/compatibility/note/hashtag/source-observations.json",
+        "docs/superpowers/compatibility/note/hashtag/README.md",
+        "packages/backend-next/test/unit/hashtag-catalog.test.ts",
+        "packages/backend-next/test/integration/hashtag-catalog.test.ts",
+        "docs/superpowers/compatibility/hashtag-catalog/source-probe.mjs",
+        "docs/superpowers/compatibility/hashtag-catalog/observations.json",
+        "docs/superpowers/compatibility/hashtag-catalog/README.md",
+        "docs/superpowers/compatibility/hashtag-catalog/current-evidence.json",
+        "docs/superpowers/compatibility/hashtag-catalog/comparison.mjs",
+        "scripts/hashtag-catalog-comparison.test.mjs"
+      ],
+      "note": "検索索引と投稿/profile hashtag producerを維持し、#495でlist/search/showと純粋描画を通常HTTPへ接続。固定本家のliteral callbacks/実PG53入力を通常HTTP/PGと比較。利用者一覧#499・trend#496、その他検索/閲覧#186、再構築#132/#133、最終縦断#176は未完了。 R2: 同数内だけの順序正規化、順位/対象/内容の破損拒否と同数を分断しないページ境界を検査。search nameのみ・show7列のみの実SQLと58 HTTP/PGを検証し、R1 raw/receiptを保持。",
+      "evidenceRevision": "0b687892de52469f97755dcf81f630e4e45035fc"
+    },
+    "api:admin/queue/clear": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/deliver-delayed": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/inbox-delayed": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/jobs": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/pause": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/promote-jobs": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/queue-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/queues": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/remove-job": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/resume": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/retry-job": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/show-job": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/queue/show-job-logs": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "api:admin/get-index-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
+    "api:admin/get-table-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
+    "api:admin/server-info": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-stats/public.ts",
+        "packages/backend-next/src/platform/database/admin-stats.ts",
+        "packages/backend-next/src/platform/admin-server-info.ts",
+        "packages/backend-next/src/composition/admin-stats-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/admin-stats/public.test.ts",
+        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
+        "packages/backend-next/test/integration/admin-stats.test.ts",
+        "docs/superpowers/compatibility/admin-stats/README.md",
+        "docs/superpowers/compatibility/admin-stats/observations.json"
+      ],
+      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
+      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
+    },
+    "api:admin/queue/stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
+    },
+    "capability:queue": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/queue/admin.ts",
+        "packages/backend-next/src/http/queue-api.ts",
+        "packages/backend-next/src/platform/job-queue/administration.ts",
+        "packages/backend-next/src/platform/database/queue-admin.ts",
+        "packages/backend-next/src/composition/queue-http.ts",
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/job-queue/handoff.ts",
+        "packages/backend-next/src/platform/job-queue/handoff-policy.ts",
+        "packages/backend-next/src/entrypoints/check-queue-handoff.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/queue/source-compat.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/unit/job-queue/retention.test.ts",
+        "packages/backend-next/test/integration/queue-retention.test.ts",
+        "docs/superpowers/compatibility/queue-retention/observations.json",
+        "docs/superpowers/compatibility/queue-retention/README.md",
+        "docs/superpowers/compatibility/queue-handoff/observations.json",
+        "packages/backend-next/test/unit/job-queue/handoff.test.ts",
+        "packages/backend-next/test/integration/queue-handoff.test.ts",
+        "packages/backend-next/test/processes/queue-handoff.test.ts"
+      ],
+      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。 全10業務workerの追加を意味しない。"
+    },
+    "capability:server-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/server-stats.ts",
+        "packages/backend-next/src/modules/server-stats/public.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
+        "packages/backend-next/test/unit/server-stats/channel.test.ts",
+        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
+        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
+        "packages/backend-next/test/processes/server-stats.test.ts",
+        "docs/superpowers/compatibility/server-stats/README.md",
+        "docs/superpowers/compatibility/server-stats/current-evidence.json",
+        "docs/superpowers/compatibility/server-stats/observations.json",
+        "scripts/server-stats-contract.test.mjs"
+      ],
+      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。",
+      "evidenceRevision": "a693f51505c542b33d39e23c7bb1d009916a10d1"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:363": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/server-stats.ts",
+        "packages/backend-next/src/modules/server-stats/public.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts",
+        "packages/backend-next/src/platform/streaming-server.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
+        "packages/backend-next/test/unit/server-stats/channel.test.ts",
+        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
+        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
+        "packages/backend-next/test/processes/server-stats.test.ts",
+        "docs/superpowers/compatibility/server-stats/README.md",
+        "docs/superpowers/compatibility/server-stats/current-evidence.json",
+        "docs/superpowers/compatibility/server-stats/observations.json",
+        "scripts/server-stats-contract.test.mjs",
+        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
+        "packages/backend-next/test/integration/stats-channels.test.ts",
+        "docs/superpowers/compatibility/stats-channels/README.md",
+        "docs/superpowers/compatibility/stats-channels/observations.json",
+        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
+        "scripts/stats-channels-contract.test.mjs"
+      ],
+      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
+      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
+    },
+    "capability:queue-stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/composition/queue-http.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md"
+      ],
+      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:364": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/composition/queue-http.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/modules/stream/channel.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "packages/backend-next/test/unit/stream/registry.test.ts",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "docs/superpowers/compatibility/stream/registry-cases.json",
+        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
+        "packages/backend-next/test/integration/stats-channels.test.ts",
+        "docs/superpowers/compatibility/stats-channels/README.md",
+        "docs/superpowers/compatibility/stats-channels/observations.json",
+        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
+        "scripts/stats-channels-contract.test.mjs"
+      ],
+      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
+      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:167": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/composition/queue-http.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "stream-command:packages/backend/src/server/api/stream/Connection.ts:168": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/queue-stats.ts",
+        "packages/backend-next/src/modules/stream/connection.ts",
+        "packages/backend-next/src/composition/queue-http.ts",
+        "packages/backend-next/src/processes/http.ts",
+        "packages/backend-next/src/platform/streaming-server.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
+        "packages/backend-next/test/integration/queue-stats.test.ts",
+        "packages/backend-next/test/processes/queue-admin.test.ts",
+        "docs/superpowers/compatibility/queue-admin/observations.json",
+        "docs/superpowers/compatibility/queue-admin/README.md",
+        "docs/superpowers/compatibility/stream/commands.md",
+        "packages/backend-next/test/unit/stream/commands-source.test.ts",
+        "docs/superpowers/compatibility/stream/command-cases.json",
+        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
+        "packages/backend-next/test/processes/posting-websocket.test.ts"
+      ],
+      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
+      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
+    },
+    "capability:api-common": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/api-endpoint.ts",
+        "packages/backend-next/src/http/api-request.ts",
+        "packages/backend-next/src/http/api-error.ts",
+        "packages/backend-next/src/modules/access/authorize.ts",
+        "packages/backend-next/src/platform/database/authenticate.ts",
+        "packages/backend-next/src/platform/api-rate-limit.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
+        "packages/backend-next/test/unit/access/authorize.test.ts",
+        "packages/backend-next/test/integration/role-http.test.ts",
+        "packages/backend-next/test/integration/queue-admin.test.ts",
+        "docs/superpowers/compatibility/api-common/README.md",
+        "packages/backend-next/test/unit/http/endpoint-access.test.ts"
+      ],
+      "differences": [
+        "承認済み・意図的差異はdocs/superpowers/compatibility/api-common/README.mdのG1〜G8。Role2・queue14 APIをgateへ載せた最初のslice。note APIの移行・未知endpoint404・allowGet・multipart(#188)・secure・requiredRolePolicy・匿名IP limit・user_ip・OpenAPIは未実装。"
+      ]
+    },
     "http:packages/backend/src/server/ActivityPubServerService.ts:767": {
       "status": "partial",
       "implementation": [
@@ -4240,1398 +5632,6 @@
       ],
       "evidenceRevision": "ee67dcddf01b225c9ea69a10ed2dd433c9738b6e",
       "note": "#562: 固定本家のURL正規化・同時URL共有・32実行上限・失敗後解放とParser結果を比較。実HTTPでredirect/1MiB/本文5秒timeout/失敗後回復、通常HTTPの匿名GET/cacheとユーザー/IP limitを確認。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。"
-    },
-    "api:admin/roles/update-default-policies": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/role/update-default-policies.ts",
-        "packages/backend-next/src/platform/database/default-role-policies.ts",
-        "packages/backend-next/src/composition/default-role-policies.ts",
-        "packages/backend-next/src/composition/role-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/role/update-default-policies.test.ts",
-        "packages/backend-next/test/unit/role/default-policies-source.test.ts",
-        "packages/backend-next/test/integration/default-role-policies.test.ts",
-        "docs/superpowers/compatibility/default-role-policies/README.md"
-      ],
-      "note": "#415: default-policy update, raw JSON replacement, audit and metaUpdated/policiesUpdated notifications; subsequent anonymous/normal-user evaluation and warm remote Meta cache. Pinned literal endpoint comparison uses service doubles; full upstream server/PG and individual policy consumers are outside this slice.",
-      "evidenceRevision": "391dec7dff0beb74e99e187175bd4331a066b6c1"
-    },
-    "api:charts/notes": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/chart/public.ts",
-        "packages/backend-next/src/modules/chart/note-charts.ts",
-        "packages/backend-next/src/platform/database/chart/schema.ts",
-        "packages/backend-next/src/platform/database/chart/store.ts",
-        "packages/backend-next/src/platform/note-chart-flush.ts",
-        "packages/backend-next/src/http/note-charts-api.ts",
-        "packages/backend-next/src/platform/connect-resources.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/chart/note-charts.test.ts",
-        "packages/backend-next/test/unit/chart/flush.test.ts",
-        "packages/backend-next/test/unit/chart/api.test.ts",
-        "packages/backend-next/test/integration/note-charts.test.ts",
-        "docs/superpowers/compatibility/note-charts/README.md"
-      ],
-      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
-      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
-    },
-    "chart:users": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/chart/users-charts.ts",
-        "packages/backend-next/src/platform/database/chart/schema.ts",
-        "packages/backend-next/src/platform/database/chart/store.ts",
-        "packages/backend-next/src/platform/database/user-chart-counts.ts",
-        "packages/backend-next/src/http/note-charts-api.ts",
-        "packages/backend-next/src/modules/note/create-note.ts",
-        "packages/backend-next/src/platform/connect-resources.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/chart/users-charts.test.ts",
-        "packages/backend-next/test/unit/chart/api.test.ts",
-        "packages/backend-next/test/integration/users-charts.test.ts",
-        "packages/backend-next/test/integration/remote-user.test.ts",
-        "docs/superpowers/compatibility/users-charts/source-probe.mjs",
-        "docs/superpowers/compatibility/users-charts/source-observations.json",
-        "docs/superpowers/compatibility/users-charts/README.md"
-      ],
-      "note": "#319: usersのtotal/inc/dec・hour/day・既存履歴・GET/POST・20分/終了flush・実データresync。実公開remote actor登録とcanonical重複復帰を接続。固定source4 update/2 tickMajor/24 readと通常listening HTTP/PG/Redisを比較。local signup/deleteAccount callerは#402/#341/#583、system schedulerは#478へ残す。本家full server/PG比較ではない。",
-      "evidenceRevision": "ce4f8f416993cbe2bd32be810ad48d98a38ce0e7"
-    },
-    "api:charts/users": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/chart/users-charts.ts",
-        "packages/backend-next/src/platform/database/chart/schema.ts",
-        "packages/backend-next/src/platform/database/chart/store.ts",
-        "packages/backend-next/src/platform/database/user-chart-counts.ts",
-        "packages/backend-next/src/http/note-charts-api.ts",
-        "packages/backend-next/src/modules/note/create-note.ts",
-        "packages/backend-next/src/platform/connect-resources.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/chart/users-charts.test.ts",
-        "packages/backend-next/test/unit/chart/api.test.ts",
-        "packages/backend-next/test/integration/users-charts.test.ts",
-        "packages/backend-next/test/integration/remote-user.test.ts",
-        "docs/superpowers/compatibility/users-charts/source-probe.mjs",
-        "docs/superpowers/compatibility/users-charts/source-observations.json",
-        "docs/superpowers/compatibility/users-charts/README.md"
-      ],
-      "note": "#319: usersのtotal/inc/dec・hour/day・既存履歴・GET/POST・20分/終了flush・実データresync。実公開remote actor登録とcanonical重複復帰を接続。固定source4 update/2 tickMajor/24 readと通常listening HTTP/PG/Redisを比較。local signup/deleteAccount callerは#402/#341/#583、system schedulerは#478へ残す。本家full server/PG比較ではない。",
-      "evidenceRevision": "ce4f8f416993cbe2bd32be810ad48d98a38ce0e7"
-    },
-    "api:charts/user/notes": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/chart/public.ts",
-        "packages/backend-next/src/modules/chart/note-charts.ts",
-        "packages/backend-next/src/platform/database/chart/schema.ts",
-        "packages/backend-next/src/platform/database/chart/store.ts",
-        "packages/backend-next/src/platform/note-chart-flush.ts",
-        "packages/backend-next/src/http/note-charts-api.ts",
-        "packages/backend-next/src/platform/connect-resources.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/chart/note-charts.test.ts",
-        "packages/backend-next/test/unit/chart/flush.test.ts",
-        "packages/backend-next/test/unit/chart/api.test.ts",
-        "packages/backend-next/test/integration/note-charts.test.ts",
-        "docs/superpowers/compatibility/note-charts/README.md"
-      ],
-      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
-      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
-    },
-    "capability:chart-flush": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/chart/public.ts",
-        "packages/backend-next/src/modules/chart/note-charts.ts",
-        "packages/backend-next/src/platform/database/chart/schema.ts",
-        "packages/backend-next/src/platform/database/chart/store.ts",
-        "packages/backend-next/src/platform/note-chart-flush.ts",
-        "packages/backend-next/src/http/note-charts-api.ts",
-        "packages/backend-next/src/platform/connect-resources.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/chart/note-charts.test.ts",
-        "packages/backend-next/test/unit/chart/flush.test.ts",
-        "packages/backend-next/test/unit/chart/api.test.ts",
-        "packages/backend-next/test/integration/note-charts.test.ts",
-        "docs/superpowers/compatibility/note-charts/README.md"
-      ],
-      "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
-      "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
-    },
-    "capability:roles": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/role/public.ts",
-        "packages/backend-next/src/http/role-api.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/role-acceptance.test.ts"
-      ]
-    },
-    "capability:notes": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/note/create-note.ts",
-        "packages/backend-next/src/platform/note-post-save.ts",
-        "packages/backend-next/src/platform/database/note-writer.ts",
-        "packages/backend-next/src/modules/federation/note-delivery.ts",
-        "packages/backend-next/src/platform/database/note-post-save-counts.ts",
-        "packages/backend-next/src/modules/note/created-events.ts",
-        "packages/backend-next/src/platform/note-instance-counts.ts",
-        "packages/backend-next/src/platform/instance-ledger.ts",
-        "packages/backend-next/src/platform/connect-resources.ts",
-        "packages/backend-next/src/modules/note/delete-note.ts",
-        "packages/backend-next/src/platform/note-post-delete.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/note-create.test.ts",
-        "packages/backend-next/test/unit/note/post-save.test.ts",
-        "packages/backend-next/test/unit/federation/note-delivery.test.ts",
-        "packages/backend-next/test/unit/note/created-events.test.ts",
-        "packages/backend-next/test/integration/note-antennas.test.ts",
-        "docs/superpowers/compatibility/note/derived-updates/reference-channel.cjs",
-        "docs/superpowers/compatibility/note/derived-updates/channel-observations.json",
-        "docs/superpowers/compatibility/note/derived-updates/README.md",
-        "packages/backend-next/test/unit/note/instance-counts.test.ts",
-        "packages/backend-next/test/unit/note/delete-note.test.ts",
-        "packages/backend-next/test/integration/note-instance-counts.test.ts",
-        "packages/backend-next/test/processes/note-antennas.test.ts",
-        "packages/backend-next/test/fixtures/note-instance-counts.mjs",
-        "docs/superpowers/compatibility/note/derived-updates/reference-instance-counter.cjs",
-        "docs/superpowers/compatibility/note/derived-updates/instance-counter-observations.json"
-      ],
-      "note": "既存投稿フローにchannel集計の準備成功境界/独立statement修正と、remote Instance.notesCount作成5分集約/削除直接減算を接続。通常派生更新の全source棚卸しと再構築材料をderived-updatesへ引き継ぐ。remote AP入口 #195、chart #200、残る投稿機能と全体縦断 #176 を完成扱いしない。"
-    },
-    "capability:notifications": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/platform/database/notification/persistence.ts",
-        "packages/backend-next/src/modules/note/created-events.ts",
-        "packages/backend-next/src/composition/posting-notifications.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/notification.test.ts",
-        "packages/backend-next/test/integration/note-notifications.test.ts",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts"
-      ],
-      "note": "承認済みPG直接保存と投稿6種の通知/Redis発行、main受信路を接続。実processはmention/pollEndedの保存と受信を確認。全通知API/未読/既読/push/移行は#177、他channel/WS操作は#189。"
-    },
-    "capability:ap-outbound": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/federation/note-delivery.ts",
-        "packages/backend-next/src/modules/federation/deliver-job.ts",
-        "packages/backend-next/src/platform/job-queue/deliver.ts",
-        "packages/backend-next/src/composition/deliver-job.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/processes/note-deliver.test.ts",
-        "packages/backend-next/test/integration/deliver-queue.test.ts",
-        "packages/backend-next/test/integration/deliver-processor.test.ts"
-      ],
-      "note": "#171の最初のPRでノート作成のCreate/Announce・宛先・deliver queue/Worker・インスタンス台帳を接続し、本家probeとnoteのC9（relayを除く）と照合。relay・Delete/Undo（#172）は未接続"
-    },
-    "capability:operations": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/processes/supervisor.ts",
-        "packages/backend-next/src/processes/lifecycle.ts",
-        "packages/backend-next/src/platform/database/migrate.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/processes/children.test.ts",
-        "packages/backend-next/test/processes/poll-ended.test.ts",
-        "packages/backend-next/test/processes/note-deliver.test.ts"
-      ]
-    },
-    "api:admin/roles/show": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/http/role-api.ts",
-        "packages/backend-next/src/composition/role-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/role-http.test.ts",
-        "packages/backend-next/test/integration/role-acceptance.test.ts"
-      ],
-      "differences": [
-        "ロール更新と監査を同時確定。HTTPの既知差異はdocs/superpowers/specs/2026-10-17-role-compatibility-contract.mdとcompatibility/role/README.mdを参照。"
-      ]
-    },
-    "api:admin/roles/update": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/http/role-api.ts",
-        "packages/backend-next/src/composition/role-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/role-http.test.ts",
-        "packages/backend-next/test/integration/role-acceptance.test.ts"
-      ],
-      "differences": [
-        "ロール更新と監査を同時確定。HTTPの既知差異はdocs/superpowers/specs/2026-10-17-role-compatibility-contract.mdとcompatibility/role/README.mdを参照。"
-      ]
-    },
-    "api:notes": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/http/notes-list-api.ts",
-        "packages/backend-next/src/modules/note/list-notes.ts",
-        "packages/backend-next/src/modules/shared/pagination.ts",
-        "packages/backend-next/src/platform/database/note-list.ts",
-        "packages/backend-next/src/composition/note-routes.ts",
-        "packages/backend-next/src/platform/database/note-reader.ts",
-        "packages/backend-next/src/platform/database/note-authors.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/shared/pagination.test.ts",
-        "packages/backend-next/test/unit/note/list-notes.test.ts",
-        "packages/backend-next/test/integration/notes-list.test.ts",
-        "docs/superpowers/compatibility/notes-pagination/README.md",
-        "docs/superpowers/compatibility/notes-pagination/observations.json",
-        "docs/superpowers/compatibility/notes-pagination/source-probe.mjs",
-        "docs/superpowers/compatibility/notes-pagination/current-evidence.json"
-      ],
-      "differences": [
-        "既存D7参照予算64階層/256 Note・循環500を引継ぐ。source callback/QueryServiceと同一PGの132入力でID順序を直接比較。full upstream server/packer比較ではない。"
-      ],
-      "note": "#305: ID/日時優先順位・昇降順・exclusive境界・limit、notes固有条件、guest UGCと認証時もguest packingを通常HTTPへ接続。joined snapshot・参照作者のID補完/fallbackは4barrierで確認。親#185と投稿partialは未完了。",
-      "evidenceRevision": "435f3741d57b9bb91a1958dcf4c0014df780bee5"
-    },
-    "api:notes/polls/recommendation": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/poll-recommendation/public.ts",
-        "packages/backend-next/src/modules/poll-recommendation/recommend-polls.ts",
-        "packages/backend-next/src/platform/database/poll-recommendation.ts",
-        "packages/backend-next/src/http/poll-recommendation-api.ts",
-        "packages/backend-next/src/composition/poll-recommendation-http.ts",
-        "packages/backend-next/src/composition/note-routes.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/note/recommend-polls.test.ts",
-        "packages/backend-next/test/integration/poll-recommendation.test.ts",
-        "docs/superpowers/compatibility/poll-recommendation/README.md",
-        "docs/superpowers/compatibility/poll-recommendation/source-probe.mjs",
-        "docs/superpowers/compatibility/poll-recommendation/auth-source-probe.mjs",
-        "docs/superpowers/compatibility/poll-recommendation/source-observations.json",
-        "docs/superpowers/compatibility/poll-recommendation/pg-observations.json",
-        "docs/superpowers/compatibility/poll-recommendation/auth-observations.json",
-        "docs/superpowers/compatibility/poll-recommendation/current-evidence.json"
-      ],
-      "differences": [
-        "既存Note描画のD7 64階層/256 Note・循環500とMeta/cache境界を引継ぐ。固定source callbackを同一PGの9入力で通常HTTPと比較、未認証gate/ApiErrorをliteral実行。full upstream server/packer比較ではない。"
-      ],
-      "note": "#489: local・本人以外・public・未期限切れ・未投票・mute除外・excludeChannelsとoffset/limit、Poll選択後のNote再取得降順、viewer付きdetail描画を通常HTTPへ接続。保存不変。投票更新・TL共通filter一律適用と親#184の完了は含まない。",
-      "evidenceRevision": "96d051373b2c4a5a442a32ca235df4e518d852ff"
-    },
-    "api:notes/show": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/http/note-api.ts",
-        "packages/backend-next/src/modules/note/show-note.ts",
-        "packages/backend-next/src/platform/database/note-reader.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/note-show.test.ts"
-      ],
-      "differences": [
-        "参照予算D7（64階層/256 Note、循環は500）。docs/superpowers/compatibility/note/README.mdとintentional-differences.jsonを参照。"
-      ]
-    },
-    "api:notes/create": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/http/note-create-api.ts",
-        "packages/backend-next/src/modules/note/create-note.ts",
-        "packages/backend-next/src/platform/database/note-writer.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/modules/search/public.ts",
-        "packages/backend-next/src/platform/search-index.ts",
-        "packages/backend-next/src/composition/posting-search.ts",
-        "packages/backend-next/src/platform/database/role-timelines.ts",
-        "packages/backend-next/src/composition/posting-role-timelines.ts",
-        "packages/backend-next/src/modules/note/created-events.ts",
-        "packages/backend-next/src/platform/posting-stream.ts",
-        "packages/backend-next/src/composition/posting-notifications.ts",
-        "packages/backend-next/src/platform/connect-resources.ts",
-        "packages/backend-next/src/modules/role/applicable-roles.ts",
-        "packages/backend-next/src/modules/role/public.ts",
-        "packages/backend-next/src/modules/note/featured-plan.ts",
-        "packages/backend-next/src/platform/featured-ranking.ts",
-        "packages/backend-next/src/composition/posting-featured.ts",
-        "packages/backend-next/src/platform/note-post-save.ts",
-        "packages/backend-next/src/modules/note/hashtag-plan.ts",
-        "packages/backend-next/src/platform/database/note-hashtags.ts",
-        "packages/backend-next/src/platform/hashtag-ranking.ts",
-        "packages/backend-next/src/composition/posting-hashtags.ts",
-        "packages/backend-next/src/modules/note/antenna-plan.ts",
-        "packages/backend-next/src/platform/database/note-antennas.ts",
-        "packages/backend-next/src/platform/note-antennas.ts",
-        "packages/backend-next/src/composition/posting-antennas.ts",
-        "packages/backend-next/src/composition/remote-users.ts",
-        "packages/backend-next/src/modules/federation/remote-user.ts",
-        "packages/backend-next/src/modules/federation/remote-actor.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/note-create.test.ts",
-        "packages/backend-next/test/processes/note-create.test.ts",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "packages/backend-next/test/integration/note-search-index.test.ts",
-        "packages/backend-next/test/processes/note-search-index.test.ts",
-        "docs/superpowers/compatibility/note/search/reference-search.cjs",
-        "docs/superpowers/compatibility/note/search/README.md",
-        "packages/backend-next/test/unit/note/role-timelines.test.ts",
-        "packages/backend-next/test/unit/note/created-events.test.ts",
-        "packages/backend-next/test/integration/note-role-timelines.test.ts",
-        "packages/backend-next/test/processes/note-role-timelines.test.ts",
-        "docs/superpowers/compatibility/note/role-timeline/reference-role-timeline.mjs",
-        "docs/superpowers/compatibility/note/role-timeline/source-observations.json",
-        "docs/superpowers/compatibility/note/role-timeline/README.md",
-        "packages/backend-next/test/unit/note/featured.test.ts",
-        "packages/backend-next/test/unit/note/post-save.test.ts",
-        "packages/backend-next/test/integration/note-featured.test.ts",
-        "packages/backend-next/test/processes/note-featured.test.ts",
-        "docs/superpowers/compatibility/note/featured/reference-featured.mjs",
-        "docs/superpowers/compatibility/note/featured/source-observations.json",
-        "docs/superpowers/compatibility/note/featured/README.md",
-        "packages/backend-next/test/unit/note/hashtags.test.ts",
-        "packages/backend-next/test/integration/note-hashtags.test.ts",
-        "packages/backend-next/test/processes/note-hashtags.test.ts",
-        "docs/superpowers/compatibility/note/hashtag/reference-hashtag.mjs",
-        "docs/superpowers/compatibility/note/hashtag/source-observations.json",
-        "docs/superpowers/compatibility/note/hashtag/README.md",
-        "packages/backend-next/test/unit/note/antennas.test.ts",
-        "packages/backend-next/test/unit/note/antenna-lifecycle.test.ts",
-        "packages/backend-next/test/integration/note-antennas.test.ts",
-        "packages/backend-next/test/processes/note-antennas.test.ts",
-        "docs/superpowers/compatibility/note/antenna/reference-antenna.mjs",
-        "docs/superpowers/compatibility/note/antenna/source-observations.json",
-        "docs/superpowers/compatibility/note/antenna/README.md",
-        "packages/backend-next/test/unit/federation/remote-user.test.ts",
-        "packages/backend-next/test/unit/federation/remote-actor.test.ts",
-        "packages/backend-next/test/integration/remote-user.test.ts",
-        "packages/backend-next/test/integration/activitypub-actor.test.ts",
-        "packages/backend-next/test/processes/remote-mentions.test.ts",
-        "packages/backend-next/test/unit/federation/remote-profile.test.ts",
-        "docs/superpowers/compatibility/remote-user/remote-profile-results.md",
-        "packages/backend-next/test/unit/note/create-note.test.ts",
-        "packages/backend-next/test/integration/note-application.test.ts",
-        "docs/superpowers/compatibility/remote-user/actor-image-removal-results.md"
-      ],
-      "differences": [
-        "#195 core remote取得/refreshと失敗出現の省略は33e67182e3dea5a39bd2b7c251ba9ee9ec4e0f45で接続済み。旧501/stale省略はN7歴史証跡であり、現行coreの制限ではない。media/emoji #188/#195、user hashtag関係 #195、instance usersCount/metadata #215、chart #200、featured/Move/full actor/inbox/remote Notes #195、cache/remoteUserUpdated #217は未完了。全95 unitケースは95 real HTTPケースではない。postingComplete:falseとnotes/create partialを維持（docs/superpowers/compatibility/remote-user/runtime-results.md）。"
-      ],
-      "note": "既存post-save producerにremote mention取得/core保存/refresh・最小actor/key公開・通常worker署名配送を接続。rich actor副作用、閲覧/API/WS等の既存所有者は残る。N7 C2/C10の比較は#250で完了し、#176は残る初期機能の実装・比較待ち。#195/#176/#127全体は未完了。 Remote-profile attachment selection/error-priority regression is covered by fixed 68-source finite observations, 69 unit cases and 100 real HTTP/PG integration cases; result: ../remote-user/remote-profile-results.md. This establishes neither full upstream HTTP coverage nor a changed public HTTP/persisted outcome; notes/create remains partial. public notes/createのremote mention作成またはcanonical重複復旧後、両画像不在時のみID指定で6画像フィールドをnullに更新し、失敗を報告してmentionを継続。instance登録を非awaitのhashtagより先に開始し、作成時またはcanonicalのsnapshotを使う。refresh、画像取得・混在時など残りの副作用は未完了。"
-    },
-    "processor:EndedPollNotification": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/notification/poll-ended.ts",
-        "packages/backend-next/src/platform/job-queue/ended-poll-notification.ts",
-        "packages/backend-next/src/composition/poll-ended-job.ts",
-        "packages/backend-next/src/composition/posting-notifications.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/notification/poll-ended.test.ts",
-        "packages/backend-next/test/integration/poll-ended-job.test.ts",
-        "packages/backend-next/test/processes/poll-ended.test.ts",
-        "packages/backend-next/test/integration/note-notifications.test.ts",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts"
-      ],
-      "note": "#162の通常worker・PG保存、#173のRedis通知発行とmain実WS受信を通常processで確認。未読/既読/pushは#177、他WS機能は#189。"
-    },
-    "processor:Deliver": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/federation/deliver-job.ts",
-        "packages/backend-next/src/platform/job-queue/deliver.ts",
-        "packages/backend-next/src/platform/instance-ledger.ts",
-        "packages/backend-next/src/composition/deliver-job.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/integration/deliver-processor.test.ts",
-        "packages/backend-next/test/integration/deliver-queue.test.ts",
-        "packages/backend-next/test/unit/job-queue/deliver.test.ts",
-        "packages/backend-next/test/processes/note-deliver.test.ts"
-      ],
-      "note": "#171で通常workerへ接続し、スキップ判定・署名付き送信・インスタンス台帳・BullMQへの写像を本家probe（processor-cases・job-cases）と比較。チャートは#200、成功時のfetchInstanceMetadataは#215段階5"
-    },
-    "api:notes/delete": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/http/note-delete-api.ts",
-        "packages/backend-next/src/modules/note/delete-note.ts",
-        "packages/backend-next/src/platform/database/note-deleter.ts",
-        "packages/backend-next/src/platform/posting-stream.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/modules/search/public.ts",
-        "packages/backend-next/src/platform/search-index.ts",
-        "packages/backend-next/src/composition/posting-search.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/note/delete-note.test.ts",
-        "packages/backend-next/test/integration/note-delete.test.ts",
-        "packages/backend-next/test/processes/note-delete.test.ts",
-        "docs/superpowers/compatibility/note/reference-delete.unit.ts",
-        "packages/backend-next/test/integration/note-notifications.test.ts",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "packages/backend-next/test/integration/note-search-index.test.ts",
-        "packages/backend-next/test/processes/note-search-index.test.ts",
-        "docs/superpowers/compatibility/note/search/reference-search.cjs",
-        "docs/superpowers/compatibility/note/search/README.md"
-      ],
-      "note": "認可・物理削除・返信数・監査・Delete/Undo配送、DELETE前publicationとsubNote実WS受信に、DB DELETE前の検索解除を接続。DELETE失敗でも解除開始を維持。固定本家に削除webhookはない。チャート#200・全体縦断#176は未完了。"
-    },
-    "capability:timeline": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/note/timeline-plan.ts",
-        "packages/backend-next/src/composition/posting-timelines.ts",
-        "packages/backend-next/src/platform/database/note-timelines.ts",
-        "packages/backend-next/src/platform/timeline-cache.ts",
-        "packages/backend-next/src/platform/database/role-timelines.ts",
-        "packages/backend-next/src/composition/posting-role-timelines.ts",
-        "packages/backend-next/src/modules/note/created-events.ts",
-        "packages/backend-next/src/platform/posting-stream.ts",
-        "packages/backend-next/src/composition/posting-notifications.ts",
-        "packages/backend-next/src/platform/connect-resources.ts",
-        "packages/backend-next/src/modules/role/applicable-roles.ts",
-        "packages/backend-next/src/modules/role/public.ts",
-        "packages/backend-next/src/modules/note/featured-plan.ts",
-        "packages/backend-next/src/platform/featured-ranking.ts",
-        "packages/backend-next/src/composition/posting-featured.ts",
-        "packages/backend-next/src/platform/note-post-save.ts",
-        "packages/backend-next/src/modules/note/antenna-plan.ts",
-        "packages/backend-next/src/platform/database/note-antennas.ts",
-        "packages/backend-next/src/platform/note-antennas.ts",
-        "packages/backend-next/src/composition/posting-antennas.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/note/timeline-plan.test.ts",
-        "packages/backend-next/test/unit/note/timeline-cache.test.ts",
-        "packages/backend-next/test/integration/note-timelines.test.ts",
-        "packages/backend-next/test/processes/note-timelines.test.ts",
-        "docs/superpowers/compatibility/note/timeline/reference-timeline.mjs",
-        "packages/backend-next/test/unit/note/role-timelines.test.ts",
-        "packages/backend-next/test/unit/note/created-events.test.ts",
-        "packages/backend-next/test/integration/note-role-timelines.test.ts",
-        "packages/backend-next/test/processes/note-role-timelines.test.ts",
-        "docs/superpowers/compatibility/note/role-timeline/reference-role-timeline.mjs",
-        "docs/superpowers/compatibility/note/role-timeline/source-observations.json",
-        "docs/superpowers/compatibility/note/role-timeline/README.md",
-        "packages/backend-next/test/unit/note/featured.test.ts",
-        "packages/backend-next/test/unit/note/post-save.test.ts",
-        "packages/backend-next/test/integration/note-featured.test.ts",
-        "packages/backend-next/test/processes/note-featured.test.ts",
-        "docs/superpowers/compatibility/note/featured/reference-featured.mjs",
-        "docs/superpowers/compatibility/note/featured/source-observations.json",
-        "docs/superpowers/compatibility/note/featured/README.md",
-        "packages/backend-next/test/unit/note/antennas.test.ts",
-        "packages/backend-next/test/unit/note/antenna-lifecycle.test.ts",
-        "packages/backend-next/test/integration/note-antennas.test.ts",
-        "packages/backend-next/test/processes/note-antennas.test.ts",
-        "docs/superpowers/compatibility/note/antenna/reference-antenna.mjs",
-        "docs/superpowers/compatibility/note/antenna/source-observations.json",
-        "docs/superpowers/compatibility/note/antenna/README.md"
-      ],
-      "note": "home/local/user/list/channelのRedis書込と休眠判定、Role TL、Renote featured、note hashtagに、antennaの照合/active一覧/internal受信/TL/raw publicationを接続。閲覧API #185、検索/hashtag API #186、featured取得 #185・reaction側 #184、Role/antenna WS #189、再構築 #132/#133 は未完了。"
-    },
-    "processor:UserWebhookDeliver": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/platform/job-queue/user-webhook.ts",
-        "packages/backend-next/src/platform/user-webhooks.ts",
-        "packages/backend-next/src/modules/note/created-events.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/job-queue/user-webhook.test.ts",
-        "packages/backend-next/test/integration/user-webhook.test.ts",
-        "packages/backend-next/test/processes/user-webhook.test.ts"
-      ],
-      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。"
-    },
-    "capability:user-webhook": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/platform/job-queue/user-webhook.ts",
-        "packages/backend-next/src/platform/user-webhooks.ts",
-        "packages/backend-next/src/modules/note/created-events.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/job-queue/user-webhook.test.ts",
-        "packages/backend-next/test/integration/user-webhook.test.ts",
-        "packages/backend-next/test/processes/user-webhook.test.ts",
-        "packages/backend-next/test/unit/user-webhooks-reconnect.test.ts"
-      ],
-      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 差異W1: 再接続時にactive設定cacheを破棄し次のenqueueで再取得。再接続・設定通知より古い取得結果を採用しない。固定本家との差異と理由はdocs/superpowers/compatibility/user-webhook/README.md。"
-    },
-    "capability:stream": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:351": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts",
-        "packages/backend-next/src/modules/stream/registry.ts",
-        "packages/backend-next/src/modules/stream/channel.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/unit/stream/registry.test.ts",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "docs/superpowers/compatibility/stream/registry-cases.json"
-      ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。",
-      "evidenceRevision": "3c27e44f4ad85e1e8d6fac0df34412149619aace"
-    },
-    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:352": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts",
-        "packages/backend-next/src/modules/stream/registry.ts",
-        "packages/backend-next/src/modules/stream/channel.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/unit/stream/registry.test.ts",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "docs/superpowers/compatibility/stream/registry-cases.json"
-      ],
-      "note": "#173のmain/homeTimeline・note購読（別名、上限、参照count、削除noteUpdated）を通常HTTPへ接続。固定source64ケースと新実装の実PG/Redis/WS・通常worker/processで比較。queueStatsは#163で接続済み。他16channel・readNotification・queueStats以外のchannel/ch書込と全#189は未完了。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。",
-      "evidenceRevision": "3c27e44f4ad85e1e8d6fac0df34412149619aace"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:160": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:161": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:162": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:163": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:164": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:165": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts",
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:166": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/modules/stream/policy.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/database/streaming.ts",
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/receiver.test.ts",
-        "packages/backend-next/test/unit/stream/source-compat.test.ts",
-        "docs/superpowers/compatibility/stream/source-cases.json",
-        "packages/backend-next/test/integration/posting-websocket.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts",
-        "docs/superpowers/compatibility/stream/README.md",
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "capability:search": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/search/public.ts",
-        "packages/backend-next/src/platform/search-index.ts",
-        "packages/backend-next/src/composition/posting-search.ts",
-        "packages/backend-next/src/modules/note/hashtag-plan.ts",
-        "packages/backend-next/src/platform/database/note-hashtags.ts",
-        "packages/backend-next/src/platform/hashtag-ranking.ts",
-        "packages/backend-next/src/composition/posting-hashtags.ts",
-        "packages/backend-next/src/modules/hashtag/catalog.ts",
-        "packages/backend-next/src/platform/database/hashtag-catalog.ts",
-        "packages/backend-next/src/http/hashtag-catalog-api.ts",
-        "packages/backend-next/src/composition/hashtag-catalog-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/search.test.ts",
-        "packages/backend-next/test/unit/search-index.test.ts",
-        "packages/backend-next/test/integration/note-search-index.test.ts",
-        "packages/backend-next/test/processes/note-search-index.test.ts",
-        "docs/superpowers/compatibility/note/search/reference-search.cjs",
-        "docs/superpowers/compatibility/note/search/README.md",
-        "packages/backend-next/test/unit/note/hashtags.test.ts",
-        "packages/backend-next/test/unit/note/post-save.test.ts",
-        "packages/backend-next/test/integration/note-hashtags.test.ts",
-        "packages/backend-next/test/processes/note-hashtags.test.ts",
-        "docs/superpowers/compatibility/note/hashtag/reference-hashtag.mjs",
-        "docs/superpowers/compatibility/note/hashtag/source-observations.json",
-        "docs/superpowers/compatibility/note/hashtag/README.md",
-        "packages/backend-next/test/unit/hashtag-catalog.test.ts",
-        "packages/backend-next/test/integration/hashtag-catalog.test.ts",
-        "docs/superpowers/compatibility/hashtag-catalog/source-probe.mjs",
-        "docs/superpowers/compatibility/hashtag-catalog/observations.json",
-        "docs/superpowers/compatibility/hashtag-catalog/README.md",
-        "docs/superpowers/compatibility/hashtag-catalog/current-evidence.json",
-        "docs/superpowers/compatibility/hashtag-catalog/comparison.mjs",
-        "scripts/hashtag-catalog-comparison.test.mjs"
-      ],
-      "note": "検索索引と投稿/profile hashtag producerを維持し、#495でlist/search/showと純粋描画を通常HTTPへ接続。固定本家のliteral callbacks/実PG53入力を通常HTTP/PGと比較。利用者一覧#499・trend#496、その他検索/閲覧#186、再構築#132/#133、最終縦断#176は未完了。 R2: 同数内だけの順序正規化、順位/対象/内容の破損拒否と同数を分断しないページ境界を検査。search nameのみ・show7列のみの実SQLと58 HTTP/PGを検証し、R1 raw/receiptを保持。",
-      "evidenceRevision": "0b687892de52469f97755dcf81f630e4e45035fc"
-    },
-    "api:admin/queue/clear": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/deliver-delayed": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/inbox-delayed": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/jobs": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/pause": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/promote-jobs": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/queue-stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/queues": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/remove-job": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/resume": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/retry-job": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/show-job": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/queue/show-job-logs": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "api:admin/get-index-stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/admin-stats/public.ts",
-        "packages/backend-next/src/platform/database/admin-stats.ts",
-        "packages/backend-next/src/platform/admin-server-info.ts",
-        "packages/backend-next/src/composition/admin-stats-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/admin-stats/public.test.ts",
-        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
-        "packages/backend-next/test/integration/admin-stats.test.ts",
-        "docs/superpowers/compatibility/admin-stats/README.md",
-        "docs/superpowers/compatibility/admin-stats/observations.json"
-      ],
-      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
-      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
-    },
-    "api:admin/get-table-stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/admin-stats/public.ts",
-        "packages/backend-next/src/platform/database/admin-stats.ts",
-        "packages/backend-next/src/platform/admin-server-info.ts",
-        "packages/backend-next/src/composition/admin-stats-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/admin-stats/public.test.ts",
-        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
-        "packages/backend-next/test/integration/admin-stats.test.ts",
-        "docs/superpowers/compatibility/admin-stats/README.md",
-        "docs/superpowers/compatibility/admin-stats/observations.json"
-      ],
-      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
-      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
-    },
-    "api:admin/server-info": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/admin-stats/public.ts",
-        "packages/backend-next/src/platform/database/admin-stats.ts",
-        "packages/backend-next/src/platform/admin-server-info.ts",
-        "packages/backend-next/src/composition/admin-stats-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/admin-stats/public.test.ts",
-        "packages/backend-next/test/unit/admin-stats/source-comparison.test.ts",
-        "packages/backend-next/test/integration/admin-stats.test.ts",
-        "docs/superpowers/compatibility/admin-stats/README.md",
-        "docs/superpowers/compatibility/admin-stats/observations.json"
-      ],
-      "note": "#544: ordinary HTTP DB statistics (admin) and server-info (moderator), credential/scope/current-role gates. Literal pinned callbacks: 13 fixed cases; unit15 plus composition19 and real HTTP/PG/Redis33 PASS, including byte units, catalogue rows, empty results, actual PostgreSQL function permission denial, DB/Redis acquisition failures and no user/audit mutation. OS/systeminformation fixed explicitly; source full Nest HTTP and live OS failure are not claimed. Chart collection and parent #194/#114 remain separate.",
-      "evidenceRevision": "96d2c79f331f84a9cc11275c6df88235c02c4f18"
-    },
-    "api:admin/queue/stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
-    },
-    "capability:queue": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/modules/queue/admin.ts",
-        "packages/backend-next/src/http/queue-api.ts",
-        "packages/backend-next/src/platform/job-queue/administration.ts",
-        "packages/backend-next/src/platform/database/queue-admin.ts",
-        "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/job-queue/handoff.ts",
-        "packages/backend-next/src/platform/job-queue/handoff-policy.ts",
-        "packages/backend-next/src/entrypoints/check-queue-handoff.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/queue/source-compat.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/unit/job-queue/retention.test.ts",
-        "packages/backend-next/test/integration/queue-retention.test.ts",
-        "docs/superpowers/compatibility/queue-retention/observations.json",
-        "docs/superpowers/compatibility/queue-retention/README.md",
-        "docs/superpowers/compatibility/queue-handoff/observations.json",
-        "packages/backend-next/test/unit/job-queue/handoff.test.ts",
-        "packages/backend-next/test/integration/queue-handoff.test.ts",
-        "packages/backend-next/test/processes/queue-handoff.test.ts"
-      ],
-      "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。 全10業務workerの追加を意味しない。"
-    },
-    "capability:server-stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/platform/server-stats.ts",
-        "packages/backend-next/src/modules/server-stats/public.ts",
-        "packages/backend-next/src/modules/stream/registry.ts",
-        "packages/backend-next/src/modules/stream/channel.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
-        "packages/backend-next/test/unit/server-stats/channel.test.ts",
-        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
-        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
-        "packages/backend-next/test/processes/server-stats.test.ts",
-        "docs/superpowers/compatibility/server-stats/README.md",
-        "docs/superpowers/compatibility/server-stats/current-evidence.json",
-        "docs/superpowers/compatibility/server-stats/observations.json",
-        "scripts/server-stats-contract.test.mjs"
-      ],
-      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。",
-      "evidenceRevision": "a693f51505c542b33d39e23c7bb1d009916a10d1"
-    },
-    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:363": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/platform/server-stats.ts",
-        "packages/backend-next/src/modules/server-stats/public.ts",
-        "packages/backend-next/src/modules/stream/registry.ts",
-        "packages/backend-next/src/modules/stream/channel.ts",
-        "packages/backend-next/src/platform/streaming-server.ts",
-        "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/processes/http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/server-stats/sampler.test.ts",
-        "packages/backend-next/test/unit/server-stats/channel.test.ts",
-        "packages/backend-next/test/unit/server-stats/metrics.test.ts",
-        "packages/backend-next/test/unit/server-stats/source-compat.test.ts",
-        "packages/backend-next/test/processes/server-stats.test.ts",
-        "docs/superpowers/compatibility/server-stats/README.md",
-        "docs/superpowers/compatibility/server-stats/current-evidence.json",
-        "docs/superpowers/compatibility/server-stats/observations.json",
-        "scripts/server-stats-contract.test.mjs",
-        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
-        "packages/backend-next/test/integration/stats-channels.test.ts",
-        "docs/superpowers/compatibility/stats-channels/README.md",
-        "docs/superpowers/compatibility/stats-channels/observations.json",
-        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
-        "scripts/stats-channels-contract.test.mjs"
-      ],
-      "note": "#467: 固定本家producer/channel literal methodの7caseを計測・timer・event doubleで比較。通常HTTP子と実PG/Redis/WS/OSで初回/周期stats・requestLog・解除・SIGTERM終了0を検証。即時/2秒周期、丸め、負値/欠落補正と最新先頭200件、object requestLogのslice coercionを維持。単一HTTP readerでXevを置換し、無効時に未応答listenerを残さず、取得失敗を診断して次周期を維持し停止時は開始済み取得を待つ。失敗/停止待機の取得はdoubleであり実OS障害ではない。公開status #529、QueueStats/他daemon、容量collector #166・親#138/#114全体は完成としない。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
-      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
-    },
-    "capability:queue-stats": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md"
-      ],
-      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。"
-    },
-    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:364": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/modules/stream/registry.ts",
-        "packages/backend-next/src/modules/stream/channel.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "packages/backend-next/test/unit/stream/registry.test.ts",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "docs/superpowers/compatibility/stream/registry-cases.json",
-        "packages/backend-next/test/unit/stream/stats-channels.test.ts",
-        "packages/backend-next/test/integration/stats-channels.test.ts",
-        "docs/superpowers/compatibility/stats-channels/README.md",
-        "docs/superpowers/compatibility/stats-channels/observations.json",
-        "docs/superpowers/compatibility/stats-channels/current-evidence.json",
-        "scripts/stats-channels-contract.test.mjs"
-      ],
-      "note": "#163で公開queueStatsを固定sourceの公開投影と実Redis/WS/processで検証。guestとread:account appが購読可能（appのupgrade認可は維持）。単一HTTP observerがdeliver/inboxを即時/10000ms観測し最新先頭200件をメモリ保持。Xevを導入せず、停止時にQueueEvents/listener/開始済み処理を解放/待機する。再起動を跨ぐ保持はない。 #354で既存3channelをregistryへ移行し、資格・共有重複・同一ID置換・32上限・disposeを固定source8ケースと実Redis/WSで比較。未知channelのignore差異を維持。他channel/操作と#189全体は未完了。 #468: 両producer/channelとConnectionの固定literal sourceを同一時計で照合し、即時/2秒/10秒のsample、各200件の順序、40履歴要求、3資格の共有/ID置換/切断/disposeを比較。実PG/Redis/BullMQ/listening WSでguest/native/read:account app同時購読と応答分離、socket close/HTTP stopで購読0・interval0・QueueEvents blocking接続2→0を検証。新横断試験の計測値/intervalはdouble、実OS/通常HTTP子/SIGTERMは既存process試験14件を別に再実行。単一HTTP readerによるXev置換と既存の診断/終了待機差異を維持し、daemon所有権移動/汎用プロセス間協調を追加しない。全stream/親#189/#138/#114は未完了。 R4（PR #661）で実MiAppに紐付くtokenを追加し、MiApp.permissionだけにread:account・token.permission空でも両channelの周期/履歴/寿命を実WSで検証。逆にMiApp.permission空・token.permissionだけread:accountではupgrade401・購読0を確認。R1–R3のapp表記はappId:nullのMiAuth形式access tokenだったため、旧receiptのbytesを保持した範囲訂正を現行receiptへ明記。",
-      "evidenceRevision": "550f22b9d846ba1c4739165733e477a887c95857"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:167": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/streaming-server.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "stream-command:packages/backend/src/server/api/stream/Connection.ts:168": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/platform/queue-stats.ts",
-        "packages/backend-next/src/modules/stream/connection.ts",
-        "packages/backend-next/src/composition/queue-http.ts",
-        "packages/backend-next/src/processes/http.ts",
-        "packages/backend-next/src/platform/streaming-server.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/stream/queue-stats.test.ts",
-        "packages/backend-next/test/integration/queue-stats.test.ts",
-        "packages/backend-next/test/processes/queue-admin.test.ts",
-        "docs/superpowers/compatibility/queue-admin/observations.json",
-        "docs/superpowers/compatibility/queue-admin/README.md",
-        "docs/superpowers/compatibility/stream/commands.md",
-        "packages/backend-next/test/unit/stream/commands-source.test.ts",
-        "docs/superpowers/compatibility/stream/command-cases.json",
-        "packages/backend-next/test/integration/streaming-lifecycle.test.ts",
-        "packages/backend-next/test/processes/posting-websocket.test.ts"
-      ],
-      "note": "#432: 9command境界・不正入力・同ID置換・32channel/1536note LRU・参照数・broadcastを固定本家14traceと照合。実Redis/WS14件と通常HTTP/worker・実PG/Redis process2件、stream単体312件で通常運用を検証。各channel業務・readNotification・広域cache同期と#189全体は別担当に残る。queueStatsのXev置換、stream Redis無再接続、未知channelとnull frameの既存差異は維持。",
-      "evidenceRevision": "a0917f21ec7e432be061ce107910fe7d287d678e"
-    },
-    "capability:api-common": {
-      "status": "partial",
-      "implementation": [
-        "packages/backend-next/src/http/api-endpoint.ts",
-        "packages/backend-next/src/http/api-request.ts",
-        "packages/backend-next/src/http/api-error.ts",
-        "packages/backend-next/src/modules/access/authorize.ts",
-        "packages/backend-next/src/platform/database/authenticate.ts",
-        "packages/backend-next/src/platform/api-rate-limit.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/http/api-endpoint.test.ts",
-        "packages/backend-next/test/unit/access/authorize.test.ts",
-        "packages/backend-next/test/integration/role-http.test.ts",
-        "packages/backend-next/test/integration/queue-admin.test.ts",
-        "docs/superpowers/compatibility/api-common/README.md",
-        "packages/backend-next/test/unit/http/endpoint-access.test.ts"
-      ],
-      "differences": [
-        "承認済み・意図的差異はdocs/superpowers/compatibility/api-common/README.mdのG1〜G8。Role2・queue14 APIをgateへ載せた最初のslice。note APIの移行・未知endpoint404・allowGet・multipart(#188)・secure・requiredRolePolicy・匿名IP limit・user_ip・OpenAPIは未実装。"
-      ]
     },
     "api:get-avatar-decorations": {
       "status": "verified",
