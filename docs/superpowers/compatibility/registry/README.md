@@ -24,3 +24,9 @@ node scripts/check-shipping.mjs --base 97dcecd005
 ```
 
 専用依存は `backend-next-405` Compose project の PG/Redis を使用。最終結果と入力 hash は `current-evidence.json` に記録する。#180 の詳細表示・プロフィール等と親 #114 の完成を意味しない。
+
+## Web review の追補
+
+scope 一覧は scope/domain、keys 一覧は key だけを取得する。本家の SELECT と同じく不要な JSON 値を読み込まず、実行された PG SELECT を実 HTTP テストで検査する。修正後の入力 hash・近傍検証は `review-projection-followup.json` に記録する。
+
+`favorites-list-97dcec.json` と `registry-with-favorites-97dcec.json` は、#654 と本作業を同じ基点で組み合わせた際に既存の厳密な比較記録を維持するための有限な projection 記録。既知の差分を完全一致で戻す用途だけに使い、favorites の製品コード・現在の台帳状態をこの PR で変更するものではない。総括が4本合成で必要性を検証した記録を、そのまま同梱する。

@@ -6,7 +6,7 @@ import { MiRegistryItem, MiUser } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { RegistryIdentity, RegistryPorts, RegistryRow } from '../../modules/registry/public.js';
 
-export function createRegistryStore(manager: EntityManager): Pick<RegistryPorts, 'readActor' | 'find' | 'all' | 'save' | 'remove'> {
+export function createRegistryStore(manager: EntityManager): Pick<RegistryPorts, 'readActor' | 'find' | 'all' | 'keys' | 'save' | 'remove'> {
 	const items = manager.getRepository(MiRegistryItem);
 
 	function query(identity: RegistryIdentity) {
@@ -26,7 +26,13 @@ export function createRegistryStore(manager: EntityManager): Pick<RegistryPorts,
 			return { isSuspended: actor.isSuspended, isModerator: false, isAdministrator: false };
 		},
 		find: identity => query(identity).getMany(),
-		all: userId => items.findBy({ userId }),
+		async all(userId) {
+			const rows = await items.find({ where: { userId }, select: { scope: true, domain: true } });
+			return rows.map(({ scope, domain }) => ({ scope, domain }));
+		},
+		async keys(identity) {
+			return (await query(identity).select('item.key').getMany()).map(item => item.key);
+		},
 		async save(row, existing) {
 			// Registry JSON is an opaque value, not a TypeORM deep-partial object.
 			const value = row.value as MiRegistryItem['value'];

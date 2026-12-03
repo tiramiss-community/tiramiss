@@ -27,7 +27,8 @@ export interface RegistryUpdate {
 export interface RegistryPorts {
 	readActor(userId: string): Promise<AccessFacts>;
 	find(identity: RegistryIdentity): Promise<RegistryRow[]>;
-	all(userId: string): Promise<RegistryRow[]>;
+	all(userId: string): Promise<Pick<RegistryRow, 'scope' | 'domain'>[]>;
+	keys(identity: RegistryIdentity): Promise<string[]>;
 	save(row: RegistryRow, existing: boolean): Promise<void>;
 	remove(identity: RegistryIdentity): Promise<void>;
 	now(): Date;
@@ -113,6 +114,9 @@ export function createRegistry(ports: RegistryPorts) {
 				await ports.remove(identity);
 				return;
 			}
+			if (operation === 'keys') {
+				return ports.keys(identity);
+			}
 			const items = await ports.find(identity);
 			if (operation === 'set') {
 				const existing = items.at(0);
@@ -136,9 +140,6 @@ export function createRegistry(ports: RegistryPorts) {
 					throw new RegistryKeyMissing(operation === 'get-detail');
 				}
 				return operation === 'get' ? item.value : { updatedAt: item.updatedAt.toISOString(), value: item.value };
-			}
-			if (operation === 'keys') {
-				return items.map(item => item.key);
 			}
 			const result: Record<string, unknown> = {};
 			for (const item of items) {

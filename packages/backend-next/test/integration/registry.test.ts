@@ -183,3 +183,33 @@ test('publication rejection preserves the committed write and is diagnosed', asy
 		error.mockRestore();
 	}
 });
+
+test('scope and key listings avoid selecting stored JSON values', async () => {
+	await resources.dataSource.getRepository(MiRegistryItem).insert({ id: 'projection', userId: 'alice', updatedAt: new Date(), key: 'large', scope: ['projection'], domain: null, value: { payload: 'x'.repeat(65536) } as MiRegistryItem['value'] });
+	const queries: string[] = [];
+	const log = vi.spyOn(resources.dataSource.logger, 'logQuery').mockImplementation(query => {
+		queries.push(query);
+	});
+	try {
+		for (const operation of ['scopes-with-domain', 'keys']) {
+			queries.length = 0;
+			const response = await request(operation, { scope: ['projection'] });
+			expect(response.status).toBe(200);
+			const reads = queries.filter(query => query.startsWith('SELECT ') && query.includes('FROM "registry_item"'));
+			expect(reads).toHaveLength(1);
+			const selected = reads[0].split(' FROM ')[0];
+			expect(selected).not.toContain('"value"');
+			expect(selected).not.toContain('"updatedAt"');
+			if (operation === 'keys') {
+				expect(await response.json()).toEqual(['large']);
+				expect(selected).not.toContain('"scope"');
+				expect(selected).not.toContain('"domain"');
+			} else {
+				expect(await response.json()).toContainEqual({ domain: null, scopes: expect.arrayContaining([['projection']]) });
+				expect(selected).not.toContain('"key"');
+			}
+		}
+	} finally {
+		log.mockRestore();
+	}
+});

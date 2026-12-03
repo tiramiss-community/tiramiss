@@ -15,7 +15,7 @@ test('set publishes only after a successful native-domain write', async () => {
 	let fail = true;
 	const application = createRegistry({
 		readActor: async () => ({ isSuspended: false, isModerator: false, isAdministrator: false }),
-		find: async () => [], all: async () => [], remove: async () => {},
+		find: async () => [], all: async () => [], keys: async () => [], remove: async () => {},
 		save: async () => {
 			if (fail) {
 				throw Error('save unavailable');
@@ -41,7 +41,9 @@ test('all registry callbacks reproduce the fixed source sequence, including fail
 	const matches = (row: RegistryRow, identity: object) => Object.entries(identity).every(([key, value]) => JSON.stringify(row[key as keyof RegistryRow]) === JSON.stringify(value));
 	const application = createRegistry({
 		readActor: async () => ({ isSuspended: false, isModerator: false, isAdministrator: false }),
-		find: async identity => rows.filter(row => matches(row, identity)), all: async userId => rows.filter(row => row.userId === userId),
+		find: async identity => rows.filter(row => matches(row, identity)),
+		all: async userId => rows.filter(row => row.userId === userId).map(({ scope, domain }) => ({ scope, domain })),
+		keys: async identity => rows.filter(row => matches(row, identity)).map(item => item.key),
 		save: async (row, existing) => {
 			const operation = existing ? 'update' : 'insert';
 			if (failure === operation) {
