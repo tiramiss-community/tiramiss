@@ -9,7 +9,7 @@ import { roleDefinition, rolePatchColumns } from './role-mapping.js';
 import { appendModerationLog } from './moderation-log.js';
 import { roleSnapshot } from './role-update-audit.js';
 import type { DataSource } from 'typeorm';
-import type { RoleCrudScope } from '../../modules/role/crud.js';
+import type { RoleCrudScope } from '../../modules/role/public.js';
 
 export function createRoleCrudTransactions(source: DataSource, ids: { createdAtFromId(id: string): number; newId(atMs: number): string }) {
 	return createTransactionRunner<RoleCrudScope>(source, (manager, { assertActive }) => {

@@ -14,7 +14,10 @@ beforeAll(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-test.each([0, 1, 65535])('public list with %i roles keeps assignment binds within a constant size', async count => {
+test.each([
+	['public', 0], ['public', 1], ['public', 65535],
+	['admin', 0], ['admin', 1], ['admin', 500],
+] as const)('%s list with %i roles keeps assignment binds within a constant size', async (operation, count) => {
 	const roles = source.getRepository(MiRole);
 	const rows = Array.from({ length: count }, (_, index) => roles.create({
 		id: `role${index}`, name: `role${index}`, description: '', color: null, iconUrl: null,
@@ -23,6 +26,7 @@ test.each([0, 1, 65535])('public list with %i roles keeps assignment binds withi
 		canEditMembersByModerator: false, displayOrder: 0, updatedAt: new Date(atMs), lastUsedAt: new Date(atMs),
 	}));
 	vi.spyOn(roles, 'findBy').mockResolvedValue(rows);
+	vi.spyOn(roles, 'find').mockResolvedValue(rows);
 	const assignments = source.getRepository(MiRoleAssignment);
 	const query = assignments.createQueryBuilder('assignment');
 	const parameterSets: unknown[][] = [];
@@ -30,9 +34,11 @@ test.each([0, 1, 65535])('public list with %i roles keeps assignment binds withi
 		parameterSets.push(query.getQueryAndParameters()[1]);
 		return [];
 	});
+	vi.spyOn(query, 'getCount').mockResolvedValue(0);
 	vi.spyOn(assignments, 'createQueryBuilder').mockReturnValue(query);
 
-	const result = await createRoleShowReader(source.manager, () => atMs).listPublic(atMs);
+	const reader = createRoleShowReader(source.manager, () => atMs);
+	const result = operation === 'public' ? await reader.listPublic(atMs) : await reader.listAdmin(atMs);
 	expect(result).toHaveLength(count);
 	if (count === 0) {
 		expect(parameterSets).toHaveLength(0);

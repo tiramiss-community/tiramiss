@@ -28,6 +28,10 @@ BACKEND_NEXT_TEST_DB_PORT=57414 BACKEND_NEXT_TEST_REDIS_PORT=58414 pnpm --filter
 node scripts/check-shipping.mjs --base bf8bf47206
 ```
 
-実測: build/typecheck PASS、近傍 unit 199件/16 files PASS、実 PG/Redis/listening HTTP 44件/3 files PASS（新規22件を含む）。pg は同一 client の並行 query に既存 deprecation warning を出すが、失敗・skip はない。sandbox 内 pnpm wrapper の home store lock は EROFS のため、検証は同じローカル shim を直接実行し、shipping の pnpm は昇格実行する。初回 red は未実装 endpoint の404、初期 fixture の小数 displayOrder が実 DB の整数制約で500となることも確認し、正常系 fixture を整数にした。
+実測: build/typecheck PASS、近傍 unit 202件/16 files PASS、実 PG/Redis/listening HTTP 44件/3 files PASS（新規22件を含む）。pg は同一 client の並行 query に既存 deprecation warning を出すが、失敗・skip はない。sandbox 内 pnpm wrapper の home store lock は EROFS のため、検証は同じローカル shim を直接実行し、shipping の pnpm は昇格実行する。初回 red は未実装 endpoint の404、初期 fixture の小数 displayOrder が実 DB の整数制約で500となることも確認し、正常系 fixture を整数にした。
+
+既存 Role acceptance 65件/2 files PASS。独立レビューで管理一覧のロールごとの count query を集約クエリへ変更し、公開/管理両方の件数と bind 数の回帰を確認した。初回実装 `8bab703330` の全 unit は6423件成功・既存skip1件/214 files。レビュー修正後は近傍202件と実依存44件、build/typecheckを再実行した。
+
+共有 route assertion と Role helper、対応表の変更は [predecessor.json](predecessor.json) と `scripts/compatibility-inputs/role-crud-414.json` に全 byte の限定差分として登録する。旧 receipt を再測定扱いにせず、既存 projector が固定された前段へ戻せることと未知 drift を拒否することを確認する。広域 root test の初回326件失敗は登録前の共有入力差分。登録後の広域任意 run は時間を要したため途中停止し、影響する current/history checker を選んで再検証する。
 
 本家の full Nest/PG/Redis server・本家の認証全体は測定していない。Role 割当/解除 #313、所属一覧 #351、追加更新経路の全反映比較 #416、親 #181/#114 全体は未完了。既存 show/update の業務処理は共有 snapshot helper の公開以外は変更しない。対応表の責務行は作成・削除の有限範囲として記録し、未実装の割当や既存 update の event 契約を完成扱いしない。
