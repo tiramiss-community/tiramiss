@@ -17,7 +17,6 @@ export function createHealthCheck(resources: {
 }, config: Pick<RuntimeConfig, 'fulltextSearch' | 'meilisearch'>) {
 	const options = config.fulltextSearch?.provider === 'meilisearch' ? config.meilisearch : undefined;
 	const search = options ? new Meilisearch({ host: `${options.ssl ? 'https' : 'http'}://${options.host}:${options.port}`, apiKey: options.apiKey }) : null;
-	const pending = new Set<Promise<unknown>>();
 	return {
 		async check(): Promise<boolean> {
 			const checks = [
@@ -30,14 +29,7 @@ export function createHealthCheck(resources: {
 				...(search ? [() => search.health()] : []),
 			];
 			const probes = checks.map(check => Promise.resolve().then(check));
-			const settled = Promise.allSettled(probes);
-			pending.add(settled);
-			void settled.then(() => pending.delete(settled));
 			return Promise.all(probes).then(() => true, () => false);
-		},
-		async close(): Promise<void> {
-			// A failed probe returns 503 immediately; accepted probes still own resources.
-			await Promise.allSettled([...pending]);
 		},
 	};
 }

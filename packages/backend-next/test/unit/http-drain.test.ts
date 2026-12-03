@@ -53,12 +53,12 @@ test.each(['/healthz', '/healthz/'])('draining rejects a pipelined %s with empty
 	const { connect } = await import('node:net');
 	let entered!: () => void;
 	const started = new Promise<void>(resolve => {
- entered = resolve; 
-});
+		entered = resolve;
+	});
 	let release!: () => void;
 	const pending = new Promise<void>(resolve => {
- release = resolve; 
-});
+		release = resolve;
+	});
 	const app = new Hono().get('/slow', async c => {
 		entered();
 		await pending;
@@ -68,19 +68,19 @@ test.each(['/healthz', '/healthz/'])('draining rejects a pipelined %s with empty
 	const socket = connect((server.address() as { port: number }).port, '127.0.0.1');
 	let output = '';
 	socket.on('data', chunk => {
- output += chunk.toString(); 
-});
+		output += chunk.toString();
+	});
 	const ended = new Promise<void>((resolve, reject) => {
- socket.on('end', resolve); socket.on('error', reject); 
-});
+		socket.on('end', resolve); socket.on('error', reject);
+	});
 	try {
 		socket.write('GET /slow HTTP/1.1\r\nHost: localhost\r\n\r\n');
 		await started;
 		const refused = new Promise<void>(resolve => server.on('request', req => {
- if (req.url === path) {
-resolve();
-} 
-}));
+			if (req.url === path) {
+				resolve();
+			}
+		}));
 		const stopping = closeHttp(server);
 		socket.write(`GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
 		await refused;
@@ -94,7 +94,7 @@ resolve();
 		release();
 		socket.destroy();
 		if (server.listening) {
-await closeHttp(server);
-}
+			await closeHttp(server);
+		}
 	}
 });

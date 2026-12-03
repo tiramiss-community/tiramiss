@@ -485,7 +485,6 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			throw new DiagnosticError('TIMELINES_REDIS_ENDED', {});
 		}
 		const health = createHealthCheck({ dataSource, redis, publisher: rolePublisher, subscriber: internalEvents, timelinesRedis, reactionsRedis }, config);
-		scope.defer(health.close);
 		active = true;
 		return {
 			health: health.check,

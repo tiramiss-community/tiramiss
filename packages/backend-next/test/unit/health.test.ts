@@ -5,23 +5,17 @@
 import { expect, test } from 'vitest';
 import { createHealthCheck } from '../../src/platform/health.js';
 
-test('a failed probe responds immediately while shutdown waits for accepted probes', async () => {
-	let release!: () => void;
-	const pending = new Promise<void>(resolve => {
- release = resolve; 
-});
+test('a rejected probe returns immediately even when another probe stays unsettled', async () => {
+	const pending = new Promise<void>(() => {});
 	const ok = { ping: async () => {} };
-	const health = createHealthCheck({ dataSource: { query: async () => pending }, redis: { ping: async () => {
- throw Error('private-health-marker'); 
-} }, publisher: ok, subscriber: ok, timelinesRedis: ok, reactionsRedis: ok }, {});
-	expect(await health.check()).toBe(false);
-	let closed = false;
-	const closing = health.close().then(() => {
- closed = true; 
-});
-	await Promise.resolve();
-	expect(closed).toBe(false);
-	release();
-	await closing;
-	expect(closed).toBe(true);
+	const health = createHealthCheck({
+		dataSource: { query: async () => pending },
+		redis: { ping: async () => {
+			throw Error('private-health-marker');
+		} },
+		publisher: ok, subscriber: ok, timelinesRedis: ok, reactionsRedis: ok,
+	}, {});
+	for (let attempt = 0; attempt < 3; attempt++) {
+		expect(await health.check()).toBe(false);
+	}
 });

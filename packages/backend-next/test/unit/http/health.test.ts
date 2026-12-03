@@ -18,14 +18,14 @@ test.each([null, 'not-ready', ...targets])('matches pinned upstream empty HTTP r
 	const ready = failure !== 'not-ready';
 	const probe = (name: string) => async () => {
 		if (failure === name) {
-throw Error('private-connection-marker');
-}
+			throw Error('private-connection-marker');
+		}
 	};
 	const checks = Object.fromEntries(targets.map(name => [name, { ping: probe(name), query: probe(name), health: probe(name) }]));
 	const upstream = Fastify();
 	await upstream.register(async server => {
- register.call(checks, server, { value: ready }); 
-}, { prefix: '/healthz' });
+		register.call(checks, server, { value: ready });
+	}, { prefix: '/healthz' });
 	await upstream.ready();
 	try {
 		const reference = await upstream.inject('/healthz/');
@@ -48,8 +48,8 @@ test('checks readiness again when shutdown begins during an accepted probe', asy
 	let ready = true;
 	let release!: (healthy: boolean) => void;
 	const pending = new Promise<boolean>(resolve => {
- release = resolve; 
-});
+		release = resolve;
+	});
 	const response = createHealthHttpApp(() => pending, () => ready).request('/healthz/');
 	ready = false;
 	release(true);
@@ -58,8 +58,8 @@ test('checks readiness again when shutdown begins during an accepted probe', asy
 
 test('suppresses unexpected dependency errors and supports HEAD with empty response', async () => {
 	const app = createHealthHttpApp(async () => {
- throw Error('private-marker'); 
-}, () => true);
+		throw Error('private-marker');
+	}, () => true);
 	for (const method of ['GET', 'HEAD']) {
 		const response = await app.request('/healthz/', { method });
 		expect(response.status).toBe(503);
@@ -73,8 +73,8 @@ test.each(['/healthz', '/healthz/'])('matches Fastify prefix route %s', async pa
 	const checks = Object.fromEntries(targets.map(name => [name, { ping: ok, query: ok, health: ok }]));
 	const upstream = Fastify();
 	await upstream.register(async server => {
- register.call(checks, server, { value: true }); 
-}, { prefix: '/healthz' });
+		register.call(checks, server, { value: true });
+	}, { prefix: '/healthz' });
 	try {
 		const reference = await upstream.inject(path);
 		const response = await createHealthHttpApp(async () => true, () => true).request(path);
@@ -82,11 +82,47 @@ test.each(['/healthz', '/healthz/'])('matches Fastify prefix route %s', async pa
 		expect(response.status).toBe(reference.statusCode);
 		expect(await response.text()).toBe(reference.body);
 	} finally {
- await upstream.close(); 
-}
+		await upstream.close();
+	}
 });
 
 test('not-ready responds without waiting for an outstanding dependency', async () => {
 	const response = await createHealthHttpApp(() => new Promise(() => {}), () => false).request('/healthz/');
 	expect(response.status).toBe(503);
+});
+
+test('literal upstream also leaves a health probe pending until its Redis PING settles', async () => {
+	let release!: () => void;
+	const pending = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	let entered!: () => void;
+	const started = new Promise<void>(resolve => {
+		entered = resolve;
+	});
+	const ok = async () => {};
+	const checks = Object.fromEntries(targets.map(name => [name, { ping: ok, query: ok, health: ok }]));
+	checks.redis.ping = async () => {
+		entered();
+		await pending;
+	};
+	const upstream = Fastify();
+	await upstream.register(async server => {
+		register.call(checks, server, { value: true });
+	}, { prefix: '/healthz' });
+	let responded = false;
+	const request = upstream.inject('/healthz/').then(response => {
+		responded = true;
+		return response;
+	});
+	try {
+		await started;
+		await Promise.resolve();
+		expect(responded).toBe(false);
+		release();
+		expect((await request).statusCode).toBe(200);
+	} finally {
+		release();
+		await upstream.close();
+	}
 });
