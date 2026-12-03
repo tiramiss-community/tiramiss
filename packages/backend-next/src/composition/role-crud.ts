@@ -5,6 +5,7 @@
 import { createRoleCrud } from '../modules/role/public.js';
 import { createRoleCrudTransactions } from '../platform/database/role-crud.js';
 import { createRoleShowReader } from '../platform/database/role-show.js';
+import { readFromPrimary } from '../platform/database/primary-read.js';
 import { readRoleAuthorizationFacts } from '../platform/database/role-authorization-facts.js';
 import { roleSnapshot } from '../platform/database/role-update-audit.js';
 import type { DataSource } from 'typeorm';
@@ -18,7 +19,7 @@ export function createRoleCrudApplication(parts: {
 }) {
 	return createRoleCrud({
 		transactions: createRoleCrudTransactions(parts.dataSource, parts.ids),
-		authorizationFacts: { read: id => readRoleAuthorizationFacts(parts.dataSource.manager, id, parts.ids.createdAtFromId) },
+		authorizationFacts: { read: id => readFromPrimary(parts.dataSource, manager => readRoleAuthorizationFacts(manager, id, parts.ids.createdAtFromId)) },
 		roles: createRoleShowReader(parts.dataSource.manager, parts.ids.createdAtFromId),
 		changes: parts.changes,
 		publish: (type, role) => parts.publishInternalEvent(type, roleSnapshot(role)),

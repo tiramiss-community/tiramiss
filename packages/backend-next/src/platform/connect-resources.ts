@@ -225,6 +225,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			lazyConnect: true,
 			enableOfflineQueue: false,
 			connectTimeout: config.processes.startupTimeoutMs,
+			// 応答の止まった通知接続は、既存の必須接続喪失として終了させる。
+			socketTimeout: config.processes.startupTimeoutMs,
 			retryStrategy: () => null,
 			maxRetriesPerRequest: 0,
 		});

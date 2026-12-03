@@ -37,3 +37,15 @@ node scripts/check-shipping.mjs --base bf8bf47206
 並行する #654 favorites 一覧との共有ルートは [with-favorites-654.json](with-favorites-654.json) で固定 `d2a4cf4be4` の favorite-only 入力へ戻せる。既存 favorite-only→bf8 の限定記録も同梱し、単独と合成の両入力、未知 drift 拒否を32件の関係 checkerで確認した。これは #654 の製品動作の新たな測定ではない。
 
 本家の full Nest/PG/Redis server・本家の認証全体は測定していない。Role 割当/解除 #313、所属一覧 #351、追加更新経路の全反映比較 #416、親 #181/#114 全体は未完了。既存 show/update の業務処理は共有 snapshot helper の公開以外は変更しない。対応表の責務行は作成・削除の有限範囲として記録し、未実装の割当や既存 update の event 契約を完成扱いしない。
+
+## Web レビュー追補（2026-12-03）
+
+管理一覧の認可読取を既存 `readFromPrimary` へ接続した。`role-crud-primary.test.ts` は二つの実 PG データベースで遅延した replica snapshot を明示的に模擬し、有効な moderator の許可と、primary で割当削除後の拒否を確認する。primary pool を1接続に制限し、拒否後も次の query が使えることを確認する。物理 standby の replay 停止を測定した結果ではない。
+
+既存の専用 `rolePublisher` に `socketTimeout = processes.startupTimeoutMs` を指定した。`maxRetriesPerRequest: 0` は再試行回数だけを制限し、応答のない生存 TCP の待機を制限しないためである。タイムアウト時は socket を閉じ、既存の必須接続喪失 `ROLE_PUBLISHER_ENDED` へ渡す。独自の永続再試行や成功保証を追加せず、結果不明の DB 操作を再実行しない。
+
+この publisher は role material 通知、`publishInternalEvent`、posting stream を共有するため、接続上の全 pending command が同じ既存設定の期限を使う。subscriber と general Redis の設定は変更しない。単なる Promise のタイマー競争で接続と pending command を残さず、既存の接続解放契約を使う。
+
+`role-publish-timeout.test.ts` は実 Redis への TCP proxy を使い、接続確認後の PUBLISH の返信だけを破棄する。listening HTTP の作成・更新・削除が期限後も200/204を返し、確定した Role/監査が一度だけ残ること、自プロセスの無効化が行われること、既存の接続喪失診断と全 proxy socket の解放を確認する。修正前は3操作とも2秒後も pending であった。正常な停止・初期接続の近傍回帰は `resources.test.ts` も実行する。
+
+実測: 新規4件（primary1・timeout3）PASS、既存 resources/Role CRUD と合わせ43件/4 files PASS、build/typecheck と変更 lint、unit209件/17 files、既存Role acceptance65件、子プロセス接続寿命13件も PASS。合意した shared inventory baseline `10d9d17619` は通常 merge し、entity:role と entity:reversi_game はその既存 #295/#471 の共通行を維持する。#414 の3 API と CRUD event/audit の責務行だけを今回の根拠へ結ぶ。
