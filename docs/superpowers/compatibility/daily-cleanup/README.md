@@ -40,3 +40,7 @@ BACKEND_NEXT_TEST_DB_PORT=55454 BACKEND_NEXT_TEST_REDIS_PORT=56394 pnpm --filter
 chart清掃・remote清掃・Reversi対局本体・他system handlerは本Issueの成果へ含めない。#199/#114や本番切替#139の完了ではない。9 scheduler全体や`system`残payloadの切替適否は引き続き既存担当へ残す。`schemaVersion`、背景失敗の診断と停止時drainは新runtimeの既存運用へ接続する差異であり、通常の更新対象と待機順を変えない。
 
 [predecessor.json](predecessor.json) は今回の共有入力変更だけを可逆に記録し、以前の比較receiptのbytes/hashを保持する。過去の実測を最新実装の測定へ付け替えない。
+
+## CI後のworker組み立てテスト追補
+
+最初のCIは既存のworker登録順を固定した2テストだけが失敗した（6,466成功・1skip）。通常workerの処理は変更せず、登録名とqueueの集合で確認するようにし、systemの正常close後だけdaily drainを待つ単体検証を追加した。[追補の入力と実測](composition-followup.json) にworker組み立て・startup・dailyの45成功とtypecheckを保存する。元の89/48/3件のreceiptは維持する。

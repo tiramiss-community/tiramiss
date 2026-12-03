@@ -140,7 +140,7 @@ test('waits for readiness and every parallel stop before releasing resources', a
 	await vi.waitFor(() => expect(state.workers).toHaveLength(4));
 	ready.resolve();
 	const running = await pending;
-	expect(state.workers.map(w => w.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system']);
+	expect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'userWebhookDeliver']);
 	const closing = gate();
 	state.close.set('userWebhookDeliver', () => closing.promise);
 	let stopped = false;

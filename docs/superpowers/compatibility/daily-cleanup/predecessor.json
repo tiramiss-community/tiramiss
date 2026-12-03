@@ -214,6 +214,47 @@
 				}
 			]
 		},
+		"packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+			"previousSha256": "150613d3709159220267a498b7e1ffe678cf2e411bb403a858b3fc15c0a589b4",
+			"currentSha256": "67386b41d97ed65b9dc10f967e64ba82f560af480793254e96a4f1d22eb0eaa4",
+			"patches": [
+				{
+					"offset": 616,
+					"previous": "\thandle: vi.fn(), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n\tclosed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification']),\n",
+					"insert": "\thandle: vi.fn(), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n\tclosed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),\n"
+				},
+				{
+					"offset": 1340,
+					"previous": "",
+					"insert": "vi.mock('../../../src/composition/daily-cleanup-job.js', () => ({ createDailyCleanupHandler: () => ({ process: async () => {}, idle: state.cleanupIdle }) }));\n"
+				},
+				{
+					"offset": 2658,
+					"previous": "\tstate.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification']);\n",
+					"insert": "\tstate.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']);\n"
+				},
+				{
+					"offset": 2758,
+					"previous": "test('registers three defaults and two named system handlers before starting and waits for readiness', async () => {\n",
+					"insert": "test('registers three defaults and three named system handlers before starting and waits for readiness', async () => {\n"
+				},
+				{
+					"offset": 3258,
+					"previous": "\texpect(state.handle.mock.calls.map(([definition]) => definition.options.queue.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system', 'system']);\n\tfor (const call of state.handle.mock.calls.slice(0, 3)) {\n\t\texpect(call[2]).toEqual({ defaultForQueue: true });\n",
+					"insert": "\tconst handlers = new Map(state.handle.mock.calls.map(([definition, , options]) => [definition.name, { queue: definition.options.queue.name, options }]));\n\texpect(handlers.size).toBe(6);\n\tfor (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {\n\t\texpect(handlers.get(name)).toEqual({ queue: name, options: { defaultForQueue: true } });\n"
+				},
+				{
+					"offset": 3621,
+					"previous": "\texpect(state.handle.mock.calls[3][0].name).toBe('archiveAnnouncement');\n\texpect(state.handle.mock.calls[3][2]).toBeUndefined();\n\texpect(state.handle.mock.calls[4][0].name).toBe('cleanRemoteNotes');\n\texpect(state.handle.mock.calls[4][2]).toBeUndefined();\n",
+					"insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean']) {\n\t\texpect(handlers.get(name)).toEqual({ queue: 'system', options: undefined });\n\t}\n"
+				},
+				{
+					"offset": 7590,
+					"previous": "",
+					"insert": "\n\ntest('stop waits for daily cleanup drain after the system worker closes', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tlet release!: () => void;\n\tstate.cleanupIdle.mockImplementationOnce(async () => {\n\t\tawait new Promise<void>(resolve => {\n\t\t\trelease = resolve;\n\t\t});\n\t});\n\tlet stopped = false;\n\tconst pending = stop().then(() => {\n\t\tstopped = true;\n\t});\n\tawait vi.waitFor(() => expect(state.cleanupIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\tawait pending;\n\texpect(stopped).toBe(true);\n});\n\ntest('failed system worker close does not drain cleanup against an active handler', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tstate.closed.delete('system');\n\tstate.stop.mockRejectedValueOnce(new Error('system close'));\n\tawait expect(stop()).rejects.toBeInstanceOf(AggregateError);\n\texpect(state.cleanupIdle).not.toHaveBeenCalled();\n});\n"
+				}
+			]
+		},
 		"packages/backend-next/test/unit/config.test.ts": {
 			"previousSha256": "1bae2a4cac2809c72b80c54427b82a26496df0417d515f258bae513370858a42",
 			"currentSha256": "c928738832882938d754e4a3816a4cdf8e4ad72be9fb795f1276ecab2758fe1a",
@@ -222,6 +263,17 @@
 					"offset": 12807,
 					"previous": "",
 					"insert": "\n test.each([undefined, 0, -1, 123])('daily cleanup antenna threshold keeps upstream default/disable semantics: %s', async threshold => {\n  const file = await configFrom({ url: 'https://example.test', port: 3000, db: { host: 'localhost', port: 5432 }, redis: { host: 'localhost', port: 6379 }, deactivateAntennaThreshold: threshold });\n  const loaded = await loadConfig({ configFile: file, env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });\n  expect(loaded.deactivateAntennaThreshold).toBe(threshold ?? 7 * 86400000);\n });\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/worker-startup.test.ts": {
+			"previousSha256": "d898ed849b4c1193fcb0762ae6042c2ec59cf600141f3f4a6ff86311b84d3af9",
+			"currentSha256": "bfa8f1156af52e878c66f9e0d0d1d47fe8593bce1dace831c3a402fe05a760ed",
+			"patches": [
+				{
+					"offset": 6061,
+					"previous": "\texpect(state.workers.map(w => w.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system']);\n",
+					"insert": "\texpect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'userWebhookDeliver']);\n"
 				}
 			]
 		}

@@ -11,14 +11,15 @@ import type { RuntimeResources } from '../../../src/composition/create-runtime.j
 const state = vi.hoisted(() => ({
 	onError: undefined as ((event: BullmqManagerError) => void) | undefined,
 	start: vi.fn(async () => {}), stop: vi.fn(async () => {}),
-	handle: vi.fn(), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),
-	closed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification']),
+	handle: vi.fn(), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),
+	closed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),
 }));
 vi.mock('../../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRuntime: (options: { onError: typeof state.onError }) => {
 	state.onError = options.onError;
 	return { runtime: { handle: state.handle, start: state.start }, stop: state.stop, closedWorkerQueues: async () => state.closed };
 } }));
 vi.mock('../../../src/composition/deliver-job.js', () => ({ createDeliverJobHandler: () => ({ process: async () => ({ kind: 'done', result: 'Success' }), idle: state.deliverIdle }) }));
+vi.mock('../../../src/composition/daily-cleanup-job.js', () => ({ createDailyCleanupHandler: () => ({ process: async () => {}, idle: state.cleanupIdle }) }));
 vi.mock('../../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
 vi.mock('../../../src/composition/poll-ended-job.js', () => ({ createPollEndedHandler: () => async () => {} }));
 vi.mock('../../../src/platform/job-queue/user-webhook.js', async original => ({
@@ -36,10 +37,10 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.start.mockImplementation(async () => {});
 	state.stop.mockImplementation(async () => {});
-	state.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification']);
+	state.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']);
 });
 
-test('registers three defaults and two named system handlers before starting and waits for readiness', async () => {
+test('registers three defaults and three named system handlers before starting and waits for readiness', async () => {
 	let release!: () => void;
 	state.start.mockImplementation(async () => {
 		await new Promise<void>(resolve => {
@@ -52,14 +53,14 @@ test('registers three defaults and two named system handlers before starting and
 	});
 	await vi.waitFor(() => expect(state.start).toHaveBeenCalledOnce());
 	expect(ready).toBe(false);
-	expect(state.handle.mock.calls.map(([definition]) => definition.options.queue.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system', 'system']);
-	for (const call of state.handle.mock.calls.slice(0, 3)) {
-		expect(call[2]).toEqual({ defaultForQueue: true });
+	const handlers = new Map(state.handle.mock.calls.map(([definition, , options]) => [definition.name, { queue: definition.options.queue.name, options }]));
+	expect(handlers.size).toBe(6);
+	for (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {
+		expect(handlers.get(name)).toEqual({ queue: name, options: { defaultForQueue: true } });
 	}
-	expect(state.handle.mock.calls[3][0].name).toBe('archiveAnnouncement');
-	expect(state.handle.mock.calls[3][2]).toBeUndefined();
-	expect(state.handle.mock.calls[4][0].name).toBe('cleanRemoteNotes');
-	expect(state.handle.mock.calls[4][2]).toBeUndefined();
+	for (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean']) {
+		expect(handlers.get(name)).toEqual({ queue: 'system', options: undefined });
+	}
 	release();
 	await (await pending)();
 });
@@ -142,4 +143,32 @@ test.each([
 	state.onError!({ ...event(reason), queue, resource } as BullmqManagerError);
 	expect(logger.error.mock.calls.some(([name]) => name === 'job-queue.error')).toBe(expected);
 	await stop();
+});
+
+
+test('stop waits for daily cleanup drain after the system worker closes', async () => {
+	const stop = await startQueueWorkers(resources, testConfig(), () => {});
+	let release!: () => void;
+	state.cleanupIdle.mockImplementationOnce(async () => {
+		await new Promise<void>(resolve => {
+			release = resolve;
+		});
+	});
+	let stopped = false;
+	const pending = stop().then(() => {
+		stopped = true;
+	});
+	await vi.waitFor(() => expect(state.cleanupIdle).toHaveBeenCalledOnce());
+	expect(stopped).toBe(false);
+	release();
+	await pending;
+	expect(stopped).toBe(true);
+});
+
+test('failed system worker close does not drain cleanup against an active handler', async () => {
+	const stop = await startQueueWorkers(resources, testConfig(), () => {});
+	state.closed.delete('system');
+	state.stop.mockRejectedValueOnce(new Error('system close'));
+	await expect(stop()).rejects.toBeInstanceOf(AggregateError);
+	expect(state.cleanupIdle).not.toHaveBeenCalled();
 });

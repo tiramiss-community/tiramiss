@@ -42,3 +42,15 @@ test('daily cleanup preserves exact historical inputs without accepting later dr
   assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
  }
 });
+
+test('daily cleanup worker composition followup binds test-only corrections and drain checks', () => {
+ const receipt = JSON.parse(read(directory + 'composition-followup.json'));
+ assert.equal(receipt.runtimeChanged, false);
+ for (const [path, expected] of Object.entries(receipt.inputSha256)) assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+ assert.deepEqual(receipt.runs.map(row => row.testCount), [45, null]);
+ for (const run of receipt.runs) {
+  assert.equal(run.status, 'PASS'); assert.equal(run.exitCode, 0);
+  const bytes = read(run.log); assert.equal(hash(bytes), run.logSha256);
+  if (run.testCount !== null) assert.match(bytes.toString(), /Tests\s+45 passed/);
+ }
+});
