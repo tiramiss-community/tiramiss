@@ -29,3 +29,7 @@ source helperは既存hash付きservice/channel/packerからliteral methodをAST
 process試験は通常ビルドのHTTP子を起動し、実WS着手後にSIGTERM/終了0、Redisのログと期限保持、停止中の期限切れ→再起動後claim→DB終局を観測する。別ケースで双方ready直後にSIGTERMし、再起動後3.2秒待っても開始しないことを確認する。開始待ちはプロセス内timer、手番期限はRedis keyという本家sourceの区別を通常プロセスで確かめる。本家full childとの直接停止比較ではない。既存#472の実3秒開始・disconnect後の継続比較と区別する。本家の空disposeを模倣せず既存shutdown契約へつなぎ、future startを解除し受理済commandと非待機cache/publicationをdrainする。永続timer/強い停止復旧は追加しない。
 
 `current-evidence.json`は今回の測定入力を固定する。`predecessor.json`とdescriptorは共有入力の厳密な差分だけを歴史的hashへ投影し、過去の測定receiptは更新しない。追加channel比較・清掃定期起動と全ゲーム領域の残責任を維持する。
+
+## CI route inventory correction
+
+最新CIの広域unitは6452成功・1失敗・1skipで、既存のHTTP compositionの全route期待値に新規 `reversi/surrender` が欠けていた。ローカルでも同じ1失敗/20成功を再現し、期待routeとguest資格拒否の検査だけを追加した。修正後はcomposition **21件**＋Reversi **40件**が成功。runtimeと固定sourceは変更せず、既存の94 integration/2 process測定を保持する。R2 receiptをhistoryへ保存し、追加のroute-test hashとbaseline09からの厳密projectionを接続した。
