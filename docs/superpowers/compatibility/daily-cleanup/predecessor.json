@@ -1,0 +1,303 @@
+{
+	"baseline": "09b3872d9e",
+	"files": {
+		"docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+			"previousSha256": "a77ed3d796277b47a3aa7de58424c2c9e3d45987f3b8b027ef8d704c6990d65f",
+			"currentSha256": "8e375abf8216ace33e9f4139e12b4c8b2e36943eab701adc36e125ace3afa333",
+			"patches": [
+				{
+					"offset": 55347,
+					"previous": "    {\"id\": \"config:deactivateAntennaThreshold\", \"kind\": \"config\", \"name\": \"deactivateAntennaThreshold\", \"source\": \"packages/backend/src/config.ts\", \"line\": 119, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"本家設定・運用入口の互換（#138）\"},\n",
+					"insert": "    {\"id\": \"config:deactivateAntennaThreshold\", \"kind\": \"config\", \"name\": \"deactivateAntennaThreshold\", \"source\": \"packages/backend/src/config.ts\", \"line\": 119, \"domain\": \"operations\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\", \"implementation\": [\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\", \"packages/backend-next/src/platform/database/daily-cleanup.ts\", \"packages/backend-next/src/platform/database/reversi-cleanup.ts\", \"packages/backend-next/src/composition/daily-cleanup-job.ts\", \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\", \"packages/backend-next/src/platform/connect-resources.ts\", \"packages/backend-next/src/composition/queue-workers.ts\"], \"verification\": [\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\", \"packages/backend-next/test/integration/daily-cleanup.test.ts\", \"packages/backend-next/test/processes/daily-cleanup.test.ts\", \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"], \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				},
+				{
+					"offset": 482438,
+					"previous": "    {\"id\": \"responsibility:job-processors:17\", \"kind\": \"responsibility\", \"name\": \"定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃\", \"source\": \"packages/backend/src/queue/processors/CleanProcessorService.ts\", \"line\": 46, \"domain\": \"maintenance\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}},\n",
+					"insert": "    {\"id\": \"responsibility:job-processors:17\", \"kind\": \"responsibility\", \"name\": \"定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃\", \"source\": \"packages/backend/src/queue/processors/CleanProcessorService.ts\", \"line\": 46, \"domain\": \"maintenance\", \"status\": \"verified\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\", \"packages/backend-next/src/platform/database/daily-cleanup.ts\", \"packages/backend-next/src/platform/database/reversi-cleanup.ts\", \"packages/backend-next/src/composition/daily-cleanup-job.ts\", \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\", \"packages/backend-next/src/platform/connect-resources.ts\", \"packages/backend-next/src/composition/queue-workers.ts\"], \"verification\": [\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\", \"packages/backend-next/test/integration/daily-cleanup.test.ts\", \"packages/backend-next/test/processes/daily-cleanup.test.ts\", \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"], \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\", \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/contracts.json": {
+			"previousSha256": "ebc8856fc4947fb49b49408145c7d1009e9b81db28ea8137dcc3bd8954f8377d",
+			"currentSha256": "af3850940e54ae97dbc6148327040c480ef4bad2152d3a3a7ca480065069362b",
+			"patches": [
+				{
+					"offset": 377287,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"config:deactivateAntennaThreshold\",\"kind\":\"config\",\"name\":\"deactivateAntennaThreshold\",\"source\":\"packages/backend/src/config.ts\",\"line\":119,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"本家設定・運用入口の互換（#138）\"},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"config:deactivateAntennaThreshold\",\"kind\":\"config\",\"name\":\"deactivateAntennaThreshold\",\"source\":\"packages/backend/src/config.ts\",\"line\":119,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\"implementation\":[\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\"packages/backend-next/src/composition/daily-cleanup-job.ts\",\"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/queue-workers.ts\"],\"verification\":[\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\"packages/backend-next/test/integration/daily-cleanup.test.ts\",\"packages/backend-next/test/processes/daily-cleanup.test.ts\",\"packages/backend-next/test/helpers/daily-cleanup-source.ts\"],\"evidenceRevision\":\"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				},
+				{
+					"offset": 556973,
+					"previous": "    {\"name\":\"clean\",\"scope\":\"(module)\",\"line\":178,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:178\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"maintenance\",\"status\":\"not_implemented\"},\n",
+					"insert": "    {\"name\":\"clean\",\"scope\":\"(module)\",\"line\":178,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:178\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"maintenance\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\"packages/backend-next/src/composition/daily-cleanup-job.ts\",\"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/queue-workers.ts\"],\"verification\":[\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\"packages/backend-next/test/integration/daily-cleanup.test.ts\",\"packages/backend-next/test/processes/daily-cleanup.test.ts\",\"packages/backend-next/test/helpers/daily-cleanup-source.ts\"],\"note\":\"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\"evidenceRevision\":\"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				},
+				{
+					"offset": 710356,
+					"previous": "    {\"id\":\"processor:Clean\",\"name\":\"Clean\",\"source\":\"packages/backend/src/queue/processors/CleanProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"maintenance\",\"status\":\"not_implemented\"},\n",
+					"insert": "    {\"id\":\"processor:Clean\",\"name\":\"Clean\",\"source\":\"packages/backend/src/queue/processors/CleanProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"maintenance\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\"packages/backend-next/src/composition/daily-cleanup-job.ts\",\"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/queue-workers.ts\"],\"verification\":[\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\"packages/backend-next/test/integration/daily-cleanup.test.ts\",\"packages/backend-next/test/processes/daily-cleanup.test.ts\",\"packages/backend-next/test/helpers/daily-cleanup-source.ts\"],\"note\":\"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\"evidenceRevision\":\"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				},
+				{
+					"offset": 926130,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:job-processors:17\",\"kind\":\"responsibility\",\"name\":\"定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃\",\"source\":\"packages/backend/src/queue/processors/CleanProcessorService.ts\",\"line\":46,\"domain\":\"maintenance\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"responsibility:job-processors:17\",\"kind\":\"responsibility\",\"name\":\"定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃\",\"source\":\"packages/backend/src/queue/processors/CleanProcessorService.ts\",\"line\":46,\"domain\":\"maintenance\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\"packages/backend-next/src/composition/daily-cleanup-job.ts\",\"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/queue-workers.ts\"],\"verification\":[\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\"packages/backend-next/test/integration/daily-cleanup.test.ts\",\"packages/backend-next/test/processes/daily-cleanup.test.ts\",\"packages/backend-next/test/helpers/daily-cleanup-source.ts\"],\"note\":\"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\"evidenceRevision\":\"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				},
+				{
+					"offset": 1224834,
+					"previous": "    {\"name\":\"clean\",\"pattern\":\"0 0 * * *\",\"line\":71,\"id\":\"schedule:clean\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"maintenance\",\"status\":\"not_implemented\"},\n",
+					"insert": "    {\"name\":\"clean\",\"pattern\":\"0 0 * * *\",\"line\":71,\"id\":\"schedule:clean\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"maintenance\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/daily-cleanup.ts\",\"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\"packages/backend-next/src/composition/daily-cleanup-job.ts\",\"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/queue-workers.ts\"],\"verification\":[\"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\"packages/backend-next/test/integration/daily-cleanup.test.ts\",\"packages/backend-next/test/processes/daily-cleanup.test.ts\",\"packages/backend-next/test/helpers/daily-cleanup-source.ts\"],\"note\":\"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\"evidenceRevision\":\"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"},\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/contracts.md": {
+			"previousSha256": "b3e43cd376d74fbc8e8f696832cecbf6f7ba3a9428f92e74e376f8f057dee087",
+			"currentSha256": "df944935dbcd01008184ba169250b47b47c348a20aa1d106080171122c121e48",
+			"patches": [
+				{
+					"offset": 405530,
+					"previous": "| deactivateAntennaThreshold | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/config.ts#L119)  | — |\n",
+					"insert": "| deactivateAntennaThreshold | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/config.ts#L119)  | [daily-cleanup.ts](../../../../packages/backend-next/src/modules/maintenance/daily-cleanup.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/database/daily-cleanup.ts) / [reversi-cleanup.ts](../../../../packages/backend-next/src/platform/database/reversi-cleanup.ts) / [daily-cleanup-job.ts](../../../../packages/backend-next/src/composition/daily-cleanup-job.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/job-queue/daily-cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/integration/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/processes/daily-cleanup.test.ts) / [daily-cleanup-source.ts](../../../../packages/backend-next/test/helpers/daily-cleanup-source.ts) / 証跡参照revision: `0ca5594a6cd9bc309a58deea3621b5032a2b6883` |\n"
+				},
+				{
+					"offset": 581805,
+					"previous": "| clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L178)  | — |\n",
+					"insert": "| clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L178)  | [daily-cleanup.ts](../../../../packages/backend-next/src/modules/maintenance/daily-cleanup.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/database/daily-cleanup.ts) / [reversi-cleanup.ts](../../../../packages/backend-next/src/platform/database/reversi-cleanup.ts) / [daily-cleanup-job.ts](../../../../packages/backend-next/src/composition/daily-cleanup-job.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/job-queue/daily-cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/integration/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/processes/daily-cleanup.test.ts) / [daily-cleanup-source.ts](../../../../packages/backend-next/test/helpers/daily-cleanup-source.ts) / 証跡参照revision: `0ca5594a6cd9bc309a58deea3621b5032a2b6883` |\n"
+				},
+				{
+					"offset": 746216,
+					"previous": "| Clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanProcessorService.ts#L1)  | — |\n",
+					"insert": "| Clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanProcessorService.ts#L1)  | [daily-cleanup.ts](../../../../packages/backend-next/src/modules/maintenance/daily-cleanup.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/database/daily-cleanup.ts) / [reversi-cleanup.ts](../../../../packages/backend-next/src/platform/database/reversi-cleanup.ts) / [daily-cleanup-job.ts](../../../../packages/backend-next/src/composition/daily-cleanup-job.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/job-queue/daily-cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/integration/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/processes/daily-cleanup.test.ts) / [daily-cleanup-source.ts](../../../../packages/backend-next/test/helpers/daily-cleanup-source.ts) / 証跡参照revision: `0ca5594a6cd9bc309a58deea3621b5032a2b6883` |\n"
+				},
+				{
+					"offset": 980745,
+					"previous": "| 定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃（監査: 曖昧） | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanProcessorService.ts#L46)  | — |\n",
+					"insert": "| 定期クリーン: IP履歴90日削除・無使用アンテナ停止・期限切れロール割当削除・Reversi古い対局清掃（監査: 曖昧） | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanProcessorService.ts#L46)  | [daily-cleanup.ts](../../../../packages/backend-next/src/modules/maintenance/daily-cleanup.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/database/daily-cleanup.ts) / [reversi-cleanup.ts](../../../../packages/backend-next/src/platform/database/reversi-cleanup.ts) / [daily-cleanup-job.ts](../../../../packages/backend-next/src/composition/daily-cleanup-job.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/job-queue/daily-cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/integration/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/processes/daily-cleanup.test.ts) / [daily-cleanup-source.ts](../../../../packages/backend-next/test/helpers/daily-cleanup-source.ts) / 証跡参照revision: `0ca5594a6cd9bc309a58deea3621b5032a2b6883` |\n"
+				},
+				{
+					"offset": 1294304,
+					"previous": "| clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L71)  | — |\n",
+					"insert": "| clean | [import/export・移動/削除・保守ジョブ](README.md#domain-maintenance) / [#199](https://github.com/tiramiss-community/tiramiss/issues/199) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L71)  | [daily-cleanup.ts](../../../../packages/backend-next/src/modules/maintenance/daily-cleanup.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/database/daily-cleanup.ts) / [reversi-cleanup.ts](../../../../packages/backend-next/src/platform/database/reversi-cleanup.ts) / [daily-cleanup-job.ts](../../../../packages/backend-next/src/composition/daily-cleanup-job.ts) / [daily-cleanup.ts](../../../../packages/backend-next/src/platform/job-queue/daily-cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/integration/daily-cleanup.test.ts) / [daily-cleanup.test.ts](../../../../packages/backend-next/test/processes/daily-cleanup.test.ts) / [daily-cleanup-source.ts](../../../../packages/backend-next/test/helpers/daily-cleanup-source.ts) / 証跡参照revision: `0ca5594a6cd9bc309a58deea3621b5032a2b6883` |\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/domains.json": {
+			"previousSha256": "275cccdb7c596aa7027d681487c6a25d1cd1ad4ca26e8cabd5bc53f7c198b8f8",
+			"currentSha256": "ad6cd55b2a7b19d1ad9d23091f9242c7e64016ccf5702647dd751a021a3a7285",
+			"patches": [
+				{
+					"offset": 465555,
+					"previous": "",
+					"insert": "    \"config:deactivateAntennaThreshold\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\n        \"packages/backend-next/src/composition/daily-cleanup-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/integration/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"\n      ],\n      \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\n      \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"\n    },\n    \"job:packages/backend/src/queue/QueueProcessorService.ts:178\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\n        \"packages/backend-next/src/composition/daily-cleanup-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/integration/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"\n      ],\n      \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\n      \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"\n    },\n    \"processor:Clean\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\n        \"packages/backend-next/src/composition/daily-cleanup-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/integration/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"\n      ],\n      \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\n      \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"\n    },\n    \"responsibility:job-processors:17\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\n        \"packages/backend-next/src/composition/daily-cleanup-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/integration/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"\n      ],\n      \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\n      \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"\n    },\n    \"schedule:clean\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/maintenance/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/database/reversi-cleanup.ts\",\n        \"packages/backend-next/src/composition/daily-cleanup-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/daily-cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/maintenance/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/integration/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/daily-cleanup.test.ts\",\n        \"packages/backend-next/test/helpers/daily-cleanup-source.ts\"\n      ],\n      \"note\": \"#514: fixed literal source methods/constructor compared with real PG four sets and Redis midnight scheduler; strict thresholds, nonexpiring/started preservation, awaited Role failure/retry and three nonawaited operations drained on normal worker SIGTERM. Antenna threshold defaults 7d and <=0 disables. Scoped method/DI/clock/other-scheduler doubles; other system jobs and cutover #526/#139 remain unfinished.\",\n      \"evidenceRevision\": \"0ca5594a6cd9bc309a58deea3621b5032a2b6883\"\n    },\n"
+				}
+			]
+		},
+		"packages/backend-next/src/composition/queue-workers.ts": {
+			"previousSha256": "a5884b055b4105723576927a376b4c9a157f55b5a284acbdd69a26c0b83f8f64",
+			"currentSha256": "ce57392bbc6cf1641613cae0fd34d0b1b39ad6543ba91fe1166d49b504c5f50b",
+			"patches": [
+				{
+					"offset": 103,
+					"previous": "",
+					"insert": "import { createDailyCleanupHandler } from './daily-cleanup-job.js';\nimport { createDailyCleanupProcessor } from '../platform/job-queue/daily-cleanup.js';\n"
+				},
+				{
+					"offset": 3571,
+					"previous": "",
+					"insert": "\t\tconst cleanup = createDailyCleanupHandler(resources, config);\n\t\tdrains.set('system', cleanup.idle);\n\t\towner.runtime.handle(definitions.clean, createDailyCleanupProcessor(cleanup.process, resources.logger));\n"
+				}
+			]
+		},
+		"packages/backend-next/src/config/load-config.ts": {
+			"previousSha256": "7c96b45645da7acda69ea62642b00243e3eb506d21fdd5cfacef2a70a9502cb8",
+			"currentSha256": "1a3a58519a39ce7dc63bd8582aec7d6ab3f385cbedc9c2ab65176f3984c47287",
+			"patches": [
+				{
+					"offset": 8217,
+					"previous": "",
+					"insert": "\t\tdeactivateAntennaThreshold: source.deactivateAntennaThreshold == null ? 7 * 86400000 : number(source.deactivateAntennaThreshold, 'deactivateAntennaThreshold'),\n"
+				}
+			]
+		},
+		"packages/backend-next/src/config/types.ts": {
+			"previousSha256": "6d849d52329e1ce33919e82fd5a543ac7ca803c69ce20c9391a588b8d6ecf37b",
+			"currentSha256": "c6e6ca03d93f22b7cf356953d064e825819cfbc7331fff0e3005b6a27e448d28",
+			"patches": [
+				{
+					"offset": 1484,
+					"previous": "",
+					"insert": "\tdeactivateAntennaThreshold?: number;\n"
+				}
+			]
+		},
+		"packages/backend-next/src/modules/maintenance/public.ts": {
+			"previousSha256": "625f4ec23b048d62b2f43835b54a098ec80c68061497149987343e12c09ae4a5",
+			"currentSha256": "01282ca4289804ce28b23715431b5e7237425439c50bb727eedcf8fee8bd47b3",
+			"patches": [
+				{
+					"offset": 5395,
+					"previous": "",
+					"insert": "\nexport { createDailyCleanup } from './daily-cleanup.js';\nexport type { DailyCleanupDependencies } from './daily-cleanup.js';\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/connect-resources.ts": {
+			"previousSha256": "1ff30821f5af4e4957d729a12314584debdd913cfceb541f33de8efd16cdc304",
+			"currentSha256": "7e6453f9cfa5c22ee859b190189f8daa6350862ada67299c31f72b00baaad7e4",
+			"patches": [
+				{
+					"offset": 103,
+					"previous": "",
+					"insert": "import { CLEAN, dailyCleanupSchedule, dailyCleanupJob } from './job-queue/daily-cleanup.js';\n"
+				},
+				{
+					"offset": 13153,
+					"previous": "",
+					"insert": "\t\t\tawait producer.queue(definitions.clean.options.queue!).upsertJobScheduler(CLEAN, dailyCleanupSchedule, dailyCleanupJob);\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/database/reversi-setup.ts": {
+			"previousSha256": "6d378f8d617d533810bdda1424bc794e239d52b005fad972959c89bcfda8537f",
+			"currentSha256": "5c96587876c2bd799749251bc765ff79b81c6df9e96e7fcf8fd5aad9f3e38324",
+			"patches": [
+				{
+					"offset": 103,
+					"previous": "import { LessThan } from 'typeorm';\n",
+					"insert": "import { deleteOutdatedReversiGames } from './reversi-cleanup.js';\n"
+				},
+				{
+					"offset": 1796,
+					"previous": "\t\t\tawait games.delete({ id: LessThan(options.newId(now - 600000)), isStarted: false });\n",
+					"insert": "\t\t\tawait deleteOutdatedReversiGames(manager, options.newId(now - 600000));\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+			"previousSha256": "ade202ae2cdfe0fb7f31ca0f868308ef52d5d03047a842358d204ebe33f9a945",
+			"currentSha256": "a229caf777455565839868f8084c96601e18eca50384d44cc8a3686e321d7ec9",
+			"patches": [
+				{
+					"offset": 258,
+					"previous": "",
+					"insert": "import { CLEAN } from './daily-cleanup.js';\n"
+				},
+				{
+					"offset": 1908,
+					"previous": "",
+					"insert": "\treadonly clean: JobDefinition<Record<string, unknown>, void>;\n"
+				},
+				{
+					"offset": 4025,
+					"previous": "",
+					"insert": "\t\tclean: defineJob<Record<string, unknown>, void>(CLEAN, { queue: system }),\n"
+				}
+			]
+		},
+		"packages/backend-next/test/fixtures/queue-runtime-failure.mjs": {
+			"previousSha256": "51a05ead789d32329223070b3ec5b7982c2a90f37bd90392ae4d02f8c444a1b7",
+			"currentSha256": "c880508cf0a0578d516a79a6515ac169b3e92bb76e3a7d8dc2fa4c24e60aa637",
+			"patches": [
+				{
+					"offset": 1922,
+					"previous": "",
+					"insert": "\t\tprocess.send?.({ type: 'fixture-worker-created', queue: worker.name });\n"
+				}
+			]
+		},
+		"packages/backend-next/test/helpers/process.ts": {
+			"previousSha256": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
+			"currentSha256": "4cb81f6234f26926796c066fccfef5a5d29f05f5bd08b30dc5e330619cb4aede",
+			"patches": [
+				{
+					"offset": 1428,
+					"previous": "",
+					"insert": "\t\t\tdeactivateAntennaThreshold: config.deactivateAntennaThreshold,\n"
+				}
+			]
+		},
+		"packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+			"previousSha256": "073bc208d0e9f6d9ab1aa652dff8472975d712b117211734931cea132874d1a7",
+			"currentSha256": "8f9e08d160e3b69c720e967e9fdb1ff3da956ffdae02eeff5b3aac9a71fd2913",
+			"patches": [
+				{
+					"offset": 7669,
+					"previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['cleanRemoteNotes', 'other-owner']);\n",
+					"insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['clean', 'cleanRemoteNotes', 'other-owner']);\n"
+				}
+			]
+		},
+		"packages/backend-next/test/processes/queue-runtime.test.ts": {
+			"previousSha256": "53a066716bcaff1830ec3e20eb8ff53d775e9dc83fe42f48b607e6818d2cdaf0",
+			"currentSha256": "dd858345eb5caf45665671d6761adb4f1280171c1297b3facbc5e5c367dafa83",
+			"patches": [
+				{
+					"offset": 10006,
+					"previous": "\t\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver']));\n",
+					"insert": "\t\t\tconst created = new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-created').map((m: any) => m.queue));\n\t\t\tfor (const name of ['endedPollNotification', 'deliver', 'userWebhookDeliver']) {\n\t\t\t\texpect(created.has(name)).toBe(true);\n\t\t\t}\n\t\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(created);\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+			"previousSha256": "150613d3709159220267a498b7e1ffe678cf2e411bb403a858b3fc15c0a589b4",
+			"currentSha256": "fe10b631e498a57d30291a2de4696d4bd1cbb15748d8e1f8b41dd1c73d4c0084",
+			"patches": [
+				{
+					"offset": 616,
+					"previous": "\thandle: vi.fn(), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n\tclosed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification']),\n",
+					"insert": "\thandle: vi.fn(), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n\tclosed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),\n"
+				},
+				{
+					"offset": 1340,
+					"previous": "",
+					"insert": "vi.mock('../../../src/composition/daily-cleanup-job.js', () => ({ createDailyCleanupHandler: () => ({ process: async () => {}, idle: state.cleanupIdle }) }));\n"
+				},
+				{
+					"offset": 2658,
+					"previous": "\tstate.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification']);\n",
+					"insert": "\tstate.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']);\n"
+				},
+				{
+					"offset": 2758,
+					"previous": "test('registers three defaults and two named system handlers before starting and waits for readiness', async () => {\n",
+					"insert": "test('registers three defaults and three named system handlers before starting and waits for readiness', async () => {\n"
+				},
+				{
+					"offset": 3258,
+					"previous": "\texpect(state.handle.mock.calls.map(([definition]) => definition.options.queue.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system', 'system']);\n\tfor (const call of state.handle.mock.calls.slice(0, 3)) {\n\t\texpect(call[2]).toEqual({ defaultForQueue: true });\n",
+					"insert": "\tconst handlers = new Map(state.handle.mock.calls.map(([definition, , options]) => [definition.name, { queue: definition.options.queue.name, options }]));\n\texpect(handlers.size).toBe(6);\n\tfor (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {\n\t\texpect(handlers.get(name)).toEqual({ queue: name, options: { defaultForQueue: true } });\n"
+				},
+				{
+					"offset": 3621,
+					"previous": "\texpect(state.handle.mock.calls[3][0].name).toBe('archiveAnnouncement');\n\texpect(state.handle.mock.calls[3][2]).toBeUndefined();\n\texpect(state.handle.mock.calls[4][0].name).toBe('cleanRemoteNotes');\n\texpect(state.handle.mock.calls[4][2]).toBeUndefined();\n",
+					"insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean']) {\n\t\texpect(handlers.get(name)).toEqual({ queue: 'system', options: undefined });\n\t}\n"
+				},
+				{
+					"offset": 7590,
+					"previous": "",
+					"insert": "\ntest('stop waits for daily cleanup drain after the system worker closes', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tlet release!: () => void;\n\tstate.cleanupIdle.mockImplementationOnce(async () => {\n\t\tawait new Promise<void>(resolve => {\n\t\t\trelease = resolve;\n\t\t});\n\t});\n\tlet stopped = false;\n\tconst pending = stop().then(() => {\n\t\tstopped = true;\n\t});\n\tawait vi.waitFor(() => expect(state.cleanupIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\tawait pending;\n\texpect(stopped).toBe(true);\n});\n\ntest('failed system worker close does not drain cleanup against an active handler', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tstate.closed.delete('system');\n\tstate.stop.mockRejectedValueOnce(new Error('system close'));\n\tawait expect(stop()).rejects.toBeInstanceOf(AggregateError);\n\texpect(state.cleanupIdle).not.toHaveBeenCalled();\n});\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/config.test.ts": {
+			"previousSha256": "1bae2a4cac2809c72b80c54427b82a26496df0417d515f258bae513370858a42",
+			"currentSha256": "c928738832882938d754e4a3816a4cdf8e4ad72be9fb795f1276ecab2758fe1a",
+			"patches": [
+				{
+					"offset": 12807,
+					"previous": "",
+					"insert": "\n test.each([undefined, 0, -1, 123])('daily cleanup antenna threshold keeps upstream default/disable semantics: %s', async threshold => {\n  const file = await configFrom({ url: 'https://example.test', port: 3000, db: { host: 'localhost', port: 5432 }, redis: { host: 'localhost', port: 6379 }, deactivateAntennaThreshold: threshold });\n  const loaded = await loadConfig({ configFile: file, env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });\n  expect(loaded.deactivateAntennaThreshold).toBe(threshold ?? 7 * 86400000);\n });\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/worker-startup.test.ts": {
+			"previousSha256": "d898ed849b4c1193fcb0762ae6042c2ec59cf600141f3f4a6ff86311b84d3af9",
+			"currentSha256": "bfa8f1156af52e878c66f9e0d0d1d47fe8593bce1dace831c3a402fe05a760ed",
+			"patches": [
+				{
+					"offset": 6061,
+					"previous": "\texpect(state.workers.map(w => w.name)).toEqual(['endedPollNotification', 'userWebhookDeliver', 'deliver', 'system']);\n",
+					"insert": "\texpect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'userWebhookDeliver']);\n"
+				}
+			]
+		}
+	}
+}

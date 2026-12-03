@@ -32,6 +32,7 @@ export async function configuration(config: RuntimeConfig) {
 			deliverJobConcurrency: config.outboundHttp.deliverJobConcurrency,
 			deliverJobPerSec: config.deliverJob.deliverJobPerSec, deliverJobMaxAttempts: config.deliverJob.deliverJobMaxAttempts,
 			id: config.id,
+			deactivateAntennaThreshold: config.deactivateAntennaThreshold,
 			fulltextSearch: config.fulltextSearch,
 			meilisearch: config.meilisearch,
 			port: config.http.port,

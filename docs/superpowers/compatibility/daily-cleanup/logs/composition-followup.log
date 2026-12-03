@@ -1,0 +1,9 @@
+$ vitest run --config vitest.config.ts test/unit/composition/queue-workers.test.ts test/unit/worker-startup.test.ts test/unit/maintenance/daily-cleanup.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-514/packages/backend-next
+
+
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  15:29:24
+   Duration  2.71s (import 47%, transform 30%, tests 23%, worker 1%)

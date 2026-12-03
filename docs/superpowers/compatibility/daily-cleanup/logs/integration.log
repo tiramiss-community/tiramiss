@@ -1,0 +1,17 @@
+$ vitest run --config vitest.integration.config.ts test/integration/daily-cleanup.test.ts test/integration/remote-note-cleanup.test.ts test/integration/reversi-setup.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-514/packages/backend-next
+
+(node:863145) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"error":{"name":"Error"},"timestamp":"2026-12-03T00:00:00.000Z","level":"error","event":"reversi.operation-failed","process":"reversi-setup-test","pid":863145}
+{"error":{"name":"Error"},"timestamp":"2026-12-03T00:00:00.000Z","level":"error","event":"reversi.operation-failed","process":"reversi-setup-test","pid":863145}
+(node:865637) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:866498) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  3 passed (3)
+      Tests  48 passed (48)
+   Start at  15:15:24
+   Duration  39.50s (tests 69%, transform 16%, import 15%)

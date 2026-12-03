@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createDailyCleanupHandler } from './daily-cleanup-job.js';
+import { createDailyCleanupProcessor } from '../platform/job-queue/daily-cleanup.js';
 import { MiWebhook } from 'backend-upstream/entities';
 import { createCleanRemoteNotesProcessor } from '../platform/job-queue/clean-remote-notes.js';
 import { createUserWebhookJobProcessor, createUserWebhookProcessor } from '../platform/job-queue/user-webhook.js';
@@ -75,6 +77,9 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 	};
 
 	try {
+		const cleanup = createDailyCleanupHandler(resources, config);
+		drains.set('system', cleanup.idle);
+		owner.runtime.handle(definitions.clean, createDailyCleanupProcessor(cleanup.process, resources.logger));
 		const poll = createPollEndedHandler(resources, config);
 		const webhook = createUserWebhookProcessor({
 			send: resources.outboundHttp.send, url: config.url,

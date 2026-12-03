@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { LessThan } from 'typeorm';
+import { deleteOutdatedReversiGames } from './reversi-cleanup.js';
 import { MiReversiGame } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
@@ -33,7 +33,7 @@ export function createReversiSetupStore(manager: EntityManager, redis: Redis, op
 			options.background(redis.setex(`reversi:game:turnTimer:${id}:1`, seconds, ''));
 		},
 		async cleanOutdatedGames(now: number) {
-			await games.delete({ id: LessThan(options.newId(now - 600000)), isStarted: false });
+			await deleteOutdatedReversiGames(manager, options.newId(now - 600000));
 		},
 	};
 }

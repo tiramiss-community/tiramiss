@@ -189,6 +189,7 @@ export async function loadConfig(
 
 	return {
 		id,
+		deactivateAntennaThreshold: source.deactivateAntennaThreshold == null ? 7 * 86400000 : number(source.deactivateAntennaThreshold, 'deactivateAntennaThreshold'),
 		enableIpRateLimit: optional(source.enableIpRateLimit, value => {
 			if (typeof value !== 'boolean') {
 				throw new DiagnosticError('INVALID_CONFIG', { field: 'enableIpRateLimit' });
