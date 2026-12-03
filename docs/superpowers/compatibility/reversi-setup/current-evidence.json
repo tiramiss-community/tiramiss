@@ -42,7 +42,12 @@
 		},
 		"inventory": "PASS: backend-contract-inventory --write and row references pinned to cbeeabb6310f7bb391d163f2c4cd31df290af4e0",
 		"optionalBroadContracts": "INTERRUPTED after several minutes; no all-root success claim. Scoped final 20 tests pass.",
-		"invalidIdCommandFollowup": "The existing invalid-ID subscription case additionally sends ready: source background failure and product diagnostic both leave the valid game and observer events unchanged. Final full integration 80/80 and typecheck rerun PASS; production source unchanged."
+		"invalidIdCommandFollowup": "The existing invalid-ID subscription case additionally sends ready: source background failure and product diagnostic both leave the valid game and observer events unchanged. Final full integration 80/80 and typecheck rerun PASS; production source unchanged.",
+		"productionBuildFollowup": {
+			"red": "NODE_ENV=production Reversi build omitted .d.ts; backend-next build reproduced TS7016. GitHub production run47027152204 confirmed the same missing declaration.",
+			"green": "NODE_ENV=production pnpm --filter backend-next... build PASS after always emitting Reversi declarations; setup unit22 PASS against the production engine.",
+			"webReview": "Codex initial review found no major issues at95b25f342bfbbc9f66e5d7150ccaf42fc6138f85; https://github.com/tiramiss-community/tiramiss/pull/679#issuecomment-7366561049. This predates the build-script-only fix."
+		}
 	},
 	"inputSha256": {
 		".github/workflows/test-backend-next.yml": "d9d5665fc05fc27de55e0c4dff7179e8ecd1e1e84a6c2b7346e4e4314f47e8b6",
@@ -70,6 +75,7 @@
 		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
 		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718",
 		"pnpm-lock.yaml": "1b2ce8b4962c060dc917bc01ef09c4295f7aab373a06d34549461aa5b8839e83",
-		"scripts/reversi-setup-contract.test.mjs": "c01495fef4f8a3c30d935ce49659f28ca246457049e015d00446dd118ba32b90"
+		"scripts/reversi-setup-contract.test.mjs": "c01495fef4f8a3c30d935ce49659f28ca246457049e015d00446dd118ba32b90",
+		"packages/misskey-reversi/build.js": "bcc282adcd2167936dfa276fbf29f7789f3a6a375e2814fa56dacf3a7e606e84"
 	}
 }

@@ -2,7 +2,7 @@
 
 固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の Reversi 設定・ready・開始前取消と `reversiGame` channel を通常 `openPostingWebSocket` に接続する。先行 #471 / #354 / #432 のマッチング・registry・channel/ch配送を利用する。着手・投了・手番期限の判定は #474、追加のゲームchannel比較は #475、清掃の定期起動は #514（親 #199）に残す。親 #192 / #114 全体の完成ではない。
 
-開始前の設定と ready は1時間TTLの Redis cacheだけを更新し、双方が ready になるたびに3秒後の判定を予約する。callbackはゲームを再取得し、開始/終了済み・ready解除・取消による欠落を確認する。開始時に本家のbake対象フィールドをDBへ保存し、共有 `misskey-reversi` engineから初期CRCを計算する。通常盤面は最初の手番timerと `started`、開始直後に終局する盤面は `ended` のみを発行する。設定の変更を止めるのは操作した本人のreadyであり、相手のreadyではない。`noIrregularRules` による追加制限は本家同様に加えない。
+開始前の設定と ready は1時間TTLの Redis cacheだけを更新し、双方が ready になるたびに3秒後の判定を予約する。callbackはゲームを再取得し、開始/終了済み・ready解除・取消による欠落を確認する。開始時に本家のbake対象フィールドをDBへ保存し、共有 `misskey-reversi` engineから初期CRCを計算する。backend-nextのproduction時のTypeScriptコンパイルでも型を参照するため、同packageのproduction buildでも型定義を生成する。通常盤面は最初の手番timerと `started`、開始直後に終局する盤面は `ended` のみを発行する。設定の変更を止めるのは操作した本人のreadyであり、相手のreadyではない。`noIrregularRules` による追加制限は本家同様に加えない。
 
 channelは公開・非共有で、文字列の不正gameIdも購読できる。guestと観戦者は配信を受け取り、参加者だけが設定・ready・取消を変更できる。取消はDB行とcacheを消す。disconnect/socket closeはその購読を外し、ゲーム自体や開始timerは取消さない。HTTPプロセス終了では将来の開始timerを解除し、開始済みの操作と副作用を待ってから共有接続を解放する。本家の空disposeに強い復旧保証を読み込まず、プロセス終了後にtimerを復元しない。
 
@@ -22,6 +22,7 @@ channelは公開・非共有で、文字列の不正gameIdも購読できる。g
 pnpm --filter backend-upstream sync:check
 pnpm --filter backend-next... build
 pnpm --filter backend-next... typecheck
+NODE_ENV=production pnpm --filter backend-next... build
 pnpm --filter backend-next... lint
 pnpm --filter backend-next test test/unit/reversi test/unit/stream
 BACKEND_NEXT_TEST_DB_PORT=57472 BACKEND_NEXT_TEST_REDIS_PORT=58472 pnpm --filter backend-next test:integration test/integration/reversi-setup.test.ts test/integration/reversi-matchmaking.test.ts test/integration/reversi-read.test.ts

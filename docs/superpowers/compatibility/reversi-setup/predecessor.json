@@ -243,6 +243,17 @@
 				}
 			]
 		},
+		"packages/misskey-reversi/build.js": {
+			"previousSha256": "19423ba9da61653b89ed9fe51547d62f8adebf87183e1aa850cf162a7938b0f8",
+			"currentSha256": "bcc282adcd2167936dfa276fbf29f7789f3a6a375e2814fa56dacf3a7e606e84",
+			"patches": [
+				{
+					"offset": 1213,
+					"previous": "\tif (process.env.NODE_ENV === 'production') {\n\t\tconsole.log(`[${_package.name}] skip building d.ts because NODE_ENV is production.`);\n\t} else {\n\t\tawait buildDts();\n\t}\n",
+					"insert": "\tawait buildDts();\n"
+				}
+			]
+		},
 		"pnpm-lock.yaml": {
 			"previousSha256": "22827089a529f0738c8fbd364b6be6a3a56155a4e561ca9560a532758da5d9c3",
 			"currentSha256": "1b2ce8b4962c060dc917bc01ef09c4295f7aab373a06d34549461aa5b8839e83",
