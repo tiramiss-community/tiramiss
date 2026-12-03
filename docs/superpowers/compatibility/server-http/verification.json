@@ -11,7 +11,7 @@
   },
   "targetedTests": {
     "status": "PASS",
-    "tests": 413,
+    "tests": 426,
     "files": 9,
     "includes": "25 listening Hono comparisons, composition/config, standalone AP, trustProxy and existing listen/drain"
   },
@@ -44,20 +44,20 @@
     "Meta refresh equivalence"
   ],
   "inputSha256": {
-    "packages/backend-next/src/http/activitypub-actor-api.ts": "ea471b3089236137c52043370e69e752f9d65098daf6352ef2223ee1bc3f54b3",
     "scripts/local-actor-alias-key-evidence.mjs": "5d734f984c1d8e3ef0303b3c31d5ce04df9d5da14c0ca35d3a19a77f2b6a6d00",
-    "packages/backend-next/test/unit/composition/http-app.test.ts": "4dbaf69294c3ffa74ef4f14bc2f6b8c34b0e2f827c7587d5f78e7b6f0f213149",
-    "packages/backend-next/src/config/load-config.ts": "d92fb102a040a01b9299a1b13f23259e014fcdec0aba80b0a65e1aab326b208b",
-    "packages/backend-next/src/config/types.ts": "af3b02a29a19986a0f72e760c6a2bc9fc6928d44ad67efb06bc82d8688f1b5b4",
-    "docs/superpowers/compatibility/backend-inventory/domains.json": "41ea993b077af429fec93faad345f5d37b550ebac1e56e59203587ae92fc2010",
-    "packages/backend-next/src/composition/http-app.ts": "e58c4a329e71aa8044a7da47544a63a77b6755fd207882d5b7743099cbd6f1ef",
     "packages/backend-next/src/http/activitypub-notes-api.ts": "e0d8dac92e8d70477cb17701b49bd44620b51ed1e02142e562a7a3aca1b8af58",
-    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "3a2d920bc5f7442cda7570c85bef75523a49e33ea0c3143dfb39e029b96792c4",
+    "packages/backend-next/src/http/activitypub-actor-api.ts": "ea471b3089236137c52043370e69e752f9d65098daf6352ef2223ee1bc3f54b3",
+    "packages/backend-next/src/composition/http-app.ts": "e58c4a329e71aa8044a7da47544a63a77b6755fd207882d5b7743099cbd6f1ef",
+    "packages/backend-next/src/config/types.ts": "af3b02a29a19986a0f72e760c6a2bc9fc6928d44ad67efb06bc82d8688f1b5b4",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "5123940c8e8d2eb00d1cf82ffc5b2d6a320230ed74f0a28a3c6e53459d1fe565",
     "packages/backend-next/test/unit/config.test.ts": "bdea5c39a66340125cdbcb4a2fdc78854b043140868465bf87cd77b0e990ba1b",
-    "docs/superpowers/compatibility/backend-inventory/contracts.md": "998e61082086429f65762748983c93802bcee16db260f86be1479e2750736402",
-    "docs/superpowers/compatibility/backend-inventory/contracts.json": "6819422bd14f37df02975703565b2f332bc353be4c0c5aa82f3092c510f6ee0e",
-    "packages/backend-next/src/http/server-headers.ts": "3cdbcfbd2b3b80f21cad4d3416ad2b4181b2240b8dd307c6b91ea38e860e8902",
-    "packages/backend-next/test/unit/http/server-headers.test.ts": "b8049b5b6118ed4a7e338bb417856f906c938c2bd1eaeadffbbc3d1b9826b6ad",
+    "packages/backend-next/src/config/load-config.ts": "d92fb102a040a01b9299a1b13f23259e014fcdec0aba80b0a65e1aab326b208b",
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "78f5424b2f90dafb84b1cd2eb4a25b9d4a2670c1a170632d4475a86964046458",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "4dbaf69294c3ffa74ef4f14bc2f6b8c34b0e2f827c7587d5f78e7b6f0f213149",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "50923ef4e097ce213b595c351534592163b49912ed40b9e03b24f8a2906b0f2d",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "29f49fcd4633d357bcb46ca3ad8f36de3055fe608cb2589c4edcf5910cde6851",
+    "packages/backend-next/src/http/server-headers.ts": "23ed32f801980906256baf5e3fb1e7ed30e9ea3534795ee7744506798af5555b",
+    "packages/backend-next/test/unit/http/server-headers.test.ts": "c1e8fdecfbc8875603d333cf23155d92a47940e5a97fdfe9896544c670f19aa4",
     "packages/backend-next/test/unit/http-listen.test.ts": "812d2d69a0a0dd6b6551bc8e838bb4f13fb371a38a048af8655fc817659c13bc",
     "docs/superpowers/compatibility/server-http/corpus.json": "7ffcca41ac5191a6fc3bf52bd6eec39c5dcb9b602aabf08addedb564197e6438",
     "docs/superpowers/compatibility/server-http/observations.json": "2599c563770ea221e315c791ae2b4efe0dfc43176815db3a5c7c561b38258e06",
@@ -81,5 +81,18 @@
   "supersededBroadContracts": {
     "status": "FAIL",
     "note": "Initial broad run preceded strict HTTP adapter predecessor integration; dependent alias-current-input failures were corrected and focused checks rerun. Full root suite after the correction is delegated to the integrating parent/CI."
+  },
+  "productRevision": "74b41b894f5e3a2b6f5c51e4659882252c4470d3",
+  "reviewRegressions": {
+    "status": "PASS",
+    "coverage": [
+      "raw Response and error-handler HSTS",
+      "cloned response single permission read",
+      "changed-target reevaluation",
+      "callback receiver",
+      "TCP raw streaming cancellation and original 500 body/headers",
+      "allowed stream delivery",
+      "rejected and pending cancellation"
+    ]
   }
 }
