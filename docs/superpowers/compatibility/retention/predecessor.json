@@ -170,6 +170,17 @@
         }
       ]
     },
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousSha256": "8f9e08d160e3b69c720e967e9fdb1ff3da956ffdae02eeff5b3aac9a71fd2913",
+      "currentSha256": "e7fec91ce29c6e81cfe82c8319171a6c3afd586c0dd51e521fd92a30fd32aa79",
+      "patches": [
+        {
+          "offset": 7669,
+          "previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['clean', 'cleanRemoteNotes', 'other-owner']);\n",
+          "insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanRemoteNotes', 'other-owner']);\n"
+        }
+      ]
+    },
     "packages/backend-next/test/package-imports.test.ts": {
       "previousSha256": "54f8b5a03f2b6cdfa89390c1a1a883b612054a43e0524e08de9fc8d78c874a74",
       "currentSha256": "d638d61a1598e9d2ed91b2627852b87a76875802c67c03ff30f6dfdd0d051f8e",

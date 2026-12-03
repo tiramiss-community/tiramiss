@@ -146,7 +146,7 @@ test('normal scheduler emits version1; worker accepts it and pinned empty payloa
 		expect(data).toEqual({ schemaVersion: 1 });
 		// Version metadata is a deliberate producer difference; pinned observations remain unchanged.
 		expect({ name: scheduler.name, pattern: scheduler.pattern, template: pinnedTemplate }).toEqual(observations.schedule);
-		expect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['clean', 'cleanRemoteNotes', 'other-owner']);
+		expect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanRemoteNotes', 'other-owner']);
 		await queue.removeJobScheduler('other-owner');
 		const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'cleanRemoteNotes')!;
 		expect(scheduled.data).toEqual({ schemaVersion: 1 });
