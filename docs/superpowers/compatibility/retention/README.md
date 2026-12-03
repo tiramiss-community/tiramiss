@@ -40,3 +40,9 @@ BACKEND_NEXT_TEST_DB_PORT=55479 BACKEND_NEXT_TEST_REDIS_PORT=56479 ./node_module
 ```
 
 初回HTTP試験のPOST cache期待値は既存middlewareのprivate headerへ修正した。近傍worker composition試験は追加handlerのdouble/登録件数を更新した。pgの同一client並行queryに関する既存deprecation warningは観測するが、テスト失敗ではない。全chart、親 #200/#114、本番切替、過去期間の復元、途中失敗の完全修復は完了扱いしない。
+
+## #688 CI followup
+
+初回 checks の全unit実行は6,752成功・2失敗・1skip。新しいEntityを追加した後のmetadata期待件数54と、通常HTTPの固定route一覧に残った旧期待値が原因だった。件数を55へ更新し、retention EntityのdateKey一意index・利用者ID配列・data JSONBを明示検査する。route一覧へ通常のretentionを追加する。業務runtimeは変更しない。
+
+[ci-followup.json](ci-followup.json) に修正入力と対象unit23件・近傍root42件の成功を残す。二つの既存test入力の正確な差分をretentionの有限predecessorへ追加し、旧package-imports・Page・Registry・invite・日次clean証跡は元の入力へ戻して検証する。履歴の測定件数やraw receiptを書き換えない。

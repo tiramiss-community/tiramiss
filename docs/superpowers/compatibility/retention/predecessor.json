@@ -170,6 +170,28 @@
         }
       ]
     },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "54f8b5a03f2b6cdfa89390c1a1a883b612054a43e0524e08de9fc8d78c874a74",
+      "currentSha256": "d638d61a1598e9d2ed91b2627852b87a76875802c67c03ff30f6dfdd0d051f8e",
+      "patches": [
+        {
+          "offset": 8431,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(54);\n",
+          "insert": "\tconst retention = source.getMetadata('MiRetentionAggregation');\n\texpect(retention.tableName).toBe('retention_aggregation');\n\texpect(retention.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'dateKey')).toBe(true);\n\texpect(retention.columns.find(column => column.propertyName === 'userIds')?.isArray).toBe(true);\n\texpect(retention.columns.find(column => column.propertyName === 'data')?.type).toBe('jsonb');\n\texpect(source.entityMetadatas).toHaveLength(55);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "acb993e6f3ff584369ec353ab9746900ed02dda44c84bc2967251772d277cd4e",
+      "currentSha256": "41b48b82d032d47a4b095c8d87ab4427c0ee32794f04a479dcc3243d53211610",
+      "patches": [
+        {
+          "offset": 2297,
+          "previous": "\t\t'/healthz', '/healthz/', '/api/*', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n",
+          "insert": "\t\t'/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n"
+        }
+      ]
+    },
     "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
       "previousSha256": "fe10b631e498a57d30291a2de4696d4bd1cbb15748d8e1f8b41dd1c73d4c0084",
       "currentSha256": "c0bf875062a52958686d2c92d06904b8c92e646354c5a44465c2c92455353d4e",
