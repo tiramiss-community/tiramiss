@@ -1,0 +1,237 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/fetch-external-resources.ts",
+      "sha256": "329f99a7b9c2270ebe8464ef40748ff2e34bf4a52d24ded31b6f04a387f85cbc"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/fetch-rss.ts",
+      "sha256": "cb501a5c29370450f863f46159643a6bd3d563cc234a356f0f9971d1f125fe7a"
+    }
+  ],
+  "corpusSha256": "be43d5719c4e96767c689435f009b7c015bcc7904aad5903c536c0906c92f6eb",
+  "access": {
+    "resource": {
+      "requireCredential": true,
+      "secure": true,
+      "limit": {
+        "duration": 3600000,
+        "max": 50
+      }
+    },
+    "rss": {
+      "requireCredential": false,
+      "allowGet": true,
+      "cacheSec": 180,
+      "limit": {
+        "duration": 60000,
+        "max": 300
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "crlf",
+      "result": {
+        "type": "text",
+        "data": "a\r\nb"
+      }
+    },
+    {
+      "id": "mismatch",
+      "error": "EXT_RESOURCE_HASH_DIDNT_MATCH"
+    },
+    {
+      "id": "null",
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "array",
+      "error": "EXT_RESOURCE_RETURNED_INVALID_SCHEMA"
+    },
+    {
+      "id": "empty",
+      "error": "EXT_RESOURCE_RETURNED_INVALID_SCHEMA"
+    },
+    {
+      "id": "empty-type",
+      "error": "EXT_RESOURCE_RETURNED_INVALID_SCHEMA"
+    },
+    {
+      "id": "empty-data",
+      "error": "EXT_RESOURCE_RETURNED_INVALID_SCHEMA"
+    },
+    {
+      "id": "numeric-type",
+      "result": {
+        "type": 5,
+        "data": "x"
+      }
+    },
+    {
+      "id": "object-data",
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "network",
+      "error": "INTERNAL_ERROR"
+    },
+    {
+      "id": "empty-url",
+      "error": "INVALID_URL"
+    },
+    {
+      "id": "invalid-url",
+      "error": "INVALID_URL"
+    },
+    {
+      "id": "file-url",
+      "error": "INVALID_URL"
+    },
+    {
+      "id": "credentials",
+      "error": "INVALID_URL"
+    },
+    {
+      "id": "oversize-url",
+      "error": "INVALID_URL"
+    },
+    {
+      "id": "rss",
+      "result": {
+        "items": [
+          {
+            "title": "Entry",
+            "content": "Hello & bye",
+            "contentSnippet": "Hello & bye",
+            "guid": "entry1"
+          }
+        ],
+        "title": "Test feed",
+        "description": "Feed",
+        "link": "https://example.test/"
+      }
+    },
+    {
+      "id": "recover-network",
+      "failed": {
+        "error": "FETCH_RSS_FAILED"
+      },
+      "recovered": {
+        "result": {
+          "items": [
+            {
+              "title": "Entry",
+              "content": "Hello & bye",
+              "contentSnippet": "Hello & bye",
+              "guid": "entry1"
+            }
+          ],
+          "title": "Test feed",
+          "description": "Feed",
+          "link": "https://example.test/"
+        }
+      },
+      "active": 0,
+      "pending": 0
+    },
+    {
+      "id": "recover-body",
+      "failed": {
+        "error": "FETCH_RSS_FAILED"
+      },
+      "recovered": {
+        "result": {
+          "items": [
+            {
+              "title": "Entry",
+              "content": "Hello & bye",
+              "contentSnippet": "Hello & bye",
+              "guid": "entry1"
+            }
+          ],
+          "title": "Test feed",
+          "description": "Feed",
+          "link": "https://example.test/"
+        }
+      },
+      "active": 0,
+      "pending": 0
+    },
+    {
+      "id": "recover-parse",
+      "failed": {
+        "error": "FETCH_RSS_FAILED"
+      },
+      "recovered": {
+        "result": {
+          "items": [
+            {
+              "title": "Entry",
+              "content": "Hello & bye",
+              "contentSnippet": "Hello & bye",
+              "guid": "entry1"
+            }
+          ],
+          "title": "Test feed",
+          "description": "Feed",
+          "link": "https://example.test/"
+        }
+      },
+      "active": 0,
+      "pending": 0
+    },
+    {
+      "id": "recover-final-url",
+      "failed": {
+        "error": "FETCH_RSS_FAILED"
+      },
+      "recovered": {
+        "result": {
+          "items": [
+            {
+              "title": "Entry",
+              "content": "Hello & bye",
+              "contentSnippet": "Hello & bye",
+              "guid": "entry1"
+            }
+          ],
+          "title": "Test feed",
+          "description": "Feed",
+          "link": "https://example.test/"
+        }
+      },
+      "active": 0,
+      "pending": 0
+    }
+  ],
+  "sharing": {
+    "requests": [
+      {
+        "url": "https://example.test/feed",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/rss+xml, */*"
+        },
+        "timeout": 5000,
+        "size": 1048576
+      },
+      {
+        "url": "https://example.test/feed",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/rss+xml, */*"
+        },
+        "timeout": 5000,
+        "size": 1048576
+      }
+    ],
+    "started": 32,
+    "overLimit": {
+      "error": "FETCH_RSS_UNAVAILABLE"
+    },
+    "active": 0,
+    "pending": 0
+  }
+}

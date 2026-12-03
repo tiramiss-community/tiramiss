@@ -19,6 +19,7 @@ import { createAnnouncementsHttp } from './announcements-http.js';
 import { createPublicStatusHttp } from './public-status-http.js';
 import { createPublicEmojisHttp } from './public-emojis-http.js';
 import { createUserRelationHttp } from './user-relation-http.js';
+import { createExternalResourcesHttp } from './external-resources-http.js';
 import { createPromoHttp } from './promo-http.js';
 import { createReversiHttp } from './reversi-read-http.js';
 import { createNoteTranslateHttp } from './note-translate-http.js';
@@ -85,6 +86,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', fileMutations.app)
 		.route('/', pages.app)
 		.route('/', flash.app)
+		.route('/', createExternalResourcesHttp(resources, config))
 		.route('/', createUserFeedsHttp(resources, config))
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
