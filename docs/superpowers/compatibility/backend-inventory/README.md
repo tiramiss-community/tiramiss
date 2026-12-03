@@ -744,3 +744,7 @@ This child evidence result does not complete posting or actor/effects work: #176
 
 
 #664 review follow-up: selection行のevidenceRevisionを `37d644d2e086cd045a835fce0a4b6d9f05788b97` へ更新した。所有確認中の停止後にmembership取得を開始しないguard、Redis経路の否定検証barrier、実DB取得完了・server timer解除への同期、返信先fixtureの整合、antenna pack引数/指定宛先の比較を追加した。重複member取得の完了順適用は固定本家との比較を追加して維持する。最新のstream394件・実依存25件/5files・source75観測・build/typecheck/shipping、有限patchによる既存actor/stats証跡の保持と関連33検査が成功した。先行root実行891件の2stats失敗は別の有限patch登録と再検査で解消し、新head全契約/CIの成功はここから主張しない。
+
+## #576 healthz（2026-12-03）
+
+health mount、GET /healthz/、ready、依存疎通、HealthServerServiceの5行を、実装コミット `1e93527a3596fce916c5b976a8a079d9bbcce763` の個別evidenceRevisionでverifiedへ接続した。[固定本家literal handler・実依存HTTP・通常processの範囲と限界](../healthz/README.md)。既存の監査基準、他契約、#138/#139/#114の未完了は維持する。
