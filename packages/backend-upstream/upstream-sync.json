@@ -56,7 +56,8 @@
 		"src/models/NoteFavorite.ts",
 		"src/models/RegistrationTicket.ts",
 		"src/models/RegistryItem.ts",
-		"src/models/BubbleGameRecord.ts"
+		"src/models/BubbleGameRecord.ts",
+		"src/models/RetentionAggregation.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [

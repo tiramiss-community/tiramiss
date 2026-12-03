@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { AGGREGATE_RETENTION, retentionSchedule, retentionJob } from './job-queue/retention.js';
 import { CLEAN, dailyCleanupSchedule, dailyCleanupJob } from './job-queue/daily-cleanup.js';
 import { createFavoriteAchievements } from '../composition/favorite-achievements.js';
 import { createPostingNoteCharts } from '../composition/posting-note-charts.js';
@@ -304,6 +305,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			throw new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });
 		}
 		try {
+			await producer.queue(definitions.aggregateRetention.options.queue!).upsertJobScheduler(AGGREGATE_RETENTION, retentionSchedule, retentionJob);
 			await producer.queue(definitions.clean.options.queue!).upsertJobScheduler(CLEAN, dailyCleanupSchedule, dailyCleanupJob);
 			await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
 		} catch (error) {
