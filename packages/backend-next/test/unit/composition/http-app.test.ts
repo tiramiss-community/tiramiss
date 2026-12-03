@@ -43,13 +43,13 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 	const config = testConfig();
 	const queue = new Hono().post('/api/test-queue', c => c.text('queue'));
 	const app = createBackendHttpApp(resources, config, queue);
-	expect(events).toEqual(['note', 'role']);
+	expect(events).toEqual(['note', 'role', 'role']);
 	expect(legacy).toBe(createBackendHttpApp);
 	expect([...new Set(app.routes.map(route => route.path))]).toEqual([
 		'/api/*', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
 		'/api/charts/notes', '/api/charts/user/notes',
 		'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',
-		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
+		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
 		'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations', '/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',
 		'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',
 		'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',

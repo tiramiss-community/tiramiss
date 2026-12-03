@@ -59,3 +59,28 @@ export function createPublicRoleEndpoints(dependencies: {
 		},
 	];
 }
+
+export function createRoleCrudEndpoints(dependencies: {
+	createRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData>;
+	deleteRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<void>;
+	listAdminRoles(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData[]>;
+}): ApiEndpoint[] {
+	return [
+		{
+			name: 'admin/roles/create',
+			access: { requireCredential: true, requireAdmin: true, kind: 'write:admin:roles' },
+			handle: (access, input) => withEvaluation(async evaluation => roleResponse(await dependencies.createRole(access, input, evaluation))),
+		},
+		{
+			name: 'admin/roles/delete',
+			access: { requireCredential: true, requireAdmin: true, kind: 'write:admin:roles' },
+			handle: (access, input) => withEvaluation(evaluation => dependencies.deleteRole(access, input, evaluation)),
+			errors: noSuchRole('de0d6ecd-8e0a-4253-88ff-74bc89ae3d45'),
+		},
+		{
+			name: 'admin/roles/list',
+			access: { requireCredential: true, requireModerator: true, kind: 'read:admin:roles' },
+			handle: (access, input) => withEvaluation(async evaluation => (await dependencies.listAdminRoles(access, input, evaluation)).map(roleResponse)),
+		},
+	];
+}

@@ -1,0 +1,72 @@
+{
+  "baseline": "bf8bf47206714f5c0ee5aed47d13a63eff039868",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact shared route and inventory changes from PR #654 applied to the develop baseline for #414 and #472.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "9555465acc861bb457d4ecf4186321072fa2eb7462e99d3e72693e066da30f3c",
+      "currentSha256": "837e23cea8b26f0365bc7b0b67f75b05584098167a779eb1f78c0b22751e8b66",
+      "patches": [
+        {
+          "offset": 5838,
+          "previous": "",
+          "insert": " '/api/i/favorites',"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "03575d73928b322967aee11b7e7cce898f200aa5b2ad5d050f22a12cc9ed2ff4",
+      "currentSha256": "0ca4b92e00d4b3c3bb9d028655588f6a4117f5f8c6ac66e24e434830a62a02f3",
+      "patches": [
+        {
+          "offset": 59410,
+          "previous": "",
+          "insert": "    \"api:i/favorites\": {\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/note-personal-state/list-favorites.ts\",\"packages/backend-next/src/platform/database/favorites-list.ts\",\"packages/backend-next/src/composition/note-personal-state-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/favorites-list.test.ts\",\"packages/backend-next/test/unit/note/render-note.test.ts\",\"docs/superpowers/compatibility/favorites-list/source-probe.mjs\",\"docs/superpowers/compatibility/favorites-list/observations.json\",\"docs/superpowers/compatibility/favorites-list/README.md\",\"scripts/favorites-list-contract.test.mjs\"],\"note\":\"#487: 通常HTTP/PGで本人行・favorite IDカーソル/日時/limit・Note hidden・削除CASCADE・空一覧・認証/scope/凍結・100件300Noteを検証。固定endpoint/pagination/favorite packの実PG比較。Note本体は既存rendererを使用し、sourceではprojection double。本家full serverは未比較。親#184/#114は未完了。\",\"evidenceRevision\":\"1065d7af661ab1a0c0bdea56a0ed6928a3bd0168\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "497b0492e277d29dd94f4f145afbdafb161853c257d255f2c90b962b15f8a9ff",
+      "currentSha256": "ebc3e4b58079059ebfe56263a9f9e58d31c0a0666dfac383d80a63a4923e6f36",
+      "patches": [
+        {
+          "offset": 214578,
+          "previous": "not_implemented",
+          "insert": "verified\",\"implementation\":[\"packages/backend-next/src/modules/note-personal-state/list-favorites.ts\",\"packages/backend-next/src/platform/database/favorites-list.ts\",\"packages/backend-next/src/composition/note-personal-state-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/favorites-list.test.ts\",\"packages/backend-next/test/unit/note/render-note.test.ts\",\"docs/superpowers/compatibility/favorites-list/source-probe.mjs\",\"docs/superpowers/compatibility/favorites-list/observations.json\",\"docs/superpowers/compatibility/favorites-list/README.md\",\"scripts/favorites-list-contract.test.mjs\"],\"note\":\"#487: 通常HTTP/PGで本人行・favorite IDカーソル/日時/limit・Note hidden・削除CASCADE・空一覧・認証/scope/凍結・100件300Noteを検証。固定endpoint/pagination/favorite packの実PG比較。Note本体は既存rendererを使用し、sourceではprojection double。本家full serverは未比較。親#184/#114は未完了。\",\"evidenceRevision\":\"1065d7af661ab1a0c0bdea56a0ed6928a3bd0168"
+        },
+        {
+          "offset": 690137,
+          "previous": "not_implemented\",\"id\":\"packer:NoteFavoriteEntityService\",\"kind\":\"packer\",\"name\":\"NoteFavoriteEntityService\",\"source\":\"packages/backend/src/core/entities/NoteFavoriteEntityService.ts\",\"line\":1,\"domain\":\"engagement\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}",
+          "insert": "verified\",\"id\":\"packer:NoteFavoriteEntityService\",\"kind\":\"packer\",\"name\":\"NoteFavoriteEntityService\",\"source\":\"packages/backend/src/core/entities/NoteFavoriteEntityService.ts\",\"line\":1,\"domain\":\"engagement\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/note-personal-state/list-favorites.ts\",\"packages/backend-next/src/platform/database/favorites-list.ts\",\"packages/backend-next/src/composition/note-personal-state-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/favorites-list.test.ts\",\"packages/backend-next/test/unit/note/render-note.test.ts\",\"docs/superpowers/compatibility/favorites-list/source-probe.mjs\",\"docs/superpowers/compatibility/favorites-list/observations.json\",\"docs/superpowers/compatibility/favorites-list/README.md\",\"scripts/favorites-list-contract.test.mjs\"],\"note\":\"#487: 通常HTTP/PGで本人行・favorite IDカーソル/日時/limit・Note hidden・削除CASCADE・空一覧・認証/scope/凍結・100件300Noteを検証。固定endpoint/pagination/favorite packの実PG比較。Note本体は既存rendererを使用し、sourceではprojection double。本家full serverは未比較。親#184/#114は未完了。\",\"evidenceRevision\":\"1065d7af661ab1a0c0bdea56a0ed6928a3bd0168\""
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "43da6369a1a26bb51000564743b10d3580aa9713e9fe45bbf7d18be254f71947",
+      "currentSha256": "7441fbac38777f14f72211b76b6996bf58628830b93805868349d632020e40a1",
+      "patches": [
+        {
+          "offset": 229127,
+          "previous": "未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/favorites.ts#L1)  | —",
+          "insert": "検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/favorites.ts#L1)  | [list-favorites.ts](../../../../packages/backend-next/src/modules/note-personal-state/list-favorites.ts) / [favorites-list.ts](../../../../packages/backend-next/src/platform/database/favorites-list.ts) / [note-personal-state-http.ts](../../../../packages/backend-next/src/composition/note-personal-state-http.ts) / [favorites-list.test.ts](../../../../packages/backend-next/test/integration/favorites-list.test.ts) / [render-note.test.ts](../../../../packages/backend-next/test/unit/note/render-note.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/favorites-list/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/favorites-list/observations.json) / [README.md](../../../../docs/superpowers/compatibility/favorites-list/README.md) / [favorites-list-contract.test.mjs](../../../../scripts/favorites-list-contract.test.mjs) / 証跡参照revision: `1065d7af661ab1a0c0bdea56a0ed6928a3bd0168`"
+        },
+        {
+          "offset": 726019,
+          "previous": "未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/NoteFavoriteEntityService.ts#L1)  | —",
+          "insert": "検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/NoteFavoriteEntityService.ts#L1)  | [list-favorites.ts](../../../../packages/backend-next/src/modules/note-personal-state/list-favorites.ts) / [favorites-list.ts](../../../../packages/backend-next/src/platform/database/favorites-list.ts) / [note-personal-state-http.ts](../../../../packages/backend-next/src/composition/note-personal-state-http.ts) / [favorites-list.test.ts](../../../../packages/backend-next/test/integration/favorites-list.test.ts) / [render-note.test.ts](../../../../packages/backend-next/test/unit/note/render-note.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/favorites-list/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/favorites-list/observations.json) / [README.md](../../../../docs/superpowers/compatibility/favorites-list/README.md) / [favorites-list-contract.test.mjs](../../../../scripts/favorites-list-contract.test.mjs) / 証跡参照revision: `1065d7af661ab1a0c0bdea56a0ed6928a3bd0168`"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "4d55c0b252325beb297ce2ef29a66d9c46b9aa7377b6c5c7ccdbfd42dc724961",
+      "currentSha256": "0ed2c44c7672bd6dd5d7d467f29f2af8af3c763da04c7d6a31827be103a62f82",
+      "patches": [
+        {
+          "offset": 268893,
+          "previous": " \"packer:NoteFavoriteEntityService\", \"kind\": \"packer\", \"name\": \"NoteFavoriteEntityService\", \"source\": \"packages/backend/src/core/entities/NoteFavoriteEntityService.ts\", \"line\": 1, \"domain\": \"engagement\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}",
+          "insert": "\"packer:NoteFavoriteEntityService\",\"kind\":\"packer\",\"name\":\"NoteFavoriteEntityService\",\"source\":\"packages/backend/src/core/entities/NoteFavoriteEntityService.ts\",\"line\":1,\"domain\":\"engagement\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/note-personal-state/list-favorites.ts\",\"packages/backend-next/src/platform/database/favorites-list.ts\",\"packages/backend-next/src/composition/note-personal-state-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/favorites-list.test.ts\",\"packages/backend-next/test/unit/note/render-note.test.ts\",\"docs/superpowers/compatibility/favorites-list/source-probe.mjs\",\"docs/superpowers/compatibility/favorites-list/observations.json\",\"docs/superpowers/compatibility/favorites-list/README.md\",\"scripts/favorites-list-contract.test.mjs\"],\"note\":\"#487: 通常HTTP/PGで本人行・favorite IDカーソル/日時/limit・Note hidden・削除CASCADE・空一覧・認証/scope/凍結・100件300Noteを検証。固定endpoint/pagination/favorite packの実PG比較。Note本体は既存rendererを使用し、sourceではprojection double。本家full serverは未比較。親#184/#114は未完了。\",\"evidenceRevision\":\"1065d7af661ab1a0c0bdea56a0ed6928a3bd0168\""
+        }
+      ]
+    }
+  }
+}

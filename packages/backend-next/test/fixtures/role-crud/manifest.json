@@ -1,0 +1,11 @@
+{
+  "repository": "misskey-dev/misskey",
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "serviceSourceSha256": "d92aab8651aa6682176998e34cbf95552e9863a98e240373ef518f7eecff93b3",
+  "files": {
+    "RoleService.methods.ts.txt": "f3ded6d7db55ce99cda250c8dfa6d9f5386c42ce36a326a45ed99d7a83ae54c4",
+    "list.ts.txt": "ed330e383ba5c8283fc6896242c6aabaf7df7c18f32517dfa418e5d472223a78",
+    "create.ts.txt": "a5267693f55e6c6017ea059c7cb760ac7704b43377e4eccfb76d9fc77d055442",
+    "delete.ts.txt": "8b52ccc5bff5e732bd9a655fc0e1b3e330ac30e1e4e8e1be57c757f28700d3e6"
+  }
+}

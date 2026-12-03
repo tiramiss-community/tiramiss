@@ -7099,6 +7099,72 @@
       ],
       "evidenceRevision": "8e2ff84162f06e4908b444a9525ba75db92d2cdd",
       "note": "#554: 固定本家8e07cf0のliteral登録を実listening Fastify/static/proxy・小配布fixture・fake Viteで152 HTTP観測し、新Hono配信と全件比較。6prefix・4単独fileのbytes/MIME/cache/immutable、GET/HEAD、query301、Range/条件付取得、不正path/欠落、manifest分岐、proxy body/204/205/304/接続失敗を確認。新174近傍test・build/typecheck、47入力hashを固定。ServerServiceのsendFile用登録は実配布へ置換。assets35件は固定sourceを複製しflush.jsだけ必須SPDXコメントを追加。HTML/common headers/full upstream boot/WS proxy/HTTPS fake/配布切替と親#196/#114全体は対象外。"
+    },
+    "api:admin/roles/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/role/crud.ts",
+        "packages/backend-next/src/platform/database/role-crud.ts",
+        "packages/backend-next/src/platform/database/role-show.ts",
+        "packages/backend-next/src/composition/role-crud.ts",
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/primary-read.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/role/crud-source.test.ts",
+        "packages/backend-next/test/integration/role-crud.test.ts",
+        "docs/superpowers/compatibility/role-crud/README.md",
+        "packages/backend-next/test/integration/role-crud-primary.test.ts",
+        "packages/backend-next/test/integration/role-publish-timeout.test.ts"
+      ],
+      "evidenceRevision": "606cb36569834867a436764b43faea6db6e31658",
+      "note": "#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice."
+    },
+    "api:admin/roles/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/role/crud.ts",
+        "packages/backend-next/src/platform/database/role-crud.ts",
+        "packages/backend-next/src/platform/database/role-show.ts",
+        "packages/backend-next/src/composition/role-crud.ts",
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/primary-read.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/role/crud-source.test.ts",
+        "packages/backend-next/test/integration/role-crud.test.ts",
+        "docs/superpowers/compatibility/role-crud/README.md",
+        "packages/backend-next/test/integration/role-crud-primary.test.ts",
+        "packages/backend-next/test/integration/role-publish-timeout.test.ts"
+      ],
+      "evidenceRevision": "606cb36569834867a436764b43faea6db6e31658",
+      "note": "#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice."
+    },
+    "api:admin/roles/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/role/crud.ts",
+        "packages/backend-next/src/platform/database/role-crud.ts",
+        "packages/backend-next/src/platform/database/role-show.ts",
+        "packages/backend-next/src/composition/role-crud.ts",
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/primary-read.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/role/crud-source.test.ts",
+        "packages/backend-next/test/integration/role-crud.test.ts",
+        "docs/superpowers/compatibility/role-crud/README.md",
+        "packages/backend-next/test/integration/role-crud-primary.test.ts",
+        "packages/backend-next/test/integration/role-publish-timeout.test.ts"
+      ],
+      "evidenceRevision": "606cb36569834867a436764b43faea6db6e31658",
+      "note": "#414: create/delete/admin list use existing gate and current DB role facts; atomic role/audit writes, roleCreated/roleDeleted snapshots, warm local/remote policy cache and FK cascade. Pinned literal schemas/methods use explicit doubles; listening HTTP/PG/Redis validates normal/failure boundaries. Approved audit atomicity differs from upstream non-awaited audit. Full upstream server, assignments #313, member list #351 and complete new-writer comparison #416 remain outside this slice."
     }
   }
 }

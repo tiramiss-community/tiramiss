@@ -18,3 +18,4 @@ export { roleAccessFacts } from './access.js';
 export { createShowRole, type RoleShowData } from './show-role.js';
 export { createPublicRoles, userRoleMaterials } from './public-roles.js';
 export { createUpdateDefaultPolicies } from './update-default-policies.js';
+export { createRoleCrud, type RoleCrudScope } from './crud.js';
