@@ -36,7 +36,7 @@ test('worker SIGTERM drains historical updates after job completes; restart keep
 		await vi.waitFor(async () => expect(await job.getState()).toBe('completed'));
 		await vi.waitFor(async () => expect((await source.query('SELECT 1 FROM pg_locks WHERE locktype = \'advisory\' AND objid = 479 AND NOT granted')).length).toBe(1));
 		let exited = false; void child.exit.then(() => {
-			exited = true; 
+			exited = true;
 		});
 		child.child.kill('SIGTERM'); await new Promise(resolve => setTimeout(resolve, 150)); expect(exited).toBe(false);
 		await blocker.query('SELECT pg_advisory_unlock(479)');
@@ -51,7 +51,7 @@ test('worker SIGTERM drains historical updates after job completes; restart keep
 			expect((await queue.getJobSchedulers()).filter(row => row.name === 'aggregateRetention')).toHaveLength(1);
 			restarted.child.kill('SIGTERM'); expect((await restarted.exit).code, restarted.output()).toBe(0);
 		} finally {
-			await restarted.close(); 
+			await restarted.close();
 		}
 	} finally {
 		await blocker.query('SELECT pg_advisory_unlock(479)'); await blocker.release(); await child.close(); await file.close();

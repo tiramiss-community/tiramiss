@@ -27,10 +27,10 @@ export function createRetentionSource(manager: EntityManager, clock: () => numbe
 	const process = sf.statements.find(ts.isClassDeclaration)!.members.find(node => node.name?.getText(sf) === 'process') as ts.MethodDeclaration;
 	class Clock extends Date {
 		constructor(value?: number) {
-			super(value ?? clock()); 
+			super(value ?? clock());
 		}
 		static override now() {
-			return clock(); 
+			return clock();
 		}
 	}
 	const run = vm.runInNewContext(ts.transpile(`(async function() ${process.body!.getText(sf)})`, { target: ts.ScriptTarget.ES2022 }), {
@@ -45,12 +45,12 @@ export function createRetentionSource(manager: EntityManager, clock: () => numbe
 			retentionAggregationsRepository: {
 				findBy: records.findBy.bind(records), insert: records.insert.bind(records),
 				update: (...args: Parameters<typeof records.update>) => {
-					const work = records.update(...args); pending.push(work); return work; 
+					const work = records.update(...args); pending.push(work); return work;
 				},
 			},
 		}) as Promise<void>,
 		idle: async () => {
-			await Promise.all(pending); 
+			await Promise.all(pending);
 		},
 	};
 }
@@ -59,7 +59,7 @@ export function readRetentionSource(manager: EntityManager) {
 	const constructor = sf.statements.find(ts.isClassDeclaration)!.members.find(ts.isConstructorDeclaration)!;
 	let handler!: () => Promise<unknown>;
 	const run = vm.runInNewContext(ts.transpile(`(function() ${constructor.body!.getText(sf).replace(/super\(/, 'capture(')})`, { target: ts.ScriptTarget.ES2022 }), { meta: {}, paramDef: {}, capture: (_meta: unknown, _params: unknown, callback: () => Promise<unknown>) => {
-		handler = callback; 
+		handler = callback;
 	} });
 	run.call({ retentionAggregationsRepository: manager.getRepository(MiRetentionAggregation) });
 	return handler();
@@ -73,7 +73,7 @@ export async function scheduleRetentionSource(queue: Queue) {
 	const pending: Promise<unknown>[] = [];
 	run.call({ systemQueue: { getJobSchedulers: async () => [], upsertJobScheduler(name: string, repeat: Parameters<Queue['upsertJobScheduler']>[1], template: Parameters<Queue['upsertJobScheduler']>[2]) {
 		if (name === 'aggregateRetention') {
-			pending.push(queue.upsertJobScheduler(name, repeat, template)); 
+			pending.push(queue.upsertJobScheduler(name, repeat, template));
 		}
 	} } });
 	await Promise.all(pending);

@@ -11,13 +11,13 @@ export function createRetentionStore(manager: EntityManager) {
 	const users = manager.getRepository(MiUser);
 	return {
 		pastRecords: after => records.findBy({ createdAt: MoreThan(after) }),
-		registeredUsers: async afterId => (await users.findBy({ host: IsNull(), id: MoreThan(afterId) })).map(row => row.id),
-		activeUsers: async after => (await users.findBy({ host: IsNull(), lastActiveDate: MoreThan(after) })).map(row => row.id),
+		registeredUsers: async afterId => (await users.find({ select: { id: true }, where: { host: IsNull(), id: MoreThan(afterId) } })).map(row => row.id),
+		activeUsers: async after => (await users.find({ select: { id: true }, where: { host: IsNull(), lastActiveDate: MoreThan(after) } })).map(row => row.id),
 		insert: async row => {
-			await records.insert(row); 
+			await records.insert(row);
 		},
 		update: async (id, change) => {
-			await records.update(id, change); 
+			await records.update(id, change);
 		},
 		isDuplicate: error => typeof error === 'object' && error !== null && 'code' in error && error.code === '23505',
 	} satisfies Pick<RetentionDependencies, 'pastRecords' | 'registeredUsers' | 'activeUsers' | 'insert' | 'update' | 'isDuplicate'>;

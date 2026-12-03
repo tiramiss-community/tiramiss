@@ -50,7 +50,7 @@ test('real PostgreSQL matches pinned processor strict boundaries, local date key
 		await seed();
 		const aggregate = upstream ? createRetentionSource(source.manager, () => now, time => String(time ?? now)) : createRetentionAggregation({
 			...createRetentionStore(source.manager), now: () => now, newId: time => String(time ?? now), report: error => {
-				throw error; 
+				throw error;
 			},
 		});
 		await aggregate.process(); await aggregate.idle();
@@ -86,7 +86,7 @@ test('latest 30 by ID and public GET cache / POST / credentials through ordinary
 		const invalid = await app.request('/api/retention', { headers: { Authorization: 'Bearer bad' } });
 		expect(invalid.status).toBe(401); expect(invalid.headers.get('cache-control')).toBe('private, max-age=0, must-revalidate');
 	} finally {
-		await resources.close(); 
+		await resources.close();
 	}
 });
 test('normal scheduler matches pinned template, deduplicates, runs legacy payload and retries preinsert failure after restart', async () => {
@@ -104,7 +104,7 @@ test('normal scheduler matches pinned template, deduplicates, runs legacy payloa
 		const duplicate = await connectResources(database.config, logger); await duplicate.close();
 		expect((await queue.getJobSchedulers()).filter(row => row.name === 'aggregateRetention')).toHaveLength(1);
 		stop = await startQueueWorkers(resources, database.config, error => {
-			throw error; 
+			throw error;
 		});
 		const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'aggregateRetention')!;
 		await scheduled.promote(); await vi.waitFor(async () => expect(await scheduled.getState()).toBe('completed'));
@@ -116,7 +116,7 @@ test('normal scheduler matches pinned template, deduplicates, runs legacy payloa
 		await source.query('CREATE TRIGGER retention_failure BEFORE INSERT ON retention_aggregation FOR EACH STATEMENT EXECUTE FUNCTION retention_fail()');
 		const legacy = await queue.add('aggregateRetention', {});
 		stop = await startQueueWorkers(resources, database.config, error => {
-			throw error; 
+			throw error;
 		});
 		await vi.waitFor(async () => expect(await legacy.getState()).toBe('failed'));
 		await source.query('DROP TRIGGER retention_failure ON retention_aggregation');
@@ -138,7 +138,7 @@ test('concurrent aggregation workers commit a single cohort for the local day', 
 	await source.query('TRUNCATE retention_aggregation');
 	let counter = 0;
 	const create = () => createRetentionAggregation({ ...createRetentionStore(source.manager), now: () => now, newId: time => String(time ?? now + counter++), report: error => {
- throw error; 
+ throw error;
 } });
 	const left = create(), right = create();
 	await Promise.all([left.process(), right.process()]);
