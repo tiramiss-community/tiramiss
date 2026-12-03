@@ -8,6 +8,10 @@
     {
       "path": "packages/backend/src/server/api/endpoints/fetch-rss.ts",
       "sha256": "cb501a5c29370450f863f46159643a6bd3d563cc234a356f0f9971d1f125fe7a"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
     }
   ],
   "corpusSha256": "be43d5719c4e96767c689435f009b7c015bcc7904aad5903c536c0906c92f6eb",
@@ -204,6 +208,32 @@
       },
       "active": 0,
       "pending": 0
+    }
+  ],
+  "accessOrder": [
+    {
+      "id": "guest-secure",
+      "error": "ACCESS_DENIED",
+      "policyReads": 0,
+      "quotaCharges": 0
+    },
+    {
+      "id": "app-secure",
+      "error": "ACCESS_DENIED",
+      "policyReads": 0,
+      "quotaCharges": 0
+    },
+    {
+      "id": "native-suspended-exhausted",
+      "error": "RATE_LIMIT_EXCEEDED",
+      "policyReads": 1,
+      "quotaCharges": 1
+    },
+    {
+      "id": "native-suspended-available",
+      "error": "YOUR_ACCOUNT_SUSPENDED",
+      "policyReads": 1,
+      "quotaCharges": 1
     }
   ],
   "sharing": {

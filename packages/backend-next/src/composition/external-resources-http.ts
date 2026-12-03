@@ -18,8 +18,8 @@ import type { ApiErrorBody } from '../http/api-error.js';
 
 class RateLimitError extends Error {
 	constructor(readonly body: ApiErrorBody) {
- super(body.message); 
-}
+		super(body.message);
+	}
 }
 export function createExternalResourcesHttp(resources: Pick<RuntimeResources, 'dataSource' | 'redis' | 'logger' | 'outboundHttp'>, config: Pick<RuntimeConfig, 'id' | 'enableIpRateLimit'>) {
 	const { manager } = resources.dataSource;
@@ -30,24 +30,28 @@ export function createExternalResourcesHttp(resources: Pick<RuntimeResources, 'd
 	async function limit(operation: ExternalResourceOperation, actorId: string, factor: number) {
 		const exceeded = await consume({ key: operation, duration: operation === 'fetch-rss' ? 60000 : 3600000, max: operation === 'fetch-rss' ? 300 : 50 }, actorId, factor);
 		if (exceeded) {
-throw new RateLimitError({ message: 'Rate limit exceeded. Please try again later.', code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef', status: 429, info: exceeded });
-}
+			throw new RateLimitError({ message: 'Rate limit exceeded. Please try again later.', code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef', status: 429, info: exceeded });
+		}
 	}
 
 	const application = createExternalResources({
 		send: (...args) => resources.outboundHttp.send(...args),
 		getJson: (...args) => resources.outboundHttp.getJson(...args),
-		readActor: async userId => roleAccessFacts(userId, await facts(userId), Date.now()),
-		async limit(operation, userId) {
+		async readActor(userId) {
 			const material = await facts(userId);
-			const roles = selectApplicableRoles(material.roles, material.assignments, material.user, Date.now());
-			await limit(operation, userId, evaluatePolicies({ userId, roles, basePolicies: material.instance.basePolicies, uploadLimitBytes: 0 }).rateLimitFactor);
+			const now = Date.now();
+			const roles = selectApplicableRoles(material.roles, material.assignments, material.user, now);
+			return {
+				access: roleAccessFacts(userId, material, now),
+				rateLimitFactor: evaluatePolicies({ userId, roles, basePolicies: material.instance.basePolicies, uploadLimitBytes: 0 }).rateLimitFactor,
+			};
 		},
+		limit,
 	});
 	const endpoints = createExternalResourceEndpoints(application, async ip => {
 		if (ip !== undefined && config.enableIpRateLimit !== false) {
-await limit('fetch-rss', ipRateActor(ip), 1);
-}
+			await limit('fetch-rss', ipRateActor(ip), 1);
+		}
 	}).map(endpoint => ({ ...endpoint, errors: (error: unknown) => error instanceof RateLimitError ? error.body : endpoint.errors?.(error) }));
 	return createApiEndpoints({ endpoints, authenticate: createTokenAuthenticator(manager, resources.logger), logger: resources.logger });
 }

@@ -14,7 +14,7 @@
 
 `source-probe.mjs` は固定Git objectのASTからendpoint callbackとRSSのprivate methodを抽出して実行する。`corpus.json` の入力と実ソースのSHA-256を `observations.json` に結ぶ。実HTTP/Nest/DBは起動せず、HttpRequestServiceだけをdouble化する。Parserは本家と同じ3.13.0の実装を使う。
 
-20件の外部JSON/URL/解析/失敗後回復の結果に加え、normalized URL共有・32件上限・同じURLの共有優先・timeout/sizeオプション・解放後のactive/pending=0を記録する。backend-next単体テストは記録された結果と直接比較し、共有/上限/回復も別途検証する。
+20件の外部JSON/URL/解析/失敗後回復とApiCallServiceのsecure→quota→suspensionの4観測に加え、normalized URL共有・32件上限・同じURLの共有優先・timeout/sizeオプション・解放後のactive/pending=0を記録する。backend-next単体テストは記録された結果と直接比較し、共有/上限/回復も別途検証する。
 
 ```sh
 node docs/superpowers/compatibility/external-resources/source-probe.mjs --check
@@ -25,9 +25,9 @@ pnpm --filter backend-next... typecheck
 node scripts/check-shipping.mjs --base 97dcecd005
 ```
 
-2026-12-03の検証: 近傍4ファイル68件成功。うちネットワーク9件は実node:http serverと通常のOutboundHttpでredirect/Accept/User-Agent・JSON/hash・RSS1MiB超過・JSON256KiB超過・本文5秒timeout・通信切断/HTTP失敗/解析失敗後の通常要求を確認した。試験用127.0.0.1の許可はfixtureに限定し、既定private address拒否も実agentで確認する。
+2026-12-03の検証: 近傍4ファイル70件成功。うちネットワーク9件は実node:http serverと通常のOutboundHttpでredirect/Accept/User-Agent・JSON/hash・RSS1MiB超過・JSON256KiB超過・本文5秒timeout・通信切断/HTTP失敗/解析失敗後の通常要求を確認した。試験用127.0.0.1の許可はfixtureに限定し、既定private address拒否も実agentで確認する。
 
-通常 `createBackendHttpApp` の実mountをunit fixtureで通す。compositionのRole facts/token認証/rate storeはdouble化し、ユーザーfactor・別window・匿名IP・設定無効・429/Retry-Afterを検証する。既存認証/Role/Redis基盤を使うが、本sliceでは実DB/Redis認証の再測定や本家full API serverとのwire比較を主張しない。RSS/JSON取得にDB書込はない。
+通常 `createBackendHttpApp` の実mountをunit fixtureで通す。compositionのRole facts/token認証/rate storeはdouble化し、ユーザーfactor・別window・匿名IP・設定無効・429/Retry-Afterを検証する。外部リソースは本家のsecure→quota→suspension順に従い、凍結native+quota枯渇時には429が先となる。材料は要求ごとに1回取得する。既存認証/Role/Redis基盤を使うが、本sliceでは実DB/Redis認証の再測定や本家full API serverとのwire比較を主張しない。RSS/JSON取得にDB書込はない。
 
 ## 実装
 

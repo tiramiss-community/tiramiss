@@ -21,7 +21,7 @@ function setup() {
 	const send = vi.fn(async () => response());
 	const getJson = vi.fn(async (): Promise<unknown> => ({ type: 'text', data: 'a\r\nb' }));
 	const limit = vi.fn(async () => {});
-	const readActor = vi.fn(async () => ({ isSuspended: false, isModerator: false, isAdministrator: false }));
+	const readActor = vi.fn(async () => ({ access: { isSuspended: false, isModerator: false, isAdministrator: false }, rateLimitFactor: 1 }));
 	return { app: createExternalResources({ send, getJson, limit, readActor }), send, getJson, limit, readActor };
 }
 
@@ -62,19 +62,19 @@ test('normalizes fragment, host and default port and shares only concurrent exec
 test.each(['network', 'body', 'parse', 'final-url'])('releases failed %s execution and permits the next request', async failure => {
 	const { app, send } = setup();
 	if (failure === 'network') {
-send.mockRejectedValueOnce(new Error('private failure'));
-}
+		send.mockRejectedValueOnce(new Error('private failure'));
+	}
 	if (failure === 'body') {
-send.mockResolvedValueOnce({ ...response(), text: async () => {
- throw Error('private body failure'); 
-} });
-}
+		send.mockResolvedValueOnce({ ...response(), text: async () => {
+			throw Error('private body failure');
+		} });
+	}
 	if (failure === 'parse') {
-send.mockResolvedValueOnce(response('invalid xml'));
-}
+		send.mockResolvedValueOnce(response('invalid xml'));
+	}
 	if (failure === 'final-url') {
-send.mockResolvedValueOnce(response(rss, 'file:///tmp/rss'));
-}
+		send.mockResolvedValueOnce(response(rss, 'file:///tmp/rss'));
+	}
 	await expect(app.fetchRss(guest(), { url: 'https://example.test/feed' })).rejects.toMatchObject({ code: 'FETCH_RSS_FAILED', message: 'FETCH_RSS_FAILED' });
 	await expect(app.fetchRss(guest(), { url: 'https://example.test/feed' })).resolves.toMatchObject({ title: 'Test feed' });
 });
@@ -83,8 +83,8 @@ test('rejects the 33rd distinct URL while still sharing an existing execution an
 	const { app, send } = setup();
 	let release!: (value: OutboundResponse) => void;
 	const pending = new Promise<OutboundResponse>(resolve => {
- release = resolve; 
-});
+		release = resolve;
+	});
 	send.mockReturnValue(pending);
 	const running = Array.from({ length: 32 }, (_, i) => app.fetchRss(guest(), { url: `https://example.test/${i}` }));
 	const shared = app.fetchRss(guest(), { url: 'https://example.test/0#fragment' });
@@ -101,7 +101,7 @@ test('uses API secure gate, suspension, GET/cache, validation and public error e
 	const post = (path: string, input: unknown) => app.request(`/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
 	expect((await post('fetch-external-resources', { url: 'https://example.test', hash: '' })).status).toBe(400);
 	expect(await (await post('fetch-external-resources', { i: 'app', url: 'https://example.test', hash: '' })).json()).toMatchObject({ error: { code: 'ACCESS_DENIED' } });
-	readActor.mockResolvedValueOnce({ isSuspended: true, isModerator: false, isAdministrator: false });
+	readActor.mockResolvedValueOnce({ access: { isSuspended: true, isModerator: false, isAdministrator: false }, rateLimitFactor: 1 });
 	expect(await (await post('fetch-external-resources', { i: 'native', url: 'https://example.test', hash: '' })).json()).toMatchObject({ error: { code: 'YOUR_ACCOUNT_SUSPENDED' } });
 	const feed = await app.request('/api/fetch-rss?url=https%3A%2F%2Fexample.test%2Ffeed');
 	expect(feed.status).toBe(200);
@@ -129,14 +129,14 @@ for (const item of corpus.resources) {
 	test(`matches fixed external JSON source: ${item.id}`, async () => {
 		const { app, getJson } = setup();
 		getJson.mockImplementation(async () => {
- if (item.networkFailure) {
-throw Error('network');
-} return item.json; 
-});
+			if (item.networkFailure) {
+				throw Error('network');
+			} return item.json;
+		});
 		let actual;
 		try {
- actual = { result: await app.fetchResource(native(), { url: 'https://example.test/data', hash: hash(item.hashText) }) }; 
-} catch (error) {
+			actual = { result: await app.fetchResource(native(), { url: 'https://example.test/data', hash: hash(item.hashText) }) };
+		} catch (error) {
 			actual = { error: (error as { code?: string }).code ?? 'INTERNAL_ERROR' };
 		}
 		expect({ id: item.id, ...actual }).toEqual(observations.results.find(result => result.id === item.id));
@@ -147,10 +147,10 @@ for (const item of corpus.urls) {
 		const { app } = setup();
 		let actual;
 		try {
- actual = { result: await app.fetchRss(guest(), { url: item.url }) }; 
-} catch (error) {
- actual = { error: (error as { code: string }).code }; 
-}
+			actual = { result: await app.fetchRss(guest(), { url: item.url }) };
+		} catch (error) {
+			actual = { error: (error as { code: string }).code };
+		}
 		expect({ id: item.id, ...actual }).toEqual(observations.results.find(result => result.id === item.id));
 	});
 }

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createExternalResourcesHttp } from '../../src/composition/external-resources-http.js';
 import { testConfig } from '../helpers/database.js';
+import observations from '../../../../docs/superpowers/compatibility/external-resources/observations.json' with { type: 'json' };
 import type { RuntimeResources } from '../../src/composition/create-runtime.js';
 const mocks = vi.hoisted(() => ({ consume: vi.fn(), facts: vi.fn() }));
 vi.mock('../../src/platform/api-rate-limit.js', () => ({ createApiRateLimiter: () => mocks.consume }));
@@ -22,8 +23,8 @@ function fixture(enableIpRateLimit = true) {
 	const getJson = vi.fn(async () => ({ type: 'text', data: 'value' }));
 	const resources = { dataSource: { manager: {} }, redis: {}, logger: { error: vi.fn() }, outboundHttp: { send, getJson } } as unknown as RuntimeResources;
 	const app = new Hono().use('*', async (context, next) => {
- context.set('getApiClientIp', () => '203.0.113.1'); await next(); 
-}).route('/', createExternalResourcesHttp(resources, { ...testConfig(), enableIpRateLimit }));
+		context.set('getApiClientIp', () => '203.0.113.1'); await next();
+	}).route('/', createExternalResourcesHttp(resources, { ...testConfig(), enableIpRateLimit }));
 	const request = (operation: string, token?: string) => app.request(`/api/${operation}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(token ? { i: token } : {}), url: 'https://example.test/feed', hash: createHash('sha512').update('value').digest('hex') }) });
 	return { app, request, send, getJson };
 }
@@ -54,4 +55,32 @@ test('returns rate-limit metadata before any outbound HTTP and permits retry', a
 	expect(send).not.toHaveBeenCalled();
 	expect(getJson).not.toHaveBeenCalled();
 	expect((await request('fetch-rss', 'native')).status).toBe(200);
+});
+
+test('secure native quota precedes suspension with one role-facts read', async () => {
+	const { request, getJson } = fixture();
+	mocks.facts.mockResolvedValue({ user: { userId: 'user', isSuspended: true }, instance: { rootUserId: null, basePolicies: { rateLimitFactor: 2 } }, roles: [], assignments: [] });
+	mocks.consume.mockResolvedValueOnce({ resetMs: Date.now() + 30000 });
+	const limited = await request('fetch-external-resources', 'native');
+	expect(limited.status).toBe(429);
+	expect(await limited.json()).toMatchObject({ error: { code: 'RATE_LIMIT_EXCEEDED' } });
+	expect({ id: 'native-suspended-exhausted', error: 'RATE_LIMIT_EXCEEDED', policyReads: mocks.facts.mock.calls.length, quotaCharges: mocks.consume.mock.calls.length }).toEqual(observations.accessOrder.find(item => item.id === 'native-suspended-exhausted'));
+	expect(mocks.facts).toHaveBeenCalledTimes(1);
+	expect(mocks.consume).toHaveBeenCalledTimes(1);
+	mocks.facts.mockClear();
+	mocks.consume.mockClear();
+	const suspended = await request('fetch-external-resources', 'native');
+	expect(suspended.status).toBe(403);
+	expect(await suspended.json()).toMatchObject({ error: { code: 'YOUR_ACCOUNT_SUSPENDED' } });
+	expect(mocks.facts).toHaveBeenCalledTimes(1);
+	expect({ id: 'native-suspended-available', error: 'YOUR_ACCOUNT_SUSPENDED', policyReads: mocks.facts.mock.calls.length, quotaCharges: mocks.consume.mock.calls.length }).toEqual(observations.accessOrder.find(item => item.id === 'native-suspended-available'));
+	expect(getJson).not.toHaveBeenCalled();
+});
+
+test('secure guest denial precedes policy and quota work as in pinned source', async () => {
+	const { request, getJson } = fixture();
+	const result = await request('fetch-external-resources');
+	expect(await result.json()).toMatchObject({ error: { code: 'ACCESS_DENIED' } });
+	expect({ id: 'guest-secure', error: 'ACCESS_DENIED', policyReads: mocks.facts.mock.calls.length, quotaCharges: mocks.consume.mock.calls.length }).toEqual(observations.accessOrder.find(item => item.id === 'guest-secure'));
+	expect(getJson).not.toHaveBeenCalled();
 });
