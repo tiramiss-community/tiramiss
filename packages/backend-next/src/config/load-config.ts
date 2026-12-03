@@ -9,6 +9,7 @@ import { load } from 'js-yaml';
 import { idMethods, type IdMethod } from '../platform/id-codec.js';
 import { DiagnosticError } from '../platform/diagnostic-error.js';
 import { parseAllowedPrivateNetworks } from '../platform/outbound-http/private-address.js';
+import { parseLoggingConfig } from './logging.js';
 import { upstreamRelease } from './upstream-release.js';
 import type { DatabaseConnectionConfig, DeliverJobConfig, OutboundHttpConfig, RedisConfig, RuntimeConfig } from './types.js';
 
@@ -189,6 +190,7 @@ export async function loadConfig(
 
 	return {
 		id,
+		logging: parseLoggingConfig(source.logging),
 		deactivateAntennaThreshold: source.deactivateAntennaThreshold == null ? 7 * 86400000 : number(source.deactivateAntennaThreshold, 'deactivateAntennaThreshold'),
 		enableIpRateLimit: optional(source.enableIpRateLimit, value => {
 			if (typeof value !== 'boolean') {

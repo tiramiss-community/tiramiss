@@ -13,6 +13,6 @@ export async function createRuntime(
 	role: 'http' | 'worker' = 'http',
 ): Promise<RuntimeResources> {
 	const container = new Container();
-	container.bind('logger').toConstantValue(createLogger(role));
+	container.bind('logger').toConstantValue(createLogger(role, undefined, config.logging));
 	return connectResources(config, container.get('logger'));
 }

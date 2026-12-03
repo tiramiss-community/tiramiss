@@ -1,0 +1,72 @@
+{
+  "baseRevision": "e31917bb57",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "issueComplete": false,
+  "upstreamFullServerMeasured": false,
+  "domainCoverage": "backend-next existing process-role logger names only",
+  "environmentPolicyCompared": "explicit NODE_ENV default thresholds with pinned isQuiet/isVerbose dependencies false; MK flags and test-mode auto quiet remain outside this slice",
+  "inputSha256": {
+    "docs/superpowers/compatibility/log-thresholds/README.md": "d741043aa8d6e2ab66652b40aa2457acf64df9ec69470d718be27c5dafd062ed",
+    "docs/superpowers/compatibility/log-thresholds/predecessor.json": "0acde90370694503d12adecca2f4b5d6073092246f4b5b68cbd7825219c926cc",
+    "packages/backend-next/src/composition/create-runtime.ts": "3dc3d52f3313e22928dda168c057270766d44cfa508b56edab0cef5823c861a2",
+    "packages/backend-next/src/config/load-config.ts": "585e574f7fbfe83edfb8c66c42fa4a94d1b675ceea8e9880f94d72a76a724ab9",
+    "packages/backend-next/src/config/logging.ts": "1a98d9d153a2bdefa55f6867c2087c0631941974ae89b4f1ddd20d1dd615051e",
+    "packages/backend-next/src/config/types.ts": "a68062635b76981bb6d454da0d8b9bcb9faf007f153e2117de6be4cf8984cb41",
+    "packages/backend-next/src/entrypoints/run-child.ts": "a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a",
+    "packages/backend-next/src/entrypoints/supervisor.ts": "377dce73f4f7b522b4771ad2cbfbf38928d32766c8230d8ce4977d7e6fc7809d",
+    "packages/backend-next/src/platform/logger.ts": "64838ce39bd8d6940b0141b94b711ec60350b5129b49c717a6055b775b4ac1e1",
+    "packages/backend-next/src/processes/supervisor.ts": "7f76b5a20741961745dca3bd063bcd652dd780251f18f25b01076b6906088618",
+    "packages/backend-next/test/fixtures/log-thresholds/LogManager.ts.txt": "fdc6c898791b76f3f7d53d5a25ba61f6de83d4fc3f434db7c9ce3643ea030bd6",
+    "packages/backend-next/test/fixtures/log-thresholds/manifest.json": "1363d995ebb2bd98ecfa1171828cfc81d4f62c2e58e0abdb653fb46ba4b43a7b",
+    "packages/backend-next/test/helpers/log-thresholds-source.ts": "6006c2728a4660d1e1464d4f32966199baad579378f5d20a47eee3ed44006b19",
+    "packages/backend-next/test/processes/log-thresholds.test.ts": "d22abcb623594f469fbc34581825bc59621cf7fd14ba0fffa2c0c5060aef6b3e",
+    "packages/backend-next/test/unit/config.test.ts": "e743591ee1611eb999c0b92d7913bba50d066a950b20ccade9d045ad97c76d52",
+    "packages/backend-next/test/unit/log-thresholds-source.test.ts": "25b3939bb0e512fe7d7a02b242978e7744c5ced167143e08bd4b910e74ffc038",
+    "packages/backend-next/test/unit/logger.test.ts": "b06da1e5b8f69fe0dff5f914e23ee04086c816895060cb6126c43a2f5e14046a",
+    "scripts/compatibility-inputs/log-thresholds.json": "f3bfc33703ee1202955e35ddabdf44e86faca27c0eabaa1263841bae86c85be3",
+    "scripts/log-thresholds-contract.test.mjs": "7f0227af3fc2395382fe6eb94ab827cd5928ff50a3b87237b34251ba2bb0d2ab"
+  },
+  "runs": [
+    {
+      "name": "unit",
+      "command": "node packages/backend-next/node_modules/vitest/vitest.mjs run --root packages/backend-next --config vitest.config.ts test/unit/logger.test.ts test/unit/config.test.ts test/unit/log-thresholds-source.test.ts test/unit/composition/runtime.test.ts test/unit/supervisor.test.ts",
+      "exitCode": 0,
+      "testCount": 313,
+      "log": "docs/superpowers/compatibility/log-thresholds/logs/unit.txt",
+      "logSha256": "3fe1a0c224699cba61c1d0a3c1aa71d0f8b762088286b3d9c5b7f90e4cf4fa76"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55578 BACKEND_NEXT_TEST_REDIS_PORT=56578 node node_modules/vitest/vitest.mjs run --config vitest.process.config.ts test/processes/log-thresholds.test.ts",
+      "exitCode": 0,
+      "testCount": 6,
+      "log": "docs/superpowers/compatibility/log-thresholds/logs/process.txt",
+      "logSha256": "24207844ea51c9ad0b4e4cc094730bc4d2f7a882fcc61dd1d626f57048fa50ac",
+      "cwd": "packages/backend-next"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-thresholds/logs/build.txt",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-thresholds/logs/typecheck.txt",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base e31917bb57",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-thresholds/logs/shipping.txt",
+      "logSha256": "232774439df0b7e308e390fe724a82466e3d7703def55bce6e4e53db7d859568"
+    }
+  ]
+}

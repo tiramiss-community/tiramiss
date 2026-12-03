@@ -1,0 +1,12 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-578/packages/backend-next
+
+
+ Test Files  4 passed (4)
+      Tests  313 passed (313)
+   Start at  16:25:20
+   Duration  7.40s (tests 87%, import 9%, transform 3%)
+
+    Isolate  4 workers spawned · ~154ms startup each (spawn + environment, per file)
+             at least ~462ms faster with isolate: false — reuses workers across files instead of one per file
+

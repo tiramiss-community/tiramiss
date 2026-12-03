@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import type { LoggingConfig, LogLevelSetting } from '../config/logging.js';
 import { DiagnosticError } from './diagnostic-error.js';
 
 export interface Logger {
@@ -34,14 +35,22 @@ function sanitize(value: unknown): unknown {
 	return value;
 }
 
+const levelOrder = { debug: 0, info: 1, warn: 2, error: 3, fatal: 4 };
+
 export function createLogger(
 	role: string,
 	sink: (line: string) => void = (line) => {
 		process.stdout.write(`${line}\n`);
 	},
-): Logger & Required<Pick<Logger, 'debug' | 'warn'>> {
-	const emit = (level: string, event: string, fields: Record<string, unknown> = {}) => {
-		if (level === 'debug' && process.env.NODE_ENV === 'production') {
+	configuration: LoggingConfig = {},
+): Logger & Required<Pick<Logger, 'debug' | 'warn'>> & { configure(config?: LoggingConfig): void } {
+	let configuredLevel = configuration.level;
+	let domains = Object.entries(configuration.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
+	const threshold = (): LogLevelSetting => domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]
+		?? configuredLevel ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
+	const emit = (level: keyof typeof levelOrder, event: string, fields: Record<string, unknown> = {}) => {
+		const minimum = threshold();
+		if (minimum === 'off' || levelOrder[level] < levelOrder[minimum]) {
 			return;
 		}
 		sink(
@@ -56,6 +65,10 @@ export function createLogger(
 		);
 	};
 	return {
+		configure(config = {}) {
+			configuredLevel = config.level;
+			domains = Object.entries(config.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
+		},
 		debug: (event, fields) => {
 			emit('debug', event, fields);
 		},

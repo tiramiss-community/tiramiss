@@ -1,0 +1,11 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-578/packages/backend-next
+
+(node:70) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:27:51
+   Duration  24.53s (tests 74%, transform 17%, import 9%)
+

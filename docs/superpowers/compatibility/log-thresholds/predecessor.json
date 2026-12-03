@@ -1,0 +1,139 @@
+{
+  "baseline": "e31917bb57",
+  "files": {
+    "packages/backend-next/src/composition/create-runtime.ts": {
+      "previousSha256": "6d1ac2ae683c54c7d966d8e0200b29ca7b0f7d4a61dcb0fff31eb29d6ea12a2e",
+      "currentSha256": "3dc3d52f3313e22928dda168c057270766d44cfa508b56edab0cef5823c861a2",
+      "patches": [
+        {
+          "offset": 563,
+          "previous": "\tcontainer.bind('logger').toConstantValue(createLogger(role));\n",
+          "insert": "\tcontainer.bind('logger').toConstantValue(createLogger(role, undefined, config.logging));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "1a3a58519a39ce7dc63bd8582aec7d6ab3f385cbedc9c2ab65176f3984c47287",
+      "currentSha256": "585e574f7fbfe83edfb8c66c42fa4a94d1b675ceea8e9880f94d72a76a724ab9",
+      "patches": [
+        {
+          "offset": 486,
+          "previous": "",
+          "insert": "import { parseLoggingConfig } from './logging.js';\n"
+        },
+        {
+          "offset": 8268,
+          "previous": "",
+          "insert": "\t\tlogging: parseLoggingConfig(source.logging),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "c6e6ca03d93f22b7cf356953d064e825819cfbc7331fff0e3005b6a27e448d28",
+      "currentSha256": "a68062635b76981bb6d454da0d8b9bcb9faf007f153e2117de6be4cf8984cb41",
+      "patches": [
+        {
+          "offset": 1484,
+          "previous": "",
+          "insert": "\tlogging?: import('./logging.js').LoggingConfig;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/run-child.ts": {
+      "previousSha256": "e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57",
+      "currentSha256": "a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a",
+      "patches": [
+        {
+          "offset": 2206,
+          "previous": "",
+          "insert": "\t\tlogger.configure(config.logging);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/supervisor.ts": {
+      "previousSha256": "a610f8db89a3378c9c43af56e70a3593675c50a5b9d4219a5010e4ef557b4d39",
+      "currentSha256": "377dce73f4f7b522b4771ad2cbfbf38928d32766c8230d8ce4977d7e6fc7809d",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "",
+          "insert": "const logger = createLogger('supervisor');\n"
+        },
+        {
+          "offset": 357,
+          "previous": "",
+          "insert": "\tlogger.configure(config.logging);\n"
+        },
+        {
+          "offset": 442,
+          "previous": "",
+          "insert": "\t\tlogger,\n"
+        },
+        {
+          "offset": 597,
+          "previous": "\tcreateLogger('supervisor').error('startup.failed', { error });\n",
+          "insert": "\tlogger.error('startup.failed', { error });\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "683c468226db1acc37744c74af1978f0e0937670980052c6710ee810375650ae",
+      "currentSha256": "64838ce39bd8d6940b0141b94b711ec60350b5129b49c717a6055b775b4ac1e1",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import type { LoggingConfig, LogLevelSetting } from '../config/logging.js';\n"
+        },
+        {
+          "offset": 1357,
+          "previous": "",
+          "insert": "const levelOrder = { debug: 0, info: 1, warn: 2, error: 3, fatal: 4 };\n\n"
+        },
+        {
+          "offset": 1559,
+          "previous": "): Logger & Required<Pick<Logger, 'debug' | 'warn'>> {\n\tconst emit = (level: string, event: string, fields: Record<string, unknown> = {}) => {\n\t\tif (level === 'debug' && process.env.NODE_ENV === 'production') {\n",
+          "insert": "\tconfiguration: LoggingConfig = {},\n): Logger & Required<Pick<Logger, 'debug' | 'warn'>> & { configure(config?: LoggingConfig): void } {\n\tlet configuredLevel = configuration.level;\n\tlet domains = Object.entries(configuration.domains ?? {}).sort((a, b) => b[0].length - a[0].length);\n\tconst threshold = (): LogLevelSetting => domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]\n\t\t?? configuredLevel ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');\n\tconst emit = (level: keyof typeof levelOrder, event: string, fields: Record<string, unknown> = {}) => {\n\t\tconst minimum = threshold();\n\t\tif (minimum === 'off' || levelOrder[level] < levelOrder[minimum]) {\n"
+        },
+        {
+          "offset": 2466,
+          "previous": "",
+          "insert": "\t\tconfigure(config = {}) {\n\t\t\tconfiguredLevel = config.level;\n\t\t\tdomains = Object.entries(config.domains ?? {}).sort((a, b) => b[0].length - a[0].length);\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/supervisor.ts": {
+      "previousSha256": "345798a190a3591fc74de12f543ce605a79ce843fef259fa4cb47137e2b10509",
+      "currentSha256": "7f76b5a20741961745dca3bd063bcd652dd780251f18f25b01076b6906088618",
+      "patches": [
+        {
+          "offset": 1023,
+          "previous": "\t\tlogger: createLogger('supervisor'),\n",
+          "insert": "\t\tlogger: overrides.logger ?? createLogger('supervisor', undefined, config.logging),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "c928738832882938d754e4a3816a4cdf8e4ad72be9fb795f1276ecab2758fe1a",
+      "currentSha256": "e743591ee1611eb999c0b92d7913bba50d066a950b20ccade9d045ad97c76d52",
+      "patches": [
+        {
+          "offset": 13337,
+          "previous": "",
+          "insert": "\ntest('loads explicit logging levels and domain settings for normal runtime consumers', async () => {\n const value = await loadConfig({ configFile: await config('logging: { level: warn, domains: { worker: off, \"worker.delivery\": debug } }'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });\n expect(value.logging).toEqual({ level: 'warn', domains: { worker: 'off', 'worker.delivery': 'debug' } });\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logger.test.ts": {
+      "previousSha256": "b242f939c2ce122aea4be1309ccb5a0e9b207d7969ef36810f8b4172d03e0288",
+      "currentSha256": "b06da1e5b8f69fe0dff5f914e23ee04086c816895060cb6126c43a2f5e14046a",
+      "patches": [
+        {
+          "offset": 2313,
+          "previous": "",
+          "insert": "\n// Explicit settings are evaluated before constructing the diagnostic fields.\ntest('configured error threshold suppresses info and warn, while off suppresses every level', () => {\n const lines: string[] = [];\n const logger = createLogger('worker', line => lines.push(line), { level: 'error' });\n logger.info('ready'); logger.warn('retry'); logger.error('failed');\n expect(lines.map(line => JSON.parse(line).level)).toEqual(['error']);\n const off = createLogger('worker', line => lines.push(line), { level: 'off' });\n off.error('hidden');\n expect(lines).toHaveLength(1);\n});\ntest('the longest matching dotted logger domain wins, with segment boundaries', () => {\n const lines: string[] = [];\n const configuration = { level: 'off' as const, domains: { worker: 'error' as const, 'worker.delivery': 'debug' as const } };\n createLogger('worker.delivery.child', line => lines.push(line), configuration).debug('shown');\n createLogger('worker.deliveryOther', line => lines.push(line), configuration).debug('hidden');\n createLogger('workerOther', line => lines.push(line), configuration).error('hidden');\n expect(lines.map(line => JSON.parse(line).event)).toEqual(['shown']);\n});\n"
+        }
+      ]
+    }
+  }
+}

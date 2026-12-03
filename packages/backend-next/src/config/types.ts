@@ -48,6 +48,7 @@ export interface MeilisearchConfig {
 	scope?: import('../modules/search/public.js').SearchScope;
 }
 export interface RuntimeConfig {
+	logging?: import('./logging.js').LoggingConfig;
 	deactivateAntennaThreshold?: number;
 	enableIpRateLimit?: boolean;
 	trustProxy?: boolean | number | string | string[];

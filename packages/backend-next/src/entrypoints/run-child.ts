@@ -86,6 +86,7 @@ export async function runChild(
 
 	try {
 		const config = await loadConfig();
+		logger.configure(config.logging);
 		shutdownMs = config.processes.shutdownTimeoutMs;
 		if (stopping) {
 			await finish();
