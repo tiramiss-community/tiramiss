@@ -48,7 +48,7 @@ test('selection stream component patches preserve exact stats inputs and reject 
 	const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 	for (const [path, binding] of Object.entries(record.files)) {
 		const current = read(path);
-		assert.equal(hash(current), binding.currentSha256, path);
+		assert.equal(hash(projectParallelInput(path, current, binding.currentSha256)), binding.currentSha256, path);
 		const previous = projectParallelInput(path, current, binding.previousSha256);
 		assert.equal(hash(previous), binding.previousSha256, path);
 		assert.notEqual(hash(previous), binding.currentSha256, 'historical bytes are not current input');

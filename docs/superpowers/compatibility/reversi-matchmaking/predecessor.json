@@ -1,0 +1,140 @@
+{
+	"baseline": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+	"files": {
+		"packages/backend-next/src/composition/reversi-read-http.ts": {
+			"previousSha256": "e45b278ba4fc37595869ee799d7cd65d403cbc868b2e4f30da945900e0a884f0",
+			"currentSha256": "5d59752f8e6aecfb1214a6b5b05fd61321f43d09ba4ff6ec3356792cb457fc3f",
+			"patches": [
+				{
+					"offset": 125,
+					"previous": "",
+					"insert": "Matchmaking } from '../modules/reversi/matchmaking.js';\nimport { createReversi"
+				},
+				{
+					"offset": 209,
+					"previous": "",
+					"insert": ", renderReversi } from '../modules/reversi/read.js';\nimport { createReversiMatchmakingStore } from '../platform/database/reversi-matchmaking.js';\nimport { createReversiMatchmakingEndpoints } from '../http/reversi-matchmaking-api.js';\nimport type { ReversiRow"
+				},
+				{
+					"offset": 1069,
+					"previous": "",
+					"insert": " | 'postingStream'"
+				},
+				{
+					"offset": 1430,
+					"previous": "",
+					"insert": "const matchingStore = createReversiMatchmakingStore(resources.dataSource.manager, resources.redis, {\n\t\tnewId: ids.newId, createdAtFromId: ids.createdAtFromId, url: config.url, cacheFailed: error => resources.logger.error('reversi.cache-write-failed', { error }),\n\t});\n\tconst pending = new Set<Promise<unknown>>();\n\tconst matchmaking = createReversiMatchmaking({\n\t\t...matchingStore.ports, users: matchingStore.users,\n\t\tgame: async (row, now) => renderReversi((await store.ports.load([row as ReversiRow], now))[0], ids.createdAtFromId, true),\n\t\tpublish(userId, type, body) {\n\t\t\tconst work = resources.postingStream.reversi(userId, type, body).catch(error => {\n\t\t\t\ttry {\n\t\t\t\t\tresources.logger.error('reversi.publish-failed', { error });\n\t\t\t\t} catch {\n\t\t\t\t\t// Diagnostics must not reject accepted publication work.\n\t\t\t\t}\n\t\t\t});\n\t\t\tpending.add(work);\n\t\t\tvoid work.finally(() => pending.delete(work));\n\t\t},\n\t});\n\t"
+				},
+				{
+					"offset": 2345,
+					"previous": " ",
+					"insert": "\n\t\t"
+				},
+				{
+					"offset": 2373,
+					"previous": " ",
+					"insert": "\n\t\t\t"
+				},
+				{
+					"offset": 2464,
+					"previous": " ",
+					"insert": "\n\t\t\t"
+				},
+				{
+					"offset": 2479,
+					"previous": "",
+					"insert": "[..."
+				},
+				{
+					"offset": 2541,
+					"previous": "",
+					"insert": "...createReversiMatchmakingEndpoints(matchmaking)],\n\t\t\t"
+				},
+				{
+					"offset": 2620,
+					"previous": " ",
+					"insert": ",\n\t\t"
+				},
+				{
+					"offset": 2627,
+					"previous": "",
+					"insert": "\n\t\tasync"
+				},
+				{
+					"offset": 2640,
+					"previous": ":",
+					"insert": "()"
+				},
+				{
+					"offset": 2643,
+					"previous": "",
+					"insert": "{\n\t\t\tawait Promise.all(["
+				},
+				{
+					"offset": 2677,
+					"previous": "",
+					"insert": "(),"
+				},
+				{
+					"offset": 2681,
+					"previous": "",
+					"insert": "matchingStore.idle(), ...pending]);\n\t\t},\n\t"
+				}
+			]
+		},
+		"packages/backend-next/src/modules/stream/registry.ts": {
+			"previousSha256": "51e20e7cb34650e6259a7905e3cb8d7af569a51f05291e77d1574fb1ad3f46a5",
+			"currentSha256": "abf101acfa09e9bf30915583ba48234aa7327b0dea2eba8e0acc5eec4f2b6997",
+			"patches": [
+				{
+					"offset": 102,
+					"previous": "",
+					"insert": "\nimport { createReversiChannel } from './reversi.js';"
+				},
+				{
+					"offset": 945,
+					"previous": "",
+					"insert": ")],\n\t\t['reversi', createReversiChannel("
+				}
+			]
+		},
+		"packages/backend-next/src/platform/posting-stream.ts": {
+			"previousSha256": "c66f14f9c3454a51404d7c02e72e53c9bce97801ba01ea9f2ee3acf04983f9d5",
+			"currentSha256": "90ceec021af8018ce061fcb5e700ecbe7b45b74e2e56006c38ad7b36d0c9f862",
+			"patches": [
+				{
+					"offset": 423,
+					"previous": "",
+					"insert": "\n\t\treversi: (userId: string, type: string, body: unknown) => publish(`reversiStream:${userId}`, { type, body }),"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/composition/http-app.test.ts": {
+			"previousSha256": "c83381b1325ac14e5563a7860475aa0b636f663536b8b45ae271f7b69adfae98",
+			"currentSha256": "a07eebc69acb70c1e7b426cba56a13369a686c6400932cb76a30778a81fc6964",
+			"patches": [
+				{
+					"offset": 2942,
+					"previous": "",
+					"insert": "', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations"
+				}
+			]
+		},
+		"scripts/selection-stream-contract.test.mjs": {
+			"previousSha256": "c4152987822ea935395cb67d3b4afda1f426f0764015427a2e4cdc541e29a7b4",
+			"currentSha256": "0a1e3757ffe6984958a5882c542b651f7f43db6208e937997e65604066bdbb70",
+			"patches": [
+				{
+					"offset": 2762,
+					"previous": "",
+					"insert": "projectParallelInput(path, "
+				},
+				{
+					"offset": 2796,
+					"previous": "",
+					"insert": ", binding.currentSha256)"
+				}
+			]
+		}
+	}
+}

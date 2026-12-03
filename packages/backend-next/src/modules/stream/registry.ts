@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createReversiChannel } from './reversi.js';
 import { object } from './channel.js';
 import { createTimelineChannel } from './timelines.js';
 import { createSelectionChannel } from './selection.js';
@@ -14,6 +15,7 @@ export function createStreamChannelRegistry(ports: StreamPorts): ReadonlyMap<str
 	const registry = new Map<string, StreamChannelDefinition>([
 		...(['localTimeline', 'hybridTimeline', 'globalTimeline'] as const).map(name => [name, createTimelineChannel(name, ports)] as const),
 		['hashtag', createHashtagChannel(ports)],
+		['reversi', createReversiChannel()],
 		...(['userList', 'roleTimeline', 'antenna'] as const).map(name => [name, createSelectionChannel(name, ports)] as const),
 		['main', {
 			requireCredential: true, kind: 'read:account', shouldShare: true,

@@ -1,0 +1,29 @@
+{
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"files": {
+		"service": {
+			"path": "packages/backend/src/core/ReversiService.ts",
+			"sha256": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424"
+		},
+		"packer": {
+			"path": "packages/backend/src/core/entities/ReversiGameEntityService.ts",
+			"sha256": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7"
+		},
+		"channel": {
+			"path": "packages/backend/src/server/api/stream/channels/reversi.ts",
+			"sha256": "81e25457780c405e7ed38e16e57f02af8f71454313322c5d80aebe7e3207fdac"
+		},
+		"match": {
+			"path": "packages/backend/src/server/api/endpoints/reversi/match.ts",
+			"sha256": "a13789014cfe60e5be104a9fc8734eb9e6b0ef563129c19ff35f1d48cfc9cfd6"
+		},
+		"cancel-match": {
+			"path": "packages/backend/src/server/api/endpoints/reversi/cancel-match.ts",
+			"sha256": "0e0917d036cf3912f423a40d0e58a51a5d86b73852a995c285efbd336136ebb0"
+		},
+		"invitations": {
+			"path": "packages/backend/src/server/api/endpoints/reversi/invitations.ts",
+			"sha256": "af40db478e06483d87a3cc9dd924f59e28813952d14fc68ffa787b4a87eb933f"
+		}
+	}
+}
