@@ -1,0 +1,288 @@
+{
+	"baseline": "09b3872d9e0d7646cc707eaba56b2febdd936dbe",
+	"scope": "healthz-only exact changes; historical measurements remain at their original inputs",
+	"runtimeRevision": "2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f",
+	"files": {
+		"docs/superpowers/compatibility/backend-inventory/README.md": {
+			"previousSha256": "4eef275eb4e675ba6e47dc560930f588bfe86b51f783529feeba9a7a5d819990",
+			"currentSha256": "20a057190c19aa17780d3620761a725d78c97e0e56b03903ccf267afefe42764",
+			"patches": [
+				{
+					"offset": 96899,
+					"previous": "",
+					"insert": "\n## #576 healthz（2026-12-03）\n\nhealth mount、GET /healthz/、ready、依存疎通、HealthServerServiceの5行を、実装コミット `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` の個別evidenceRevisionでverifiedへ接続した。[固定本家literal handler・実依存HTTP・通常processの範囲と限界](../healthz/README.md)。既存の監査基準、他契約、#138/#139/#114の未完了は維持する。\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+			"previousSha256": "a77ed3d796277b47a3aa7de58424c2c9e3d45987f3b8b027ef8d704c6990d65f",
+			"currentSha256": "86cf822e1715cb2c104dfa45c5bc9811f62a138fe441aa4d4f50f8379898e48d",
+			"patches": [
+				{
+					"offset": 139477,
+					"previous": "    {\"id\": \"http-mount:register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\", \"kind\": \"http-mount\", \"name\": \"register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\", \"source\": \"packages/backend/src/server/ServerService.ts\", \"line\": 163, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+					"insert": "    {\"id\":\"http-mount:register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"kind\":\"http-mount\",\"name\":\"register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"source\":\"packages/backend/src/server/ServerService.ts\",\"line\":163,\"domain\":\"operations\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 388364,
+					"previous": "    {\"id\": \"responsibility:boot-logging-config-telemetry:05\", \"kind\": \"responsibility\", \"name\": \"ヘルスチェック用 ready フラグ\", \"source\": \"packages/backend/src/boot/ready.ts\", \"line\": 6, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"references\": [\"packages/backend/src/boot/entry.ts\", \"packages/backend/src/server/HealthServerService.ts\"]},\n",
+					"insert": "    {\"id\":\"responsibility:boot-logging-config-telemetry:05\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェック用 ready フラグ\",\"source\":\"packages/backend/src/boot/ready.ts\",\"line\":6,\"domain\":\"operations\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/boot/entry.ts\",\"packages/backend/src/server/HealthServerService.ts\"],\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 708055,
+					"previous": "    {\"id\": \"responsibility:web-wellknown-nodeinfo:01\", \"kind\": \"responsibility\", \"name\": \"ヘルスチェックの依存先疎通判定\", \"source\": \"packages/backend/src/server/HealthServerService.ts\", \"line\": 42, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+					"insert": "    {\"id\":\"responsibility:web-wellknown-nodeinfo:01\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェックの依存先疎通判定\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":42,\"domain\":\"operations\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 821811,
+					"previous": "    {\"id\": \"service:HealthServerService\", \"kind\": \"service\", \"name\": \"HealthServerService\", \"source\": \"packages/backend/src/server/HealthServerService.ts\", \"line\": 1, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+					"insert": "    {\"id\":\"service:HealthServerService\",\"kind\":\"service\",\"name\":\"HealthServerService\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":1,\"domain\":\"operations\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/contracts.json": {
+			"previousSha256": "ebc8856fc4947fb49b49408145c7d1009e9b81db28ea8137dcc3bd8954f8377d",
+			"currentSha256": "50e06ac1f1ac58020f6897f1a84e5f4bec9a39d535cbcb60887a40ee09c5bf18",
+			"patches": [
+				{
+					"offset": 467479,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"http-mount:register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"kind\":\"http-mount\",\"name\":\"register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"source\":\"packages/backend/src/server/ServerService.ts\",\"line\":163,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"http-mount:register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"kind\":\"http-mount\",\"name\":\"register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163\",\"source\":\"packages/backend/src/server/ServerService.ts\",\"line\":163,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 501245,
+					"previous": "    {\"id\":\"http:packages/backend/src/server/HealthServerService.ts:42\",\"name\":\"GET /healthz/\",\"method\":\"GET\",\"path\":\"/\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":42,\"mount\":\"/healthz\",\"kind\":\"http\",\"domain\":\"operations\",\"status\":\"not_implemented\"},\n",
+					"insert": "    {\"id\":\"http:packages/backend/src/server/HealthServerService.ts:42\",\"name\":\"GET /healthz/\",\"method\":\"GET\",\"path\":\"/\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":42,\"mount\":\"/healthz\",\"kind\":\"http\",\"domain\":\"operations\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 828875,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:boot-logging-config-telemetry:05\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェック用 ready フラグ\",\"source\":\"packages/backend/src/boot/ready.ts\",\"line\":6,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/boot/entry.ts\",\"packages/backend/src/server/HealthServerService.ts\"]},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"responsibility:boot-logging-config-telemetry:05\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェック用 ready フラグ\",\"source\":\"packages/backend/src/boot/ready.ts\",\"line\":6,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/boot/entry.ts\",\"packages/backend/src/server/HealthServerService.ts\"],\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 1148402,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:web-wellknown-nodeinfo:01\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェックの依存先疎通判定\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":42,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"responsibility:web-wellknown-nodeinfo:01\",\"kind\":\"responsibility\",\"name\":\"ヘルスチェックの依存先疎通判定\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":42,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				},
+				{
+					"offset": 1264271,
+					"previous": "    {\"status\":\"not_implemented\",\"id\":\"service:HealthServerService\",\"kind\":\"service\",\"name\":\"HealthServerService\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":1,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+					"insert": "    {\"status\":\"verified\",\"id\":\"service:HealthServerService\",\"kind\":\"service\",\"name\":\"HealthServerService\",\"source\":\"packages/backend/src/server/HealthServerService.ts\",\"line\":1,\"domain\":\"operations\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/health.ts\",\"packages/backend-next/src/platform/health.ts\",\"packages/backend-next/src/processes/http.ts\"],\"verification\":[\"packages/backend-next/test/unit/http/health.test.ts\",\"packages/backend-next/test/integration/health.test.ts\",\"packages/backend-next/test/processes/health.test.ts\",\"docs/superpowers/compatibility/healthz/README.md\"],\"evidenceRevision\":\"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\"note\":\"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"},\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/contracts.md": {
+			"previousSha256": "b3e43cd376d74fbc8e8f696832cecbf6f7ba3a9428f92e74e376f8f057dee087",
+			"currentSha256": "52ebd919dd1d1ff24144ea9270481dd26546099d11c1dd1e946cac823219e1e9",
+			"patches": [
+				{
+					"offset": 507788,
+					"previous": "| GET /healthz/ | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L42)  | — |\n",
+					"insert": "| GET /healthz/ | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L42)  | [health.ts](../../../../packages/backend-next/src/http/health.ts) / [health.ts](../../../../packages/backend-next/src/platform/health.ts) / [http.ts](../../../../packages/backend-next/src/processes/http.ts) / [health.test.ts](../../../../packages/backend-next/test/unit/http/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/integration/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [README.md](../../../../docs/superpowers/compatibility/healthz/README.md) / 証跡参照revision: `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` |\n"
+				},
+				{
+					"offset": 570436,
+					"previous": "| register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163 | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/ServerService.ts#L163)  | — |\n",
+					"insert": "| register this.healthServerService.createServer prefix=/healthz @ServerService.ts:163 | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/ServerService.ts#L163)  | [health.ts](../../../../packages/backend-next/src/http/health.ts) / [health.ts](../../../../packages/backend-next/src/platform/health.ts) / [http.ts](../../../../packages/backend-next/src/processes/http.ts) / [health.test.ts](../../../../packages/backend-next/test/unit/http/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/integration/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [README.md](../../../../docs/superpowers/compatibility/healthz/README.md) / 証跡参照revision: `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` |\n"
+				},
+				{
+					"offset": 876164,
+					"previous": "| ヘルスチェック用 ready フラグ | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/boot/ready.ts#L6) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/boot/entry.ts) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts) | — |\n",
+					"insert": "| ヘルスチェック用 ready フラグ | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/boot/ready.ts#L6) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/boot/entry.ts) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts) | [health.ts](../../../../packages/backend-next/src/http/health.ts) / [health.ts](../../../../packages/backend-next/src/platform/health.ts) / [http.ts](../../../../packages/backend-next/src/processes/http.ts) / [health.test.ts](../../../../packages/backend-next/test/unit/http/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/integration/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [README.md](../../../../docs/superpowers/compatibility/healthz/README.md) / 証跡参照revision: `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` |\n"
+				},
+				{
+					"offset": 1219287,
+					"previous": "| ヘルスチェックの依存先疎通判定 | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L42)  | — |\n",
+					"insert": "| ヘルスチェックの依存先疎通判定 | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L42)  | [health.ts](../../../../packages/backend-next/src/http/health.ts) / [health.ts](../../../../packages/backend-next/src/platform/health.ts) / [http.ts](../../../../packages/backend-next/src/processes/http.ts) / [health.test.ts](../../../../packages/backend-next/test/unit/http/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/integration/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [README.md](../../../../docs/superpowers/compatibility/healthz/README.md) / 証跡参照revision: `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` |\n"
+				},
+				{
+					"offset": 1337415,
+					"previous": "| HealthServerService | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L1)  | — |\n",
+					"insert": "| HealthServerService | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/HealthServerService.ts#L1)  | [health.ts](../../../../packages/backend-next/src/http/health.ts) / [health.ts](../../../../packages/backend-next/src/platform/health.ts) / [http.ts](../../../../packages/backend-next/src/processes/http.ts) / [health.test.ts](../../../../packages/backend-next/test/unit/http/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/integration/health.test.ts) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [README.md](../../../../docs/superpowers/compatibility/healthz/README.md) / 証跡参照revision: `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` |\n"
+				}
+			]
+		},
+		"docs/superpowers/compatibility/backend-inventory/domains.json": {
+			"previousSha256": "275cccdb7c596aa7027d681487c6a25d1cd1ad4ca26e8cabd5bc53f7c198b8f8",
+			"currentSha256": "570d06b1620ccf58737d956dd231bdb184c75e13e289ac062d68c5467d472357",
+			"patches": [
+				{
+					"offset": 274511,
+					"previous": "",
+					"insert": "    \"http:packages/backend/src/server/HealthServerService.ts:42\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/http/health.ts\",\n        \"packages/backend-next/src/platform/health.ts\",\n        \"packages/backend-next/src/processes/http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/http/health.test.ts\",\n        \"packages/backend-next/test/integration/health.test.ts\",\n        \"packages/backend-next/test/processes/health.test.ts\",\n        \"docs/superpowers/compatibility/healthz/README.md\"\n      ],\n      \"evidenceRevision\": \"2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f\",\n      \"note\": \"#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。\"\n    },\n"
+				}
+			]
+		},
+		"packages/backend-next/README.md": {
+			"previousSha256": "9fce1e56c8f122907ddf951c3c0add6122c508dc625459d76235b69107deeee6",
+			"currentSha256": "fba98d252133130037e0d64925af3bc4a7252d951e3f0cf4f5f335d8a18f1614",
+			"patches": [
+				{
+					"offset": 12969,
+					"previous": "",
+					"insert": "\n## HTTP healthz（#576）\n\nGET/HEAD `/healthz` と `/healthz/` は、HTTP/WSの起動準備完了とDB、base Redis、pub/sub双方、timeline Redis、reaction Redis、選択済みMeilisearchの疎通を確認する。全成功なら空本文200、未readyまたは依存失敗なら空本文503、常に `Cache-Control: no-store` を返す。接続先や例外本文は応答しない。\nMeilisearchは `fulltextSearch.provider: meilisearch` の場合だけ対象となる。終了開始時にreadyを下げ、既存の受付停止と期限付き終了へ接続する。容量判定・CLI ping・jobQueue Redisの独立検査は含まない。\n[固定本家との比較と実依存・process検証](../../docs/superpowers/compatibility/healthz/README.md)を参照する。\n"
+				}
+			]
+		},
+		"packages/backend-next/src/composition/http-app.ts": {
+			"previousSha256": "de69a2d696d81ab2e2f219fc84ec44c6579ecf28f26fe25c97d9f50a0667d8a1",
+			"currentSha256": "4bfeb76d9332b68ba11226b5938947c6ba7cad3a3dc18dececc6f8c8d89bece7",
+			"patches": [
+				{
+					"offset": 132,
+					"previous": "",
+					"insert": "import { createHealthHttpApp } from '../http/health.js';\n"
+				},
+				{
+					"offset": 3520,
+					"previous": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono) {\n",
+					"insert": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {\n"
+				},
+				{
+					"offset": 4389,
+					"previous": "",
+					"insert": "\t\t.route('/', createHealthHttpApp(() => resources.health(), isReady))\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/connect-resources.ts": {
+			"previousSha256": "1ff30821f5af4e4957d729a12314584debdd913cfceb541f33de8efd16cdc304",
+			"currentSha256": "8bbbc0b64bb0e1f7ce02000fa906081b5505b825a5054546f7045aa6f44742d5",
+			"patches": [
+				{
+					"offset": 760,
+					"previous": "",
+					"insert": "import { createHealthCheck } from './health.js';\n"
+				},
+				{
+					"offset": 23713,
+					"previous": "",
+					"insert": "\t\tconst health = createHealthCheck({ dataSource, redis, publisher: rolePublisher, subscriber: internalEvents, timelinesRedis, reactionsRedis }, config);\n"
+				},
+				{
+					"offset": 23894,
+					"previous": "",
+					"insert": "\t\t\thealth: health.check,\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/internal-events.ts": {
+			"previousSha256": "97e2617bae4f0250c622b448845aa06e88bd6bd2b518876b1c852363b7142735",
+			"currentSha256": "23e6ea2d4625344c0f6ec92d71caef51a8d6d24d87159743e4849a14c2f8e67e",
+			"patches": [
+				{
+					"offset": 4118,
+					"previous": "\t\tclosing = subscriber.status === 'end' ? Promise.resolve() : new Promise<void>(resolve => {\n",
+					"insert": "\t\tif (['end', 'close', 'reconnecting', 'wait'].includes(subscriber.status)) {\n\t\t\t// A closed socket has no second end event; disconnect cancels its retry timer.\n\t\t\tsubscriber.disconnect();\n\t\t\tclosing = Promise.resolve();\n\t\t\treturn closing;\n\t\t}\n\t\tclosing = new Promise<void>(resolve => {\n"
+				},
+				{
+					"offset": 5040,
+					"previous": "",
+					"insert": "\t\tasync ping(): Promise<void> {\n\t\t\tif (closed || !subscribed || subscriber.status !== 'ready') {\n\t\t\t\tthrow new Error('INTERNAL_EVENTS_UNAVAILABLE');\n\t\t\t}\n\t\t\tlet lost!: () => void;\n\t\t\tconst disconnected = new Promise<never>((_resolve, reject) => {\n\t\t\t\tlost = () => reject(new Error('INTERNAL_EVENTS_UNAVAILABLE'));\n\t\t\t\tsubscriber.once('close', lost);\n\t\t\t});\n\t\t\ttry {\n\t\t\t\tawait Promise.race([subscriber.ping(), disconnected]);\n\t\t\t} finally {\n\t\t\t\tsubscriber.off('close', lost);\n\t\t\t}\n\t\t},\n"
+				}
+			]
+		},
+		"packages/backend-next/src/processes/http.ts": {
+			"previousSha256": "0ea4581c15bc4e01455bc2fac2b043e1efa6a850dcd42677201fe24ecdf03f69",
+			"currentSha256": "f88db8189b75bef8ba2452317dc35b0761bcd7edb11e5ec54e0d627665897a15",
+			"patches": [
+				{
+					"offset": 1315,
+					"previous": "\t\t\tresponse.writeHead(503, { Connection: 'close' });\n",
+					"insert": "\t\t\tconst headers: Record<string, string> = { Connection: 'close' };\n\t\t\tif (['/healthz', '/healthz/'].includes(request.url?.split('?')[0] ?? '')) {\n\t\t\t\theaders['Cache-Control'] = 'no-store';\n\t\t\t\theaders['Content-Length'] = '0';\n\t\t\t}\n\t\t\tresponse.writeHead(503, headers);\n"
+				},
+				{
+					"offset": 4262,
+					"previous": "",
+					"insert": "\t\tlet ready = false;\n"
+				},
+				{
+					"offset": 4753,
+					"previous": "\t\t\tserver = await listenHttp(createBackendHttpApp(resources, config, queues.api), config.http);\n",
+					"insert": "\t\t\tserver = await listenHttp(createBackendHttpApp(resources, config, queues.api, () => ready), config.http);\n"
+				},
+				{
+					"offset": 5321,
+					"previous": "",
+					"insert": "\t\tready = true;\n"
+				},
+				{
+					"offset": 5360,
+					"previous": "",
+					"insert": "\t\t\tready = false;\n"
+				}
+			]
+		},
+		"packages/backend-next/test/helpers/process.ts": {
+			"previousSha256": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
+			"currentSha256": "7e210e98def49deaca4f03db70aaebfd309a1f29bd3ac345cacab165007f2baa",
+			"patches": [
+				{
+					"offset": 1773,
+					"previous": "\t\t\tredisForPubsub: config.redisForPubsub,\n",
+					"insert": "\t\t\tredisForPubsub: { ...config.redisForPubsub, pass: config.redisForPubsub.password },\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/composition/http-app.test.ts": {
+			"previousSha256": "8d4d664308238693a4211feb242292bec6fd5311bef48cf2bccdc958ddb1bfd0",
+			"currentSha256": "53efcc7bcb47a39fd9b5e119f1e1c92544c77363af8af600ce9933ccb839ba07",
+			"patches": [
+				{
+					"offset": 2297,
+					"previous": "\t\t'/api/*', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n",
+					"insert": "\t\t'/healthz', '/healthz/', '/api/*', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n"
+				},
+				{
+					"offset": 19760,
+					"previous": "",
+					"insert": "\ntest('mounts healthz on the ordinary composed HTTP app', async () => {\n\tconst { resources } = fixture();\n\tObject.assign(resources, { health: async () => true });\n\tconst response = await createBackendHttpApp(resources, testConfig()).request('/healthz/');\n\texpect(response.status).toBe(200);\n\texpect(response.headers.get('Cache-Control')).toBe('no-store');\n\texpect(await response.text()).toBe('');\n});\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/http-drain.test.ts": {
+			"previousSha256": "19dbc189b4fc3e8460552824647335fc7b95a6552f5766435342de1d507910c6",
+			"currentSha256": "76ffa651ab54768c146ccdbdf794f8908cb62902f1f5426d98bdd3726a181706",
+			"patches": [
+				{
+					"offset": 1365,
+					"previous": "",
+					"insert": "\ntest.each(['/healthz', '/healthz/'])('draining rejects a pipelined %s with empty no-store 503', async path => {\n\tconst { connect } = await import('node:net');\n\tlet entered!: () => void;\n\tconst started = new Promise<void>(resolve => {\n\t\tentered = resolve;\n\t});\n\tlet release!: () => void;\n\tconst pending = new Promise<void>(resolve => {\n\t\trelease = resolve;\n\t});\n\tconst app = new Hono().get('/slow', async c => {\n\t\tentered();\n\t\tawait pending;\n\t\treturn c.text('completed');\n\t});\n\tconst server = await listenHttp(app, { port: 0 });\n\tconst socket = connect((server.address() as { port: number }).port, '127.0.0.1');\n\tlet output = '';\n\tsocket.on('data', chunk => {\n\t\toutput += chunk.toString();\n\t});\n\tconst ended = new Promise<void>((resolve, reject) => {\n\t\tsocket.on('end', resolve); socket.on('error', reject);\n\t});\n\ttry {\n\t\tsocket.write('GET /slow HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n');\n\t\tawait started;\n\t\tconst refused = new Promise<void>(resolve => server.on('request', req => {\n\t\t\tif (req.url === path) {\n\t\t\t\tresolve();\n\t\t\t}\n\t\t}));\n\t\tconst stopping = closeHttp(server);\n\t\tsocket.write(`GET ${path} HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n`);\n\t\tawait refused;\n\t\trelease();\n\t\tawait Promise.all([stopping, ended]);\n\t\tconst response = output.slice(output.indexOf('HTTP/1.1 503'));\n\t\texpect(response).toContain('HTTP/1.1 503');\n\t\texpect(response).toContain('Cache-Control: no-store');\n\t\texpect(response.split('\\r\\n\\r\\n')[1]).toBe('');\n\t} finally {\n\t\trelease();\n\t\tsocket.destroy();\n\t\tif (server.listening) {\n\t\t\tawait closeHttp(server);\n\t\t}\n\t}\n});\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/internal-event-consumers.test.ts": {
+			"previousSha256": "020dc11c0cef758983fc94939b99856d0a5ed527bce3f29a230a7272396fcc8c",
+			"currentSha256": "dfeba33fc7fd683ad4976543c1a7aa8694cd592d13be98fc3ef5ec4ae5fb8fe9",
+			"patches": [
+				{
+					"offset": 1017,
+					"previous": "",
+					"insert": "\t\tping: async () => {},\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/internal-event-source.test.ts": {
+			"previousSha256": "71ca63fb0cbca4f2c58bc8a79e2e10fe0991ef120a6689b15ae8912c1809ac1c",
+			"currentSha256": "ffd645bf811c4745e8565f9cd7e18bbcf7f39e217729c989478f4a80617c07c3",
+			"patches": [
+				{
+					"offset": 1114,
+					"previous": "\t}, available: () => true, generation: () => 0, close: async () => {} };\n",
+					"insert": "\t}, ping: async () => {}, available: () => true, generation: () => 0, close: async () => {} };\n"
+				}
+			]
+		},
+		"packages/backend-next/test/unit/internal-events.test.ts": {
+			"previousSha256": "5424af16cc2748628613f35f57bc611108b1614201168f74d6c525244104edfd",
+			"currentSha256": "909cc4f56b08dabcce7508e8ec3345bc27d638221b1f2380c4a65ecaee3a79ef",
+			"patches": [
+				{
+					"offset": 4948,
+					"previous": "",
+					"insert": "\ntest('closes an already disconnected subscriber while its reconnect is pending', async () => {\n\tconst receiver = await openInternalEvents(options());\n\tsubscriber().status = 'reconnecting';\n\t// ioredis can cancel its retry timer without another socket end event.\n\tObject.assign(subscriber(), { disconnect() {\n subscriber().status = 'end'; \n} });\n\tawait receiver.close();\n\texpect(receiver.available()).toBe(false);\n\tawait expect(receiver.ping()).rejects.toThrow('INTERNAL_EVENTS_UNAVAILABLE');\n});\n\ntest('a live subscriber probe fails when its socket is lost before PONG', async () => {\n\tconst receiver = await openInternalEvents(options());\n\tObject.assign(subscriber(), { ping: () => new Promise(() => {}) });\n\tconst probe = receiver.ping();\n\tsubscriber().status = 'close';\n\tsubscriber().emit('close');\n\tawait expect(probe).rejects.toThrow('INTERNAL_EVENTS_UNAVAILABLE');\n\texpect(subscriber().listenerCount('close')).toBe(1);\n\tawait receiver.close();\n});\n"
+				}
+			]
+		}
+	}
+}

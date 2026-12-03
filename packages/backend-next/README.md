@@ -126,6 +126,12 @@ CIの `distribution` jobと同じ手順で、旧backendなしの公開Entity/mig
 固定本家 `8e07cf085adf7009583d234a208e30436f020e26` のEntity/migrationと本家設定形式を利用する配布契約の検証であり、本家コンテナとの業務比較ではない。UIビルド成果物はこのイメージに同梱しない。別途配信する場合は設定したreverse proxyから接続する。
 全業務の互換性・未実装の移植・本番切替判定は #138/#139 と各所有Issueで継続する。
 
+## HTTP healthz（#576）
+
+GET/HEAD `/healthz` と `/healthz/` は、HTTP/WSの起動準備完了とDB、base Redis、pub/sub双方、timeline Redis、reaction Redis、選択済みMeilisearchの疎通を確認する。全成功なら空本文200、未readyまたは依存失敗なら空本文503、常に `Cache-Control: no-store` を返す。接続先や例外本文は応答しない。
+Meilisearchは `fulltextSearch.provider: meilisearch` の場合だけ対象となる。終了開始時にreadyを下げ、既存の受付停止と期限付き終了へ接続する。容量判定・CLI ping・jobQueue Redisの独立検査は含まない。
+[固定本家との比較と実依存・process検証](../../docs/superpowers/compatibility/healthz/README.md)を参照する。
+
 ## 接続事前確認（#577）
 
 ビルド後、通常と同じ設定で `pnpm --filter backend-next check:connect` を実行する。

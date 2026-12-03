@@ -11,6 +11,7 @@ import { createNoteChartStore } from './database/chart/store.js';
 import { createUserChartCounts } from './database/user-chart-counts.js';
 import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes } from 'node:crypto';
+import { createHealthCheck } from './health.js';
 import { MiInstance } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { createPushSubscriptionCache } from './push-subscription-cache.js';
@@ -483,8 +484,10 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (lostTimelines || timelinesRedis.status !== 'ready') {
 			throw new DiagnosticError('TIMELINES_REDIS_ENDED', {});
 		}
+		const health = createHealthCheck({ dataSource, redis, publisher: rolePublisher, subscriber: internalEvents, timelinesRedis, reactionsRedis }, config);
 		active = true;
 		return {
+			health: health.check,
 			favoriteAchievements,
 			announcementArchives,
 			noteCharts,

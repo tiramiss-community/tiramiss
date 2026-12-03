@@ -29,7 +29,12 @@ export async function listenHttp(app: Hono, config: RuntimeConfig['http']): Prom
 
 	const server: Server = createServer((request, response) => {
 		if (state.draining) {
-			response.writeHead(503, { Connection: 'close' });
+			const headers: Record<string, string> = { Connection: 'close' };
+			if (['/healthz', '/healthz/'].includes(request.url?.split('?')[0] ?? '')) {
+				headers['Cache-Control'] = 'no-store';
+				headers['Content-Length'] = '0';
+			}
+			response.writeHead(503, headers);
 			response.end();
 			return;
 		}
@@ -130,6 +135,7 @@ export async function closeHttp(server: Server): Promise<void> {
 
 export function startHttp(config: RuntimeConfig) {
 	return startManagedProcess('http', config, async (resources, reportFailure) => {
+		let ready = false;
 		const queues = await openQueueHttp(resources, config, reportFailure);
 		let server: Server;
 		let serverStats: ReturnType<typeof createServerStats> | undefined;
@@ -139,7 +145,7 @@ export function startHttp(config: RuntimeConfig) {
 				metrics: serverStatsMetrics,
 				onError: error => resources.logger.error('server-stats.sample-failed', { error }),
 			});
-			server = await listenHttp(createBackendHttpApp(resources, config, queues.api), config.http);
+			server = await listenHttp(createBackendHttpApp(resources, config, queues.api, () => ready), config.http);
 		} catch (error) {
 			await serverStats?.close();
 			await queues.close();
@@ -155,7 +161,9 @@ export function startHttp(config: RuntimeConfig) {
 			await queues.close();
 			throw error;
 		}
+		ready = true;
 		return async () => {
+			ready = false;
 			try {
 				await closeHttp(server);
 			} finally {

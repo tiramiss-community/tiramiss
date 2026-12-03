@@ -101,3 +101,26 @@ test('stop while initial subscribe is pending leaves returned receiver unavailab
 	await vi.waitFor(() => expect(state.release).toBeDefined()); await close(); state.release!();
 	const receiver = await pending; expect(receiver.available()).toBe(false);
 });
+
+test('closes an already disconnected subscriber while its reconnect is pending', async () => {
+	const receiver = await openInternalEvents(options());
+	subscriber().status = 'reconnecting';
+	// ioredis can cancel its retry timer without another socket end event.
+	Object.assign(subscriber(), { disconnect() {
+ subscriber().status = 'end'; 
+} });
+	await receiver.close();
+	expect(receiver.available()).toBe(false);
+	await expect(receiver.ping()).rejects.toThrow('INTERNAL_EVENTS_UNAVAILABLE');
+});
+
+test('a live subscriber probe fails when its socket is lost before PONG', async () => {
+	const receiver = await openInternalEvents(options());
+	Object.assign(subscriber(), { ping: () => new Promise(() => {}) });
+	const probe = receiver.ping();
+	subscriber().status = 'close';
+	subscriber().emit('close');
+	await expect(probe).rejects.toThrow('INTERNAL_EVENTS_UNAVAILABLE');
+	expect(subscriber().listenerCount('close')).toBe(1);
+	await receiver.close();
+});

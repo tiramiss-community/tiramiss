@@ -4315,6 +4315,22 @@
       "note": "#280: Image byte conversion verified against source methods with actual WebP/AVIF/PNG output readback. Sharp/path/stream overloads are represented by the byte boundary, not copied API wrappers. 28 fixed inputs / 56 alternate cases / 9 direct conversions / 3 pipeline failures. docs/superpowers/compatibility/image-ingest/README.md",
       "evidenceRevision": "02506f132a6bffefa150f352281772944cdbb73f"
     },
+    "http:packages/backend/src/server/HealthServerService.ts:42": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/health.ts",
+        "packages/backend-next/src/platform/health.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/health.test.ts",
+        "packages/backend-next/test/integration/health.test.ts",
+        "packages/backend-next/test/processes/health.test.ts",
+        "docs/superpowers/compatibility/healthz/README.md"
+      ],
+      "evidenceRevision": "2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f",
+      "note": "#576: ready・実DB・用途別Redisのpub/sub双方・選択Meilisearch、空本文200/503/no-store。固定literal handlerと実依存HTTP・通常processを比較。full upstream server・容量判定・CLI ping・jobQueue独立probeは対象外。"
+    },
     "cli:packages/backend/src/boot/cli.ts:27": {
       "status": "verified",
       "implementation": [

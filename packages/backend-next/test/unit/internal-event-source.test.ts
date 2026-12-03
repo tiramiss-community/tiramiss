@@ -19,7 +19,7 @@ test('15 pinned-source warm-cache projections match consumer effects on the next
 		handlers.add(handler); handler.onReady?.(); return () => {
 			handlers.delete(handler);
 		};
-	}, available: () => true, generation: () => 0, close: async () => {} };
+	}, ping: async () => {}, available: () => true, generation: () => 0, close: async () => {} };
 	const redis = { host: 'localhost', port: 6379, db: 0, prefix: 'source' };
 	let roleRows: ReturnType<typeof role>[] = []; let assignmentRows: ReturnType<typeof assignment>[] = [];
 	const roles = await openRoleMaterials({ events, source: { readRoles: async () => roleRows, readAssignments: async () => assignmentRows }, publisher: { status: 'ready' } as Redis, subscriberConfig: redis, config: { rolesTtlMs: 10000, assignmentsTtlMs: 10000, assignmentsMaxEntries: 10 } });

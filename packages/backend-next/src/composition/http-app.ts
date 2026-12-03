@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createHealthHttpApp } from '../http/health.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
 import { createApiIpLog } from '../platform/api-ip-log.js';
@@ -56,7 +57,7 @@ import { createTestControlsHttp } from './test-controls-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono) {
+export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {
 	const note = prepareNoteRoutes(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
@@ -69,6 +70,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath })
+		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
