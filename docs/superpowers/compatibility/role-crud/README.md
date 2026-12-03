@@ -34,4 +34,6 @@ node scripts/check-shipping.mjs --base bf8bf47206
 
 共有 route assertion と Role helper、対応表の変更は [predecessor.json](predecessor.json) と `scripts/compatibility-inputs/role-crud-414.json` に全 byte の限定差分として登録する。旧 receipt を再測定扱いにせず、既存 projector が固定された前段へ戻せることと未知 drift を拒否することを確認する。広域 root test の初回326件失敗は登録前の共有入力差分。登録後の広域任意 run は時間を要したため途中停止し、影響する current/history checker（Role CRUD・public Role・registry・Meta cache・package import・inventory）90件を選んで再検証し、すべて PASS。inventory --check と最終 shipping（変更lint・SPDX・locale）も PASS。
 
+並行する #654 favorites 一覧との共有ルートは [with-favorites-654.json](with-favorites-654.json) で固定 `d2a4cf4be4` の favorite-only 入力へ戻せる。既存 favorite-only→bf8 の限定記録も同梱し、単独と合成の両入力、未知 drift 拒否を32件の関係 checkerで確認した。これは #654 の製品動作の新たな測定ではない。
+
 本家の full Nest/PG/Redis server・本家の認証全体は測定していない。Role 割当/解除 #313、所属一覧 #351、追加更新経路の全反映比較 #416、親 #181/#114 全体は未完了。既存 show/update の業務処理は共有 snapshot helper の公開以外は変更しない。対応表の責務行は作成・削除の有限範囲として記録し、未実装の割当や既存 update の event 契約を完成扱いしない。

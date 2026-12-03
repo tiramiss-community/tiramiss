@@ -39,3 +39,22 @@ test('Role CRUD marks only its three APIs verified and keeps broad role responsi
 		assert.equal(catalog.contracts.find(row => row.id === id).status, 'partial');
 	}
 });
+
+test('Role CRUD plus favorites route assertions preserve both exact merge orders and reject drift', () => {
+	const companion = JSON.parse(read('docs/superpowers/compatibility/role-crud/with-favorites-654.json'));
+	for (const [path, binding] of Object.entries(companion.files)) {
+		let combined = execFileSync('git', ['show', `${companion.baseline}:${path}`], { cwd: root });
+		assert.equal(sha(combined), binding.previousSha256);
+		const before = Buffer.from(combined);
+		for (const patch of binding.patches) {
+			const previous = Buffer.from(patch.previous);
+			assert.deepEqual(combined.subarray(patch.offset, patch.offset + previous.length), previous);
+			combined = Buffer.concat([combined.subarray(0, patch.offset), Buffer.from(patch.insert), combined.subarray(patch.offset + previous.length)]);
+		}
+		assert.equal(sha(combined), binding.currentSha256);
+		assert.deepEqual(projectParallelInput(path, combined, binding.previousSha256), before);
+		assert.deepEqual(projectParallelInput(path, combined, sha(read(path))), read(path));
+		const drift = Buffer.concat([combined, Buffer.from('\n')]);
+		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});

@@ -1,0 +1,23 @@
+{
+  "baseline": "d2a4cf4be4f56d36d3f0d0cfa81e0373aa76b4bc",
+  "companionRevision": "58480b16256bb097fcc317a2761351b64fd412a9",
+  "scope": "role-crud-414-with-favorites-654",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "837e23cea8b26f0365bc7b0b67f75b05584098167a779eb1f78c0b22751e8b66",
+      "currentSha256": "cdcf126987caf089902d7d0e85fe5050fe72c4b63ebadda5544eb70b2d501bb0",
+      "patches": [
+        {
+          "offset": 2133,
+          "previous": "\texpect(events).toEqual(['note', 'role']);\n",
+          "insert": "\texpect(events).toEqual(['note', 'role', 'role']);\n"
+        },
+        {
+          "offset": 2658,
+          "previous": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n",
+          "insert": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n"
+        }
+      ]
+    }
+  }
+}
