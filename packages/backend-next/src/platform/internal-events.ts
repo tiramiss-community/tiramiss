@@ -135,7 +135,13 @@ export async function openInternalEvents(options: {
 		subscriber.off('message', receive);
 		subscriber.off('ready', ready);
 		subscriber.off('close', lost);
-		closing = subscriber.status === 'end' ? Promise.resolve() : new Promise<void>(resolve => {
+		if (['end', 'close', 'reconnecting', 'wait'].includes(subscriber.status)) {
+			// A closed socket has no second end event; disconnect cancels its retry timer.
+			subscriber.disconnect();
+			closing = Promise.resolve();
+			return closing;
+		}
+		closing = new Promise<void>(resolve => {
 			subscriber.once('end', resolve);
 			subscriber.disconnect();
 		});
@@ -165,6 +171,21 @@ export async function openInternalEvents(options: {
 			return () => {
 				handlers.delete(handler);
 			};
+		},
+		async ping(): Promise<void> {
+			if (closed || !subscribed || subscriber.status !== 'ready') {
+				throw new Error('INTERNAL_EVENTS_UNAVAILABLE');
+			}
+			let lost!: () => void;
+			const disconnected = new Promise<never>((_resolve, reject) => {
+				lost = () => reject(new Error('INTERNAL_EVENTS_UNAVAILABLE'));
+				subscriber.once('close', lost);
+			});
+			try {
+				await Promise.race([subscriber.ping(), disconnected]);
+			} finally {
+				subscriber.off('close', lost);
+			}
 		},
 		available: () => !closed && subscribed && subscriber.status === 'ready',
 		generation: () => generation,

@@ -44,7 +44,7 @@ export async function configuration(config: RuntimeConfig) {
 				pass: config.database.password,
 			},
 			redis: config.redis,
-			redisForPubsub: config.redisForPubsub,
+			redisForPubsub: { ...config.redisForPubsub, pass: config.redisForPubsub.password },
 			redisForTimelines: config.redisForTimelines,
 			perChannelMaxNoteCacheCount: config.perChannelMaxNoteCacheCount,
 			// 試験ごとに queue の prefix を分け、別の試験が投入したジョブを取得しないようにする。

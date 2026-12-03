@@ -27,6 +27,7 @@ function transport() {
 				handlers.delete(handler);
 			};
 		},
+		ping: async () => {},
 		available: () => available, generation: () => generation, close: vi.fn(async () => {}),
 	};
 	return {
