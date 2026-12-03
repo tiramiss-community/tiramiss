@@ -47,6 +47,10 @@ Like行保存後の非待機件数更新、保存失敗、重複・並行操作�
 
 cache優先・1時間TTL・日時復元・参加者snapshot、guest/my一覧、ID日時ページング、CRC一致時のUserLite/Meta取得省略を維持する。UserLite比較はidentity doubleと既存readerの基本表示確認に限定し、本家full Nest HTTPや全UserLiteフィールドの独立比較とは扱わない。非待機cache書込の失敗は診断しHTTP終了時に待ち、診断自体のthrowも吸収する。存在する絵文字の空URLはキーとともに保持し、不存在の絵文字は省略する。対局更新・招待・マッチング・WS、親#192と#114全体は未完了。既存の全体監査基準・他契約・過去の測定結果は変更しない。
 
+## #474 Reversi の着手・投了・時間切れ（2026-12-03）
+
+通常WS/HTTPから盤面・ログ・CRC・Redis期限・終局保存を固定本家literal methodsと比較した。[測定入力・実測・限界](../reversi-play/README.md)。対象10契約/6監査行へ証拠を接続し、games全体・ReversiService全体・追加channel比較はpartialのまま残す。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子の停止再起動2件がPASS。UserLite/DI/IdService/envelopeは明示doubleで、本家full Nest/childや強い復旧保証の完成を意味しない。#475/#514とbubble game、親#192/#114の残責任を維持する。
+
 ## #468 serverStats / queueStats の横断比較（2026-11-29）
 
 両 channel の公開配送・履歴・資格・寿命を [横断比較](../stats-channels/README.md) へ接続し、`responsibility:stream-channels:29` は `partial` を維持する。公開配送・履歴・購読寿命は比較済みだが、行名が示す Xev 経由プロセス間協調は未導入・未実測であり、公開 channel の検証済み範囲と区別する。固定本家5ソースの literal method と double で即時/2秒/10秒・各最新先頭200件・40履歴要求・3資格の Connection を比較する。実 PG/Redis/BullMQ/listening WS の3資格同時購読と購読者分離・ID置換・切断・停止を確認し、単一 HTTP の QueueEvents blocking接続は2本から停止後0本となる。新横断試験の metric/interval は double、実 OS と通常 HTTP 子/SIGTERM は別の既存 process 試験を再実行した。

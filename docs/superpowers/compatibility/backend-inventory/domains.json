@@ -1526,6 +1526,78 @@
     }
   ],
   "overrides": {
+    "capability:stream-game-write": {
+      "status": "verified",
+      "note": " #474: 固定8e07cf0のliteral service/channel/packer/surrenderと通常HTTP/WSで合法手・手番/不正/重複・投了・timeout・終局、cache有無/TTL/喪失・CRC・DB確定・失敗・再要求を比較。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子SIGTERM/restart2 PASS。UserLite/DI/IdService/envelopeは明示double、本家full Nest/child比較ではない。開始待ち解除とRedis期限保持を区別し、強い復旧保証を追加しない。追加channel比較#475・定期清掃#514・bubble gameと親#192/#114は未完了。",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/play.ts",
+        "packages/backend-next/src/composition/reversi-play.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/reversi-setup-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/play.test.ts",
+        "packages/backend-next/test/integration/reversi-play.test.ts",
+        "packages/backend-next/test/processes/reversi-play.test.ts",
+        "packages/backend-next/test/helpers/reversi-setup-source.ts",
+        "packages/backend-next/test/fixtures/reversi-setup/manifest.json"
+      ],
+      "evidenceRevision": "6d92eeebe92b741630d433f6fa87fa8d399fe5bf"
+    },
+    "capability:games": {
+      "status": "partial",
+      "note": " #474: 固定8e07cf0のliteral service/channel/packer/surrenderと通常HTTP/WSで合法手・手番/不正/重複・投了・timeout・終局、cache有無/TTL/喪失・CRC・DB確定・失敗・再要求を比較。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子SIGTERM/restart2 PASS。UserLite/DI/IdService/envelopeは明示double、本家full Nest/child比較ではない。開始待ち解除とRedis期限保持を区別し、強い復旧保証を追加しない。追加channel比較#475・定期清掃#514・bubble gameと親#192/#114は未完了。",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/play.ts",
+        "packages/backend-next/src/composition/reversi-play.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/reversi-setup-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/play.test.ts",
+        "packages/backend-next/test/integration/reversi-play.test.ts",
+        "packages/backend-next/test/processes/reversi-play.test.ts",
+        "packages/backend-next/test/helpers/reversi-setup-source.ts",
+        "packages/backend-next/test/fixtures/reversi-setup/manifest.json"
+      ],
+      "evidenceRevision": "6d92eeebe92b741630d433f6fa87fa8d399fe5bf"
+    },
+    "capability:game-timer": {
+      "status": "verified",
+      "note": " #474: 固定8e07cf0のliteral service/channel/packer/surrenderと通常HTTP/WSで合法手・手番/不正/重複・投了・timeout・終局、cache有無/TTL/喪失・CRC・DB確定・失敗・再要求を比較。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子SIGTERM/restart2 PASS。UserLite/DI/IdService/envelopeは明示double、本家full Nest/child比較ではない。開始待ち解除とRedis期限保持を区別し、強い復旧保証を追加しない。追加channel比較#475・定期清掃#514・bubble gameと親#192/#114は未完了。",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/play.ts",
+        "packages/backend-next/src/composition/reversi-play.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/reversi-setup-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/play.test.ts",
+        "packages/backend-next/test/integration/reversi-play.test.ts",
+        "packages/backend-next/test/processes/reversi-play.test.ts",
+        "packages/backend-next/test/helpers/reversi-setup-source.ts",
+        "packages/backend-next/test/fixtures/reversi-setup/manifest.json"
+      ],
+      "evidenceRevision": "6d92eeebe92b741630d433f6fa87fa8d399fe5bf"
+    },
+    "api:reversi/surrender": {
+      "status": "verified",
+      "note": " #474: 固定8e07cf0のliteral service/channel/packer/surrenderと通常HTTP/WSで合法手・手番/不正/重複・投了・timeout・終局、cache有無/TTL/喪失・CRC・DB確定・失敗・再要求を比較。unit40、実PG/Redis/WS94（新play14＋既存80）、通常HTTP子SIGTERM/restart2 PASS。UserLite/DI/IdService/envelopeは明示double、本家full Nest/child比較ではない。開始待ち解除とRedis期限保持を区別し、強い復旧保証を追加しない。追加channel比較#475・定期清掃#514・bubble gameと親#192/#114は未完了。",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/play.ts",
+        "packages/backend-next/src/composition/reversi-play.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/composition/reversi-setup-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/play.test.ts",
+        "packages/backend-next/test/integration/reversi-play.test.ts",
+        "packages/backend-next/test/processes/reversi-play.test.ts",
+        "packages/backend-next/test/helpers/reversi-setup-source.ts",
+        "packages/backend-next/test/fixtures/reversi-setup/manifest.json"
+      ],
+      "evidenceRevision": "6d92eeebe92b741630d433f6fa87fa8d399fe5bf"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [

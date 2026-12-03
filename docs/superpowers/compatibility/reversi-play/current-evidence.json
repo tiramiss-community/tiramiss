@@ -1,0 +1,70 @@
+{
+	"issue": 474,
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"baseCommit": "09b3872d9e0d7646cc707eaba56b2febdd936dbe",
+	"implementationCommit": "6d92eeebe92b741630d433f6fa87fa8d399fe5bf",
+	"measuredAt": "2026-12-03",
+	"scope": "Pinned literal Reversi service/channel/packer/surrender callbacks with real isolated PG/Redis/WS/HTTP; normal HTTP child SIGTERM/restart. DI/UserLite/IdService/envelope are explicit doubles; no full upstream Nest/child comparison. #475/#514/bubble game and parents remain incomplete.",
+	"results": {
+		"build": "PASS",
+		"typecheck": "PASS",
+		"upstreamSync": "PASS",
+		"unit": {
+			"files": 4,
+			"passed": 40,
+			"failed": 0,
+			"skipped": 0
+		},
+		"integration": {
+			"files": 4,
+			"passed": 94,
+			"failed": 0,
+			"skipped": 0
+		},
+		"playIntegration": {
+			"files": 1,
+			"passed": 14,
+			"failed": 0,
+			"skipped": 0
+		},
+		"process": {
+			"files": 1,
+			"passed": 2,
+			"failed": 0,
+			"skipped": 0
+		},
+		"shipping": "PASS"
+	},
+	"inputSha256": {
+		"docs/backend-next/backlog.json": "ee2748d6e4bc8000fd0e0d604d3d95be7783a7c6828eccb1de9e46d92e813855",
+		"docs/superpowers/compatibility/backend-inventory/README.md": "1490cce162c841bed365e2f575a4dfafd8cd493950b5341ad32f63117f954e45",
+		"docs/superpowers/compatibility/backend-inventory/audit-items.json": "1b7d5dbcefe3fb476bd15941382bc251ba8f65723a287554e680b1a77531600e",
+		"docs/superpowers/compatibility/backend-inventory/contracts.json": "3fb64a1aaf3f96fac0867d2f3a84a1dd7c354164379e126de6d07c3885ca6ac5",
+		"docs/superpowers/compatibility/backend-inventory/contracts.md": "6677bba74c0835e6b82b84761443a7ed2c2d9e05d6ee03fd66653e23a3e6e458",
+		"docs/superpowers/compatibility/backend-inventory/domains.json": "6f840004ca17f13148c04d1f41b289cecae14673d1dcd158aca3b1d0dda3d3d0",
+		"packages/backend-next/src/composition/posting-websocket.ts": "150e61ed8d3d746ee9fb3ce8aa4dc5d4eac69c7c601e6ac9c4f2f2b209446f15",
+		"packages/backend-next/src/composition/reversi-play.ts": "64f93369ce4a4cb5e35f3412b2ec586249b9d8aa86b67fd6fe3c68f0e32ac49a",
+		"packages/backend-next/src/composition/reversi-read-http.ts": "10976c2ef29a75e8ea1950a82833a665f5b1b3d14a0577f5e69ee254b9bb62dd",
+		"packages/backend-next/src/composition/reversi-setup-stream.ts": "3c50fe61316c5b18c852ce8488648060fb88cb1765a615d273f05ddf0218e83f",
+		"packages/backend-next/src/modules/reversi/play.ts": "afba0022199eb0612c477de78b57b4668fdcfa807b3afc8a46f279452f593512",
+		"packages/backend-next/src/modules/reversi/read.ts": "3bf223cd92f8ade421938342e5f97fd980a6c1528a30bcdd02c72738b7d78dd6",
+		"packages/backend-next/src/modules/reversi/setup.ts": "a8f2bcfa7c735ab2824ae81927d98a2ac315fedb916dbb5c625af01aa4feffcc",
+		"packages/backend-next/src/modules/stream/reversi.ts": "af85349ff89608516f3abdeae6ef35c1c15f81cc6353b9e8112518a06ad39b10",
+		"packages/backend-next/src/platform/database/reversi-read.ts": "b855ad724c981d5e9b195e10e4737647aa23baec0f91cab0c4d944c14e7f45f6",
+		"packages/backend-next/src/platform/database/reversi-setup.ts": "6d378f8d617d533810bdda1424bc794e239d52b005fad972959c89bcfda8537f",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/packer.ts.txt": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/service.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
+		"packages/backend-next/test/fixtures/reversi-setup/channel.ts.txt": "0e5d548d83be22366dc1568942d16091520c65f534fe78bab843259dac7891ab",
+		"packages/backend-next/test/fixtures/reversi-setup/manifest.json": "fbf9691926cc2561b492848288ab9e224a28726c19bb34ed7d14667387d93adf",
+		"packages/backend-next/test/fixtures/reversi-setup/surrender.ts.txt": "bd6571f7bb5ecefe27cd4c524064237400837bdb2919c91a06b3c2ecce4af214",
+		"packages/backend-next/test/helpers/reversi-setup-source.ts": "380df40cfba7bcaec03f2cb01c3b45ea0c1158183d40bfdcc8ad95cd2c955ea9",
+		"packages/backend-next/test/integration/reversi-play.test.ts": "48786badc401fbc446f09888de920a730240f1fab8b09c878809ca7ff91e4c2c",
+		"packages/backend-next/test/processes/reversi-play.test.ts": "2b88288bc936b1c5d9d18ca2df8c0d58ec8d6cc4e77ef826225162df0154e1f7",
+		"packages/backend-next/test/unit/reversi/play.test.ts": "c8cacabed68c64d2399160ec733b6d5ed2d0a09cf4437bb81e4abb88df50be17",
+		"packages/misskey-reversi/src/game.ts": "e26c2c15765d96ba98ee200516e75509139652cb7dbf546bb2de754736260e1f",
+		"packages/misskey-reversi/src/index.ts": "b43c225d7372d3f75f632d78b62850d2c564a76e4b6ac9a9aadeb4ab13f08a88",
+		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
+		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718",
+		"scripts/reversi-play-contract.test.mjs": "faeab0834df6810a27eb22e876d12e916c15c12c17d29c0203da1168fa9a5bc3"
+	}
+}
