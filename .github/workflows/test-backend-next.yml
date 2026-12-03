@@ -24,6 +24,9 @@ on:
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - '.node-version'
+      - 'Dockerfile.backend-next*'
+      - 'LICENSE'
+      - 'COPYING'
       - '.github/workflows/test-backend-next.yml'
   pull_request:
     paths:
@@ -47,6 +50,9 @@ on:
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
       - '.node-version'
+      - 'Dockerfile.backend-next*'
+      - 'LICENSE'
+      - 'COPYING'
       - '.github/workflows/test-backend-next.yml'
   workflow_dispatch:
 
@@ -191,9 +197,21 @@ jobs:
       - run: pnpm --filter backend-next... build
       - run: pnpm --filter backend-next test:process
 
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .node-version
+      - name: Build standalone backend-next image
+        run: docker build -f Dockerfile.backend-next -t backend-next:smoke .
+      - name: Smoke test packaged runtime with PostgreSQL and Redis
+        run: node scripts/smoke-backend-next-distribution.mjs
+
   # Keep the existing required check name and reject failed, cancelled or skipped lanes.
   foundation:
-    needs: [contracts, checks, integration, process]
+    needs: [contracts, checks, integration, process, distribution]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -203,7 +221,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const jobs = JSON.parse(process.env.CHECK_RESULTS);
-          const required = ['contracts', 'checks', 'integration', 'process'];
+          const required = ['contracts', 'checks', 'integration', 'process', 'distribution'];
           if (Object.keys(jobs).length !== required.length || required.some(job => jobs[job]?.result !== 'success')) {
             console.error('backend-next checks did not all succeed', jobs);
             process.exit(1);

@@ -1,0 +1,16 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!LICENSE
+!COPYING
+!packages
+!packages/backend-next
+!packages/backend-next/**
+!packages/backend-upstream
+!packages/backend-upstream/**
+!packages/misskey-reversi
+!packages/misskey-reversi/**
+packages/**/node_modules
+packages/**/built
+packages/**/test

@@ -5,11 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { load } from 'js-yaml';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const workflow = load(readFileSync(new URL('../.github/workflows/test-backend-next.yml', import.meta.url), 'utf8'));
-const lanes = ['contracts', 'checks', 'integration', 'process'];
+const sourceLanes = ['contracts', 'checks', 'integration', 'process'];
+const lanes = [...sourceLanes, 'distribution'];
 const setupCommands = ['pnpm install --frozen-lockfile --filter backend-next...', 'git diff --exit-code pnpm-lock.yaml'];
 const build = 'pnpm --filter backend-next... build';
 const owned = {
@@ -17,6 +20,7 @@ const owned = {
  checks: ['sudo apt update\nsudo apt install -y ffmpeg\n', 'pnpm --filter backend-upstream sync:check', build, 'pnpm --filter backend-next... typecheck', 'pnpm --filter backend-next... lint', 'pnpm --filter backend-upstream test', 'pnpm --filter backend-next test'],
  integration: [build, 'pnpm --filter backend-next test:integration', 'pnpm --filter backend-next test:acceptance'],
  process: [build, 'pnpm --filter backend-next test:process'],
+ distribution: ['docker build -f Dockerfile.backend-next -t backend-next:smoke .', 'node scripts/smoke-backend-next-distribution.mjs'],
 };
 const originalPaths = [
  'docs/superpowers/compatibility/role/**', 'docs/superpowers/compatibility/backend-inventory/**',
@@ -25,12 +29,24 @@ const originalPaths = [
  'docs/superpowers/compatibility/ap-deliver/**', 'packages/backend-next/**', 'packages/backend-upstream/**',
  'packages/shared/eslint.config.js', 'package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', '.node-version',
  '.github/workflows/test-backend-next.yml',
+ 'Dockerfile.backend-next*', 'LICENSE', 'COPYING',
 ];
 const services = {
  postgres: { image: 'postgres:18', env: { POSTGRES_USER: 'postgres', POSTGRES_PASSWORD: 'foundation-test-only', POSTGRES_DB: 'backend_next_test' }, ports: ['55432:5432'], options: '--health-cmd "pg_isready -U postgres -d backend_next_test" --health-interval 1s --health-timeout 3s --health-retries 30' },
  redis: { image: 'redis:8', ports: ['56379:6379'], options: '--health-cmd "redis-cli ping" --health-interval 1s --health-timeout 3s --health-retries 30' },
  meilisearch: { image: 'getmeili/meilisearch:v1.3.4', env: { MEILI_NO_ANALYTICS: 'true', MEILI_ENV: 'development' }, ports: ['57779:7700'], options: '--health-cmd "curl -f http://localhost:7700/health" --health-interval 1s --health-timeout 3s --health-retries 30' },
 };
+
+test('distribution CI projects only its exact workflow delta for historical comparisons', () => {
+ const path = '.github/workflows/test-backend-next.yml';
+ const actual = readFileSync(new URL('../' + path, import.meta.url));
+ const baseline = 'a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a';
+ const previous = projectParallelInput(path, actual, baseline);
+ assert.equal(createHash('sha256').update(previous).digest('hex'), baseline);
+ assert.equal(projectParallelInput(path, previous, baseline), previous);
+ const drift = Buffer.concat([actual, Buffer.from('\n')]);
+ assert.equal(projectParallelInput(path, drift, baseline), drift);
+});
 
 test('existing triggers remain and every script helper change triggers the checks', () => {
  assert.deepEqual(workflow.on.push.branches, ['master', 'develop']);
@@ -43,7 +59,7 @@ test('existing triggers remain and every script helper change triggers the check
  assert.equal(workflow.concurrency, undefined);
 });
 
-test('four independent lanes preserve each validation once, plus explicit per-runner preparation', () => {
+test('five independent lanes preserve each validation once, plus explicit per-runner preparation', () => {
  assert.deepEqual(Object.keys(workflow.jobs).sort(), [...lanes, 'foundation'].sort());
  const allCommands = [];
  for (const id of lanes) {
@@ -55,11 +71,17 @@ test('four independent lanes preserve each validation once, plus explicit per-ru
   assert.equal(job.strategy, undefined);
   const steps = job.steps;
   const commands = steps.filter(s => s.run).map(s => s.run);
-  assert.deepEqual(commands, [...setupCommands, ...owned[id]], `${id} changed or omitted a check`);
+  assert.deepEqual(commands, [...(id === 'distribution' ? [] : setupCommands), ...owned[id]], `${id} changed or omitted a check`);
   allCommands.push(...commands);
-  assert.equal(steps.find(s => s.uses?.startsWith('actions/checkout@')).with['fetch-depth'], 0);
-  assert(steps.some(s => s.uses?.startsWith('pnpm/action-setup@')));
-  assert.deepEqual(steps.find(s => s.uses?.startsWith('actions/setup-node@')).with, { 'node-version-file': '.node-version', cache: 'pnpm' });
+  if (id === 'distribution') {
+   assert.equal(steps.find(s => s.uses?.startsWith('actions/checkout@')).with, undefined);
+   assert(!steps.some(s => s.uses?.startsWith('pnpm/action-setup@')));
+   assert.deepEqual(steps.find(s => s.uses?.startsWith('actions/setup-node@')).with, { 'node-version-file': '.node-version' });
+  } else {
+   assert.equal(steps.find(s => s.uses?.startsWith('actions/checkout@')).with['fetch-depth'], 0);
+   assert(steps.some(s => s.uses?.startsWith('pnpm/action-setup@')));
+   assert.deepEqual(steps.find(s => s.uses?.startsWith('actions/setup-node@')).with, { 'node-version-file': '.node-version', cache: 'pnpm' });
+  }
   for (const step of steps) {
    assert.equal(step['continue-on-error'], undefined);
    assert.equal(step.if, undefined);
@@ -67,12 +89,12 @@ test('four independent lanes preserve each validation once, plus explicit per-ru
   }
  }
  for (const command of Object.values(owned).flat().filter(c => c !== build)) assert.equal(allCommands.filter(c => c === command).length, 1, command);
- for (const command of setupCommands) assert.equal(allCommands.filter(c => c === command).length, 4);
+ for (const command of setupCommands) assert.equal(allCommands.filter(c => c === command).length, sourceLanes.length);
  assert.equal(allCommands.filter(c => c === build).length, 3);
 });
 
 test('runtime lanes provide separate Redis for Pub/Sub and jobQueue checks', () => {
- for (const id of ['contracts', 'checks', 'foundation']) assert.equal(workflow.jobs[id].services, undefined);
+ for (const id of ['contracts', 'checks', 'distribution', 'foundation']) assert.equal(workflow.jobs[id].services, undefined);
  for (const id of ['integration', 'process']) {
   assert.deepEqual(workflow.jobs[id].services, { ...services, 'redis-pubsub': { image: 'redis:8', ports: ['56380:6379'], options: '--health-cmd "redis-cli ping" --health-interval 1s --health-timeout 3s --health-retries 30' } });
   const ports = Object.values(workflow.jobs[id].services).flatMap(service => service.ports.map(port => port.split(':')[0]));
@@ -101,7 +123,7 @@ function runGate(results) {
  });
 }
 const successful = () => Object.fromEntries(lanes.map(name => [name, { result: 'success', outputs: {} }]));
-test('actual YAML gate succeeds only with all four successful results', () => {
+test('actual YAML gate succeeds only with all five successful results', () => {
  const result = runGate(successful());
  assert.equal(result.status, 0, result.stderr);
 });

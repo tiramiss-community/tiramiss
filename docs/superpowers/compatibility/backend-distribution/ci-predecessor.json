@@ -1,0 +1,37 @@
+{
+  "baseline": "bf8bf47206714f5c0ee5aed47d13a63eff039868",
+  "scope": "Exact #564 distribution CI lane, required foundation gate and trigger additions. Restores historical workflow bytes only; earlier feature measurements are not rerun or renewed. The distribution runtime has its own Docker smoke.",
+  "files": {
+    ".github/workflows/test-backend-next.yml": {
+      "previousSha256": "a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a",
+      "currentSha256": "a09a304dcd3f1310c68d1db28117ee5c33763a9a795729429aca0cbeffcf6095",
+      "patches": [
+        {
+          "offset": 986,
+          "previous": "",
+          "insert": "      - 'Dockerfile.backend-next*'\n      - 'LICENSE'\n      - 'COPYING'\n"
+        },
+        {
+          "offset": 2038,
+          "previous": "",
+          "insert": "      - 'Dockerfile.backend-next*'\n      - 'LICENSE'\n      - 'COPYING'\n"
+        },
+        {
+          "offset": 7000,
+          "previous": "",
+          "insert": "  distribution:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7.0.1\n      - uses: actions/setup-node@v7.0.0\n        with:\n          node-version-file: .node-version\n      - name: Build standalone backend-next image\n        run: docker build -f Dockerfile.backend-next -t backend-next:smoke .\n      - name: Smoke test packaged runtime with PostgreSQL and Redis\n        run: node scripts/smoke-backend-next-distribution.mjs\n\n"
+        },
+        {
+          "offset": 7550,
+          "previous": "    needs: [contracts, checks, integration, process]\n",
+          "insert": "    needs: [contracts, checks, integration, process, distribution]\n"
+        },
+        {
+          "offset": 7913,
+          "previous": "          const required = ['contracts', 'checks', 'integration', 'process'];\n",
+          "insert": "          const required = ['contracts', 'checks', 'integration', 'process', 'distribution'];\n"
+        }
+      ]
+    }
+  }
+}

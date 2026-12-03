@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+
+ARG NODE_VERSION=26.10.0-trixie
+
+FROM node:${NODE_VERSION} AS dependencies
+WORKDIR /misskey
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends build-essential python3 \
+	&& rm -rf /var/lib/apt/lists/*
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/backend-next/package.json ./packages/backend-next/
+COPY packages/backend-upstream/package.json ./packages/backend-upstream/
+# Keep the workspace available when the game runtime depends on it.
+COPY packages/misskey-reversi/package.json ./packages/misskey-reversi/
+RUN node -p "JSON.parse(require('node:fs').readFileSync('package.json')).packageManager" | xargs npm install -g
+
+FROM dependencies AS builder
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
+	pnpm install --frozen-lockfile --filter backend-next...
+COPY packages/backend-upstream ./packages/backend-upstream
+COPY packages/backend-next ./packages/backend-next
+COPY packages/misskey-reversi ./packages/misskey-reversi
+RUN pnpm --filter backend-next... build \
+	&& mkdir -p packages/misskey-reversi/built
+
+FROM dependencies AS production-dependencies
+ENV NODE_ENV=production
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
+	pnpm install --prod --frozen-lockfile --filter backend-next...
+
+FROM node:${NODE_VERSION}-slim AS runner
+ENV NODE_ENV=production
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends tini ffmpeg \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& mkdir -p /misskey/.config \
+	&& chown -R node:node /misskey
+WORKDIR /misskey
+COPY LICENSE COPYING ./
+COPY --chown=node:node --from=production-dependencies /misskey/node_modules ./node_modules
+COPY --chown=node:node --from=production-dependencies /misskey/packages ./packages
+COPY --chown=node:node --from=builder /misskey/packages/backend-upstream/built ./packages/backend-upstream/built
+COPY --chown=node:node --from=builder /misskey/packages/backend-next/built ./packages/backend-next/built
+COPY --chown=node:node --from=builder /misskey/packages/backend-next/assets ./packages/backend-next/assets
+COPY --chown=node:node --from=builder /misskey/packages/misskey-reversi/built ./packages/misskey-reversi/built
+COPY --chmod=755 packages/backend-next/docker-entrypoint.sh /usr/local/bin/backend-next
+USER node
+WORKDIR /misskey/packages/backend-next
+EXPOSE 3000
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/backend-next"]
+CMD ["start"]
