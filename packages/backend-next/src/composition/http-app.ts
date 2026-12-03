@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createRetentionHttp } from './retention-http.js';
 import { createBubbleGameHttp } from './bubble-game-http.js';
 import { createHealthHttpApp } from '../http/health.js';
 import { MiUserIp } from 'backend-upstream/entities';
@@ -73,6 +74,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const app = new Hono({ getPath: getStaticAssetsPath })
 		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
+		.route('/', createRetentionHttp(resources))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))

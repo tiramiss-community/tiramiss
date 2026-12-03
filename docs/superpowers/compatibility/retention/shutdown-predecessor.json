@@ -1,0 +1,28 @@
+{
+  "baseline": "da24e31a9b86c5b4413486bd1dc7c5a7de3a1a60",
+  "runtimeChanged": false,
+  "files": {
+    "packages/backend-next/test/processes/retention.test.ts": {
+      "previousSha256": "3159ec1c40ea572f81d875f1c6e728a0b3625d3a9384b41d3f7829f3756d71c1",
+      "currentSha256": "54f2b90fb157806a7b1da1f4d5f50ce2dbe7751dfdb80f5161861b5bf895aa91",
+      "patches": [
+        {
+          "offset": 2668,
+          "previous": "\t\tchild.child.kill('SIGTERM'); await new Promise(resolve => setTimeout(resolve, 150)); expect(exited).toBe(false);\n",
+          "insert": "\t\texpect(await queue.getWorkers()).toHaveLength(1);\n\t\tchild.child.kill('SIGTERM');\n\t\tawait vi.waitFor(async () => expect(await queue.getWorkers()).toHaveLength(0), { timeout: 5000, interval: 20 });\n\t\texpect(exited).toBe(false);\n\t\texpect((await source.query('SELECT 1 FROM pg_locks WHERE locktype = \\'advisory\\' AND objid = 479 AND NOT granted')).length).toBe(1);\n\t\texpect((await source.getRepository(MiRetentionAggregation).findOneByOrFail({ id: 'past' })).data).toEqual({});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "c0bf875062a52958686d2c92d06904b8c92e646354c5a44465c2c92455353d4e",
+      "currentSha256": "c1f9152ec986c1ac971af05a66a925bf0879c0dbf99d92033eaae3115ea7108d",
+      "patches": [
+        {
+          "offset": 9458,
+          "previous": "",
+          "insert": "\ntest('stop waits for retention drain after the system worker closes', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tlet release!: () => void;\n\tstate.retentionIdle.mockImplementationOnce(() => new Promise(resolve => {\n\t\trelease = resolve;\n\t}));\n\tlet stopped = false;\n\tconst pending = stop().then(() => {\n\t\tstopped = true;\n\t});\n\tawait vi.waitFor(() => expect(state.retentionIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\tawait pending;\n\texpect(stopped).toBe(true);\n});\n"
+        }
+      ]
+    }
+  }
+}

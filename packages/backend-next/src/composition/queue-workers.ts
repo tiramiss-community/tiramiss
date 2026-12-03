@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createRetentionHandler } from './retention-job.js';
+import { createRetentionProcessor } from '../platform/job-queue/retention.js';
 import { createDailyCleanupHandler } from './daily-cleanup-job.js';
 import { createDailyCleanupProcessor } from '../platform/job-queue/daily-cleanup.js';
 import { MiWebhook } from 'backend-upstream/entities';
@@ -78,7 +80,15 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 
 	try {
 		const cleanup = createDailyCleanupHandler(resources, config);
-		drains.set('system', cleanup.idle);
+		const retention = createRetentionHandler(resources, config);
+		drains.set('system', async () => {
+			const results = await Promise.allSettled([cleanup.idle(), retention.idle()]);
+			const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
+			if (failures.length) {
+				throw new AggregateError(failures, 'System work drain failed');
+			}
+		});
+		owner.runtime.handle(definitions.aggregateRetention, createRetentionProcessor(retention.process, resources.logger));
 		owner.runtime.handle(definitions.clean, createDailyCleanupProcessor(cleanup.process, resources.logger));
 		const poll = createPollEndedHandler(resources, config);
 		const webhook = createUserWebhookProcessor({

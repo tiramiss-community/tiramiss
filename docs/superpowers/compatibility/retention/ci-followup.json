@@ -1,0 +1,45 @@
+{
+	"baseRevision": "89a3a3a85d8b4f151b371d4fd76604ffae8f0054",
+	"runtimeChanged": false,
+	"ciFailure": "https://github.com/tiramiss-community/tiramiss/actions/runs/47093040313/job/144206710405",
+	"inputSha256": {
+		"packages/backend-next/test/package-imports.test.ts": "d638d61a1598e9d2ed91b2627852b87a76875802c67c03ff30f6dfdd0d051f8e",
+		"packages/backend-next/test/unit/composition/http-app.test.ts": "41b48b82d032d47a4b095c8d87ab4427c0ee32794f04a479dcc3243d53211610",
+		"packages/backend-next/test/integration/remote-note-cleanup.test.ts": "e7fec91ce29c6e81cfe82c8319171a6c3afd586c0dd51e521fd92a30fd32aa79"
+	},
+	"runs": [
+		{
+			"command": "./node_modules/.bin/vitest run --config vitest.config.ts test/package-imports.test.ts test/unit/composition/http-app.test.ts",
+			"cwd": "packages/backend-next",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 23
+		},
+		{
+			"command": "node --test scripts/retention-contract.test.mjs scripts/package-imports-contract.test.mjs scripts/daily-cleanup-contract.test.mjs scripts/parallel-inputs-contract.test.mjs",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 19
+		},
+		{
+			"command": "node --test scripts/invites-contract.test.mjs scripts/page-read-contract.test.mjs scripts/registry-contract.test.mjs",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 23
+		},
+		{
+			"command": "BACKEND_NEXT_TEST_DB_PORT=55479 BACKEND_NEXT_TEST_REDIS_PORT=56479 ./node_modules/.bin/vitest run --config vitest.integration.config.ts test/integration/remote-note-cleanup.test.ts",
+			"cwd": "packages/backend-next",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 28
+		},
+		{
+			"command": "node --test scripts/retention-contract.test.mjs scripts/remote-note-cleanup-contract.test.mjs scripts/daily-cleanup-contract.test.mjs",
+			"status": "PASS",
+			"exitCode": 0,
+			"testCount": 14
+		}
+	],
+	"integrationCiFailure": "https://github.com/tiramiss-community/tiramiss/actions/runs/47093040313/job/144206710278"
+}

@@ -1,0 +1,42 @@
+{
+	"baseRevision": "6a8fba2ff8",
+	"implementationRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"upstreamFullServerMeasured": false,
+	"inputSha256": {
+		"packages/backend-next/src/composition/http-app.ts": "f82ac84f8497faed9f9388ef1902eb98f8f850875bdf2cc0a70cc97d2177125e",
+		"packages/backend-next/src/composition/queue-workers.ts": "42214c7de0bef7bba84687ddcc50d8f617a892461854711a3b5c6e7b2ceaf041",
+		"packages/backend-next/src/composition/retention-http.ts": "fd70ea22df5ae753bc2065fa93613031941733eec3a38d5ffc29b2fc0d99e098",
+		"packages/backend-next/src/composition/retention-job.ts": "b2b4e7e93f7acfeb549cddc146b94f7a9df56ba87abafd7139bdfec11bc8f57d",
+		"packages/backend-next/src/modules/retention/public.ts": "418248512b2421f7704a6b23494d82888540b849ff7ccbeb3425d102fa3d0d85",
+		"packages/backend-next/src/platform/connect-resources.ts": "6f87995c7ef2a02bc282e66a1177c572c091a59305e0bf830fc8c3cd4de1745e",
+		"packages/backend-next/src/platform/database/retention.ts": "a82c911115484b30bc91caab6355608e3f32665aa258c11e6aa54e02c42b671b",
+		"packages/backend-next/src/platform/job-queue/business-jobs.ts": "4e6f995b40e81eaa95cb4a83e846366ec40986fa69ba5d9c6393c71b98a6cece",
+		"packages/backend-next/src/platform/job-queue/retention.ts": "388b6b711dba1314bd0d260529d899bcc80dcb5bbf46fd44c1dd0d19f2fdc138",
+		"packages/backend-next/test/fixtures/retention/endpoint.ts.txt": "ceb3ab5098cecbb70f518a2e24a78ba7d9ff02d88377cbb1486e20572a4431fd",
+		"packages/backend-next/test/fixtures/retention/manifest.json": "6718dc83cc32f4ae9666c32456286ede296a94b1e23f41e4df5c7cd15fccb4e1",
+		"packages/backend-next/test/fixtures/retention/processor.ts.txt": "c9503a7e7e0bc7a8e066af1ef422cdfbda4b7e3f61560c7536fe5108fbdc235c",
+		"packages/backend-next/test/fixtures/retention/queue.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+		"packages/backend-next/test/helpers/retention-source.ts": "3ba84397f77356b3c399b7138031daef1328d40ee2d5c0d60dff59f2ead45d04",
+		"packages/backend-next/test/integration/retention.test.ts": "72080489b8abb313022dbf4254b511eff9444d25324abbda0cb933af6da2a0f9",
+		"packages/backend-next/test/processes/retention.test.ts": "3159ec1c40ea572f81d875f1c6e728a0b3625d3a9384b41d3f7829f3756d71c1",
+		"packages/backend-next/test/unit/composition/queue-workers.test.ts": "c0bf875062a52958686d2c92d06904b8c92e646354c5a44465c2c92455353d4e",
+		"packages/backend-next/test/unit/retention.test.ts": "0d3421731150778ab08fa5d879c1b1cc2709605f7c97b1e8da669bbe73d3f1d0",
+		"packages/backend-upstream/.managed-files.json": "f222445ea5f3711c4bea3234bae30b8419ae7f4e7542bcf714a71e4a0aed9f54",
+		"packages/backend-upstream/exports/entities.ts": "eb0d0abfe266a9cf4743fa6c2b8c93b237e4579d25ebce47b7ec22af39699486",
+		"packages/backend-upstream/src/models/RetentionAggregation.ts": "b9c51d309661863a0ebbb4084697f4a49ce81da2d139b1278db47a65fa633c8f",
+		"packages/backend-upstream/upstream-sync.json": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+	},
+	"tests": {
+		"unit": 44,
+		"integration": 10,
+		"process": 1,
+		"upstreamSync": 5
+	},
+	"status": "PASS",
+	"limits": [
+		"literal method/constructor execution; not full upstream Nest server",
+		"no historical activity reconstruction",
+		"no guaranteed repair after cohort insert commits"
+	]
+}

@@ -1,0 +1,21 @@
+{
+  "repository": "misskey-dev/misskey",
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "processor": {
+      "path": "packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts",
+      "fixture": "processor.ts.txt",
+      "sha256": "c9503a7e7e0bc7a8e066af1ef422cdfbda4b7e3f61560c7536fe5108fbdc235c"
+    },
+    "endpoint": {
+      "path": "packages/backend/src/server/api/endpoints/retention.ts",
+      "fixture": "endpoint.ts.txt",
+      "sha256": "ceb3ab5098cecbb70f518a2e24a78ba7d9ff02d88377cbb1486e20572a4431fd"
+    },
+    "queue": {
+      "path": "packages/backend/src/core/QueueService.ts",
+      "fixture": "queue.ts.txt",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+    }
+  }
+}
