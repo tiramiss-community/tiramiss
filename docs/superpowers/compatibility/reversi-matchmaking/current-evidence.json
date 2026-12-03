@@ -22,7 +22,7 @@
 		},
 		"shipping": "PASS",
 		"rootContracts": {
-			"passed": 762,
+			"passed": 835,
 			"failed": 1,
 			"skipped": 1,
 			"note": "Broad initial run had one strict selection registry byte assertion; adjusted only that check through exact predecessor projection, then reran the affected contract and new/nearby contracts."
