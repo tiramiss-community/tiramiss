@@ -34,3 +34,15 @@ test('retention finite evidence binds the tested runtime inputs and their exact 
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
 	}
 });
+test('shutdown observation followup preserves exact earlier tests and rejects further drift', () => {
+	const receipt = JSON.parse(read(directory + 'shutdown-followup.json'));
+	assert.equal(receipt.runtimeChanged, false);
+	assert.deepEqual(receipt.runs.map(run => run.status), ['PASS', 'PASS', 'REJECTED']);
+	for (const [path, binding] of Object.entries(JSON.parse(read(directory + 'shutdown-predecessor.json')).files)) {
+		const current = projectParallelInput(path, read(path), binding.currentSha256);
+		assert.equal(hash(current), receipt.inputSha256[path], path);
+		assert.equal(hash(projectParallelInput(path, current, binding.previousSha256)), binding.previousSha256, path);
+		const drift = Buffer.concat([current, Buffer.from('unrecorded drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
+	}
+});

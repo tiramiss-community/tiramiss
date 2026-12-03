@@ -190,3 +190,20 @@ test('a failed retention drain waits for the other system work before releasing 
 	release();
 	expect(await pending).toBeInstanceOf(AggregateError);
 });
+
+test('stop waits for retention drain after the system worker closes', async () => {
+	const stop = await startQueueWorkers(resources, testConfig(), () => {});
+	let release!: () => void;
+	state.retentionIdle.mockImplementationOnce(() => new Promise(resolve => {
+		release = resolve;
+	}));
+	let stopped = false;
+	const pending = stop().then(() => {
+		stopped = true;
+	});
+	await vi.waitFor(() => expect(state.retentionIdle).toHaveBeenCalledOnce());
+	expect(stopped).toBe(false);
+	release();
+	await pending;
+	expect(stopped).toBe(true);
+});

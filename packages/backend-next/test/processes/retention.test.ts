@@ -38,7 +38,12 @@ test('worker SIGTERM drains historical updates after job completes; restart keep
 		let exited = false; void child.exit.then(() => {
 			exited = true;
 		});
-		child.child.kill('SIGTERM'); await new Promise(resolve => setTimeout(resolve, 150)); expect(exited).toBe(false);
+		expect(await queue.getWorkers()).toHaveLength(1);
+		child.child.kill('SIGTERM');
+		await vi.waitFor(async () => expect(await queue.getWorkers()).toHaveLength(0), { timeout: 5000, interval: 20 });
+		expect(exited).toBe(false);
+		expect((await source.query('SELECT 1 FROM pg_locks WHERE locktype = \'advisory\' AND objid = 479 AND NOT granted')).length).toBe(1);
+		expect((await source.getRepository(MiRetentionAggregation).findOneByOrFail({ id: 'past' })).data).toEqual({});
 		await blocker.query('SELECT pg_advisory_unlock(479)');
 		expect((await child.exit).code, child.output()).toBe(0);
 		const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' }).split('-').map(Number).join('-');

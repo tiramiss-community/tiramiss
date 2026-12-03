@@ -48,3 +48,9 @@ BACKEND_NEXT_TEST_DB_PORT=55479 BACKEND_NEXT_TEST_REDIS_PORT=56479 ./node_module
 [ci-followup.json](ci-followup.json) に修正入力と対象unit23件・近傍root42件の成功を残す。二つの既存test入力の正確な差分をretentionの有限predecessorへ追加し、旧package-imports・Page・Registry・invite・日次clean証跡は元の入力へ戻して検証する。履歴の測定件数やraw receiptを書き換えない。
 
 初回 integration の3,419成功・1失敗・2skipでは、remote-note-cleanupの通常scheduler一覧が旧3件だけを期待していた。全scheduler一覧のassertionを検索し、この1件へaggregateRetentionを追加した。他のscheduler試験は対象名のfilter/findを使用しており変更不要。実PG/Redisのremote-note-cleanup全28件、retention/remote-note-cleanup/日次cleanのroot14件が成功した。変更した既存integration入力も有限predecessorへ接続する。
+
+## 停止試験の同期 (#688 review)
+
+固定150ms待機を廃止し、SIGTERM前に実system worker登録1件を確認し、SIGTERM後に`queue.getWorkers()`が0件となるまで5秒の期限で待つ。workerの停止到達後も子は生存し、実PG UPDATEはadvisory lock待ち・既存dataは未更新であることを確認してからunlockする。製品API・runtime・通常ログは変更しない。
+
+別の単体barrierでは未解決のretention.idleを保持し、system worker終了後にstopが待つことを確認する。worker compositionからretention.idle呼出を一時除去したmutationは、barrierへの未到達として失敗した。実sourceを復元済み。native process1件・worker composition20件が成功。[shutdown-followup.json](shutdown-followup.json) に新しい入力を、[shutdown-predecessor.json](shutdown-predecessor.json) に変更2ファイルの正確な旧入力を保存し、元の測定receiptは維持する。

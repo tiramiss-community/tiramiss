@@ -1,0 +1,26 @@
+{
+	"baseRevision": "da24e31a9b86c5b4413486bd1dc7c5a7de3a1a60",
+	"runtimeChanged": false,
+	"reviewThread": "discussion_r4784116488",
+	"inputSha256": {
+		"packages/backend-next/test/processes/retention.test.ts": "54f2b90fb157806a7b1da1f4d5f50ce2dbe7751dfdb80f5161861b5bf895aa91",
+		"packages/backend-next/test/unit/composition/queue-workers.test.ts": "c1f9152ec986c1ac971af05a66a925bf0879c0dbf99d92033eaae3115ea7108d"
+	},
+	"runs": [
+		{
+			"kind": "native-process",
+			"testCount": 1,
+			"status": "PASS"
+		},
+		{
+			"kind": "worker-composition-unit",
+			"testCount": 20,
+			"status": "PASS"
+		},
+		{
+			"kind": "missing-retention-drain-mutation",
+			"status": "REJECTED",
+			"expectedFailure": "retentionIdle was called zero times"
+		}
+	]
+}
