@@ -27,7 +27,7 @@ test('passes archived/personal filters and shared exclusive pagination to the re
 test('authorization precedes invalid input and prevents data lookup', async () => {
 	const dependencies = ports();
 	dependencies.readActor.mockResolvedValue({ isSuspended: false, isModerator: false, isAdministrator: false });
-	await expect(createAnnouncementAdminList(dependencies)(access(), { limit: 0 }, now)).rejects.toThrow();
+	await expect(createAnnouncementAdminList(dependencies)(access(), { limit: 0 }, now)).rejects.toMatchObject({ reason: 'MODERATOR_REQUIRED' });
 	expect(dependencies.list).not.toHaveBeenCalled();
 });
 
