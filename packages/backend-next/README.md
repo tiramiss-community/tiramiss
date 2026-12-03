@@ -77,7 +77,7 @@ CLI はビルド後に `pnpm --filter backend-next cli`（引数なし、また�
 定義・投入能力は `src/platform/job-queue/business-jobs.ts`、runtime所有は `runtime.ts`、worker登録は `src/composition/queue-workers.ts:startQueueWorkers` にある。各子が投入専用runtimeを持ち、worker子だけが別runtimeへ3 handlerを登録する。HTTPは業務workerを開始しない。
 本家と違い再接続せず、稼働中の切断・予期しない取得ループ終了は子の異常終了とする。停止時はworker runtimeの停止→正常にcloseしたdelivery/webhookの開始済み後続処理の待機→共有接続の解放を行う。既存の全体停止期限を超えると異常終了する（止めたジョブはBullMQのstalled検査で戻る）。投入runtimeは先行するfeatureの終了待機後に解放する。
 [採用receipt・旧/新経路・未対応7 handlerと9 schedulerの所有者](../../docs/superpowers/compatibility/queue-runtime/README.md)を参照。単体2,828件・queue結合185件・C2/C10結合88件が成功。processは既存7ファイル43件と、fixture/観測を修正した新規1ファイル18件を別実行で確認した。初回4失敗の履歴と再実行のreceiptは採用資料に保持する。
-ログはstdoutへのJSON行で、設定全体や認証情報を出力しない。
+通常ログは標準出力に書き込む。既定は JSON 行で、明示するには設定ファイルで `logging.format: json` を指定する。`logging.format: pretty` を指定すると、レベル・プロセス・イベントを人が読める形式で表示する。pretty 形式では環境変数 `MK_WITH_LOG_TIME` に空でない値を設定すると時刻も表示する。両形式で同じ秘密情報の除去処理を適用する。[固定本家との比較](../../docs/superpowers/compatibility/logging-formats/README.md)
 
 `POST /api/admin/queue/*` の本家14 APIを通常HTTPへ接続する。現在moderator（administrator/rootを含む）と`read:admin:queue`または`write:admin:queue`で認可し、全10 queue名の照会・pause/resume/retry/promote/remove/cleanを扱う。管理handleはHTTPだけが所有し、未接続の業務Workerを起動しない。`show-job`/`jobs`は2 webhook queueのtop-level secretだけを秘匿し、本文・URL・userId・logsは保持する。
 
