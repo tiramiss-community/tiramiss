@@ -33,4 +33,6 @@ node scripts/check-shipping.mjs --base 97dcecd005
 
 `modules/external-resources/public.ts` が取得と変換のUseCaseを所有し、`http/external-resources-api.ts` が公開エラーへ変換する。`composition/external-resources-http.ts` が認証・Role・Redis制限・既存HTTP clientを組み立て、`composition/http-app.ts` から登録する。旧backendソースやビルド成果物へのruntime依存はない。
 
+`compatibility-predecessor.json` とsealed companion descriptorは、7つの共有入力（HTTP composition/test、package/lock、inventory 3ファイル）の今回の変更だけを固定基点 `97dcecd0053a46975fb0447f988b8fa972022f1b` へ戻す。専用contract 9件は元bytesへの一致と未記録driftの拒否を確認する。古い測定値を新しい実装へ付け替える記録ではない。
+
 台帳は対象API 2行だけを検証根拠ありへ進める。関連監査に外部取得専用行はなく、既存ユーザーフィード・previewや広いClientServer/ServerServiceのstatusは維持する。ユーザーfeedの配信やSSR、#196/#114全体の完成ではない。

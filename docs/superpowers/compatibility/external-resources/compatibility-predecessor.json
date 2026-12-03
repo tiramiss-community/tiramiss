@@ -1,0 +1,98 @@
+{
+  "baseline": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+  "scope": "Exact #562 additive HTTP routes, RSS dependency and two API evidence rows. This descriptor preserves historical bytes; it is not a new measurement of older features.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "fecd54c3d9dd19ccb2cd3328399b03f7998af8437cd0b17982ab553ad2a38e54",
+      "currentSha256": "9de80c19875cc6e3be19a2232bbfb0692bc33635032878fdd37de353b2abd8a2",
+      "patches": [
+        {
+          "offset": 1217,
+          "previous": "",
+          "insert": "import { createExternalResourcesHttp } from './external-resources-http.js';\n"
+        },
+        {
+          "offset": 5338,
+          "previous": "",
+          "insert": "\t\t.route('/', createExternalResourcesHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "c83381b1325ac14e5563a7860475aa0b636f663536b8b45ae271f7b69adfae98",
+      "currentSha256": "082f4c2990ac0f2be1f7703c19c99fbb735df1d7c3cf67de9ab9579393a581f2",
+      "patches": [
+        {
+          "offset": 3851,
+          "previous": "",
+          "insert": "\t\t'/api/fetch-external-resources', '/api/fetch-rss',\n"
+        },
+        {
+          "offset": 18298,
+          "previous": "",
+          "insert": "\ntest('normal HTTP composition mounts external RSS with the shared outbound client', async () => {\n\tconst { resources } = fixture();\n\tconst send = vi.spyOn(resources.outboundHttp, 'send').mockResolvedValue({ status: 200, statusText: 'OK', finalUrl: 'https://example.test/feed', header: () => null, json: async () => ({}), text: async () => '<rss version=\"2.0\"><channel><title>Composed feed</title></channel></rss>' });\n\tconst app = createBackendHttpApp(resources, testConfig());\n\tconst response = await app.request('/api/fetch-rss?url=https%3A%2F%2Fexample.test%2Ffeed');\n\texpect(response.status).toBe(200);\n\texpect(response.headers.get('cache-control')).toBe('public, max-age=180');\n\texpect(await response.json()).toMatchObject({ title: 'Composed feed', items: [] });\n\texpect(send).toHaveBeenCalledTimes(1);\n\tconst denied = await app.request('/api/fetch-external-resources', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });\n\texpect(await denied.json()).toMatchObject({ error: { code: 'ACCESS_DENIED' } });\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/package.json": {
+      "previousSha256": "fbbf6cadbff6b9996ffd22e80ca81c062e1a6766b57e05d03b73eb263ca7692f",
+      "currentSha256": "dc0fb02cc6653f1d1e4084f1f7c114dee1d6714df242b8f59354b65975b2ecdc",
+      "patches": [
+        {
+          "offset": 1117,
+          "previous": "",
+          "insert": "\t\t\"rss-parser\": \"3.13.0\",\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "772457676f058da222e3214a9a7fad88d90498d505350b1defd0a8dcb97c08ae",
+      "currentSha256": "22827089a529f0738c8fbd364b6be6a3a56155a4e561ca9560a532758da5d9c3",
+      "patches": [
+        {
+          "offset": 27485,
+          "previous": "",
+          "insert": "      rss-parser:\n        specifier: 3.13.0\n        version: 3.13.0\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "96770a7649d2bff5a84769d9a397a64badeab300867e5a38f3c5d807deaf45cf",
+      "currentSha256": "e82cee658e90a595ed35be53c066fe00a1dd002492523de6b9d5cae3dccd258f",
+      "patches": [
+        {
+          "offset": 29139,
+          "previous": "      \"scope\": \"AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/assets/tarball、URL preview/RSS等を扱う。\",\n",
+          "insert": "      \"scope\": \"AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/assets/tarball、URL preview/RSS等を扱う。外部リソース/RSS取得API #562の限定完了は対象2契約の行別evidenceRevisionへ結び、SSRなど親全体の完了と区別する。\",\n"
+        },
+        {
+          "offset": 372641,
+          "previous": "",
+          "insert": "    \"api:fetch-external-resources\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/external-resources/public.ts\",\n        \"packages/backend-next/src/http/external-resources-api.ts\",\n        \"packages/backend-next/src/composition/external-resources-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/external-resources.test.ts\",\n        \"packages/backend-next/test/unit/external-resources-network.test.ts\",\n        \"packages/backend-next/test/unit/external-resources-composition.test.ts\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\",\n        \"docs/superpowers/compatibility/external-resources/README.md\",\n        \"docs/superpowers/compatibility/external-resources/observations.json\"\n      ],\n      \"evidenceRevision\": \"ee67dcddf01b225c9ea69a10ed2dd433c9738b6e\",\n      \"note\": \"#562: 固定本家のJSON truthiness・CRLF正規化SHA-512・一致/不一致・malformedと通信/解析失敗を比較。通常HTTP compositionへsecure/凍結/Role別rate limitと既存OutboundHttpで接続。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。\"\n    },\n    \"api:fetch-rss\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/external-resources/public.ts\",\n        \"packages/backend-next/src/http/external-resources-api.ts\",\n        \"packages/backend-next/src/composition/external-resources-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/external-resources.test.ts\",\n        \"packages/backend-next/test/unit/external-resources-network.test.ts\",\n        \"packages/backend-next/test/unit/external-resources-composition.test.ts\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\",\n        \"docs/superpowers/compatibility/external-resources/README.md\",\n        \"docs/superpowers/compatibility/external-resources/observations.json\"\n      ],\n      \"evidenceRevision\": \"ee67dcddf01b225c9ea69a10ed2dd433c9738b6e\",\n      \"note\": \"#562: 固定本家のURL正規化・同時URL共有・32実行上限・失敗後解放とParser結果を比較。実HTTPでredirect/1MiB/本文5秒timeout/失敗後回復、通常HTTPの匿名GET/cacheとユーザー/IP limitを確認。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。\"\n    },\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f834ef4b473082afd4565e840a68a93e454960112cba783216b4eed86d54ee32",
+      "currentSha256": "309051f71d2deafe346ab455f8c33b2652a08be88710076cc527d3f06de6263f",
+      "patches": [
+        {
+          "offset": 174418,
+          "previous": "    {\"id\":\"api:fetch-external-resources\",\"name\":\"fetch-external-resources\",\"source\":\"packages/backend/src/server/api/endpoints/fetch-external-resources.ts\",\"line\":1,\"registryLine\":209,\"kind\":\"api\",\"domain\":\"web\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:fetch-rss\",\"name\":\"fetch-rss\",\"source\":\"packages/backend/src/server/api/endpoints/fetch-rss.ts\",\"line\":1,\"registryLine\":210,\"kind\":\"api\",\"domain\":\"web\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:fetch-external-resources\",\"name\":\"fetch-external-resources\",\"source\":\"packages/backend/src/server/api/endpoints/fetch-external-resources.ts\",\"line\":1,\"registryLine\":209,\"kind\":\"api\",\"domain\":\"web\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/external-resources/public.ts\",\"packages/backend-next/src/http/external-resources-api.ts\",\"packages/backend-next/src/composition/external-resources-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/unit/external-resources.test.ts\",\"packages/backend-next/test/unit/external-resources-network.test.ts\",\"packages/backend-next/test/unit/external-resources-composition.test.ts\",\"packages/backend-next/test/unit/composition/http-app.test.ts\",\"docs/superpowers/compatibility/external-resources/README.md\",\"docs/superpowers/compatibility/external-resources/observations.json\"],\"evidenceRevision\":\"ee67dcddf01b225c9ea69a10ed2dd433c9738b6e\",\"note\":\"#562: 固定本家のJSON truthiness・CRLF正規化SHA-512・一致/不一致・malformedと通信/解析失敗を比較。通常HTTP compositionへsecure/凍結/Role別rate limitと既存OutboundHttpで接続。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。\"},\n    {\"id\":\"api:fetch-rss\",\"name\":\"fetch-rss\",\"source\":\"packages/backend/src/server/api/endpoints/fetch-rss.ts\",\"line\":1,\"registryLine\":210,\"kind\":\"api\",\"domain\":\"web\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/external-resources/public.ts\",\"packages/backend-next/src/http/external-resources-api.ts\",\"packages/backend-next/src/composition/external-resources-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/unit/external-resources.test.ts\",\"packages/backend-next/test/unit/external-resources-network.test.ts\",\"packages/backend-next/test/unit/external-resources-composition.test.ts\",\"packages/backend-next/test/unit/composition/http-app.test.ts\",\"docs/superpowers/compatibility/external-resources/README.md\",\"docs/superpowers/compatibility/external-resources/observations.json\"],\"evidenceRevision\":\"ee67dcddf01b225c9ea69a10ed2dd433c9738b6e\",\"note\":\"#562: 固定本家のURL正規化・同時URL共有・32実行上限・失敗後解放とParser結果を比較。実HTTPでredirect/1MiB/本文5秒timeout/失敗後回復、通常HTTPの匿名GET/cacheとユーザー/IP limitを確認。 sourceはHttpRequestService doubleでありfull Nest/実DB/Redisのwire比較ではない。親#196/#114は未完了。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "b2449f6a525bd245e5b1787a9b65f4b6ef182ae3db1384d347ac0ae9536b4c46",
+      "currentSha256": "b6e73f51a4168218af63a68a85c565b5195bea8572a300c3687726b01fdc6d04",
+      "patches": [
+        {
+          "offset": 188678,
+          "previous": "| fetch-external-resources | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/fetch-external-resources.ts#L1)  | — |\n| fetch-rss | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/fetch-rss.ts#L1)  | — |\n",
+          "insert": "| fetch-external-resources | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/fetch-external-resources.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/external-resources/public.ts) / [external-resources-api.ts](../../../../packages/backend-next/src/http/external-resources-api.ts) / [external-resources-http.ts](../../../../packages/backend-next/src/composition/external-resources-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [external-resources.test.ts](../../../../packages/backend-next/test/unit/external-resources.test.ts) / [external-resources-network.test.ts](../../../../packages/backend-next/test/unit/external-resources-network.test.ts) / [external-resources-composition.test.ts](../../../../packages/backend-next/test/unit/external-resources-composition.test.ts) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / [README.md](../../../../docs/superpowers/compatibility/external-resources/README.md) / [observations.json](../../../../docs/superpowers/compatibility/external-resources/observations.json) / 証跡参照revision: `ee67dcddf01b225c9ea69a10ed2dd433c9738b6e` |\n| fetch-rss | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/fetch-rss.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/external-resources/public.ts) / [external-resources-api.ts](../../../../packages/backend-next/src/http/external-resources-api.ts) / [external-resources-http.ts](../../../../packages/backend-next/src/composition/external-resources-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [external-resources.test.ts](../../../../packages/backend-next/test/unit/external-resources.test.ts) / [external-resources-network.test.ts](../../../../packages/backend-next/test/unit/external-resources-network.test.ts) / [external-resources-composition.test.ts](../../../../packages/backend-next/test/unit/external-resources-composition.test.ts) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / [README.md](../../../../docs/superpowers/compatibility/external-resources/README.md) / [observations.json](../../../../docs/superpowers/compatibility/external-resources/observations.json) / 証跡参照revision: `ee67dcddf01b225c9ea69a10ed2dd433c9738b6e` |\n"
+        }
+      ]
+    }
+  }
+}
