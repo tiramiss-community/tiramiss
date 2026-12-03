@@ -1,0 +1,306 @@
+{
+  "cases": [
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "external"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": true,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "allow"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "text/html",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "html"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "*/*",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "wildcard"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "APPLICATION/ACTIVITY+JSON",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "case-insensitive"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/ld+json; profile=\"https://www.w3.org/ns/activitystreams\"",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "ld-profile"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/ld+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "ld-no-profile"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://example.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "same-host"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://example.test.remote/actor",
+      "status": 302,
+      "body": "",
+      "id": "host-lookalike"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "http://example.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "same-host-http-prod"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "test",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "http://example.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "same-host-http-test"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "/static-assets/avatar.png",
+      "status": 302,
+      "body": "",
+      "id": "relative"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 200,
+      "body": "unchanged",
+      "id": "status-200"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 299,
+      "body": "unchanged",
+      "id": "status-299"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 300,
+      "body": "",
+      "id": "status-300"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 301,
+      "body": "",
+      "id": "status-301"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 307,
+      "body": "",
+      "id": "status-307"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 308,
+      "body": "",
+      "id": "status-308"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 399,
+      "body": "",
+      "id": "status-399"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 400,
+      "body": "unchanged",
+      "id": "status-400"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": null,
+      "status": 200,
+      "body": "unchanged",
+      "id": "no-location"
+    },
+    {
+      "config": {
+        "url": "http://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "http-config"
+    },
+    {
+      "config": {
+        "url": "https://example.test",
+        "disableHsts": true
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "disabled-hsts"
+    },
+    {
+      "config": {
+        "url": "https://example.test",
+        "disableHsts": false
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/actor",
+      "status": 302,
+      "body": "",
+      "id": "false-hsts"
+    },
+    {
+      "config": {
+        "url": "https://example.test"
+      },
+      "mode": "production",
+      "allow": false,
+      "accept": "application/activity+json",
+      "location": "https://remote.test/%E3%83%86%E3%82%B9%E3%83%88",
+      "status": 302,
+      "body": "",
+      "id": "unicode-location"
+    }
+  ]
+}

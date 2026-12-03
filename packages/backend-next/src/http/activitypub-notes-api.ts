@@ -4,6 +4,7 @@
  */
 import accepts from 'accepts';
 import { Hono } from 'hono';
+import { activityPubRedirect } from './server-headers.js';
 import { apContext } from '../modules/federation/public.js';
 import type { IncomingMessage } from 'node:http';
 import type { Context } from 'hono';
@@ -80,21 +81,7 @@ export function createActivityPubNotesApi(parts: {
 				if (note.uri === null || parts.isSelfHost(note.userHost)) {
 					return c.body(null, 500);
 				}
-				const location = note.uri;
-				const effectiveLocation = parts.production ? location : location.replace(/^http:\/\//, 'https://');
-				if (!await parts.allowExternalApRedirect()
-					&& /application\/activity\+json|application\/ld\+json.+activitystreams/i.test(c.req.header('accept') ?? '')
-					&& !effectiveLocation.startsWith(`https://${new URL(parts.selfUrl).host}/`)) {
-					c.header('Location', undefined);
-					c.header('Content-Type', 'text/plain; charset=utf-8');
-					c.header('Link', `<${encodeURI(location)}>; rel="canonical"`);
-					return c.body([
-						'Refusing to relay remote ActivityPub object lookup.',
-						'',
-						`Please remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at ${location}.`,
-					].join('\n'), 406);
-				}
-				return c.redirect(note.uri, 302);
+				return await activityPubRedirect(c, note.uri, 302, parts);
 			}
 			c.header('Cache-Control', 'public, max-age=180');
 			responseType(c);

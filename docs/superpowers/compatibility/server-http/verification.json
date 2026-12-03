@@ -1,0 +1,46 @@
+{
+  "issue": 563,
+  "status": "partial",
+  "forkBase": "599afd50bf",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "v24.17.0",
+  "sourceComparison": {
+    "status": "PASS",
+    "cases": 25,
+    "kind": "literal pinned hooks / listening Fastify / explicit config and stable Meta"
+  },
+  "targetedTests": {
+    "status": "PASS",
+    "tests": 413,
+    "files": 9,
+    "includes": "25 listening Hono comparisons, composition/config, standalone AP, trustProxy and existing listen/drain"
+  },
+  "build": {
+    "status": "PASS",
+    "command": "node node_modules/typescript/bin/tsc6 -p tsconfig.json",
+    "note": "backend-upstream built first in this isolated worktree"
+  },
+  "typecheck": {
+    "status": "PASS",
+    "command": "node node_modules/typescript/bin/tsc6 -p tsconfig.test.json --noEmit"
+  },
+  "shipping": {
+    "status": "PASS",
+    "changedFileLint": "PASS",
+    "spdx": "PASS",
+    "localeSafety": "PASS"
+  },
+  "dbRedis": {
+    "status": "SKIPPED",
+    "reason": "HTTP/config slice; explicit Meta callback tested without persistence changes"
+  },
+  "apiGeneration": {
+    "status": "SKIPPED",
+    "reason": "no legacy backend API schema changes"
+  },
+  "remaining": [
+    "client fallback and normal/embed X-Frame-Options after #400",
+    "whole startup diagnostics/listen failure comparison",
+    "Meta refresh equivalence"
+  ]
+}

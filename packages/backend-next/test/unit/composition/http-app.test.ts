@@ -46,7 +46,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 	expect(events).toEqual(['note', 'role', 'role']);
 	expect(legacy).toBe(createBackendHttpApp);
 	expect([...new Set(app.routes.map(route => route.path))]).toEqual([
-		'/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
+		'/*', '/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
 		'/api/charts/notes', '/api/charts/user/notes',
 		'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',
 		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
@@ -306,4 +306,37 @@ test('mounts healthz on the ordinary composed HTTP app', async () => {
 	expect(response.status).toBe(200);
 	expect(response.headers.get('Cache-Control')).toBe('no-store');
 	expect(await response.text()).toBe('');
+});
+
+test.each([
+	['https://example.test', undefined, 'max-age=15552000; preload'],
+	['https://example.test', true, null],
+	['http://example.test', false, null],
+] as const)('ordinary HTTP applies HSTS for %s / disableHsts=%s', async (url, disableHsts, expected) => {
+	const { resources } = fixture();
+	Object.assign(resources, { health: async () => true });
+	const app = createBackendHttpApp(resources, { ...testConfig(), url, disableHsts });
+	for (const path of ['/healthz', '/.well-known/host-meta', '/unknown']) {
+		const response = await app.request(path);
+		expect(response.headers.get('strict-transport-security')).toBe(expected);
+	}
+});
+
+test('ordinary HTTP applies external AP redirect filtering beyond the AP alias route', async () => {
+	const { resources, repository } = fixture();
+	repository.find.mockResolvedValue([{ federation: 'all', allowExternalApRedirect: false }] as never);
+	repository.findOneBy.mockResolvedValue({ id: 'remote', host: 'remote.test', uri: 'https://remote.test/actor' } as never);
+	const extra = new Hono().get('/test-redirect', c => c.redirect('https://remote.test/image', 302));
+	const app = createBackendHttpApp(resources, testConfig(), extra);
+	for (const path of ['/users/remote', '/test-redirect', '/identicon/seed']) {
+		const response = await app.request(path, { headers: { Accept: 'application/activity+json' } });
+		expect(response.status).toBe(406);
+		expect(response.headers.get('location')).toBeNull();
+		expect(response.headers.get('link')).toContain('rel="canonical"');
+		expect(await response.text()).toContain('Refusing to relay remote ActivityPub object lookup.');
+	}
+	repository.find.mockResolvedValue([{ federation: 'all', allowExternalApRedirect: true }] as never);
+	const allowed = await app.request('/test-redirect', { headers: { Accept: 'application/activity+json' } });
+	expect(allowed.status).toBe(302);
+	expect(allowed.headers.get('location')).toBe('https://remote.test/image');
 });
