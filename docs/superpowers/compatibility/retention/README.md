@@ -1,6 +1,6 @@
 # Retention 日次集計・閲覧 (#479)
 
-固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` の `AggregateRetentionProcessorService.process`、`retention` endpoint、`QueueService` の scheduler を対象にする。基点は develop `6a8fba2ff8`。chart 系列完成と過去活動の復元を先行条件にしない。
+固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` の `AggregateRetentionProcessorService.process`、`retention` endpoint、`QueueService` の scheduler を対象にする。実装 revision は `7576762ad82553f40f99c950d74d9f1fd08efec5`、基点は develop `6a8fba2ff8`。[verification.json](verification.json) が変更入力のhashと実測件数を記録する。chart 系列完成と過去活動の復元を先行条件にしない。
 
 ## 通常入口と保存
 

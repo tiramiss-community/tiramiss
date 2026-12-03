@@ -1,0 +1,248 @@
+{
+  "baseline": "6a8fba2ff8",
+  "scope": "#479 retention product and finite assigned inventory changes",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "533d9bf21aa18586699ef86c0cf0dc9e366215fff383fcfe8385e637f3ff7863",
+      "currentSha256": "5f3cee97767ca675caf14ba777ecd270cb65dcfb05ec8b2f3fa2efeda50e128f",
+      "patches": [
+        {
+          "offset": 107275,
+          "previous": "    {\"id\": \"entity:retention_aggregation\", \"kind\": \"entity\", \"name\": \"retention_aggregation\", \"source\": \"packages/backend/src/models/RetentionAggregation.ts\", \"line\": 1, \"domain\": \"analytics\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"entity:retention_aggregation\",\"kind\":\"entity\",\"name\":\"retention_aggregation\",\"source\":\"packages/backend/src/models/RetentionAggregation.ts\",\"line\":1,\"domain\":\"analytics\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 501848,
+          "previous": "    {\"id\": \"responsibility:job-processors:31\", \"kind\": \"responsibility\", \"name\": \"リテンション集計(日次、重複実行防止)\", \"source\": \"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\", \"line\": 39, \"domain\": \"analytics\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"responsibility:job-processors:31\",\"kind\":\"responsibility\",\"name\":\"リテンション集計(日次、重複実行防止)\",\"source\":\"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\",\"line\":39,\"domain\":\"analytics\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "aed214b629c5d15a37a0e4290accce85f7de1c0eff5d6a422943854128c50c37",
+      "currentSha256": "16b3baed66ca8ace67dfc8b98daf527e0986627b97d87ef574ff7a7d06d14666",
+      "patches": [
+        {
+          "offset": 299541,
+          "previous": "    {\"id\":\"api:retention\",\"name\":\"retention\",\"source\":\"packages/backend/src/server/api/endpoints/retention.ts\",\"line\":1,\"registryLine\":372,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:retention\",\"name\":\"retention\",\"source\":\"packages/backend/src/server/api/endpoints/retention.ts\",\"line\":1,\"registryLine\":372,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 444796,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:retention_aggregation\",\"kind\":\"entity\",\"name\":\"retention_aggregation\",\"source\":\"packages/backend/src/models/RetentionAggregation.ts\",\"line\":1,\"domain\":\"analytics\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"entity:retention_aggregation\",\"kind\":\"entity\",\"name\":\"retention_aggregation\",\"source\":\"packages/backend/src/models/RetentionAggregation.ts\",\"line\":1,\"domain\":\"analytics\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 566291,
+          "previous": "    {\"name\":\"aggregateRetention\",\"scope\":\"(module)\",\"line\":173,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:173\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"aggregateRetention\",\"scope\":\"(module)\",\"line\":173,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:173\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 721210,
+          "previous": "    {\"id\":\"processor:AggregateRetention\",\"name\":\"AggregateRetention\",\"source\":\"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"processor:AggregateRetention\",\"name\":\"AggregateRetention\",\"source\":\"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 957226,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:job-processors:31\",\"kind\":\"responsibility\",\"name\":\"リテンション集計(日次、重複実行防止)\",\"source\":\"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\",\"line\":39,\"domain\":\"analytics\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:job-processors:31\",\"kind\":\"responsibility\",\"name\":\"リテンション集計(日次、重複実行防止)\",\"source\":\"packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts\",\"line\":39,\"domain\":\"analytics\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        },
+        {
+          "offset": 1246101,
+          "previous": "    {\"name\":\"aggregateRetention\",\"pattern\":\"0 0 * * *\",\"line\":68,\"id\":\"schedule:aggregateRetention\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"aggregateRetention\",\"pattern\":\"0 0 * * *\",\"line\":68,\"id\":\"schedule:aggregateRetention\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/retention/public.ts\",\"packages/backend-next/src/platform/database/retention.ts\",\"packages/backend-next/src/composition/retention-http.ts\",\"packages/backend-next/src/composition/retention-job.ts\",\"packages/backend-next/src/platform/job-queue/retention.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-upstream/src/models/RetentionAggregation.ts\",\"packages/backend-upstream/upstream-sync.json\"],\"verification\":[\"packages/backend-next/test/unit/retention.test.ts\",\"packages/backend-next/test/integration/retention.test.ts\",\"packages/backend-next/test/processes/retention.test.ts\",\"packages/backend-next/test/helpers/retention-source.ts\",\"packages/backend-next/test/fixtures/retention/manifest.json\",\"docs/superpowers/compatibility/retention/README.md\"],\"evidenceRevision\":\"7576762ad82553f40f99c950d74d9f1fd08efec5\",\"note\":\"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "6f15df951d1027f118b722c308693137aa062a1aaed791755e5be5ba2b5a88bd",
+      "currentSha256": "8b09e60c11268b68e7826adf169cf7c165076b529b7db59d25aa49e24b0ebb0c",
+      "patches": [
+        {
+          "offset": 317941,
+          "previous": "| retention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/retention.ts#L1)  | — |\n",
+          "insert": "| retention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/retention.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        },
+        {
+          "offset": 475259,
+          "previous": "| retention_aggregation | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/RetentionAggregation.ts#L1)  | — |\n",
+          "insert": "| retention_aggregation | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/RetentionAggregation.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        },
+        {
+          "offset": 589339,
+          "previous": "| aggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L173)  | — |\n",
+          "insert": "| aggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L173)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        },
+        {
+          "offset": 755205,
+          "previous": "| AggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts#L1)  | — |\n",
+          "insert": "| AggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        },
+        {
+          "offset": 1011074,
+          "previous": "| リテンション集計(日次、重複実行防止) | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts#L39)  | — |\n",
+          "insert": "| リテンション集計(日次、重複実行防止) | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/AggregateRetentionProcessorService.ts#L39)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        },
+        {
+          "offset": 1312435,
+          "previous": "| aggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L68)  | — |\n",
+          "insert": "| aggregateRetention | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L68)  | [public.ts](../../../../packages/backend-next/src/modules/retention/public.ts) / [retention.ts](../../../../packages/backend-next/src/platform/database/retention.ts) / [retention-http.ts](../../../../packages/backend-next/src/composition/retention-http.ts) / [retention-job.ts](../../../../packages/backend-next/src/composition/retention-job.ts) / [retention.ts](../../../../packages/backend-next/src/platform/job-queue/retention.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [RetentionAggregation.ts](../../../../packages/backend-upstream/src/models/RetentionAggregation.ts) / [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [retention.test.ts](../../../../packages/backend-next/test/unit/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/integration/retention.test.ts) / [retention.test.ts](../../../../packages/backend-next/test/processes/retention.test.ts) / [retention-source.ts](../../../../packages/backend-next/test/helpers/retention-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/retention/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/retention/README.md) / 証跡参照revision: `7576762ad82553f40f99c950d74d9f1fd08efec5` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "f04422c31ba67ef6dca46381442bebf1c6968e64e7dd7b96cd05e576fb3edad2",
+      "currentSha256": "bd104cbe8cb7b3b35be063d037da710af4a85d3c7b573ad416192911eb73dec2",
+      "patches": [
+        {
+          "offset": 518834,
+          "previous": "",
+          "insert": "    },\n    \"api:retention\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/retention/public.ts\",\n        \"packages/backend-next/src/platform/database/retention.ts\",\n        \"packages/backend-next/src/composition/retention-http.ts\",\n        \"packages/backend-next/src/composition/retention-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/retention.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-upstream/src/models/RetentionAggregation.ts\",\n        \"packages/backend-upstream/upstream-sync.json\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/retention.test.ts\",\n        \"packages/backend-next/test/integration/retention.test.ts\",\n        \"packages/backend-next/test/processes/retention.test.ts\",\n        \"packages/backend-next/test/helpers/retention-source.ts\",\n        \"packages/backend-next/test/fixtures/retention/manifest.json\",\n        \"docs/superpowers/compatibility/retention/README.md\"\n      ],\n      \"evidenceRevision\": \"7576762ad82553f40f99c950d74d9f1fd08efec5\",\n      \"note\": \"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"\n    },\n    \"job:packages/backend/src/queue/QueueProcessorService.ts:173\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/retention/public.ts\",\n        \"packages/backend-next/src/platform/database/retention.ts\",\n        \"packages/backend-next/src/composition/retention-http.ts\",\n        \"packages/backend-next/src/composition/retention-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/retention.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-upstream/src/models/RetentionAggregation.ts\",\n        \"packages/backend-upstream/upstream-sync.json\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/retention.test.ts\",\n        \"packages/backend-next/test/integration/retention.test.ts\",\n        \"packages/backend-next/test/processes/retention.test.ts\",\n        \"packages/backend-next/test/helpers/retention-source.ts\",\n        \"packages/backend-next/test/fixtures/retention/manifest.json\",\n        \"docs/superpowers/compatibility/retention/README.md\"\n      ],\n      \"evidenceRevision\": \"7576762ad82553f40f99c950d74d9f1fd08efec5\",\n      \"note\": \"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"\n    },\n    \"processor:AggregateRetention\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/retention/public.ts\",\n        \"packages/backend-next/src/platform/database/retention.ts\",\n        \"packages/backend-next/src/composition/retention-http.ts\",\n        \"packages/backend-next/src/composition/retention-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/retention.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-upstream/src/models/RetentionAggregation.ts\",\n        \"packages/backend-upstream/upstream-sync.json\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/retention.test.ts\",\n        \"packages/backend-next/test/integration/retention.test.ts\",\n        \"packages/backend-next/test/processes/retention.test.ts\",\n        \"packages/backend-next/test/helpers/retention-source.ts\",\n        \"packages/backend-next/test/fixtures/retention/manifest.json\",\n        \"docs/superpowers/compatibility/retention/README.md\"\n      ],\n      \"evidenceRevision\": \"7576762ad82553f40f99c950d74d9f1fd08efec5\",\n      \"note\": \"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"\n    },\n    \"schedule:aggregateRetention\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/retention/public.ts\",\n        \"packages/backend-next/src/platform/database/retention.ts\",\n        \"packages/backend-next/src/composition/retention-http.ts\",\n        \"packages/backend-next/src/composition/retention-job.ts\",\n        \"packages/backend-next/src/platform/job-queue/retention.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-upstream/src/models/RetentionAggregation.ts\",\n        \"packages/backend-upstream/upstream-sync.json\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/retention.test.ts\",\n        \"packages/backend-next/test/integration/retention.test.ts\",\n        \"packages/backend-next/test/processes/retention.test.ts\",\n        \"packages/backend-next/test/helpers/retention-source.ts\",\n        \"packages/backend-next/test/fixtures/retention/manifest.json\",\n        \"docs/superpowers/compatibility/retention/README.md\"\n      ],\n      \"evidenceRevision\": \"7576762ad82553f40f99c950d74d9f1fd08efec5\",\n      \"note\": \"#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "c393a8585b43455ae0dce6a9c597c359400185c32d5707f7dba0eb08d19ed9f4",
+      "currentSha256": "f82ac84f8497faed9f9388ef1902eb98f8f850875bdf2cc0a70cc97d2177125e",
+      "patches": [
+        {
+          "offset": 132,
+          "previous": "",
+          "insert": "import { createRetentionHttp } from './retention-http.js';\n"
+        },
+        {
+          "offset": 4672,
+          "previous": "",
+          "insert": "\t\t.route('/', createRetentionHttp(resources))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousSha256": "ce57392bbc6cf1641613cae0fd34d0b1b39ad6543ba91fe1166d49b504c5f50b",
+      "currentSha256": "42214c7de0bef7bba84687ddcc50d8f617a892461854711a3b5c6e7b2ceaf041",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { createRetentionHandler } from './retention-job.js';\nimport { createRetentionProcessor } from '../platform/job-queue/retention.js';\n"
+        },
+        {
+          "offset": 3775,
+          "previous": "\t\tdrains.set('system', cleanup.idle);\n",
+          "insert": "\t\tconst retention = createRetentionHandler(resources, config);\n\t\tdrains.set('system', async () => {\n\t\t\tconst results = await Promise.allSettled([cleanup.idle(), retention.idle()]);\n\t\t\tconst failures = results.filter(result => result.status === 'rejected').map(result => result.reason);\n\t\t\tif (failures.length) {\n\t\t\t\tthrow new AggregateError(failures, 'System work drain failed');\n\t\t\t}\n\t\t});\n\t\towner.runtime.handle(definitions.aggregateRetention, createRetentionProcessor(retention.process, resources.logger));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "05acf6d81871e9c8ae587c0603f9ab35454bf0f8f2376e4a2a0fa91c55253f39",
+      "currentSha256": "6f87995c7ef2a02bc282e66a1177c572c091a59305e0bf830fc8c3cd4de1745e",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { AGGREGATE_RETENTION, retentionSchedule, retentionJob } from './job-queue/retention.js';\n"
+        },
+        {
+          "offset": 13299,
+          "previous": "",
+          "insert": "\t\t\tawait producer.queue(definitions.aggregateRetention.options.queue!).upsertJobScheduler(AGGREGATE_RETENTION, retentionSchedule, retentionJob);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "a229caf777455565839868f8084c96601e18eca50384d44cc8a3686e321d7ec9",
+      "currentSha256": "4e6f995b40e81eaa95cb4a83e846366ec40986fa69ba5d9c6393c71b98a6cece",
+      "patches": [
+        {
+          "offset": 258,
+          "previous": "",
+          "insert": "import { AGGREGATE_RETENTION } from './retention.js';\n"
+        },
+        {
+          "offset": 1962,
+          "previous": "",
+          "insert": "\treadonly aggregateRetention: JobDefinition<Record<string, unknown>, void>;\n"
+        },
+        {
+          "offset": 4155,
+          "previous": "",
+          "insert": "\t\taggregateRetention: defineJob<Record<string, unknown>, void>(AGGREGATE_RETENTION, { queue: system }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "fe10b631e498a57d30291a2de4696d4bd1cbb15748d8e1f8b41dd1c73d4c0084",
+      "currentSha256": "c0bf875062a52958686d2c92d06904b8c92e646354c5a44465c2c92455353d4e",
+      "patches": [
+        {
+          "offset": 616,
+          "previous": "\thandle: vi.fn(), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n",
+          "insert": "\thandle: vi.fn(), retentionIdle: vi.fn(async () => {}), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),\n"
+        },
+        {
+          "offset": 1378,
+          "previous": "",
+          "insert": "vi.mock('../../../src/composition/retention-job.js', () => ({ createRetentionHandler: () => ({ process: async () => {}, idle: state.retentionIdle }) }));\n"
+        },
+        {
+          "offset": 2950,
+          "previous": "test('registers three defaults and three named system handlers before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers three defaults and four named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3604,
+          "previous": "\texpect(handlers.size).toBe(6);\n",
+          "insert": "\texpect(handlers.size).toBe(7);\n"
+        },
+        {
+          "offset": 3812,
+          "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean']) {\n",
+          "insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention']) {\n"
+        },
+        {
+          "offset": 8749,
+          "previous": "",
+          "insert": "\texpect(state.retentionIdle).not.toHaveBeenCalled();\n"
+        },
+        {
+          "offset": 8806,
+          "previous": "",
+          "insert": "\ntest('a failed retention drain waits for the other system work before releasing resources', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tstate.retentionIdle.mockRejectedValueOnce(Error('retention drain'));\n\tlet release!: () => void;\n\tstate.cleanupIdle.mockImplementationOnce(() => new Promise(resolve => {\n release = resolve;\n}));\n\tlet stopped = false;\n\tconst pending = stop().catch(error => {\n stopped = true; return error;\n});\n\tawait vi.waitFor(() => expect(state.retentionIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\texpect(await pending).toBeInstanceOf(AggregateError);\n});\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "9ba08ab0734e144d9070148cb0e758c0d79a55aa54f526853617181d4aeabf33",
+      "currentSha256": "f222445ea5f3711c4bea3234bae30b8419ae7f4e7542bcf714a71e4a0aed9f54",
+      "patches": [
+        {
+          "offset": 17870,
+          "previous": "",
+          "insert": "\t\"src/models/RetentionAggregation.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "e48fe945ebf04858c0f708181e426e8ae833390cf4f09f865360d0dae27295bb",
+      "currentSha256": "eb0d0abfe266a9cf4743fa6c2b8c93b237e4579d25ebce47b7ec22af39699486",
+      "patches": [
+        {
+          "offset": 3317,
+          "previous": "export { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord];\n",
+          "insert": "import { MiRetentionAggregation } from '../src/models/RetentionAggregation.js';\nexport { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "e2cacd41a9b39d033c5b9a2ab820c13c9ab709c579f68e391f43099ddbd6747b",
+      "currentSha256": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd",
+      "patches": [
+        {
+          "offset": 1685,
+          "previous": "\t\t\"src/models/BubbleGameRecord.ts\"\n",
+          "insert": "\t\t\"src/models/BubbleGameRecord.ts\",\n\t\t\"src/models/RetentionAggregation.ts\"\n"
+        }
+      ]
+    }
+  }
+}

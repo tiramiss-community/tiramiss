@@ -7427,6 +7427,110 @@
       ],
       "note": "#528: 固定本家literal endpoint/gate/limiterと実PG/Redis、通常listening HTTPを比較。登録保存・seed境界・mode/7日/score降順10件・認証/scope/rate/DB/Redis失敗を検証。sourceの認証解決・policy・UserLiteは明示double（UserLiteはID比較）；実readerの公開表示は別assertion。full本家server比較ではない。親#192/#114は未完了。詳細はbubble-game/README.md。",
       "evidenceRevision": "0a2fa108ec33e23e9312a33a27c399667ffb99f8"
+    },
+    "api:retention": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/retention/public.ts",
+        "packages/backend-next/src/platform/database/retention.ts",
+        "packages/backend-next/src/composition/retention-http.ts",
+        "packages/backend-next/src/composition/retention-job.ts",
+        "packages/backend-next/src/platform/job-queue/retention.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-upstream/src/models/RetentionAggregation.ts",
+        "packages/backend-upstream/upstream-sync.json"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/retention.test.ts",
+        "packages/backend-next/test/integration/retention.test.ts",
+        "packages/backend-next/test/processes/retention.test.ts",
+        "packages/backend-next/test/helpers/retention-source.ts",
+        "packages/backend-next/test/fixtures/retention/manifest.json",
+        "docs/superpowers/compatibility/retention/README.md"
+      ],
+      "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
+      "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:173": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/retention/public.ts",
+        "packages/backend-next/src/platform/database/retention.ts",
+        "packages/backend-next/src/composition/retention-http.ts",
+        "packages/backend-next/src/composition/retention-job.ts",
+        "packages/backend-next/src/platform/job-queue/retention.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-upstream/src/models/RetentionAggregation.ts",
+        "packages/backend-upstream/upstream-sync.json"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/retention.test.ts",
+        "packages/backend-next/test/integration/retention.test.ts",
+        "packages/backend-next/test/processes/retention.test.ts",
+        "packages/backend-next/test/helpers/retention-source.ts",
+        "packages/backend-next/test/fixtures/retention/manifest.json",
+        "docs/superpowers/compatibility/retention/README.md"
+      ],
+      "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
+      "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
+    },
+    "processor:AggregateRetention": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/retention/public.ts",
+        "packages/backend-next/src/platform/database/retention.ts",
+        "packages/backend-next/src/composition/retention-http.ts",
+        "packages/backend-next/src/composition/retention-job.ts",
+        "packages/backend-next/src/platform/job-queue/retention.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-upstream/src/models/RetentionAggregation.ts",
+        "packages/backend-upstream/upstream-sync.json"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/retention.test.ts",
+        "packages/backend-next/test/integration/retention.test.ts",
+        "packages/backend-next/test/processes/retention.test.ts",
+        "packages/backend-next/test/helpers/retention-source.ts",
+        "packages/backend-next/test/fixtures/retention/manifest.json",
+        "docs/superpowers/compatibility/retention/README.md"
+      ],
+      "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
+      "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
+    },
+    "schedule:aggregateRetention": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/retention/public.ts",
+        "packages/backend-next/src/platform/database/retention.ts",
+        "packages/backend-next/src/composition/retention-http.ts",
+        "packages/backend-next/src/composition/retention-job.ts",
+        "packages/backend-next/src/platform/job-queue/retention.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-upstream/src/models/RetentionAggregation.ts",
+        "packages/backend-upstream/upstream-sync.json"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/retention.test.ts",
+        "packages/backend-next/test/integration/retention.test.ts",
+        "packages/backend-next/test/processes/retention.test.ts",
+        "packages/backend-next/test/helpers/retention-source.ts",
+        "packages/backend-next/test/fixtures/retention/manifest.json",
+        "docs/superpowers/compatibility/retention/README.md"
+      ],
+      "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
+      "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
     }
   }
 }
