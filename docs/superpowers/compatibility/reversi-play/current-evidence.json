@@ -41,7 +41,7 @@
 		"docs/superpowers/compatibility/backend-inventory/audit-items.json": "1b7d5dbcefe3fb476bd15941382bc251ba8f65723a287554e680b1a77531600e",
 		"docs/superpowers/compatibility/backend-inventory/contracts.json": "3fb64a1aaf3f96fac0867d2f3a84a1dd7c354164379e126de6d07c3885ca6ac5",
 		"docs/superpowers/compatibility/backend-inventory/contracts.md": "6677bba74c0835e6b82b84761443a7ed2c2d9e05d6ee03fd66653e23a3e6e458",
-		"docs/superpowers/compatibility/backend-inventory/domains.json": "6f840004ca17f13148c04d1f41b289cecae14673d1dcd158aca3b1d0dda3d3d0",
+		"docs/superpowers/compatibility/backend-inventory/domains.json": "cd71b100e5976cd5860de9f9b31a28529ecc839fe92ef4314991dad93e483c37",
 		"packages/backend-next/src/composition/posting-websocket.ts": "150e61ed8d3d746ee9fb3ce8aa4dc5d4eac69c7c601e6ac9c4f2f2b209446f15",
 		"packages/backend-next/src/composition/reversi-play.ts": "64f93369ce4a4cb5e35f3412b2ec586249b9d8aa86b67fd6fe3c68f0e32ac49a",
 		"packages/backend-next/src/composition/reversi-read-http.ts": "10976c2ef29a75e8ea1950a82833a665f5b1b3d14a0577f5e69ee254b9bb62dd",
@@ -66,5 +66,6 @@
 		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
 		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718",
 		"scripts/reversi-play-contract.test.mjs": "faeab0834df6810a27eb22e876d12e916c15c12c17d29c0203da1168fa9a5bc3"
-	}
+	},
+	"reviewAdjustment": "Only placement of four existing game overrides changed to avoid cross-PR insertion conflicts. Runtime/fixtures/tests/measurements unchanged; original receipt preserved at history/r1-current-evidence.json. Inventory/root/shipping checks rerun."
 }
