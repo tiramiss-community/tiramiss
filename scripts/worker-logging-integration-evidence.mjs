@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const recordPath = 'docs/superpowers/compatibility/worker-logging/integration-followup.json';
 const seal = '0dfcb866dfd9b2a982b20dcc8ac11cb92fd6a55f98c79f045688bed97d2416d6';
@@ -31,6 +32,7 @@ export function projectWorkerLoggingIntegrationInput(path, actual, readFile = re
 		return actual;
 	}
 	const binding = record(readFile).files[path];
+	actual = projectParallelInput(path, actual, binding.sha256);
 	if (sha(actual) !== binding.sha256) {
 		return actual;
 	}
@@ -51,7 +53,7 @@ export function validateWorkerLoggingIntegrationFollowup(readFile = read, option
 	assert.deepEqual(Object.keys(current.files), [fixturePath, processFixturePath]);
 	assert.equal(sha(readFile(current.r2.path)), current.r2.sha256, 'worker logging frozen R2 evidence drift');
 	for (const [path, binding] of Object.entries(current.files)) {
-		assert.equal(sha(readFile(path)), binding.sha256, `worker logging measured integration input drift: ${path}`);
+		assert.equal(sha(projectParallelInput(path, readFile(path), binding.sha256)), binding.sha256, `worker logging measured integration input drift: ${path}`);
 	}
 	for (const path of [fixturePath, processFixturePath]) {
 		assert.equal(sha(projectWorkerLoggingIntegrationInput(path, readFile(path), readFile)), current.files[path].previousSha256);

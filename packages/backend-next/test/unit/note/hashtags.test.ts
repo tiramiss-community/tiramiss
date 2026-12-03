@@ -8,7 +8,7 @@ import { planNoteHashtags, canRankHashtag } from '../../../src/modules/note/hash
 import { createPostingHashtags } from '../../../src/composition/posting-hashtags.js';
 import { createHashtagRanking } from '../../../src/platform/hashtag-ranking.js';
 import { createNotePostSave, createNotePostSaveWork } from '../../../src/platform/note-post-save.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import type { NotePostSaveInput, NewNote } from '../../../src/modules/note/public.js';
 import type { Redis } from 'ioredis';
 

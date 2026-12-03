@@ -10,7 +10,7 @@ import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestDatabase } from '../helpers/database.js';

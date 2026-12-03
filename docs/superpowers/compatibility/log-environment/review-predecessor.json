@@ -1,0 +1,345 @@
+{
+  "baseline": "5f21356aeb065729856e98734e12ec12f81a6bda",
+  "files": {
+    "packages/backend-next/test/helpers/migration-proof-child.mjs": {
+      "previousSha256": "d6eed745a89d527439fdddb237348f678635fa025425075986a5b50517665559",
+      "currentSha256": "eb1e89a1568d94ea6e1ce2cfb8dcf163b32175fc1ce6995dd3c81421f132e91f",
+      "patches": [
+        {
+          "offset": 3052,
+          "previous": "\t\tconst result = await promisify(execFile)(process.execPath, [new URL(`../../built/entrypoints/${entry}.js`, import.meta.url).pathname], { env: { ...process.env, MISSKEY_CONFIG_YML: path }, timeout: 60000, maxBuffer: 4 * 1024 * 1024 });\n",
+          "insert": "\t\tconst result = await promisify(execFile)(process.execPath, [new URL(`../../built/entrypoints/${entry}.js`, import.meta.url).pathname], { env: { ...process.env, NODE_ENV: 'development', MK_QUIET: '', MK_VERBOSE: '', MISSKEY_CONFIG_YML: path }, timeout: 60000, maxBuffer: 4 * 1024 * 1024 });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/process.ts": {
+      "previousSha256": "c7fe25789bfafe6dcee8a2b3c431b5335cb7ea4eff1fe4fabf25d0b1754aad6e",
+      "currentSha256": "8c3d7c971c4c00267ebb5c8b154a6a5d13c5b7bdf6a4c8d60960a5fde439d9ce",
+      "patches": [
+        {
+          "offset": 2593,
+          "previous": "\t\tenv: { ...process.env, NODE_ENV: 'development', MISSKEY_CONFIG_YML: configPath, ...extraEnv },\n",
+          "insert": "\t\tenv: { ...process.env, NODE_ENV: 'development', MK_QUIET: '', MK_VERBOSE: '', MISSKEY_CONFIG_YML: configPath, ...extraEnv },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/api-ip-log.test.ts": {
+      "previousSha256": "ba326418d8fb10a774aff2b045313747f487eb4e63677810a879f86857c0c57c",
+      "currentSha256": "567b1e29301f4a2de8bd9a7803f9c0f9061f4164e078fd04db6421c94aeeb099",
+      "patches": [
+        {
+          "offset": 461,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/database-diagnostics.test.ts": {
+      "previousSha256": "8127c15909b96434f89aebfd1d35b6374643074ce50f4938324f5e74ad961529",
+      "currentSha256": "139494ddc6ab90d5d01ace3f77be50dffcbccf0e57e45363c143fe6779a8f221",
+      "patches": [
+        {
+          "offset": 502,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/deliver-queue.test.ts": {
+      "previousSha256": "bdf5fbc4d81ed1a2e7e18f44ac53f587905f7b817709992aa7e41f036f548ac8",
+      "currentSha256": "18fe00c793b939d46b16bc31e5d18f374ad04114f96a505b1a6ab2c19d50f8de",
+      "patches": [
+        {
+          "offset": 1003,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/diagnostics.test.ts": {
+      "previousSha256": "92ba00e0bfa6b55acef3cb29e64058cf282397483daf2209db8b983a08161784",
+      "currentSha256": "72f56325b2c3c47394b3d15e6cb7d2db0e020cac7fb653bc8f2c946886dc90b9",
+      "patches": [
+        {
+          "offset": 984,
+          "previous": "\t\t\tenv: { ...process.env, MISSKEY_CONFIG_YML: config.path },\n",
+          "insert": "\t\t\tenv: { ...process.env, NODE_ENV: 'development', MK_QUIET: '', MK_VERBOSE: '', MISSKEY_CONFIG_YML: config.path },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/drive-file-update.test.ts": {
+      "previousSha256": "e9b2a91acee630d634c3339de9dc8d980d99b392abeb81b48a060fa5ed469373",
+      "currentSha256": "a1c42c624f8400d4f2cae607d54d0f469a3c43daa3c80b61e9cb23919df5fdf3",
+      "patches": [
+        {
+          "offset": 875,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/drive-files.test.ts": {
+      "previousSha256": "20dbe3543049d66edec7c13d4d33409834e9cbcc63119c23460bbf889728c562",
+      "currentSha256": "cb30ea55e82e7b5ff80be58aedbb00613964604b1ff844a407d2d4f21846d219",
+      "patches": [
+        {
+          "offset": 587,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/drive-folders.test.ts": {
+      "previousSha256": "72a2400ba6f881b70ed7e593aa65a27d810d7e178f0db1a59f90a1b5acedce5e",
+      "currentSha256": "a27de4923587fc05d8e8fdddffb1640e492da93c6f5194c468b514ba0ac81844",
+      "patches": [
+        {
+          "offset": 828,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/federation-keys.test.ts": {
+      "previousSha256": "6e1bb0f1087c1e32712195ad624a4df471d0672b534eac89524069ebe035f302",
+      "currentSha256": "a54ad0f94e78f80980a71ca60d746c436ba73347f2cffc5cdc0f7e1869697509",
+      "patches": [
+        {
+          "offset": 998,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/flash.test.ts": {
+      "previousSha256": "30a96320c1b16a586e5c41db95cedffab7d6d237a05ff3bb8fc433c562af63dd",
+      "currentSha256": "d743262951ac35d4e7d063fc67bb151e83c2a22b39ddb7cec064bd3539944455",
+      "patches": [
+        {
+          "offset": 777,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/instance-admin.test.ts": {
+      "previousSha256": "50a11d2437870abf9fd4432835cfed29d16018cf842c1615a5a213f1c6cb67a8",
+      "currentSha256": "abc81e7c90e149abf16b62c2c7ba4647ace06a47ab95eab20b0943c75b3f15b0",
+      "patches": [
+        {
+          "offset": 502,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/instance-metadata.test.ts": {
+      "previousSha256": "99485f6bd247dff037872800341157307a5c909b50014a85642f964fcaefe13f",
+      "currentSha256": "ee78451a8f1c6c2d2c209510052c7d586292753072b32fe87290ca22c7a371a7",
+      "patches": [
+        {
+          "offset": 757,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-antennas.test.ts": {
+      "previousSha256": "40653cd6b36f56562f9ad4aeaf21ad74bd5ef3022bfbe9bc00e1cf0dfa8f9e11",
+      "currentSha256": "6ed75f8848f3662846b4c99e97faabb41f4650ab12a1f55ffec414c41b49be3f",
+      "patches": [
+        {
+          "offset": 785,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-create-relations.test.ts": {
+      "previousSha256": "f4b66d7718b992b10bcdfacedccc454caeca03b602abd1d556f2f6760818d336",
+      "currentSha256": "52aff114f100676744b0be4c2295cd66090c7d5a2c5c6bd145a83f8a94cd8d10",
+      "patches": [
+        {
+          "offset": 658,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-create.test.ts": {
+      "previousSha256": "4180fe9dc8e1aa107736cc80650a0c62d50e2934477da8f9d65f888e1e4c3fc0",
+      "currentSha256": "067489bdaba180e6ca9c06d7eb863dfeb14a93ddc610a681e71585a53b3e35c8",
+      "patches": [
+        {
+          "offset": 734,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-featured.test.ts": {
+      "previousSha256": "ebf4ea76a32f9f405a741d3a46eaf0c3468e05a3317aac8d6a34dd097eeb9e40",
+      "currentSha256": "629c00505dce6c7ccf0afa9e1d562067cb67e30537561113c12aaa5526253b7b",
+      "patches": [
+        {
+          "offset": 606,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-hashtags.test.ts": {
+      "previousSha256": "26a0c1da36b84d44363bed824707e147052d10e2f75708559850158385d42f5c",
+      "currentSha256": "593ccf977ba0eacf2e4a4575fb87e46a1478b728494bf805c0b5989576b789c2",
+      "patches": [
+        {
+          "offset": 977,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-instance-counts.test.ts": {
+      "previousSha256": "cae40521d4b17e8ef62f020c2db3f4796276a918a25b9438ead41963bc7ed78a",
+      "currentSha256": "2e4f9dafaa2c7f2c0667e1eb5751a1af9b8412fe4c232c4e5ce3ec0c96a32bd1",
+      "patches": [
+        {
+          "offset": 551,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-notifications.test.ts": {
+      "previousSha256": "e62f43605d5cab15f67d23548a9a40e7cb769508b8bd08ccc3f92e815e66c36e",
+      "currentSha256": "47df5d9b7b059904740d5352e9a2685db67f39caaac604314c9e497af7a75220",
+      "patches": [
+        {
+          "offset": 820,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-role-timelines.test.ts": {
+      "previousSha256": "37b2f557da4e1191ee8407da39248e6440cd0e0e56631fba1ff72e741f374c91",
+      "currentSha256": "fd5639be8f815caf555f663b47179a1c9523ee1d288f3bcb25b267da536eb1e6",
+      "patches": [
+        {
+          "offset": 606,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-search-index.test.ts": {
+      "previousSha256": "2082a7592108b493e8f183d1ac7c926ec0f9da3ae6ee7f1cd4a58e21f9d7cbf4",
+      "currentSha256": "232f14611bdc45b67a6934aec8fd292229d3828f6039a2a953a5796d572a518d",
+      "patches": [
+        {
+          "offset": 542,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-timelines.test.ts": {
+      "previousSha256": "de573ed796c4f60913d14783215f8006f790a7ae61731ea2055756fd0bfeef89",
+      "currentSha256": "de9a4dd8d7b0546225ce0804e441687765a4a78265a6563c11b5251795af2f01",
+      "patches": [
+        {
+          "offset": 730,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/page-likes.test.ts": {
+      "previousSha256": "bba7ff3e4ef51765ded8b6c787993cf21a5c523bc8d265b9449259961566fe5b",
+      "currentSha256": "5c70a7f9ed4ed6e5f922b38e23f28ad5fcf768d1914bd58f910f1d6a5f7d2fbb",
+      "patches": [
+        {
+          "offset": 674,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/page-read.test.ts": {
+      "previousSha256": "0955f81f39bdf657b5b953e30ae92188bdb3b93939d81a449da701b25cf6e3c7",
+      "currentSha256": "cf2561cc52d82069e3d9d620ed0f81ca262ca7a52bcc1b7111e9ebcd4ea6a16f",
+      "patches": [
+        {
+          "offset": 839,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/poll-ended-job.test.ts": {
+      "previousSha256": "3021063e34f6c34844066107aa1ce3d9d497c89542ed24162ac1054f62faf369",
+      "currentSha256": "7d421eda4415144dbc4fb2e18b8108845e8c96f5b1cc79fbac5b99af5a58c5ed",
+      "patches": [
+        {
+          "offset": 1544,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/remote-user.test.ts": {
+      "previousSha256": "4aa57bd807c56140c4877ece5a8a1e097c1395425be3ad2e24dfe274528a7f9c",
+      "currentSha256": "c0355f403a0b27949b14d224f0d36ff430d441e0f4432614d0aed64538d81ecf",
+      "patches": [
+        {
+          "offset": 751,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/reversi-read.test.ts": {
+      "previousSha256": "f703c86538386ef20a5f9180ad73cdcd213359afa4b2190fa1a02819ea0fd62f",
+      "currentSha256": "5d54279b5ff9fb003c7eedc88e90a1cb6f3e449f2f501b3cc1863d1b7e1e1734",
+      "patches": [
+        {
+          "offset": 909,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/unrenote.test.ts": {
+      "previousSha256": "cc9ee6b32ea8867493d80cb4d9ae008083d0eaf646e4dac1b2d0b8022876410a",
+      "currentSha256": "3e393c4dd5ed0a70034ff297b1ae4740ba7efc17cf2ece75669586868a1039a1",
+      "patches": [
+        {
+          "offset": 1118,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/log-environment.test.ts": {
+      "previousSha256": "bc90dcca546e520efbcd54d2bcb68755ff6019544075a707d2479104805762a2",
+      "currentSha256": "05b0c4710f1235781859cc703830d3376b91b58e9ea0d4fdcaddb8450947a939",
+      "patches": [
+        {
+          "offset": 3351,
+          "previous": "\tconst child = launch('built/entrypoints/supervisor.js', file.path, { MK_VERBOSE: '', MK_QUIET: '', ...env });\n",
+          "insert": "\tvi.stubEnv('MK_VERBOSE', '1');\n\tvi.stubEnv('MK_QUIET', '1');\n\tconst child = launch('built/entrypoints/supervisor.js', file.path, env);\n\tvi.unstubAllEnvs();\n"
+        },
+        {
+          "offset": 4497,
+          "previous": "\t\t\texpect(output).toEqual([]);\n",
+          "insert": "\t\t\texpect(child.output()).toBe('');\n"
+        },
+        {
+          "offset": 5067,
+          "previous": "\t\texpect(records(child.output())).toEqual([]);\n",
+          "insert": "\t\texpect(child.output()).toBe('');\n"
+        }
+      ]
+    }
+  }
+}

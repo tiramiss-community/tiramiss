@@ -15,7 +15,7 @@ import {
 } from '../../../src/platform/job-queue/deliver.js';
 import { createBusinessJobDefinitions, createBusinessJobProducers } from '../../../src/platform/job-queue/business-jobs.js';
 import { createBusinessJobRuntime } from '../../../src/platform/job-queue/runtime.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import { loadApDeliverCases } from '../../helpers/ap-deliver-cases.js';
 import type { RedisConfig, RuntimeConfig } from '../../../src/config/types.js';
 

@@ -957,7 +957,7 @@ const instanceCases: {
 test.each(instanceCases)('$id consumes new source eligibility/host/increment projection through real caller and controller', async fixture => {
 	const { prepareActor, validateActor, insertActor } = await import('../../../src/modules/federation/public.js');
 	const { createActorInstanceRegistration } = await import('../../../src/composition/actor-instance-registration.js');
-	const { createLogger } = await import('../../../src/platform/logger.js');
+	const { createTestLogger: createLogger } = await import('../../helpers/logger.js');
 	const input = fixture.input; const uri = input.origin ?? 'https://remote.test/users/a';
 	const plan = await prepareActor(validateActor({ type: 'Person', id: uri, preferredUsername: 'Alice', inbox: new URL('/inbox', uri).href, publicKey: { id: uri + '#key', publicKeyPem: 'key' } }, uri), null, now, 'new-user');
 	const gate = deferred<void>();

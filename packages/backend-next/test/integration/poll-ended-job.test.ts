@@ -21,7 +21,7 @@ import { createPollEndedHandler } from '../../src/composition/poll-ended-job.js'
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { ENDED_POLL_NOTIFICATION } from '../../src/platform/job-queue/ended-poll-notification.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import type { DataSource } from 'typeorm';
 import type { RedisConfig } from '../../src/config/types.js';
 import type { PostNotificationWrites } from '../../src/modules/notification/public.js';

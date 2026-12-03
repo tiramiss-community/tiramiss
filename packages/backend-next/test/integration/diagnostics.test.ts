@@ -22,7 +22,7 @@ async function failure(command: string) {
 	const config = await configuration({ ...database.config, http: { port: 3000 } });
 	try {
 		const result = await promisify(execFile)(process.execPath, [`built/entrypoints/${command}.js`], {
-			env: { ...process.env, MISSKEY_CONFIG_YML: config.path },
+			env: { ...process.env, NODE_ENV: 'development', MK_QUIET: '', MK_VERBOSE: '', MISSKEY_CONFIG_YML: config.path },
 		}).then(
 			() => {
 				throw new Error('Expected CLI failure');

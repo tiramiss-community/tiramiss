@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const root = new URL('../', import.meta.url);
 const directory = 'docs/superpowers/compatibility/note/hashtag/';
@@ -35,7 +36,7 @@ export function validateHashtagOracleSuccessor(value = record(read), readFile = 
  assert.equal(Object.keys(value.inputs).length, 4);
  assert.equal(value.noInputDrift, true);
  assert.deepEqual(value.inputsAfter, value.inputs);
- for (const [path, digest] of Object.entries(value.inputs)) assert.equal(sha(readFile(path)), digest, `hashtag oracle measured input drift: ${path}`);
+ for (const [path, digest] of Object.entries(value.inputs)) assert.equal(sha(projectParallelInput(path, readFile(path), digest)), digest, `hashtag oracle measured input drift: ${path}`);
  const bytes = readFile(predecessorPath);
  assert.equal(sha(bytes), predecessorSeal, 'hashtag oracle predecessor seal');
  const saved = JSON.parse(bytes);

@@ -4,7 +4,7 @@
  */
 import { expect, test, vi } from 'vitest';
 import { createCleanRemoteNotesProcessor, remoteNoteCleanupJob } from '../../../src/platform/job-queue/clean-remote-notes.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 
 const result = { deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 };
 const context = { jobName: 'cleanRemoteNotes', jobId: 'cleanup', attempt: 1, timestamp: new Date(0) };

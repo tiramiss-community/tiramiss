@@ -10,7 +10,7 @@ import { createDeliverJobHandler } from '../../src/composition/deliver-job.js';
 import { createInstanceMetadata } from '../../src/platform/instance-metadata.js';
 import { createInstanceLedger } from '../../src/platform/instance-ledger.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';

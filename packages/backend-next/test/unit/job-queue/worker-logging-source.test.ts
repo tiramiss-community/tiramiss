@@ -10,7 +10,7 @@ import { createDeliverProcessor } from '../../../src/platform/job-queue/deliver.
 import { createUserWebhookJobProcessor } from '../../../src/platform/job-queue/user-webhook.js';
 import { createPollEndedProcessor } from '../../../src/platform/job-queue/ended-poll-notification.js';
 import { observeDeliveryWorker } from '../../../src/platform/job-queue/worker-logging.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import type { JobHandlerContext } from '@mokurokujs/core';
 import type { Worker } from 'bullmq';
 

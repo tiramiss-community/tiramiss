@@ -85,12 +85,12 @@ export function validatePostSaveIdleFixture(value, readFile = read, optional = o
  assert.equal(value.postingComplete, false); assert.equal(value.ciSuccessMeasured, false);
  assert.deepEqual(Object.keys(value.inputs), [postSaveFixturePath, postSaveProductionPath]);
  assert.deepEqual(value.inputsAfter, value.inputs);
- for (const [path, digest] of Object.entries(value.inputs)) assert.equal(sha(projectPostSaveChartInput(path, readFile(path))), digest, `post-save idle fixture measured input drift: ${path}`);
+ for (const [path, digest] of Object.entries(value.inputs)) assert.equal(sha(projectPostSaveChartInput(path, projectParallelInput(path, readFile(path), digest))), digest, `post-save idle fixture measured input drift: ${path}`);
  const previous = value.predecessor;
  assert.equal(previous.path, postSaveFixturePath);
  assert.equal(previous.currentSha256, value.inputs[postSaveFixturePath]);
  assert.equal(previous.previousSha256, '4e529c8dd7508a5a862cdb7f3c0c820a5fda093dfc52da050c92200382a9c42b');
- let source = readFile(postSaveFixturePath).toString();
+ let source = projectParallelInput(postSaveFixturePath, readFile(postSaveFixturePath), previous.currentSha256).toString();
  for (const patch of [...previous.patches].reverse()) {
   assert.equal(source.slice(patch.offset, patch.offset + patch.before.length), patch.before, 'post-save idle fixture exact patch');
   source = source.slice(0, patch.offset) + patch.after + source.slice(patch.offset + patch.before.length);

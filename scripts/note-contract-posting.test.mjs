@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
 
 const root = new URL('../', import.meta.url);
 const note = 'docs/superpowers/compatibility/note/';
@@ -300,7 +301,7 @@ const currentComparisonBindings = {
     "measurementId": "c2-c10-mokuroku-255-2026-11-10"
   }
 };
-function validateComparisons(value) {
+function validateComparisons(value, readSource = read) {
 	const rows = value.currentComparisons ?? [];
 	unique(rows.map(row => row.observation.key), 'current observations');
 	same(rows.map(row => row.observation.key), Object.keys(currentComparisonBindings), 'four current observations required');
@@ -308,7 +309,7 @@ function validateComparisons(value) {
 		const expected = currentComparisonBindings[row.observation.key];
 		assert.deepEqual(row.observation, expected.observation, 'current observation provenance/file binding');
 		assert.deepEqual(row.consumer, expected.consumer, 'current consumer binding');
-		const source = read(row.consumer.file);
+		const source = projectParallelInput(row.consumer.file, readSource(row.consumer.file), row.consumer.sourceSha256);
 		assert.equal(sha(source), row.consumer.sourceSha256, 'current consumer source drift');
 		assert.ok(source.includes(`('${row.consumer.testTitle}',`), 'current consumer title');
 		for (const fragment of row.consumer.assertions) assert.ok(source.includes(fragment), 'current assertion fragment');
@@ -460,6 +461,11 @@ for (const id of ['media-emoji', 'user-hashtags', 'instance-metadata', 'charts',
 }
 
 test('N7 validates the four current comparison bindings and measured tree', () => validateCurrent(ledger));
+test('N7 rejects unrecorded live consumer changes after the diagnostic logger transition', () => {
+	for (const file of new Set(ledger.currentComparisons.map(row => row.consumer.file))) {
+		assert.throws(() => validateComparisons(ledger, path => read(path) + (path === file ? '\n// unreviewed source change\n' : '')), /current consumer source drift/);
+	}
+});
 for (const [name, mutate, error] of [
 	['execution provenance', x => { x.comparisonMeasurements['c2-c10-mokuroku-255-2026-11-10'].executionCommit = '0'.repeat(40); }, /current measurement provenance/],
 	['measurement counts', x => { x.comparisonMeasurements['c2-c10-mokuroku-255-2026-11-10'].passed++; }, /current measurement provenance/],

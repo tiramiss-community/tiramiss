@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: current instance evidence keeps historic receipts intact and renews only actually tested frozen bytes
+not ok 1 - current instance evidence keeps historic receipts intact and renews only actually tested frozen bytes
+  ---
+  duration_ms: 103001.857105
+  type: 'test'
+  location: '/tmp/578-actor-instance-debug.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    post-save idle fixture measured input drift: packages/backend-next/test/unit/note/post-save.test.ts
+    + actual - expected
+    
+    + 'b8ce62471155080246b0aea25cdd944d1081a2c967445400d3b3b84d9ba63b8d'
+    - '49900c0832071cf49f8ddad76ee4cf022d1221fe1c61acad193101356986c914'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '49900c0832071cf49f8ddad76ee4cf022d1221fe1c61acad193101356986c914'
+  actual: 'b8ce62471155080246b0aea25cdd944d1081a2c967445400d3b3b84d9ba63b8d'
+  operator: 'strictEqual'
+  stack: |-
+    validatePostSaveIdleFixture (file:///tmp/tiramiss-578-logging/scripts/url-preview-fixture-evidence.mjs:88:68)
+    readPrePreviewFixture (file:///tmp/tiramiss-578-logging/scripts/url-preview-fixture-evidence.mjs:67:59)
+    file:///tmp/tiramiss-578-logging/scripts/url-preview-evidence.mjs:137:232
+    file:///tmp/tiramiss-578-logging/scripts/evidence-validation-scope.mjs:87:16
+    inEvidenceValidationScope (file:///tmp/tiramiss-578-logging/scripts/evidence-validation-scope.mjs:38:26)
+    withEvidenceRequestedPath (file:///tmp/tiramiss-578-logging/scripts/evidence-validation-scope.mjs:83:9)
+    readPreUrlPreview (file:///tmp/tiramiss-578-logging/scripts/url-preview-evidence.mjs:124:9)
+    file:///tmp/tiramiss-578-logging/scripts/instance-admin-evidence.mjs:88:138
+    file:///tmp/tiramiss-578-logging/scripts/evidence-validation-scope.mjs:87:16
+    inEvidenceValidationScope (file:///tmp/tiramiss-578-logging/scripts/evidence-validation-scope.mjs:38:26)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103136.39327

@@ -64,6 +64,6 @@ test('CI fixture helper imports only builtins, scope and its worker-log successo
  const source = read('scripts/meta-cache-ci-fixtures-evidence.mjs').toString();
  assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:') || ['./evidence-validation-scope.mjs', './worker-logging-integration-evidence.mjs', './announcement-archive-predecessor.mjs'].includes(match[1])));
  const successor = read('scripts/worker-logging-integration-evidence.mjs').toString();
- assert([...successor.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:')));
+ assert([...successor.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:') || match[1] === './parallel-inputs.mjs'));
  assert(!/execFile|spawn|import\(/.test(source + successor));
 });

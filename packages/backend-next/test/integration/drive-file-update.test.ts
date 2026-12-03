@@ -11,7 +11,7 @@ import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { createDriveFileMutationStore } from '../../src/platform/database/drive-file-update.js';
 import { createPinnedDatabaseSource } from '../helpers/pinned-database-source.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { seedRoleHttp } from '../helpers/role-http.js';

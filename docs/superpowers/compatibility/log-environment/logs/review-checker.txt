@@ -1,0 +1,41 @@
+✔ IP log source observations bind the pinned input and acquisition harness (1.816151ms)
+✔ hour clear retries the insert but the unique user/IP row survives; failures are suppressed (0.269927ms)
+✔ only the recorded IP logging additions project to exact historical inputs; later drift remains visible (38.38199ms)
+✔ Flash observations bind exact pinned endpoint/packer/entity source and the entire corpus (59.044006ms)
+✔ Flash additions preserve exact measured predecessors and reject unrecorded drift on every read (31.923823ms)
+✔ Flash verification retains successful measurements, logs and exact current product inputs (9.878751ms)
+✔ R1 archive retains the immutable original evidence without rebinding it to later measurements (63.40327ms)
+✔ guest source observations record successful calls and reject unexpected exception fixtures (1.667213ms)
+✔ review corrections bind actual primary/standby and guest-probe runs without replacing prior receipts (1.045301ms)
+✔ environment logging retains pinned env source and scoped successful measurements (3.733395ms)
+✔ only exact environment changes restore historical inputs; unknown drift is rejected (3.702977ms)
+✔ explicit non-quiet post-save test logger preserves the sealed idle fixture and rejects unknown drift (6.191864ms)
+✔ review follow-up retains exact input transitions, successful runs and the original receipt (10.124905ms)
+✔ logging threshold comparison retains exact pinned source and scoped runtime measurements (3.786202ms)
+✔ only exact threshold changes restore measured historical inputs and reject later drift (1.61977ms)
+✔ all 349 migration file names and bytes retain the pinned-source identity (10.414191ms)
+✔ fixed upstream source uses the same each/all environment contract exercised by the real PG cases (0.273633ms)
+﹣ optional source checkout verifies every copied migration and the recorded config literal (0.170801ms) # SKIP
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/src/composition/http-app.ts (10.192779ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/unit/composition/http-app.test.ts (21.738728ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/.managed-files.json (2.201268ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/exports/entities.ts (1.297876ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-upstream/upstream-sync.json (0.921741ms)
+✔ Page additions retain exactly their predecessor and reject current drift: packages/backend-next/test/package-imports.test.ts (1.361434ms)
+✔ Page observations cover the exact corpus and import complete fixed modules (0.984059ms)
+✔ Reversi observations bind the exact corpus and fixed-source coverage (3.131541ms)
+✔ Reversi measured slice inputs remain unchanged (3.42096ms)
+✔ shared Reversi and advertisement inputs preserve measured predecessors and reject unrelated changes (12.929684ms)
+✔ worker logging successor has actual focused and process measurements, while historical bytes remain historical (16.623709ms)
+✔ worker logging measured files, record and available raw logs reject corruption (54.256242ms)
+✔ integration log assertions have separate actual measurements while R2 bytes remain frozen (3.932077ms)
+✔ integration current bytes, frozen R2 record, follow-up and actual logs reject corruption (9.278971ms)
+✔ the measured process fixture transition changes only its one failed-job diagnostic assertion (0.777956ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 277.645557

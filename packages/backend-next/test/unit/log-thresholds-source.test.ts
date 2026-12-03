@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { afterEach, expect, test, vi } from 'vitest';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { parseLoggingConfig } from '../../src/config/logging.js';
 import { sourceLogThreshold } from '../helpers/log-thresholds-source.js';
 

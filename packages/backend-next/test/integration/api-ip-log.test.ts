@@ -7,7 +7,7 @@ import { MiMeta, MiUser, MiUserIp } from 'backend-upstream/entities';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';

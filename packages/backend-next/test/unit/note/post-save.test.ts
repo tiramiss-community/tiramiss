@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createNotePostSave, createNotePostSaveWork } from '../../../src/platform/note-post-save.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import { NoteDeliveryError } from '../../../src/modules/federation/public.js';
 
 test('post-save failure is logged, does not escape to HTTP, and shutdown waits for started work', async () => {

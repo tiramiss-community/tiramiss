@@ -14,7 +14,7 @@ import { createUserHashtagWriter } from '../../src/platform/database/user-hashta
 import { createNoteHashtagWriter } from '../../src/platform/database/note-hashtags.js';
 import { createHashtagRanking } from '../../src/platform/hashtag-ranking.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase } from '../helpers/database.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
 

@@ -1,0 +1,57 @@
+{
+  "baseRevision": "9edda6a50bd1072ffa3e8413e07470dcd40a8573",
+  "issueComplete": false,
+  "productReleaseApproved": false,
+  "ciFailure": {
+    "runId": 47096747405,
+    "jobId": 144219624951,
+    "failedFiles": [
+      "scripts/note-contract-posting.test.mjs"
+    ],
+    "failedTests": 33,
+    "passedTests": 42
+  },
+  "validatorSourceIdentity": {
+    "baselineSha256": "11c96a6ef2b978126a8cbb6cc9ac1f63ddfb9db1ec3594f88e9b05ba5c72b3fb",
+    "currentSha256": "a6b46b76a764f6ddb87c20b97ec29d1cf0a58cde8d5936ef2c85aadc5bcb83c8",
+    "datedRootValidationSha256": "6391999b32017bbc6299c69e5cd501a21d4902fa28531fc1f94282a9a2227984",
+    "datedMetadataPreserved": true
+  },
+  "inputSha256": {
+    "scripts/note-contract-posting.test.mjs": "a6b46b76a764f6ddb87c20b97ec29d1cf0a58cde8d5936ef2c85aadc5bcb83c8",
+    "scripts/note-contract-posting-proof.test.mjs": "c4b80791db2e02f10f89ea309e9a601e5c3d4af971a25d288cc0aaf9239561c4",
+    "scripts/parallel-inputs.mjs": "923181c94d01238125de77871b589fb0b7f50dacd776af5afdfa2789435cd935",
+    "scripts/compatibility-inputs/log-environment-review.json": "af15dcecd04a3cb05935f63375324ac451e5c8ebc134815820ab81a694d61fa0",
+    "docs/superpowers/compatibility/log-environment/review-predecessor.json": "505b6aadc66c44d265a3045a954c33c26b648d6183dd759ed1c8d88c0584a7fb",
+    "packages/backend-next/test/integration/note-create.test.ts": "067489bdaba180e6ca9c06d7eb863dfeb14a93ddc610a681e71585a53b3e35c8",
+    "packages/backend-next/test/integration/note-delete.test.ts": "ca37a4844b7e5de8099315017bc29a51d87f88869e6d30f676f35ad4e1e0fc1e",
+    "packages/backend-next/test/integration/note-notifications.test.ts": "47df5d9b7b059904740d5352e9a2685db67f39caaac604314c9e497af7a75220",
+    "docs/superpowers/compatibility/note/n7/coverage.json": "8d1529a8d4e7d4e7f5c624a16b9b0e3bf1e8205a00505db2449d4e0a5ea68c05",
+    "docs/superpowers/compatibility/note/n7/posting-proof-272.json": "41f87f127936dd84d8b818ce735b2ed5efa78f2b5cf366833227fdbe9f43d109",
+    "docs/superpowers/compatibility/instance-metadata/root-validation.json": "a582ceaf0aae9ff11b7f0001086114192d2efd6d09805c402142a8c69af78b67",
+    "docs/superpowers/compatibility/log-environment/n7-followup.md": "fe017d3ff87b5ed18d8f3fcff46d3c245d0811e4829e5963ebf0c894ee38f377"
+  },
+  "runs": [
+    {
+      "name": "n7-full",
+      "command": "node --test scripts/note-contract-posting.test.mjs scripts/note-contract-posting-proof.test.mjs",
+      "exitCode": 0,
+      "testCount": 109,
+      "log": "docs/superpowers/compatibility/log-environment/logs/n7-full.txt",
+      "logSha256": "b664630ad2b562328d2de9a903375aa6f78632f8db064eac063649e64b7996a2"
+    },
+    {
+      "name": "n7-shipping",
+      "command": "node scripts/check-shipping.mjs --base 9edda6a50b",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-environment/logs/n7-shipping.txt",
+      "logSha256": "4f0ee67e2f5cebaa37226cbce66e70c6b96883f74bfe824094c7554316bb3236"
+    }
+  ],
+  "limits": [
+    "No runtime or Web-review behavior changes.",
+    "No rewritten historical ledger, comparison rows, measurement counts or source hashes.",
+    "Latest whole-root CI result is a separate gate."
+  ]
+}

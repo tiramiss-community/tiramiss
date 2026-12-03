@@ -11,7 +11,7 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { openBusinessJobProducers, openPollEndedWorker } from '../helpers/business-jobs.js';
 import { createNoteNotificationReader } from '../../src/platform/database/note-notifications.js';

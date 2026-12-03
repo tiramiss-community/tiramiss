@@ -11,7 +11,7 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { createPostingAntennas } from '../../src/composition/posting-antennas.js';
 import { createNoteWriter } from '../../src/platform/database/note-writer.js';

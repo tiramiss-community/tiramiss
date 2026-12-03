@@ -5,7 +5,7 @@
 import { expect, test, vi } from 'vitest';
 import { webfingerCorpus as corpus, webfingerSource as observations } from '../../helpers/webfinger-source.js';
 import { createWebfingerApi } from '../../../src/http/webfinger-api.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import type { LocalWebfingerQuery } from '../../../src/modules/federation/public.js';
 
 test.each(corpus.cases)('$id directly matches pinned createServer HTTP and lookup observations', async c => {

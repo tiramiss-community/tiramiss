@@ -39,9 +39,9 @@ test('available raw logs and host receipt are checked; explicit offline readers 
  assert.throws(() => validateHashtagOracleSuccessor(record(), read, p => p.endsWith('/verification.json') ? Buffer.from('{}') : null), /actual receipt drift/);
  assert.doesNotThrow(() => validateHashtagOracleSuccessor(record(), read, () => null));
 });
-test('the new terminal reader uses only builtins and leaves unrelated bytes untouched', () => {
+test('the terminal reader uses only builtins and sealed input projections and leaves unrelated bytes untouched', () => {
  const source = read('scripts/hashtag-oracle-evidence.mjs').toString();
- assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:')));
+ assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:') || match[1] === './parallel-inputs.mjs'));
  assert(!/execFile|spawn|import\(/.test(source));
  assert.equal(readPreHashtagOracle('unrelated.ts', 'utf8', () => Buffer.from('live'), () => null), 'live');
 });

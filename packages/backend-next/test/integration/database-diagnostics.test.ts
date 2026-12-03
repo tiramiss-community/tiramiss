@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vite
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase, testConfig } from '../helpers/database.js';
 import { createPinnedDiagnosticSource } from '../helpers/pinned-database-diagnostics.js';
 

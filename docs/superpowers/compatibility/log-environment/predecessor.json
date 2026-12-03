@@ -1,0 +1,272 @@
+{
+  "baseline": "6a8fba2ff88d5d6c90109568f177d6db4a5aeec4",
+  "files": {
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "64838ce39bd8d6940b0141b94b711ec60350b5129b49c717a6055b775b4ac1e1",
+      "currentSha256": "78746aae4d84492d59448cc3f9a0a699ce5c51ee8bcabbdcd8a640220898b3da",
+      "patches": [
+        {
+          "offset": 1595,
+          "previous": "",
+          "insert": "\tenvironment: NodeJS.ProcessEnv = process.env,\n"
+        },
+        {
+          "offset": 1743,
+          "previous": "",
+          "insert": "\tconst quiet = Boolean(environment.MK_QUIET) || environment.NODE_ENV === 'test';\n\tconst verbose = Boolean(environment.MK_VERBOSE);\n"
+        },
+        {
+          "offset": 2020,
+          "previous": "\tconst threshold = (): LogLevelSetting => domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]\n\t\t?? configuredLevel ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');\n",
+          "insert": "\tconst threshold = (): LogLevelSetting => {\n\t\tconst minimum = domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]\n\t\t\t?? configuredLevel ?? (environment.NODE_ENV === 'production' ? 'info' : 'debug');\n\t\treturn minimum === 'off' || !verbose ? minimum : 'debug';\n\t};\n"
+        },
+        {
+          "offset": 2418,
+          "previous": "",
+          "insert": "\t\tif (quiet) {\n\t\t\treturn;\n\t\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/process.ts": {
+      "previousSha256": "6cd36838b904667ebbfa2a96c71fe9c7547cfd7432c5e4808f0bd9bd3a41aa5f",
+      "currentSha256": "c7fe25789bfafe6dcee8a2b3c431b5335cb7ea4eff1fe4fabf25d0b1754aad6e",
+      "patches": [
+        {
+          "offset": 2495,
+          "previous": "\t\tenv: { ...process.env, MISSKEY_CONFIG_YML: configPath, ...extraEnv },\n",
+          "insert": "\t\t// Log assertions need an explicit non-quiet environment; callers can still test NODE_ENV=test.\n\t\tenv: { ...process.env, NODE_ENV: 'development', MISSKEY_CONFIG_YML: configPath, ...extraEnv },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/worker-logging.test.ts": {
+      "previousSha256": "11f26ac53c2d5ceb629b8d74ce1d39657e973a47c6c4c604e033483e7579f454",
+      "currentSha256": "17b9cb34b6f7ee983eafdcabde362a44ef0a1e6fea96f91c6f4a5a6f2a7480c6",
+      "patches": [
+        {
+          "offset": 2801,
+          "previous": "\t['deliver', 'retry', 'test'], ['userWebhookDeliver', 'retry', 'test'], ['deliver', 'terminal', 'test'], ['userWebhookDeliver', 'terminal', 'test'], ['userWebhookDeliver', 'retry', 'production'],\n",
+          "insert": "\t['deliver', 'retry', 'development'], ['userWebhookDeliver', 'retry', 'development'], ['deliver', 'terminal', 'development'], ['userWebhookDeliver', 'terminal', 'development'], ['userWebhookDeliver', 'retry', 'production'],\n"
+        },
+        {
+          "offset": 3206,
+          "previous": "\tconst config = { ...database.config, outboundHttp: { ...database.config.outboundHttp, allowedPrivateNetworks: ['127.0.0.1/32'] }, http: { port: await freePort() }, redisForJobQueue: { ...database.config.redisForJobQueue, prefix } };\n",
+          "insert": "\tconst config = { ...database.config, processes: { ...database.config.processes, shutdownTimeoutMs: 5000 }, outboundHttp: { ...database.config.outboundHttp, allowedPrivateNetworks: ['127.0.0.1/32'] }, http: { port: await freePort() }, redisForJobQueue: { ...database.config.redisForJobQueue, prefix } };\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/announcements.test.ts": {
+      "previousSha256": "913af144eca135fad33eb28b3954d470ecb447242200d41584af1433085c3713",
+      "currentSha256": "d5f1b707ef3231274f3680e821acf8b85fc56bdf7492c3565766119b312ffd9a",
+      "patches": [
+        {
+          "offset": 316,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/drive/folder-drain.test.ts": {
+      "previousSha256": "de6b987f30d39898d4e18ca3d2a4fbe651986997f8513876db4568b47937b6ba",
+      "currentSha256": "3072c85833d20d75fe81973181fff7eacf6feeed82821794b642b28f1dea4982",
+      "patches": [
+        {
+          "offset": 236,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/federation/actor-instance-registration.test.ts": {
+      "previousSha256": "06a94133af8131e8bfdfbec6e06b3d98b2c0f1ae6b7ebdd0e6a51bdcc4e34e92",
+      "currentSha256": "88d2a712957f481d2a3d7e0d5e038ad23c3cb5d0b04bd3d8b9144a6b87e777d5",
+      "patches": [
+        {
+          "offset": 249,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/federation/user-hashtags.test.ts": {
+      "previousSha256": "71631f6c0b043f4130a9771294c156626a799b949ba3f7350986818fc2bdc366",
+      "currentSha256": "72f65b6e66caaff5d60357ef4d238dcfa2871e0efc51fd56f47199f9f8811b61",
+      "patches": [
+        {
+          "offset": 347,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/federation/webfinger-api.test.ts": {
+      "previousSha256": "e29eb8e63f6794f258ab82770cae604a28e6ba5a7374106bd0a9ec657fef8baf",
+      "currentSha256": "fbd13b8cd18c24e16f67e19f3a8fd5a0974f670e74b7316257c1249e9022a588",
+      "patches": [
+        {
+          "offset": 331,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/clean-remote-notes.test.ts": {
+      "previousSha256": "1c4d0152ffa68c95df4c5d0a3d410dbed45dc8731c70a22af5d42342ab724ee4",
+      "currentSha256": "b0d50e1716be45a522582d9e8c3d7a3b5513e145b74b3af833e202a879625b4e",
+      "patches": [
+        {
+          "offset": 273,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/deliver.test.ts": {
+      "previousSha256": "c7097148a0a9e7ec1350e80836fa847fa6e2c62091cf3f0b605bbb3950b8f514",
+      "currentSha256": "cf0c93a984c0c254ac9a513b58d434a821462293cf9761739cc3fd5f7945a91b",
+      "patches": [
+        {
+          "offset": 917,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/ended-poll-notification.test.ts": {
+      "previousSha256": "71422f25455dc7ccc8f2ab1db708df6309cb4533aede4846e573ee7b1b8c9251",
+      "currentSha256": "d7d7e40ba5358af0ec63acc1ebdcf223889067530782ffe97e82e657b925d653",
+      "patches": [
+        {
+          "offset": 535,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/runtime.test.ts": {
+      "previousSha256": "4e2a27cc0c987ce270c43b538a3ddb41df4bd7421c24e78d90e43fb432637ec0",
+      "currentSha256": "0644868097d4512bfa874b8451d1ae33a1d273ff70790f7ba5d495ab87a176a3",
+      "patches": [
+        {
+          "offset": 266,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/user-webhook.test.ts": {
+      "previousSha256": "8654389dd5e580ceac4cf1bddf6b72d6aa4115b80c13e04dd70545346e9fae0a",
+      "currentSha256": "59053f32370d4a34a2d603a4eeb8aebb7e8df6d5fd6ef9cf9f3687634b114610",
+      "patches": [
+        {
+          "offset": 3438,
+          "previous": "\tconst { createLogger } = await import('../../../src/platform/logger.js');\n",
+          "insert": "\tconst { createTestLogger: createLogger } = await import('../../helpers/logger.js');\n"
+        },
+        {
+          "offset": 5125,
+          "previous": "\tconst { createLogger } = await import('../../../src/platform/logger.js');\n",
+          "insert": "\tconst { createTestLogger: createLogger } = await import('../../helpers/logger.js');\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/worker-logging-source.test.ts": {
+      "previousSha256": "9d224756417ccad4c15592e838b264e2ed38129c9249c29802b8cd0c3e33974a",
+      "currentSha256": "d54477d7f44c1dfc47ff044f1b917abc26027da752c31f6d4cda35f9b768d543",
+      "patches": [
+        {
+          "offset": 662,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/log-thresholds-source.test.ts": {
+      "previousSha256": "25b3939bb0e512fe7d7a02b242978e7744c5ced167143e08bd4b910e74ffc038",
+      "currentSha256": "acd191e0c1df764435c1f484e3647f0fafba4e4ba24217576d8cf094377e9112",
+      "patches": [
+        {
+          "offset": 157,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logger.test.ts": {
+      "previousSha256": "b06da1e5b8f69fe0dff5f914e23ee04086c816895060cb6126c43a2f5e14046a",
+      "currentSha256": "67dadc947e721881f192cfb3ea6b2910f12eb68578fc035e9069d4e635e409f9",
+      "patches": [
+        {
+          "offset": 197,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/note/create-api.test.ts": {
+      "previousSha256": "66be439a50e25076221874ea0cb087cf8ad64c3babdbb60ed70b7649a193f48e",
+      "currentSha256": "d47b649956ed028182771cd52dfa09b089e3252020831a9970a088be61a36a9d",
+      "patches": [
+        {
+          "offset": 218,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/note/create-note.test.ts": {
+      "previousSha256": "9bacbd6dd35128df8cdec5f377abfb496ecb8ed4f58de91b3cc55cdcc68cde48",
+      "currentSha256": "3614d8b8a363d035cda02be3dc961b94f694528cbbafe15c0a2117a2f888c535",
+      "patches": [
+        {
+          "offset": 52759,
+          "previous": "\tconst { createLogger } = await import('../../../src/platform/logger.js');\n",
+          "insert": "\tconst { createTestLogger: createLogger } = await import('../../helpers/logger.js');\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/note/hashtags.test.ts": {
+      "previousSha256": "17b5b440d77b561ff3224c8517a32f9d838e3a5f0349f1b40483693e6a58d608",
+      "currentSha256": "26d92876006cae9d5c57e63ec51a7e1b73055ad2d052e347d64a0dc3591453d0",
+      "patches": [
+        {
+          "offset": 545,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/note/post-delete.test.ts": {
+      "previousSha256": "38cb50c1a6f0212c87b3d1c6fd122b47cb076c41352d6e31da294ab15bdb6914",
+      "currentSha256": "9cd8bb3e5d96276975e11a2a2d977a7a0a2d8390efeda1a572a9c4437088a8a5",
+      "patches": [
+        {
+          "offset": 224,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/note/post-save.test.ts": {
+      "previousSha256": "49900c0832071cf49f8ddad76ee4cf022d1221fe1c61acad193101356986c914",
+      "currentSha256": "b8ce62471155080246b0aea25cdd944d1081a2c967445400d3b3b84d9ba63b8d",
+      "patches": [
+        {
+          "offset": 244,
+          "previous": "import { createLogger } from '../../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../../helpers/logger.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/search-index.test.ts": {
+      "previousSha256": "ff93a9add4a649ecf2de95ca9d85ec8bd353f1092974ac99096b720f53ec405b",
+      "currentSha256": "855bda710e450ef37face6e8835ac0605392dff0b4d1770121b0e23c0616d27b",
+      "patches": [
+        {
+          "offset": 214,
+          "previous": "import { createLogger } from '../../src/platform/logger.js';\n",
+          "insert": "import { createTestLogger as createLogger } from '../helpers/logger.js';\n"
+        }
+      ]
+    }
+  }
+}
