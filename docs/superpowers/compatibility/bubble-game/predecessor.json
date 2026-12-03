@@ -1,0 +1,77 @@
+{
+  "baseRevision": "e31917bb57101596698dc79acbceee6914924c16",
+  "scope": "#528 BubbleGameRecord registration/count and additive HTTP route; preserve earlier measured input identities, not a substitute for current runtime measurements.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "4bfeb76d9332b68ba11226b5938947c6ba7cad3a3dc18dececc6f8c8d89bece7",
+      "currentSha256": "c393a8585b43455ae0dce6a9c597c359400185c32d5707f7dba0eb08d19ed9f4",
+      "patches": [
+        {
+          "offset": 132,
+          "previous": "",
+          "insert": "import { createBubbleGameHttp } from './bubble-game-http.js';\n"
+        },
+        {
+          "offset": 5155,
+          "previous": "",
+          "insert": "\t\t.route('/', createBubbleGameHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "8ca7894ab66c83f3c3b0c2148913a5656af7b056b76f341472c730ec451dafb4",
+      "currentSha256": "54f8b5a03f2b6cdfa89390c1a1a883b612054a43e0524e08de9fc8d78c874a74",
+      "patches": [
+        {
+          "offset": 7916,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(53);\n",
+          "insert": "\tconst bubble = source.getMetadata('MiBubbleGameRecord');\n\texpect(bubble.tableName).toBe('bubble_game_record');\n\texpect(bubble.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');\n\texpect(bubble.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');\n\texpect(bubble.columns.find(value => value.propertyName === 'isVerified')?.default).toBe(false);\n\texpect(bubble.columns.find(value => value.propertyName === 'logs')?.type).toBe('jsonb');\n\texpect(source.entityMetadatas).toHaveLength(54);\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "851471e535d137d6d4a56d88e9fb7d6854aaa84e5651616f2c97b686f90b522a",
+      "currentSha256": "e2cacd41a9b39d033c5b9a2ab820c13c9ab709c579f68e391f43099ddbd6747b",
+      "patches": [
+        {
+          "offset": 1653,
+          "previous": "\t\t\"src/models/RegistryItem.ts\"\n",
+          "insert": "\t\t\"src/models/RegistryItem.ts\",\n\t\t\"src/models/BubbleGameRecord.ts\"\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "f7a2db26742919bf45b1121dca81babd5528f2d5d90a973da9eff60a5d0bbbff",
+      "currentSha256": "9ba08ab0734e144d9070148cb0e758c0d79a55aa54f526853617181d4aeabf33",
+      "patches": [
+        {
+          "offset": 17016,
+          "previous": "",
+          "insert": "\t\"src/models/BubbleGameRecord.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "62c92dc30325936b23ca880b659912e1e7689f367d0e1322290f499b851d1786",
+      "currentSha256": "e48fe945ebf04858c0f708181e426e8ae833390cf4f09f865360d0dae27295bb",
+      "patches": [
+        {
+          "offset": 3245,
+          "previous": "export { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem];\n",
+          "insert": "import { MiBubbleGameRecord } from '../src/models/BubbleGameRecord.js';\nexport { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord];\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "008523972f89e851f2ecaf7430a2bb7b81d9b2ee459946d2a8d6286d12459a9d",
+      "currentSha256": "acb993e6f3ff584369ec353ab9746900ed02dda44c84bc2967251772d277cd4e",
+      "patches": [
+        {
+          "offset": 2898,
+          "previous": "\t\t'/api/users/update-memo', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n",
+          "insert": "\t\t'/api/users/update-memo', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n"
+        }
+      ]
+    }
+  }
+}

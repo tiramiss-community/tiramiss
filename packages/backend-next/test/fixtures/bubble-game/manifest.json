@@ -1,0 +1,25 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "register": {
+      "path": "packages/backend/src/server/api/endpoints/bubble-game/register.ts",
+      "sha256": "f136839130750bd8269905f2a1d7070afa36dd7d805ec3f8cebe0f5243c21385"
+    },
+    "ranking": {
+      "path": "packages/backend/src/server/api/endpoints/bubble-game/ranking.ts",
+      "sha256": "2dec55a1c3a6408797c150fdf15e3ffffbd13c7c8fc8d493f1d5d82acea4e914"
+    },
+    "api-call": {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    },
+    "rate-limiter": {
+      "path": "packages/backend/src/server/api/RateLimiterService.ts",
+      "sha256": "d89c4a899187e947914bb2e415c57f6b594a6eeab7ec43f1741c41721d352cfb"
+    },
+    "ip-hash": {
+      "path": "packages/backend/src/misc/get-ip-hash.ts",
+      "sha256": "747437ab6107104657cfada9f8eb218cc732632dc734868c7b24f9785e03805d"
+    }
+  }
+}

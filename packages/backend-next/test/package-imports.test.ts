@@ -115,7 +115,13 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(registry.columns.find(value => value.propertyName === 'scope')).toMatchObject({ isArray: true, length: '1024' });
 	expect(registry.columns.find(value => value.propertyName === 'domain')).toMatchObject({ isNullable: true, length: '512' });
 	expect(registry.indices.some(value => value.isUnique)).toBe(false);
-	expect(source.entityMetadatas).toHaveLength(53);
+	const bubble = source.getMetadata('MiBubbleGameRecord');
+	expect(bubble.tableName).toBe('bubble_game_record');
+	expect(bubble.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
+	expect(bubble.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');
+	expect(bubble.columns.find(value => value.propertyName === 'isVerified')?.default).toBe(false);
+	expect(bubble.columns.find(value => value.propertyName === 'logs')?.type).toBe('jsonb');
+	expect(source.entityMetadatas).toHaveLength(54);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {
