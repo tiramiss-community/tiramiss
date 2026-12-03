@@ -65,7 +65,7 @@ async function cli(entry) {
 	const path = join(directory, 'test.json');
 	await writeFile(path, JSON.stringify({ url: 'https://example.test', port: 3000, db: { host: config.host, port: config.port, db: database, user: config.username, pass: config.password }, redis: { host: '127.0.0.1', port: 56568 } }));
 	try {
-		const result = await promisify(execFile)(process.execPath, [new URL(`../../built/entrypoints/${entry}.js`, import.meta.url).pathname], { env: { ...process.env, MISSKEY_CONFIG_YML: path }, timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
+		const result = await promisify(execFile)(process.execPath, [new URL(`../../built/entrypoints/${entry}.js`, import.meta.url).pathname], { env: { ...process.env, NODE_ENV: 'development', MK_QUIET: '', MK_VERBOSE: '', MISSKEY_CONFIG_YML: path }, timeout: 60000, maxBuffer: 4 * 1024 * 1024 });
 		return { exit: 0, events: result.stdout.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)) };
 	} catch (error) {
 		return { exit: error.code, events: error.stdout.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)) };

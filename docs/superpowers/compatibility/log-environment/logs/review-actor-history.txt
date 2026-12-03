@@ -1,0 +1,13 @@
+✔ new source observation gates prove normal/duplicate stats, origin authority and separate nonwaiting boundaries (2.178527ms)
+✔ current instance evidence keeps historic receipts intact and renews only actually tested frozen bytes (143838.003094ms)
+✔ current instance evidence rejects completion (2.029018ms)
+✔ current instance evidence rejects unmeasured run (29182.110296ms)
+✔ current instance evidence rejects untested byte (102656.394735ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275819.837614

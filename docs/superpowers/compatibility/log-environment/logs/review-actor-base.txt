@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: current instance evidence keeps historic receipts intact and renews only actually tested frozen bytes
+ok 1 - current instance evidence keeps historic receipts intact and renews only actually tested frozen bytes
+  ---
+  duration_ms: 145316.709259
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 145456.574129

@@ -63,9 +63,9 @@ test('a returned prior map cannot affect later reads or admit a changed second f
  changed = true;
  assert.throws(() => validateFolderObservation(undefined, changing, () => null), /measured current input drift/);
 });
-test('finite observation reader uses builtins only and passes unrelated bytes through', () => {
+test('finite observation reader uses builtins and sealed input projections and passes unrelated bytes through', () => {
  const source = read('scripts/drive-folder-observation-evidence.mjs').toString();
- assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:')));
+ assert([...source.matchAll(/from ['"]([^'"]+)['"]/g)].every(match => match[1].startsWith('node:') || match[1] === './parallel-inputs.mjs'));
  assert(!/execFile|spawn|import\(/.test(source));
  assert.equal(readPreFolderObservation('unrelated', 'utf8', () => Buffer.from('live'), () => null), 'live');
 });

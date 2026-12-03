@@ -18,7 +18,7 @@ import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createNoteDeleteRateLimiter } from '../../src/platform/note-delete-rate-limit.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase } from '../helpers/database.js';
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;

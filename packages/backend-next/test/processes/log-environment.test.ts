@@ -66,7 +66,10 @@ test.each([
 ] satisfies { env: NodeJS.ProcessEnv; logging: LoggingConfig; visible: boolean }[])('normal Supervisor and delivery worker apply $env with $logging', async ({ env, logging, visible }) => {
 	const file = await configuration({ ...database.config, outboundHttp: { allowedPrivateNetworks: ['127.0.0.1/32'] }, http: { port: await freePort() }, processes: { ...database.config.processes, shutdownTimeoutMs: 5000 } });
 	await appendFile(file.path, dump({ logging }));
-	const child = launch('built/entrypoints/supervisor.js', file.path, { MK_VERBOSE: '', MK_QUIET: '', ...env });
+	vi.stubEnv('MK_VERBOSE', '1');
+	vi.stubEnv('MK_QUIET', '1');
+	const child = launch('built/entrypoints/supervisor.js', file.path, env);
+	vi.unstubAllEnvs();
 	try {
 		await child.ready;
 		const job = userWebhookJob({ id: 'missing', userId: 'missing', url: destination, secret: 'private-secret' }, 'note', { note: {} }, Date.now(), 'log-environment');
@@ -83,7 +86,7 @@ test.each([
 			expect(output.some(record => record.process === 'http')).toBe(!logging.domains);
 			expect(output.some(record => record.process === 'supervisor')).toBe(!logging.domains);
 		} else {
-			expect(output).toEqual([]);
+			expect(child.output()).toBe('');
 		}
 		expect(child.output()).not.toContain('private-secret');
 	} finally {
@@ -98,7 +101,7 @@ test.each(['http', 'worker', 'supervisor'])('%s honors quiet before loading inva
 	const child = launch(`built/entrypoints/${role}.js`, file.path, { NODE_ENV: 'production', MK_VERBOSE: '1', MK_QUIET: '1' });
 	try {
 		expect((await child.exit).code).toBe(1);
-		expect(records(child.output())).toEqual([]);
+		expect(child.output()).toBe('');
 	} finally {
 		await child.close();
 		await file.close();

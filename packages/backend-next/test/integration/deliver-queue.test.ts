@@ -15,7 +15,7 @@ import { DELIVER } from '../../src/platform/job-queue/deliver.js';
 import { signRsaSignature2017 } from '../../src/platform/jsonld-signature.js';
 import { verifyLdSignature } from '../helpers/ld-signature.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { openBusinessJobProducers, openDeliverWorker } from '../helpers/business-jobs.js';
 import { startInboxRecorder } from '../helpers/outbound-http-fakes.js';

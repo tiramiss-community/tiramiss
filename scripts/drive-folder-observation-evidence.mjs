@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { projectParallelInput } from './parallel-inputs.mjs';
 const root = new URL('../', import.meta.url);
 const directory = 'docs/superpowers/compatibility/drive-folders/';
 const evidencePath = directory + 'observation-sync-evidence.json';
@@ -33,7 +34,7 @@ export function validateFolderObservation(value, readFile = read, optional = opt
  assert.deepEqual(Object.keys(value.inputs), [folderObservationPath]);
  assert.equal(value.noInputDrift, true);
  assert.deepEqual(value.inputsAfter, value.inputs);
- assert.equal(sha(readFile(folderObservationPath)), value.inputs[folderObservationPath], 'folder measured current input drift (observation fixture)');
+ assert.equal(sha(projectParallelInput(folderObservationPath, readFile(folderObservationPath), value.inputs[folderObservationPath])), value.inputs[folderObservationPath], 'folder measured current input drift (observation fixture)');
  const bytes = readFile(predecessorPath);
  assert.equal(sha(bytes), predecessorSeal, 'folder observation predecessor seal');
  const previous = JSON.parse(bytes);

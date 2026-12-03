@@ -14,7 +14,7 @@ import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createSystemAccountEnsurer } from '../../src/platform/database/system-account.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createUserKeypairReader } from '../../src/platform/user-keypair.js';
 import { createTestDatabase } from '../helpers/database.js';
 

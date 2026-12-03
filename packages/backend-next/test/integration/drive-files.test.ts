@@ -8,7 +8,7 @@ import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { seedRoleHttp } from '../helpers/role-http.js';

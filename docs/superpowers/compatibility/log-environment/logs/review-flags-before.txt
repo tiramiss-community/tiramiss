@@ -1,0 +1,44 @@
+$ vitest run --config vitest.process.config.ts test/processes/log-environment.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-578-logging/packages/backend-next
+
+(node:1094161) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/processes/log-environment.test.ts (9 tests | 2 failed) 15746ms
+   × normal Supervisor and delivery worker apply { NODE_ENV: 'production', …(1) } with { level: 'error' } 2438ms
+   × normal Supervisor and delivery worker apply { NODE_ENV: 'production', …(1) } with { level: 'off', domains: [Object] } 2473ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/log-environment.test.ts > normal Supervisor and delivery worker apply { NODE_ENV: 'production', …(1) } with { level: 'error' }
+ FAIL  test/processes/log-environment.test.ts > normal Supervisor and delivery worker apply { NODE_ENV: 'production', …(1) } with { level: 'off', domains: [Object] }
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/processes/log-environment.test.ts:79:140
+     77|   await vi.waitFor(async () => expect(await stored.getState()).toBe('c…
+     78|   if (visible) {
+     79|    await vi.waitFor(() => expect(records(child.output()).filter(record…
+       |                                                                                                                                            ^
+     80|   }
+     81|   child.child.kill('SIGTERM');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  20:13:49
+   Duration  18.13s (tests 87%, transform 9%, import 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-578-logging/packages/backend-
+  │ next
+
