@@ -601,7 +601,9 @@
       "id": "games",
       "title": "Reversi・bubble game",
       "issue": 192,
-      "relatedIssues": [],
+      "relatedIssues": [
+        471
+      ],
       "scope": "match/invitation/game状態/verify/surrender/ranking/registerとWS game操作、期限・並行操作を扱う。",
       "persistence": [
         "ReversiGame/ranking/ユーザー記録"
@@ -5772,6 +5774,95 @@
       ],
       "note": "#368/#367: fixed-source literal callback/cache comparison2 projections+9 observations; unit31, ordinary listening HTTP/PG/Redis9, adjacent shared HTTP/Meta/events integration7+unit8, build/typecheck/shipping PASS. Public getAll(true), guest role visibility/order, exact30m TTL, three invalidation receivers and shutdown verified. Source uses repository/RoleService doubles, not upstream full HTTP/PG; pinned RoleService1h freshness is not claimed. Admin writers and publication proof remain #541/#582; other User display consumers and #193/#217/#114 remain unfinished.",
       "evidenceRevision": "cd6c3f33b803ce123f06f27c139c399871ece103"
+    },
+    "api:reversi/match": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/matchmaking.ts",
+        "packages/backend-next/src/platform/database/reversi-matchmaking.ts",
+        "packages/backend-next/src/http/reversi-matchmaking-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/modules/stream/reversi.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/matchmaking.test.ts",
+        "packages/backend-next/test/integration/reversi-matchmaking.test.ts",
+        "packages/backend-next/test/helpers/reversi-matchmaking-source.ts",
+        "packages/backend-next/test/fixtures/reversi-matchmaking/manifest.json",
+        "docs/superpowers/compatibility/reversi-matchmaking/README.md",
+        "docs/superpowers/compatibility/reversi-matchmaking/current-evidence.json",
+        "scripts/reversi-matchmaking-contract.test.mjs"
+      ],
+      "evidenceRevision": "222c366984924db6f81e20171245f95d511f80a2",
+      "note": "#471: 固定8e07cf0のliteral endpoint/schema・ReversiService・packer・channelを実HTTP/PG/Redis/WS harnessで13 lifecycleと取消選択後raceの14入力で比較。通常HTTP/openPostingWebSocketの新17件と既存read43件、近傍単体44件、build/typecheck/sync/shippingを確認。招待20秒、TTL NX、最近3分対局再利用、multiple、option合成、招待者の削除済除外/DB順、成立直後cache、invited/matched配送と購読解除を含む。UserLite identity/packMany選択・IdService・Getter・insertOne・HTTP/WS bridgeは明示double。認証/scope/凍結/guest拒否は製品gateで追加検証し、本家Nest全体比較ではない。非待機副作用は診断/終了待機、取消競合の本家非原子的境界を保持。対局中操作・game channelと親192/114全体は未完了。"
+    },
+    "api:reversi/cancel-match": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/matchmaking.ts",
+        "packages/backend-next/src/platform/database/reversi-matchmaking.ts",
+        "packages/backend-next/src/http/reversi-matchmaking-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/modules/stream/reversi.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/matchmaking.test.ts",
+        "packages/backend-next/test/integration/reversi-matchmaking.test.ts",
+        "packages/backend-next/test/helpers/reversi-matchmaking-source.ts",
+        "packages/backend-next/test/fixtures/reversi-matchmaking/manifest.json",
+        "docs/superpowers/compatibility/reversi-matchmaking/README.md",
+        "docs/superpowers/compatibility/reversi-matchmaking/current-evidence.json",
+        "scripts/reversi-matchmaking-contract.test.mjs"
+      ],
+      "evidenceRevision": "222c366984924db6f81e20171245f95d511f80a2",
+      "note": "#471: 固定8e07cf0のliteral endpoint/schema・ReversiService・packer・channelを実HTTP/PG/Redis/WS harnessで13 lifecycleと取消選択後raceの14入力で比較。通常HTTP/openPostingWebSocketの新17件と既存read43件、近傍単体44件、build/typecheck/sync/shippingを確認。招待20秒、TTL NX、最近3分対局再利用、multiple、option合成、招待者の削除済除外/DB順、成立直後cache、invited/matched配送と購読解除を含む。UserLite identity/packMany選択・IdService・Getter・insertOne・HTTP/WS bridgeは明示double。認証/scope/凍結/guest拒否は製品gateで追加検証し、本家Nest全体比較ではない。非待機副作用は診断/終了待機、取消競合の本家非原子的境界を保持。対局中操作・game channelと親192/114全体は未完了。"
+    },
+    "api:reversi/invitations": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/reversi/matchmaking.ts",
+        "packages/backend-next/src/platform/database/reversi-matchmaking.ts",
+        "packages/backend-next/src/http/reversi-matchmaking-api.ts",
+        "packages/backend-next/src/composition/reversi-read-http.ts",
+        "packages/backend-next/src/modules/stream/reversi.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/matchmaking.test.ts",
+        "packages/backend-next/test/integration/reversi-matchmaking.test.ts",
+        "packages/backend-next/test/helpers/reversi-matchmaking-source.ts",
+        "packages/backend-next/test/fixtures/reversi-matchmaking/manifest.json",
+        "docs/superpowers/compatibility/reversi-matchmaking/README.md",
+        "docs/superpowers/compatibility/reversi-matchmaking/current-evidence.json",
+        "scripts/reversi-matchmaking-contract.test.mjs"
+      ],
+      "evidenceRevision": "222c366984924db6f81e20171245f95d511f80a2",
+      "note": "#471: 固定8e07cf0のliteral endpoint/schema・ReversiService・packer・channelを実HTTP/PG/Redis/WS harnessで13 lifecycleと取消選択後raceの14入力で比較。通常HTTP/openPostingWebSocketの新17件と既存read43件、近傍単体44件、build/typecheck/sync/shippingを確認。招待20秒、TTL NX、最近3分対局再利用、multiple、option合成、招待者の削除済除外/DB順、成立直後cache、invited/matched配送と購読解除を含む。UserLite identity/packMany選択・IdService・Getter・insertOne・HTTP/WS bridgeは明示double。認証/scope/凍結/guest拒否は製品gateで追加検証し、本家Nest全体比較ではない。非待機副作用は診断/終了待機、取消競合の本家非原子的境界を保持。対局中操作・game channelと親192/114全体は未完了。"
+    },
+    "stream-channel:packages/backend/src/server/api/stream/Connection.ts:368": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/stream/reversi.ts",
+        "packages/backend-next/src/modules/stream/registry.ts",
+        "packages/backend-next/src/platform/posting-stream.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/reversi/matchmaking.test.ts",
+        "packages/backend-next/test/integration/reversi-matchmaking.test.ts",
+        "packages/backend-next/test/helpers/reversi-matchmaking-source.ts",
+        "packages/backend-next/test/fixtures/reversi-matchmaking/manifest.json",
+        "docs/superpowers/compatibility/reversi-matchmaking/README.md",
+        "docs/superpowers/compatibility/reversi-matchmaking/current-evidence.json",
+        "scripts/reversi-matchmaking-contract.test.mjs"
+      ],
+      "evidenceRevision": "222c366984924db6f81e20171245f95d511f80a2",
+      "note": "#471: 固定8e07cf0のliteral endpoint/schema・ReversiService・packer・channelを実HTTP/PG/Redis/WS harnessで13 lifecycleと取消選択後raceの14入力で比較。通常HTTP/openPostingWebSocketの新17件と既存read43件、近傍単体44件、build/typecheck/sync/shippingを確認。招待20秒、TTL NX、最近3分対局再利用、multiple、option合成、招待者の削除済除外/DB順、成立直後cache、invited/matched配送と購読解除を含む。UserLite identity/packMany選択・IdService・Getter・insertOne・HTTP/WS bridgeは明示double。認証/scope/凍結/guest拒否は製品gateで追加検証し、本家Nest全体比較ではない。非待機副作用は診断/終了待機、取消競合の本家非原子的境界を保持。対局中操作・game channelと親192/114全体は未完了。"
     },
     "api:reversi/games": {
       "status": "verified",

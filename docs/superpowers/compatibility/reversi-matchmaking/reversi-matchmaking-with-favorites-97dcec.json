@@ -1,0 +1,18 @@
+{
+  "baseline": "97dcecd0053a46975fb0447f988b8fa972022f1b",
+  "companionRevision": "bfe9a76f7247f9a4f11cad680a1564c6539e6e2c",
+  "scope": "Exact route registration expectation for this feature on the same develop baseline with PR #654 present.",
+  "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "91322ea795691bd94ea0a1f3747db1dad01dfbe7ce429c78798d7a9d08150cc0",
+      "currentSha256": "856bd8df1097d8670ad34557a85d908b8e7f47e08da9cd2a5b762f0ddb1f74ef",
+      "patches": [
+        {
+          "offset": 2951,
+          "previous": "",
+          "insert": "reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations', '/api/"
+        }
+      ]
+    }
+  }
+}

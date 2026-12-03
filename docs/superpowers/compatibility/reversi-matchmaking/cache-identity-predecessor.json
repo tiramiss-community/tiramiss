@@ -1,0 +1,21 @@
+{
+	"baseline": "04906a5fa7ed56d06b23c8b316a62dfb2c3ea0f6",
+	"files": {
+		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": {
+			"previousSha256": "55a69db69fa1952e30a7a1cc71f13149deb8f3d01ac1c796d0c430eed79aa0c8",
+			"currentSha256": "959fe47aa8de77430f56b574aea14d3c335f29b56cd95181245a445b368232f6",
+			"patches": [
+				{
+					"offset": 5137,
+					"previous": "",
+					"insert": "\t\texpect(cache.id).toBe(row.id);\n"
+				},
+				{
+					"offset": 5250,
+					"previous": "\t\t\tuser1: cache.user1.id, user2: cache.user2.id, user1Name: cache.user1.name, user2Name: cache.user2.name,\n",
+					"insert": "\t\t\tid: cache.id, user1: cache.user1.id, user2: cache.user2.id, user1Name: cache.user1.name, user2Name: cache.user2.name,\n"
+				}
+			]
+		}
+	}
+}

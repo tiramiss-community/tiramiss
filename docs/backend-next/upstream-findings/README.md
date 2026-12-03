@@ -69,3 +69,4 @@
 | [UF-025](packages/backend/src/queue/processors/CleanRemoteNotesProcessorService.md) | `queue/processors/CleanRemoteNotesProcessorService.ts` | 候補判定後の参照追加はCASCADE/SET NULL、最小timeout退避は11 rootを飛ばす | 引き継いだ（#515） | 未報告 |
 | [UF-027](packages/backend/src/core/FlashService.md) | `core/FlashService.ts` | Play 複数語検索のパラメーターが最後の語で上書きされる | 引き継いだ（#424） | 未報告 |
 | [UF-028](packages/backend/src/server/api/endpoints/flash/unlike.md) | `server/api/endpoints/flash/unlike.ts` | 同じ like の並行 unlike は削除0件でも count を減らす | 引き継いだ（#424） | 未報告 |
+| [UF-029](packages/backend/src/core/ReversiService.md) | `core/ReversiService.ts` | 招待/ランダム待機のpipelineがZADD拒否を結果配列から検出しない | 引き継いだ（#471、実Redisで比較） | 未報告 |

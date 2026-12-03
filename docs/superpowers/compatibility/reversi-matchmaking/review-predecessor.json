@@ -1,0 +1,98 @@
+{
+	"baseline": "bb440f4e6fd1499b3942300a738f0ffc5ec90603",
+	"files": {
+		"packages/backend-next/test/helpers/reversi-matchmaking-source.ts": {
+			"previousSha256": "0c8ac9887cf68a78fdf1e71a23dedd41556e9b0f789b47ad50995c1a8b269c27",
+			"currentSha256": "973c01ea23d9267beb77a9c61fe589ec3659b4bc02c9ec1188e81a68422fa9a7",
+			"patches": [
+				{
+					"offset": 1537,
+					"previous": "",
+					"insert": "\tconst failures: unknown[] = [];\n"
+				},
+				{
+					"offset": 1642,
+					"previous": "\t\tvoid promise.finally(() => pending.delete(promise));\n",
+					"insert": "\t\tvoid promise.then(() => pending.delete(promise), error => {\n\t\t\tpending.delete(promise);\n\t\t\tfailures.push(error);\n\t\t});\n"
+				},
+				{
+					"offset": 1767,
+					"previous": "",
+					"insert": "\n\tasync function idle() {\n\t\tawait Promise.allSettled([...pending]);\n\t\tif (failures.length) {\n\t\t\tthrow new AggregateError(failures.splice(0), 'source background work failed');\n\t\t}\n\t}\n\n"
+				},
+				{
+					"offset": 8413,
+					"previous": "\t\tidle: () => Promise.all([...pending]),\n",
+					"insert": "\t\tidle,\n"
+				},
+				{
+					"offset": 8574,
+					"previous": "\t\t\tawait closeHttp(server); await subscriber.quit(); await Promise.all([...pending]);\n",
+					"insert": "\t\t\tawait closeHttp(server); await subscriber.quit(); await idle();\n"
+				}
+			]
+		},
+		"packages/backend-next/test/integration/reversi-matchmaking.test.ts": {
+			"previousSha256": "22b518e42f25811228984eb1ae96db653c36bc32e1e60dbd912ce7a50abd39af",
+			"currentSha256": "55a69db69fa1952e30a7a1cc71f13149deb8f3d01ac1c796d0c430eed79aa0c8",
+			"patches": [
+				{
+					"offset": 3105,
+					"previous": "function normalize(value: any): any {\n",
+					"insert": "function normalize(value: any, identities: ReadonlyMap<string, string> = new Map()): any {\n"
+				},
+				{
+					"offset": 3225,
+					"previous": "\t\treturn value.map(normalize);\n",
+					"insert": "\t\treturn value.map(item => normalize(item, identities));\n"
+				},
+				{
+					"offset": 3742,
+					"previous": "\t\t\t\tkey === 'id' && typeof item === 'string' && !userIds.includes(item) ? '<game>' : normalize(item)]));\n",
+					"insert": "\t\t\t\tkey === 'id' && typeof item === 'string' ? identities.get(item) ?? item : normalize(item, identities)]));\n"
+				},
+				{
+					"offset": 5431,
+					"previous": "\t\trows: normalize(rows.map(({ user1: _u1, user2: _u2, ...row }) => row)), caches,\n",
+					"insert": "\t\trows: rows.map(({ user1: _u1, user2: _u2, ...row }) => row), caches,\n"
+				},
+				{
+					"offset": 8930,
+					"previous": "\t\t\t\t\tcase 'stale-and-multiple-invitations':\n",
+					"insert": "\t\t\t\t\tcase 'stale-and-multiple-invitations': {\n"
+				},
+				{
+					"offset": 9088,
+					"previous": "\t\t\t\t\t\tawait call('invitations', {}, 'bob'); break;\n",
+					"insert": "\t\t\t\t\t\tconst repository = resources.dataSource.getRepository(MiUser);\n\t\t\t\t\t\tconst original = repository.findBy.bind(repository);\n\t\t\t\t\t\tconst selections: string[][] = [];\n\t\t\t\t\t\tconst selected = vi.spyOn(repository, 'findBy').mockImplementation(async where => {\n\t\t\t\t\t\t\tconst users = await original(where);\n\t\t\t\t\t\t\tif (users.some(user => user.id === 'alice') && users.some(user => user.id === 'carol')) {\n\t\t\t\t\t\t\t\tselections.push(users.map(user => user.id));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\treturn users;\n\t\t\t\t\t\t});\n\t\t\t\t\t\ttry {\n\t\t\t\t\t\t\tconst response = await call('invitations', {}, 'bob');\n\t\t\t\t\t\t\texpect(selections).toHaveLength(1);\n\t\t\t\t\t\t\texpect(response.body.map((user: { id: string }) => user.id)).toEqual(selections[0]);\n\t\t\t\t\t\t\t// PostgreSQL's unordered selection may differ after WS activity updates.\n\t\t\t\t\t\t\tresponse.body.sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id));\n\t\t\t\t\t\t} finally {\n\t\t\t\t\t\t\tselected.mockRestore();\n\t\t\t\t\t\t}\n\t\t\t\t\t\tbreak;\n\t\t\t\t\t}\n"
+				},
+				{
+					"offset": 11177,
+					"previous": "\t\t\t\tresults.push(normalize({ responses, state: await snapshot(), events: clients.map(client => client.messages.filter(message => message.type === 'channel')) }));\n",
+					"insert": "\t\t\t\tconst state = await snapshot();\n\t\t\t\tconst identities = new Map(state.rows.map((row, index) => [row.id, `game-${index + 1}`]));\n\t\t\t\tresults.push(normalize({ responses, state, events: clients.map(client => client.messages.filter(message => message.type === 'channel')) }, identities));\n"
+				},
+				{
+					"offset": 12747,
+					"previous": "\t\t\t\tresults.push(normalize(result));\n",
+					"insert": "\t\t\t\tconst saved = await resources.dataSource.getRepository(MiReversiGame).find({ order: { id: 'ASC' } });\n\t\t\t\tresults.push(normalize(result, new Map(saved.map((row, index) => [row.id, `game-${index + 1}`]))));\n"
+				},
+				{
+					"offset": 17840,
+					"previous": "",
+					"insert": "\ntest('source background failure is retained until idle and does not escape as an unhandled rejection', async () => {\n\tawait reset();\n\tconst publish = vi.spyOn(resources.redis, 'publish').mockRejectedValueOnce(new Error('source publication unavailable'));\n\ttry {\n\t\texpect((await request(source.server, 'match', { userId: 'bob' })).status).toBe(204);\n\t\tawait new Promise<void>(resolve => setImmediate(resolve));\n\t\tawait expect(source.idle()).rejects.toThrow('source background work failed');\n\t\tawait expect(source.idle()).resolves.toBeUndefined();\n\t} finally {\n\t\tpublish.mockRestore();\n\t}\n});\n\ntest('game normalization distinguishes saved identities and leaves unsaved IDs visible', () => {\n\tconst identities = new Map([['saved-first', 'game-1'], ['saved-second', 'game-2']]);\n\texpect(normalize({ id: 'saved-first' }, identities)).toEqual({ id: 'game-1' });\n\texpect(normalize({ id: 'saved-second' }, identities)).toEqual({ id: 'game-2' });\n\texpect(normalize({ id: 'unsaved' }, identities)).toEqual({ id: 'unsaved' });\n\texpect(normalize({ id: 'saved-first' }, identities)).not.toEqual(normalize({ id: 'saved-second' }, identities));\n});\n\ntest('real Redis ZADD command rejection keeps the pinned pipeline-result behavior', async () => {\n\tconst account = `${database.config.database.database}_zadd`;\n\tawait resources.redis.acl('SETUSER', account, 'on', '>comparison-only', '~*', '&*', '+@all', '-zadd');\n\ttry {\n\t\tfor (const input of [{ userId: 'bob' }, {}]) {\n\t\t\tconst results = [];\n\t\t\tfor (const running of [source.server, server]) {\n\t\t\t\tawait reset();\n\t\t\t\tawait resources.redis.auth(account, 'comparison-only');\n\t\t\t\ttry {\n\t\t\t\t\tconst replies = await resources.redis.pipeline().zadd('reversi:probe', now, 'alice').exec();\n\t\t\t\t\texpect(replies?.[0][0]?.message).toMatch(/NOPERM/);\n\t\t\t\t\tresults.push(await request(running, 'match', input));\n\t\t\t\t\tawait source.idle(); await drainHttpAppWork(app);\n\t\t\t\t\texpect(await resources.redis.zcard('reversi:matchAny')).toBe(0);\n\t\t\t\t\texpect(await resources.redis.zcard('reversi:matchSpecific:bob')).toBe(0);\n\t\t\t\t} finally {\n\t\t\t\t\tawait resources.redis.auth('default', 'comparison-only');\n\t\t\t\t}\n\t\t\t}\n\t\t\texpect(results).toEqual([{ status: 204, body: null }, { status: 204, body: null }]);\n\t\t}\n\t} finally {\n\t\tawait resources.redis.auth('default', 'comparison-only');\n\t\tawait resources.redis.acl('DELUSER', account);\n\t}\n});\n\ntest('real Redis disconnect before matchmaking reads rejects source and product requests', async () => {\n\tconst results = [];\n\tfor (const mode of ['source', 'product'] as const) {\n\t\tawait reset();\n\t\tconst isolated = resources.redis.duplicate({ retryStrategy: () => null, maxRetriesPerRequest: 0, enableOfflineQueue: false, lazyConnect: true });\n\t\tawait isolated.connect();\n\t\tconst clientId = await isolated.call('CLIENT', 'ID') as number;\n\t\tconst isolatedApp = mode === 'product' ? createBackendHttpApp({ ...resources, redis: isolated }, database.config) : null;\n\t\tconst isolatedSource = mode === 'source' ? await openReversiSource(resources.dataSource, isolated, database.config) : null;\n\t\tconst isolatedServer = isolatedSource?.server ?? await listenHttp(isolatedApp!, { port: 0 });\n\t\ttry {\n\t\t\tconst ended = new Promise<void>(resolve => isolated.once('end', resolve));\n\t\t\tawait resources.redis.call('CLIENT', 'KILL', 'ID', clientId);\n\t\t\tawait ended;\n\t\t\tconst response = await request(isolatedServer, 'match', {});\n\t\t\texpect(response.status).toBe(500);\n\t\t\tresults.push(normalize(response));\n\t\t\texpect(await resources.redis.zcard('reversi:matchAny')).toBe(0);\n\t\t} finally {\n\t\t\tisolated.disconnect();\n\t\t\tif (isolatedSource) {\n\t\t\t\tawait isolatedSource.close();\n\t\t\t} else {\n\t\t\t\tawait closeHttp(isolatedServer); await drainHttpAppWork(isolatedApp!);\n\t\t\t}\n\t\t}\n\t}\n\texpect(results[1]).toEqual(results[0]);\n});\n"
+				}
+			]
+		},
+		"scripts/reversi-matchmaking-contract.test.mjs": {
+			"previousSha256": "ebf0c5104664360dccdc1997ee04b7ae0754cd8b126ba290ea0b1596aacd52dc",
+			"currentSha256": "f3bfe2c8d153edc9b725c385ce4cde42cb2248ba04106db15d45e33b7f2dc7d2",
+			"patches": [
+				{
+					"offset": 1272,
+					"previous": "\tconst evidence = JSON.parse(read(directory + 'current-evidence.json'));\n\tfor (const [path, expected] of Object.entries(evidence.inputSha256)) {\n\t\tassert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);\n",
+					"insert": "\tfor (const name of ['current-evidence.json', 'history/r1-current-evidence.json']) {\n\t\tconst evidence = JSON.parse(read(directory + name));\n\t\tfor (const [path, expected] of Object.entries(evidence.inputSha256)) {\n\t\t\tassert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);\n\t\t}\n"
+				}
+			]
+		}
+	}
+}
