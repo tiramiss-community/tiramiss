@@ -25328,6 +25328,28 @@
         "https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L424",
         "https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L585"
       ]
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "implementation-and-readiness-correction",
+      "key": "192-bubble-game",
+      "issueNumber": 528,
+      "stateObserved": "OPEN",
+      "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+      "implementationBaseline": "0a2fa108ec33e23e9312a33a27c399667ffb99f8",
+      "application": "For current selection overlay readiness/readiness_reason/validation onto the matching snapshot unit. Preserve the dated units/parents/counts/nativeDependencies and the formal dependencies. This records local implementation/comparison, not PR publication, merge, Issue closure or completion of #192/#114.",
+      "readiness": "ready",
+      "readiness_reason": "bubble-game/register・rankingを通常HTTPへ接続し、固定本家literal sourceと実PG/Redis/HTTPの28件、seed時刻・認可の近傍単体と既存Entity/route検査を比較した。GET/cache/scope/rateは既存契約を利用でき、#383/#283全体の完了待ちではない。実装と比較は完了、公開・CI/Webレビュー・mergeは別工程。親#192/#114は未完了。",
+      "validation": [
+        "固定時刻seedと実PG/Redis/listening HTTP比較28件PASS。sourceはendpoint/gate/limiterのliteral method、認証解決・policy・UserLiteを明示doubleとする。",
+        "近傍単体79件PASS。既存Entity metadata/count・HTTP route assertionsを含む別実行32件PASS（bubble-game9件は重複）。"
+      ],
+      "audit": "docs/superpowers/compatibility/bubble-game/README.md",
+      "evidence": [
+        "packages/backend-next/test/integration/bubble-game.test.ts",
+        "packages/backend-next/test/unit/bubble-game/public.test.ts",
+        "packages/backend-next/test/package-imports.test.ts"
+      ]
     }
   ]
 }
