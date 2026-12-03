@@ -1,0 +1,22 @@
+{
+  "baseRevision": "00fd99e3349489ebb4ec380e96e58fd3045083f9",
+  "scope": "RegistryItem registration metadata and the expected total entity count. Keep all earlier measured package-import input identities unchanged.",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "090244897b2eb55aff634a3ad679e946f994866b413a3a16fc82b49829871fc0",
+      "currentSha256": "8ca7894ab66c83f3c3b0c2148913a5656af7b056b76f341472c730ec451dafb4",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike } from 'backend-upstream/entities';\n",
+          "insert": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 7151,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(52);\n",
+          "insert": "\tconst registry = source.getMetadata(MiRegistryItem);\n\texpect(registry.tableName).toBe('registry_item');\n\texpect(registry.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');\n\texpect(registry.relations.find(value => value.propertyName === 'user')?.onDelete).toBe('CASCADE');\n\texpect(registry.columns.find(value => value.propertyName === 'value')).toMatchObject({ type: 'jsonb', isNullable: true });\n\texpect(registry.columns.find(value => value.propertyName === 'scope')).toMatchObject({ isArray: true, length: '1024' });\n\texpect(registry.columns.find(value => value.propertyName === 'domain')).toMatchObject({ isNullable: true, length: '512' });\n\texpect(registry.indices.some(value => value.isUnique)).toBe(false);\n\texpect(source.entityMetadatas).toHaveLength(53);\n"
+        }
+      ]
+    }
+  }
+}

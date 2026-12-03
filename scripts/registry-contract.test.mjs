@@ -19,16 +19,18 @@ test('registry observations reproduce the fixed upstream literal methods and sch
 	assert.equal(observations.corpusSha256, hash(readFileSync(new URL('corpus.json', directory))));
 	assert.equal(observations.observations.length, 39);
 });
-const predecessor = JSON.parse(readFileSync(new URL('predecessor.json', directory)));
-for (const [path, binding] of Object.entries(predecessor.files)) {
-	test(`registry additions retain their exact measured predecessor: ${path}`, () => {
-		const bytes = readFileSync(new URL(path, root));
-		const component = projectParallelInput(path, bytes, binding.currentSha256);
-		assert.equal(hash(component), binding.currentSha256);
-		const previous = execFileSync('git', ['show', `${predecessor.baseRevision}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
-		assert.deepEqual(projectRecordedChanges([binding], component, binding.previousSha256), previous);
-		assert.deepEqual(projectParallelInput(path, bytes, binding.previousSha256), previous);
-		const drift = Buffer.concat([bytes, Buffer.from('\n')]);
-		assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
-	});
+for (const filename of ['predecessor.json', 'package-imports-predecessor.json']) {
+	const predecessor = JSON.parse(readFileSync(new URL(filename, directory)));
+	for (const [path, binding] of Object.entries(predecessor.files)) {
+		test(`registry additions retain their exact measured predecessor: ${path}`, () => {
+			const bytes = readFileSync(new URL(path, root));
+			const component = projectParallelInput(path, bytes, binding.currentSha256);
+			assert.equal(hash(component), binding.currentSha256);
+			const previous = execFileSync('git', ['show', `${predecessor.baseRevision}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
+			assert.deepEqual(projectRecordedChanges([binding], component, binding.previousSha256), previous);
+			assert.deepEqual(projectParallelInput(path, bytes, binding.previousSha256), previous);
+			const drift = Buffer.concat([bytes, Buffer.from('\n')]);
+			assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift);
+		});
+	}
 }
