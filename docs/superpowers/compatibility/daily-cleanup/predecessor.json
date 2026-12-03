@@ -192,6 +192,17 @@
 				}
 			]
 		},
+		"packages/backend-next/test/fixtures/queue-runtime-failure.mjs": {
+			"previousSha256": "51a05ead789d32329223070b3ec5b7982c2a90f37bd90392ae4d02f8c444a1b7",
+			"currentSha256": "c880508cf0a0578d516a79a6515ac169b3e92bb76e3a7d8dc2fa4c24e60aa637",
+			"patches": [
+				{
+					"offset": 1922,
+					"previous": "",
+					"insert": "\t\tprocess.send?.({ type: 'fixture-worker-created', queue: worker.name });\n"
+				}
+			]
+		},
 		"packages/backend-next/test/helpers/process.ts": {
 			"previousSha256": "975b2ffacd1f59fa1afc3aaf5f4268c9cb0bdb4557bab9679a46566f546195c6",
 			"currentSha256": "4cb81f6234f26926796c066fccfef5a5d29f05f5bd08b30dc5e330619cb4aede",
@@ -211,6 +222,17 @@
 					"offset": 7669,
 					"previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['cleanRemoteNotes', 'other-owner']);\n",
 					"insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['clean', 'cleanRemoteNotes', 'other-owner']);\n"
+				}
+			]
+		},
+		"packages/backend-next/test/processes/queue-runtime.test.ts": {
+			"previousSha256": "53a066716bcaff1830ec3e20eb8ff53d775e9dc83fe42f48b607e6818d2cdaf0",
+			"currentSha256": "dd858345eb5caf45665671d6761adb4f1280171c1297b3facbc5e5c367dafa83",
+			"patches": [
+				{
+					"offset": 10006,
+					"previous": "\t\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver']));\n",
+					"insert": "\t\t\tconst created = new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-created').map((m: any) => m.queue));\n\t\t\tfor (const name of ['endedPollNotification', 'deliver', 'userWebhookDeliver']) {\n\t\t\t\texpect(created.has(name)).toBe(true);\n\t\t\t}\n\t\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(created);\n"
 				}
 			]
 		},

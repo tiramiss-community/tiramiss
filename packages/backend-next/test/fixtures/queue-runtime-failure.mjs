@@ -48,6 +48,7 @@ if (process.env.QUEUE_RUNTIME_SUPERVISOR === '1' && !role) {
 
 	BullMQQueueManager.prototype.createWorker = async function (...args) {
 		const worker = await createWorker.apply(this, args);
+		process.send?.({ type: 'fixture-worker-created', queue: worker.name });
 		if (mode === 'partial-startup' && worker.name === target) {
 			// Manager readiness observes connections directly, bypassing Worker.waitUntilReady.
 			await worker.waitUntilReady();

@@ -1,0 +1,14 @@
+{
+	"baseRevision": "db2067208faed5c234e104247e24d4cfbea823dc",
+	"runtimeChanged": false,
+	"inputSha256": {
+		"packages/backend-next/test/fixtures/queue-runtime-failure.mjs": "c880508cf0a0578d516a79a6515ac169b3e92bb76e3a7d8dc2fa4c24e60aa637",
+		"packages/backend-next/test/processes/queue-runtime.test.ts": "dd858345eb5caf45665671d6761adb4f1280171c1297b3facbc5e5c367dafa83"
+	},
+	"command": "BACKEND_NEXT_TEST_DB_PORT=55454 BACKEND_NEXT_TEST_REDIS_PORT=56394 pnpm --filter backend-next test:process test/processes/queue-runtime.test.ts test/processes/daily-cleanup.test.ts",
+	"status": "PASS",
+	"exitCode": 0,
+	"testCount": 21,
+	"log": "docs/superpowers/compatibility/daily-cleanup/logs/process-followup.log",
+	"logSha256": "54e1387c898a64762b9041369b1fb4bbb422a080c3ff6c12208bc41caedcdacc"
+}

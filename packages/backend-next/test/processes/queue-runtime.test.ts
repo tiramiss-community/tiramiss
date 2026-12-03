@@ -196,7 +196,11 @@ test.each(['startup-run-fulfilled', 'partial-startup'] as const)('%s prevents re
 			expect(child.messages).toContainEqual({ type: 'fixture-startup-failed', queue: 'deliver' });
 			expect(child.output()).toContain('startup.failed');
 			expect(child.messages.some((m: any) => m.type === 'fixture-connections')).toBe(false);
-			expect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver']));
+			const created = new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-created').map((m: any) => m.queue));
+			for (const name of ['endedPollNotification', 'deliver', 'userWebhookDeliver']) {
+				expect(created.has(name)).toBe(true);
+			}
+			expect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(created);
 		}
 	} finally {
 		await child.close(); await f.control.quit(); await f.file.close();

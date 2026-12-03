@@ -54,3 +54,12 @@ test('daily cleanup worker composition followup binds test-only corrections and 
   if (run.testCount !== null) assert.match(bytes.toString(), /Tests\s+45 passed/);
  }
 });
+
+test('daily cleanup startup process followup observes all opened workers closing', () => {
+ const receipt = JSON.parse(read(directory + 'process-followup.json'));
+ assert.equal(receipt.runtimeChanged, false);
+ assert.equal(receipt.status, 'PASS'); assert.equal(receipt.exitCode, 0); assert.equal(receipt.testCount, 21);
+ for (const [path, expected] of Object.entries(receipt.inputSha256)) assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+ const bytes = read(receipt.log); assert.equal(hash(bytes), receipt.logSha256);
+ assert.match(bytes.toString(), /Tests\s+21 passed/);
+});

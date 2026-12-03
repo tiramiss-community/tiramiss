@@ -1,0 +1,13 @@
+$ vitest run --config vitest.process.config.ts test/processes/queue-runtime.test.ts test/processes/daily-cleanup.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-514/packages/backend-next
+
+(node:916742) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:917574) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  15:40:34
+   Duration  38.83s (tests 93%, transform 4%, import 2%)

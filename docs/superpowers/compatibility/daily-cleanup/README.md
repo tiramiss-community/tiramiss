@@ -44,3 +44,5 @@ chart清掃・remote清掃・Reversi対局本体・他system handlerは本Issue�
 ## CI後のworker組み立てテスト追補
 
 最初のCIは既存のworker登録順を固定した2テストだけが失敗した（6,466成功・1skip）。通常workerの処理は変更せず、登録名とqueueの集合で確認するようにし、systemの正常close後だけdaily drainを待つ単体検証を追加した。[追補の入力と実測](composition-followup.json) にworker組み立て・startup・dailyの45成功とtypecheckを保存する。元の89/48/3件のreceiptは維持する。
+
+次のCIではpartial-startupの固定3queue期待値が、追加されたsystem workerの正常closeを余分と判定した（他180件成功）。fixtureで実際に作成したworkerを観測し、作成集合とclose集合が一致することへ修正した。製品runtimeを変えず、[実process21件の追補](process-followup.json) で通常のstartup failure・runtime failure・停止とdaily drainを再検証した。
