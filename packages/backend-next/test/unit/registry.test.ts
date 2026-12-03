@@ -5,6 +5,7 @@
 import { expect, test } from 'vitest';
 import corpus from '../../../../docs/superpowers/compatibility/registry/corpus.json' with { type: 'json' };
 import source from '../../../../docs/superpowers/compatibility/registry/observations.json' with { type: 'json' };
+import { createRegistryEndpoints } from '../../src/http/registry-api.js';
 import { createRegistry } from '../../src/modules/registry/public.js';
 import { createAccessRequest, InputInvalid } from '../../src/modules/access/public.js';
 import type { RegistryOperation, RegistryRow } from '../../src/modules/registry/public.js';
@@ -85,4 +86,9 @@ test('all registry callbacks reproduce the fixed source sequence, including fail
 		expect(JSON.parse(JSON.stringify(rows)), step.id).toEqual(expected.rows);
 		expect(events, step.id).toEqual(expected.events);
 	}
+});
+
+test('all endpoint access requirements match the fixed upstream metadata', () => {
+	const endpoints = createRegistryEndpoints({ execute: async () => undefined });
+	expect(Object.fromEntries(endpoints.map(endpoint => [endpoint.name.slice('i/registry/'.length), endpoint.access]))).toEqual(source.access);
 });

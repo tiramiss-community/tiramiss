@@ -78,7 +78,7 @@ const validators = Object.fromEntries(registryOperations.map(operation => [opera
 export function createRegistry(ports: RegistryPorts) {
 	return {
 		async execute(operation: RegistryOperation, access: AccessRequest, raw: unknown): Promise<unknown> {
-		const actor = requireCredential(access.credential);
+			const actor = requireCredential(access.credential);
 			access.authorize(await ports.readActor(actor.userId));
 			const params = validators[operation](raw);
 			if (operation === 'scopes-with-domain') {
