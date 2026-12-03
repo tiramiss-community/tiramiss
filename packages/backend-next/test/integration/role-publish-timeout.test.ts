@@ -25,18 +25,45 @@ afterAll(async () => {
 	await database?.close();
 });
 
-test.each(['create', 'update', 'delete'])('%s returns its committed outcome when the pubsub connection stops returning replies', async operation => {
+function observePublish() {
+	const header = Buffer.from('*3\r\n$7\r\npublish\r\n');
+	let tail: Buffer = Buffer.alloc(0);
+	return (chunk: Buffer): boolean => {
+		const bytes = Buffer.concat([tail, chunk]);
+		const found = bytes.includes(header);
+		tail = bytes.subarray(Math.max(0, bytes.length - header.length + 1));
+		return found;
+	};
+}
+
+test('PUBLISH command detection survives every receive boundary and ignores argument text', () => {
+	const command = Buffer.from('*3\r\n$7\r\npublish\r\n$4\r\nhost\r\n$2\r\n{}\r\n');
+	for (let split = 1; split < command.length; split++) {
+		const observe = observePublish();
+		const first = observe(command.subarray(0, split));
+		expect(first || observe(command.subarray(split))).toBe(true);
+	}
+	expect(observePublish()(Buffer.from('*2\r\n$4\r\nPING\r\n$7\r\npublish\r\n'))).toBe(false);
+});
+
+test.each([['create', false], ['update', false], ['delete', false], ['create', true], ['startup failure', false]] as const)('reply-loss proxy handles %s without retained resources (fragmented=%s)', async (operation, fragmented) => {
 	const sockets = new Set<Socket>();
 	let dropped = false;
 	const proxy = createServer(client => {
 		const upstream = createConnection({ host: database.config.redisForPubsub.host ?? '127.0.0.1', port: database.config.redisForPubsub.port ?? 6379 });
 		sockets.add(client);
-			sockets.add(upstream);
+		sockets.add(upstream);
 		let mute = false;
+		const observe = observePublish();
 		client.on('data', bytes => {
-			if (bytes.toString().includes('\r\npublish\r\n')) {
-				mute = true;
-				dropped = true;
+			const buffer = Buffer.from(bytes);
+			const boundary = buffer.toString().indexOf('publish');
+			const pieces = fragmented && boundary >= 0 ? [buffer.subarray(0, boundary + 3), buffer.subarray(boundary + 3)] : [buffer];
+			for (const piece of pieces) {
+				if (observe(piece)) {
+					mute = true;
+					dropped = true;
+				}
 			}
 			upstream.write(bytes);
 		});
@@ -46,7 +73,7 @@ test.each(['create', 'update', 'delete'])('%s returns its committed outcome when
 			}
 		});
 		client.on('error', () => {});
-			upstream.on('error', () => {});
+		upstream.on('error', () => {});
 		client.on('close', () => {
 				upstream.destroy();
 				sockets.delete(client);
@@ -57,10 +84,15 @@ test.each(['create', 'update', 'delete'])('%s returns its committed outcome when
 			});
 	});
 	await new Promise<void>(resolve => proxy.listen(0, '127.0.0.1', resolve));
-	const resources = await connectResources({ ...database.config, redisForPubsub: { ...database.config.redisForPubsub, port: (proxy.address() as { port: number }).port }, processes: { ...database.config.processes, startupTimeoutMs: 500 } }, createLogger('test', () => {}));
+	let resources: Awaited<ReturnType<typeof connectResources>> | undefined;
 	let pending: Promise<Response> | undefined;
 	let server: Server | undefined;
 	try {
+		if (operation === 'startup failure') {
+			await expect(connectResources({ ...database.config, database: { ...database.config.database, port: 1 } }, createLogger('test', () => {}))).rejects.toThrow();
+			return;
+		}
+		resources = await connectResources({ ...database.config, redisForPubsub: { ...database.config.redisForPubsub, port: (proxy.address() as { port: number }).port }, processes: { ...database.config.processes, startupTimeoutMs: 500 } }, createLogger('test', () => {}));
 		for (const entity of [MiAccessToken, MiApp, MiRoleAssignment, MiModerationLog, MiRole, MiUser, MiMeta]) {
 			await resources.dataSource.getRepository(entity).deleteAll();
 		}
@@ -92,15 +124,19 @@ test.each(['create', 'update', 'delete'])('%s returns its committed outcome when
 		expect(invalidation).toHaveBeenCalledTimes(1);
 		expect(await resources.failure).toMatchObject({ code: 'ROLE_PUBLISHER_ENDED' });
 	} finally {
-		await resources.close();
-		await pending;
-		if (server) {
-			await closeHttp(server);
+		try {
+			await resources?.close();
+			await pending;
+			if (server) {
+				await closeHttp(server);
+			}
+			await vi.waitFor(() => expect(sockets.size).toBe(0));
+		} finally {
+			for (const socket of sockets) {
+				socket.destroy();
+			}
+			await new Promise<void>(resolve => proxy.close(() => resolve()));
+			expect(proxy.listening).toBe(false);
 		}
-		await vi.waitFor(() => expect(sockets.size).toBe(0));
-		for (const socket of sockets) {
-			socket.destroy();
-		}
-		await new Promise<void>(resolve => proxy.close(() => resolve()));
 	}
 });

@@ -49,3 +49,5 @@ node scripts/check-shipping.mjs --base bf8bf47206
 `role-publish-timeout.test.ts` は実 Redis への TCP proxy を使い、接続確認後の PUBLISH の返信だけを破棄する。listening HTTP の作成・更新・削除が期限後も200/204を返し、確定した Role/監査が一度だけ残ること、自プロセスの無効化が行われること、既存の接続喪失診断と全 proxy socket の解放を確認する。修正前は3操作とも2秒後も pending であった。正常な停止・初期接続の近傍回帰は `resources.test.ts` も実行する。
 
 実測: 新規4件（primary1・timeout3）PASS、既存 resources/Role CRUD と合わせ43件/4 files PASS、build/typecheck と変更 lint、unit209件/17 files、既存Role acceptance65件、子プロセス接続寿命13件も PASS。合意した shared inventory baseline `10d9d17619` は通常 merge し、entity:role と entity:reversi_game はその既存 #295/#471 の共通行を維持する。#414 の3 API と CRUD event/audit の責務行だけを今回の根拠へ結ぶ。
+
+Web追補のproxyを、接続ごとの有限なRESP PUBLISHヘッダー断片の蓄積へ修正した。すべての受信分割位置とPUBLISHを引数とする別コマンドを検査し、実HTTPの分割受信ケースも追加した。connectResourcesの起動失敗を含むtry/finallyでproxyを必ず解放する。proxy近傍6件・型検査・変更lintがPASS。製品コードと既存runtime測定は変更していない。
