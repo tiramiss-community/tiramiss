@@ -216,7 +216,7 @@
 		},
 		"packages/backend-next/test/unit/composition/queue-workers.test.ts": {
 			"previousSha256": "150613d3709159220267a498b7e1ffe678cf2e411bb403a858b3fc15c0a589b4",
-			"currentSha256": "67386b41d97ed65b9dc10f967e64ba82f560af480793254e96a4f1d22eb0eaa4",
+			"currentSha256": "fe10b631e498a57d30291a2de4696d4bd1cbb15748d8e1f8b41dd1c73d4c0084",
 			"patches": [
 				{
 					"offset": 616,
@@ -251,7 +251,7 @@
 				{
 					"offset": 7590,
 					"previous": "",
-					"insert": "\n\ntest('stop waits for daily cleanup drain after the system worker closes', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tlet release!: () => void;\n\tstate.cleanupIdle.mockImplementationOnce(async () => {\n\t\tawait new Promise<void>(resolve => {\n\t\t\trelease = resolve;\n\t\t});\n\t});\n\tlet stopped = false;\n\tconst pending = stop().then(() => {\n\t\tstopped = true;\n\t});\n\tawait vi.waitFor(() => expect(state.cleanupIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\tawait pending;\n\texpect(stopped).toBe(true);\n});\n\ntest('failed system worker close does not drain cleanup against an active handler', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tstate.closed.delete('system');\n\tstate.stop.mockRejectedValueOnce(new Error('system close'));\n\tawait expect(stop()).rejects.toBeInstanceOf(AggregateError);\n\texpect(state.cleanupIdle).not.toHaveBeenCalled();\n});\n"
+					"insert": "\ntest('stop waits for daily cleanup drain after the system worker closes', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tlet release!: () => void;\n\tstate.cleanupIdle.mockImplementationOnce(async () => {\n\t\tawait new Promise<void>(resolve => {\n\t\t\trelease = resolve;\n\t\t});\n\t});\n\tlet stopped = false;\n\tconst pending = stop().then(() => {\n\t\tstopped = true;\n\t});\n\tawait vi.waitFor(() => expect(state.cleanupIdle).toHaveBeenCalledOnce());\n\texpect(stopped).toBe(false);\n\trelease();\n\tawait pending;\n\texpect(stopped).toBe(true);\n});\n\ntest('failed system worker close does not drain cleanup against an active handler', async () => {\n\tconst stop = await startQueueWorkers(resources, testConfig(), () => {});\n\tstate.closed.delete('system');\n\tstate.stop.mockRejectedValueOnce(new Error('system close'));\n\tawait expect(stop()).rejects.toBeInstanceOf(AggregateError);\n\texpect(state.cleanupIdle).not.toHaveBeenCalled();\n});\n"
 				}
 			]
 		},

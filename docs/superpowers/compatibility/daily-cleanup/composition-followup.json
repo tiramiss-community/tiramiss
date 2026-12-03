@@ -2,7 +2,7 @@
 	"baseRevision": "743425cb42db3cf9aacd803405384eabcce023d1",
 	"runtimeChanged": false,
 	"inputSha256": {
-		"packages/backend-next/test/unit/composition/queue-workers.test.ts": "67386b41d97ed65b9dc10f967e64ba82f560af480793254e96a4f1d22eb0eaa4",
+		"packages/backend-next/test/unit/composition/queue-workers.test.ts": "fe10b631e498a57d30291a2de4696d4bd1cbb15748d8e1f8b41dd1c73d4c0084",
 		"packages/backend-next/test/unit/worker-startup.test.ts": "bfa8f1156af52e878c66f9e0d0d1d47fe8593bce1dace831c3a402fe05a760ed"
 	},
 	"runs": [
@@ -12,7 +12,7 @@
 			"exitCode": 0,
 			"testCount": 45,
 			"log": "docs/superpowers/compatibility/daily-cleanup/logs/composition-followup.log",
-			"logSha256": "b66add6d3cc5bbf6b700b2a85c9356fedf218302df56d4df7056f47164be2635"
+			"logSha256": "93c10acc26ae8818732fed9ec1d1a2d68959bed5c5d3644f2cc450d007012dae"
 		},
 		{
 			"name": "typecheck-followup",

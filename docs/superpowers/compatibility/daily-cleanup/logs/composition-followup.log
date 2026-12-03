@@ -5,5 +5,5 @@ $ vitest run --config vitest.config.ts test/unit/composition/queue-workers.test.
 
  Test Files  3 passed (3)
       Tests  45 passed (45)
-   Start at  15:28:11
-   Duration  3.35s (import 47%, transform 33%, tests 20%, worker 1%)
+   Start at  15:29:24
+   Duration  2.71s (import 47%, transform 30%, tests 23%, worker 1%)

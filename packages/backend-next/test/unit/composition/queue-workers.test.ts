@@ -145,7 +145,6 @@ test.each([
 	await stop();
 });
 
-
 test('stop waits for daily cleanup drain after the system worker closes', async () => {
 	const stop = await startQueueWorkers(resources, testConfig(), () => {});
 	let release!: () => void;
