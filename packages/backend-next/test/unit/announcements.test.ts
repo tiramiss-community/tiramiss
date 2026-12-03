@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { createAnnouncementPublisher } from '../../src/platform/announcement-publisher.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createAccessRequest } from '../../src/modules/access/public.js';
 import { createAnnouncements, renderAnnouncement } from '../../src/modules/announcement/public.js';
 import publishObservations from '../../../../docs/superpowers/compatibility/announcements/publish-observations.json' with { type: 'json' };

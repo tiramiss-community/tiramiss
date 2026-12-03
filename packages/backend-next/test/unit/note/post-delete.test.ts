@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createNotePostDelete } from '../../../src/platform/note-post-delete.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 test('accepted deletion work begins before DELETE and is drained even when it fails', async () => {
 	let complete!: () => void;
 	const blocked = new Promise<void>(resolve => {

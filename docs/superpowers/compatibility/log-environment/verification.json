@@ -1,0 +1,117 @@
+{
+  "baseRevision": "6a8fba2ff88d5d6c90109568f177d6db4a5aeec4",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "issueComplete": false,
+  "upstreamFullServerMeasured": false,
+  "productReleaseApproved": false,
+  "inputSha256": {
+    "docs/superpowers/compatibility/log-environment/README.md": "9fb6aac79b44395073ec04143573cb23ab601629d134aa56050e2411173675c3",
+    "docs/superpowers/compatibility/log-environment/predecessor.json": "0b84f6d9644df3057464d76d341b8e9a274bda5b7be88d67623d832e2ac59d34",
+    "packages/backend-next/src/platform/logger.ts": "78746aae4d84492d59448cc3f9a0a699ce5c51ee8bcabbdcd8a640220898b3da",
+    "packages/backend-next/test/fixtures/log-environment/env.ts.txt": "110cc45d73e417af1074a25b5be877093c9f63bab3e8dde0515bafc4f00751d6",
+    "packages/backend-next/test/fixtures/log-environment/manifest.json": "d39270e94e209713141674f1b932c2627ff36fa91937523cca487c841eda3994",
+    "packages/backend-next/test/fixtures/log-thresholds/LogManager.ts.txt": "fdc6c898791b76f3f7d53d5a25ba61f6de83d4fc3f434db7c9ce3643ea030bd6",
+    "packages/backend-next/test/fixtures/log-thresholds/manifest.json": "1363d995ebb2bd98ecfa1171828cfc81d4f62c2e58e0abdb653fb46ba4b43a7b",
+    "packages/backend-next/test/helpers/log-environment-source.ts": "2ea2ca58a9bd473c0aca893b19e0ae19f58eddc6f92a78296a05857a7e548212",
+    "packages/backend-next/test/helpers/logger.ts": "6d4dc905ffe205883e13067628b998ae1dd7eb4e699f3e560d558f3669282187",
+    "packages/backend-next/test/helpers/process.ts": "c7fe25789bfafe6dcee8a2b3c431b5335cb7ea4eff1fe4fabf25d0b1754aad6e",
+    "packages/backend-next/test/processes/log-environment.test.ts": "bc90dcca546e520efbcd54d2bcb68755ff6019544075a707d2479104805762a2",
+    "packages/backend-next/test/processes/worker-logging.test.ts": "17b9cb34b6f7ee983eafdcabde362a44ef0a1e6fea96f91c6f4a5a6f2a7480c6",
+    "packages/backend-next/test/unit/announcements.test.ts": "d5f1b707ef3231274f3680e821acf8b85fc56bdf7492c3565766119b312ffd9a",
+    "packages/backend-next/test/unit/drive/folder-drain.test.ts": "3072c85833d20d75fe81973181fff7eacf6feeed82821794b642b28f1dea4982",
+    "packages/backend-next/test/unit/federation/actor-instance-registration.test.ts": "88d2a712957f481d2a3d7e0d5e038ad23c3cb5d0b04bd3d8b9144a6b87e777d5",
+    "packages/backend-next/test/unit/federation/user-hashtags.test.ts": "72f65b6e66caaff5d60357ef4d238dcfa2871e0efc51fd56f47199f9f8811b61",
+    "packages/backend-next/test/unit/federation/webfinger-api.test.ts": "fbd13b8cd18c24e16f67e19f3a8fd5a0974f670e74b7316257c1249e9022a588",
+    "packages/backend-next/test/unit/job-queue/clean-remote-notes.test.ts": "b0d50e1716be45a522582d9e8c3d7a3b5513e145b74b3af833e202a879625b4e",
+    "packages/backend-next/test/unit/job-queue/deliver.test.ts": "cf0c93a984c0c254ac9a513b58d434a821462293cf9761739cc3fd5f7945a91b",
+    "packages/backend-next/test/unit/job-queue/ended-poll-notification.test.ts": "d7d7e40ba5358af0ec63acc1ebdcf223889067530782ffe97e82e657b925d653",
+    "packages/backend-next/test/unit/job-queue/runtime.test.ts": "0644868097d4512bfa874b8451d1ae33a1d273ff70790f7ba5d495ab87a176a3",
+    "packages/backend-next/test/unit/job-queue/user-webhook.test.ts": "59053f32370d4a34a2d603a4eeb8aebb7e8df6d5fd6ef9cf9f3687634b114610",
+    "packages/backend-next/test/unit/job-queue/worker-logging-source.test.ts": "d54477d7f44c1dfc47ff044f1b917abc26027da752c31f6d4cda35f9b768d543",
+    "packages/backend-next/test/unit/log-environment.test.ts": "786602a1aaa97a9a35772ed818ac75846300803b3d6471518f6c952c4f88dfa4",
+    "packages/backend-next/test/unit/log-thresholds-source.test.ts": "acd191e0c1df764435c1f484e3647f0fafba4e4ba24217576d8cf094377e9112",
+    "packages/backend-next/test/unit/logger.test.ts": "67dadc947e721881f192cfb3ea6b2910f12eb68578fc035e9069d4e635e409f9",
+    "packages/backend-next/test/unit/note/create-api.test.ts": "d47b649956ed028182771cd52dfa09b089e3252020831a9970a088be61a36a9d",
+    "packages/backend-next/test/unit/note/create-note.test.ts": "3614d8b8a363d035cda02be3dc961b94f694528cbbafe15c0a2117a2f888c535",
+    "packages/backend-next/test/unit/note/hashtags.test.ts": "26d92876006cae9d5c57e63ec51a7e1b73055ad2d052e347d64a0dc3591453d0",
+    "packages/backend-next/test/unit/note/post-delete.test.ts": "9cd8bb3e5d96276975e11a2a2d977a7a0a2d8390efeda1a572a9c4437088a8a5",
+    "packages/backend-next/test/unit/note/post-save.test.ts": "b8ce62471155080246b0aea25cdd944d1081a2c967445400d3b3b84d9ba63b8d",
+    "packages/backend-next/test/unit/search-index.test.ts": "855bda710e450ef37face6e8835ac0605392dff0b4d1770121b0e23c0616d27b",
+    "scripts/compatibility-inputs/log-environment.json": "e517cdfa52e2fc11cc72c9082fd933b4bf8c11bca4017f46f85c752b07179a67",
+    "scripts/log-environment-contract.test.mjs": "c1d5941cb5a6cef14e5c188b9edc6d6a62e01d2da09cc0ce9409be57bc65c746"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-environment/logs/build.txt",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-environment/logs/typecheck.txt",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "environment",
+      "command": "pnpm --filter backend-next test test/unit/log-environment.test.ts",
+      "exitCode": 0,
+      "testCount": 253,
+      "log": "docs/superpowers/compatibility/log-environment/logs/environment.txt",
+      "logSha256": "74d43a7c140c3f99d9b8b56c46d5b530509918eb80c7accbc74b0d4e4332b3d5"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test",
+      "exitCode": 0,
+      "testCount": 7000,
+      "log": "docs/superpowers/compatibility/log-environment/logs/unit.txt",
+      "logSha256": "ed4c1482eafcee1131ea977d39a314e9e4ea9a11c168bad73e250bf9ad3e3a22"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55588 BACKEND_NEXT_TEST_REDIS_PORT=56588 pnpm --filter backend-next test:process test/processes/log-environment.test.ts test/processes/log-thresholds.test.ts test/processes/worker-logging.test.ts",
+      "exitCode": 0,
+      "testCount": 23,
+      "log": "docs/superpowers/compatibility/log-environment/logs/process.txt",
+      "logSha256": "154e529666af87b4e73661898a1944a9c3b8c3569381ab8b7f1dafa9e6dc68df"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 6a8fba2ff88d5d6c90109568f177d6db4a5aeec4",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/log-environment/logs/shipping.txt",
+      "logSha256": "e8807453654f90d03c2a8a88d4afd5d6d24e4d7af6b69551c0b6268d826a83fc"
+    }
+  ],
+  "limits": [
+    "Source executes actual pinned env.ts and LogManager.write with normalization/time/process doubles.",
+    "Domain names remain existing backend-next process roles.",
+    "Full unit suite skips optional page source reexecution without BACKEND_NEXT_UPSTREAM_PATH.",
+    "Final brace-only formatting of log-environment.test.ts was checked by the separate environment run and shipping run after the full unit run."
+  ],
+  "initialFailures": {
+    "environmentRegression": {
+      "failed": 131,
+      "passed": 122,
+      "total": 253
+    },
+    "consumerMigration": {
+      "failed": 17,
+      "passed": 6983,
+      "skipped": 1,
+      "reason": "Diagnostic tests needed explicit development logger environment."
+    },
+    "processRegression": {
+      "failed": 1,
+      "passed": 22,
+      "reason": "Existing delivery fixture exceeded its one-second shutdown budget under concurrent unit load; test budget changed to five seconds."
+    }
+  }
+}

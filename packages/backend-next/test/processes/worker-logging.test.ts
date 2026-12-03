@@ -64,10 +64,10 @@ function logs(child: ReturnType<typeof launch>): Record<string, unknown>[] {
 }
 
 test.each([
-	['deliver', 'retry', 'test'], ['userWebhookDeliver', 'retry', 'test'], ['deliver', 'terminal', 'test'], ['userWebhookDeliver', 'terminal', 'test'], ['userWebhookDeliver', 'retry', 'production'],
+	['deliver', 'retry', 'development'], ['userWebhookDeliver', 'retry', 'development'], ['deliver', 'terminal', 'development'], ['userWebhookDeliver', 'terminal', 'development'], ['userWebhookDeliver', 'retry', 'production'],
 ] as const)('normal %s worker records every %s attempt with NODE_ENV=%s and preserves the queue result', async (name, mode, env) => {
 	const prefix = `worker-logs-${randomUUID()}`;
-	const config = { ...database.config, outboundHttp: { ...database.config.outboundHttp, allowedPrivateNetworks: ['127.0.0.1/32'] }, http: { port: await freePort() }, redisForJobQueue: { ...database.config.redisForJobQueue, prefix } };
+	const config = { ...database.config, processes: { ...database.config.processes, shutdownTimeoutMs: 5000 }, outboundHttp: { ...database.config.outboundHttp, allowedPrivateNetworks: ['127.0.0.1/32'] }, http: { port: await freePort() }, redisForJobQueue: { ...database.config.redisForJobQueue, prefix } };
 	const file = await configuration(config);
 	const queue = new Queue(name, baseQueueOptions(config.redisForJobQueue, name, 5000));
 	const child = launch('built/entrypoints/worker.js', file.path, { NODE_ENV: env });

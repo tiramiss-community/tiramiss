@@ -43,12 +43,21 @@ export function createLogger(
 		process.stdout.write(`${line}\n`);
 	},
 	configuration: LoggingConfig = {},
+	environment: NodeJS.ProcessEnv = process.env,
 ): Logger & Required<Pick<Logger, 'debug' | 'warn'>> & { configure(config?: LoggingConfig): void } {
+	const quiet = Boolean(environment.MK_QUIET) || environment.NODE_ENV === 'test';
+	const verbose = Boolean(environment.MK_VERBOSE);
 	let configuredLevel = configuration.level;
 	let domains = Object.entries(configuration.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
-	const threshold = (): LogLevelSetting => domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]
-		?? configuredLevel ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug');
+	const threshold = (): LogLevelSetting => {
+		const minimum = domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]
+			?? configuredLevel ?? (environment.NODE_ENV === 'production' ? 'info' : 'debug');
+		return minimum === 'off' || !verbose ? minimum : 'debug';
+	};
 	const emit = (level: keyof typeof levelOrder, event: string, fields: Record<string, unknown> = {}) => {
+		if (quiet) {
+			return;
+		}
 		const minimum = threshold();
 		if (minimum === 'off' || levelOrder[level] < levelOrder[minimum]) {
 			return;

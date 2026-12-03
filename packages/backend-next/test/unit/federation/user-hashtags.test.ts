@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { planUserHashtags } from '../../../src/modules/federation/user-hashtags.js';
 import { createUserHashtags } from '../../../src/composition/user-hashtags.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import type { UserHashtagChange } from '../../../src/modules/federation/user-hashtags.js';
 const source = JSON.parse(readFileSync(new URL('../../../../../docs/superpowers/compatibility/note/hashtag/source-observations.json', import.meta.url), 'utf8'));
 const profiles: {

@@ -57,7 +57,8 @@ export async function configuration(config: RuntimeConfig) {
 }
 export function launch(entrypoint: string, configPath: string, extraEnv: NodeJS.ProcessEnv = {}) {
 	const child = fork(resolve(entrypoint), [], {
-		env: { ...process.env, MISSKEY_CONFIG_YML: configPath, ...extraEnv },
+		// Log assertions need an explicit non-quiet environment; callers can still test NODE_ENV=test.
+		env: { ...process.env, NODE_ENV: 'development', MISSKEY_CONFIG_YML: configPath, ...extraEnv },
 		stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
 	});
 	let output = '';

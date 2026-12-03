@@ -9,7 +9,7 @@ import {
 	createPollEndedProcessor, ENDED_POLL_NOTIFICATION, parsePollEndedJob, pollEndedJobOptions,
 } from '../../../src/platform/job-queue/ended-poll-notification.js';
 import { createNotePostSaveWork } from '../../../src/platform/note-post-save.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import type { RedisConfig } from '../../../src/config/types.js';
 
 const recorded = JSON.parse(readFileSync(new URL('../../../../../docs/superpowers/compatibility/poll-ended/job-cases.json', import.meta.url), 'utf8')) as {

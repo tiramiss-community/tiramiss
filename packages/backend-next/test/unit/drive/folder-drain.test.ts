@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createDriveFolderPublisher } from '../../../src/platform/drive-folder-publisher.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 test('publication starts without waiting and idle settles only after the accepted send', async () => {
 	let release!: () => void;
 	const sending = new Promise<void>(resolve => {

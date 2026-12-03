@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createSearchIndex } from '../../src/platform/search-index.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { gate, searchGateway } from '../helpers/search-gateway.js';
 const note = { id: 'n', userId: 'a', userHost: null, text: 'hello', cw: null, channelId: null, tags: [], visibility: 'public' };
 

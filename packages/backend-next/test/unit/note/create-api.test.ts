@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createNoteCreateApi } from '../../../src/http/note-create-api.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 
 function setup(createNote: (render: (noteId: string, viewerId: string) => Promise<unknown>) => Promise<unknown>) {
 	const logs: Record<string, unknown>[] = [];

@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createActorInstanceRegistration } from '../../../src/composition/actor-instance-registration.js';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;

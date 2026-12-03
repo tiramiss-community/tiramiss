@@ -1,0 +1,16 @@
+$ vitest run --config vitest.process.config.ts test/processes/log-environment.test.ts test/processes/log-thresholds.test.ts test/processes/worker-logging.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-578-logging/packages/backend-next
+
+(node:1052010) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1052994) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1053883) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  19:57:36
+   Duration  37.89s (tests 91%, transform 5%, import 4%)
+

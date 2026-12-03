@@ -5,7 +5,7 @@
 import { EventEmitter } from 'node:events';
 import { BullMQQueueManager } from '@mokurokujs/bullmq-adapter';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createLogger } from '../../../src/platform/logger.js';
+import { createTestLogger as createLogger } from '../../helpers/logger.js';
 import { createBusinessJobDefinitions, createBusinessJobProducers } from '../../../src/platform/job-queue/business-jobs.js';
 import { createBusinessJobRuntime } from '../../../src/platform/job-queue/runtime.js';
 import type { Worker } from 'bullmq';

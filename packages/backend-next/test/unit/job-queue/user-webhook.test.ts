@@ -54,7 +54,7 @@ test.each([[400, true], [408, true], [429, false], [500, false]] as const)('HTTP
 
 test('failed attempts are logged without the job secret or body', async () => {
 	const { createUserWebhookJobProcessor, userWebhookJob } = await import('../../../src/platform/job-queue/user-webhook.js');
-	const { createLogger } = await import('../../../src/platform/logger.js');
+	const { createTestLogger: createLogger } = await import('../../helpers/logger.js');
 	const lines: string[] = [];
 	const process = createUserWebhookJobProcessor(async () => {
 		throw new Error('failure');
@@ -77,7 +77,7 @@ test('diagnostics for a malformed saved payload preserve the processor error', a
 
 test.each(['private-secret', { message: 'private-secret' }])('non-Error failures are classified without serializing the thrown value', async failure => {
 	const { createUserWebhookJobProcessor } = await import('../../../src/platform/job-queue/user-webhook.js');
-	const { createLogger } = await import('../../../src/platform/logger.js');
+	const { createTestLogger: createLogger } = await import('../../helpers/logger.js');
 	const lines: string[] = [];
 	const processor = createUserWebhookJobProcessor(async () => {
 		throw failure;
