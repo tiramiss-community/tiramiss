@@ -29,3 +29,7 @@ The measured development environment used Node 24.17.0, borrowed existing depend
 - Existing TCP/Unix listen, Unix permissions, EADDRINUSE and missing-parent errors are exercised unchanged. The full upstream startup diagnostic/exit comparison and Supervisor/listen-failure observation are still unverified.
 - Source measurements use a stable explicit Meta setting. The new code retains the existing standalone adapters' current cached-Meta lookup at relevant redirects; launch-time hook installation versus settings refresh is not proven equivalent.
 - No whole-server route-order, full-server upstream HTTP/PG, migrations, or full product completion claim is made. The issue, parent and whole backend remain incomplete.
+
+## Historical input preservation
+
+`predecessor.json` and its registry descriptor reverse only this delivery's recorded changes. The two AP adapter files also pass through a narrow exact-current check before the older alias/featured readers receive their predecessors. Stale historical bytes and unknown drift are rejected; existing receipt bytes are unchanged. The four new contract checks and three selected pre-existing historical-reader checks pass. An initial broad contract run exposed the missing reader boundary before this integration; it is retained as a superseded failure, with a full post-fix root run left to the integrating parent/CI.

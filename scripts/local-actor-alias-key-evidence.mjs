@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { projectServerHttpAdapter } from './server-http-predecessor.mjs';
 import { projectWorkerLoggingInput } from './worker-logging-evidence.mjs';
 import { projectNoteChartsInput } from './note-charts-evidence.mjs';
 import assert from 'node:assert/strict';
@@ -41,7 +42,7 @@ function record(readFile) {
 
 export function validateAliasKeySuccessor(value = record(read), rawRead = read, optional = optionalRead) {
  return scopedEvidenceValidation(validateAliasKeySuccessor, value, rawRead, optional, (rawRead, optional) => {
- const readFile = path => readPreOutbox(path, undefined, rawRead, optional);
+ const readFile = path => projectServerHttpAdapter(path, readPreOutbox(path, undefined, rawRead, optional));
  assert.equal(sha(Buffer.from(JSON.stringify(value, null, 2) + '\n')), seal, 'alias-key successor record seal');
  assert.deepEqual(Object.keys(value.files), successorFiles, 'alias-key finite subset');
  assert.equal(value.implementationCommit, '43e72c7b6f1394fe6685eeca2ff368a6bd641d6f');
@@ -92,7 +93,7 @@ function predecessorBytes(value, path, readFile = read) {
 // All other paths (including corpora and receipts) remain ordinary live reads.
 export function readPreAliasKey(path, encoding, rawRead = read) {
  return withEvidenceRequestedPath(path, () => {
- const readFile = path => readPreOutbox(path, undefined, rawRead);
+ const readFile = path => projectServerHttpAdapter(path, readPreOutbox(path, undefined, rawRead));
  if (!successorFiles.includes(path)) {
   const bytes = projectUserMemoEntityInput(path, projectNoteChartsInput(path, projectWorkerLoggingInput(path, readFile(path), rawRead)));
   return encoding ? bytes.toString(encoding) : bytes;

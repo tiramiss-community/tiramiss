@@ -7531,6 +7531,146 @@
       ],
       "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
       "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
+    },
+    "config:disableHsts": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "meta-setting:allowExternalApRedirect": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "responsibility:web-wellknown-nodeinfo:10": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "responsibility:web-wellknown-nodeinfo:11": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "responsibility:web-wellknown-nodeinfo:13": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "responsibility:web-wellknown-nodeinfo:14": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
+    },
+    "service:ServerService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/server-headers.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/config/types.ts",
+        "packages/backend-next/src/processes/http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/http/server-headers.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/unit/config.test.ts",
+        "packages/backend-next/test/unit/http/api-ip-log.test.ts",
+        "packages/backend-next/test/unit/http-listen.test.ts",
+        "docs/superpowers/compatibility/server-http/README.md"
+      ],
+      "evidenceRevision": "c6b4ce5781d86043b55b23dd4522fb530164ed2e",
+      "note": "#563 partial: 固定ServerService HSTS/redirect hookの25実HTTP比較と設定・通常composition・既存trustProxy/listenを限定検証。#400依存の通常/embed X-Frame-Options・client fallback優先順位、全起動失敗診断、Meta更新時点の比較は未完了。親#196/#114を閉じない。"
     }
   }
 }
