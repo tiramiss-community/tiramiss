@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createReversiPlayRuntime } from './reversi-play.js';
 import { createReversiSetup } from '../modules/reversi/setup.js';
 import { renderReversi } from '../modules/reversi/read.js';
 import { createReversiStore } from '../platform/database/reversi-read.js';
@@ -46,6 +47,7 @@ export function createReversiSetupStream(resources: RuntimeResources, config: Ru
 			timers.add(timer);
 		},
 	});
+	const play = createReversiPlayRuntime(resources, config, background);
 	return {
 		command(gameId: string, userId: string, type: string, body: unknown) {
 			if (closing) {
@@ -56,6 +58,13 @@ export function createReversiSetupStream(resources: RuntimeResources, config: Ru
 			} else if (type === 'updateSettings' && body && typeof body === 'object' && !Array.isArray(body)) {
 				const { key, value } = body as Record<string, unknown>;
 				background(operations.updateSettings(gameId, userId, key, value));
+			} else if (type === 'putStone' && body && typeof body === 'object' && !Array.isArray(body)) {
+				const { pos, id } = body as Record<string, unknown>;
+				if (typeof pos === 'number' && typeof id === 'string') {
+					background(play.operations.putStone(gameId, userId, pos, id));
+				}
+			} else if (type === 'claimTimeIsUp') {
+				background(play.operations.claimTimeIsUp(gameId));
 			} else if (type === 'cancel') {
 				background(operations.cancel(gameId, userId));
 			}
@@ -69,7 +78,7 @@ export function createReversiSetupStream(resources: RuntimeResources, config: Ru
 			while (pending.size) {
 				await Promise.all([...pending]);
 			}
-			await reader.idle();
+			await Promise.all([reader.idle(), play.idle()]);
 		},
 	};
 }

@@ -13,5 +13,9 @@
 		"packages/misskey-reversi/src/index.ts": "b43c225d7372d3f75f632d78b62850d2c564a76e4b6ac9a9aadeb4ab13f08a88",
 		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
 		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718"
+	},
+	"surrender": {
+		"path": "packages/backend/src/server/api/endpoints/reversi/surrender.ts",
+		"sha256": "bd6571f7bb5ecefe27cd4c524064237400837bdb2919c91a06b3c2ecce4af214"
 	}
 }

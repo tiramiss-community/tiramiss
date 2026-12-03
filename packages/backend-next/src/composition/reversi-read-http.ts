@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createReversiPlayRuntime } from './reversi-play.js';
+import { ReversiSurrenderError } from '../modules/reversi/play.js';
 import { createReversiMatchmaking } from '../modules/reversi/matchmaking.js';
 import { createReversiReader, renderReversi } from '../modules/reversi/read.js';
 import { createReversiMatchmakingStore } from '../platform/database/reversi-matchmaking.js';
@@ -39,14 +41,32 @@ export function createReversiHttp(resources: Pick<RuntimeResources, 'dataSource'
 			void work.finally(() => pending.delete(work));
 		},
 	});
+	const play = createReversiPlayRuntime(resources, config, work => {
+		const safe = work.catch(error => {
+			try {
+				resources.logger.error('reversi.operation-failed', { error });
+			} catch {
+				// Preserve accepted work when diagnostics fail.
+			}
+		});
+		pending.add(safe);
+		void safe.finally(() => pending.delete(safe));
+	});
 	return {
 		app: createApiEndpoints({
 			authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),
-			endpoints: [...createReversiEndpoints(createReversiReader(store.ports)), ...createReversiMatchmakingEndpoints(matchmaking)],
+			endpoints: [...createReversiEndpoints(createReversiReader(store.ports)), ...createReversiMatchmakingEndpoints(matchmaking), {
+				name: 'reversi/surrender', access: { requireCredential: true, kind: 'write:account' },
+				handle: (access, input) => play.operations.surrender(access, input, matchingStore.ports.actor),
+				errors: error => error instanceof ReversiSurrenderError ? { code: error.code, id: error.id, message: error.message } : undefined,
+			}],
 			logger: resources.logger,
 		}),
 		async idle() {
-			await Promise.all([store.idle(), matchingStore.idle(), ...pending]);
+			while (pending.size) {
+				await Promise.all([...pending]);
+			}
+			await Promise.all([store.idle(), matchingStore.idle(), play.idle()]);
 		},
 	};
 }
