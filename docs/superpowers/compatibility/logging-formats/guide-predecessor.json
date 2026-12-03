@@ -1,0 +1,16 @@
+{
+  "baseline": "599afd50bf",
+  "files": {
+    "packages/backend-next/README.md": {
+      "previousSha256": "fba98d252133130037e0d64925af3bc4a7252d951e3f0cf4f5f335d8a18f1614",
+      "currentSha256": "0f4f8602b02162e84d01bfeed5be0e2343006f402fa47602c7dd644216a9efab",
+      "patches": [
+        {
+          "offset": 7250,
+          "previous": "ログはstdoutへのJSON行で、設定全体や認証情報を出力しない。\n",
+          "insert": "通常ログは標準出力に書き込む。既定は JSON 行で、明示するには設定ファイルで `logging: { format: json }` を指定する。`logging: { format: pretty }` を指定すると、レベル・プロセス・イベントを人が読める形式で表示する。pretty 形式では環境変数 `MK_WITH_LOG_TIME` に空でない値を設定すると時刻も表示する。両形式で同じ秘密情報の除去処理を適用する。[固定本家との比較](../../docs/superpowers/compatibility/logging-formats/README.md)\n"
+        }
+      ]
+    }
+  }
+}
