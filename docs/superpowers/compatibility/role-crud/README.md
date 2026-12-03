@@ -1,0 +1,33 @@
+# Role create/delete/admin list #414
+
+親 #181、全体 #114。固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26`、実装基準 `bf8bf47206714f5c0ee5aed47d13a63eff039868`（検証 checkout の `git rev-parse bf8bf47206` を正とする）。
+
+`admin/roles/create` / `delete` は administrator と `write:admin:roles`、`admin/roles/list` は moderator と `read:admin:roles` を要求する。既存の API gate と Role の現在の DB 認可材料を使い、凍結・資格・scope・入力・未知 Role の順序を維持する。list は非公開・探索不可も含め、`lastUsedAt DESC` で返し、期限なし・基準時刻より後の手動割当だけを数える。同時刻の順序保証を追加しない。
+
+create は本家と同じ必須項目、`isExplorable: false` の既定値、任意の `preserveAssignmentOnMoveAccount`（省略時は既存 DB の false）を受け入れる。条件式と policy の内部 JSON を追加検証・正規化しない。小数の displayOrder や長すぎる name はスキーマが通っても本家の整数列・varchar 制約で失敗する。保存 snapshot は policy 補完や usersCount を含めず、日時を ISO にする。
+
+作成・削除は専用 transaction scope で現在の認可材料を読み、保存と `createRole` / `deleteRole` の監査を同時に commit する。削除は対象 Role 行をロックし、手動割当は既存 FK の cascade で削除される。正常 commit 後に操作メモ・自プロセスの材料を無効化し、既存 private role-material 通知と本家の `roleCreated` / `roleDeleted` internal event を試みる。通知本文は保存行の snapshot であり正本として再投入しない。通知障害は確定済み書込を失敗へ戻さず、結果不明 commit を再実行しない。
+
+これは既存 [Role 互換性契約 §7](../../specs/2026-10-17-role-compatibility-contract.md#7-意図的な差異の期待値)と #414 の承認済み境界を作成・削除へ接続する。本家は transaction なしの保存後に event と非待機の監査を開始するので、監査失敗の atomic rollback と完了時点の監査確定は意図的差異である。新しい永続状態・ジョブ・追加復旧保証は足さない。
+
+## 比較と検証
+
+[fixture manifest](../../../../packages/backend-next/test/fixtures/role-crud/manifest.json) は固定 commit、元 RoleService 全体の SHA256、3 endpoint 全文と create/delete literal method の SHA256 を持つ。`crud-source.test.ts` は実際の endpoint schema を Ajv で評価し、新実装の入力成否・最初のエラーを比較する。RoleService の create/delete を TypeScript からそのまま実行し、保存値・監査・event snapshot を比較する。Date と ID、repository の挿入/削除、event、監査は明示 double である。DB 既定値の double はテスト内に限定する。HTTP の表示は既存 `roleResponse` を共有し、既存 #295 の公開 Role 比較も回帰実行する。
+
+`role-crud.test.ts` は分離した PG/Redis、全 migration、実 token と listening HTTP を使う。root/admin/moderator/一般/凍結/失効/guest/無効/native/scoped token、入力拒否順、保存・監査の全 snapshot、private Role の管理一覧と期限付き割当件数、FK cascade、温まった自/他プロセスの policy 材料への反映、Redis で受信した両 internal event を確認する。監査 CHECK 制約障害・保存制約違反で rollback と通知なしを確認する。通知失敗は実 Redis 切断ではなく publish 窓口の明示障害注入で、成功した保存と監査を確認する。結果不明 commit は単体の transaction 窓口の明示障害注入であり、実 PG 通信断の再現ではない。
+
+Node 26.4.0 / pnpm 12.9.1、専用 Compose `backend-next-414`（PG57414 / Redis58414）。独立 node_modules を offline install し、同じ固定バージョンと Node26 でビルド済みの re2 native 成果物を既存検証 checkout からコピーした。旧 backend の build・runtime には依存しない。
+
+```sh
+pnpm --filter backend-upstream build
+pnpm --filter backend-next build
+pnpm --filter backend-next typecheck
+pnpm --filter backend-next test test/unit/role test/unit/composition/http-app.test.ts
+BACKEND_NEXT_TEST_DB_PORT=57414 BACKEND_NEXT_TEST_REDIS_PORT=58414 pnpm --filter backend-next test:integration test/integration/role-crud.test.ts test/integration/role-public.test.ts test/integration/role-application.test.ts
+BACKEND_NEXT_TEST_DB_PORT=57414 BACKEND_NEXT_TEST_REDIS_PORT=58414 pnpm --filter backend-next test:acceptance
+node scripts/check-shipping.mjs --base bf8bf47206
+```
+
+実測: build/typecheck PASS、近傍 unit 199件/16 files PASS、実 PG/Redis/listening HTTP 44件/3 files PASS（新規22件を含む）。pg は同一 client の並行 query に既存 deprecation warning を出すが、失敗・skip はない。sandbox 内 pnpm wrapper の home store lock は EROFS のため、検証は同じローカル shim を直接実行し、shipping の pnpm は昇格実行する。初回 red は未実装 endpoint の404、初期 fixture の小数 displayOrder が実 DB の整数制約で500となることも確認し、正常系 fixture を整数にした。
+
+本家の full Nest/PG/Redis server・本家の認証全体は測定していない。Role 割当/解除 #313、所属一覧 #351、追加更新経路の全反映比較 #416、親 #181/#114 全体は未完了。既存 show/update の業務処理は共有 snapshot helper の公開以外は変更しない。対応表の責務行は作成・削除の有限範囲として記録し、未実装の割当や既存 update の event 契約を完成扱いしない。

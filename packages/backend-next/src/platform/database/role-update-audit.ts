@@ -6,7 +6,7 @@ import { appendModerationLog } from './moderation-log.js';
 import type { EntityManager } from 'typeorm';
 import type { RoleUpdateAudit, RoleUpdateSnapshot } from '../../modules/audit/public.js';
 
-function snapshot(value: RoleUpdateSnapshot) {
+export function roleSnapshot(value: RoleUpdateSnapshot) {
 	const { updatedAtMs, lastUsedAtMs, ...fields } = value;
 	return {
 		...fields,
@@ -22,6 +22,6 @@ export async function appendRoleUpdateAudit(
 ): Promise<void> {
 	await appendModerationLog(manager, {
 		actorId: record.actorId, type: 'updateRole', occurredAtMs: record.occurredAtMs,
-		info: { roleId: record.roleId, before: snapshot(record.before), after: snapshot(record.after) },
+		info: { roleId: record.roleId, before: roleSnapshot(record.before), after: roleSnapshot(record.after) },
 	}, newId);
 }

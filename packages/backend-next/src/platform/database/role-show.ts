@@ -22,6 +22,10 @@ export function createRoleShowReader(manager: EntityManager, createdAtFromId: (i
 		return present(row, assignedCount);
 	};
 	return {
+		async listAdmin(atMs: number): Promise<RoleShowData[]> {
+			const rows = await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } });
+			return Promise.all(rows.map(row => pack(row, atMs)));
+		},
 		async listPublic(atMs: number): Promise<RoleShowData[]> {
 			const rows = await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true });
 			if (rows.length === 0) {
