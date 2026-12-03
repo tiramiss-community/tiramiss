@@ -1,0 +1,144 @@
+{
+	"baseline": "bf8bf47206",
+	"files": {
+		".github/workflows/test-backend-next.yml": {
+			"previousSha256": "a827b3d7288371f6ba068e89179a65d45a5e52dfe4bb4aa256975cb60da47f6a",
+			"currentSha256": "d9d5665fc05fc27de55e0c4dff7179e8ecd1e1e84a6c2b7346e4e4314f47e8b6",
+			"patches": [
+				{
+					"offset": 802,
+					"previous": "",
+					"insert": "      - 'packages/misskey-reversi/**'\n"
+				},
+				{
+					"offset": 1821,
+					"previous": "",
+					"insert": "      - 'packages/misskey-reversi/**'\n"
+				}
+			]
+		},
+		"packages/backend-next/package.json": {
+			"previousSha256": "dc0fb02cc6653f1d1e4084f1f7c114dee1d6714df242b8f59354b65975b2ecdc",
+			"currentSha256": "d4658f293de0803a6a50c7b08480ae37fcf0e6b7164f250ecf7e6028065921c2",
+			"patches": [
+				{
+					"offset": 2322,
+					"previous": "\t\t\"fluent-ffmpeg\": \"2.1.3\"\n",
+					"insert": "\t\t\"fluent-ffmpeg\": \"2.1.3\",\n\t\t\"misskey-reversi\": \"workspace:*\"\n"
+				}
+			]
+		},
+		"packages/backend-next/src/composition/posting-websocket.ts": {
+			"previousSha256": "12525a910efa57bc36ca07805853e026fd6db708f0f925c28acc11dbc0406ef9",
+			"currentSha256": "150e61ed8d3d746ee9fb3ce8aa4dc5d4eac69c7c601e6ac9c4f2f2b209446f15",
+			"patches": [
+				{
+					"offset": 103,
+					"previous": "",
+					"insert": "import { createReversiSetupStream } from './reversi-setup-stream.js';\n"
+				},
+				{
+					"offset": 680,
+					"previous": "export function openPostingWebSocket(server: Server, resources: RuntimeResources, config: RuntimeConfig, onFailure: (error: Error) => void, queueStats?: QueueStatsReader, serverStats?: ServerStatsReader) {\n\treturn openStreamingServer(server, {\n",
+					"insert": "export async function openPostingWebSocket(server: Server, resources: RuntimeResources, config: RuntimeConfig, onFailure: (error: Error) => void, queueStats?: QueueStatsReader, serverStats?: ServerStatsReader) {\n\tconst reversi = createReversiSetupStream(resources, config);\n\tconst streaming = await openStreamingServer(server, {\n"
+				},
+				{
+					"offset": 1120,
+					"previous": "\t\tports: createStreamingReader(resources.dataSource.manager, resources.reactionsRedis, resources.logger, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId }, resources.actorEmojis),\n",
+					"insert": "\t\tports: { ...createStreamingReader(resources.dataSource.manager, resources.reactionsRedis, resources.logger, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId }, resources.actorEmojis), reversiGame: reversi },\n"
+				},
+				{
+					"offset": 1448,
+					"previous": "",
+					"insert": "\treturn { async close() {\n\t\tawait Promise.all([streaming.close(), reversi.close()]);\n\t} };\n"
+				}
+			]
+		},
+		"packages/backend-next/src/modules/stream/channel.ts": {
+			"previousSha256": "dae54e064541b9cce0296153d8ee5cae585cf231722e5b19ec3869c814f77abd",
+			"currentSha256": "7dc47af4ccd14e17581a52c3579c4dd5c298c97eca9ac8f81d1ab2825fd9c02d",
+			"patches": [
+				{
+					"offset": 784,
+					"previous": "",
+					"insert": "\treversiGame?: { command(gameId: string, userId: string, type: string, body: unknown): void };\n"
+				}
+			]
+		},
+		"packages/backend-next/src/modules/stream/registry.ts": {
+			"previousSha256": "abf101acfa09e9bf30915583ba48234aa7327b0dea2eba8e0acc5eec4f2b6997",
+			"currentSha256": "fd45aec2d4eea790edaf6b4de19e598d37339a360536dcf68dbaa10af2297676",
+			"patches": [
+				{
+					"offset": 103,
+					"previous": "import { createReversiChannel } from './reversi.js';\n",
+					"insert": "import { createReversiChannel, createReversiGameChannel } from './reversi.js';\n"
+				},
+				{
+					"offset": 1014,
+					"previous": "",
+					"insert": "\t\t['reversiGame', createReversiGameChannel(ports)],\n"
+				}
+			]
+		},
+		"packages/backend-next/src/modules/stream/reversi.ts": {
+			"previousSha256": "9e20c3c4e2eeb6ed275d0a7e0d1e755695af0265ec5fe794e09937246b12a478",
+			"currentSha256": "af85349ff89608516f3abdeae6ef35c1c15f81cc6353b9e8112518a06ad39b10",
+			"patches": [
+				{
+					"offset": 142,
+					"previous": "import type { StreamChannelDefinition } from './channel.js';\n",
+					"insert": "import type { StreamChannelDefinition, StreamPorts } from './channel.js';\n"
+				},
+				{
+					"offset": 608,
+					"previous": "",
+					"insert": "\nexport function createReversiGameChannel(ports: StreamPorts): StreamChannelDefinition {\n\treturn {\n\t\trequireCredential: false, kind: null, shouldShare: false,\n\t\tcreate: ({ params, send }) => {\n\t\t\tconst gameId = typeof params.gameId === 'string' ? params.gameId : null;\n\t\t\treturn {\n\t\t\t\tasync publish({ channel, message }) {\n\t\t\t\t\tif (gameId !== null && channel === `reversiGameStream:${gameId}` && object(message) && typeof message.type === 'string') {\n\t\t\t\t\t\tsend(message.type, message.body);\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\tonMessage(type, body) {\n\t\t\t\t\tconst userId = ports.facts().userId;\n\t\t\t\t\tif (userId !== null && gameId !== null) {\n\t\t\t\t\t\tports.reversiGame?.command(gameId, userId, type, body);\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t};\n\t\t},\n\t};\n}\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/posting-stream.ts": {
+			"previousSha256": "90ceec021af8018ce061fcb5e700ecbe7b45b74e2e56006c38ad7b36d0c9f862",
+			"currentSha256": "c1cbb49717a9c62b214694d698f560f29ca5609e65190f6d8babf3f6b38995af",
+			"patches": [
+				{
+					"offset": 424,
+					"previous": "",
+					"insert": "\t\treversiGame: (gameId: string, type: string, body: unknown) => publish(`reversiGameStream:${gameId}`, { type, body }),\n"
+				}
+			]
+		},
+		"packages/backend-next/src/platform/streaming-server.ts": {
+			"previousSha256": "ee4cfd687ac121dbb79ff61132c1d5d3630cfdb925bcc84acccd9bb9e48c7d21",
+			"currentSha256": "b12ed2d84017d22fe7bb9ec9792b74a56381d2333e125f4f0aeba79ce38020a8",
+			"patches": [
+				{
+					"offset": 536,
+					"previous": "import type { StreamFacts, StreamNote, StreamSelectionReader } from '../modules/stream/public.js';\n",
+					"insert": "import type { StreamFacts, StreamNote, StreamSelectionReader, StreamPorts } from '../modules/stream/public.js';\n"
+				},
+				{
+					"offset": 870,
+					"previous": "",
+					"insert": "\treversiGame?: StreamPorts['reversiGame'];\n"
+				},
+				{
+					"offset": 4984,
+					"previous": "\t\t\t\t\tselection: options.ports.selection,\n",
+					"insert": "\t\t\t\t\tselection: options.ports.selection, reversiGame: options.ports.reversiGame,\n"
+				}
+			]
+		},
+		"pnpm-lock.yaml": {
+			"previousSha256": "22827089a529f0738c8fbd364b6be6a3a56155a4e561ca9560a532758da5d9c3",
+			"currentSha256": "1b2ce8b4962c060dc917bc01ef09c4295f7aab373a06d34549461aa5b8839e83",
+			"patches": [
+				{
+					"offset": 27064,
+					"previous": "",
+					"insert": "      misskey-reversi:\n        specifier: workspace:*\n        version: link:../misskey-reversi\n"
+				}
+			]
+		}
+	}
+}

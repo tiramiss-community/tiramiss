@@ -1,0 +1,17 @@
+{
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"channel": {
+		"path": "packages/backend/src/server/api/stream/channels/reversi-game.ts",
+		"sha256": "0e5d548d83be22366dc1568942d16091520c65f534fe78bab843259dac7891ab"
+	},
+	"serviceFixture": "../reversi-matchmaking/service.ts.txt",
+	"serviceSha256": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
+	"packerFixture": "../reversi-matchmaking/packer.ts.txt",
+	"packerSha256": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
+	"engineSha256": {
+		"packages/misskey-reversi/src/game.ts": "e26c2c15765d96ba98ee200516e75509139652cb7dbf546bb2de754736260e1f",
+		"packages/misskey-reversi/src/index.ts": "b43c225d7372d3f75f632d78b62850d2c564a76e4b6ac9a9aadeb4ab13f08a88",
+		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
+		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718"
+	}
+}

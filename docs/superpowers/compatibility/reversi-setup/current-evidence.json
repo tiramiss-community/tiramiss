@@ -1,0 +1,66 @@
+{
+	"issue": 472,
+	"upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"baseCommit": "bf8bf47206714f5c0ee5aed47d13a63eff039868",
+	"measuredAt": "2026-12-03",
+	"scope": "Literal hashed upstream service/channel/packer methods with real PostgreSQL/Redis/WebSocket and production websocket composition. UserLite identity, IdService, DI, envelope and controlled timers are explicit doubles; actual three-second delay and disconnect continuation are additionally observed. Periodic clean launch #514, stone/surrender/timeout #474, extra game-channel comparison #475 and parent #192/#114 remain incomplete.",
+	"results": {
+		"build": "PASS",
+		"typecheck": "PASS",
+		"upstreamSync": "PASS",
+		"unit": {
+			"files": 15,
+			"passed": 429,
+			"failed": 0,
+			"skipped": 0
+		},
+		"setupIntegration": {
+			"files": 1,
+			"passed": 16,
+			"failed": 0,
+			"skipped": 0
+		},
+		"integration": {
+			"files": 3,
+			"passed": 80,
+			"failed": 0,
+			"skipped": 0
+		},
+		"lint": "PASS; shared engine retains 5 existing warnings, 0 errors",
+		"shipping": "PASS",
+		"failureHistory": [
+			"Initial harness missing injected reversiUpdateKeys, random IDs/UserLite projection, Date-advancing polling and missing required bw were corrected without counting failed runs as PASS.",
+			"One sequential-ready scenario exposed that envelope acknowledgement precedes asynchronous persistence; the test now waits observed cache state between sequential commands. Upstream non-atomic concurrency is unchanged.",
+			"Independent review reproduced a stale-cache/missing-row start failure before adding an explicit zero-row UPDATE guard; the new source/product regression passes."
+		],
+		"review": "Independent local review: zero-row UPDATE finding reproduced and fixed; CodeRabbit CLI egress rejected by automatic approval, no upload attempted."
+	},
+	"inputSha256": {
+		".github/workflows/test-backend-next.yml": "d9d5665fc05fc27de55e0c4dff7179e8ecd1e1e84a6c2b7346e4e4314f47e8b6",
+		"packages/backend-next/package.json": "d4658f293de0803a6a50c7b08480ae37fcf0e6b7164f250ecf7e6028065921c2",
+		"packages/backend-next/src/composition/posting-websocket.ts": "150e61ed8d3d746ee9fb3ce8aa4dc5d4eac69c7c601e6ac9c4f2f2b209446f15",
+		"packages/backend-next/src/composition/reversi-setup-stream.ts": "0c09f59ce5ac0f171d0080e02d3ddab661989e58e04e2e2c3b0c9ce19cf5aee1",
+		"packages/backend-next/src/modules/reversi/read.ts": "3bf223cd92f8ade421938342e5f97fd980a6c1528a30bcdd02c72738b7d78dd6",
+		"packages/backend-next/src/modules/reversi/setup.ts": "a8f2bcfa7c735ab2824ae81927d98a2ac315fedb916dbb5c625af01aa4feffcc",
+		"packages/backend-next/src/modules/stream/channel.ts": "7dc47af4ccd14e17581a52c3579c4dd5c298c97eca9ac8f81d1ab2825fd9c02d",
+		"packages/backend-next/src/modules/stream/registry.ts": "fd45aec2d4eea790edaf6b4de19e598d37339a360536dcf68dbaa10af2297676",
+		"packages/backend-next/src/modules/stream/reversi.ts": "af85349ff89608516f3abdeae6ef35c1c15f81cc6353b9e8112518a06ad39b10",
+		"packages/backend-next/src/platform/database/reversi-read.ts": "b855ad724c981d5e9b195e10e4737647aa23baec0f91cab0c4d944c14e7f45f6",
+		"packages/backend-next/src/platform/database/reversi-setup.ts": "6d378f8d617d533810bdda1424bc794e239d52b005fad972959c89bcfda8537f",
+		"packages/backend-next/src/platform/posting-stream.ts": "c1cbb49717a9c62b214694d698f560f29ca5609e65190f6d8babf3f6b38995af",
+		"packages/backend-next/src/platform/streaming-server.ts": "b12ed2d84017d22fe7bb9ec9792b74a56381d2333e125f4f0aeba79ce38020a8",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/packer.ts.txt": "e0e5d867dd936fc6ce3de1aee4a10388d9badb26eea66bfa79264939d6708ba7",
+		"packages/backend-next/test/fixtures/reversi-matchmaking/service.ts.txt": "36bcf85eb6f7775dbd75a30102cc88dd0e4bf8d46a6d6cf5f7ec5b23deeca424",
+		"packages/backend-next/test/fixtures/reversi-setup/channel.ts.txt": "0e5d548d83be22366dc1568942d16091520c65f534fe78bab843259dac7891ab",
+		"packages/backend-next/test/fixtures/reversi-setup/manifest.json": "482e765f6bd96b5be180f3e6ec15d02d88fd910969aede561e8018d79fbcd781",
+		"packages/backend-next/test/helpers/reversi-setup-source.ts": "f77481cc4fa97f6c71e26c5ebee357baef1753c252cd4abd6ce6d0a85155a69f",
+		"packages/backend-next/test/integration/reversi-setup.test.ts": "850203d123f43eb30168b437ed4ead940ac184d22bfb082eacf4d08a1cc0605a",
+		"packages/backend-next/test/unit/reversi/setup.test.ts": "77b75ac65b0e8e9128234dda80f8d120d9248b1476fedb24cdf210a5403f9ca1",
+		"packages/misskey-reversi/src/game.ts": "e26c2c15765d96ba98ee200516e75509139652cb7dbf546bb2de754736260e1f",
+		"packages/misskey-reversi/src/index.ts": "b43c225d7372d3f75f632d78b62850d2c564a76e4b6ac9a9aadeb4ab13f08a88",
+		"packages/misskey-reversi/src/maps.ts": "43e1dd28797107bfb5564071599c6402315e233f19d327825762fffd04d2f206",
+		"packages/misskey-reversi/src/serializer.ts": "da56a34e3112fbcbb5e49d9d1a47be0c119c0da9d446a30a5755431494988718",
+		"pnpm-lock.yaml": "1b2ce8b4962c060dc917bc01ef09c4295f7aab373a06d34549461aa5b8839e83",
+		"scripts/reversi-setup-contract.test.mjs": "c01495fef4f8a3c30d935ce49659f28ca246457049e015d00446dd118ba32b90"
+	}
+}
