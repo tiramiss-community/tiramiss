@@ -51,7 +51,13 @@ test.each([['production', false], ['development', false], ['production', true], 
 	try {
 		const pinned = createPinnedDiagnosticSource(config, { environment, disableCache, sink: { info() {}, warn() {}, error() {} } });
 		const next = createDataSource({ ...config.database, disableCache }, 30000, undefined, config.redis);
-		expect(next.options.cache).toEqual(pinned.options.cache);
+		if (typeof next.options.cache === 'object') {
+			const { provider, ...cache } = next.options.cache;
+			expect(provider).toBeTypeOf('function');
+			expect(cache).toEqual(pinned.options.cache);
+		} else {
+			expect(next.options.cache).toEqual(pinned.options.cache);
+		}
 		expect(databaseOptions({ ...config.database, disableCache })).not.toHaveProperty('cache');
 		expect(databaseOptions({ ...config.database, disableCache })).not.toHaveProperty('disableCache');
 	} finally {

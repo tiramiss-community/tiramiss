@@ -5,6 +5,7 @@
 import 'reflect-metadata';
 import pg from 'pg';
 import { createRuntimeDataSource } from './runtime-data-source.js';
+import { RuntimeQueryCache } from './runtime-query-cache.js';
 import { DataSource, type DataSourceOptions } from 'typeorm';
 import { entities } from 'backend-upstream/entities';
 import { noteChartEntities } from './chart/schema.js';
@@ -39,7 +40,7 @@ export function createDataSource(config: DatabaseConfig, timeoutMs = 30000, logg
 	return createRuntimeDataSource({
 		...options,
 		...(redis === undefined ? {} : { cache: !config.disableCache && process.env.NODE_ENV !== 'test' ? {
-			type: 'ioredis' as const, options: { ...redis, keyPrefix: `${redis.prefix}:query:` },
+			type: 'ioredis' as const, provider: (source: DataSource) => new RuntimeQueryCache(source), options: { ...redis, keyPrefix: `${redis.prefix}:query:` },
 		} : false }),
 		...(config.replicas === undefined ? {} : { replication: {
 			master: { host: config.host, port: config.port, database: config.database, username: config.username, password: config.password },

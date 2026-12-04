@@ -259,3 +259,47 @@ test('cache connected before failed initialization is released together with its
 		}
 	}
 });
+
+test('query cache destroy cancels a reconnect timer after its socket already closed', async () => {
+	vi.stubEnv('NODE_ENV', 'production');
+	const connectionName = `stats-reconnecting-${database.config.database.database}`;
+	const source = createDataSource(database.config.database, 30000, logger, { ...database.config.redis, connectionName, retryStrategy: () => 15000 });
+	const observer = new Redis({ ...database.config.redis, keyPrefix: '' });
+	let cacheClient: Redis | undefined;
+	let stopping: Promise<void> | undefined;
+	let deadline: ReturnType<typeof setTimeout> | undefined;
+	try {
+		await source.initialize();
+		// TypeORM exposes no public cache-client handle; inspect this fixed-version adapter boundary.
+		cacheClient = (source.queryResultCache as unknown as { client: Redis }).client;
+		await cacheClient.ping();
+		const reconnecting = new Promise<void>(resolve => cacheClient!.once('reconnecting', () => resolve()));
+		await observer.client('KILL', 'ID', String(await cacheClient.client('ID')));
+		await reconnecting;
+		expect(cacheClient.status).toBe('reconnecting');
+		const ended = vi.fn();
+		cacheClient.on('end', ended);
+		const endListeners = cacheClient.listenerCount('end');
+		stopping = source.destroy();
+		const finished = await Promise.race([stopping.then(() => true), new Promise<boolean>(resolve => {
+			deadline = setTimeout(() => resolve(false), 2000);
+		})]);
+		expect(finished).toBe(true);
+		expect(source.isInitialized).toBe(false);
+		expect(ended).not.toHaveBeenCalled();
+		expect(cacheClient.listenerCount('end')).toBe(endListeners);
+		expect((cacheClient as unknown as { reconnectTimeout: unknown }).reconnectTimeout).toBeNull();
+		expect(await observer.client('LIST')).not.toContain(`name=${connectionName} `);
+	} finally {
+		clearTimeout(deadline);
+		try {
+			// Before destroy takes ownership, failed setup/assertions must still close PG.
+			if (!stopping && source.isInitialized) {
+				await source.destroy();
+			}
+		} finally {
+			cacheClient?.disconnect();
+			await observer.quit();
+		}
+	}
+});
