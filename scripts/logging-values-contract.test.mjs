@@ -57,3 +57,26 @@ test('only the exact ordinary logger change restores historical evidence inputs'
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
 });
+
+test('oversized-key follow-up preserves the exact R1 measurement and only known source transitions', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/logging-values-r2.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const revision = JSON.parse(read(descriptor.path));
+	assert.equal(revision.baseline, '5ba5fee0fe7eec7b657630b08d6612fe8dad9330');
+	assert.deepEqual(Object.keys(revision.files), ['packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/test/unit/logging-values.test.ts']);
+	for (const [path, binding] of Object.entries(revision.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+	const current = JSON.parse(read(root + 'verification.json'));
+	assert.equal(hash(read(current.previousVerification.path)), current.previousVerification.sha256);
+	const previous = JSON.parse(read(current.previousVerification.path));
+	for (const [path, expected] of Object.entries(previous.inputSha256)) {
+		const actual = read(path);
+		assert.equal(hash(path.startsWith('packages/backend-next/') ? projectParallelInput(path, actual, expected) : actual), expected, path);
+	}
+	for (const run of previous.runs) assert.equal(hash(read(run.log)), run.logSha256);
+});

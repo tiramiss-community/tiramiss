@@ -18,7 +18,7 @@
 
 単体試験で設定と秘密除去を含む logger の既存動作、固定9ケース、循環DiagnosticError、UTF-8、エスケープされた長大値、上限到達後の読み出し停止を確認する。process試験は実ビルドの logger を heap上限64MiBの子で呼び、100×100の共有属性を出力してもJSON/pretty両方が64KiB属性以内に収まり、次のログが出ることを確認する。Supervisor/HTTP/workerの通常起動・DB/Redis・終了処理はこのprocess試験の測定対象に含めない。
 
-[verification.json](verification.json) に実行結果と入力hashを残す。初回の全単体実行はdefault Node26と既設re2のABI差により38 suiteのimportが失敗し、5,982 testが成功した。その記録も保持し、Node24による再実行と区別する。最終のNode24実行は単体7,119件成功・1件skip、近傍52件・process2件成功、build/typecheckと出荷前検査が成功した。旧receiptは変更せず、loggerの正確な変更だけを[有限patch](predecessor.json)から復元する。未知の変更は旧検査へそのまま渡す。
+[verification.json](verification.json) に実行結果と入力hashを残す。初回の全単体実行はdefault Node26と既設re2のABI差により38 suiteのimportが失敗し、5,982 testが成功した。その記録も保持し、Node24による再実行と区別する。R1のNode24実行は単体7,119件成功・1件skip、近傍52件・process2件成功、build/typecheckと出荷前検査が成功した。旧receiptは変更せず、loggerの正確な変更だけを[有限patch](predecessor.json)から復元する。未知の変更は旧検査へそのまま渡す。
 
 ```sh
 node docs/superpowers/compatibility/logging-values/reference-values.cjs /path/to/upstream-git
@@ -29,3 +29,7 @@ node --test scripts/logging-values-contract.test.mjs scripts/logging-formats-con
 ```
 
 bootstrapの環境/マシン情報、未処理拒否/例外、API/client/chart設定、期限付きflush、既定形式と識別項目の残比較は #578 に残す。全体の完了・本番切替を主張しない。
+
+## R2: 長い属性名を省略した後の診断項目
+
+独立レビューで、8KiBを超える属性名を省略した時点で後続のerror/jobIdも落ちることを確認した。R2ではそのキーを読み出さずに飛ばし、切詰めマーカーと後続の通常項目を残す。新しい回帰試験の失敗を確認してから修正し、近傍53件・全単体7,120件成功（1件skip）・process2件・比較記録13件、build/typecheck・出荷前検査が成功した。R1のreceiptは [verification-r1.json](verification-r1.json) にバイト同一で保持し、元ログも変更しない。R2のログは別名で保存し、変更したhelperと試験の有限patchだけを [revision-r2.json](revision-r2.json) に登録する。

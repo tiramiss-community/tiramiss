@@ -119,11 +119,13 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 			const keys = Object.keys(value).sort();
 			const count = Math.min(keys.length, 100);
 			let index = 0;
+			let omittedKey = false;
 			for (; index < count && remaining > 0 && remainingBytes >= 32; index++) {
 				const key = keys[index];
 				// Avoid encoding an arbitrarily large key just to measure it.
 				if (Buffer.byteLength(key) > maxStringBytes) {
-					break;
+					omittedKey = true;
+					continue;
 				}
 				const keyBytes = Buffer.byteLength(JSON.stringify(key)) + 2;
 				if (keyBytes + 32 > remainingBytes) {
@@ -140,7 +142,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 					}
 				}
 			}
-			if (index < keys.length) {
+			if (omittedKey || index < keys.length) {
 				result[truncated] = truncated;
 			}
 			return result;

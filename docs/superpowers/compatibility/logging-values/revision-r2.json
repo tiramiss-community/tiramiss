@@ -1,0 +1,47 @@
+{
+  "baseline": "5ba5fee0fe7eec7b657630b08d6612fe8dad9330",
+  "files": {
+    "packages/backend-next/src/platform/log-values.ts": {
+      "previousSha256": "5d631abbe9dfb47ca511a988c1d674986730ddf40cee7f7e1284dbf91efe4808",
+      "currentSha256": "48f2f56c07c3dce61c4a984248c1412590220606f6786a4a55a40ef946de5d76",
+      "patches": [
+        {
+          "offset": 3718,
+          "previous": "",
+          "insert": "let omittedKey = false;\n\t\t\t"
+        },
+        {
+          "offset": 3971,
+          "previous": "b",
+          "insert": "omittedKey = t"
+        },
+        {
+          "offset": 3986,
+          "previous": "",
+          "insert": "u"
+        },
+        {
+          "offset": 3988,
+          "previous": "ak",
+          "insert": ";\n\t\t\t\t\tcontinue"
+        },
+        {
+          "offset": 4523,
+          "previous": "",
+          "insert": "omittedKey || "
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logging-values.test.ts": {
+      "previousSha256": "ae0724ea414533ca456a8e5564942ccd17942f80b4cf543a1609821334c55675",
+      "currentSha256": "8d1e5922cc638f139cc34a66d0a52a3abb765164115e22ae114e36db202ea0bc",
+      "patches": [
+        {
+          "offset": 4468,
+          "previous": "",
+          "insert": "\ntest('omits oversized keys while retaining later ordinary diagnostic fields', () => {\n\tlet reads = 0;\n\tconst fields: Record<string, unknown> = { error: new DiagnosticError('FAILED', {}), jobId: 'job-1' };\n\tObject.defineProperty(fields, 'a'.repeat(8193), {\n\t\tenumerable: true,\n\t\tget() {\n\t\t\treads++;\n\t\t\treturn 'ignored';\n\t\t},\n\t});\n\tconst output = log(fields);\n\texpect(output).toMatchObject({ error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1', '[Truncated]': '[Truncated]' });\n\texpect(reads).toBe(0);\n\texpect(Object.keys(output)).not.toContain('a'.repeat(8193));\n});\n"
+        }
+      ]
+    }
+  }
+}

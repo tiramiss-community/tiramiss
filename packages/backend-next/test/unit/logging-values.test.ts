@@ -87,3 +87,19 @@ test('stops reading broad attributes when escaped UTF-8 consumes the byte budget
 	const { timestamp: _timestamp, level: _level, event: _event, process: _process, pid: _pid, ...fields } = output;
 	expect(Buffer.byteLength(JSON.stringify(fields))).toBeLessThanOrEqual(65536);
 });
+
+test('omits oversized keys while retaining later ordinary diagnostic fields', () => {
+	let reads = 0;
+	const fields: Record<string, unknown> = { error: new DiagnosticError('FAILED', {}), jobId: 'job-1' };
+	Object.defineProperty(fields, 'a'.repeat(8193), {
+		enumerable: true,
+		get() {
+			reads++;
+			return 'ignored';
+		},
+	});
+	const output = log(fields);
+	expect(output).toMatchObject({ error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1', '[Truncated]': '[Truncated]' });
+	expect(reads).toBe(0);
+	expect(Object.keys(output)).not.toContain('a'.repeat(8193));
+});
