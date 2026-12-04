@@ -11,8 +11,8 @@
 | メモ | 値が変わる場合だけ `updateRemoteInstanceNote`。対象 id/host と正確な before/after を保存。空文字・同値・省略を区別 |
 | 同時更新 | 停止変更とメモ変更の監査を各1件保存。全監査行を読み、余分なログも拒否する。非待機保存の行順は契約にしない |
 | actor | root / administrator / moderator / `write:admin:federation` token の全3操作で、完全な userId/type/info と件数を確認 |
-| 無権限 | guest / 不正token / 一般 / 凍結 / 期限切れ管理者 / 権限不足token は各操作で401/403、監査0、全instance行・cache不変 |
-| 不存在・保存失敗 | 各操作で未登録hostと実PG UPDATE trigger拒否を検証。HTTP 500、監査0、保存行・cache不変 |
+| 無権限 | guest / 不正token / 一般 / 凍結 / 期限切れ管理者 / 権限不足token は各操作で401/403、監査0、全instance行は不変。事前に空にしたRedisキーは処理後も空 |
+| 不存在・保存失敗 | 各操作で未登録hostと実PG UPDATE trigger拒否を検証。HTTP 500、監査0、保存行は不変。事前に空にしたRedisキーは処理後も空 |
 | 監査保存失敗 | 各種別を実PG CHECK制約で拒否。HTTP 204とinstance更新は維持、監査0、診断1件。既存の本家相当の非待機境界を維持 |
 
 新しい [instance-audit.test.ts](../../../../packages/backend-next/test/integration/instance-audit.test.ts) は既存の[固定本家59観測](../remote-user/instance-admin-observations.json)のうち update-instance の53ケースを実 HTTP/PG へ接続する。4停止状態 × boolean 3種 × メモ4種、IDN・host正規化・不存在・空更新・保存失敗を含む。生成された instance ID と actor ID だけを実DB値へ置換し、保存状態・完全な監査info・件数を期待値と照合する。source の read failure double の1ケースは実DBでの同じ障害を注入していないため再生対象から除外する。refresh は監査対象操作ではなく、既存 #362 の範囲に残す。
