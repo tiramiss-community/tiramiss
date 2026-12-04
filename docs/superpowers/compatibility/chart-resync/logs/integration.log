@@ -1,0 +1,20 @@
+$ vitest run --config vitest.integration.config.ts test/integration/chart-resync.test.ts test/integration/drive-charts.test.ts test/integration/note-charts.test.ts test/integration/users-charts.test.ts test/integration/remote-note-cleanup.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+(node:1549081) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1549705) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1549817) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1549944) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1549976) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  5 passed (5)
+      Tests  49 passed (49)
+   Start at  15:01:06
+   Duration  39.65s (tests 68%, import 17%, transform 15%)
+

@@ -7875,6 +7875,54 @@
       ],
       "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.",
       "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:171": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/resync-charts.ts",
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/note-chart-counts.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/platform/job-queue/resync-charts.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/resync-charts.test.ts",
+        "packages/backend-next/test/unit/job-queue/resync-charts.test.ts",
+        "packages/backend-next/test/integration/chart-resync.test.ts",
+        "packages/backend-next/test/processes/chart-resync.test.ts",
+        "docs/superpowers/compatibility/chart-resync/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-resync/source-observations.json",
+        "docs/superpowers/compatibility/chart-resync/README.md"
+      ],
+      "evidenceRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+      "note": "#477/#478限定: 通常system scheduler/workerから固定本家Drive→Notes→Users順のresyncを接続。Drive tickMajorは空なのでclaim/保存なし、利用者別は本家同様対象外。Notes全件と既存Users件数で現在hour/dayのtotalだけ更新。unit271・実PG/Redis/listening HTTP49・通常process2、片側保存失敗/retry・日/時境界・停止再開を確認。source12はliteral method/doublesでfull upstream serverではない。Drive追加/削除とchart更新、tick/clean・他scheduler清掃は残し、#477/#478/#200/#114を閉じない。"
+    },
+    "schedule:resyncCharts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/resync-charts.ts",
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/note-chart-counts.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/platform/job-queue/resync-charts.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/resync-charts.test.ts",
+        "packages/backend-next/test/unit/job-queue/resync-charts.test.ts",
+        "packages/backend-next/test/integration/chart-resync.test.ts",
+        "packages/backend-next/test/processes/chart-resync.test.ts",
+        "docs/superpowers/compatibility/chart-resync/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-resync/source-observations.json",
+        "docs/superpowers/compatibility/chart-resync/README.md"
+      ],
+      "evidenceRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+      "note": "#477/#478限定: 通常system scheduler/workerから固定本家Drive→Notes→Users順のresyncを接続。Drive tickMajorは空なのでclaim/保存なし、利用者別は本家同様対象外。Notes全件と既存Users件数で現在hour/dayのtotalだけ更新。unit271・実PG/Redis/listening HTTP49・通常process2、片側保存失敗/retry・日/時境界・停止再開を確認。source12はliteral method/doublesでfull upstream serverではない。Drive追加/削除とchart更新、tick/clean・他scheduler清掃は残し、#477/#478/#200/#114を閉じない。"
     }
   }
 }

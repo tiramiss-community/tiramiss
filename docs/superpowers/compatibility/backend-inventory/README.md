@@ -762,3 +762,9 @@ This child evidence result does not complete posting or actor/effects work: #176
 ## #576 healthz（2026-12-03）
 
 health mount、GET /healthz/、ready、依存疎通、HealthServerServiceの5行を、実装コミット `2a62b07cd71ca2a416ba363ff4ad2fb1e7557d7f` の個別evidenceRevisionでverifiedへ接続した。[固定本家literal handler・実依存HTTP・通常processの範囲と限界](../healthz/README.md)。既存の監査基準、他契約、#138/#139/#114の未完了は維持する。
+
+## #477 / #478 通常 system chart resync（2026-12-04）
+
+実装 `ab238cf01abfa1ecf90096b972b087e8c4a14a3e` の `resyncCharts` job と schedule だけを検証済みへ更新する。[固定本家12観測・実PG/Redis/listening HTTP49・通常process2と残責任](../chart-resync/README.md)で、先頭Driveの保存なし、Notes→既存Usersの順番、現在totalのみの更新、片側確定失敗/retryと終了待機を確認した。
+
+Drive追加/削除からのchart更新、tick/cleanと他scheduler清掃は残る。Drive4契約・2監査行のpartialを保持し、#477/#478/#200/#114を完了とはしない。global実装revision・他行の判定・担当・正式な順序・過去receiptは変更しない。
