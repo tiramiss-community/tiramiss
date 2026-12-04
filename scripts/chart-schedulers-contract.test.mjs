@@ -27,7 +27,9 @@ test('scheduler evidence binds measured runtime inputs and successful logs witho
 	assert.equal(evidence.productReleaseApproved, false);
 	assert.deepEqual(evidence.runs.map(run => run.passed), [9, 25, 6, 5, null, null, null, null]);
 	for (const [path, expected] of Object.entries(evidence.inputs)) {
-		assert.equal(sha(read(path)), expected, path);
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+		const drift = Buffer.concat([read(path), Buffer.from('unrecorded later runtime input')]);
+		assert.equal(projectParallelInput(path, drift, expected), drift, path);
 	}
 	for (const run of evidence.runs) {
 		assert.equal(run.result, 'PASS');
@@ -50,7 +52,9 @@ test('CI follow-up binds the original failure, fresh real dependency run and unc
 	assert.equal(evidence.baseRevision, '36b882be4b468cf1fb8358665388034568ec9c36');
 	assert.equal(evidence.productReleaseApproved, false);
 	for (const [path, expected] of Object.entries({ ...evidence.runtimeSourceInputs, ...evidence.inputs })) {
-		assert.equal(sha(read(path)), expected, path);
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+		const drift = Buffer.concat([read(path), Buffer.from('unrecorded later runtime input')]);
+		assert.equal(projectParallelInput(path, drift, expected), drift, path);
 	}
 	assert.deepEqual(evidence.runs.map(run => run.passed), [30, null]);
 	for (const run of evidence.runs) {

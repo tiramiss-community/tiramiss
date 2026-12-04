@@ -22,7 +22,9 @@
 
 ## 検証
 
-専用Composeは `backend-next-stats-480-dec4c`、PG59780/Redis57880。Node26.13.1 / pnpm12.9.1 / TypeORM1.1.1 / pg8.23.1 / Redis8 / PostgreSQL18。実行ログと入力hashは `results.json` に記録する。
+専用Composeは `backend-next-stats-480-dec4c`、PG59780/Redis57880。Node26.13.1 / pnpm12.9.1 / TypeORM1.1.1 / pg8.23.1 / Redis8 / PostgreSQL18。実行ログと入力hashは `results.json` に記録する。build・typecheck・近傍とcomposition単体363件/11 files・実依存18件/2 files（stats5＋既存diagnostics13）・sync・inventory・shippingはPASS。全単体・全processは今回実行していない。
+
+root契約は対象database/inventory/射影21件とscheduler証跡guard4件を確認する。最終全root実行は別集計として実行中。途中入力の全root実行は失敗/中断の記録として残し、最終全root結果には使わない。
 
 ```sh
 pnpm --filter backend-next... build

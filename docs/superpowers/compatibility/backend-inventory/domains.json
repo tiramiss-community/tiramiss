@@ -8186,6 +8186,28 @@
       ],
       "note": "#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.",
       "evidenceRevision": "ad78b2a8d36302a946bdf02f2a32b91581dc6449"
+    },
+    "api:stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/stats/public.ts",
+        "packages/backend-next/src/composition/public-stats-http.ts",
+        "packages/backend-next/src/platform/database/public-stats.ts",
+        "packages/backend-next/src/platform/database/data-source.ts",
+        "packages/backend-next/src/platform/database/runtime-data-source.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/config/load-config.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/public-stats.test.ts",
+        "packages/backend-next/test/integration/public-stats.test.ts",
+        "packages/backend-next/test/helpers/pinned-public-stats.ts",
+        "packages/backend-next/test/fixtures/database-options/stats.ts.txt",
+        "docs/superpowers/compatibility/public-stats/README.md"
+      ],
+      "note": "#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.",
+      "evidenceRevision": "4e6236b1d68c3bc34b4d7d7e5867e517d2938384"
     }
   }
 }
