@@ -11,7 +11,7 @@ import { createHealthHttpApp } from '../http/health.js';
 import { MiUserIp } from 'backend-upstream/entities';
 import { apiIpLogging } from '../http/api-ip-log.js';
 import { createApiIpLog } from '../platform/api-ip-log.js';
-import { createNoteChartsApi, createUsersChartsApi } from '../http/note-charts-api.js';
+import { createNoteChartsApi, createUsersChartsApi, createDriveChartsApi } from '../http/note-charts-api.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { getStaticAssetsPath } from '../http/static-assets-api.js';
 import { createAdminStatsHttp } from './admin-stats-http.js';
@@ -81,6 +81,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createRetentionHttp(resources))
+		.route('/', createDriveChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))

@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 import { Between, LessThan } from 'typeorm';
-import { chartKeys } from '../../../modules/chart/public.js';
+import { chartKeys, isAccumulatedChartMetric, isSmallChartMetric } from '../../../modules/chart/public.js';
 import { noteChartSchemas } from './schema.js';
 import type { DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
@@ -45,7 +45,7 @@ export function createNoteChartStore(db: DataSource, redis: Redis, reportUnlockF
 					try {
 						row = await repository.findOneBy(where);
 						if (row === null) {
-							const totals = Object.fromEntries(chartKeys(series).filter(key => key.endsWith('total')).map(key => {
+							const totals = Object.fromEntries(chartKeys(series).filter(key => isAccumulatedChartMetric(series, key)).map(key => {
 								const column = '___' + key.replaceAll('.', '_');
 								return [column, latest?.[column] ?? 0];
 							}));
@@ -72,8 +72,8 @@ export function createNoteChartStore(db: DataSource, redis: Redis, reportUnlockF
 				for (const [key, value] of Object.entries(diff)) {
 					if (value !== 0) {
 						const column = '___' + key.replaceAll('.', '_');
-						const min = (series === 'perUserNotes' || series === 'users') && !key.endsWith('total') ? -32768 : -2147483648;
-						const max = (series === 'perUserNotes' || series === 'users') && !key.endsWith('total') ? 32767 : 2147483647;
+						const min = isSmallChartMetric(series, key) ? -32768 : -2147483648;
+						const max = isSmallChartMetric(series, key) ? 32767 : 2147483647;
 						// Widen before arithmetic: PostgreSQL integer overflow occurs before LEAST/GREATEST.
 						update[column] = () => value > 0
 							? `LEAST("${column}"::bigint + ${value}, ${max})`

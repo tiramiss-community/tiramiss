@@ -19,6 +19,12 @@
 
 比較は実ファイル・cache/range/条件付き取得・不正/欠落pathとfake Viteによるもので、本家full server、HTML、共通header、WebSocket proxy、HTTPS fake、製品配布・切替を証明しない。固定本家assetの35件を新packageへ複製し、SPDX必須コメントだけの差をmanifestへ明示する。親 #196/#114、既存の正式な対応順・保留と他領域は維持する。
 
+## #477 Drive chart の保存済み履歴公開（2026-12-04）
+
+実装 `4566812367a1fadf155a24013d43cf75926f59b4` の通常 GET/POST と inherited hour/day 表を、Drive/per-user-drive の4契約・2監査行の `partial` とする。[固定本家192件・実listening HTTP/PG・入力と限界](../drive-charts/README.md)を根拠に、空期間の累積値と利用者分離、既存行・migration履歴の不変を確認した。
+
+これは保存済み履歴の読取で、実ファイル追加/削除の集計更新・resync、12系列の保守/ジョブ #478 は残る。#477/#200/#114を未完了に保つ。global `implementationCommit`、既存行の判定・担当・正式な移植順・過去receiptは変更しない。
+
 ## 現在の到達点
 
 Role 初期対象の `admin/roles/show` と `admin/roles/update` は、新実装・本家比較資料・HTTP/受け入れテストに接続済み。これを `verified`（検証根拠あり）とする。公開 `roles/list`・`roles/show` と Role pack の人数/policy補完、UserDetailed 向け8項目のRole材料は #295 で追加比較済み。根拠は [公開Role比較資料](../role-public/README.md)。その他の Role API、roles/notes・所属ユーザー一覧、UserDetailed全体は各後続Issueに残る。根拠は [Role 比較資料](../role/README.md)、[#115](https://github.com/tiramiss-community/tiramiss/issues/115) と #116–#121。

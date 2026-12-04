@@ -1612,6 +1612,82 @@
       "note": "#274: notes/perUserNotesの実ローカル投稿・削除、既存4表、GET/POST、20分/終了flushを接続。固定source32 update/24 read・実PG/Redisを検証。remote/silent/quietの通常caller比較は未完了。Chart/ChartManagement全12系列・scheduler/保守は未完了。範囲と残作業はnote-charts/README.md。",
       "evidenceRevision": "f1fafa83881c561532d823554d00b0c2f226581c"
     },
+    "api:charts/drive": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/drive-charts.test.ts",
+        "packages/backend-next/test/integration/drive-charts.test.ts",
+        "docs/superpowers/compatibility/drive-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/drive-charts/source-observations.json",
+        "docs/superpowers/compatibility/drive-charts/README.md"
+      ],
+      "note": "#477の保存済み履歴公開slice。通常GET/POST・既存hour/day表・利用者分離・空期間補間を固定本家192件と実listening HTTP/PGで比較。Drive追加/削除からの更新・resync、#478の保守/ジョブは未完了。#477/#200/#114を閉じず、本家full server/PG比較とはしない。",
+      "evidenceRevision": "4566812367a1fadf155a24013d43cf75926f59b4"
+    },
+    "api:charts/user/drive": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/drive-charts.test.ts",
+        "packages/backend-next/test/integration/drive-charts.test.ts",
+        "docs/superpowers/compatibility/drive-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/drive-charts/source-observations.json",
+        "docs/superpowers/compatibility/drive-charts/README.md"
+      ],
+      "note": "#477の保存済み履歴公開slice。通常GET/POST・既存hour/day表・利用者分離・空期間補間を固定本家192件と実listening HTTP/PGで比較。Drive追加/削除からの更新・resync、#478の保守/ジョブは未完了。#477/#200/#114を閉じず、本家full server/PG比較とはしない。",
+      "evidenceRevision": "4566812367a1fadf155a24013d43cf75926f59b4"
+    },
+    "chart:drive": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/drive-charts.test.ts",
+        "packages/backend-next/test/integration/drive-charts.test.ts",
+        "docs/superpowers/compatibility/drive-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/drive-charts/source-observations.json",
+        "docs/superpowers/compatibility/drive-charts/README.md"
+      ],
+      "note": "#477の保存済み履歴公開slice。通常GET/POST・既存hour/day表・利用者分離・空期間補間を固定本家192件と実listening HTTP/PGで比較。Drive追加/削除からの更新・resync、#478の保守/ジョブは未完了。#477/#200/#114を閉じず、本家full server/PG比較とはしない。",
+      "evidenceRevision": "4566812367a1fadf155a24013d43cf75926f59b4"
+    },
+    "chart:per-user-drive": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/note-charts.ts",
+        "packages/backend-next/src/platform/database/chart/schema.ts",
+        "packages/backend-next/src/platform/database/chart/store.ts",
+        "packages/backend-next/src/http/note-charts-api.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/drive-charts.test.ts",
+        "packages/backend-next/test/integration/drive-charts.test.ts",
+        "docs/superpowers/compatibility/drive-charts/source-probe.mjs",
+        "docs/superpowers/compatibility/drive-charts/source-observations.json",
+        "docs/superpowers/compatibility/drive-charts/README.md"
+      ],
+      "note": "#477の保存済み履歴公開slice。通常GET/POST・既存hour/day表・利用者分離・空期間補間を固定本家192件と実listening HTTP/PGで比較。Drive追加/削除からの更新・resync、#478の保守/ジョブは未完了。#477/#200/#114を閉じず、本家full server/PG比較とはしない。",
+      "evidenceRevision": "4566812367a1fadf155a24013d43cf75926f59b4"
+    },
     "chart:users": {
       "status": "verified",
       "implementation": [
