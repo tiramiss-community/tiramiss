@@ -45,7 +45,7 @@ function createChartsApi(charts: Pick<ReturnType<typeof createNoteCharts>, 'read
 					}
 				}
 				const input = route.parse(request.input);
-				const result = await charts.read(route.series, input.span, input.limit, input.offset, route.series === 'perUserNotes' ? input.userId! : null);
+				const result = await charts.read(route.series, input.span, input.limit, input.offset, (route.series === 'perUserNotes' || route.series === 'perUserDrive') ? input.userId! : null);
 				if (context.req.method === 'GET' && !request.token && credential === null) {
 					context.header('Cache-Control', 'public, max-age=3600');
 				}
@@ -72,4 +72,11 @@ export function createNoteChartsApi(charts: Pick<ReturnType<typeof createNoteCha
 
 export function createUsersChartsApi(charts: Pick<ReturnType<typeof createNoteCharts>, 'read'>, options: Omit<ApiEndpointsOptions, 'endpoints'>) {
 	return createChartsApi(charts, options, [{ path: '/api/charts/users', series: 'users', parse: parseNotes }]);
+}
+
+export function createDriveChartsApi(charts: Pick<ReturnType<typeof createNoteCharts>, 'read'>, options: Omit<ApiEndpointsOptions, 'endpoints'>) {
+	return createChartsApi(charts, options, [
+		{ path: '/api/charts/drive', series: 'drive', parse: parseNotes },
+		{ path: '/api/charts/user/drive', series: 'perUserDrive', parse: parseUser },
+	]);
 }

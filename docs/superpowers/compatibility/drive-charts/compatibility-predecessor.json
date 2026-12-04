@@ -1,0 +1,278 @@
+{
+  "issue": 477,
+  "baseRevision": "f479b4515867c3583dac59345ed05002b191f66e",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "currentSha256": "889962a8530dc33c3aa5f23994491cf0f73c41525803d6b0013b8a5940dc96d9",
+      "previousSha256": "1765d2365b86af4a23e87f6006e7cc7cc1b0f238db2632f18cf65581e3c01136",
+      "patches": [
+        {
+          "offset": 652,
+          "insert": "ChartsApi, createDrive",
+          "previous": ""
+        },
+        {
+          "offset": 5162,
+          "insert": "DriveChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))\n\t\t.route('/', create",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/http/note-charts-api.ts": {
+      "currentSha256": "778f4cba6f1fd8e8a8eba68c67b9e1b1eb6825d716cd29c9811debccd58df1c9",
+      "previousSha256": "9013c4ab7e60acaf53416ba02f9e686639ffb884021586b9cf5a3c75b461955d",
+      "patches": [
+        {
+          "offset": 2409,
+          "insert": "(",
+          "previous": ""
+        },
+        {
+          "offset": 2441,
+          "insert": " || route.series === 'perUserDrive')",
+          "previous": ""
+        },
+        {
+          "offset": 3547,
+          "insert": "\nexport function createDriveChartsApi(charts: Pick<ReturnType<typeof createNoteCharts>, 'read'>, options: Omit<ApiEndpointsOptions, 'endpoints'>) {\n\treturn createChartsApi(charts, options, [\n\t\t{ path: '/api/charts/drive', series: 'drive', parse: parseNotes },\n\t\t{ path: '/api/charts/user/drive', series: 'perUserDrive', parse: parseUser },\n\t]);\n}\n",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/chart/note-charts.ts": {
+      "currentSha256": "ef6c1b8e470165edcfdc34a9fed33df5cb3976809c5583b523bc324e0dbfdf21",
+      "previousSha256": "305884aa86a972c558864942ecde7f87eaf17d50f455541f4a69d4e437319356",
+      "patches": [
+        {
+          "offset": 162,
+          "insert": "' | 'drive' | 'perUserDrive",
+          "previous": ""
+        },
+        {
+          "offset": 986,
+          "insert": "swi",
+          "previous": "re"
+        },
+        {
+          "offset": 990,
+          "insert": "ch",
+          "previous": "urn"
+        },
+        {
+          "offset": 993,
+          "insert": "(",
+          "previous": ""
+        },
+        {
+          "offset": 1000,
+          "insert": ")",
+          "previous": ""
+        },
+        {
+          "offset": 1002,
+          "insert": "{\n\t\tcase",
+          "previous": "==="
+        },
+        {
+          "offset": 1018,
+          "insert": ":",
+          "previous": ""
+        },
+        {
+          "offset": 1020,
+          "insert": "return",
+          "previous": "?"
+        },
+        {
+          "offset": 1120,
+          "insert": ";\n\t\tca",
+          "previous": " : "
+        },
+        {
+          "offset": 1128,
+          "insert": "",
+          "previous": "ries ==="
+        },
+        {
+          "offset": 1136,
+          "insert": ":",
+          "previous": ""
+        },
+        {
+          "offset": 1138,
+          "insert": "return",
+          "previous": "?"
+        },
+        {
+          "offset": 1226,
+          "insert": ";\n\t\tcase",
+          "previous": ""
+        },
+        {
+          "offset": 1235,
+          "insert": "'perUserNotes'",
+          "previous": ""
+        },
+        {
+          "offset": 1250,
+          "insert": " return",
+          "previous": ""
+        },
+        {
+          "offset": 1274,
+          "insert": ";\n\t\tcase 'drive': return ['local', 'remote'].flatMap(prefix => ['incCount', 'incSize', 'decCount', 'decSize'].map(key => `${prefix}.${key}`));\n\t\tcase 'perUserDrive': return ['totalCount', 'totalSize', 'incCount', 'incSize', 'decCount', 'decSize'];\n\t}\n}\n\nexport function isAccumulatedChartMetric(series: ChartSeries, key: string): boolean {\n\treturn series === 'perUserDrive' ? key === 'totalCount' || key === 'totalSize' : key.endsWith('total');\n}\n\nexport function isSmallChartMetric(series: ChartSeries, key: string): boolean {\n\treturn series === 'perUserDrive' ? key === 'incCount' || key === 'decCount' : (series === 'perUserNotes' || series === 'users') && !isAccumulatedChartMetric(series, key)",
+          "previous": ""
+        },
+        {
+          "offset": 2581,
+          "insert": "isAccumulatedChartMetric(series, ",
+          "previous": ""
+        },
+        {
+          "offset": 2617,
+          "insert": "",
+          "previous": ".endsWith('total'"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/chart/public.ts": {
+      "currentSha256": "8be9f825f6a48f53e94f99c7b569da615e80baa2445fcf9853b1839f84feeb81",
+      "previousSha256": "8fa9156ed760735f56e283a82ac557bb74a5ea3576dbd731a372e1ea7a301bf8",
+      "patches": [
+        {
+          "offset": 170,
+          "insert": ", isAccumulatedChartMetric, isSmallChartMetric",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/chart/schema.ts": {
+      "currentSha256": "e3067c4a87a5ffceb5c5df4d0f459f0f79be617dddc48d57ded72e8a236d7ac4",
+      "previousSha256": "0b1bd6565bcdc1550456da9bb94e433885263ef5e1c7890e02f2f10880b88467",
+      "patches": [
+        {
+          "offset": 161,
+          "insert": ", isSmallChartMetric",
+          "previous": ""
+        },
+        {
+          "offset": 749,
+          "insert": "(",
+          "previous": ""
+        },
+        {
+          "offset": 775,
+          "insert": " || series === 'perUserDrive')",
+          "previous": ""
+        },
+        {
+          "offset": 966,
+          "insert": "isSmallChartMetric",
+          "previous": ""
+        },
+        {
+          "offset": 991,
+          "insert": ",",
+          "previous": ""
+        },
+        {
+          "offset": 993,
+          "insert": "",
+          "previous": "=== 'perUserNotes' || series === 'users') && !"
+        },
+        {
+          "offset": 996,
+          "insert": "",
+          "previous": ".endsWith('total'"
+        },
+        {
+          "offset": 1058,
+          "insert": "(",
+          "previous": ""
+        },
+        {
+          "offset": 1084,
+          "insert": " || series === 'perUserDrive')",
+          "previous": ""
+        },
+        {
+          "offset": 1514,
+          "insert": "\n\tdrive: { hour: createNoteChartSchema('drive', 'hour'), day: createNoteChartSchema('drive', 'day') },\n\tperUserDrive: { hour: createNoteChartSchema('perUserDrive', 'hour'), day: createNoteChartSchema('perUserDrive', 'day') },",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/chart/store.ts": {
+      "currentSha256": "e81df474ee57c06b3a3ec8d0a9292c1497f9f3563441d5d86385b2cb52ba7236",
+      "previousSha256": "b0fa6860264a0b1cf0b072c34b29e71e9fa82fdb5c9940269c6236c1771c9486",
+      "patches": [
+        {
+          "offset": 259,
+          "insert": ", isAccumulatedChartMetric, isSmallChartMetric",
+          "previous": ""
+        },
+        {
+          "offset": 2419,
+          "insert": "isAccumulatedChartMetric(series, ",
+          "previous": ""
+        },
+        {
+          "offset": 2455,
+          "insert": "",
+          "previous": ".endsWith('total'"
+        },
+        {
+          "offset": 3529,
+          "insert": "isSmallChartMetric",
+          "previous": ""
+        },
+        {
+          "offset": 3554,
+          "insert": ",",
+          "previous": ""
+        },
+        {
+          "offset": 3556,
+          "insert": "",
+          "previous": "=== 'perUserNotes' || series === 'users') && !"
+        },
+        {
+          "offset": 3559,
+          "insert": "",
+          "previous": ".endsWith('total'"
+        },
+        {
+          "offset": 3603,
+          "insert": "isSmallChartMetric",
+          "previous": ""
+        },
+        {
+          "offset": 3628,
+          "insert": ",",
+          "previous": ""
+        },
+        {
+          "offset": 3630,
+          "insert": "",
+          "previous": "=== 'perUserNotes' || series === 'users') && !"
+        },
+        {
+          "offset": 3633,
+          "insert": "",
+          "previous": ".endsWith('total'"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "currentSha256": "a46b8d9241b9299292732bb3de933982f22a24b5d412fa5537c4301ad51f8c05",
+      "previousSha256": "d9564edd40dedd42355928e46b295962da8590b554f5636f14cfc2ee2b6aed7d",
+      "patches": [
+        {
+          "offset": 1145,
+          "insert": "', '/api/charts/drive', '/api/charts/user/drive",
+          "previous": ""
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-export type ChartSeries = 'notes' | 'perUserNotes' | 'users';
+export type ChartSeries = 'notes' | 'perUserNotes' | 'users' | 'drive' | 'perUserDrive';
 export type ChartSpan = 'hour' | 'day';
 export type ChartValues = Record<string, number>;
 export interface ChartRow { date: number; values: ChartValues }
@@ -17,7 +17,21 @@ export interface NoteChartStore {
 
 export const noteMetrics = ['total', 'inc', 'dec', 'diffs.normal', 'diffs.reply', 'diffs.renote', 'diffs.withFile'] as const;
 export function chartKeys(series: ChartSeries): string[] {
-	return series === 'users' ? ['local', 'remote'].flatMap(prefix => ['total', 'inc', 'dec'].map(key => `${prefix}.${key}`)) : series === 'notes' ? ['local', 'remote'].flatMap(prefix => noteMetrics.map(key => `${prefix}.${key}`)) : [...noteMetrics];
+	switch (series) {
+		case 'users': return ['local', 'remote'].flatMap(prefix => ['total', 'inc', 'dec'].map(key => `${prefix}.${key}`));
+		case 'notes': return ['local', 'remote'].flatMap(prefix => noteMetrics.map(key => `${prefix}.${key}`));
+		case 'perUserNotes': return [...noteMetrics];
+		case 'drive': return ['local', 'remote'].flatMap(prefix => ['incCount', 'incSize', 'decCount', 'decSize'].map(key => `${prefix}.${key}`));
+		case 'perUserDrive': return ['totalCount', 'totalSize', 'incCount', 'incSize', 'decCount', 'decSize'];
+	}
+}
+
+export function isAccumulatedChartMetric(series: ChartSeries, key: string): boolean {
+	return series === 'perUserDrive' ? key === 'totalCount' || key === 'totalSize' : key.endsWith('total');
+}
+
+export function isSmallChartMetric(series: ChartSeries, key: string): boolean {
+	return series === 'perUserDrive' ? key === 'incCount' || key === 'decCount' : (series === 'perUserNotes' || series === 'users') && !isAccumulatedChartMetric(series, key);
 }
 
 export function interpolateChart(series: ChartSeries, rows: ChartRow[], span: ChartSpan, amount: number, endMs: number): Record<string, number[]> {
@@ -29,7 +43,7 @@ export function interpolateChart(series: ChartSeries, rows: ChartRow[], span: Ch
 		const date = end - i * step;
 		const row = sorted.find(log => log.date <= date);
 		for (const key of chartKeys(series)) {
-			result[key].push(row && (row.date === date || key.endsWith('total')) ? row.values[key] ?? 0 : 0);
+			result[key].push(row && (row.date === date || isAccumulatedChartMetric(series, key)) ? row.values[key] ?? 0 : 0);
 		}
 	}
 	return result;
