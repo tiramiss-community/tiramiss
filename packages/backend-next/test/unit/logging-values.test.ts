@@ -160,3 +160,25 @@ test('skips an unaffordable key before reading its getter and retains later smal
 	expect(output).toMatchObject({ jobId: 'job-1', '[Truncated]': '[Truncated]' });
 	expect(reads).toBe(0);
 });
+
+test('final object trimming skips an oversized attribute and keeps later diagnostics', () => {
+	const fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`a${index}`, 'x'.repeat(index === 7 ? 7168 : 8192)]));
+	fields.b = Array.from({ length: 50 }, () => ({ ['a'.repeat(8193)]: 1 }));
+	fields.error = new DiagnosticError('FAILED', {});
+	fields.jobId = 'job-1';
+	const output = log(fields);
+	expect(output).toMatchObject({ error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1', '[Truncated]': '[Truncated]' });
+	expect(output).not.toHaveProperty('b');
+	const { timestamp: _timestamp, level: _level, event: _event, process: _process, pid: _pid, ...attributes } = output;
+	expect(Buffer.byteLength(JSON.stringify(attributes))).toBeLessThanOrEqual(65536);
+});
+
+test('checks signed bigint digit limits before formatting oversized values', () => {
+	const positiveLimit = 10n ** 8192n;
+	const negativeLimit = -(10n ** 8191n);
+	expect(log({ value: positiveLimit }).value).toBe('[Truncated]');
+	expect(log({ value: negativeLimit }).value).toBe('[Truncated]');
+	expect(log({ value: positiveLimit - 1n }).value).toBe('9'.repeat(8192));
+	expect(log({ value: negativeLimit + 1n }).value).toBe('-' + '9'.repeat(8191));
+	expect(log({ value: 10n ** 1_000_000n }).value).toBe('[Truncated]');
+});

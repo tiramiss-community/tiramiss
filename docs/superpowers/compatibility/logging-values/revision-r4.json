@@ -1,0 +1,52 @@
+{
+  "baseline": "1c7c4e08895b1aff16028b58deed74dab270e471",
+  "files": {
+    "packages/backend-next/src/platform/log-values.ts": {
+      "previousSha256": "77e339ef0e5c3dc4009ee5d6a328086804224dda60369dc2192b962867852a8e",
+      "currentSha256": "f604402fa8ed5ce43e7cd510810289096a5a88a5df72613b7c6819069fb1da1e",
+      "patches": [
+        {
+          "offset": 376,
+          "previous": "",
+          "insert": "const positiveBigIntLimit = 10n ** BigInt(maxStringBytes);\nconst negativeBigIntLimit = -(positiveBigIntLimit / 10n);\n"
+        },
+        {
+          "offset": 549,
+          "previous": "",
+          "insert": "value.length <= maxStringBytes && "
+        },
+        {
+          "offset": 2918,
+          "previous": "",
+          "insert": "if (value >= positiveBigIntLimit || value <= negativeBigIntLimit) {\n\t\t\t\treturn atom(truncated);\n\t\t\t}\n\t\t\t"
+        },
+        {
+          "offset": 4906,
+          "previous": "",
+          "insert": "key.length > maxStringBytes || "
+        },
+        {
+          "offset": 7162,
+          "previous": "br",
+          "insert": "continu"
+        },
+        {
+          "offset": 7170,
+          "previous": "ak",
+          "insert": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logging-values.test.ts": {
+      "previousSha256": "235e340e00cf0a8707c7225e384e7f8516d63ac7ee81e3eec30c7e9bf9b41c78",
+      "currentSha256": "9a273807e188719bc6b506193c2efc18c23f046e703d3d67394aaed406e5c382",
+      "patches": [
+        {
+          "offset": 7446,
+          "previous": "",
+          "insert": "\ntest('final object trimming skips an oversized attribute and keeps later diagnostics', () => {\n\tconst fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`a${index}`, 'x'.repeat(index === 7 ? 7168 : 8192)]));\n\tfields.b = Array.from({ length: 50 }, () => ({ ['a'.repeat(8193)]: 1 }));\n\tfields.error = new DiagnosticError('FAILED', {});\n\tfields.jobId = 'job-1';\n\tconst output = log(fields);\n\texpect(output).toMatchObject({ error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1', '[Truncated]': '[Truncated]' });\n\texpect(output).not.toHaveProperty('b');\n\tconst { timestamp: _timestamp, level: _level, event: _event, process: _process, pid: _pid, ...attributes } = output;\n\texpect(Buffer.byteLength(JSON.stringify(attributes))).toBeLessThanOrEqual(65536);\n});\n\ntest('checks signed bigint digit limits before formatting oversized values', () => {\n\tconst positiveLimit = 10n ** 8192n;\n\tconst negativeLimit = -(10n ** 8191n);\n\texpect(log({ value: positiveLimit }).value).toBe('[Truncated]');\n\texpect(log({ value: negativeLimit }).value).toBe('[Truncated]');\n\texpect(log({ value: positiveLimit - 1n }).value).toBe('9'.repeat(8192));\n\texpect(log({ value: negativeLimit + 1n }).value).toBe('-' + '9'.repeat(8191));\n\texpect(log({ value: 10n ** 1_000_000n }).value).toBe('[Truncated]');\n});\n"
+        }
+      ]
+    }
+  }
+}

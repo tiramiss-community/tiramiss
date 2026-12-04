@@ -9,9 +9,11 @@ const truncated = '[Truncated]';
 const unsupported = '[Unsupported]';
 const maxBytes = 64 * 1024;
 const maxStringBytes = 8 * 1024;
+const positiveBigIntLimit = 10n ** BigInt(maxStringBytes);
+const negativeBigIntLimit = -(positiveBigIntLimit / 10n);
 
 function normalizeString(value: string): string {
-	if (Buffer.byteLength(value) <= maxStringBytes) {
+	if (value.length <= maxStringBytes && Buffer.byteLength(value) <= maxStringBytes) {
 		return value;
 	}
 	const suffix = `…${truncated}`;
@@ -99,6 +101,9 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 			return atom(Number.isFinite(value) ? value : String(value));
 		}
 		if (typeof value === 'bigint') {
+			if (value >= positiveBigIntLimit || value <= negativeBigIntLimit) {
+				return atom(truncated);
+			}
 			return atom(normalizeString(value.toString()));
 		}
 		if (typeof value !== 'object') {
@@ -154,7 +159,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 			for (; index < count && remaining > 0 && remainingBytes >= 32; index++) {
 				const key = keys[index];
 				// Avoid encoding an arbitrarily large key just to measure it.
-				if (Buffer.byteLength(key) > maxStringBytes) {
+				if (key.length > maxStringBytes || Buffer.byteLength(key) > maxStringBytes) {
 					omittedKey = true;
 					continue;
 				}
@@ -221,7 +226,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 				const child = trim(value[key]);
 				const childBytes = Buffer.byteLength(JSON.stringify(key)) + 2 + size(child);
 				if (bytes + childBytes > maxBytes) {
-					break;
+					continue;
 				}
 				bytes += childBytes;
 				result[key] = child;

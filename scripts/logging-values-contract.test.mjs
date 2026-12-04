@@ -100,3 +100,18 @@ test('undefined-budget and bounded key selection follow only their exact measure
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
 });
+
+test('final trim and bigint follow-up retains the R3 measurements through exact source transitions', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/logging-values-r4.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const revision = JSON.parse(read(descriptor.path));
+	assert.equal(revision.baseline, '1c7c4e08895b1aff16028b58deed74dab270e471');
+	assert.deepEqual(Object.keys(revision.files), ['packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/test/unit/logging-values.test.ts']);
+	for (const [path, binding] of Object.entries(revision.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});
