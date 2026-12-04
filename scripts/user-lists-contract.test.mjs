@@ -1,0 +1,38 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const directory = 'docs/superpowers/compatibility/user-lists/';
+
+test('list management observations reproduce the fixed literal source and input corpus', () => {
+	execFileSync(process.execPath, [directory + 'source-probe.mjs', '--check'], { cwd: root });
+	const observation = JSON.parse(read(directory + 'observations.json'));
+	assert.equal(observation.upstreamCommit, '8e07cf085adf7009583d234a208e30436f020e26');
+	assert.equal(observation.cases.length, 25);
+	assert.equal(observation.corpusSha256, sha(read(directory + 'corpus.json')));
+	assert.deepEqual(observation.access, {
+		create: { requireCredential: true, kind: 'write:account', prohibitMoved: true },
+		update: { requireCredential: true, kind: 'write:account', prohibitMoved: false },
+		delete: { requireCredential: true, kind: 'write:account', prohibitMoved: false },
+	});
+});
+
+test('list registration preserves historical inputs and refuses changed bytes after a valid read', () => {
+	const record = JSON.parse(read(directory + 'predecessor.json'));
+	for (const [path, binding] of Object.entries(record.files)) {
+		const bytes = read(path);
+		assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256);
+		const changed = Buffer.concat([bytes, Buffer.from('\n')]);
+		assert.equal(projectParallelInput(path, changed, binding.previousSha256), changed);
+	}
+});

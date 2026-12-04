@@ -1,0 +1,384 @@
+{
+  "actorId": "alice",
+  "newId": "0000000200000001",
+  "doubles": [
+    "Repository operations use in-memory rows; schema defaults and cascade are explicit doubles.",
+    "RoleService returns the per-case userListLimit; IdService.parse uses fixed epoch plus base36 ID prefix.",
+    "Full Nest HTTP, PostgreSQL, cache and role evaluation are not executed by this source probe."
+  ],
+  "cases": [
+    {
+      "id": "create",
+      "operation": "create",
+      "input": {
+        "name": "friends"
+      },
+      "rows": []
+    },
+    {
+      "id": "create-space",
+      "operation": "create",
+      "input": {
+        "name": " "
+      },
+      "rows": []
+    },
+    {
+      "id": "create-max",
+      "operation": "create",
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "rows": []
+    },
+    {
+      "id": "create-empty",
+      "operation": "create",
+      "input": {
+        "name": ""
+      },
+      "rows": []
+    },
+    {
+      "id": "create-long",
+      "operation": "create",
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "rows": []
+    },
+    {
+      "id": "create-limit",
+      "operation": "create",
+      "input": {
+        "name": "friends"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "id": "create-foreign-not-counted",
+      "operation": "create",
+      "input": {
+        "name": "friends"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "limit": 1
+    },
+    {
+      "id": "create-zero-limit",
+      "operation": "create",
+      "input": {
+        "name": "friends"
+      },
+      "rows": [],
+      "limit": 0
+    },
+    {
+      "id": "create-fail",
+      "operation": "create",
+      "input": {
+        "name": "friends"
+      },
+      "rows": [],
+      "fail": "insert"
+    },
+    {
+      "id": "update-rename",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "name": "renamed"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-publish",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "isPublic": true
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-both",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "name": "new",
+        "isPublic": true
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-noop",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-empty",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "name": ""
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-long",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-bad-public",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001",
+        "isPublic": "yes"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-missing",
+      "operation": "update",
+      "input": {
+        "listId": "unknown"
+      },
+      "rows": []
+    },
+    {
+      "id": "update-foreign",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        }
+      ]
+    },
+    {
+      "id": "update-invalid-id",
+      "operation": "update",
+      "input": {
+        "listId": "not-an-id"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ]
+    },
+    {
+      "id": "update-fail",
+      "operation": "update",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "fail": "update"
+    },
+    {
+      "id": "delete-missing",
+      "operation": "delete",
+      "input": {
+        "listId": "unknown"
+      },
+      "rows": []
+    },
+    {
+      "id": "delete-foreign",
+      "operation": "delete",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        }
+      ]
+    },
+    {
+      "id": "delete-invalid-id",
+      "operation": "delete",
+      "input": {
+        "listId": "not-an-id"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ]
+    },
+    {
+      "id": "delete-fail",
+      "operation": "delete",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "fail": "delete"
+    },
+    {
+      "id": "delete",
+      "operation": "delete",
+      "input": {
+        "listId": "0000000100000001"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    }
+  ]
+}
