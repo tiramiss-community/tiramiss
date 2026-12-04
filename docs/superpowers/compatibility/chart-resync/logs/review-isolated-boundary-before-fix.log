@@ -1,0 +1,46 @@
+$ vitest run --config vitest.integration.config.ts test/integration/chart-resync.test.ts -t 'first resync after' --testTimeout=2000
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+(node:1564424) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/chart-resync.test.ts (3 tests | 1 failed | 2 skipped) 2215ms
+   × first resync after an hour and UTC day boundary creates Notes/Users rows without touching Drive or per-user histories 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/chart-resync.test.ts > first resync after an hour and UTC day boundary creates Notes/Users rows without touching Drive or per-user histories
+AssertionError: expected [ { id: 1, date: 1796432400, …(14) } ] to have a length of 3 but got 1
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ test/integration/chart-resync.test.ts:160:17
+    158|  for (const series of ['notes', 'users'] as const) {
+    159|   for (const rows of await snapshot(series)) {
+    160|    expect(rows).toHaveLength(3);
+       |                 ^
+    161|    expect(rows[2]).toMatchObject({ ___local_total: 2, ___remote_total:…
+    162|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:16:22
+   Duration  6.13s (transform 45%, tests 37%, import 18%)
+
+  Transform  transforming modules took 2.73s · 45% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-drive-resync/packages/
+  │ backend-next
+

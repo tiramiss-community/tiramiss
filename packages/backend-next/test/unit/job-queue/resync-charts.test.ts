@@ -28,10 +28,18 @@ test.each([null, [], 1, { schemaVersion: 2 }, { schemaVersion: '1' }, { extra: t
 
 test('propagates the original DB failure even when logging fails', async () => {
 	const failure = Error('database');
-	const brokenLogger = createLogger('test', () => {
-		throw Error('logger');
-	});
+	const brokenLogger = {
+		...logger,
+		info: vi.fn(() => {
+			throw Error('logger');
+		}),
+		error: vi.fn(() => {
+			throw Error('logger');
+		}),
+	};
 	await expect(createResyncChartsProcessor(async () => {
 		throw failure;
 	}, brokenLogger)({}, context)).rejects.toBe(failure);
+	expect(brokenLogger.info).toHaveBeenCalledOnce();
+	expect(brokenLogger.error).toHaveBeenCalledOnce();
 });

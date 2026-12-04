@@ -59,3 +59,18 @@ test('resync inventory updates only its job and scheduler while Drive remains pa
 		assert.notEqual(sha(projectParallelInput(path, drift, binding.previousSha256)), binding.previousSha256, path);
 	}
 });
+
+test('Web review fixes retain previous evidence and bind separate test-only measurements', () => {
+	const current = JSON.parse(read(directory + 'current-evidence.json'));
+	assert.equal(sha(read(current.reviewEvidence.path)), current.reviewEvidence.sha256);
+	const review = JSON.parse(read(current.reviewEvidence.path));
+	assert.equal(sha(read(review.preReviewEvidence.path)), review.preReviewEvidence.sha256);
+	for (const [path, expected] of Object.entries(review.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	for (const run of review.runs) {
+		assert.equal(sha(read(run.log)), run.sha256, run.name);
+	}
+	assert.deepEqual(review.runs.filter(run => run.result === 'PASS').map(run => run.passed), [11, null, 3, 1, 1]);
+	assert.equal(review.runs.find(run => run.name === 'resync-integration').skipped, 0);
+});

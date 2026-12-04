@@ -35,3 +35,9 @@ node scripts/check-shipping.mjs --base dcdd88fe29
 ## 残る作業
 
 #477 は Drive 保存/削除本体 #284/#286 と、その確定点からの chart 更新・外部保存の部分失敗比較を残す。#478 は12系列の tick/clean、残る job と既存 scheduler 定義の清掃を残す。resync は本家が対象にする全3系列の順序を満たし、本家TODOの利用者別/instance別 resync を追加しない。#477/#478/#200/#114 と全体移植を完了とはしない。過去証跡は保持し、`predecessor.json` は今回の正確な共通入力差分のみを元のhashへ投影する。
+
+## Webレビュー後の確認
+
+CodeRabbit のテスト独立性2件を修正し、worker 起動を共通beforeAllへ、clock resetと履歴準備をbeforeEachへ移した。失敗境界/日・時境界はそれぞれ単独実行でも検査する。Logger検査は、sink例外を内部で吸収する通常loggerから、info/error自体がthrowする明示stubへ変更した。製品runtimeの変更はない。修正前の実測入力とlogsは保持し、変更後testの実行はreview-evidenceへ別記録する。
+
+再同期と差分保存の競合・未flush差分の再適用は固定本家も持つ [UF-018](../../../backend-next/upstream-findings/packages/backend/src/core/chart/core.md#uf-018-resyncは未flushのtotal差分をそのまま再適用する) と同じ挙動を保持する。通常flushはずれを修復しない。次の日次resyncは現在hour/dayのtotalをその時点の実件数へ戻すが、過去行やinc/decは修復せず、同じ競合があれば再びずれる。安全な並行処理や必ず収束する保証を主張しない。違う整合性保証の採用は別の仕様判断とする。

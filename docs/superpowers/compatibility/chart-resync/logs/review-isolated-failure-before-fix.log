@@ -1,0 +1,43 @@
+$ vitest run --config vitest.integration.config.ts test/integration/chart-resync.test.ts -t 'partial Notes save failure'
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+(node:1564056) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/chart-resync.test.ts (3 tests | 1 failed | 2 skipped) 3250ms
+   × partial Notes save failure leaves committed hour, skips Users, and retry repairs current totals without changing deltas 1053ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/chart-resync.test.ts > partial Notes save failure leaves committed hour, skips Users, and retry repairs current totals without changing deltas
+AssertionError: expected 'waiting' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "waiting"
+
+ ❯ test/integration/chart-resync.test.ts:140:64
+    138|  try {
+    139|   const failed = await queue.add('resyncCharts', {});
+    140|   await vi.waitFor(async () => expect(await failed.getState()).toBe('f…
+       |                                                                ^
+    141|   expect((await snapshot('notes'))[0][1]).toMatchObject({ ___local_tot…
+    142|   expect((await snapshot('notes'))[1][1]).toMatchObject({ ___local_tot…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:16:01
+   Duration  7.60s (tests 43%, transform 41%, import 16%)
+
+  Transform  transforming modules took 3.07s · 41% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-drive-resync/packages/
+  │ backend-next
+

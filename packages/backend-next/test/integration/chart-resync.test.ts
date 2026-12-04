@@ -5,7 +5,7 @@
 import { serve } from '@hono/node-server';
 import { Queue } from 'bullmq';
 import { MiNote, MiUser } from 'backend-upstream/entities';
-import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
@@ -49,6 +49,14 @@ beforeAll(async () => {
 		});
 		server.once('error', reject);
 	});
+	stop = await startQueueWorkers(resources, database.config, error => {
+		throw error;
+	});
+});
+
+beforeEach(async () => {
+	vi.mocked(Date.now).mockReturnValue(now);
+	await prepare();
 });
 
 afterAll(async () => {
@@ -94,7 +102,6 @@ async function prepare() {
 }
 
 test('normal startup registers one pinned daily scheduler; scheduled job overwrites current totals and listening HTTP sees the result', async () => {
-	await prepare();
 	const history = await resources.dataSource.query('SELECT * FROM public.migrations ORDER BY id');
 	const unchanged = await Promise.all(['drive', 'perUserDrive', 'perUserNotes'].map(series => snapshot(series as keyof typeof noteChartSchemas)));
 	const oldNotes = await snapshot('notes');
@@ -103,9 +110,6 @@ test('normal startup registers one pinned daily scheduler; scheduled job overwri
 	expect(scheduler.template!.data).toEqual({ schemaVersion: 1 });
 	const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'resyncCharts')!;
 	expect(await scheduled.getState()).toBe('delayed');
-	stop = await startQueueWorkers(resources, database.config, error => {
-		throw error;
-	});
 	await scheduled.promote();
 	await vi.waitFor(async () => expect(await scheduled.getState()).toBe('completed'));
 	for (const [index, span] of (['hour', 'day'] as const).entries()) {
@@ -131,7 +135,6 @@ test('normal startup registers one pinned daily scheduler; scheduled job overwri
 });
 
 test('partial Notes save failure leaves committed hour, skips Users, and retry repairs current totals without changing deltas', async () => {
-	await prepare();
 	const users = await snapshot('users');
 	await resources.dataSource.query(`CREATE FUNCTION reject_resync_notes() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected resync failure'; END $$`);
 	await resources.dataSource.query('CREATE TRIGGER reject_resync_notes BEFORE UPDATE ON __chart_day__notes FOR EACH ROW EXECUTE FUNCTION reject_resync_notes()');
@@ -152,7 +155,7 @@ test('partial Notes save failure leaves committed hour, skips Users, and retry r
 });
 
 test('first resync after an hour and UTC day boundary creates Notes/Users rows without touching Drive or per-user histories', async () => {
-	vi.spyOn(Date, 'now').mockReturnValue(now + 2 * 3600000);
+	vi.mocked(Date.now).mockReturnValue(now + 2 * 3600000);
 	const untouched = await Promise.all(['drive', 'perUserDrive', 'perUserNotes'].map(series => snapshot(series as keyof typeof noteChartSchemas)));
 	await resources.noteCharts.resync();
 	for (const series of ['notes', 'users'] as const) {

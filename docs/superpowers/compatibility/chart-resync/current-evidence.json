@@ -99,5 +99,9 @@
     "docs/superpowers/compatibility/backend-inventory/contracts.md": "b1c17823bd2ec98a5b070be697be05c859513b040341c0862cab398ef8bac71e",
     "scripts/chart-resync-contract.test.mjs": "118c6de4bf84f22f7666684cc0e6856cb58c334e55f16325e2b0045e30e23641"
   },
-  "metadataNote": "Inventory and metadata contract inputs are separate from the unchanged measured runtime. Overrides are placed beside existing chart contracts to compose with concurrent announcement metadata."
+  "metadataNote": "Inventory and metadata contract inputs are separate from the unchanged measured runtime. Overrides are placed beside existing chart contracts to compose with concurrent announcement metadata.",
+  "reviewEvidence": {
+    "path": "docs/superpowers/compatibility/chart-resync/review-evidence.json",
+    "sha256": "7250d58922df5c95f4f5252e2ba2610791328363d62e8427251fce4a5e75541b"
+  }
 }

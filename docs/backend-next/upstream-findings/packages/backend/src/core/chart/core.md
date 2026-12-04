@@ -15,3 +15,9 @@
 - 影響: 登録・削除のbufferがある状態のresyncでは、次のflush後にtotalが実行件数から再度ずれる場合がある。
 - 新実装での扱い: 同じ挙動を引き継ぐ。resyncはcurrent totalだけを上書きし、保留中のtotal/inc/decは次のflushで適用する。#319のunitは絶対値保存にdiffがないことと、次回saveへ元の差分だけが渡ることを固定する。
 - 本家への報告: 未報告。
+
+#### #477 / #478 Notes resync から通常運用へ接続した際の再確認（2026-12-04）
+
+- 本家の [Notes tickMajor](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/chart/charts/notes.ts#L47) も count 後に `Chart.tick` の絶対値 update を行う。[Chart.save](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/chart/core.ts#L458) の差分保存とは直列化しない。count 後・絶対値保存前の差分反映は上書きされ、count に含まれた未flush差分は後から二重適用され得る。
+- 通常の20分 flush は残る差分を適用するだけで、このずれを検出・修復しない。次の日次 `resyncCharts` は、その時点の実件数で**現在の hour/day 行の total**を再度上書きする。過去の行やinc/decは修復せず、その再同期でも未flush差分・並行更新が重なれば再びずれ得る。安全性や収束を保証する記録ではない。
+- #477/#478 の限定移植では同じ挙動を保持する。[比較資料](../../../../../../../superpowers/compatibility/chart-resync/README.md)を参照。プロセス間調整、buffer破棄、snapshot/cutoff導入は互換性・inc/decの保持に影響する別の仕様判断として扱い、このPRへ追加しない。本家への報告は未報告。
