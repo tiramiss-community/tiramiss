@@ -12,7 +12,9 @@ test.each(['json', 'pretty'])('built ordinary %s logger stays bounded and contin
 		let reads = 0;
 		const item = { get text() { reads++; return '\\u0000'.repeat(8192); } };
 		const wide = Object.create(null);
-		for (let index = 99999; index >= 0; index--) wide[String(index).padStart(6, '0')] = index;
+		for (let index = 99999; index >= 0; index--) {
+			wide[String(index).padStart(6, '0')] = index;
+		}
 		const fields = { aWide: wide, matrix: Array.from({ length: 100 }, () => Array.from({ length: 100 }, () => item)) };
 		fields.self = fields;
 		logger.error('job.failed', fields);
