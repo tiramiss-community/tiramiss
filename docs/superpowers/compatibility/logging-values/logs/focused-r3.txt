@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/logging-values.test.ts test/unit/logging-values-source.test.ts test/unit/logger.test.ts test/unit/logging-format.test.ts test/unit/note/create-api.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
+
+
+ Test Files  5 passed (5)
+      Tests  56 passed (56)
+   Start at  10:13:07
+   Duration  1.52s (transform 45%, import 43%, tests 9%, worker 2%)
+
+    Isolate  5 workers spawned · ~95ms startup each (spawn + environment, per file)
+             at least ~380ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,15 @@
+Lint: packages/backend-next (5 files)
+Scope: all 19 workspace projects
+✓ Lockfile at ../../pnpm-lock.yaml passes supply-chain policies (verified 22h ago)
+Error:   × installing dependencies
+  ╰─▶ Failed to create directory at "/tmp/tiramiss-logging-dec4/
+      node_modules/.pnpm": workspace hoist directory is not a real directory
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+SPDX: OK — CI 判定と HTML コメント形式を対象 4037 ファイルが通過した。追加確認は不要。
+Locale safety: PASS
+
+Shipping checks:
+Lint:          PASS
+SPDX:          PASS
+Locale safety: PASS

@@ -1,0 +1,248 @@
+{
+  "baseline": "ce7f1abb4b90fdb4fe7a0654dac108eca477956d",
+  "files": {
+    "packages/backend-next/src/platform/log-values.ts": {
+      "previousSha256": "48f2f56c07c3dce61c4a984248c1412590220606f6786a4a55a40ef946de5d76",
+      "currentSha256": "77e339ef0e5c3dc4009ee5d6a328086804224dda60369dc2192b962867852a8e",
+      "patches": [
+        {
+          "offset": 969,
+          "previous": "",
+          "insert": "\n}\n\n/** Retain only the first 100 keys in the UTF-16 order used by Array.sort(). */\nfunction selectLogKeys(value: object): { keys: string[]; omitted: boolean } {\n\tconst keys: string[] = [];\n\tlet omitted = false;\n\t// Preserving global lexical selection requires scanning every enumerable key.\n\tfor (const key in value) {\n\t\tif (!Object.hasOwn(value, key)) {\n\t\t\tcontinue;\n\t\t}\n\t\tif (keys.length === 100) {\n\t\t\tomitted = true;\n\t\t\tif (key >= keys[99]) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tkeys.pop();\n\t\t}\n\t\tlet low = 0;\n\t\tlet high = keys.length;\n\t\twhile (low < high) {\n\t\t\tconst middle = (low + high) >>> 1;\n\t\t\tif (keys[middle] < key) {\n\t\t\t\tlow = middle + 1;\n\t\t\t} else {\n\t\t\t\thigh = middle;\n\t\t\t}\n\t\t}\n\t\tkeys.splice(low, 0, key);\n\t}\n\treturn { keys, omitted };"
+        },
+        {
+          "offset": 4353,
+          "previous": "",
+          "insert": "{ "
+        },
+        {
+          "offset": 4359,
+          "previous": "",
+          "insert": ", omitted }"
+        },
+        {
+          "offset": 4373,
+          "previous": "Obj",
+          "insert": "sel"
+        },
+        {
+          "offset": 4379,
+          "previous": ".k",
+          "insert": "LogK"
+        },
+        {
+          "offset": 4392,
+          "previous": ").sort(",
+          "insert": ""
+        },
+        {
+          "offset": 4412,
+          "previous": "Math.min(",
+          "insert": ""
+        },
+        {
+          "offset": 4423,
+          "previous": ", 100)",
+          "insert": ""
+        },
+        {
+          "offset": 4851,
+          "previous": "b",
+          "insert": "omittedKey = t"
+        },
+        {
+          "offset": 4866,
+          "previous": "",
+          "insert": "u"
+        },
+        {
+          "offset": 4868,
+          "previous": "ak",
+          "insert": ";\n\t\t\t\t\tcontinue"
+        },
+        {
+          "offset": 4895,
+          "previous": "r",
+          "insert": "const s"
+        },
+        {
+          "offset": 4903,
+          "previous": "ma",
+          "insert": "ns"
+        },
+        {
+          "offset": 4906,
+          "previous": "n",
+          "insert": "t"
+        },
+        {
+          "offset": 4908,
+          "previous": "ngByt",
+          "insert": "v"
+        },
+        {
+          "offset": 4910,
+          "previous": "s",
+          "insert": ""
+        },
+        {
+          "offset": 4911,
+          "previous": "-",
+          "insert": ""
+        },
+        {
+          "offset": 4913,
+          "previous": "keyBytes;\n\t\t\t\tif (",
+          "insert": ""
+        },
+        {
+          "offset": 4975,
+          "previous": ") {\n\t\t\t\t\tresult[key] = atom('[REDACTED]')",
+          "insert": ""
+        },
+        {
+          "offset": 4977,
+          "previous": "\t\t\t\t} else {\n\t",
+          "insert": ""
+        },
+        {
+          "offset": 4994,
+          "previous": "",
+          "insert": " sensitive ? undefined :"
+        },
+        {
+          "offset": 5049,
+          "previous": "\t",
+          "insert": ""
+        },
+        {
+          "offset": 5052,
+          "previous": "K",
+          "insert": "Omitt"
+        },
+        {
+          "offset": 5058,
+          "previous": "ep",
+          "insert": "d"
+        },
+        {
+          "offset": 5069,
+          "previous": "",
+          "insert": "fiel"
+        },
+        {
+          "offset": 5074,
+          "previous": "iag",
+          "insert": "s must "
+        },
+        {
+          "offset": 5083,
+          "previous": "",
+          "insert": "t "
+        },
+        {
+          "offset": 5086,
+          "previous": "",
+          "insert": "pend "
+        },
+        {
+          "offset": 5092,
+          "previous": "ic",
+          "insert": "he"
+        },
+        {
+          "offset": 5095,
+          "previous": "a",
+          "insert": "ou"
+        },
+        {
+          "offset": 5098,
+          "previous": "",
+          "insert": "pu"
+        },
+        {
+          "offset": 5101,
+          "previous": "ri",
+          "insert": " "
+        },
+        {
+          "offset": 5104,
+          "previous": "",
+          "insert": "dge"
+        },
+        {
+          "offset": 5108,
+          "previous": "es absent, as in ordinary JSON logs",
+          "insert": ""
+        },
+        {
+          "offset": 5110,
+          "previous": "\t",
+          "insert": ""
+        },
+        {
+          "offset": 5118,
+          "previous": "",
+          "insert": "!sensitive && "
+        },
+        {
+          "offset": 5138,
+          "previous": "!",
+          "insert": "="
+        },
+        {
+          "offset": 5160,
+          "previous": "",
+          "insert": "continue;\n\t\t\t\t}\n\t\t\t\tremainingBytes -= keyBytes;\n\t\t\t"
+        },
+        {
+          "offset": 5225,
+          "previous": "",
+          "insert": " sensitive ? atom('[REDACTED]') :"
+        },
+        {
+          "offset": 5291,
+          "previous": "\t\t}\n\t\t\t\t}\n\t\t\t",
+          "insert": ""
+        },
+        {
+          "offset": 5300,
+          "previous": "",
+          "insert": "omitted || "
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logging-values.test.ts": {
+      "previousSha256": "8d1e5922cc638f139cc34a66d0a52a3abb765164115e22ae114e36db202ea0bc",
+      "currentSha256": "235e340e00cf0a8707c7225e384e7f8516d63ac7ee81e3eec30c7e9bf9b41c78",
+      "patches": [
+        {
+          "offset": 5050,
+          "previous": "",
+          "insert": "\ntest('omitted undefined attributes do not consume the budget for later diagnostics', () => {\n\tconst fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`a${index}${'x'.repeat(8190)}`, undefined]));\n\tlet sensitiveReads = 0;\n\tObject.defineProperty(fields, 'authorization', {\n\t\tenumerable: true,\n\t\tget() {\n\t\t\tsensitiveReads++;\n\t\t\tthrow new Error('must not read');\n\t\t},\n\t});\n\tfields.error = new DiagnosticError('FAILED', {});\n\tfields.jobId = 'job-1';\n\tconst output = log(fields);\n\texpect(output).toMatchObject({ authorization: '[REDACTED]', error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1' });\n\texpect(sensitiveReads).toBe(0);\n\texpect(Object.keys(output).filter(key => key.startsWith('a') && key !== 'authorization')).toEqual([]);\n});\n\ntest('wide attribute selection retains the same UTF-16 first 100 keys independent of insertion order', () => {\n\tconst names = ['2', '10', '1', '__proto__', ...Array.from({ length: 70 }, (_, index) => `ascii${index}`),\n\t\t...Array.from({ length: 40 }, (_, index) => String.fromCodePoint(0x10000 + index)),\n\t\t...Array.from({ length: 20 }, (_, index) => String.fromCodePoint(0xe000 + index))];\n\tconst fields: Record<string, unknown> = Object.create(null) as Record<string, unknown>;\n\tconst reads: string[] = [];\n\tfor (const key of [...names].reverse()) {\n\t\tObject.defineProperty(fields, key, {\n\t\t\tenumerable: true,\n\t\t\tget() {\n\t\t\t\treads.push(key);\n\t\t\t\treturn key;\n\t\t\t},\n\t\t});\n\t}\n\tObject.defineProperty(fields, '000_not_enumerable', { value: 'omitted' });\n\tconst output = log({ data: fields });\n\tconst expected = [...names].sort().slice(0, 100);\n\texpect(Object.keys(output.data).filter(key => key !== '[Truncated]').sort()).toEqual(expected);\n\texpect(reads).toEqual(expected);\n\texpect(output.data['[Truncated]']).toBe('[Truncated]');\n});\n\ntest('skips an unaffordable key before reading its getter and retains later small fields', () => {\n\tconst fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 5 }, (_, index) => [`a${index}`, 'x'.repeat(8192)]));\n\tlet reads = 0;\n\tObject.defineProperty(fields, 'b' + '\\u0000'.repeat(8191), {\n\t\tenumerable: true,\n\t\tget() {\n\t\t\treads++;\n\t\t\tthrow new Error('unaffordable getter');\n\t\t},\n\t});\n\tfields.jobId = 'job-1';\n\tconst output = log(fields);\n\texpect(output).toMatchObject({ jobId: 'job-1', '[Truncated]': '[Truncated]' });\n\texpect(reads).toBe(0);\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/logging-values.test.ts": {
+      "previousSha256": "57307b49db97f7c7588cb95c8e9d8a7c190c2ae93365f0211b315aeabb8ac35d",
+      "currentSha256": "ac9cc18c22aa7e353ef45d6c1003e5a3ee8fbef5c867fbac1a31c8c98783866c",
+      "patches": [
+        {
+          "offset": 687,
+          "previous": "",
+          "insert": "wide = Object.create(null);\n\t\tfor (let index = 99999; index >= 0; index--) wide[String(index).padStart(6, '0')] = index;\n\t\tconst "
+        },
+        {
+          "offset": 826,
+          "previous": "",
+          "insert": " aWide: wide,"
+        },
+        {
+          "offset": 1319,
+          "previous": "",
+          "insert": "const first = format === 'json' ? JSON.parse(lines[0]) : JSON.parse(lines[0].slice(lines[0].indexOf(' {') + 1));\n\texpect(first.aWide).toMatchObject({ '000000': 0, '000099': 99, '[Truncated]': '[Truncated]' });\n\texpect(first.aWide).not.toHaveProperty('099999');\n\texpect(Object.keys(first.aWide)).toHaveLength(101);\n\t"
+        }
+      ]
+    }
+  }
+}

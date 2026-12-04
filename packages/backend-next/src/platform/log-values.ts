@@ -35,6 +35,37 @@ function readProperty(value: object, key: string): unknown {
 	}
 }
 
+/** Retain only the first 100 keys in the UTF-16 order used by Array.sort(). */
+function selectLogKeys(value: object): { keys: string[]; omitted: boolean } {
+	const keys: string[] = [];
+	let omitted = false;
+	// Preserving global lexical selection requires scanning every enumerable key.
+	for (const key in value) {
+		if (!Object.hasOwn(value, key)) {
+			continue;
+		}
+		if (keys.length === 100) {
+			omitted = true;
+			if (key >= keys[99]) {
+				continue;
+			}
+			keys.pop();
+		}
+		let low = 0;
+		let high = keys.length;
+		while (low < high) {
+			const middle = (low + high) >>> 1;
+			if (keys[middle] < key) {
+				low = middle + 1;
+			} else {
+				high = middle;
+			}
+		}
+		keys.splice(low, 0, key);
+	}
+	return { keys, omitted };
+}
+
 /** Normalize ordinary diagnostic fields using the upstream standard limits. */
 export function normalizeLogFields(fields: Record<string, unknown>): Record<string, Value> {
 	const seen = new WeakSet<object>();
@@ -116,8 +147,8 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 			}
 			const result: Record<string, Value> = Object.create(null) as Record<string, Value>;
 			remainingBytes -= 2;
-			const keys = Object.keys(value).sort();
-			const count = Math.min(keys.length, 100);
+			const { keys, omitted } = selectLogKeys(value);
+			const count = keys.length;
 			let index = 0;
 			let omittedKey = false;
 			for (; index < count && remaining > 0 && remainingBytes >= 32; index++) {
@@ -129,20 +160,19 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 				}
 				const keyBytes = Buffer.byteLength(JSON.stringify(key)) + 2;
 				if (keyBytes + 32 > remainingBytes) {
-					break;
+					omittedKey = true;
+					continue;
+				}
+				const sensitive = /pass|token|secret|authorization|config|privateKey/i.test(key);
+				const child = sensitive ? undefined : readProperty(value, key);
+				// Omitted optional fields must not spend the output budget.
+				if (!sensitive && child === undefined) {
+					continue;
 				}
 				remainingBytes -= keyBytes;
-				if (/pass|token|secret|authorization|config|privateKey/i.test(key)) {
-					result[key] = atom('[REDACTED]');
-				} else {
-					const child = readProperty(value, key);
-					// Keep optional diagnostic attributes absent, as in ordinary JSON logs.
-					if (child !== undefined) {
-						result[key] = normalize(child, depth + 1);
-					}
-				}
+				result[key] = sensitive ? atom('[REDACTED]') : normalize(child, depth + 1);
 			}
-			if (omittedKey || index < keys.length) {
+			if (omitted || omittedKey || index < keys.length) {
 				result[truncated] = truncated;
 			}
 			return result;

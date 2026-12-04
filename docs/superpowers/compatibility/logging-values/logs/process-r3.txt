@@ -1,0 +1,10 @@
+$ vitest run --config vitest.process.config.ts test/processes/logging-values.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:13:12
+   Duration  422ms (tests 86%, transform 8%, import 4%, worker 1%)
+

@@ -103,3 +103,60 @@ test('omits oversized keys while retaining later ordinary diagnostic fields', ()
 	expect(reads).toBe(0);
 	expect(Object.keys(output)).not.toContain('a'.repeat(8193));
 });
+
+test('omitted undefined attributes do not consume the budget for later diagnostics', () => {
+	const fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`a${index}${'x'.repeat(8190)}`, undefined]));
+	let sensitiveReads = 0;
+	Object.defineProperty(fields, 'authorization', {
+		enumerable: true,
+		get() {
+			sensitiveReads++;
+			throw new Error('must not read');
+		},
+	});
+	fields.error = new DiagnosticError('FAILED', {});
+	fields.jobId = 'job-1';
+	const output = log(fields);
+	expect(output).toMatchObject({ authorization: '[REDACTED]', error: { name: 'DiagnosticError', code: 'FAILED' }, jobId: 'job-1' });
+	expect(sensitiveReads).toBe(0);
+	expect(Object.keys(output).filter(key => key.startsWith('a') && key !== 'authorization')).toEqual([]);
+});
+
+test('wide attribute selection retains the same UTF-16 first 100 keys independent of insertion order', () => {
+	const names = ['2', '10', '1', '__proto__', ...Array.from({ length: 70 }, (_, index) => `ascii${index}`),
+		...Array.from({ length: 40 }, (_, index) => String.fromCodePoint(0x10000 + index)),
+		...Array.from({ length: 20 }, (_, index) => String.fromCodePoint(0xe000 + index))];
+	const fields: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const reads: string[] = [];
+	for (const key of [...names].reverse()) {
+		Object.defineProperty(fields, key, {
+			enumerable: true,
+			get() {
+				reads.push(key);
+				return key;
+			},
+		});
+	}
+	Object.defineProperty(fields, '000_not_enumerable', { value: 'omitted' });
+	const output = log({ data: fields });
+	const expected = [...names].sort().slice(0, 100);
+	expect(Object.keys(output.data).filter(key => key !== '[Truncated]').sort()).toEqual(expected);
+	expect(reads).toEqual(expected);
+	expect(output.data['[Truncated]']).toBe('[Truncated]');
+});
+
+test('skips an unaffordable key before reading its getter and retains later small fields', () => {
+	const fields: Record<string, unknown> = Object.fromEntries(Array.from({ length: 5 }, (_, index) => [`a${index}`, 'x'.repeat(8192)]));
+	let reads = 0;
+	Object.defineProperty(fields, 'b' + '\u0000'.repeat(8191), {
+		enumerable: true,
+		get() {
+			reads++;
+			throw new Error('unaffordable getter');
+		},
+	});
+	fields.jobId = 'job-1';
+	const output = log(fields);
+	expect(output).toMatchObject({ jobId: 'job-1', '[Truncated]': '[Truncated]' });
+	expect(reads).toBe(0);
+});

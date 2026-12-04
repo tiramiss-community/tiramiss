@@ -41,6 +41,7 @@ test('logging values retain immutable runtime inputs and successful scoped measu
 	assert.equal(receipt.baselineFailure.failedSuites, 38);
 	assert.equal(hash(read(receipt.baselineFailure.log)), receipt.baselineFailure.logSha256);
 	assert.equal(hash(read(receipt.resolvedRegression.log)), receipt.resolvedRegression.logSha256);
+	assert.equal(hash(read(receipt.resolvedReviewRegression.log)), receipt.resolvedReviewRegression.logSha256);
 });
 
 test('only the exact ordinary logger change restores historical evidence inputs', () => {
@@ -72,11 +73,30 @@ test('oversized-key follow-up preserves the exact R1 measurement and only known 
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
 	const current = JSON.parse(read(root + 'verification.json'));
-	assert.equal(hash(read(current.previousVerification.path)), current.previousVerification.sha256);
-	const previous = JSON.parse(read(current.previousVerification.path));
-	for (const [path, expected] of Object.entries(previous.inputSha256)) {
-		const actual = read(path);
-		assert.equal(hash(path.startsWith('packages/backend-next/') ? projectParallelInput(path, actual, expected) : actual), expected, path);
+	let reference = current.previousVerification;
+	while (reference) {
+		assert.equal(hash(read(reference.path)), reference.sha256);
+		const previous = JSON.parse(read(reference.path));
+		for (const [path, expected] of Object.entries(previous.inputSha256)) {
+			const actual = read(path);
+			assert.equal(hash(path.startsWith('packages/backend-next/') ? projectParallelInput(path, actual, expected) : actual), expected, path);
+		}
+		for (const run of previous.runs) assert.equal(hash(read(run.log)), run.logSha256);
+		reference = previous.previousVerification;
 	}
-	for (const run of previous.runs) assert.equal(hash(read(run.log)), run.logSha256);
+});
+
+test('undefined-budget and bounded key selection follow only their exact measured predecessors', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/logging-values-r3.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const revision = JSON.parse(read(descriptor.path));
+	assert.equal(revision.baseline, 'ce7f1abb4b90fdb4fe7a0654dac108eca477956d');
+	assert.deepEqual(Object.keys(revision.files), ['packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/test/unit/logging-values.test.ts', 'packages/backend-next/test/processes/logging-values.test.ts']);
+	for (const [path, binding] of Object.entries(revision.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
 });

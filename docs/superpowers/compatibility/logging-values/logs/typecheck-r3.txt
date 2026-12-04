@@ -1,0 +1,6 @@
+packages/backend-upstream typecheck$ tsc -p tsconfig.json --noEmit
+packages/misskey-reversi typecheck$ tsc --noEmit
+packages/misskey-reversi typecheck: Done
+packages/backend-upstream typecheck: Done
+packages/backend-next typecheck$ tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit
+packages/backend-next typecheck: Done
