@@ -1,0 +1,32 @@
+{
+  "baseline": "a91a224b1d3da3526c1c1002f4fbd099aa62342a",
+  "scope": "#705 review: close the started source when backend composition/listen fails; preserve original comparison receipt",
+  "files": {
+    "packages/backend-next/test/integration/browser-tools.test.ts": {
+      "previousSha256": "926a78f1b40572bba2b8dd9dff2c3d02c5385027a1d203060f951ab9e9ddeacd",
+      "currentSha256": "aeab314da436c571ae6de197e046b9316d6bf7d08d42fb05b7f1219a4888c6db",
+      "patches": [
+        {
+          "offset": 973,
+          "previous": "\tawait source.listen({ port: 0, host: '127.0.0.1' });\n\tconst server = await listenHttp(createBackendHttpApp(resources, { ...testConfig(), url: 'https://example.test' }), { port: 0 });\n",
+          "insert": "\tlet server: Awaited<ReturnType<typeof listenHttp>> | undefined;\n"
+        },
+        {
+          "offset": 1497,
+          "previous": "",
+          "insert": "\t\tawait source.listen({ port: 0, host: '127.0.0.1' });\n\t\tserver = await listenHttp(createBackendHttpApp(resources, { ...testConfig(), url: 'https://example.test' }), { port: 0 });\n"
+        },
+        {
+          "offset": 2026,
+          "previous": "\t\tserver.closeAllConnections();\n",
+          "insert": "\t\tserver?.closeAllConnections();\n"
+        },
+        {
+          "offset": 2098,
+          "previous": "\t\tawait Promise.all([closeHttp(server), source.close()]);\n",
+          "insert": "\t\tawait Promise.all([server ? closeHttp(server) : Promise.resolve(), source.close()]);\n"
+        }
+      ]
+    }
+  }
+}

@@ -22,3 +22,7 @@ This run used Node26.13.1 and existing Node26 dependency links in an isolated wo
 This completes the two finite route contracts only. It does not prove browser interaction with localStorage/API, all original simple-client API capabilities, full upstream server/PG, non-GET/HEAD parser/not-found behavior, SPA/embed pages, `/url` or full fallback precedence, general client errors, or startup diagnostics. Prior browser-control receipts remain historical; their `/bios`/`/cli` exclusions are superseded by this narrow slice. #561/#563/#196/#114 remain open.
 
 CHANGELOG candidate: `Feat: 新バックエンドから修復ツールと簡易ブラウザクライアントを開けるようにする`.
+
+## Startup cleanup review follow-up (#705)
+
+The comparison now puts source startup and backend composition/listen inside the same `try` and closes whichever servers started in `finally`. Backend startup failure therefore cannot leave the already-listening source behind. The original `verification.json` stays historical; `cleanup-predecessor.json` and its registry descriptor restore the exact original test input. The unchanged ten HTTP/asset comparisons and test typecheck pass after this test-only change.

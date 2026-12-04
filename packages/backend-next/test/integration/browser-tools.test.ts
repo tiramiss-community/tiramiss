@@ -18,8 +18,7 @@ const cases = ['bios', 'cli'].flatMap(page => ['GET', 'HEAD'].flatMap(method => 
 test.each(cases)('$method /$page with query $suffix preserves pinned tool HTML and client headers', async input => {
 	const { resources } = createHttpAppFixture();
 	const source = createBrowserToolsSource();
-	await source.listen({ port: 0, host: '127.0.0.1' });
-	const server = await listenHttp(createBackendHttpApp(resources, { ...testConfig(), url: 'https://example.test' }), { port: 0 });
+	let server: Awaited<ReturnType<typeof listenHttp>> | undefined;
 	const observe = async (port: number) => {
 		const response = await fetch(`http://127.0.0.1:${port}/${input.page}${input.suffix}`, { method: input.method, headers: { accept: input.accept } });
 		return {
@@ -29,15 +28,17 @@ test.each(cases)('$method /$page with query $suffix preserves pinned tool HTML a
 		};
 	};
 	try {
+		await source.listen({ port: 0, host: '127.0.0.1' });
+		server = await listenHttp(createBackendHttpApp(resources, { ...testConfig(), url: 'https://example.test' }), { port: 0 });
 		const expected = await observe((source.server.address() as { port: number }).port);
 		expect(expected.status).toBe(200);
 		expect(expected.headers['x-frame-options']).toBe('DENY');
 		expect(expected.body.length > 0).toBe(input.method === 'GET');
 		expect(await observe((server.address() as { port: number }).port)).toEqual(expected);
 	} finally {
-		server.closeAllConnections();
+		server?.closeAllConnections();
 		source.server.closeAllConnections();
-		await Promise.all([closeHttp(server), source.close()]);
+		await Promise.all([server ? closeHttp(server) : Promise.resolve(), source.close()]);
 	}
 });
 
