@@ -27,6 +27,7 @@ export async function configuration(config: RuntimeConfig) {
 		path,
 		dump({
 			url: config.url,
+			pidFile: config.pidFile,
 			proxy: config.outboundHttp.proxy, proxyBypassHosts: config.outboundHttp.proxyBypassHosts,
 			allowedPrivateNetworks: config.outboundHttp.allowedPrivateNetworks, outgoingAddress: config.outboundHttp.outgoingAddress,
 			deliverJobConcurrency: config.outboundHttp.deliverJobConcurrency,
