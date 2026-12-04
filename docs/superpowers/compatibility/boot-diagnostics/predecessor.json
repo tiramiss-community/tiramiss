@@ -1,0 +1,117 @@
+{
+  "issue": 578,
+  "baseRevision": "43876fca667d36f63141dbf706298338355447a7",
+  "purpose": "Restore only the exact bootstrap diagnostic delta to historical measured inputs; historical receipts are not remeasured.",
+  "files": {
+    "packages/backend-next/src/entrypoints/run-child.ts": {
+      "previousSha256": "05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0",
+      "currentSha256": "7d6759242269194f41266d9bacfb4ad4904febadfbcc574e24a1b22116f27027",
+      "patches": [
+        {
+          "offset": 206,
+          "previous": "",
+          "insert": ".js';\nimport { logBootDiagnostics } from '../platform/boot-diagnostics"
+        },
+        {
+          "offset": 2518,
+          "previous": "",
+          "insert": "if (!process.argv.includes('--supervised')) {\n\t\t\tlogBootDiagnostics(role, config.logging);\n\t\t}\n\t\t"
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/supervisor.ts": {
+      "previousSha256": "86a649a1c92ded4da26c45007fb1e7b6fca0b57802e8af3fa8c63ec9107158f6",
+      "currentSha256": "326d6034707adadd18c390e0f66eab886a6e2b4b6ea12c0a1c556cc47cbd96c5",
+      "patches": [
+        {
+          "offset": 322,
+          "previous": "",
+          "insert": "logBootDiagnostics } from '../platform/boot-diagnostics.js';\nimport { "
+        },
+        {
+          "offset": 628,
+          "previous": "",
+          "insert": "config.logging);\n\tlogBootDiagnostics('supervisor', "
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/supervisor.ts": {
+      "previousSha256": "a2ffd856b8503799e9a1d9ea70737c6f2af25fc273b123e242f64b1f3b37f7d2",
+      "currentSha256": "970db4510b4eee53f0212507f6d29f63ece71e0fcda7d5d0687b1ba8d26d1395",
+      "patches": [
+        {
+          "offset": 1048,
+          "previous": "",
+          "insert": "'--supervised'"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "ec5c6e8fa2cf6d319ae8aac6a2cef9fe4cc958c587faecad3fe05071a1a6c36b",
+      "currentSha256": "14299e2851b49c0a8b7943fc5a19a5125c20f3e3e7e7ff8666f4259e08a7962b",
+      "patches": [
+        {
+          "offset": 845,
+          "previous": "",
+          "insert": "\tdomain = role,\n"
+        },
+        {
+          "offset": 1368,
+          "previous": "",
+          "insert": "Name"
+        },
+        {
+          "offset": 1378,
+          "previous": "r",
+          "insert": "d"
+        },
+        {
+          "offset": 1380,
+          "previous": "l",
+          "insert": "mainNam"
+        },
+        {
+          "offset": 1403,
+          "previous": "r",
+          "insert": "d"
+        },
+        {
+          "offset": 1405,
+          "previous": "le",
+          "insert": "main"
+        },
+        {
+          "offset": 1430,
+          "previous": "",
+          "insert": "Name"
+        },
+        {
+          "offset": 1900,
+          "previous": "",
+          "insert": "),\n\t\t\t\t...(domain !== role ? { domain } : {}"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/log-output.test.ts": {
+      "previousSha256": "67dac93bb6d3402bf942f206df60b453e0e354fafa0e6af9f3107be1944967fd",
+      "currentSha256": "83b5fdf09b6db3df990888ef0edd30ba72a0eb8041045604898b564f27bae8fd",
+      "patches": [
+        {
+          "offset": 2270,
+          "previous": "58",
+          "insert": "60"
+        },
+        {
+          "offset": 2324,
+          "previous": "1",
+          "insert": "0, 3).map(line => JSON.parse(line).event)).toEqual(['boot.environment', 'boot.nodejs', 'process.ready']);\n\t\t\texpect(lines.slice(3"
+        },
+        {
+          "offset": 2649,
+          "previous": "",
+          "insert": "\n\t\t\texpect(lines[0]).toContain('boot.environment');\n\t\t\texpect(lines[1]).toContain('boot.nodejs');\n\t\t\texpect(lines[2]).toContain('process.ready');\n\t\t\texpect(lines.slice(3, -1).map(line => JSON.parse(line.slice(line.indexOf('{'))).index)).toEqual(Array.from({ length: 256 }, (_, index) => index));"
+        }
+      ]
+    }
+  }
+}

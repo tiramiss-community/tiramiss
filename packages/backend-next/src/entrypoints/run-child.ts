@@ -4,6 +4,7 @@
  */
 import { loadConfig } from '../config/load-config.js';
 import { createLogger } from '../platform/logger.js';
+import { logBootDiagnostics } from '../platform/boot-diagnostics.js';
 import { flushLogOutput } from '../platform/log-output.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RunningProcess } from '../processes/lifecycle.js';
@@ -93,6 +94,9 @@ export async function runChild(
 	try {
 		const config = await loadConfig();
 		logger.configure(config.logging);
+		if (!process.argv.includes('--supervised')) {
+			logBootDiagnostics(role, config.logging);
+		}
 		shutdownMs = config.processes.shutdownTimeoutMs;
 		if (stopping) {
 			await finish();

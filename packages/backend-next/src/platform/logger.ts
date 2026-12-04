@@ -22,6 +22,7 @@ export function createLogger(
 	},
 	configuration: LoggingConfig = {},
 	environment: NodeJS.ProcessEnv = process.env,
+	domain = role,
 ): Logger & Required<Pick<Logger, 'debug' | 'warn'>> & { configure(config?: LoggingConfig): void } {
 	const quiet = Boolean(environment.MK_QUIET) || environment.NODE_ENV === 'test';
 	const verbose = Boolean(environment.MK_VERBOSE);
@@ -29,7 +30,7 @@ export function createLogger(
 	let format = configuration.format ?? 'json';
 	let domains = Object.entries(configuration.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
 	const threshold = (): LogLevelSetting => {
-		const minimum = domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]
+		const minimum = domains.find(([domainName]) => domainName === domain || domain.startsWith(`${domainName}.`))?.[1]
 			?? configuredLevel ?? (environment.NODE_ENV === 'production' ? 'info' : 'debug');
 		return minimum === 'off' || !verbose ? minimum : 'debug';
 	};
@@ -44,6 +45,7 @@ export function createLogger(
 		sink(
 			formatLog({
 				...normalizeLogFields(fields),
+				...(domain !== role ? { domain } : {}),
 				timestamp: new Date().toISOString(),
 				level,
 				event,

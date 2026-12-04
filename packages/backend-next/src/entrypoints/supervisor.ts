@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { loadConfig } from '../config/load-config.js';
 import { runSupervisor } from '../processes/supervisor.js';
 import { createLogger } from '../platform/logger.js';
+import { logBootDiagnostics } from '../platform/boot-diagnostics.js';
 import { flushLogOutput } from '../platform/log-output.js';
 const logger = createLogger('supervisor');
 let flushTimeoutMs = 30000;
@@ -13,6 +14,7 @@ try {
 	const config = await loadConfig();
 	flushTimeoutMs = config.processes.shutdownTimeoutMs;
 	logger.configure(config.logging);
+	logBootDiagnostics('supervisor', config.logging);
 	if (config.pidFile) {
 		writeFileSync(config.pidFile, process.pid.toString());
 	}
