@@ -1,0 +1,281 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "method": "Literal Drive/Notes/Users tickMajor, Chart.tick empty path, resync processor and scheduler definition; Repository/logger doubles, no upstream full server/PG",
+  "inputs": [
+    {
+      "path": "packages/backend/src/core/chart/core.ts",
+      "sha256": "0fae5de0dcfb05018ffaf4f83bfc82e377d3fe316f05d4e057c3edc8c52bb6b3"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/drive.ts",
+      "sha256": "9e4e92b732cb8cc260a7937efdbfb3c11f833f6278a11b6451091c300dde7c78"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/notes.ts",
+      "sha256": "0f39262aabde9401ae09113e222ee90975b4b4758bb630c7d2bc854297fbfaeb"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/users.ts",
+      "sha256": "e4ecef6cc72159a68c98e02b54fc553e8e5110ff764367e7947f14ffb3f354ed"
+    },
+    {
+      "path": "packages/backend/src/queue/processors/ResyncChartsProcessorService.ts",
+      "sha256": "c1198928e35558b475077c0e2fbc7e119be7e7a8d41f2ec668519db5884ac06a"
+    },
+    {
+      "path": "packages/backend/src/core/QueueService.ts",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+    }
+  ],
+  "driveEvents": [],
+  "cases": [
+    {
+      "id": "order-success",
+      "fail": null,
+      "events": [
+        "drive",
+        "notes",
+        "users"
+      ],
+      "error": null
+    },
+    {
+      "id": "order-drive",
+      "fail": "drive",
+      "events": [
+        "drive"
+      ],
+      "error": "drive failed"
+    },
+    {
+      "id": "order-notes",
+      "fail": "notes",
+      "events": [
+        "drive",
+        "notes"
+      ],
+      "error": "notes failed"
+    },
+    {
+      "id": "order-users",
+      "fail": "users",
+      "events": [
+        "drive",
+        "notes",
+        "users"
+      ],
+      "error": "users failed"
+    }
+  ],
+  "counts": [
+    {
+      "id": "notes-0-0",
+      "series": "notes",
+      "values": [
+        0,
+        0
+      ],
+      "predicates": [
+        {
+          "userHost": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "userHost": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 0,
+        "remote.total": 0
+      }
+    },
+    {
+      "id": "notes-3-7",
+      "series": "notes",
+      "values": [
+        3,
+        7
+      ],
+      "predicates": [
+        {
+          "userHost": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "userHost": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 3,
+        "remote.total": 7
+      }
+    },
+    {
+      "id": "notes-2147483648-1",
+      "series": "notes",
+      "values": [
+        2147483648,
+        1
+      ],
+      "predicates": [
+        {
+          "userHost": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "userHost": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 2147483648,
+        "remote.total": 1
+      }
+    },
+    {
+      "id": "users-0-0",
+      "series": "users",
+      "values": [
+        0,
+        0
+      ],
+      "predicates": [
+        {
+          "host": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "host": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 0,
+        "remote.total": 0
+      }
+    },
+    {
+      "id": "users-3-7",
+      "series": "users",
+      "values": [
+        3,
+        7
+      ],
+      "predicates": [
+        {
+          "host": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "host": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 3,
+        "remote.total": 7
+      }
+    },
+    {
+      "id": "users-2147483648-1",
+      "series": "users",
+      "values": [
+        2147483648,
+        1
+      ],
+      "predicates": [
+        {
+          "host": {
+            "_type": "isNull",
+            "_useParameter": false,
+            "_multipleParameters": false
+          }
+        },
+        {
+          "host": {
+            "_type": "not",
+            "_value": {
+              "_type": "isNull",
+              "_useParameter": false,
+              "_multipleParameters": false
+            },
+            "_useParameter": true,
+            "_multipleParameters": false
+          }
+        }
+      ],
+      "expected": {
+        "local.total": 2147483648,
+        "remote.total": 1
+      }
+    }
+  ],
+  "schedule": {
+    "name": "resyncCharts",
+    "pattern": "0 0 * * *",
+    "immediately": false,
+    "removeOnComplete": {
+      "age": 604800
+    },
+    "removeOnFail": {
+      "age": 604800
+    }
+  }
+}

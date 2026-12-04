@@ -1,0 +1,116 @@
+{
+  "baseline": "dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a",
+  "files": {
+    "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousSha256": "42214c7de0bef7bba84687ddcc50d8f617a892461854711a3b5c6e7b2ceaf041",
+      "currentSha256": "b267baaa020c216c67068728323fdc9b25a5f97ede8ba41d0f12b1f18586cbdb",
+      "patches": [
+        {
+          "offset": 164,
+          "previous": "",
+          "insert": "import { createResyncChartsProcessor } from '../platform/job-queue/resync-charts.js';\n"
+        },
+        {
+          "offset": 3797,
+          "previous": "",
+          "insert": "\t\towner.runtime.handle(definitions.resyncCharts, createResyncChartsProcessor(() => resources.noteCharts.resync(), resources.logger));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/chart/public.ts": {
+      "previousSha256": "8be9f825f6a48f53e94f99c7b569da615e80baa2445fcf9853b1839f84feeb81",
+      "currentSha256": "700ae262a77e1ccae4657c1a642e75bda31ca21ba1829ed24f02fd6f1f92d855",
+      "patches": [
+        {
+          "offset": 413,
+          "previous": "",
+          "insert": "export { createChartResync } from './resync-charts.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "90d4458efaae19c5a7b0a4592c0ba03d7936c450ee6ef4ec02249ebc5f72c8ab",
+      "currentSha256": "03e3d3818028e503f16eb57b9311f63d78ef8a8d5100a3293c56fc096dc65969",
+      "patches": [
+        {
+          "offset": 460,
+          "previous": "import { createNoteCharts, createUsersCharts } from '../modules/chart/public.js';\n",
+          "insert": "import { createNoteCharts, createUsersCharts, createChartResync } from '../modules/chart/public.js';\n"
+        },
+        {
+          "offset": 792,
+          "previous": "",
+          "insert": "import { RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob } from './job-queue/resync-charts.js';\nimport { createNoteChartCounts } from './database/note-chart-counts.js';\n"
+        },
+        {
+          "offset": 13919,
+          "previous": "",
+          "insert": "\t\t\tawait producer.queue(definitions.resyncCharts.options.queue!).upsertJobScheduler(RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob);\n"
+        },
+        {
+          "offset": 19883,
+          "previous": "",
+          "insert": "\t\tconst usersCharts = createUsersCharts(chartStore, Date.now, createUserChartCounts(dataSource.manager));\n"
+        },
+        {
+          "offset": 20058,
+          "previous": "\t\t\tusers: createUsersCharts(chartStore, Date.now, createUserChartCounts(dataSource.manager)),\n",
+          "insert": "\t\t\tresync: createChartResync(chartStore, Date.now, createNoteChartCounts(dataSource.manager), usersCharts.resync),\n\t\t\tusers: usersCharts,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "1f609a845d7e2be5382c320d4b24a5a34e8a7f3108ede5c59213e8edcca02f65",
+      "currentSha256": "10265dbc1ffaa92a1703a0791c4e37c6b29771e30f765fbe334c348248fb8c35",
+      "patches": [
+        {
+          "offset": 312,
+          "previous": "",
+          "insert": "import { RESYNC_CHARTS } from './resync-charts.js';\n"
+        },
+        {
+          "offset": 2090,
+          "previous": "",
+          "insert": "\treadonly resyncCharts: JobDefinition<Record<string, unknown>, void>;\n"
+        },
+        {
+          "offset": 4545,
+          "previous": "",
+          "insert": "\t\tresyncCharts: defineJob<Record<string, unknown>, void>(RESYNC_CHARTS, { queue: system }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousSha256": "e7fec91ce29c6e81cfe82c8319171a6c3afd586c0dd51e521fd92a30fd32aa79",
+      "currentSha256": "3a789a348242b80df9c7b1790981eb16432b77e9a6ce959e6aff980d3b0527d6",
+      "patches": [
+        {
+          "offset": 7669,
+          "previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanRemoteNotes', 'other-owner']);\n",
+          "insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanRemoteNotes', 'other-owner', 'resyncCharts']);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "c1f9152ec986c1ac971af05a66a925bf0879c0dbf99d92033eaae3115ea7108d",
+      "currentSha256": "d09844ae467715e8e4108ac5a4d8159a882848e60e6624ffb6c159daa6d9824c",
+      "patches": [
+        {
+          "offset": 2950,
+          "previous": "test('registers three defaults and four named system handlers before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers three defaults and five named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3604,
+          "previous": "\texpect(handlers.size).toBe(7);\n",
+          "insert": "\texpect(handlers.size).toBe(8);\n"
+        },
+        {
+          "offset": 3812,
+          "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention']) {\n",
+          "insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts']) {\n"
+        }
+      ]
+    }
+  }
+}
