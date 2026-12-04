@@ -46,7 +46,9 @@ function records(child: ReturnType<typeof launch>): Record<string, unknown>[] {
 }
 
 function spawn(role: string, path: string) {
-	return launch(`built/entrypoints/${role}.js`, path, { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${new URL('../fixtures/observe-forks.mjs', import.meta.url).href}` });
+	const child = launch(`built/entrypoints/${role}.js`, path, { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${new URL('../fixtures/observe-forks.mjs', import.meta.url).href}` });
+	const closed = new Promise<void>(resolve => child.child.once('close', () => resolve()));
+	return { ...child, closed };
 }
 
 function assertNoChildren(child: ReturnType<typeof launch>) {
@@ -71,10 +73,12 @@ test.each(['http', 'supervisor'])('normal %s applies octal socket mode before re
 		expect((await lstat(socket)).mode & 0o777).toBe(observation('mode').mode);
 		expect(await socketStatus(socket)).toBe(404);
 		child.child.kill('SIGINT');
+		await child.closed;
 		expect((await child.exit).code, child.output()).toBe(0);
 		await expect(lstat(socket)).rejects.toMatchObject({ code: 'ENOENT' });
 	} finally {
 		await child.close();
+		await child.closed;
 		await config.close();
 		await owner.close();
 	}
@@ -88,6 +92,7 @@ test.each(['http', 'supervisor'])('normal %s rejects malformed chmodSocket befor
 	const child = spawn(role, config.path);
 	try {
 		await expect(child.ready).rejects.toThrow('Exited before ready');
+		await child.closed;
 		expect((await child.exit).code, child.output()).toBe(1);
 		expect(child.messages.filter((message: any) => message.type === 'ready')).toEqual([]);
 		expect(child.output()).toContain(observation('malformed-mode').error);
@@ -97,6 +102,7 @@ test.each(['http', 'supervisor'])('normal %s rejects malformed chmodSocket befor
 		}
 	} finally {
 		await child.close();
+		await child.closed;
 		await config.close();
 		await owner.close();
 	}
@@ -109,6 +115,7 @@ test.each(['http', 'supervisor'])('normal %s fails before ready when the Unix so
 	const child = spawn(role, config.path);
 	try {
 		await expect(child.ready).rejects.toThrow('Exited before ready');
+		await child.closed;
 		expect((await child.exit).code, child.output()).toBe(1);
 		expect(child.messages.filter((message: any) => message.type === 'ready')).toEqual([]);
 		expect(child.output()).toContain(observation('missing-parent').error);
@@ -117,6 +124,7 @@ test.each(['http', 'supervisor'])('normal %s fails before ready when the Unix so
 		}
 	} finally {
 		await child.close();
+		await child.closed;
 		await config.close();
 		await owner.close();
 	}
@@ -130,6 +138,7 @@ test.each(['http', 'supervisor'])('normal %s fails before ready when the TCP por
 	const child = spawn(role, config.path);
 	try {
 		await expect(child.ready).rejects.toThrow('Exited before ready');
+		await child.closed;
 		expect((await child.exit).code, child.output()).toBe(1);
 		expect(child.messages.filter((message: any) => message.type === 'ready')).toEqual([]);
 		expect(child.output()).toContain(observation('occupied-tcp').error);
@@ -138,6 +147,7 @@ test.each(['http', 'supervisor'])('normal %s fails before ready when the TCP por
 		}
 	} finally {
 		await child.close();
+		await child.closed;
 		await config.close();
 		await new Promise<void>((resolve, reject) => reservation.close(error => error ? reject(error) : resolve()));
 	}
