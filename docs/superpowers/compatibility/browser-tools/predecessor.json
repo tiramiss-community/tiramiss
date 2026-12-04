@@ -1,0 +1,54 @@
+{
+  "baseline": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "scope": "#561 /bios and /cli ordinary HTTP; retain exact historical inputs",
+  "files": {
+    "packages/backend-next/src/http/browser-control-api.ts": {
+      "previousSha256": "7108e1efa50fad5263b4124230e82bf1599fe05d90b95d582d54fb10e411615d",
+      "currentSha256": "6f82690384ed4d4ad5a7bbeaea4fdaca2275121548d25c8bb9a1f0edab5372a0",
+      "patches": [
+        {
+          "offset": 303,
+          "previous": "",
+          "insert": ", renderBrowserToolPage"
+        },
+        {
+          "offset": 356,
+          "previous": "",
+          "insert": ".js';\nimport { upstreamRelease } from '../config/upstream-release"
+        },
+        {
+          "offset": 5412,
+          "previous": "",
+          "insert": ", '/bios', '/cli'"
+        },
+        {
+          "offset": 5543,
+          "previous": "",
+          "insert": ");\n\t}\n\tfor (const page of ['bios', 'cli'] as const) {\n\t\tapp.get(`/${page}`, context => context.body(renderBrowserToolPage(page, upstreamRelease.version), 200, { 'Content-Type': 'text/html; charset=utf-8' })"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/web/public.ts": {
+      "previousSha256": "55132f029e59a696592e772839a39868241221394451666999c43c800d6b33d7",
+      "currentSha256": "90be8f67449d4d127e47734210e90ad109ca62215733ca08dc9feb161fc2387f",
+      "patches": [
+        {
+          "offset": 154,
+          "previous": "",
+          "insert": ".js';\nexport { renderBrowserToolPage } from './browser-tools"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "e9fa646174c717ae2164ad32dead2303a7f271ea4cb334ece46c810440ce3efe",
+      "currentSha256": "7cbefa4444e6e503117cd5e035a695666ea4862d97c7f87da718c19ff38cf1b9",
+      "patches": [
+        {
+          "offset": 1092,
+          "previous": "",
+          "insert": "', '/bios', '/cli"
+        }
+      ]
+    }
+  }
+}

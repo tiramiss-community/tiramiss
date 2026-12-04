@@ -1,0 +1,42 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "upstreamFullApplicationMeasured": false,
+  "sourceHttpCases": 8,
+  "assetConnectionCases": 2,
+  "inputs": {
+    "packages/backend-next/src/http/browser-control-api.ts": "6f82690384ed4d4ad5a7bbeaea4fdaca2275121548d25c8bb9a1f0edab5372a0",
+    "packages/backend-next/src/modules/web/public.ts": "90be8f67449d4d127e47734210e90ad109ca62215733ca08dc9feb161fc2387f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "7cbefa4444e6e503117cd5e035a695666ea4862d97c7f87da718c19ff38cf1b9",
+    "packages/backend-next/src/modules/web/browser-tools.ts": "3a7ee63db043c2b65fd5858aceb314a7a610f86dabe5900c1bfc6e35546f8f24",
+    "packages/backend-next/src/config/upstream-release.ts": "7a96be883a392fd8cea81e207034ebb26be120d95038c9256ed0f9fc4511e326",
+    "packages/backend-next/test/helpers/browser-tools-source.ts": "51da08b708943be6e5932df19485c4b3ccc287f99b29f05a1bbc09979b0ef882",
+    "packages/backend-next/test/integration/browser-tools.test.ts": "926a78f1b40572bba2b8dd9dff2c3d02c5385027a1d203060f951ab9e9ddeacd",
+    "packages/backend-next/test/fixtures/browser-tools/manifest.json": "6237cf71fbd7de2ddc91284b6f723c13caa0ed29f781d42f679bab880323b52d",
+    "packages/backend-next/test/fixtures/user-feeds/manifest.json": "a0b75e3da2d6a38487757d3e67a7dd1fd68ad2d9190b90625fae3182a0452500",
+    "packages/backend-next/test/fixtures/user-feeds/client.ts.txt": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
+    "packages/backend-next/test/fixtures/user-feeds/html-template.ts.txt": "061331ce9f35097a0189ab4054beba38e45fffa71c3e434916f6a9612a82e747"
+  },
+  "checks": [
+    {
+      "command": "backend-next test:integration browser-tools + browser-control",
+      "status": "PASS",
+      "files": 2,
+      "passed": 106
+    },
+    {
+      "command": "backend-next test composition/http-app + http/server-headers",
+      "status": "PASS",
+      "files": 2,
+      "passed": 68
+    },
+    {
+      "command": "backend-next build",
+      "status": "PASS"
+    },
+    {
+      "command": "backend-next typecheck (production and tests)",
+      "status": "PASS"
+    }
+  ]
+}
