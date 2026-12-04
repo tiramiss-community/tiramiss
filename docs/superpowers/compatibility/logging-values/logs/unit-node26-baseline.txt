@@ -1,0 +1,110 @@
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
+
+ ❯ test/unit/url-preview-network.test.ts (0 test)
+ ❯ test/unit/note-personal-state/personal-state.test.ts (0 test)
+ ❯ test/unit/composition/http-app.test.ts (0 test)
+ ❯ test/unit/url-preview-source.test.ts (0 test)
+ ❯ test/unit/url-preview.test.ts (0 test)
+ ❯ test/unit/stream/queue-stats.test.ts (0 test)
+ ❯ test/unit/stream/stats-channels.test.ts (0 test)
+ ❯ test/unit/stream/hashtag.test.ts (0 test)
+ ❯ test/unit/drive/attached-notes.test.ts (0 test)
+ ❯ test/unit/stream/source-compat.test.ts (0 test)
+ ❯ test/unit/stream/receiver.test.ts (0 test)
+ ❯ test/unit/stream/selection.test.ts (0 test)
+ ❯ test/unit/external-resources-composition.test.ts (0 test)
+ ❯ test/unit/stream/timelines.test.ts (0 test)
+ ❯ test/unit/note/create-note.test.ts (0 test)
+ ❯ test/unit/http/server-headers.test.ts (0 test)
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T00:37:17.351Z","level":"error","event":"webfinger.failed","process":"http","pid":1228436}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T00:37:17.356Z","level":"error","event":"webfinger.failed","process":"http","pid":1228436}
+ ❯ test/unit/http-drain.test.ts (0 test)
+ ❯ test/unit/http-listen.test.ts (0 test)
+ ❯ test/unit/note/antennas.test.ts (0 test)
+ ❯ test/unit/note/create-api.test.ts (0 test)
+ ❯ test/unit/note/hashtags.test.ts (0 test)
+ ❯ test/unit/note/featured.test.ts (0 test)
+ ❯ test/unit/remote-emoji-resources.test.ts (0 test)
+ ❯ test/unit/federation/local-featured-red.test.ts (0 test)
+ ❯ test/unit/federation/remote-user.test.ts (0 test)
+ ❯ test/unit/note/note-write-transactions.test.ts (0 test)
+ ❯ test/unit/stream/registry.test.ts (0 test)
+ ❯ test/unit/flash/crud.test.ts (0 test)
+ ❯ test/unit/note-translate/translate.test.ts (0 test)
+ ❯ test/unit/note-translate/source.test.ts (0 test)
+ ❯ test/unit/server-stats/channel.test.ts (0 test)
+ ❯ test/unit/note-state-read/read.test.ts (0 test)
+ ❯ test/unit/server-stats/source-compat.test.ts (0 test)
+ ❯ test/unit/drive/file-preload.test.ts (0 test)
+ ❯ test/unit/stream/commands-source.test.ts (0 test)
+ ❯ test/unit/note/recommend-polls.test.ts (0 test)
+ ❯ test/unit/stream/missing-main-note.test.ts (0 test)
+ ❯ test/unit/stream/reader-drain.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 38 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/external-resources-composition.test.ts [ test/unit/external-resources-composition.test.ts ]
+ FAIL  test/unit/http-drain.test.ts [ test/unit/http-drain.test.ts ]
+ FAIL  test/unit/http-listen.test.ts [ test/unit/http-listen.test.ts ]
+ FAIL  test/unit/remote-emoji-resources.test.ts [ test/unit/remote-emoji-resources.test.ts ]
+ FAIL  test/unit/url-preview-network.test.ts [ test/unit/url-preview-network.test.ts ]
+ FAIL  test/unit/url-preview-source.test.ts [ test/unit/url-preview-source.test.ts ]
+ FAIL  test/unit/url-preview.test.ts [ test/unit/url-preview.test.ts ]
+ FAIL  test/unit/composition/http-app.test.ts [ test/unit/composition/http-app.test.ts ]
+ FAIL  test/unit/drive/attached-notes.test.ts [ test/unit/drive/attached-notes.test.ts ]
+ FAIL  test/unit/drive/file-preload.test.ts [ test/unit/drive/file-preload.test.ts ]
+ FAIL  test/unit/federation/local-featured-red.test.ts [ test/unit/federation/local-featured-red.test.ts ]
+ FAIL  test/unit/federation/remote-user.test.ts [ test/unit/federation/remote-user.test.ts ]
+ FAIL  test/unit/flash/crud.test.ts [ test/unit/flash/crud.test.ts ]
+ FAIL  test/unit/http/server-headers.test.ts [ test/unit/http/server-headers.test.ts ]
+ FAIL  test/unit/note/antennas.test.ts [ test/unit/note/antennas.test.ts ]
+ FAIL  test/unit/note/create-api.test.ts [ test/unit/note/create-api.test.ts ]
+ FAIL  test/unit/note/create-note.test.ts [ test/unit/note/create-note.test.ts ]
+ FAIL  test/unit/note/featured.test.ts [ test/unit/note/featured.test.ts ]
+ FAIL  test/unit/note/hashtags.test.ts [ test/unit/note/hashtags.test.ts ]
+ FAIL  test/unit/note/note-write-transactions.test.ts [ test/unit/note/note-write-transactions.test.ts ]
+ FAIL  test/unit/note/recommend-polls.test.ts [ test/unit/note/recommend-polls.test.ts ]
+ FAIL  test/unit/note-personal-state/personal-state.test.ts [ test/unit/note-personal-state/personal-state.test.ts ]
+ FAIL  test/unit/note-state-read/read.test.ts [ test/unit/note-state-read/read.test.ts ]
+ FAIL  test/unit/note-translate/source.test.ts [ test/unit/note-translate/source.test.ts ]
+ FAIL  test/unit/note-translate/translate.test.ts [ test/unit/note-translate/translate.test.ts ]
+ FAIL  test/unit/server-stats/channel.test.ts [ test/unit/server-stats/channel.test.ts ]
+ FAIL  test/unit/server-stats/source-compat.test.ts [ test/unit/server-stats/source-compat.test.ts ]
+ FAIL  test/unit/stream/commands-source.test.ts [ test/unit/stream/commands-source.test.ts ]
+ FAIL  test/unit/stream/hashtag.test.ts [ test/unit/stream/hashtag.test.ts ]
+ FAIL  test/unit/stream/missing-main-note.test.ts [ test/unit/stream/missing-main-note.test.ts ]
+ FAIL  test/unit/stream/queue-stats.test.ts [ test/unit/stream/queue-stats.test.ts ]
+ FAIL  test/unit/stream/reader-drain.test.ts [ test/unit/stream/reader-drain.test.ts ]
+ FAIL  test/unit/stream/receiver.test.ts [ test/unit/stream/receiver.test.ts ]
+ FAIL  test/unit/stream/registry.test.ts [ test/unit/stream/registry.test.ts ]
+ FAIL  test/unit/stream/selection.test.ts [ test/unit/stream/selection.test.ts ]
+ FAIL  test/unit/stream/source-compat.test.ts [ test/unit/stream/source-compat.test.ts ]
+ FAIL  test/unit/stream/stats-channels.test.ts [ test/unit/stream/stats-channels.test.ts ]
+ FAIL  test/unit/stream/timelines.test.ts [ test/unit/stream/timelines.test.ts ]
+Error: The module '/home/osamu/develop/tiramiss/node_modules/.pnpm/re2@1.27.0/node_modules/re2/build/Release/re2.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 137. This version of Node.js requires
+NODE_MODULE_VERSION 147. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+ ❯ Object.<anonymous> ../../../../home/osamu/develop/tiramiss/node_modules/.pnpm/re2@1.27.0/node_modules/re2/re2.js:4:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/38]⎯
+
+
+ Test Files  38 failed | 192 passed (230)
+      Tests  5982 passed | 1 skipped (5983)
+   Start at  09:36:24
+   Duration  89.94s (tests 60%, import 33%, transform 5%, worker 2%)
+
+     Import  719 modules were evaluated 2993 times · 19.28s total, 33% of tracked time
+             ~14.65s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-logging-dec4/packages/
+  │ backend-next
+

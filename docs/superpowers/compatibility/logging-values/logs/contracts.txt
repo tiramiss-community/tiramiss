@@ -1,0 +1,20 @@
+✔ environment logging retains pinned env source and scoped successful measurements (5.785463ms)
+✔ only exact environment changes restore historical inputs; unknown drift is rejected (7.047607ms)
+✔ logging threshold comparison retains exact pinned source and scoped runtime measurements (6.289461ms)
+✔ only exact threshold changes restore measured historical inputs and reject later drift (2.876563ms)
+✔ fixed logging format methods reproduce the captured outputs without upstream Git (538.385771ms)
+✔ explicit logging formats retain scoped successful runtime measurements (5.792213ms)
+✔ only the two exact format changes restore their historical input bytes (1.669962ms)
+✔ fixed normalizer source reproduces all captured cases (571.287622ms)
+✔ logging values retain immutable runtime inputs and successful scoped measurements (2.327432ms)
+✔ only the exact ordinary logger change restores historical evidence inputs (1.721578ms)
+✔ worker logging successor has actual focused and process measurements, while historical bytes remain historical (25.871414ms)
+✔ worker logging measured files, record and available raw logs reject corruption (93.883813ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 733.520149

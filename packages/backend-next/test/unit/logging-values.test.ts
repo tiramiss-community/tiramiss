@@ -1,0 +1,89 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import { expect, test } from 'vitest';
+import { createLogger } from '../../src/platform/logger.js';
+import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
+
+function log(fields: Record<string, unknown>, format: 'json' | 'pretty' = 'json') {
+	const lines: string[] = [];
+	createLogger('worker', line => lines.push(line), { format }, {}).error('job.failed', fields);
+	expect(lines).toHaveLength(1);
+	return format === 'json' ? JSON.parse(lines[0]) : JSON.parse(lines[0].slice(lines[0].indexOf(' {') + 1));
+}
+
+test.each(['json', 'pretty'] as const)('normal %s output tolerates cyclic attributes and preserves shared references', format => {
+	const shared = { value: 42 };
+	const fields: Record<string, unknown> = { first: shared, second: shared };
+	fields.self = fields;
+	expect(log(fields, format)).toMatchObject({ first: shared, second: shared, self: '[Circular]' });
+});
+
+test('normalizes bigint, date, non-finite and unsupported values', () => {
+	expect(log({ bigint: 42n, date: new Date('2026-12-04T00:00:00Z'), infinity: Infinity, missing: undefined, fn: () => 1 })).toMatchObject({
+		bigint: '42', date: '2026-12-04T00:00:00.000Z', infinity: 'Infinity', fn: '[Unsupported]: function',
+	});
+	expect(log({ missing: undefined })).not.toHaveProperty('missing');
+});
+
+test('clips UTF-8 strings without splitting code points at the standard 8KiB limit', () => {
+	const value = log({ value: '😀'.repeat(9000) }).value as string;
+	expect(Buffer.byteLength(value)).toBeLessThanOrEqual(8192);
+	expect(value.endsWith('…[Truncated]')).toBe(true);
+	expect(value).not.toContain('\uFFFD');
+});
+
+test('limits nested attributes and arrays without dropping process identifiers', () => {
+	const nested = { a: { b: { c: { d: { e: { f: { g: 1 } } } } } } };
+	const output = log({ nested, items: Array.from({ length: 120 }, (_, i) => i) });
+	expect(output.nested.a.b.c.d.e).toBe('[Truncated]');
+	expect(output.items).toHaveLength(101);
+	expect(output.items.at(-1)).toBe('[Truncated]');
+	expect(output).toMatchObject({ event: 'job.failed', process: 'worker', pid: process.pid });
+});
+
+test('retains 100 object entries and signals omitted entries', () => {
+	const output = log({ data: Object.fromEntries(Array.from({ length: 120 }, (_, i) => [String(i).padStart(3, '0'), i])) });
+	expect(Object.keys(output.data)).toHaveLength(101);
+	expect(output.data['[Truncated]']).toBe('[Truncated]');
+});
+
+test('bounds the serialized attributes including escaped strings and large keys', () => {
+	const output = log({ data: Object.fromEntries(Array.from({ length: 100 }, (_, i) => ['key' + i, '\u0000'.repeat(8192)])), ['z'.repeat(100000)]: 'large key' });
+	const { timestamp: _timestamp, level: _level, event: _event, process: _process, pid: _pid, ...fields } = output;
+	expect(Buffer.byteLength(JSON.stringify(fields))).toBeLessThanOrEqual(65536);
+	expect(output).toMatchObject({ event: 'job.failed', process: 'worker' });
+});
+
+test('does not evaluate sensitive getters and survives failing ordinary getters', () => {
+	let sensitiveReads = 0;
+	const fields = { get token() {
+		sensitiveReads++; throw new Error('secret'); 
+	}, get broken() {
+		throw new Error('broken'); 
+	} };
+	expect(log(fields)).toMatchObject({ token: '[REDACTED]', broken: '[Unsupported]: property access failed' });
+	expect(sensitiveReads).toBe(0);
+});
+
+test('preserves safe error diagnostics while normalizing cyclic details and code', () => {
+	const details: Record<string, unknown> = { token: 'secret' };
+	details.self = details;
+	const raw = new Error('private raw message');
+	Object.assign(raw, { code: 42n });
+	expect(log({ diagnostic: new DiagnosticError('FAILED', details), error: raw })).toMatchObject({
+		diagnostic: { name: 'DiagnosticError', code: 'FAILED', details: { token: '[REDACTED]', self: '[Circular]' } }, error: { name: 'Error', code: '42' },
+	});
+});
+
+test('stops reading broad attributes when escaped UTF-8 consumes the byte budget', () => {
+	let reads = 0;
+	const item = { get text() {
+		reads++; return '\u0000'.repeat(8192); 
+	} };
+	const output = log({ matrix: Array.from({ length: 100 }, () => Array.from({ length: 100 }, () => item)) });
+	expect(reads).toBeLessThanOrEqual(2);
+	const { timestamp: _timestamp, level: _level, event: _event, process: _process, pid: _pid, ...fields } = output;
+	expect(Buffer.byteLength(JSON.stringify(fields))).toBeLessThanOrEqual(65536);
+});

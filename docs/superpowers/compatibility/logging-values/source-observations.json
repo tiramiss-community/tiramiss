@@ -1,0 +1,66 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "source": {
+    "path": "packages/backend/src/logging/LogNormalizer.ts",
+    "sha256": "893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8"
+  },
+  "limits": {
+    "maxDepth": 6,
+    "maxEntries": 100,
+    "maxStringBytes": 8192,
+    "maxBytes": 65536
+  },
+  "scope": "Fixed LogNormalizer.normalizeLogAttributes with host builtins and no server; raw Error serialization excluded",
+  "cases": [
+    {
+      "name": "circular",
+      "sha256": "10322d18af8b8ec1b087bf079c79b84e87cb1406d7efa64f2d941a098a398a36",
+      "bytes": 41
+    },
+    {
+      "name": "shared",
+      "sha256": "efe6b0730acc0269c404e97c53e6a75566254e4fc01e9ea264022596bfdbd0d7",
+      "bytes": 44
+    },
+    {
+      "name": "primitives",
+      "sha256": "6558b0728bc1a54a3bfe05a60e0e5e4e8330343a60d8c4784044043efe1c2b76",
+      "bytes": 135
+    },
+    {
+      "name": "utf8-string",
+      "sha256": "b73ac4e42c7892b5e1b661914ed0c8143a40e74674810cf0692bb385b323233f",
+      "bytes": 8202
+    },
+    {
+      "name": "depth",
+      "sha256": "ec13a538fb8b6bcc1bf9d3065c6b7cfbde85d8777f481e710ff1f55a03070fd5",
+      "bytes": 54
+    },
+    {
+      "name": "array",
+      "sha256": "f4d6ddcdb00f202a11548b3fba8a45c755992627aa8c44a8bffccb570d0fc107",
+      "bytes": 315
+    },
+    {
+      "name": "object",
+      "sha256": "edd38821946ee8b32f900bffcf0502d10d1a142d76a1ff8a33e16870de30d53c",
+      "bytes": 928
+    },
+    {
+      "name": "getter",
+      "sha256": "6baa00d5dc5f9f6f38042a0c7fc87fc9a79c2cb5f6f769d436f8e7fe900c6d72",
+      "bytes": 50
+    },
+    {
+      "name": "redaction",
+      "sha256": "479fce44921d9ad032d2ea12a7dce7e56c4228531ca69ed8be2b51111fe9373f",
+      "bytes": 57
+    },
+    {
+      "name": "aggregate",
+      "sha256": "b6ea998beda9241de29e01d2ab5c09bc0534cdadd47ddef436e02ffb9537a5c1",
+      "bytes": 49200
+    }
+  ]
+}

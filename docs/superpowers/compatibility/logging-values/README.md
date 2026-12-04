@@ -1,0 +1,31 @@
+# #578: 通常ログの循環値・長大値
+
+基準 develop `e49ae62f78`、固定本家 `8e07cf085adf7009583d234a208e30436f020e26`。通常 logger の JSON/pretty 共通の属性正規化を実装する。レベル・domain・環境変数・形式は既存実装を使う。#578 と親 #138、#135 の logging 全体は未完了のまま維持する。
+
+循環参照は `[Circular]`、深さ6以上のコンテナと100件を超える要素は `[Truncated]` とする。共有する参照を別の経路から使う場合は循環と区別する。文字列は UTF-8 の8KiB以内でコードポイントを分断せず、追加属性全体は JSON エスケープ後の64KiB以内に収める。予約済みの時刻・level・event・process・pid は属性の後に追加し、切詰め対象の属性と分ける。event と process 自体の長さはこの上限に含めない。bigint、Date、非有限数、function/symbol、通常オブジェクト以外もJSON出力できる値へ変換する。属性の読み出し失敗を固定マーカーにし、秘密対象の getter は読み出さない。
+
+既存の秘密キー判定を維持する。raw Error の message/stack は出さず、name/code と明示的な DiagnosticError の details だけを再帰的に正規化する。この Error 方針は本家 serializeLogError と同等と主張しない。
+
+## 固定ソースとの比較
+
+[reference-values.cjs](reference-values.cjs) は固定 Git blob の実際の `LogNormalizer.normalizeLogAttributes` を TypeScript 変換して実行する。ソースのバイト複製とSHA-256を保存し、CIでは `--fixtures` から再現できる。明示した host builtins 以外にアプリケーションの double は使わない。本家 full server を起動した測定ではない。
+
+[固定観測](source-observations.json) の9ケースは、循環・共有参照・型変換・UTF-8文字列・深さ・配列・オブジェクト・getter・秘密除去を検査する。新実装の実 logger の出力属性の JSON hash/byte数を直接照合する。
+
+総量を超える属性の選択は本家との既知差として残す。追加の aggregate ケースは本家と新実装それぞれの64KiB以内の出力を測定し、内容の不一致も明示的に検査する。本家は正規化後に全体を縮める。新実装は途中の読み出しと文字列の割当も制限するため、64KiBの共有予算と10,000値の訪問上限を使い、8KiBを超えるキーも省略する。最終のサイズ計測は木全体の巨大な JSON 文字列を作らず、残したキー・値のサイズを加算する。予算不足時の残す項目やマーカー位置は本家同等と主張しない。undefined のオブジェクト属性は従来の省略契約を維持する（本家の固定マーカーとは差がある）。detailed profile は追加しない。これは本家の通常上限をこの logger へ接続する限定実装であり、#135 の契約行を対応済みに昇格しない。
+
+## 検証
+
+単体試験で設定と秘密除去を含む logger の既存動作、固定9ケース、循環DiagnosticError、UTF-8、エスケープされた長大値、上限到達後の読み出し停止を確認する。process試験は実ビルドの logger を heap上限64MiBの子で呼び、100×100の共有属性を出力してもJSON/pretty両方が64KiB属性以内に収まり、次のログが出ることを確認する。Supervisor/HTTP/workerの通常起動・DB/Redis・終了処理はこのprocess試験の測定対象に含めない。
+
+[verification.json](verification.json) に実行結果と入力hashを残す。初回の全単体実行はdefault Node26と既設re2のABI差により38 suiteのimportが失敗し、5,982 testが成功した。その記録も保持し、Node24による再実行と区別する。最終のNode24実行は単体7,119件成功・1件skip、近傍52件・process2件成功、build/typecheckと出荷前検査が成功した。旧receiptは変更せず、loggerの正確な変更だけを[有限patch](predecessor.json)から復元する。未知の変更は旧検査へそのまま渡す。
+
+```sh
+node docs/superpowers/compatibility/logging-values/reference-values.cjs /path/to/upstream-git
+node docs/superpowers/compatibility/logging-values/reference-values.cjs --fixtures
+pnpm --filter backend-next test test/unit/logging-values.test.ts test/unit/logging-values-source.test.ts test/unit/logger.test.ts test/unit/logging-format.test.ts
+pnpm --filter backend-next test:process test/processes/logging-values.test.ts
+node --test scripts/logging-values-contract.test.mjs scripts/logging-formats-contract.test.mjs scripts/worker-logging-contract.test.mjs scripts/log-thresholds-contract.test.mjs scripts/log-environment-contract.test.mjs
+```
+
+bootstrapの環境/マシン情報、未処理拒否/例外、API/client/chart設定、期限付きflush、既定形式と識別項目の残比較は #578 に残す。全体の完了・本番切替を主張しない。

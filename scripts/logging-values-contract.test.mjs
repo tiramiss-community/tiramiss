@@ -1,0 +1,59 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { projectParallelInput } from './parallel-inputs.mjs';
+
+const root = 'docs/superpowers/compatibility/logging-values/';
+const read = path => readFileSync(new URL('../' + path, import.meta.url));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+
+test('fixed normalizer source reproduces all captured cases', () => {
+	const output = execFileSync(process.execPath, [root + 'reference-values.cjs', '--fixtures'], { cwd: new URL('../', import.meta.url) });
+	assert.deepEqual(output, read(root + 'source-observations.json'));
+	const observation = JSON.parse(output);
+	assert.equal(observation.commit, '8e07cf085adf7009583d234a208e30436f020e26');
+	assert.equal(observation.cases.length, 10);
+	assert.equal(hash(read(root + 'source/LogNormalizer.ts.txt')), observation.source.sha256);
+});
+
+test('logging values retain immutable runtime inputs and successful scoped measurements', () => {
+	const receipt = JSON.parse(read(root + 'verification.json'));
+	assert.equal(receipt.issueComplete, false);
+	assert.equal(receipt.upstreamFullServerMeasured, false);
+	assert.equal(receipt.productReleaseApproved, false);
+	for (const [path, expected] of Object.entries(receipt.inputSha256)) {
+		const actual = read(path);
+		const measured = path.startsWith('packages/backend-next/') ? projectParallelInput(path, actual, expected) : actual;
+		assert.equal(hash(measured), expected, path);
+	}
+	for (const run of receipt.runs) {
+		assert.equal(run.exitCode, 0);
+		const log = read(run.log);
+		assert.equal(hash(log), run.logSha256);
+		if (run.testCount != null) assert.match(log.toString(), new RegExp(`Tests\\s+${run.testCount} passed`));
+	}
+	assert.equal(receipt.baselineFailure.failedSuites, 38);
+	assert.equal(hash(read(receipt.baselineFailure.log)), receipt.baselineFailure.logSha256);
+	assert.equal(hash(read(receipt.resolvedRegression.log)), receipt.resolvedRegression.logSha256);
+});
+
+test('only the exact ordinary logger change restores historical evidence inputs', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/logging-values.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const record = JSON.parse(read(descriptor.path));
+	assert.equal(record.baseline, 'e49ae62f78');
+	assert.deepEqual(Object.keys(record.files), ['packages/backend-next/src/platform/logger.ts']);
+	for (const [path, binding] of Object.entries(record.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});
