@@ -26,19 +26,19 @@ test.each([false, true])('update saves before rescheduling then records full per
 	p.find.mockResolvedValue({ ...snapshot, userId: personal ? 'recipient' : null });
 	const steps: string[] = [];
 	p.update.mockImplementation(async () => {
-		steps.push('update'); 
+		steps.push('update');
 	});
 	p.after.mockImplementation(async () => {
-		steps.push('after'); return { ...snapshot, autoArchiveAt: new Date(now + 20000) }; 
+		steps.push('after'); return { ...snapshot, autoArchiveAt: new Date(now + 20000) };
 	});
 	p.clearArchive.mockImplementation(async () => {
-		steps.push('clearArchive'); 
+		steps.push('clearArchive');
 	});
 	p.scheduleArchive.mockImplementation(async () => {
-		steps.push('scheduleArchive'); 
+		steps.push('scheduleArchive');
 	});
 	p.audit.mockImplementation(() => {
-		steps.push('audit'); 
+		steps.push('audit');
 	});
 	await createAnnouncementAdminUpdate(p)(access(), { id: snapshot.id, title: 'Updated', autoArchiveAt: now + 20000 }, now);
 	expect(steps).toEqual(['update', 'after', 'clearArchive', 'scheduleArchive', 'audit']);

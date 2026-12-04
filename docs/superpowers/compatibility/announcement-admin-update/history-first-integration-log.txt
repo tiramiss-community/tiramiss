@@ -1,0 +1,46 @@
+$ vitest run --config vitest.integration.config.ts test/integration/announcement-admin-update.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-451-update/packages/backend-next
+
+(node:135) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/announcement-admin-update.test.ts (25 tests | 1 failed) 3002ms
+   × Redis schedule-after-cancel failure keeps saved update and prior effects, matching source 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/announcement-admin-update.test.ts > Redis schedule-after-cancel failure keeps saved update and prior effects, matching source
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/announcement-admin-update.test.ts:192:93
+    190|  expect(expected.announcements[0].title).toBe(input.title);
+    191|  expect(expected.logs).toEqual([]);
+    192|  expect(expected.jobs.map((job: { id: string }) => job.id).includes(jo…
+       |                                                                                             ^
+    193| });
+    194|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 passed (25)
+   Start at  14:50:42
+   Duration  6.85s (tests 44%, transform 37%, import 19%)
+
+  Transform  transforming modules took 2.49s · 37% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-451-update/packages/backend-
+  │ next
+

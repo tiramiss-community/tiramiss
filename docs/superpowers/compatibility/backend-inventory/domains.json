@@ -7861,20 +7861,66 @@
       "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
     },
     "queue-producer:clearAnnouncementArchive": {
-      "status": "partial",
+      "status": "verified",
       "implementation": [
-        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/modules/announcement/admin-update.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/modules/announcement/admin-delete.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-update.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-update.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-update-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation now covers both pinned callers, update and delete; native remove return0 for locked jobs remains inherited from the deletion comparison.",
+      "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
+    },
+    "api:admin/announcements/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-update.ts",
         "packages/backend-next/src/composition/announcements-http.ts",
         "packages/backend-next/src/platform/job-queue/business-jobs.ts"
       ],
       "verification": [
-        "packages/backend-next/test/unit/announcement-admin-delete.test.ts",
-        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
-        "packages/backend-next/test/helpers/announcement-admin-delete-source.ts",
-        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+        "packages/backend-next/test/unit/announcement-admin-update.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-update.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-update-source.ts"
       ],
-      "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.",
-      "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
+      "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
+    },
+    "moderation-log-type:updateGlobalAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-update.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-update.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-update.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-update-source.ts"
+      ],
+      "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
+    },
+    "moderation-log-type:updateUserAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-update.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-update.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-update.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-update-source.ts"
+      ],
+      "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
     }
   }
 }

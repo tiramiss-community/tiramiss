@@ -107,7 +107,7 @@ afterAll(async () => {
 	await queue?.close();
 	await resources?.close();
 	if (queueUser && aclAdmin) {
-		await aclAdmin.acl('DELUSER', queueUser); 
+		await aclAdmin.acl('DELUSER', queueUser);
 	}
 	await aclAdmin?.quit();
 	await database?.close();
@@ -187,7 +187,7 @@ test('storage rejection preserves old row, reads, jobs and audit, matching sourc
 		expect((await request({ id: 'announcement', title: 'changed' })).status).toBe(500);
 		expect(await snapshots()).toEqual(before);
 	} finally {
-		await resources.dataSource.query('DROP TRIGGER reject_update ON announcement'); 
+		await resources.dataSource.query('DROP TRIGGER reject_update ON announcement');
 	}
 });
 
@@ -203,12 +203,12 @@ test.each(['cancel', 'schedule-after-cancel', 'schedule-without-old'] as const)(
 		await resources.redis.acl('SETUSER', queueUser, ...deny);
 		try {
 			if (reference) {
-				await expect(source.call(input, seed.actors.moderator.id)).rejects.toThrow(); 
+				await expect(source.call(input, seed.actors.moderator.id)).rejects.toThrow();
 			} else {
-				expect((await request(input)).status).toBe(500); 
+				expect((await request(input)).status).toBe(500);
 			}
 		} finally {
-			await resources.redis.acl('SETUSER', queueUser, ...allow); 
+			await resources.redis.acl('SETUSER', queueUser, ...allow);
 		}
 		return snapshots();
 	}
@@ -232,7 +232,7 @@ test('audit write rejection preserves HTTP success, saved row and rescheduled jo
 		expect(saved.jobs.map(job => job.id)).toContain(jobId('announcement', new Date(changedDeadline)));
 		expect(logError).toHaveBeenCalledWith('announcement.audit-failed', expect.objectContaining({ error: expect.any(Error) }));
 	} finally {
-		await resources.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT announcement_update_audit_failure'); 
+		await resources.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT announcement_update_audit_failure');
 	}
 });
 test('HTTP completes while only audit writes are blocked, and application drain waits for it', async () => {
@@ -243,7 +243,7 @@ test('HTTP completes while only audit writes are blocked, and application drain 
 	await lock.query('LOCK TABLE moderation_log IN SHARE MODE');
 	let response: Response | undefined;
 	const operation = request({ id: 'announcement', title: 'changed' }).then(value => {
-		response = value; return value; 
+		response = value; return value;
 	});
 	let drained = false;
 	let draining: Promise<void> | undefined;
@@ -254,7 +254,7 @@ test('HTTP completes while only audit writes are blocked, and application drain 
 			expect(waiting.length).toBeGreaterThan(0);
 		});
 		draining = drainHttpAppWork(app).then(() => {
-			drained = true; 
+			drained = true;
 		});
 		const outcome = await Promise.race([
 			draining.then(() => 'completed'),

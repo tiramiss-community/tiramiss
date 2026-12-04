@@ -1,0 +1,83 @@
+$ vitest run --config vitest.integration.config.ts test/integration/announcement-admin-update.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-451-update/packages/backend-next
+
+(node:135) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/announcement-admin-update.test.ts (25 tests | 3 failed) 3487ms
+   × Redis schedule-after-cancel failure keeps saved update and prior effects, matching source 34ms
+   × Redis schedule-without-old failure keeps saved update and prior effects, matching source 12ms
+   × audit write rejection preserves HTTP success, saved row and rescheduled job 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/announcement-admin-update.test.ts > Redis schedule-after-cancel failure keeps saved update and prior effects, matching source
+AssertionError: expected 204 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 204
+
+ ❯ run test/integration/announcement-admin-update.test.ts:200:49
+    198|   try {
+    199|    if (reference) { await expect(source.call(input, seed.actors.modera…
+    200|    else { expect((await request(input)).status).toBe(500); }
+       |                                                 ^
+    201|   } finally { await resources.redis.acl('SETUSER', queueUser, ...allow…
+    202|   return snapshots();
+ ❯ test/integration/announcement-admin-update.test.ts:205:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/announcement-admin-update.test.ts > Redis schedule-without-old failure keeps saved update and prior effects, matching source
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ run test/integration/announcement-admin-update.test.ts:199:79
+    197|   await resources.redis.acl('SETUSER', queueUser, ...deny);
+    198|   try {
+    199|    if (reference) { await expect(source.call(input, seed.actors.modera…
+       |                                                                               ^
+    200|    else { expect((await request(input)).status).toBe(500); }
+    201|   } finally { await resources.redis.acl('SETUSER', queueUser, ...allow…
+ ❯ test/integration/announcement-admin-update.test.ts:204:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/announcement-admin-update.test.ts > audit write rejection preserves HTTP success, saved row and rescheduled job
+AssertionError: expected [ Array(1) ] to include 'archiveAnnouncement-announcement-4070…'
+ ❯ test/integration/announcement-admin-update.test.ts:220:41
+    218|   expect(saved.logs).toEqual([]);
+    219|   expect(saved.announcements[0].autoArchiveAt).toBe(new Date(changedDe…
+    220|   expect(saved.jobs.map(job => job.id)).toContain(jobId('announcement'…
+       |                                         ^
+    221|   expect(logError).toHaveBeenCalledWith('announcement.audit-failed', e…
+    222|  } finally { await resources.dataSource.query('ALTER TABLE moderation_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 22 passed (25)
+   Start at  14:52:45
+   Duration  7.98s (tests 44%, transform 38%, import 18%)
+
+  Transform  transforming modules took 2.99s · 38% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-451-update/packages/backend-
+  │ next
+
