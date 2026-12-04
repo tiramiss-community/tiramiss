@@ -227,6 +227,12 @@ export async function loadConfig(
 			database: text(db.db ?? env.DATABASE_DB, 'db.db'),
 			username: text(db.user ?? env.DATABASE_USER, 'db.user'),
 			password: text(db.pass ?? env.DATABASE_PASSWORD ?? '', 'db.pass', true),
+			disableCache: optional(db.disableCache, value => {
+				if (typeof value !== 'boolean') {
+					throw new DiagnosticError('INVALID_CONFIG', { field: 'db.disableCache' });
+				}
+				return value;
+			}),
 			extra: db.extra === undefined ? {} : object(db.extra, 'db.extra'),
 			...(replicas === undefined ? {} : { replicas }),
 		},

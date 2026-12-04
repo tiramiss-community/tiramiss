@@ -115,7 +115,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 	};
 
 	const initialize = async () => {
-		const dataSource = createDataSource(config.database, config.processes.startupTimeoutMs, logger);
+		const dataSource = createDataSource(config.database, config.processes.startupTimeoutMs, logger, config.redis);
 		scope.defer(async () => {
 			if (dataSource.isInitialized) {
 				await dataSource.destroy();

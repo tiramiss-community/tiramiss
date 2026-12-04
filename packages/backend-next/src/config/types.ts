@@ -15,6 +15,7 @@ export interface DatabaseConnectionConfig {
 
 export interface DatabaseConfig extends DatabaseConnectionConfig {
 	replicas?: DatabaseConnectionConfig[];
+	disableCache?: boolean;
 	extra: Record<string, unknown>;
 }
 

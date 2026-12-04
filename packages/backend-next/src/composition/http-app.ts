@@ -5,6 +5,7 @@
 import { Hono } from 'hono';
 import { createBrowserControlApi } from '../http/browser-control-api.js';
 import { serverHeaders } from '../http/server-headers.js';
+import { createPublicStatsHttp } from './public-stats-http.js';
 import { createRetentionHttp } from './retention-http.js';
 import { createBubbleGameHttp } from './bubble-game-http.js';
 import { createHealthHttpApp } from '../http/health.js';
@@ -80,6 +81,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		}))
 		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
+		.route('/', createPublicStatsHttp(resources))
 		.route('/', createRetentionHttp(resources))
 		.route('/', createDriveChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))

@@ -18,7 +18,9 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 	expect(events).toEqual(['note', 'role', 'role']);
 	expect(legacy).toBe(createBackendHttpApp);
 	expect([...new Set(app.routes.map(route => route.path))]).toEqual([
-		'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '/cli', '/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/drive', '/api/charts/user/drive', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
+		'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '/cli', '/healthz', '/healthz/', '/api/*',
+		'/api/stats',
+		'/api/retention', '/api/charts/drive', '/api/charts/user/drive', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
 		'/api/charts/notes', '/api/charts/user/notes',
 		'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',
 		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
