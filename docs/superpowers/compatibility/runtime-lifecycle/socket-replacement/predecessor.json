@@ -1,0 +1,44 @@
+{
+  "issue": 565,
+  "baseRevision": "c8fa953c1e9934d7e78290d266e81563c3ab099c",
+  "files": {
+    "packages/backend-next/src/processes/http.ts": {
+      "previousSha256": "8c9e6bf8869fe4d281e878af778ed5e794c15183d567d2eb3b6f914ad1cf3b42",
+      "currentSha256": "eb55105263a697a06661e2bb0c264a923e481d612a75cff22ce2521746e4c179",
+      "patches": [
+        {
+          "offset": 196,
+          "previous": "",
+          "insert": "s';\nimport { existsSync, unlinkSync } from 'node:f"
+        },
+        {
+          "offset": 2267,
+          "previous": "",
+          "insert": "\n\tif (config.socket && existsSync(config.socket)) {\n\t\t// Match upstream's path replacement, including ordinary files and live sockets.\n\t\tunlinkSync(config.socket);\n\t}"
+        }
+      ]
+    },
+    "packages/backend-next/README.md": {
+      "previousSha256": "52da74d3f6dcc886606c2dfa916c03bb7104bc301f248ba298b67ca6f6687af6",
+      "currentSha256": "dffe97045c4247fe6a65fc359876a42dbfb39fd3156c7b4194a3b9e6fc7d0ae5",
+      "patches": [
+        {
+          "offset": 5293,
+          "previous": "",
+          "insert": "/README.md)を参照。\n\nUnix `socket` は本家と同じくlisten前に既存パスを削除して作り直す。通常ファイルも削除し、シンボリックリンクはリンクだけを削除する。directoryの削除失敗やdangling symlinkによるlisten失敗はready前の起動失敗になる。\n同じパスで複数のHTTP/Supervisorを起動すると、新しいlistenerがパスを置き換え、古いlistenerの終了時に新しいパスも消える。listenerごとに専用のパスを割り当て、再起動時は先のプロセスを完全に停止する。[固定本家との比較・通常入口の検証](../../docs/superpowers/compatibility/runtime-lifecycle/socket-replacement"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/runtime-lifecycle/socket/README.md": {
+      "previousSha256": "4e930f956beae7f46f2b0e290babf20548338f5633b0ca63d92ebb71e4eef25f",
+      "currentSha256": "8c7904220f1726c7608445d9d01d8cc80c11c3ef5095c71ac158cc49784ef2c8",
+      "patches": [
+        {
+          "offset": 54,
+          "previous": "",
+          "insert": "\n\n本書はPR #698のchmod/listen sliceの記録。後続の[既存socketパス置換](../socket-replacement/README.md)で、ここに残責任として記載した既存パスのunlinkを実装した。以下の測定・比較範囲は当時の記録として保持する。"
+        }
+      ]
+    }
+  }
+}
