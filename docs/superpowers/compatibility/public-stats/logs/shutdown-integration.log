@@ -1,0 +1,14 @@
+$ vitest run --config vitest.integration.config.ts test/integration/public-stats.test.ts test/integration/database-diagnostics.test.ts
+
+ RUN  v5.0.3 /tmp/tira-480-dec4c/packages/backend-next
+
+(node:1888067) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1888197) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  21:41:55
+   Duration  13.77s (tests 61%, transform 22%, import 17%)
+

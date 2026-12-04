@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "stage": "R1 before query-cache shutdown fix",
+  "sourceSnapshot": "6586a15cbfd6687329d3b2709e73921fd8126ca3",
+  "runtimeRevision": "4e6236b1d68c3bc34b4d7d7e5867e517d2938384",
+  "command": "node --test --test-concurrency=4 scripts/*contract*.test.mjs",
+  "tests": 1146,
+  "passed": 1145,
+  "failed": 0,
+  "skipped": 1,
+  "result": "PASS with existing optional source replay skip",
+  "productReleaseApproved": false,
+  "log": "docs/superpowers/compatibility/public-stats/logs/r1-root-contracts.log",
+  "sha256": "686dae68ef228e83aa084f735d866aa08b5fc20f0f9a61ae5c26057044e36ae6",
+  "limitation": "This run finished before the shutdown fix. It neither proves the fix nor renews earlier product receipts."
+}

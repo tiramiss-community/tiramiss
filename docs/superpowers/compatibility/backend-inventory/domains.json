@@ -8197,17 +8197,20 @@
         "packages/backend-next/src/platform/database/runtime-data-source.ts",
         "packages/backend-next/src/platform/connect-resources.ts",
         "packages/backend-next/src/composition/http-app.ts",
-        "packages/backend-next/src/config/load-config.ts"
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/platform/database/runtime-query-cache.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/public-stats.test.ts",
         "packages/backend-next/test/integration/public-stats.test.ts",
         "packages/backend-next/test/helpers/pinned-public-stats.ts",
         "packages/backend-next/test/fixtures/database-options/stats.ts.txt",
-        "docs/superpowers/compatibility/public-stats/README.md"
+        "docs/superpowers/compatibility/public-stats/README.md",
+        "packages/backend-next/test/processes/health.test.ts",
+        "packages/backend-next/test/processes/supervisor.test.ts"
       ],
-      "note": "#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.",
-      "evidenceRevision": "4e6236b1d68c3bc34b4d7d7e5867e517d2938384"
+      "note": "#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.",
+      "evidenceRevision": "7288e1c373cdf5503c55db9c4f36eed8b6dc70f0"
     }
   }
 }

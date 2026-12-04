@@ -24,7 +24,7 @@
 
 専用Composeは `backend-next-stats-480-dec4c`、PG59780/Redis57880。Node26.13.1 / pnpm12.9.1 / TypeORM1.1.1 / pg8.23.1 / Redis8 / PostgreSQL18。実行ログと入力hashは `results.json` に記録する。9本のログは内容を点検し、認証情報や利用者データを含まないことを確認して `logs/` へ全バイト同梱した。参照はrepo相対パスで、hashは元ログから変えていない。build・typecheck・近傍とcomposition単体363件/11 files・実依存18件/2 files（stats5＋既存diagnostics13）・sync・inventory・shippingはPASS。全単体・全processは今回実行していない。
 
-root契約は対象database/inventory/射影21件とscheduler証跡guard4件を確認する。最終全root実行は別集計として実行中。途中入力の全root実行は失敗/中断の記録として残し、最終全root結果には使わない。
+root契約は対象database/inventory/射影21件とscheduler証跡guard4件を確認する。初期R1の全rootは別集計で1145 PASS / 既存1 SKIP / FAIL0（全1146件）。これは下記の停止修正前の測定であり、修正後の全root成功へ読み替えない。途中入力の全root実行は失敗/中断の記録として残し、最終全root結果には使わない。
 
 ```sh
 pnpm --filter backend-next... build
@@ -43,3 +43,13 @@ node scripts/check-shipping.mjs --base 43876fca66
 #567 のSQL診断内容差異・replica等の既存残責任、他chart producer・親#200の完成、本番切替はこのsliceの対象外。前回のcache未導入という記述は [#638時点の履歴](../database-options/diagnostics.md) として保持し、今回の通常利用者導入でその残条件を満たす。
 
 Changelog候補: 公開stats APIをhour chartと1時間のreaction/instance件数キャッシュで提供する。
+
+## CI #710: query cache の停止を既存runtimeへ接続する修正
+
+初期実装を含む CI process job `145043248460` は、既存の `health.test.ts` のblackhole＋subscriber拒否ケースで `shutdown.failed` / exit1を返した（期待はexit0）。専用Composeでも同じ1件が再現した。builtの一時診断で ioredis の `Connection is closed.` を確認し、DataSourceへ渡すcache用Redis設定だけを外すと同じケースが通過した。flakyとして扱わず、新しいcache接続に起因する回帰として修正した。診断とcache無効化はbuiltだけで行い、最終buildで取り除いた。
+
+TypeORM 1.1.1の `RedisQueryResultCache.disconnect` は `client.quit()` を待つ。proxyはQUITのOKを捨てる一方でserver側のsocket closeを伝えるため、そのcommandがrejectし、すべての受理済み処理が終わった後のcleanupを失敗にしていた。supported `cache.provider` に狭い `RuntimeQueryCache` subclassを渡し、connect・read/write・serialization・TTL・prefixを継承したまま、disconnectだけを既存runtimeのsocket解放に合わせた。HTTP/workerの受付停止とwork drainの後にDataSourceを破棄し、接続中の専用socketはdisconnectしてendを待つ。新しいQUIT応答への依存を終了段階へ持ち込まない。本家cacheの終了方法とは差があり、query結果の互換性と既存runtimeの停止契約を区別する。
+
+独立レビューで、cache clientは本家同様にretryが有効である点も確認した。ioredis 5.11.1はreconnecting中のdisconnectでretry timerを消しても、閉じたsocketから二度目のendを通知しない。この状態では先にstatusを判定し、disconnectでtimerを取り消して完了する。接続済みのend待ちは維持する。実RedisのCLIENT KILL→15秒backoffで、最初のend待ち案が150ms後も未完了であることを再現し、修正後は2秒の余裕ある期限内にdestroy完了、retry timer取消、新しいend listener非残留、接続消失を確認した。期限timerはfinallyでclearし、destroy開始前のsetup/assertion失敗ではPGも解放する。
+
+修正後はbuild・typecheck、近傍単体117件、通常health/supervisorのprocess15件、stats/diagnosticsの実依存19件、対象root25件、shippingがPASS。元のhealthテストの期待は変更していない。修正後の全unit・全process・全rootはローカルで再実行しておらず、PRのCIは別判定とする。`shutdown-results.json` に今回の入力・成功/失敗ログ、`root-results.json` に修正前R1の広域runを別に保存する。ログは内容を点検し、認証情報・利用者データが無いことを確認して全バイト同梱する。元の `results.json` と9本のR1ログは保持し、過去の成功を新しいruntimeの再測定に使わない。
