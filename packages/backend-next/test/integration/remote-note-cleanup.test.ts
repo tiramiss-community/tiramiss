@@ -134,10 +134,25 @@ for (const item of corpus.cases as FixtureCase[]) {
 	});
 }
 
+test('normal startup preserves current scheduler keys owned by other handlers and removes obsolete keys', async () => {
+	await prepare({ id: 'scheduler-ownership', notes: [] });
+	await queue.upsertJobScheduler('tickCharts', { pattern: '55 * * * *' }, { name: 'tickCharts', data: {} });
+	const otherCurrent = (await queue.getJobSchedulers()).find(row => row.key === 'tickCharts');
+	await queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'cleanRemoteNotes' });
+	const resources = await connectResources(database.config, logger);
+	try {
+		const schedulers = await queue.getJobSchedulers();
+		expect(schedulers.find(row => row.key === 'tickCharts')).toEqual(otherCurrent);
+		expect(schedulers.find(row => row.key === 'other-owner')).toBeUndefined();
+	} finally {
+		await resources.close();
+		await queue.removeJobScheduler('tickCharts');
+	}
+});
+
 test('normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup', async () => {
 	await prepare({ id: 'worker', notes: [] });
 	await source.getRepository(MiMeta).insert({ id: 'x', enableRemoteNotesCleaning: true });
-	await queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'other-owner' });
 	const resources = await connectResources(database.config, logger);
 	let stop: (() => Promise<void>) | undefined;
 	try {
@@ -146,8 +161,7 @@ test('normal scheduler emits version1; worker accepts it and pinned empty payloa
 		expect(data).toEqual({ schemaVersion: 1 });
 		// Version metadata is a deliberate producer difference; pinned observations remain unchanged.
 		expect({ name: scheduler.name, pattern: scheduler.pattern, template: pinnedTemplate }).toEqual(observations.schedule);
-		expect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'other-owner', 'resyncCharts']);
-		await queue.removeJobScheduler('other-owner');
+		expect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'resyncCharts']);
 		const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'cleanRemoteNotes')!;
 		expect(scheduled.data).toEqual({ schemaVersion: 1 });
 		stop = await startQueueWorkers(resources, database.config, error => {

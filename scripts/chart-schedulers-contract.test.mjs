@@ -34,3 +34,30 @@ test('scheduler evidence binds measured runtime inputs and successful logs witho
 		assert.equal(sha(read(run.log)), run.sha256, run.name);
 	}
 });
+
+test('CI scheduler expectation changes preserve historical test inputs and reject unrecorded drift', () => {
+	const component = JSON.parse(read(directory + 'ci-predecessor.json'));
+	assert.equal(component.baseline, '36b882be4b468cf1fb8358665388034568ec9c36');
+	for (const [path, binding] of Object.entries(component.files)) {
+		assert.equal(sha(projectParallelInput(path, read(path), binding.previousSha256)), binding.previousSha256, path);
+		const drift = Buffer.concat([read(path), Buffer.from('unrecorded CI input')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});
+
+test('CI follow-up binds the original failure, fresh real dependency run and unchanged runtime', () => {
+	const evidence = JSON.parse(read(directory + 'ci-validation.json'));
+	assert.equal(evidence.baseRevision, '36b882be4b468cf1fb8358665388034568ec9c36');
+	assert.equal(evidence.productReleaseApproved, false);
+	for (const [path, expected] of Object.entries({ ...evidence.runtimeSourceInputs, ...evidence.inputs })) {
+		assert.equal(sha(read(path)), expected, path);
+	}
+	assert.deepEqual(evidence.runs.map(run => run.passed), [30, null]);
+	for (const run of evidence.runs) {
+		assert.equal(run.result, 'PASS');
+		assert.equal(sha(read(run.log)), run.sha256, run.name);
+	}
+	assert.equal(sha(read(evidence.originalFailure.log)), evidence.originalFailure.sha256);
+	assert.match(read(evidence.originalFailure.log).toString(), /1 failed \| 27 skipped \(28\)/);
+	assert.match(read(evidence.runs[0].log).toString(), /Tests\s+30 passed \(30\)/);
+});

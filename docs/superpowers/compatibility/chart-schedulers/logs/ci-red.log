@@ -1,0 +1,51 @@
+$ vitest run --config vitest.integration.config.ts test/integration/remote-note-cleanup.test.ts -t 'normal scheduler emits'
+
+ RUN  v5.0.3 /tmp/tiramiss-batch478b/packages/backend-next
+
+(node:1781921) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/remote-note-cleanup.test.ts (28 tests | 1 failed | 27 skipped) 2624ms
+   × normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup 128ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/remote-note-cleanup.test.ts > normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup
+AssertionError: expected [ 'aggregateRetention', 'clean', …(3) ] to deeply equal [ 'aggregateRetention', 'clean', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "aggregateRetention",
+    "clean",
+    "cleanCharts",
+    "cleanRemoteNotes",
+-   "other-owner",
+    "resyncCharts",
+  ]
+
+ ❯ test/integration/remote-note-cleanup.test.ts:149:72
+    147|   // Version metadata is a deliberate producer difference; pinned obse…
+    148|   expect({ name: scheduler.name, pattern: scheduler.pattern, template:…
+    149|   expect((await queue.getJobSchedulers()).map(row => row.name).sort())…
+       |                                                                        ^
+    150|   await queue.removeJobScheduler('other-owner');
+    151|   const scheduled = (await queue.getJobs(['delayed'])).find(job => job…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 skipped (28)
+   Start at  20:02:48
+   Duration  6.20s (tests 43%, transform 42%, import 15%)
+
+  Transform  transforming modules took 2.56s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-batch478b/packages/backend-
+  │ next

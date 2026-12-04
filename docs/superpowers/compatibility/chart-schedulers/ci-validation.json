@@ -1,0 +1,43 @@
+{
+  "baseRevision": "36b882be4b468cf1fb8358665388034568ec9c36",
+  "productReleaseApproved": false,
+  "runtimeChanged": false,
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "reason": "The earlier cleanRemoteNotes-only test preserved an arbitrary system scheduler key; full pinned startup cleanup removes that obsolete key. Preserve a current tickCharts key separately from obsolete-key deletion and payload processing.",
+  "inputs": {
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "b8da00366c598e5ffe0a7eb68e660e86fad68f72cbe30229b26ea8e5be5129ba",
+    "docs/superpowers/compatibility/chart-schedulers/ci-predecessor.json": "1cb8b25be8f1a0bcbc0912dabe9271b6aca51c242aa3bd7e1dfdf4c9c575d8ad"
+  },
+  "runtimeSourceInputs": {
+    "packages/backend-next/src/platform/connect-resources.ts": "513839933d014b8011ecea7a00f998c6b2b6b60dc1ae5c6206347f181ac8797c",
+    "packages/backend-next/src/platform/job-queue/runtime.ts": "c09d9f4fdd98143cbfb38b9e183b7e13b86a9b34c83d32dd34cd49ec17f16bb9",
+    "packages/backend-next/src/platform/job-queue/system-schedulers.ts": "2c9e49118169276745f9018ecf3a9944602068093e75b4a204ef2d60003acd4b"
+  },
+  "originalFailure": {
+    "command": "BACKEND_NEXT_TEST_DB_PORT=55578 BACKEND_NEXT_TEST_REDIS_PORT=56678 pnpm --filter backend-next test:integration test/integration/remote-note-cleanup.test.ts -t 'normal scheduler emits'",
+    "result": "FAIL",
+    "log": "docs/superpowers/compatibility/chart-schedulers/logs/ci-red.log",
+    "sha256": "daf7874e44781acf908233da7d67aea0f49f90fec2e8e3b562cf438679100354",
+    "failed": 1,
+    "skipped": 27
+  },
+  "runs": [
+    {
+      "name": "green",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55578 BACKEND_NEXT_TEST_REDIS_PORT=56678 pnpm --filter backend-next test:integration test/integration/remote-note-cleanup.test.ts test/integration/system-schedulers.test.ts",
+      "result": "PASS",
+      "passed": 30,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/ci-green.log",
+      "sha256": "b468e611a5621cb5df2798f766b29d37cc10b2fbf0b5c87615d3236453a6f4dd"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/ci-typecheck.log",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    }
+  ],
+  "logNormalization": "Trailing blank lines removed; final newline retained."
+}
