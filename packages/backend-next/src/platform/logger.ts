@@ -4,6 +4,7 @@
  */
 import type { LoggingConfig, LogLevelSetting } from '../config/logging.js';
 import { DiagnosticError } from './diagnostic-error.js';
+import { formatLog } from './log-format.js';
 
 export interface Logger {
 	debug?(event: string, fields?: Record<string, unknown>): void;
@@ -48,6 +49,7 @@ export function createLogger(
 	const quiet = Boolean(environment.MK_QUIET) || environment.NODE_ENV === 'test';
 	const verbose = Boolean(environment.MK_VERBOSE);
 	let configuredLevel = configuration.level;
+	let format = configuration.format ?? 'json';
 	let domains = Object.entries(configuration.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
 	const threshold = (): LogLevelSetting => {
 		const minimum = domains.find(([domain]) => role === domain || role.startsWith(`${domain}.`))?.[1]
@@ -63,19 +65,20 @@ export function createLogger(
 			return;
 		}
 		sink(
-			JSON.stringify({
+			formatLog({
 				...(sanitize(fields) as object),
 				timestamp: new Date().toISOString(),
 				level,
 				event,
 				process: role,
 				pid: process.pid,
-			}),
+			}, format, Boolean(environment.MK_WITH_LOG_TIME)),
 		);
 	};
 	return {
 		configure(config = {}) {
 			configuredLevel = config.level;
+			format = config.format ?? 'json';
 			domains = Object.entries(config.domains ?? {}).sort((a, b) => b[0].length - a[0].length);
 		},
 		debug: (event, fields) => {

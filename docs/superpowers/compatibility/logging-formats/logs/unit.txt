@@ -1,0 +1,20 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-format-578/packages/backend-next
+
+ ✓ test/unit/log-thresholds-source.test.ts (239 tests) 2938ms
+ ✓ test/unit/log-environment.test.ts (253 tests) 773ms
+ ✓ test/unit/config.test.ts (63 tests) 181ms
+ ✓ test/unit/job-queue/worker-logging-source.test.ts (14 tests) 15ms
+ ✓ test/unit/logging-format.test.ts (23 tests) 16ms
+ ✓ test/unit/logger.test.ts (8 tests) 9ms
+ ✓ test/unit/logging-format-source.test.ts (15 tests) 8ms
+
+ Test Files  7 passed (7)
+      Tests  615 passed (615)
+   Start at  21:31:05
+   Duration  5.90s (tests 76%, import 16%, transform 8%, worker 1%)
+
+    Isolate  7 workers spawned · ~93ms startup each (spawn + environment, per file)
+             at least ~558ms faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to /tmp/578-formats-near.json

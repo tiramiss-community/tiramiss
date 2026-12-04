@@ -1,0 +1,67 @@
+{
+  "baseline": "599afd50bf",
+  "files": {
+    "packages/backend-next/src/config/logging.ts": {
+      "previousSha256": "1a98d9d153a2bdefa55f6867c2087c0631941974ae89b4f1ddd20d1dd615051e",
+      "currentSha256": "4b19adee60949689c8a3180b9f24d41bf00c67298ac57f80a6812dc54f98d54e",
+      "patches": [
+        {
+          "offset": 345,
+          "previous": "",
+          "insert": "\n\treadonly format?: 'pretty' | 'json';"
+        },
+        {
+          "offset": 866,
+          "previous": "",
+          "insert": "\n\tif (source.format != null && source.format !== 'pretty' && source.format !== 'json') {\n\t\treturn invalid('logging.format');\n\t}"
+        },
+        {
+          "offset": 2047,
+          "previous": "",
+          "insert": "...(source.format != null ? { format: source.format as 'pretty' | 'json' } : {}), "
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "78746aae4d84492d59448cc3f9a0a699ce5c51ee8bcabbdcd8a640220898b3da",
+      "currentSha256": "683831423c5d8295f35ea3475e89316f63683aee21e48573c158f8ee16c0a892",
+      "patches": [
+        {
+          "offset": 230,
+          "previous": "",
+          "insert": ".js';\nimport { formatLog } from './log-format"
+        },
+        {
+          "offset": 1968,
+          "previous": "",
+          "insert": "format = configuration.format ?? 'json';\n\tlet "
+        },
+        {
+          "offset": 2666,
+          "previous": "JSON.s",
+          "insert": "forma"
+        },
+        {
+          "offset": 2672,
+          "previous": "rin",
+          "insert": "Lo"
+        },
+        {
+          "offset": 2675,
+          "previous": "ify",
+          "insert": ""
+        },
+        {
+          "offset": 2823,
+          "previous": "",
+          "insert": ", format, Boolean(environment.MK_WITH_LOG_TIME)"
+        },
+        {
+          "offset": 2952,
+          "previous": "",
+          "insert": ";\n\t\t\tformat = config.format ?? 'json'"
+        }
+      ]
+    }
+  }
+}
