@@ -61,6 +61,7 @@ pnpm --filter backend-next start
 
 SupervisorはHTTP×1、worker×指定数を起動し、全子のreadyを待つ。
 子の予期しない終了時は兄弟も停止して異常終了し、自動再起動しない。
+トップレベルの `pidFile` を指定すると、通常の `start` は子の起動前にSupervisorのPIDを改行なしで書く。相対パスは作業ディレクトリ基準で、既存ファイルは上書きし、書込み失敗は起動失敗になる。終了後も本家と同じくファイルを残すため、readyや生存確認には使わない。単独の `start:http` / `start:worker` はこのファイルを操作しない。[固定本家との比較範囲](../../docs/superpowers/compatibility/runtime-lifecycle/README.md)を参照。
 `SIGTERM`/`SIGINT`では受付を止め、処理・接続の終了を期限まで待つ。
 期限超過は異常終了する。HTTP接続切断を業務取消として扱わない。
 

@@ -218,3 +218,12 @@ test.each([true, false])('preserves disableHsts=%s from upstream YAML', async di
 	const value = await loadConfig({ configFile: await config(`disableHsts: ${disableHsts}`), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
 	expect(value).toHaveProperty('disableHsts', disableHsts);
 });
+
+test.each(['runtime.pid', '/tmp/backend-next.pid', ''])('preserves the pidFile path: %s', async pidFile => {
+	const value = await loadConfig({ configFile: await configFrom({ ...requiredOnly, url: 'http://example.test', pidFile }), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
+	expect(value).toHaveProperty('pidFile', pidFile);
+});
+
+test.each([true, 123, { invalid: true }])('rejects non-string pidFile settings: %s', async pidFile => {
+	await expect(loadConfig({ configFile: await configFrom({ ...requiredOnly, url: 'http://example.test', pidFile }), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).rejects.toMatchObject({ code: 'INVALID_CONFIG', details: { field: 'pidFile' } });
+});

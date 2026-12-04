@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createTestDatabase } from '../helpers/database.js';
 import { configuration, freePort, launch } from '../helpers/process.js';
@@ -95,5 +97,52 @@ test('stops the process tree abnormally when a running Role publisher connection
 		control.disconnect();
 		await supervisor.close();
 		await config.close();
+	}
+});
+
+test.each([
+	{ path: 'absolute', signal: 'SIGTERM', existing: false },
+	{ path: 'relative', signal: 'SIGINT', existing: true },
+] as const)('writes the Supervisor PID to an $path pidFile and retains it after $signal', async ({ path, signal, existing }) => {
+	const owner = await configuration(database.config);
+	const pidFile = join(owner.directory, 'runtime.pid');
+	if (existing) {
+		await writeFile(pidFile, 'old PID contents longer than the new PID');
+	}
+	const config = await configuration({
+		...database.config,
+		pidFile: path === 'relative' ? relative(process.cwd(), pidFile) : pidFile,
+		http: { port: await freePort() },
+	});
+	const supervisor = launch('built/entrypoints/supervisor.js', config.path);
+	try {
+		await supervisor.ready;
+		expect(await readFile(pidFile, 'utf8')).toBe(String(supervisor.child.pid));
+		supervisor.child.kill(signal);
+		expect((await supervisor.exit).code, supervisor.output()).toBe(0);
+		expect(await readFile(pidFile, 'utf8')).toBe(String(supervisor.child.pid));
+	} finally {
+		await supervisor.close();
+		await config.close();
+		await owner.close();
+	}
+});
+
+test.each(['ENOENT', 'EISDIR'])('rejects pidFile write failure %s before spawning children', async code => {
+	const owner = await configuration(database.config);
+	const pidFile = code === 'ENOENT' ? join(owner.directory, 'missing', 'runtime.pid') : owner.directory;
+	const config = await configuration({ ...database.config, pidFile, http: { port: await freePort() } });
+	const supervisor = launch('built/entrypoints/supervisor.js', config.path);
+	try {
+		await expect(supervisor.ready).rejects.toThrow('Exited before ready');
+		expect((await supervisor.exit).code, supervisor.output()).toBe(1);
+		expect(supervisor.messages).toEqual([]);
+		expect(supervisor.output()).toContain('startup.failed');
+		expect(supervisor.output()).toContain(code);
+		expect(supervisor.output()).not.toContain('process.ready');
+	} finally {
+		await supervisor.close();
+		await config.close();
+		await owner.close();
 	}
 });
