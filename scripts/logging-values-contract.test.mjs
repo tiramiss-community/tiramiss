@@ -115,3 +115,18 @@ test('final trim and bigint follow-up retains the R3 measurements through exact 
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
 	}
 });
+
+test('nested diagnostic fix retains historical depth measurements through exact transitions', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/logging-values-diagnostics.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const revision = JSON.parse(read(descriptor.path));
+	assert.equal(revision.baseline, '627dc1b43aba926a3e2a076d384088b87a20cf63');
+	assert.deepEqual(Object.keys(revision.files), ['packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/test/unit/logging-values.test.ts']);
+	for (const [path, binding] of Object.entries(revision.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);
+	}
+});

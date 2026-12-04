@@ -47,3 +47,11 @@ bootstrapの環境/マシン情報、未処理拒否/例外、API/client/chart�
 レビュー4793951826のケースで、約63KiBの先行属性と多数の省略マーカーを含む配列により、最終調整が後続のerror/jobIdまで落とすことを再現した。オブジェクトの最終調整では収まらない属性だけを飛ばし、後続の小さい診断項目を残す。bigintは符号を含む10進表現が8KiBを超えるか固定閾値で先に判定し、超える場合はtoString前に`[Truncated]`とする。正負の境界値と100万桁を超える値を確認する。この巨大bigintの固定マーカーは、本家が10進文字列化した後で先頭を残す処理とは既知の差となる。明らかに上限を超える文字列・キーはlengthで判定し、全体のUTF-8バイト計測を避ける。
 
 Node24で近傍58件（固定ソース比較を含む）・実ビルドprocess2件・比較記録15件、build/typecheck・lint/SPDX/locale検査が成功した。今回の狭い修正には近傍検証を選び、広域unitは再実行していない。R3までのreceiptと元ログは変更しない。既存の固定入力検査に必要な2入力の有限patchだけをrevision-r4.jsonへ登録し、未知の変更の拒否も検査する。新しい測定receipt・実行ログは追加しない。
+
+## CIで確認した入れ子の診断詳細
+
+`note-featured` と `note-hashtags` の既存結合試験が、深さ6で `DiagnosticError.details` を切り詰めるため、後続処理の内側にあるRedisコマンド名とPGエラーコードを失っていた。両ファイルを専用PG/Redis（project `tira-logging-dec4-diagnostics`、ports58493/58494）で実行し、同じ2件の失敗を再現した。
+
+通常属性の深さ6は維持し、内部で作るDiagnosticError表示用recordのdetailsだけに独立した深さ枠を与える。DiagnosticError連鎖自体は6段、全体のbyte・訪問数・要素数・循環検出も引き続き制限する。raw Errorのmessage/stackを出さず、明示的に選んだcodeと秘匿処理済みdetailsを残す方針は維持する。各アダプタの安全な詳細を外側の集約エラーで失わないための新実装側の契約であり、本家の全Error直列化との一致を主張しない。
+
+既存の結合試験の期待値は変更せず、2ファイル40件が成功した。近傍60件は入れ子のcode/command、診断連鎖の上限、循環と通常属性の既存上限を確認する。実ビルドprocess2件・比較記録16件・build/typecheck・出荷前検査も成功した。専用コンテナは検証後に削除した。R3までの測定receipt・ログは変更せず、2入力の有限patchだけをrevision-diagnostics.jsonに登録する。

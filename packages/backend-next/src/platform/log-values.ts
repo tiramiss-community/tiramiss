@@ -84,7 +84,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 		return value;
 	}
 
-	function normalize(value: unknown, depth: number): Value {
+	function normalize(value: unknown, depth: number, diagnosticDepth = 0, diagnosticRecord = false): Value {
 		if (--remaining < 0 || remainingBytes < 32) {
 			return truncated;
 		}
@@ -123,6 +123,9 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 			seen.add(value);
 			tracked = true;
 			if (value instanceof Error) {
+				if (value instanceof DiagnosticError && diagnosticDepth >= 6) {
+					return truncated;
+				}
 				// Keep the established diagnostic policy: external message/stack are omitted.
 				const error: Record<string, unknown> = { name: readProperty(value, 'name') };
 				if (value instanceof DiagnosticError) {
@@ -131,7 +134,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 				} else if ('code' in value) {
 					error.code = readProperty(value, 'code');
 				}
-				return normalize(error, depth);
+				return normalize(error, depth, diagnosticDepth, value instanceof DiagnosticError);
 			}
 			if (Array.isArray(value)) {
 				const result: Value[] = [];
@@ -139,7 +142,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 				const length = Math.min(value.length, 100);
 				for (let index = 0; index < length && remaining > 0 && remainingBytes >= 32; index++) {
 					remainingBytes--;
-					result.push(normalize(readProperty(value, String(index)), depth + 1));
+					result.push(normalize(readProperty(value, String(index)), depth + 1, diagnosticDepth));
 				}
 				if (result.length < value.length) {
 					result.push(truncated);
@@ -175,7 +178,10 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 					continue;
 				}
 				remainingBytes -= keyBytes;
-				result[key] = sensitive ? atom('[REDACTED]') : normalize(child, depth + 1);
+				// Each trusted adapter's details has its own depth budget; the error chain is bounded separately.
+				const childDepth = diagnosticRecord && key === 'details' ? 0 : depth + 1;
+				const childDiagnosticDepth = diagnosticRecord ? diagnosticDepth + 1 : diagnosticDepth;
+				result[key] = sensitive ? atom('[REDACTED]') : normalize(child, childDepth, childDiagnosticDepth);
 			}
 			if (omitted || omittedKey || index < keys.length) {
 				result[truncated] = truncated;

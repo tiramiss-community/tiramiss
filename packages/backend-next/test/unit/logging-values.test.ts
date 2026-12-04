@@ -182,3 +182,30 @@ test('checks signed bigint digit limits before formatting oversized values', () 
 	expect(log({ value: negativeLimit + 1n }).value).toBe('-' + '9'.repeat(8191));
 	expect(log({ value: 10n ** 1_000_000n }).value).toBe('[Truncated]');
 });
+
+test('preserves nested post-save diagnostic codes and adapter failure details', () => {
+	const cause = Object.assign(new Error('private connection details'), { code: '42P01' });
+	const adapter = new DiagnosticError('NOTE_FEATURED_REDIS_FAILED', { failures: [{ command: 'zincrby', error: cause }] });
+	const featured = new DiagnosticError('NOTE_FEATURED_FAILED', { failures: [{ kind: 'global', error: adapter }] });
+	const outer = new DiagnosticError('NOTE_POST_SAVE_FAILED', { failures: [{ step: 'featured', error: featured }] });
+	const output = log({ error: outer });
+	expect(output.error).toMatchObject({ code: 'NOTE_POST_SAVE_FAILED', details: { failures: [{ step: 'featured', error: {
+		code: 'NOTE_FEATURED_FAILED', details: { failures: [{ kind: 'global', error: {
+			code: 'NOTE_FEATURED_REDIS_FAILED', details: { failures: [{ command: 'zincrby', error: { name: 'Error', code: '42P01' } }] },
+		} }] },
+	} }] } });
+	expect(JSON.stringify(output)).not.toContain('private connection details');
+});
+
+test('trusted diagnostic details remain bounded across nested and cyclic errors', () => {
+	let error = new DiagnosticError('LEAF', { value: 42 });
+	for (let index = 0; index < 12; index++) {
+		error = new DiagnosticError('WRAPPED', { cause: error });
+	}
+	const nested = log({ error });
+	expect(JSON.stringify(nested)).toContain('[Truncated]');
+	expect(JSON.stringify(nested)).not.toContain('LEAF');
+	const cyclic = new DiagnosticError('CYCLIC', {});
+	cyclic.details.error = cyclic;
+	expect(log({ error: cyclic }).error.details.error).toBe('[Circular]');
+});

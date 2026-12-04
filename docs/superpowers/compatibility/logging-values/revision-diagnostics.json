@@ -1,0 +1,67 @@
+{
+  "baseline": "627dc1b43aba926a3e2a076d384088b87a20cf63",
+  "files": {
+    "packages/backend-next/src/platform/log-values.ts": {
+      "previousSha256": "f604402fa8ed5ce43e7cd510810289096a5a88a5df72613b7c6819069fb1da1e",
+      "currentSha256": "e3560cc6a96415c617cd66128623de9f3fc8b3d3fd0aa8b2e20dbd1b7bab85e4",
+      "patches": [
+        {
+          "offset": 2501,
+          "previous": "",
+          "insert": ", diagnosticDepth = 0, diagnosticRecord = false"
+        },
+        {
+          "offset": 3514,
+          "previous": "",
+          "insert": "if (value instanceof DiagnosticError && diagnosticDepth >= 6) {\n\t\t\t\t\treturn truncated;\n\t\t\t\t}\n\t\t\t\t"
+        },
+        {
+          "offset": 4036,
+          "previous": "",
+          "insert": ", diagnosticDepth, value instanceof DiagnosticError"
+        },
+        {
+          "offset": 4418,
+          "previous": "",
+          "insert": ", diagnosticDepth"
+        },
+        {
+          "offset": 5710,
+          "previous": "",
+          "insert": "// Each trusted adapter's details has its own depth budget; the error chain is bounded separately.\n\t\t\t\tconst childDepth = diagnosticRecord && key === 'details' ? 0 : depth + 1;\n\t\t\t\tconst childDiagnosticDepth = diagnosticRecord ? diagnosticDepth + 1 : diagnosticDepth;\n\t\t\t\t"
+        },
+        {
+          "offset": 6046,
+          "previous": "",
+          "insert": "chil"
+        },
+        {
+          "offset": 6051,
+          "previous": "",
+          "insert": "D"
+        },
+        {
+          "offset": 6056,
+          "previous": "",
+          "insert": ","
+        },
+        {
+          "offset": 6058,
+          "previous": "+ 1",
+          "insert": "childDiagnosticDepth"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/logging-values.test.ts": {
+      "previousSha256": "9a273807e188719bc6b506193c2efc18c23f046e703d3d67394aaed406e5c382",
+      "currentSha256": "aea990a9c4357706846181f7559488f4dbdb0879dac6a66a432d29a113d6b8a1",
+      "patches": [
+        {
+          "offset": 8780,
+          "previous": "",
+          "insert": "\ntest('preserves nested post-save diagnostic codes and adapter failure details', () => {\n\tconst cause = Object.assign(new Error('private connection details'), { code: '42P01' });\n\tconst adapter = new DiagnosticError('NOTE_FEATURED_REDIS_FAILED', { failures: [{ command: 'zincrby', error: cause }] });\n\tconst featured = new DiagnosticError('NOTE_FEATURED_FAILED', { failures: [{ kind: 'global', error: adapter }] });\n\tconst outer = new DiagnosticError('NOTE_POST_SAVE_FAILED', { failures: [{ step: 'featured', error: featured }] });\n\tconst output = log({ error: outer });\n\texpect(output.error).toMatchObject({ code: 'NOTE_POST_SAVE_FAILED', details: { failures: [{ step: 'featured', error: {\n\t\tcode: 'NOTE_FEATURED_FAILED', details: { failures: [{ kind: 'global', error: {\n\t\t\tcode: 'NOTE_FEATURED_REDIS_FAILED', details: { failures: [{ command: 'zincrby', error: { name: 'Error', code: '42P01' } }] },\n\t\t} }] },\n\t} }] } });\n\texpect(JSON.stringify(output)).not.toContain('private connection details');\n});\n\ntest('trusted diagnostic details remain bounded across nested and cyclic errors', () => {\n\tlet error = new DiagnosticError('LEAF', { value: 42 });\n\tfor (let index = 0; index < 12; index++) {\n\t\terror = new DiagnosticError('WRAPPED', { cause: error });\n\t}\n\tconst nested = log({ error });\n\texpect(JSON.stringify(nested)).toContain('[Truncated]');\n\texpect(JSON.stringify(nested)).not.toContain('LEAF');\n\tconst cyclic = new DiagnosticError('CYCLIC', {});\n\tcyclic.details.error = cyclic;\n\texpect(log({ error: cyclic }).error.details.error).toBe('[Circular]');\n});\n"
+        }
+      ]
+    }
+  }
+}
