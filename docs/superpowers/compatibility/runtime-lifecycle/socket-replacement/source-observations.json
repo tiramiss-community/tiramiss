@@ -1,0 +1,44 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "path": "packages/backend/src/server/ServerService.ts",
+  "sourceSha256": "f2e254ff190067175f9015553b88ebe1faaabb55e63d26dfaf060d4669685c17",
+  "bodySha256": "6f9aedf083221260a03503a0a95717eccc6c98a78ccf6d28c8589374d259574f",
+  "node": "v26.13.1",
+  "umask": "22",
+  "cases": [
+    {
+      "name": "file",
+      "ready": true,
+      "mode": 416
+    },
+    {
+      "name": "stale socket",
+      "ready": true,
+      "mode": 416
+    },
+    {
+      "name": "symlink",
+      "ready": true,
+      "mode": 416,
+      "target": "preserve target"
+    },
+    {
+      "name": "directory",
+      "ready": false,
+      "error": "EISDIR"
+    },
+    {
+      "name": "dangling symlink",
+      "ready": false,
+      "error": "EADDRINUSE"
+    },
+    {
+      "name": "live socket",
+      "ready": true,
+      "mode": 416,
+      "oldListening": true,
+      "replacementListening": true,
+      "pathAfterOldClose": false
+    }
+  ]
+}

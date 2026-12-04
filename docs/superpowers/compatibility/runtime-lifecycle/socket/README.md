@@ -1,5 +1,7 @@
 # Unix socket の権限設定と起動失敗（#565）
 
+本書はPR #698のchmod/listen sliceの記録。後続の[既存socketパス置換](../socket-replacement/README.md)で、ここに残責任として記載した既存パスのunlinkを実装した。以下の測定・比較範囲は当時の記録として保持する。
+
 固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` の `ServerService.launch()` の listen/chmod 部分と、新実装の通常HTTP・Supervisor入口を比較する。変更前は `tiramiss-community/tiramiss@dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a`。機械同期manifestの固定SHAは変更しない。
 
 本家は `chmodSocket` を `fs.chmodSync(socket, chmodSocket)` へそのまま渡す。新実装は `parseInt(value, 8)` により `640invalid` を受け入れていたため、非同期 `chmod(socket, value)` へそのまま渡すよう修正した。正しい八進文字列は維持し、不正な末尾を持つ値は本家と同じ `ERR_INVALID_ARG_VALUE` で起動失敗になる。

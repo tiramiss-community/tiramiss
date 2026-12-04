@@ -4,6 +4,7 @@
  */
 import { createServer, type Server } from 'node:http';
 import { chmod } from 'node:fs/promises';
+import { existsSync, unlinkSync } from 'node:fs';
 import { getRequestListener } from '@hono/node-server';
 import { drainHttpAppWork } from '../composition/http-app-work.js';
 import { createBackendHttpApp } from '../composition/http-app.js';
@@ -62,6 +63,10 @@ export async function listenHttp(app: Hono, config: RuntimeConfig['http']): Prom
 	});
 
 	states.set(server, state);
+	if (config.socket && existsSync(config.socket)) {
+		// Match upstream's path replacement, including ordinary files and live sockets.
+		unlinkSync(config.socket);
+	}
 	await new Promise<void>((resolve, reject) => {
 		server.once('error', reject);
 		const ready = () => {
