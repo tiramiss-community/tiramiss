@@ -1,0 +1,39 @@
+
+ RUN  v5.0.3 /tmp/tira-578-dec4c/packages/backend-next
+
+ ❯ test/processes/log-output.test.ts (12 tests | 4 failed) 5484ms
+   × http keeps all json shutdown logs when the reader resumes 212ms
+   × http keeps all pretty shutdown logs when the reader resumes 194ms
+   × worker keeps all json shutdown logs when the reader resumes 191ms
+   × worker keeps all pretty shutdown logs when the reader resumes 184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/log-output.test.ts > http keeps all json shutdown logs when the reader resumes
+ FAIL  test/processes/log-output.test.ts > http keeps all pretty shutdown logs when the reader resumes
+ FAIL  test/processes/log-output.test.ts > worker keeps all json shutdown logs when the reader resumes
+ FAIL  test/processes/log-output.test.ts > worker keeps all pretty shutdown logs when the reader resumes
+AssertionError: expected [ …(260) ] to have a length of 258 but got 260
+
+- Expected
++ Received
+
+- 258
++ 260
+
+ ❯ test/processes/log-output.test.ts:59:17
+     57|   await closed;
+     58|   const lines = output.trim().split('\n');
+     59|   expect(lines).toHaveLength(258);
+       |                 ^
+     60|   if (format === 'json') {
+     61|    expect(lines.slice(1, -1).map(line => JSON.parse(line).index)).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 8 passed (12)
+   Start at  21:09:08
+   Duration  5.68s (tests 99%, transform 1%)
+

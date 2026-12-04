@@ -1,0 +1,25 @@
+
+ RUN  v5.0.3 /tmp/tira-578-dec4c/packages/backend-next
+
+ ❯ test/unit/boot-diagnostics.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/boot-diagnostics.test.ts [ test/unit/boot-diagnostics.test.ts ]
+Error: Cannot find module '../../src/platform/boot-diagnostics.js' imported from /tmp/tira-578-dec4c/packages/backend-next/test/unit/boot-diagnostics.test.ts
+ ❯ test/unit/boot-diagnostics.test.ts:6:1
+      4|  */
+      5| import { expect, test } from 'vitest';
+      6| import { logBootDiagnostics } from '../../src/platform/boot-diagnostic…
+       | ^
+      7| import type { LoggingConfig } from '../../src/config/logging.js';
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:04:25
+   Duration  189ms (worker 98%, environment 2%)
+
