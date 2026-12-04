@@ -19,7 +19,7 @@ beforeAll(async () => {
 	await migrateDatabase(database.config.database);
 });
 afterAll(async () => {
-	await database?.close(); 
+	await database?.close();
 });
 
 async function status(socket: string): Promise<number | undefined> {

@@ -1,6 +1,6 @@
 # 既存Unix socketパスの置換（#565）
 
-固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` の `ServerService.launch()` に合わせ、通常HTTPの `listenHttp()` は `existsSync(socket)` が真なら `unlinkSync(socket)` を実行してからlistenする。変更前の新実装は `tiramiss-community/tiramiss@c8fa953c1e`。PR #698のchmod処理・ready前の失敗伝播・終了処理は維持する。#565・#138・#114は未完了。
+固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` の `ServerService.launch()` に合わせ、通常HTTPの `listenHttp()` は `existsSync(socket)` が真なら `unlinkSync(socket)` を実行してからlistenする。変更前の新実装は `tiramiss-community/tiramiss@c8fa953c1e9934d7e78290d266e81563c3ab099c`。PR #698のchmod処理・ready前の失敗伝播・終了処理は維持する。#565・#138・#114は未完了。
 
 ## 運用上の動作
 

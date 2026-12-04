@@ -17,7 +17,7 @@ async function response(socket: string): Promise<string> {
 			let body = '';
 			res.setEncoding('utf8');
 			res.on('data', chunk => {
-				body += chunk; 
+				body += chunk;
 			});
 			res.on('end', () => resolve(body));
 		}).on('error', reject).end();
