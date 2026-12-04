@@ -1591,6 +1591,54 @@
       "note": "#415: default-policy update, raw JSON replacement, audit and metaUpdated/policiesUpdated notifications; subsequent anonymous/normal-user evaluation and warm remote Meta cache. Pinned literal endpoint comparison uses service doubles; full upstream server/PG and individual policy consumers are outside this slice.",
       "evidenceRevision": "391dec7dff0beb74e99e187175bd4331a066b6c1"
     },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:171": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/resync-charts.ts",
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/note-chart-counts.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/platform/job-queue/resync-charts.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/resync-charts.test.ts",
+        "packages/backend-next/test/unit/job-queue/resync-charts.test.ts",
+        "packages/backend-next/test/integration/chart-resync.test.ts",
+        "packages/backend-next/test/processes/chart-resync.test.ts",
+        "docs/superpowers/compatibility/chart-resync/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-resync/source-observations.json",
+        "docs/superpowers/compatibility/chart-resync/README.md"
+      ],
+      "evidenceRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+      "note": "#477/#478限定: 通常system scheduler/workerから固定本家Drive→Notes→Users順のresyncを接続。Drive tickMajorは空なのでclaim/保存なし、利用者別は本家同様対象外。Notes全件と既存Users件数で現在hour/dayのtotalだけ更新。unit271・実PG/Redis/listening HTTP49・通常process2、片側保存失敗/retry・日/時境界・停止再開を確認。source12はliteral method/doublesでfull upstream serverではない。Drive追加/削除とchart更新、tick/clean・他scheduler清掃は残し、#477/#478/#200/#114を閉じない。"
+    },
+    "schedule:resyncCharts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chart/resync-charts.ts",
+        "packages/backend-next/src/modules/chart/users-charts.ts",
+        "packages/backend-next/src/platform/database/note-chart-counts.ts",
+        "packages/backend-next/src/platform/database/user-chart-counts.ts",
+        "packages/backend-next/src/platform/job-queue/resync-charts.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/queue-workers.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/chart/resync-charts.test.ts",
+        "packages/backend-next/test/unit/job-queue/resync-charts.test.ts",
+        "packages/backend-next/test/integration/chart-resync.test.ts",
+        "packages/backend-next/test/processes/chart-resync.test.ts",
+        "docs/superpowers/compatibility/chart-resync/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-resync/source-observations.json",
+        "docs/superpowers/compatibility/chart-resync/README.md"
+      ],
+      "evidenceRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+      "note": "#477/#478限定: 通常system scheduler/workerから固定本家Drive→Notes→Users順のresyncを接続。Drive tickMajorは空なのでclaim/保存なし、利用者別は本家同様対象外。Notes全件と既存Users件数で現在hour/dayのtotalだけ更新。unit271・実PG/Redis/listening HTTP49・通常process2、片側保存失敗/retry・日/時境界・停止再開を確認。source12はliteral method/doublesでfull upstream serverではない。Drive追加/削除とchart更新、tick/clean・他scheduler清掃は残し、#477/#478/#200/#114を閉じない。"
+    },
     "api:charts/notes": {
       "status": "partial",
       "implementation": [

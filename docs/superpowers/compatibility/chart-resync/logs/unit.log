@@ -1,0 +1,14 @@
+$ vitest run --config vitest.config.ts test/unit/chart test/unit/job-queue/resync-charts.test.ts test/unit/composition/queue-workers.test.ts test/unit/remote-emoji-resources.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+
+ Test Files  9 passed (9)
+      Tests  271 passed (271)
+   Start at  15:01:08
+   Duration  6.62s (transform 44%, import 37%, tests 18%, worker 1%)
+
+  Transform  transforming modules took 2.26s · 44% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

@@ -6,10 +6,12 @@ import { AGGREGATE_RETENTION, retentionSchedule, retentionJob } from './job-queu
 import { CLEAN, dailyCleanupSchedule, dailyCleanupJob } from './job-queue/daily-cleanup.js';
 import { createFavoriteAchievements } from '../composition/favorite-achievements.js';
 import { createPostingNoteCharts } from '../composition/posting-note-charts.js';
-import { createNoteCharts, createUsersCharts } from '../modules/chart/public.js';
+import { createNoteCharts, createUsersCharts, createChartResync } from '../modules/chart/public.js';
 import { createAnnouncementArchives } from '../modules/announcement/public.js';
 import { createAnnouncementArchiveStore } from './database/announcement-archive.js';
 import { createNoteChartStore } from './database/chart/store.js';
+import { RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob } from './job-queue/resync-charts.js';
+import { createNoteChartCounts } from './database/note-chart-counts.js';
 import { createUserChartCounts } from './database/user-chart-counts.js';
 import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes } from 'node:crypto';
@@ -308,6 +310,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			await producer.queue(definitions.aggregateRetention.options.queue!).upsertJobScheduler(AGGREGATE_RETENTION, retentionSchedule, retentionJob);
 			await producer.queue(definitions.clean.options.queue!).upsertJobScheduler(CLEAN, dailyCleanupSchedule, dailyCleanupJob);
 			await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
+			await producer.queue(definitions.resyncCharts.options.queue!).upsertJobScheduler(RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob);
 		} catch (error) {
 			if (lostQueue !== undefined) {
 				throw new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });
@@ -409,9 +412,11 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		}, logger);
 		scope.defer(userHashtags.close);
 		const chartStore = createNoteChartStore(dataSource, redis, error => logger.error('charts.unlock-failed', { error }));
+		const usersCharts = createUsersCharts(chartStore, Date.now, createUserChartCounts(dataSource.manager));
 		const noteCharts = {
 			...createNoteCharts(chartStore, Date.now),
-			users: createUsersCharts(chartStore, Date.now, createUserChartCounts(dataSource.manager)),
+			resync: createChartResync(chartStore, Date.now, createNoteChartCounts(dataSource.manager), usersCharts.resync),
+			users: usersCharts,
 		};
 		const postingNoteCharts = createPostingNoteCharts(noteCharts, async () => (await meta.fetch()).enableChartsForRemoteUser);
 		const noteChartFlush = startNoteChartFlush(async () => {

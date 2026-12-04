@@ -1,0 +1,107 @@
+{
+  "runtimeRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "forkBaseline": "dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a",
+  "scope": "Direct changed runtime/test inputs, shared chart operations, test helpers and source oracle; not a complete transitive dependency closure or full upstream HTTP/PG comparison. Final frozen runtime rerun; older exploratory logs are not relabeled.",
+  "inputs": {
+    "docs/superpowers/compatibility/chart-resync/source-observations.json": "1ccb8df4ea90e57e36aa50b8d071034efaaef47b2061f22761ce832c4c67fdf2",
+    "docs/superpowers/compatibility/chart-resync/source-probe.mjs": "adcbe1946e35944b666679f78a56dbd4bb84023680fb59b831ab49c6e0b026a5",
+    "packages/backend-next/src/composition/queue-workers.ts": "b267baaa020c216c67068728323fdc9b25a5f97ede8ba41d0f12b1f18586cbdb",
+    "packages/backend-next/src/modules/chart/note-charts.ts": "ef6c1b8e470165edcfdc34a9fed33df5cb3976809c5583b523bc324e0dbfdf21",
+    "packages/backend-next/src/modules/chart/public.ts": "700ae262a77e1ccae4657c1a642e75bda31ca21ba1829ed24f02fd6f1f92d855",
+    "packages/backend-next/src/modules/chart/resync-charts.ts": "58905cfeb4a6a980b71dc823cd57b83ae5b85a27b4e3a1a56b44c6ff13041225",
+    "packages/backend-next/src/modules/chart/users-charts.ts": "278f40d484d03c2a2a06b80b930d96a78dd03cb02635dd5a4db59f45029caa0b",
+    "packages/backend-next/src/platform/connect-resources.ts": "03e3d3818028e503f16eb57b9311f63d78ef8a8d5100a3293c56fc096dc65969",
+    "packages/backend-next/src/platform/database/chart/schema.ts": "e3067c4a87a5ffceb5c5df4d0f459f0f79be617dddc48d57ded72e8a236d7ac4",
+    "packages/backend-next/src/platform/database/chart/store.ts": "e81df474ee57c06b3a3ec8d0a9292c1497f9f3563441d5d86385b2cb52ba7236",
+    "packages/backend-next/src/platform/database/note-chart-counts.ts": "54a6247744cc66eed35d0191cbe034f63df083c08bf631deaa49c5897f4ad9a5",
+    "packages/backend-next/src/platform/database/user-chart-counts.ts": "ef70076d99180626e3639c342e469f4870d7d804b1bb2777fddbcd9e26d198c8",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "10265dbc1ffaa92a1703a0791c4e37c6b29771e30f765fbe334c348248fb8c35",
+    "packages/backend-next/src/platform/job-queue/resync-charts.ts": "eb93b5c9a7a0e70bdd8d85c6358b98b35f1102bfd33c7ef2ac1b0b9973f6d20a",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/process.ts": "9287b3184698b6fc467e5da84a37d0b1c2a78ddfc78f2d5c3308b141682db81b",
+    "packages/backend-next/test/integration/chart-resync.test.ts": "28b36d94333cb80d99183efdf9bdc0abf2d4ff1e6fc7f155452cbc505ce54ef1",
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "3a789a348242b80df9c7b1790981eb16432b77e9a6ce959e6aff980d3b0527d6",
+    "packages/backend-next/test/processes/chart-resync.test.ts": "4970bd4269e79ac857ec00d298b4f94cadff9a936b8f4fc0157423454d63c74b",
+    "packages/backend-next/test/unit/chart/resync-charts.test.ts": "11056bd5927b829cf2af13fbaba59adaa156b10cf5e4502c901d87b2414422b2",
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": "d09844ae467715e8e4108ac5a4d8159a882848e60e6624ffb6c159daa6d9824c",
+    "packages/backend-next/test/unit/job-queue/resync-charts.test.ts": "a481598c6317064db4e2b6546a7b3da20fb52924524b2c4e6a29687e20a1a656",
+    "packages/backend-upstream/upstream-sync.json": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+  },
+  "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/chart-resync/source-probe.mjs --check",
+      "result": "PASS",
+      "passed": 12,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/source.log",
+      "sha256": "c8968db230ab15f8d8bd1cc68eac822ae8293c9bf6ae3227714942abbb83be92"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/build.log",
+      "sha256": "c40afd32d0641ca72b3de59a81f849d5eb1a32ec2dbbc748816ba08d37dea2bb"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/typecheck.log",
+      "sha256": "dad1f6b7fdb3713b11586f331be9df847ea782601f3e9bea9735cb28f6dc54e5"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/chart test/unit/job-queue/resync-charts.test.ts test/unit/composition/queue-workers.test.ts test/unit/remote-emoji-resources.test.ts",
+      "result": "PASS",
+      "passed": 271,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/unit.log",
+      "sha256": "524a01f61bbae68296e6c446b9a3d433ae4a6c9745bfa8b69f01f853d342ffdd"
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55577 BACKEND_NEXT_TEST_REDIS_PORT=56577 pnpm --filter backend-next test:integration test/integration/chart-resync.test.ts test/integration/drive-charts.test.ts test/integration/note-charts.test.ts test/integration/users-charts.test.ts test/integration/remote-note-cleanup.test.ts",
+      "result": "PASS",
+      "passed": 49,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/integration.log",
+      "sha256": "3bc62b6b0a8b0d489805e85202231492e1019f16925761d1644fb153a7619dac"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55577 BACKEND_NEXT_TEST_REDIS_PORT=56577 pnpm --filter backend-next test:process test/processes/chart-resync.test.ts",
+      "result": "PASS",
+      "passed": 2,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/process.log",
+      "sha256": "b1ee6f6b95be00a1673eefc487ec1e32f8835dddec1675f63cee6b591793da17"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base dcdd88fe29",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/shipping.log",
+      "sha256": "de78497a8af62ad8fefd10871e5fa17cb91b5d5a548bb6899146f4566c025edb"
+    }
+  ],
+  "remaining": [
+    "Drive add/delete and writer chart effects #477",
+    "tickCharts/cleanCharts and other scheduler cleanup #478",
+    "per-user and per-instance resync remain pinned upstream TODOs, not added here"
+  ],
+  "productReleaseApproved": false,
+  "metadataInputs": {
+    "docs/superpowers/compatibility/backend-inventory/README.md": "0e70fccbf6e0c7d1ba63cbf6ac89084d3e34cbeb064c7e30a4941426fc107e50",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "52b2256e91fb2b4a6cec4841f948ce98050fe5c8934833b8a461f74d9bd2e331",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "620b66c277810b48d1060dec8653dd493762af52c108c646b28166d8025f0dcb",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "b1c17823bd2ec98a5b070be697be05c859513b040341c0862cab398ef8bac71e",
+    "scripts/chart-resync-contract.test.mjs": "118c6de4bf84f22f7666684cc0e6856cb58c334e55f16325e2b0045e30e23641"
+  },
+  "metadataNote": "Inventory and metadata contract inputs are separate from the unchanged measured runtime. Overrides are placed beside existing chart contracts to compose with concurrent announcement metadata.",
+  "reviewEvidence": {
+    "path": "docs/superpowers/compatibility/chart-resync/review-evidence.json",
+    "sha256": "7250d58922df5c95f4f5252e2ba2610791328363d62e8427251fce4a5e75541b"
+  }
+}

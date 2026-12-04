@@ -1,0 +1,10 @@
+$ vitest run --config vitest.config.ts test/unit/job-queue/resync-charts.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  15:17:54
+   Duration  241ms (transform 70%, import 19%, tests 8%, worker 3%)
+

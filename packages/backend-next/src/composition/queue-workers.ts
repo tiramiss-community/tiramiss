@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { createRetentionHandler } from './retention-job.js';
+import { createResyncChartsProcessor } from '../platform/job-queue/resync-charts.js';
 import { createRetentionProcessor } from '../platform/job-queue/retention.js';
 import { createDailyCleanupHandler } from './daily-cleanup-job.js';
 import { createDailyCleanupProcessor } from '../platform/job-queue/daily-cleanup.js';
@@ -79,6 +80,7 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 	};
 
 	try {
+		owner.runtime.handle(definitions.resyncCharts, createResyncChartsProcessor(() => resources.noteCharts.resync(), resources.logger));
 		const cleanup = createDailyCleanupHandler(resources, config);
 		const retention = createRetentionHandler(resources, config);
 		drains.set('system', async () => {

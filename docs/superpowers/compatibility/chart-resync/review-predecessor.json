@@ -1,0 +1,101 @@
+{
+  "baseline": "81ba2ba1999c1c7df92897bcb519f81e937cffb8",
+  "files": {
+    "docs/backend-next/upstream-findings/packages/backend/src/core/chart/core.md": {
+      "previousSha256": "3fe5c286106106e94790801bb5e466684f4a326b1457ddbe04ec3faa13b50a6d",
+      "currentSha256": "ab5140b7769c0a0bf7d9ffa8a06bee3ecd6f8d827c0504861e4e48ba8c70e2ca",
+      "patches": [
+        {
+          "offset": 2186,
+          "previous": "",
+          "insert": "\n#### #477 / #478 Notes resync から通常運用へ接続した際の再確認（2026-12-04）\n\n- 本家の [Notes tickMajor](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/chart/charts/notes.ts#L47) も count 後に `Chart.tick` の絶対値 update を行う。[Chart.save](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/chart/core.ts#L458) の差分保存とは直列化しない。count 後・絶対値保存前の差分反映は上書きされ、count に含まれた未flush差分は後から二重適用され得る。\n- 通常の20分 flush は残る差分を適用するだけで、このずれを検出・修復しない。次の日次 `resyncCharts` は、その時点の実件数で**現在の hour/day 行の total**を再度上書きする。過去の行やinc/decは修復せず、その再同期でも未flush差分・並行更新が重なれば再びずれ得る。安全性や収束を保証する記録ではない。\n- #477/#478 の限定移植では同じ挙動を保持する。[比較資料](../../../../../../../superpowers/compatibility/chart-resync/README.md)を参照。プロセス間調整、buffer破棄、snapshot/cutoff導入は互換性・inc/decの保持に影響する別の仕様判断として扱い、このPRへ追加しない。本家への報告は未報告。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/chart-resync/README.md": {
+      "previousSha256": "ff5f18ebb55afb355d5e2f9a04a1abae0c241cd331b0589c16dae433653f205f",
+      "currentSha256": "a8d47bb45029f6ed4cfb686278219e1f8418d7e3412e63df124e219217cab2a9",
+      "patches": [
+        {
+          "offset": 5124,
+          "previous": "",
+          "insert": "\n## Webレビュー後の確認\n\nCodeRabbit のテスト独立性2件を修正し、worker 起動を共通beforeAllへ、clock resetと履歴準備をbeforeEachへ移した。失敗境界/日・時境界はそれぞれ単独実行でも検査する。Logger検査は、sink例外を内部で吸収する通常loggerから、info/error自体がthrowする明示stubへ変更した。製品runtimeの変更はない。修正前の実測入力とlogsは保持し、変更後testの実行はreview-evidenceへ別記録する。\n\n再同期と差分保存の競合・未flush差分の再適用は固定本家も持つ [UF-018](../../../backend-next/upstream-findings/packages/backend/src/core/chart/core.md#uf-018-resyncは未flushのtotal差分をそのまま再適用する) と同じ挙動を保持する。通常flushはずれを修復しない。次の日次resyncは現在hour/dayのtotalをその時点の実件数へ戻すが、過去行やinc/decは修復せず、同じ競合があれば再びずれる。安全な並行処理や必ず収束する保証を主張しない。違う整合性保証の採用は別の仕様判断とする。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/chart-resync/current-evidence.json": {
+      "previousSha256": "07d457b393a6ff9748f815eb874a19725b4bc008231f192e1ecab53ea792bec2",
+      "currentSha256": "eb66f32ac580bb6ed8ccf5f0c4ac006c8b1f082a2304bfdcacd6422da63f3041",
+      "patches": [
+        {
+          "offset": 7168,
+          "previous": "  \"metadataNote\": \"Inventory and metadata contract inputs are separate from the unchanged measured runtime. Overrides are placed beside existing chart contracts to compose with concurrent announcement metadata.\"\n",
+          "insert": "  \"metadataNote\": \"Inventory and metadata contract inputs are separate from the unchanged measured runtime. Overrides are placed beside existing chart contracts to compose with concurrent announcement metadata.\",\n  \"reviewEvidence\": {\n    \"path\": \"docs/superpowers/compatibility/chart-resync/review-evidence.json\",\n    \"sha256\": \"7250d58922df5c95f4f5252e2ba2610791328363d62e8427251fce4a5e75541b\"\n  }\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/chart-resync.test.ts": {
+      "previousSha256": "28b36d94333cb80d99183efdf9bdc0abf2d4ff1e6fc7f155452cbc505ce54ef1",
+      "currentSha256": "77bebb14d3de817f13e108778996bd8f492e1962cb38690567b9e3878ebfb28d",
+      "patches": [
+        {
+          "offset": 238,
+          "previous": "import { afterAll, beforeAll, expect, test, vi } from 'vitest';\n",
+          "insert": "import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';\n"
+        },
+        {
+          "offset": 2715,
+          "previous": "",
+          "insert": "\tstop = await startQueueWorkers(resources, database.config, error => {\n\t\tthrow error;\n\t});\n});\n\nbeforeEach(async () => {\n\tvi.mocked(Date.now).mockReturnValue(now);\n\tawait prepare();\n"
+        },
+        {
+          "offset": 4491,
+          "previous": "\tawait prepare();\n",
+          "insert": ""
+        },
+        {
+          "offset": 5231,
+          "previous": "\tstop = await startQueueWorkers(resources, database.config, error => {\n\t\tthrow error;\n\t});\n",
+          "insert": ""
+        },
+        {
+          "offset": 6957,
+          "previous": "\tawait prepare();\n",
+          "insert": ""
+        },
+        {
+          "offset": 8359,
+          "previous": "\tvi.spyOn(Date, 'now').mockReturnValue(now + 2 * 3600000);\n",
+          "insert": "\tvi.mocked(Date.now).mockReturnValue(now + 2 * 3600000);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/resync-charts.test.ts": {
+      "previousSha256": "a481598c6317064db4e2b6546a7b3da20fb52924524b2c4e6a29687e20a1a656",
+      "currentSha256": "27d04ffd9b9d33e36747b41f854b5b03d28e0f6f16fbd31eb24f09ef710d059a",
+      "patches": [
+        {
+          "offset": 1594,
+          "previous": "\tconst brokenLogger = createLogger('test', () => {\n\t\tthrow Error('logger');\n\t});\n",
+          "insert": "\tconst brokenLogger = {\n\t\t...logger,\n\t\tinfo: vi.fn(() => {\n\t\t\tthrow Error('logger');\n\t\t}),\n\t\terror: vi.fn(() => {\n\t\t\tthrow Error('logger');\n\t\t}),\n\t};\n"
+        },
+        {
+          "offset": 1872,
+          "previous": "",
+          "insert": "\texpect(brokenLogger.info).toHaveBeenCalledOnce();\n\texpect(brokenLogger.error).toHaveBeenCalledOnce();\n"
+        }
+      ]
+    },
+    "scripts/chart-resync-contract.test.mjs": {
+      "previousSha256": "118c6de4bf84f22f7666684cc0e6856cb58c334e55f16325e2b0045e30e23641",
+      "currentSha256": "0800f6e94afd086a3a2e431b0f6f150bff707fb0b32e23031b62f20a5bcc6440",
+      "patches": [
+        {
+          "offset": 3548,
+          "previous": "",
+          "insert": "\ntest('Web review fixes retain previous evidence and bind separate test-only measurements', () => {\n\tconst current = JSON.parse(read(directory + 'current-evidence.json'));\n\tassert.equal(sha(read(current.reviewEvidence.path)), current.reviewEvidence.sha256);\n\tconst review = JSON.parse(read(current.reviewEvidence.path));\n\tassert.equal(sha(read(review.preReviewEvidence.path)), review.preReviewEvidence.sha256);\n\tfor (const [path, expected] of Object.entries(review.inputs)) {\n\t\tassert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);\n\t}\n\tfor (const run of review.runs) {\n\t\tassert.equal(sha(read(run.log)), run.sha256, run.name);\n\t}\n\tassert.deepEqual(review.runs.filter(run => run.result === 'PASS').map(run => run.passed), [11, null, 3, 1, 1]);\n\tassert.equal(review.runs.find(run => run.name === 'resync-integration').skipped, 0);\n});\n"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "reviewedHead": "81ba2ba1999c1c7df92897bcb519f81e937cffb8",
+  "runtimeRevision": "ab238cf01abfa1ecf90096b972b087e8c4a14a3e",
+  "scope": "Test isolation and throwing Logger fixes only; unchanged product runtime. Explicit -t runs intentionally filter 2 tests; full resync file has 3 pass and 0 skip. Existing runtime measurements remain immutable.",
+  "preReviewEvidence": {
+    "path": "docs/superpowers/compatibility/chart-resync/pre-review-evidence.json",
+    "sha256": "07d457b393a6ff9748f815eb874a19725b4bc008231f192e1ecab53ea792bec2"
+  },
+  "inputs": {
+    "packages/backend-next/test/integration/chart-resync.test.ts": "77bebb14d3de817f13e108778996bd8f492e1962cb38690567b9e3878ebfb28d",
+    "packages/backend-next/test/unit/job-queue/resync-charts.test.ts": "27d04ffd9b9d33e36747b41f854b5b03d28e0f6f16fbd31eb24f09ef710d059a"
+  },
+  "runs": [
+    {
+      "name": "isolated-failure-before-fix",
+      "result": "FAIL",
+      "passed": 0,
+      "skipped": 2,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-isolated-failure-before-fix.log",
+      "sha256": "750e5d31247add9d52a3f3fc8b3eb2e60c1312af23999e141440a0b0fd333683"
+    },
+    {
+      "name": "isolated-boundary-before-fix",
+      "result": "FAIL",
+      "passed": 0,
+      "skipped": 2,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-isolated-boundary-before-fix.log",
+      "sha256": "cdf735b1ae985b333c21947236aff3017a7cc18a1e33d0e4015c5b5ddcfc23ba"
+    },
+    {
+      "name": "processor-unit",
+      "result": "PASS",
+      "passed": 11,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-processor-unit.log",
+      "sha256": "b620575449e14ad650dd816730820d408db8ce04becec71d8fbe24c01e79ff97"
+    },
+    {
+      "name": "typecheck",
+      "result": "PASS",
+      "passed": null,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-typecheck.log",
+      "sha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "resync-integration",
+      "result": "PASS",
+      "passed": 3,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-resync-integration.log",
+      "sha256": "35772e2e8eea06f0b467c78f50e00b803f5e6ffa2ffa9aed28d0bf91a25cfc1c"
+    },
+    {
+      "name": "isolated-failure-after-fix",
+      "result": "PASS",
+      "passed": 1,
+      "skipped": 2,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-isolated-failure-after-fix.log",
+      "sha256": "e6c080122382de716e2ee79bf3cf75178e91bea205e68937f24098f2f5f2c5a1"
+    },
+    {
+      "name": "isolated-boundary-after-fix",
+      "result": "PASS",
+      "passed": 1,
+      "skipped": 2,
+      "log": "docs/superpowers/compatibility/chart-resync/logs/review-isolated-boundary-after-fix.log",
+      "sha256": "90063abfa7b0cae4feb9f3c7b69814549e2a9f95639fe77322a25fdde58bbb8a"
+    }
+  ],
+  "findings": {
+    "4796157220": "Preserve fixed upstream nonserialized count/absolute/delta behavior; UF-018 documents transient inaccuracies and limits of next daily resync.",
+    "4796157227": "Preserve pending differences as pinned; no cross-process buffer clearing; UF-018 explains repeated drift possibility.",
+    "4796157233": "Worker now starts in common beforeAll; isolated failure-boundary test PASS.",
+    "4796157238": "Clock reset and prepare now run before each test; isolated boundary test PASS.",
+    "logger-nit": "Logger info/error methods now throw directly, both calls asserted."
+  }
+}

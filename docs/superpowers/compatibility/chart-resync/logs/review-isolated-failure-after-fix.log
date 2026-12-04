@@ -1,0 +1,16 @@
+$ vitest run --config vitest.integration.config.ts test/integration/chart-resync.test.ts -t 'partial Notes save failure'
+
+ RUN  v5.0.3 /tmp/tiramiss-drive-resync/packages/backend-next
+
+(node:1566079) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  15:17:32
+   Duration  9.07s (transform 50%, tests 32%, import 17%)
+
+  Transform  transforming modules took 4.48s · 50% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
