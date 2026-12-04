@@ -1,0 +1,49 @@
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
+
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T01:11:45.529Z","level":"error","event":"webfinger.failed","process":"http","pid":1311557}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T01:11:45.532Z","level":"error","event":"webfinger.failed","process":"http","pid":1311557}
+ ❯ test/unit/logging-values.test.ts (14 tests | 1 failed) 28ms
+   × skips an unaffordable key before reading its getter and retains later small fields 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/logging-values.test.ts > skips an unaffordable key before reading its getter and retains later small fields
+AssertionError: expected { …(11) } to match object { jobId: 'job-1', …(1) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "[Truncated]": "[Truncated]",
+-   "jobId": "job-1",
+  }
+
+ ❯ test/unit/logging-values.test.ts:160:17
+    158|  fields.jobId = 'job-1';
+    159|  const output = log(fields);
+    160|  expect(output).toMatchObject({ jobId: 'job-1', '[Truncated]': '[Trunc…
+       |                 ^
+    161|  expect(reads).toBe(0);
+    162| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 229 passed (230)
+      Tests  1 failed | 7122 passed | 1 skipped (7124)
+   Start at  10:10:46
+   Duration  104.74s (tests 52%, import 39%, transform 8%, worker 1%)
+
+     Import  1223 modules were evaluated 2464 times · 32.08s total, 39% of tracked time
+             ~16.16s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-logging-dec4/packages/
+  │ backend-next
+

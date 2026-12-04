@@ -1,0 +1,16 @@
+{
+  "baseline": "e5947fee5ad6323440e1c65512d1b81f488b4830",
+  "files": {
+    "packages/backend-next/test/processes/logging-values.test.ts": {
+      "previousSha256": "ac9cc18c22aa7e353ef45d6c1003e5a3ee8fbef5c867fbac1a31c8c98783866c",
+      "currentSha256": "2c72c67e8e6c7cf9fdb749f4e1551ccfb9a2d6d00233123f64465b039f176869",
+      "patches": [
+        {
+          "offset": 715,
+          "previous": "\t\tfor (let index = 99999; index >= 0; index--) wide[String(index).padStart(6, '0')] = index;",
+          "insert": "\t\tfor (let index = 99999; index >= 0; index--) {\n\t\t\twide[String(index).padStart(6, '0')] = index;\n\t\t}"
+        }
+      ]
+    }
+  }
+}

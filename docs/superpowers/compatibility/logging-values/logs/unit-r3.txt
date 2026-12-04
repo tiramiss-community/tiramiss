@@ -1,0 +1,16 @@
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
+
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T01:13:49.956Z","level":"error","event":"webfinger.failed","process":"http","pid":1316274}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T01:13:49.960Z","level":"error","event":"webfinger.failed","process":"http","pid":1316274}
+
+ Test Files  230 passed (230)
+      Tests  7123 passed | 1 skipped (7124)
+   Start at  10:12:51
+   Duration  103.81s (tests 52%, import 39%, transform 8%, worker 1%)
+
+     Import  1223 modules were evaluated 2382 times · 31.49s total, 39% of tracked time
+             ~15.32s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

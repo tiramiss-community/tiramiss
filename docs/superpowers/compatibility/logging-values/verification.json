@@ -1,0 +1,133 @@
+{
+  "issue": 578,
+  "baseline": "e49ae62f78",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "issueComplete": false,
+  "upstreamFullServerMeasured": false,
+  "productReleaseApproved": false,
+  "sourceCases": {
+    "exact": 9,
+    "aggregateMismatch": 1
+  },
+  "inputSha256": {
+    "packages/backend-next/src/platform/logger.ts": "ec5c6e8fa2cf6d319ae8aac6a2cef9fe4cc958c587faecad3fe05071a1a6c36b",
+    "packages/backend-next/src/platform/log-values.ts": "77e339ef0e5c3dc4009ee5d6a328086804224dda60369dc2192b962867852a8e",
+    "packages/backend-next/test/unit/logging-values.test.ts": "235e340e00cf0a8707c7225e384e7f8516d63ac7ee81e3eec30c7e9bf9b41c78",
+    "packages/backend-next/test/unit/logging-values-source.test.ts": "c9d1d6019d3475d1760ebe52a1465f71c638dfa535d87ce9ffac77d1f37dbb3f",
+    "packages/backend-next/test/processes/logging-values.test.ts": "ac9cc18c22aa7e353ef45d6c1003e5a3ee8fbef5c867fbac1a31c8c98783866c",
+    "docs/superpowers/compatibility/logging-values/reference-values.cjs": "da89ab798176ded679671ced547bc272e1196dd6781949d3ba2e722c636b9e1b",
+    "docs/superpowers/compatibility/logging-values/source-observations.json": "c2ae2367a699c6860c744c334b29b834de42d8c74cee4fc4901465682d0130b6",
+    "docs/superpowers/compatibility/logging-values/source/LogNormalizer.ts.txt": "893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8",
+    "docs/superpowers/compatibility/logging-values/predecessor.json": "0058c53c42e29a63b4c980d367540f1e8d62baa2a3c5823178a337880ac9e136",
+    "scripts/compatibility-inputs/logging-values.json": "0269059802606dc728446c531718508c5779e17fcd909c1afb3aacc3a5f80eb5",
+    "docs/superpowers/compatibility/logging-values/revision-r2.json": "ef4610a3328014465d6d6d45f66dc619b0377c4004ef1ead2ee812f867b5d761",
+    "scripts/compatibility-inputs/logging-values-r2.json": "79576a26a8e0e4c5dc3537db40d28e44ef965197921af02a0a1cd4de33130bad",
+    "docs/superpowers/compatibility/logging-values/verification-r1.json": "ca3049c1f357b6d0dd566b7dd802aabcee0fbe6385abb02dba775c22b013d74b",
+    "docs/superpowers/compatibility/logging-values/revision-r3.json": "30355ffde9611919b0432b26facbbaabd46ec5c1f04b705e4c0ad01d1ab03819",
+    "scripts/compatibility-inputs/logging-values-r3.json": "2a11195412d48fec5122ed63ab8ac785f8b825a648e8bbe8bdbafa4e95a1d699",
+    "docs/superpowers/compatibility/logging-values/verification-r2.json": "6df419c7ae54bef226886409245f94e8059e7aa3b51c8bb53afa1f249455631d"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-values/logs/build-r3.txt",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-values/logs/typecheck-r3.txt",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": 7123,
+      "skippedTests": 1,
+      "log": "docs/superpowers/compatibility/logging-values/logs/unit-r3.txt",
+      "logSha256": "d8f6b52b5c414a4e5e2117ba98f3174209e68904f76afab72356e1b8582d954f"
+    },
+    {
+      "name": "focused",
+      "command": "pnpm --filter backend-next test test/unit/logging-values.test.ts test/unit/logging-values-source.test.ts test/unit/logger.test.ts test/unit/logging-format.test.ts test/unit/note/create-api.test.ts",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": 56,
+      "log": "docs/superpowers/compatibility/logging-values/logs/focused-r3.txt",
+      "logSha256": "4a01d72a9eb4ed707c0e281fa6e7a17705ad01689a04ccf9df2ef511f34d2b5e"
+    },
+    {
+      "name": "process",
+      "command": "pnpm --filter backend-next test:process test/processes/logging-values.test.ts",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": 2,
+      "log": "docs/superpowers/compatibility/logging-values/logs/process-r3.txt",
+      "logSha256": "a47d9717f4d4d3e50840b9a8628ea4cceddb8526fbee5cb649dff19e3b1e9490"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base e49ae62f78",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "testCount": null,
+      "log": "docs/superpowers/compatibility/logging-values/logs/shipping-r3.txt",
+      "logSha256": "0ee189f4ab705ebe90017fe82d1a65a91e02423f4b6447c9390d31712959072d"
+    },
+    {
+      "name": "contracts",
+      "command": "node --test scripts/logging-values-contract.test.mjs scripts/logging-formats-contract.test.mjs scripts/worker-logging-contract.test.mjs scripts/log-thresholds-contract.test.mjs scripts/log-environment-contract.test.mjs",
+      "node": "24.17.0",
+      "exitCode": 0,
+      "contractTestCount": 14,
+      "log": "docs/superpowers/compatibility/logging-values/logs/contracts-r3.txt",
+      "logSha256": "00a23c287371c617b0b56b34a22760d63a76e655c717eb13d6119688151580bf"
+    }
+  ],
+  "baselineFailure": {
+    "reason": "default Node26.13.1 ABI147 differs from installed re2 ABI137; resolved using available supported Node24.17.0",
+    "failedSuites": 38,
+    "passedTests": 5982,
+    "log": "docs/superpowers/compatibility/logging-values/logs/unit-node26-baseline.txt",
+    "logSha256": "689e2711cc050523c7c7ec3bd79d87526d4470fec313124f5d15dfcfac8160ac"
+  },
+  "resolvedRegression": {
+    "reason": "optional object fields must omit undefined; preserved existing savedNoteId absence contract before final verification",
+    "log": "docs/superpowers/compatibility/logging-values/logs/unit-node24-before-optional-field-fix.txt",
+    "logSha256": "bdebc5f78c0f4e0d37c9b4e9c49aa092c0f545724b2a91ce258e4237e765b175"
+  },
+  "limits": [
+    "only ordinary diagnostic attributes bounded; reserved timestamp/level/event/process/pid added afterward",
+    "normalizer source method only; no upstream full server",
+    "process tests call built ordinary logger under64MiB heap, not Supervisor startup",
+    "raw Error serialization, total-budget pruning, oversized keys and undefined object attributes retain documented differences",
+    "shutdown flush/bootstrap/API/client/chart logging remain owned by578",
+    "Lexicographic selection retains100 keys but must enumerate all keys; JavaScript engine enumeration internals and arbitrary input-side proxy/getter work are not capped."
+  ],
+  "forkBaseCommit": "e49ae62f7814a6a5dbe20b592d273f54c630a218",
+  "upstreamManifestSha256": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd",
+  "revision": "r3-web-review",
+  "previousVerification": {
+    "path": "docs/superpowers/compatibility/logging-values/verification-r2.json",
+    "sha256": "6df419c7ae54bef226886409245f94e8059e7aa3b51c8bb53afa1f249455631d"
+  },
+  "reviewFix": "Omitted undefined attributes spend no output budget; unaffordable keys are skipped before reading getters; lexicographic selection retains at most100 key references while scanning all enumerable own keys.",
+  "reviewComments": [
+    4793814515,
+    4793814520
+  ],
+  "resolvedReviewRegression": {
+    "reason": "Unaffordable key read its getter and dropped a later jobId; fixed with uncharged affordability preflight and continuation.",
+    "log": "docs/superpowers/compatibility/logging-values/logs/unit-r3-before-affordability-fix.txt",
+    "logSha256": "e69fdcc69708db876659ecfd59f0d390f06abcdf73bb3f42fb0c2378f60e7b8b"
+  }
+}

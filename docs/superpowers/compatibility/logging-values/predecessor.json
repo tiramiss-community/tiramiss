@@ -1,0 +1,66 @@
+{
+  "baseline": "e49ae62f78",
+  "files": {
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "683831423c5d8295f35ea3475e89316f63683aee21e48573c158f8ee16c0a892",
+      "currentSha256": "ec5c6e8fa2cf6d319ae8aac6a2cef9fe4cc958c587faecad3fe05071a1a6c36b",
+      "patches": [
+        {
+          "offset": 188,
+          "previous": "Diag",
+          "insert": ""
+        },
+        {
+          "offset": 190,
+          "previous": "",
+          "insert": "rmalizeLogField"
+        },
+        {
+          "offset": 206,
+          "previous": "ticError",
+          "insert": ""
+        },
+        {
+          "offset": 217,
+          "previous": "di",
+          "insert": "log-v"
+        },
+        {
+          "offset": 223,
+          "previous": "gno",
+          "insert": "lue"
+        },
+        {
+          "offset": 227,
+          "previous": "tic-error",
+          "insert": ""
+        },
+        {
+          "offset": 555,
+          "previous": ";\n}\n\nfunction sanitize(value: unknown): unknown {\n\t// \u5916\u90e8\u30e9\u30a4\u30d6\u30e9\u30ea\u306e message / stack \u306b\u306f\u63a5\u7d9a\u60c5\u5831\u304c\u5165\u308a\u5f97\u308b\u305f\u3081\u3001\u305d\u306e\u307e\u307e\u51fa\u529b\u3057\u306a\u3044\u3002\n\t// \u8a3a\u65ad\u306b\u5fc5\u8981\u306a\u5024\u306f\u3001\u767a\u751f\u7b87\u6240\u3067\u5b89\u5168\u306a\u9805\u76ee\u3092\u9078\u3093\u3060 DiagnosticError \u306b\u9650\u3063\u3066\u6b8b\u3059\u3002\n\tif (value instanceof DiagnosticError) {\n\t\treturn { name: value.name, code: value.code, details: sanitize(value.details) };\n\t}\n\tif (value instanceof Error) {\n\t\treturn { name: value.name, code: 'code' in value ? value.code : undefined };\n\t}\n\tif (Array.isArray(value)) {\n\t\treturn value.map(sanitize);\n\t}\n\tif (value && typeof value === 'object') {\n\t\treturn Object.fromEntries(\n\t\t\tObject.entries(value).map(([key, item]) => [\n\t\t\t\tkey,\n\t\t\t\t/pass|token|secret|authorization|config|privateKey/i.test(key) ? '[REDACTED]' : sanitize(item),\n\t\t\t]),\n\t\t);\n\t}\n\treturn value",
+          "insert": ""
+        },
+        {
+          "offset": 1843,
+          "previous": "(s",
+          "insert": "norm"
+        },
+        {
+          "offset": 1848,
+          "previous": "nit",
+          "insert": "l"
+        },
+        {
+          "offset": 1852,
+          "previous": "",
+          "insert": "LogFields"
+        },
+        {
+          "offset": 1868,
+          "previous": ") as object",
+          "insert": ""
+        }
+      ]
+    }
+  }
+}
