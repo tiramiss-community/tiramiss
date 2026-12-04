@@ -1,0 +1,96 @@
+{
+  "runtimeRevision": "77a9f97a0a9380ff3891ff2636e88923fbf44501",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseline": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "productReleaseApproved": false,
+  "scope": "Startup obsolete system scheduler cleanup only; full tick and stopped handoff remain open.",
+  "inputs": {
+    "packages/backend-next/src/platform/connect-resources.ts": "513839933d014b8011ecea7a00f998c6b2b6b60dc1ae5c6206347f181ac8797c",
+    "packages/backend-next/src/platform/job-queue/runtime.ts": "c09d9f4fdd98143cbfb38b9e183b7e13b86a9b34c83d32dd34cd49ec17f16bb9",
+    "packages/backend-next/src/platform/job-queue/system-schedulers.ts": "2c9e49118169276745f9018ecf3a9944602068093e75b4a204ef2d60003acd4b",
+    "packages/backend-next/test/unit/job-queue/system-schedulers.test.ts": "1a3760f47acfffe679abe251ba301977f726ab63d0504618a637a83f0aadc2d1",
+    "packages/backend-next/test/unit/remote-emoji-resources.test.ts": "d532e21001fe283551b1caa1870af666b37067f54ff403f5ccfdc3584c0cf9d3",
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": "23ef7f0b2ccf6201cc49827563d2a32814fa67e761174966e6751ea1d1678923",
+    "packages/backend-next/test/integration/system-schedulers.test.ts": "527a2b1566ee52db875ab00585110b79532db1dc65436acfc413a9a0f8b10833",
+    "packages/backend-next/test/integration/chart-clean.test.ts": "d9a28763bb0b56a90420da0eec806a6d619f815e0c4cd4d22a4c08b5da4505a7",
+    "packages/backend-next/test/integration/chart-resync.test.ts": "77bebb14d3de817f13e108778996bd8f492e1962cb38690567b9e3878ebfb28d",
+    "packages/backend-next/test/processes/chart-clean.test.ts": "9d55eb4230af920c82bc5bc2f3d773def711e776e35d9380c9141e1b3bd439d1",
+    "packages/backend-next/test/processes/chart-resync.test.ts": "4970bd4269e79ac857ec00d298b4f94cadff9a936b8f4fc0157423454d63c74b",
+    "docs/superpowers/compatibility/chart-schedulers/source-probe.mjs": "2a9fa445366a47891395aad78de3d8ebe8e7cc7028735ca91151fd7ee06bf5d2",
+    "docs/superpowers/compatibility/chart-schedulers/source-observations.json": "df4f5780e7b4d4b6ac76463c03c40f2ec201a6b3b2d32585d52fc9a3715d4339",
+    "docs/superpowers/compatibility/chart-schedulers/predecessor.json": "251db8ee4504cd58ae2bc9a90a60bcb7a3b43beea966842312f37f1542e8590e",
+    "packages/backend-upstream/upstream-sync.json": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+  },
+  "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/chart-schedulers/source-probe.mjs --upstream /tmp/tiramiss-fixed-161e",
+      "result": "PASS",
+      "passed": 9,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/source.log",
+      "sha256": "13484fdebd579b70ea7ba9a284db40322327bf79ffae1c26b4686d9ccadf7546"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/job-queue/system-schedulers.test.ts test/unit/remote-emoji-resources.test.ts test/unit/composition/queue-workers.test.ts",
+      "result": "PASS",
+      "passed": 25,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/unit.log",
+      "sha256": "f74fa6cd0514133166314a64c0f34084abba40cbc41d8b524f12ff251b6d87d4"
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55578 BACKEND_NEXT_TEST_REDIS_PORT=56678 pnpm --filter backend-next test:integration test/integration/system-schedulers.test.ts test/integration/chart-clean.test.ts test/integration/chart-resync.test.ts",
+      "result": "PASS",
+      "passed": 6,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/integration.log",
+      "sha256": "e51dae12c000898e6e08d38528ee929152d4ef34b1e41a2cc5e5de4ba2d832de"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55578 BACKEND_NEXT_TEST_REDIS_PORT=56678 pnpm --filter backend-next test:process test/processes/chart-clean.test.ts test/processes/chart-resync.test.ts",
+      "result": "PASS",
+      "passed": 5,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/process.log",
+      "sha256": "328026f1b51fd4707ec4170c55b06ce9a17e6e66e4222291ba25521e224a68a1"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/build.log",
+      "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/typecheck.log",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/sync.log",
+      "sha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 6a48ed83ff",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-schedulers/logs/shipping.log",
+      "sha256": "bd04e185c7910188cd2726ee3c17c376cc2f46eaa6931bcaa472b2fc19a3ce3b"
+    }
+  ],
+  "upstreamManifest": {
+    "path": "packages/backend-upstream/upstream-sync.json",
+    "revision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+    "sha256": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+  },
+  "logNormalization": "Trailing blank lines removed; final newline retained."
+}

@@ -1,0 +1,105 @@
+{
+  "baseline": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "scope": "Exact scheduler startup cleanup component, source comparison references, and corresponding process expectation delta. Historical measurements stay historical; current scheduler verification is independent.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "429b40c75c87599e94bf7c8d2decb2351b5ad4018a1408e89b5d032048cfae40",
+      "currentSha256": "8109f0168930ce74d3958e90fe060d136ed307824a2d66dc0051c36a73891d79",
+      "patches": [
+        {
+          "offset": 876904,
+          "previous": "    {\"id\": \"service:QueueService\", \"kind\": \"service\", \"name\": \"QueueService\", \"source\": \"packages/backend/src/core/QueueService.ts\", \"line\": 1, \"domain\": \"ap-outbound\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/platform/job-queue/ended-poll-notification.ts\", \"packages/backend-next/src/platform/job-queue/deliver.ts\"], \"verification\": [\"packages/backend-next/test/integration/poll-ended-job.test.ts\", \"packages/backend-next/test/integration/deliver-queue.test.ts\"], \"note\": \"endedPollNotification（#162）とdeliverMany（#171）の投入口を接続。単一のdeliverと他のqueueは各機能、管理操作は#163\"},\n",
+          "insert": "    {\"id\":\"service:QueueService\",\"kind\":\"service\",\"name\":\"QueueService\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":1,\"domain\":\"ap-outbound\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/platform/job-queue/ended-poll-notification.ts\",\"packages/backend-next/src/platform/job-queue/deliver.ts\",\"packages/backend-next/src/platform/job-queue/system-schedulers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/poll-ended-job.test.ts\",\"packages/backend-next/test/integration/deliver-queue.test.ts\",\"packages/backend-next/test/unit/job-queue/system-schedulers.test.ts\",\"packages/backend-next/test/integration/system-schedulers.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"docs/superpowers/compatibility/chart-schedulers/README.md\"],\"note\":\"endedPollNotification（#162）とdeliverMany（#171）の投入口を接続。単一のdeliverと他のqueueは各機能、管理操作は#163。#478限定: 通常起動で固定本家9キー以外の旧system schedulerを清掃。job名ではなくkeyで判定し、別queue・通常delayed job・終端履歴を保持。起動時の清掃完了/失敗伝播、同時起動と再起動を検証。tick全12系列と停止下handoffは未完了。\",\"evidenceRevision\":\"77a9f97a0a9380ff3891ff2636e88923fbf44501\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "9b9a1359743cbcb991ddaa67ee764e019876e17b5049d9ee9d7cec433fdce7b3",
+      "currentSha256": "9483362d05a9fb3d690cbd60f551fb6fc86799c4f5a09c581c6914c64c129510",
+      "patches": [
+        {
+          "offset": 1353278,
+          "previous": "    {\"status\":\"partial\",\"id\":\"service:QueueService\",\"kind\":\"service\",\"name\":\"QueueService\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":1,\"domain\":\"ap-outbound\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/platform/job-queue/ended-poll-notification.ts\",\"packages/backend-next/src/platform/job-queue/deliver.ts\"],\"verification\":[\"packages/backend-next/test/integration/poll-ended-job.test.ts\",\"packages/backend-next/test/integration/deliver-queue.test.ts\"],\"note\":\"endedPollNotification（#162）とdeliverMany（#171）の投入口を接続。単一のdeliverと他のqueueは各機能、管理操作は#163\"},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"service:QueueService\",\"kind\":\"service\",\"name\":\"QueueService\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":1,\"domain\":\"ap-outbound\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/platform/job-queue/ended-poll-notification.ts\",\"packages/backend-next/src/platform/job-queue/deliver.ts\",\"packages/backend-next/src/platform/job-queue/system-schedulers.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/poll-ended-job.test.ts\",\"packages/backend-next/test/integration/deliver-queue.test.ts\",\"packages/backend-next/test/unit/job-queue/system-schedulers.test.ts\",\"packages/backend-next/test/integration/system-schedulers.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"docs/superpowers/compatibility/chart-schedulers/README.md\"],\"note\":\"endedPollNotification（#162）とdeliverMany（#171）の投入口を接続。単一のdeliverと他のqueueは各機能、管理操作は#163。#478限定: 通常起動で固定本家9キー以外の旧system schedulerを清掃。job名ではなくkeyで判定し、別queue・通常delayed job・終端履歴を保持。起動時の清掃完了/失敗伝播、同時起動と再起動を検証。tick全12系列と停止下handoffは未完了。\",\"evidenceRevision\":\"77a9f97a0a9380ff3891ff2636e88923fbf44501\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "d19c5d60c19ccba206c34ba418df8473d6f1e8a7c841c730c0708e6462003d48",
+      "currentSha256": "0e445c858ee539d8dde0f4563a5f34e7351b86f972378efaf6e0482b11d626c5",
+      "patches": [
+        {
+          "offset": 1419551,
+          "previous": "| QueueService | [投稿AP送信・宛先](README.md#domain-ap-outbound) / [#124](https://github.com/tiramiss-community/tiramiss/issues/124) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L1)  | [ended-poll-notification.ts](../../../../packages/backend-next/src/platform/job-queue/ended-poll-notification.ts) / [deliver.ts](../../../../packages/backend-next/src/platform/job-queue/deliver.ts) / [poll-ended-job.test.ts](../../../../packages/backend-next/test/integration/poll-ended-job.test.ts) / [deliver-queue.test.ts](../../../../packages/backend-next/test/integration/deliver-queue.test.ts) |\n",
+          "insert": "| QueueService | [投稿AP送信・宛先](README.md#domain-ap-outbound) / [#124](https://github.com/tiramiss-community/tiramiss/issues/124) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L1)  | [ended-poll-notification.ts](../../../../packages/backend-next/src/platform/job-queue/ended-poll-notification.ts) / [deliver.ts](../../../../packages/backend-next/src/platform/job-queue/deliver.ts) / [system-schedulers.ts](../../../../packages/backend-next/src/platform/job-queue/system-schedulers.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [poll-ended-job.test.ts](../../../../packages/backend-next/test/integration/poll-ended-job.test.ts) / [deliver-queue.test.ts](../../../../packages/backend-next/test/integration/deliver-queue.test.ts) / [system-schedulers.test.ts](../../../../packages/backend-next/test/unit/job-queue/system-schedulers.test.ts) / [system-schedulers.test.ts](../../../../packages/backend-next/test/integration/system-schedulers.test.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/processes/chart-clean.test.ts) / [README.md](../../../../docs/superpowers/compatibility/chart-schedulers/README.md) / 証跡参照revision: `77a9f97a0a9380ff3891ff2636e88923fbf44501` |\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "00cd3e42df575ecc75739248662fbb2f6b69626bc90e39405398a8b357c7897f",
+      "currentSha256": "513839933d014b8011ecea7a00f998c6b2b6b60dc1ae5c6206347f181ac8797c",
+      "patches": [
+        {
+          "offset": 792,
+          "previous": "",
+          "insert": "import { cleanObsoleteSystemSchedulers } from './job-queue/system-schedulers.js';\n"
+        },
+        {
+          "offset": 14372,
+          "previous": "",
+          "insert": "\t\t\tawait cleanObsoleteSystemSchedulers(producer.queue(definitions.cleanCharts.options.queue!));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/runtime.ts": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "b733edfcb69bee420542f4248afc15675d12c2070ed036d53bb0608d3ed4382c",
+      "currentSha256": "c09d9f4fdd98143cbfb38b9e183b7e13b86a9b34c83d32dd34cd49ec17f16bb9",
+      "patches": [
+        {
+          "offset": 1874,
+          "previous": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler'>;\n",
+          "insert": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler' | 'getJobSchedulers' | 'removeJobScheduler'>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/chart-clean.test.ts": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "34c4e138f782800debc2f2e0b51910597ff509151de1188249c795eeea957286",
+      "currentSha256": "9d55eb4230af920c82bc5bc2f3d773def711e776e35d9380c9141e1b3bd439d1",
+      "patches": [
+        {
+          "offset": 1452,
+          "previous": "\tawait queue.upsertJobScheduler('other-owner', { pattern: '0 8 * * *' }, { name: 'other-owner', data: {} });\n\totherScheduler = (await queue.getJobSchedulers()).find(row => row.key === 'other-owner');\n",
+          "insert": "\tawait queue.upsertJobScheduler('tickCharts', { pattern: '55 * * * *' }, { name: 'tickCharts', data: {} });\n\tawait queue.upsertJobScheduler('other-owner', { pattern: '0 8 * * *' }, { name: 'cleanCharts', data: {} });\n\totherScheduler = (await queue.getJobSchedulers()).find(row => row.key === 'tickCharts');\n"
+        },
+        {
+          "offset": 4288,
+          "previous": "\t\texpect(schedulers.find(row => row.key === 'other-owner')).toEqual(otherScheduler);\n",
+          "insert": "\t\texpect(schedulers.find(row => row.key === 'tickCharts')).toEqual(otherScheduler);\n\t\texpect(schedulers.find(row => row.key === 'other-owner')).toBeUndefined();\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/remote-emoji-resources.test.ts": {
+      "previousRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+      "previousSha256": "a2b39e833128cccdc238dbb4f309b2147a8f9fe2c297aae654ee25f9e3aa6849",
+      "currentSha256": "d532e21001fe283551b1caa1870af666b37067f54ff403f5ccfdc3584c0cf9d3",
+      "patches": [
+        {
+          "offset": 1774,
+          "previous": "\tvi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule } as never);\n",
+          "insert": "\tvi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule, getJobSchedulers: async () => [] } as never);\n"
+        },
+        {
+          "offset": 3413,
+          "previous": "",
+          "insert": "\ntest('normal startup waits for obsolete scheduler removal and closes resources if removal fails', async () => {\n\tconst config = testConfig();\n\tconst source = database.createDataSource(config.database);\n\tObject.defineProperty(source, 'isInitialized', { value: true });\n\tvi.spyOn(database, 'createDataSource').mockReturnValue(source);\n\tvi.spyOn(source, 'initialize').mockResolvedValue(source);\n\tconst destroy = vi.spyOn(source, 'destroy').mockResolvedValue();\n\tlet rejectRemoval!: (error: Error) => void;\n\tconst removal = new Promise<boolean>((_, reject) => {\n\t\trejectRemoval = reject;\n\t});\n\tconst removeJobScheduler = vi.fn(() => removal);\n\tvi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({\n\t\tupsertJobScheduler: async () => undefined,\n\t\tgetJobSchedulers: async () => [{ key: 'old-chart-key' }],\n\t\tremoveJobScheduler,\n\t} as never);\n\tvi.spyOn(JobRuntime.prototype, 'ready').mockResolvedValue();\n\tconst stop = vi.spyOn(JobRuntime.prototype, 'stop').mockResolvedValue();\n\tlet settled = false;\n\tconst failure = Error('scheduler removal failed');\n\tconst startup = connectResources(config, createLogger('scheduler-test', () => {}));\n\tvoid startup.then(() => {\n\t\tsettled = true;\n\t}, () => {\n\t\tsettled = true;\n\t});\n\tconst rejected = expect(startup).rejects.toBe(failure);\n\tawait vi.waitFor(() => expect(removeJobScheduler).toHaveBeenCalledOnce());\n\texpect(settled).toBe(false);\n\texpect(stop).not.toHaveBeenCalled();\n\trejectRemoval(failure);\n\tawait rejected;\n\texpect(stop).toHaveBeenCalledOnce();\n\texpect(destroy).toHaveBeenCalledOnce();\n});\n"
+        }
+      ]
+    }
+  }
+}
