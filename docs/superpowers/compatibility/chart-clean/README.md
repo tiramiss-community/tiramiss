@@ -30,3 +30,9 @@ node scripts/check-shipping.mjs --base c8fa953c1e
 ## 残る範囲
 
 #478 は全12系列 tick、他の旧 scheduler 定義の清掃、停止下 checker を含む最終切替 #139 への引き継ぎを残す。cleanCharts の固定 ID と既存 payload の再起動を確認したことを、全 system queue の handoff 完了とはしない。#477 の Drive 操作への producer 接続、他系列の writer/API、#200/#114 全体は未完了。
+
+## 実測（2026-12-04）
+
+製品コミット `c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668` の固定検証を `current-evidence.json` と logs へ保存した。source 26観測、sync、build/typecheck、近傍 unit 289件/11 files、実 PG/Redis 33件/3 files、実 worker/HTTP process 5件/2 files、shipping はすべて PASS。既存 resync と remote-note cleanup の併用も含む。
+
+独立レビューは上記 runtime に機能上の blocker なし。指摘されたテストの字下げ・末尾空白を修正し、scheduler の最初の job が未来時刻の delayed 状態であることを実測する assert を追加した。テストだけの変更後に unit 7件、PG/Redis 2件、process 3件を再実行し PASS。元の計測入力・logs は保持し、変更後は `review-evidence.json` に別記録する。

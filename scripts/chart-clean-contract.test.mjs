@@ -37,3 +37,25 @@ test('all pinned cleanup schemas and processor failure cases remain explicit', (
 	assert.deepEqual(source.cases[0].events, source.series.map(row => row.name));
 	assert.equal(source.schedule.pattern, '0 0 * * *');
 });
+
+test('cleanup validation retains its original measured inputs and successful logs', () => {
+	const evidence = JSON.parse(read(directory + 'current-evidence.json'));
+	assert.equal(evidence.runtimeRevision, 'c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668');
+	assert.equal(evidence.productReleaseApproved, false);
+	for (const [path, expected] of Object.entries(evidence.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	assert.deepEqual(evidence.runs.map(run => run.passed), [26, null, null, null, 289, 33, 5, null]);
+	for (const run of evidence.runs) {
+		assert.equal(run.result, 'PASS');
+		assert.equal(sha(read(run.log)), run.sha256, run.name);
+	}
+	const review = JSON.parse(read(directory + 'review-evidence.json'));
+	assert.deepEqual(review.runs.map(run => run.passed), [7, 2, 3]);
+	for (const [path, expected] of Object.entries(review.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	for (const run of review.runs) {
+		assert.equal(sha(read(run.log)), run.sha256, run.name);
+	}
+});

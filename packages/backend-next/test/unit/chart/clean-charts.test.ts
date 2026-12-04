@@ -4,7 +4,6 @@
  */
 import { expect, test, vi } from 'vitest';
 import { createChartCleanup, chartCleanupSeries } from '../../../src/modules/chart/clean-charts.js';
-
 import observations from '../../../../../docs/superpowers/compatibility/chart-clean/source-observations.json' with { type: 'json' };
 
 const now = Date.UTC(2026, 11, 4, 23, 59, 43, 789);
@@ -25,8 +24,8 @@ test('series are sequential while hour and day begin together', async () => {
 		events.push(input.series + ':' + input.span);
 		if (input.series === 'federation' && input.span === 'hour') {
 			await new Promise<void>(resolve => {
- release = resolve; 
-});
+			release = resolve;
+		});
 		}
 	} }, () => now);
 	const pending = cleanup.clean();
@@ -46,14 +45,14 @@ test('a span failure skips later series but idle waits for its in-flight sibling
 			throw failure;
 		}
 		await new Promise<void>(resolve => {
- release = resolve; 
-});
+			release = resolve;
+		});
 	} }, () => now);
 	await expect(cleanup.clean()).rejects.toBe(failure);
 	let drained = false;
 	const waiting = cleanup.idle().then(() => {
- drained = true; 
-});
+		drained = true;
+	});
 	await Promise.resolve();
 	expect(drained).toBe(false);
 	expect(events).toEqual(['federation:hour', 'federation:day']);

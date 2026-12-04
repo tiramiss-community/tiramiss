@@ -118,8 +118,8 @@ test('SIGTERM also waits for a blocked sibling after the other span has already 
 		await vi.waitFor(async () => expect((await source.query("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objid = 479 AND NOT granted")).length).toBe(1));
 		let exited = false;
 		void child.exit.then(() => {
- exited = true; 
-});
+			exited = true;
+		});
 		child.child.kill('SIGTERM');
 		await new Promise(resolve => setTimeout(resolve, 100));
 		expect(exited).toBe(false);

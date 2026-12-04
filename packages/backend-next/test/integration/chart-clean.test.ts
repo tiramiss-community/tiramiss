@@ -28,8 +28,8 @@ beforeAll(async () => {
 	resources = await connectResources(database.config, createLogger('chart-clean-test', () => {}));
 	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
 	stop = await startQueueWorkers(resources, database.config, error => {
- throw error; 
-});
+		throw error;
+	});
 });
 
 beforeEach(async () => {
@@ -46,17 +46,17 @@ beforeEach(async () => {
 				await resources.dataSource.query(`INSERT INTO "${table}" (${names.map(name => '"' + name + '"').join(',')}) VALUES (${values.map((_, index) => '$' + (index + 1)).join(',')})`, values);
 			}
 		}
-		}
+	}
 });
 
 afterAll(async () => {
 	vi.restoreAllMocks();
 	try {
- await stop?.(); 
-} finally {
+		await stop?.();
+	} finally {
 		try {
- await resources?.close(); 
-} finally {
+			await resources?.close();
+		} finally {
 			await queue?.obliterate({ force: true });
 			await queue?.close();
 			await database?.close();
@@ -75,8 +75,8 @@ function cleaned(before: Awaited<ReturnType<typeof snapshot>>, at = now) {
 		for (const row of expected[table]) {
 			if (row.date > current - 259200 && row.date < current - 86400) {
 				for (const metric of metrics) {
- row['unique_temp___' + metric.replaceAll('.', '_')] = []; 
-}
+					row['unique_temp___' + metric.replaceAll('.', '_')] = [];
+				}
 			}
 		}
 	}
@@ -90,6 +90,8 @@ test('normal daily scheduler executes strict second boundaries on both spans of 
 	expect({ name: scheduler.name, pattern: scheduler.pattern, immediately: false, ...scheduler.template!.opts }).toEqual(observations.schedule);
 	expect(scheduler.template!.data).toEqual({ schemaVersion: 1 });
 	const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'cleanCharts')!;
+	expect(await scheduled.getState()).toBe('delayed');
+	expect(scheduled.timestamp + scheduled.delay).toBeGreaterThan(now);
 	await scheduled.promote();
 	await vi.waitFor(async () => expect(await scheduled.getState()).toBe('completed'));
 	expect(await snapshot()).toEqual(cleaned(before));

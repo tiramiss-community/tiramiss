@@ -1,8 +1,87 @@
 {
   "baseline": "c8fa953c1e",
-  "scope": "Exact additive chart cleanup component; historical measurements stay historical, no remeasurement claim.",
+  "scope": "Exact cleanup component and test-only independent-review formatting/scheduler assertion delta; historical measurements stay historical.",
   "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousRevision": "c8fa953c1e",
+      "previousSha256": "cbe5f61b2db7316aafc7609d25f2adaf42348c139e3070e086c521e0d3c70d02",
+      "currentSha256": "ecd3efb62fb691dc630bcaa75dcfce658852eea53096e365c9ec54e0c71dad7f",
+      "patches": [
+        {
+          "offset": 520042,
+          "previous": "    {\"id\": \"responsibility:job-processors:34\", \"kind\": \"responsibility\", \"name\": \"\u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406)\", \"source\": \"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\", \"line\": 47, \"domain\": \"analytics\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"\u8a08\u753b\u3042\u308a\", \"B\": \"\u8a08\u753b\u3042\u308a\"}},\n",
+          "insert": "    {\"id\":\"responsibility:job-processors:34\",\"kind\":\"responsibility\",\"name\":\"\u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406)\",\"source\":\"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\",\"line\":47,\"domain\":\"analytics\",\"status\":\"verified\",\"audit\":{\"A\":\"\u8a08\u753b\u3042\u308a\",\"B\":\"\u8a08\u753b\u3042\u308a\"},\"implementation\":[\"packages/backend-next/src/composition/clean-charts-job.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/modules/chart/clean-charts.ts\",\"packages/backend-next/src/modules/chart/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/database/chart/cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/clean-charts.ts\"],\"verification\":[\"packages/backend-next/test/integration/chart-clean.test.ts\",\"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\"docs/superpowers/compatibility/chart-clean/source-observations.json\",\"docs/superpowers/compatibility/chart-clean/README.md\"],\"evidenceRevision\":\"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\"note\":\"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousRevision": "c8fa953c1e",
+      "previousSha256": "1c471713ccecdf253be05bde214b85c8a9b74d1c0b501e7e109f729f4981be55",
+      "currentSha256": "a6b3d8d4c4733def58f4ac59dad7f0619e6b8846d2fd0ec7ae20edf1ea4e380d",
+      "patches": [
+        {
+          "offset": 579091,
+          "previous": "    {\"name\":\"cleanCharts\",\"scope\":\"(module)\",\"line\":172,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:172\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"cleanCharts\",\"scope\":\"(module)\",\"line\":172,\"id\":\"job:packages/backend/src/queue/QueueProcessorService.ts:172\",\"source\":\"packages/backend/src/queue/QueueProcessorService.ts\",\"kind\":\"job\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clean-charts-job.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/modules/chart/clean-charts.ts\",\"packages/backend-next/src/modules/chart/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/database/chart/cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/clean-charts.ts\"],\"verification\":[\"packages/backend-next/test/integration/chart-clean.test.ts\",\"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\"docs/superpowers/compatibility/chart-clean/source-observations.json\",\"docs/superpowers/compatibility/chart-clean/README.md\"],\"evidenceRevision\":\"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\"note\":\"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"},\n"
+        },
+        {
+          "offset": 752639,
+          "previous": "    {\"id\":\"processor:CleanCharts\",\"name\":\"CleanCharts\",\"source\":\"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"processor:CleanCharts\",\"name\":\"CleanCharts\",\"source\":\"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clean-charts-job.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/modules/chart/clean-charts.ts\",\"packages/backend-next/src/modules/chart/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/database/chart/cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/clean-charts.ts\"],\"verification\":[\"packages/backend-next/test/integration/chart-clean.test.ts\",\"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\"docs/superpowers/compatibility/chart-clean/source-observations.json\",\"docs/superpowers/compatibility/chart-clean/README.md\"],\"evidenceRevision\":\"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\"note\":\"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"},\n"
+        },
+        {
+          "offset": 988176,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:job-processors:34\",\"kind\":\"responsibility\",\"name\":\"\u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406)\",\"source\":\"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\",\"line\":47,\"domain\":\"analytics\",\"audit\":{\"A\":\"\u8a08\u753b\u3042\u308a\",\"B\":\"\u8a08\u753b\u3042\u308a\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:job-processors:34\",\"kind\":\"responsibility\",\"name\":\"\u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406)\",\"source\":\"packages/backend/src/queue/processors/CleanChartsProcessorService.ts\",\"line\":47,\"domain\":\"analytics\",\"audit\":{\"A\":\"\u8a08\u753b\u3042\u308a\",\"B\":\"\u8a08\u753b\u3042\u308a\"},\"implementation\":[\"packages/backend-next/src/composition/clean-charts-job.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/modules/chart/clean-charts.ts\",\"packages/backend-next/src/modules/chart/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/database/chart/cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/clean-charts.ts\"],\"verification\":[\"packages/backend-next/test/integration/chart-clean.test.ts\",\"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\"docs/superpowers/compatibility/chart-clean/source-observations.json\",\"docs/superpowers/compatibility/chart-clean/README.md\"],\"evidenceRevision\":\"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\"note\":\"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"},\n"
+        },
+        {
+          "offset": 1286529,
+          "previous": "    {\"name\":\"cleanCharts\",\"pattern\":\"0 0 * * *\",\"line\":65,\"id\":\"schedule:cleanCharts\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"cleanCharts\",\"pattern\":\"0 0 * * *\",\"line\":65,\"id\":\"schedule:cleanCharts\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"kind\":\"schedule\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clean-charts-job.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/modules/chart/clean-charts.ts\",\"packages/backend-next/src/modules/chart/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/database/chart/cleanup.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/clean-charts.ts\"],\"verification\":[\"packages/backend-next/test/integration/chart-clean.test.ts\",\"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\"packages/backend-next/test/processes/chart-clean.test.ts\",\"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\"docs/superpowers/compatibility/chart-clean/source-observations.json\",\"docs/superpowers/compatibility/chart-clean/README.md\"],\"evidenceRevision\":\"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\"note\":\"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousRevision": "c8fa953c1e",
+      "previousSha256": "9d109e90da0d06a209af1c1be698cf8650f0400ae3d50475aac94df759b4f850",
+      "currentSha256": "6846f7eaefd881efdbced0d3c756296f6c8bfc0120fbfe7ccb3d20667ee59fc8",
+      "patches": [
+        {
+          "offset": 600286,
+          "previous": "| cleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u672a\u5b9f\u88c5 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L172)  | \u2014 |\n",
+          "insert": "| cleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u691c\u8a3c\u6839\u62e0\u3042\u308a | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts#L172)  | [clean-charts-job.ts](../../../../packages/backend-next/src/composition/clean-charts-job.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [clean-charts.ts](../../../../packages/backend-next/src/modules/chart/clean-charts.ts) / [public.ts](../../../../packages/backend-next/src/modules/chart/public.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [cleanup.ts](../../../../packages/backend-next/src/platform/database/chart/cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [clean-charts.ts](../../../../packages/backend-next/src/platform/job-queue/clean-charts.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/integration/chart-clean.test.ts) / [remote-note-cleanup.test.ts](../../../../packages/backend-next/test/integration/remote-note-cleanup.test.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/processes/chart-clean.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/chart/clean-charts.test.ts) / [queue-workers.test.ts](../../../../packages/backend-next/test/unit/composition/queue-workers.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/job-queue/clean-charts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/chart-clean/source-probe.mjs) / [source-observations.json](../../../../docs/superpowers/compatibility/chart-clean/source-observations.json) / [README.md](../../../../docs/superpowers/compatibility/chart-clean/README.md) / \u8a3c\u8de1\u53c2\u7167revision: `c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668` |\n"
+        },
+        {
+          "offset": 782811,
+          "previous": "| CleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u672a\u5b9f\u88c5 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanChartsProcessorService.ts#L1)  | \u2014 |\n",
+          "insert": "| CleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u691c\u8a3c\u6839\u62e0\u3042\u308a | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanChartsProcessorService.ts#L1)  | [clean-charts-job.ts](../../../../packages/backend-next/src/composition/clean-charts-job.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [clean-charts.ts](../../../../packages/backend-next/src/modules/chart/clean-charts.ts) / [public.ts](../../../../packages/backend-next/src/modules/chart/public.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [cleanup.ts](../../../../packages/backend-next/src/platform/database/chart/cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [clean-charts.ts](../../../../packages/backend-next/src/platform/job-queue/clean-charts.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/integration/chart-clean.test.ts) / [remote-note-cleanup.test.ts](../../../../packages/backend-next/test/integration/remote-note-cleanup.test.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/processes/chart-clean.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/chart/clean-charts.test.ts) / [queue-workers.test.ts](../../../../packages/backend-next/test/unit/composition/queue-workers.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/job-queue/clean-charts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/chart-clean/source-probe.mjs) / [source-observations.json](../../../../docs/superpowers/compatibility/chart-clean/source-observations.json) / [README.md](../../../../docs/superpowers/compatibility/chart-clean/README.md) / \u8a3c\u8de1\u53c2\u7167revision: `c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668` |\n"
+        },
+        {
+          "offset": 1037588,
+          "previous": "| \u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406) | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u672a\u5b9f\u88c5 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanChartsProcessorService.ts#L47)  | \u2014 |\n",
+          "insert": "| \u30c1\u30e3\u30fc\u30c8\u306e\u5b9a\u671f\u30af\u30ea\u30fc\u30f3(\u53e4\u3044\u7c92\u5ea6\u306e\u6574\u7406) | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u691c\u8a3c\u6839\u62e0\u3042\u308a | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/CleanChartsProcessorService.ts#L47)  | [clean-charts-job.ts](../../../../packages/backend-next/src/composition/clean-charts-job.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [clean-charts.ts](../../../../packages/backend-next/src/modules/chart/clean-charts.ts) / [public.ts](../../../../packages/backend-next/src/modules/chart/public.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [cleanup.ts](../../../../packages/backend-next/src/platform/database/chart/cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [clean-charts.ts](../../../../packages/backend-next/src/platform/job-queue/clean-charts.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/integration/chart-clean.test.ts) / [remote-note-cleanup.test.ts](../../../../packages/backend-next/test/integration/remote-note-cleanup.test.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/processes/chart-clean.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/chart/clean-charts.test.ts) / [queue-workers.test.ts](../../../../packages/backend-next/test/unit/composition/queue-workers.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/job-queue/clean-charts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/chart-clean/source-probe.mjs) / [source-observations.json](../../../../docs/superpowers/compatibility/chart-clean/source-observations.json) / [README.md](../../../../docs/superpowers/compatibility/chart-clean/README.md) / \u8a3c\u8de1\u53c2\u7167revision: `c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668` |\n"
+        },
+        {
+          "offset": 1348200,
+          "previous": "| cleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u672a\u5b9f\u88c5 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L65)  | \u2014 |\n",
+          "insert": "| cleanCharts | [charts\u30fbretention\u30fb\u7d71\u8a08](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | \u691c\u8a3c\u6839\u62e0\u3042\u308a | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L65)  | [clean-charts-job.ts](../../../../packages/backend-next/src/composition/clean-charts-job.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [clean-charts.ts](../../../../packages/backend-next/src/modules/chart/clean-charts.ts) / [public.ts](../../../../packages/backend-next/src/modules/chart/public.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [cleanup.ts](../../../../packages/backend-next/src/platform/database/chart/cleanup.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [clean-charts.ts](../../../../packages/backend-next/src/platform/job-queue/clean-charts.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/integration/chart-clean.test.ts) / [remote-note-cleanup.test.ts](../../../../packages/backend-next/test/integration/remote-note-cleanup.test.ts) / [chart-clean.test.ts](../../../../packages/backend-next/test/processes/chart-clean.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/chart/clean-charts.test.ts) / [queue-workers.test.ts](../../../../packages/backend-next/test/unit/composition/queue-workers.test.ts) / [clean-charts.test.ts](../../../../packages/backend-next/test/unit/job-queue/clean-charts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/chart-clean/source-probe.mjs) / [source-observations.json](../../../../docs/superpowers/compatibility/chart-clean/source-observations.json) / [README.md](../../../../docs/superpowers/compatibility/chart-clean/README.md) / \u8a3c\u8de1\u53c2\u7167revision: `c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousRevision": "c8fa953c1e",
+      "previousSha256": "46031f1a54b1181768b9a91a4ecf26573b1d03f3118d7fa2abb207d03dffa335",
+      "currentSha256": "7814552c8f1ed7fcd059d707d62602abcc703c19f65a878f8b528f3000ae6d90",
+      "patches": [
+        {
+          "offset": 556806,
+          "previous": "",
+          "insert": "    },\n    \"job:packages/backend/src/queue/QueueProcessorService.ts:172\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clean-charts-job.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/modules/chart/clean-charts.ts\",\n        \"packages/backend-next/src/modules/chart/public.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/database/chart/cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/job-queue/clean-charts.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/chart-clean.test.ts\",\n        \"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/chart-clean.test.ts\",\n        \"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\n        \"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\n        \"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\n        \"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\n        \"docs/superpowers/compatibility/chart-clean/source-observations.json\",\n        \"docs/superpowers/compatibility/chart-clean/README.md\"\n      ],\n      \"evidenceRevision\": \"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\n      \"note\": \"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"\n    },\n    \"processor:CleanCharts\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clean-charts-job.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/modules/chart/clean-charts.ts\",\n        \"packages/backend-next/src/modules/chart/public.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/database/chart/cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/job-queue/clean-charts.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/chart-clean.test.ts\",\n        \"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/chart-clean.test.ts\",\n        \"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\n        \"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\n        \"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\n        \"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\n        \"docs/superpowers/compatibility/chart-clean/source-observations.json\",\n        \"docs/superpowers/compatibility/chart-clean/README.md\"\n      ],\n      \"evidenceRevision\": \"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\n      \"note\": \"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"\n    },\n    \"schedule:cleanCharts\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clean-charts-job.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/modules/chart/clean-charts.ts\",\n        \"packages/backend-next/src/modules/chart/public.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/platform/database/chart/cleanup.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/job-queue/clean-charts.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/chart-clean.test.ts\",\n        \"packages/backend-next/test/integration/remote-note-cleanup.test.ts\",\n        \"packages/backend-next/test/processes/chart-clean.test.ts\",\n        \"packages/backend-next/test/unit/chart/clean-charts.test.ts\",\n        \"packages/backend-next/test/unit/composition/queue-workers.test.ts\",\n        \"packages/backend-next/test/unit/job-queue/clean-charts.test.ts\",\n        \"docs/superpowers/compatibility/chart-clean/source-probe.mjs\",\n        \"docs/superpowers/compatibility/chart-clean/source-observations.json\",\n        \"docs/superpowers/compatibility/chart-clean/README.md\"\n      ],\n      \"evidenceRevision\": \"c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668\",\n      \"note\": \"#478\u9650\u5b9a: \u901a\u5e38system\u306ecleanCharts\u3092\u56fa\u5b9a\u672c\u5bb612\u7cfb\u5217\u9806\u3067\u5b9f\u884c\u3002uniqueIncrement\u3092\u6301\u30643\u7cfb\u5217\u306ehour/day\u4e00\u6642\u914d\u5217\u3060\u3051\u3092\u53b3\u5bc624\u201372\u6642\u9593\u7a93\u3067\u7a7a\u306b\u3057\u3001\u4ed69\u7cfb\u5217\u30fb\u6570\u5024\u30fb\u516824\u30c6\u30fc\u30d6\u30eb\u5c65\u6b74\u3092\u4fdd\u6301\u3002source26\u30fbunit289\u30fbPG/Redis33\u30fbprocess5\u3067\u65e7payload/\u672a\u77e5\u5f62\u5f0f\u30fb\u7247\u5074\u5931\u6557/\u81ea\u52d5retry\u30fbSIGTERM sibling\u5f85\u6a5f/\u518d\u8d77\u52d5\u30fb\u540cID scheduler\u66f4\u65b0\u3092\u691c\u8a3c\u3002tick/\u4ed6\u65e7\u5b9a\u7fa9\u6e05\u6383/\u505c\u6b62\u4e0bchecker\u306f\u6b8b\u3057\u3001#478/#200/#114\u5168\u4f53\u3092\u9589\u3058\u306a\u3044\u3002\"\n"
+        }
+      ]
+    },
     "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "b267baaa020c216c67068728323fdc9b25a5f97ede8ba41d0f12b1f18586cbdb",
       "currentSha256": "32de0fe7536735078209eecdee7296198ed2d895bc63d35d49b69a3d9605895d",
       "patches": [
@@ -24,6 +103,7 @@
       ]
     },
     "packages/backend-next/src/modules/chart/public.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "700ae262a77e1ccae4657c1a642e75bda31ca21ba1829ed24f02fd6f1f92d855",
       "currentSha256": "8e87483d77d948f882212624904ee16f649eb6ea42aa51cb08e181ec1f33df1b",
       "patches": [
@@ -35,6 +115,7 @@
       ]
     },
     "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "18878b74ab3a9c8ff0ac98b46ee51b7461cbc538495608a6c05f5bca3a64302d",
       "currentSha256": "00cd3e42df575ecc75739248662fbb2f6b69626bc90e39405398a8b357c7897f",
       "patches": [
@@ -51,6 +132,7 @@
       ]
     },
     "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "10265dbc1ffaa92a1703a0791c4e37c6b29771e30f765fbe334c348248fb8c35",
       "currentSha256": "15c0432bcb1de04d977337250893eae1f7eced94aac1f5d3fc1b2fce483bcd40",
       "patches": [
@@ -72,6 +154,7 @@
       ]
     },
     "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "3a789a348242b80df9c7b1790981eb16432b77e9a6ce959e6aff980d3b0527d6",
       "currentSha256": "c074d6be1b6114b99dfd1ae0d61c43453457728beaa421f9c7391f5a5edcfabb",
       "patches": [
@@ -83,6 +166,7 @@
       ]
     },
     "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousRevision": "c8fa953c1e",
       "previousSha256": "d09844ae467715e8e4108ac5a4d8159a882848e60e6624ffb6c159daa6d9824c",
       "currentSha256": "23ef7f0b2ccf6201cc49827563d2a32814fa67e761174966e6751ea1d1678923",
       "patches": [
@@ -100,6 +184,82 @@
           "offset": 3811,
           "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts']) {\n",
           "insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts']) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/chart-clean.test.ts": {
+      "previousRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "previousSha256": "2d03a641c550b35c1799d09f2d2cabed53933cfb7336e97d256fb6c65a72127e",
+      "currentSha256": "d9a28763bb0b56a90420da0eec806a6d619f815e0c4cd4d22a4c08b5da4505a7",
+      "patches": [
+        {
+          "offset": 1768,
+          "previous": " throw error; \n});\n",
+          "insert": "\t\tthrow error;\n\t});\n"
+        },
+        {
+          "offset": 2880,
+          "previous": "\t\t}\n",
+          "insert": "\t}\n"
+        },
+        {
+          "offset": 2941,
+          "previous": " await stop?.(); \n} finally {\n",
+          "insert": "\t\tawait stop?.();\n\t} finally {\n"
+        },
+        {
+          "offset": 2980,
+          "previous": " await resources?.close(); \n} finally {\n",
+          "insert": "\t\t\tawait resources?.close();\n\t\t} finally {\n"
+        },
+        {
+          "offset": 3672,
+          "previous": " row['unique_temp___' + metric.replaceAll('.', '_')] = []; \n}\n",
+          "insert": "\t\t\t\t\trow['unique_temp___' + metric.replaceAll('.', '_')] = [];\n\t\t\t\t}\n"
+        },
+        {
+          "offset": 4452,
+          "previous": "",
+          "insert": "\texpect(await scheduled.getState()).toBe('delayed');\n\texpect(scheduled.timestamp + scheduled.delay).toBeGreaterThan(now);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/chart-clean.test.ts": {
+      "previousRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "previousSha256": "9db76d021ae2bcb9f406555f2d5aa931954f6282dbbfe54c2a29f9fcdd8c23f5",
+      "currentSha256": "34c4e138f782800debc2f2e0b51910597ff509151de1188249c795eeea957286",
+      "patches": [
+        {
+          "offset": 7059,
+          "previous": " exited = true; \n});\n",
+          "insert": "\t\t\texited = true;\n\t\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/chart/clean-charts.test.ts": {
+      "previousRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "previousSha256": "3c4528e746cfe82c4e29bca27a0088d596398893b023b35af466cc1f4dbca221",
+      "currentSha256": "99a86d0187dc034681c9b5b9e852440ddfd1a339dccc537f9130c5a2491970e8",
+      "patches": [
+        {
+          "offset": 247,
+          "previous": "\n",
+          "insert": ""
+        },
+        {
+          "offset": 1383,
+          "previous": " release = resolve; \n});\n",
+          "insert": "\t\t\trelease = resolve;\n\t\t});\n"
+        },
+        {
+          "offset": 2118,
+          "previous": " release = resolve; \n});\n",
+          "insert": "\t\t\trelease = resolve;\n\t\t});\n"
+        },
+        {
+          "offset": 2285,
+          "previous": " drained = true; \n});\n",
+          "insert": "\t\tdrained = true;\n\t});\n"
         }
       ]
     }

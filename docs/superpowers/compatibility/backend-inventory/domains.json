@@ -7969,6 +7969,84 @@
       ],
       "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
       "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:172": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clean-charts-job.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/modules/chart/clean-charts.ts",
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/chart/cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/job-queue/clean-charts.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chart-clean.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/chart-clean.test.ts",
+        "packages/backend-next/test/unit/chart/clean-charts.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/unit/job-queue/clean-charts.test.ts",
+        "docs/superpowers/compatibility/chart-clean/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-clean/source-observations.json",
+        "docs/superpowers/compatibility/chart-clean/README.md"
+      ],
+      "evidenceRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "note": "#478限定: 通常systemのcleanChartsを固定本家12系列順で実行。uniqueIncrementを持つ3系列のhour/day一時配列だけを厳密24–72時間窓で空にし、他9系列・数値・全24テーブル履歴を保持。source26・unit289・PG/Redis33・process5で旧payload/未知形式・片側失敗/自動retry・SIGTERM sibling待機/再起動・同ID scheduler更新を検証。tick/他旧定義清掃/停止下checkerは残し、#478/#200/#114全体を閉じない。"
+    },
+    "processor:CleanCharts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clean-charts-job.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/modules/chart/clean-charts.ts",
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/chart/cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/job-queue/clean-charts.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chart-clean.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/chart-clean.test.ts",
+        "packages/backend-next/test/unit/chart/clean-charts.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/unit/job-queue/clean-charts.test.ts",
+        "docs/superpowers/compatibility/chart-clean/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-clean/source-observations.json",
+        "docs/superpowers/compatibility/chart-clean/README.md"
+      ],
+      "evidenceRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "note": "#478限定: 通常systemのcleanChartsを固定本家12系列順で実行。uniqueIncrementを持つ3系列のhour/day一時配列だけを厳密24–72時間窓で空にし、他9系列・数値・全24テーブル履歴を保持。source26・unit289・PG/Redis33・process5で旧payload/未知形式・片側失敗/自動retry・SIGTERM sibling待機/再起動・同ID scheduler更新を検証。tick/他旧定義清掃/停止下checkerは残し、#478/#200/#114全体を閉じない。"
+    },
+    "schedule:cleanCharts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clean-charts-job.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/modules/chart/clean-charts.ts",
+        "packages/backend-next/src/modules/chart/public.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/database/chart/cleanup.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/job-queue/clean-charts.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chart-clean.test.ts",
+        "packages/backend-next/test/integration/remote-note-cleanup.test.ts",
+        "packages/backend-next/test/processes/chart-clean.test.ts",
+        "packages/backend-next/test/unit/chart/clean-charts.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/unit/job-queue/clean-charts.test.ts",
+        "docs/superpowers/compatibility/chart-clean/source-probe.mjs",
+        "docs/superpowers/compatibility/chart-clean/source-observations.json",
+        "docs/superpowers/compatibility/chart-clean/README.md"
+      ],
+      "evidenceRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+      "note": "#478限定: 通常systemのcleanChartsを固定本家12系列順で実行。uniqueIncrementを持つ3系列のhour/day一時配列だけを厳密24–72時間窓で空にし、他9系列・数値・全24テーブル履歴を保持。source26・unit289・PG/Redis33・process5で旧payload/未知形式・片側失敗/自動retry・SIGTERM sibling待機/再起動・同ID scheduler更新を検証。tick/他旧定義清掃/停止下checkerは残し、#478/#200/#114全体を閉じない。"
     }
   }
 }
