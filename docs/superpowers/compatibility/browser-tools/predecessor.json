@@ -1,0 +1,87 @@
+{
+  "baseline": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "scope": "#561 /bios and /cli ordinary HTTP; retain exact historical inputs",
+  "files": {
+    "packages/backend-next/src/http/browser-control-api.ts": {
+      "previousSha256": "7108e1efa50fad5263b4124230e82bf1599fe05d90b95d582d54fb10e411615d",
+      "currentSha256": "6f82690384ed4d4ad5a7bbeaea4fdaca2275121548d25c8bb9a1f0edab5372a0",
+      "patches": [
+        {
+          "offset": 303,
+          "previous": "",
+          "insert": ", renderBrowserToolPage"
+        },
+        {
+          "offset": 356,
+          "previous": "",
+          "insert": ".js';\nimport { upstreamRelease } from '../config/upstream-release"
+        },
+        {
+          "offset": 5412,
+          "previous": "",
+          "insert": ", '/bios', '/cli'"
+        },
+        {
+          "offset": 5543,
+          "previous": "",
+          "insert": ");\n\t}\n\tfor (const page of ['bios', 'cli'] as const) {\n\t\tapp.get(`/${page}`, context => context.body(renderBrowserToolPage(page, upstreamRelease.version), 200, { 'Content-Type': 'text/html; charset=utf-8' })"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/web/public.ts": {
+      "previousSha256": "55132f029e59a696592e772839a39868241221394451666999c43c800d6b33d7",
+      "currentSha256": "90be8f67449d4d127e47734210e90ad109ca62215733ca08dc9feb161fc2387f",
+      "patches": [
+        {
+          "offset": 154,
+          "previous": "",
+          "insert": ".js';\nexport { renderBrowserToolPage } from './browser-tools"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "e9fa646174c717ae2164ad32dead2303a7f271ea4cb334ece46c810440ce3efe",
+      "currentSha256": "7cbefa4444e6e503117cd5e035a695666ea4862d97c7f87da718c19ff38cf1b9",
+      "patches": [
+        {
+          "offset": 1092,
+          "previous": "",
+          "insert": "', '/bios', '/cli"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "f86e3d27882b8ca8c68f4619dc6d4b4ee545dc750b4678ab3524d0bd9fbdf3e5",
+      "currentSha256": "5ece0404671e08363554ef88913510607ea8fea81ca1cbdc2e69ad2011b2c733",
+      "patches": [
+        {
+          "offset": 571745,
+          "previous": "",
+          "insert": "    },\n    \"http:packages/backend/src/server/web/ClientServerService.ts:895\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/http/browser-control-api.ts\",\n        \"packages/backend-next/src/modules/web/public.ts\",\n        \"packages/backend-next/src/modules/web/browser-tools.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/browser-tools.test.ts\",\n        \"packages/backend-next/test/helpers/browser-tools-source.ts\",\n        \"docs/superpowers/compatibility/browser-tools/README.md\"\n      ],\n      \"note\": \"#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.\",\n      \"evidenceRevision\": \"ad78b2a8d36302a946bdf02f2a32b91581dc6449\"\n    },\n    \"http:packages/backend/src/server/web/ClientServerService.ts:901\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/http/browser-control-api.ts\",\n        \"packages/backend-next/src/modules/web/public.ts\",\n        \"packages/backend-next/src/modules/web/browser-tools.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/browser-tools.test.ts\",\n        \"packages/backend-next/test/helpers/browser-tools-source.ts\",\n        \"docs/superpowers/compatibility/browser-tools/README.md\"\n      ],\n      \"note\": \"#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.\",\n      \"evidenceRevision\": \"ad78b2a8d36302a946bdf02f2a32b91581dc6449\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "9b9a1359743cbcb991ddaa67ee764e019876e17b5049d9ee9d7cec433fdce7b3",
+      "currentSha256": "bd80b2852855b9d4798ca6b6aec58813b0c3ef085173c04ebf21638bcf4db392",
+      "patches": [
+        {
+          "offset": 564480,
+          "previous": "    {\"id\":\"http:packages/backend/src/server/web/ClientServerService.ts:895\",\"name\":\"GET /bios\",\"method\":\"GET\",\"path\":\"/bios\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/web/ClientServerService.ts\",\"line\":895,\"mount\":\"\",\"kind\":\"http\",\"domain\":\"web\",\"status\":\"not_implemented\"},\n    {\"id\":\"http:packages/backend/src/server/web/ClientServerService.ts:901\",\"name\":\"GET /cli\",\"method\":\"GET\",\"path\":\"/cli\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/web/ClientServerService.ts\",\"line\":901,\"mount\":\"\",\"kind\":\"http\",\"domain\":\"web\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"http:packages/backend/src/server/web/ClientServerService.ts:895\",\"name\":\"GET /bios\",\"method\":\"GET\",\"path\":\"/bios\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/web/ClientServerService.ts\",\"line\":895,\"mount\":\"\",\"kind\":\"http\",\"domain\":\"web\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/http/browser-control-api.ts\",\"packages/backend-next/src/modules/web/public.ts\",\"packages/backend-next/src/modules/web/browser-tools.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/browser-tools.test.ts\",\"packages/backend-next/test/helpers/browser-tools-source.ts\",\"docs/superpowers/compatibility/browser-tools/README.md\"],\"note\":\"#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.\",\"evidenceRevision\":\"ad78b2a8d36302a946bdf02f2a32b91581dc6449\"},\n    {\"id\":\"http:packages/backend/src/server/web/ClientServerService.ts:901\",\"name\":\"GET /cli\",\"method\":\"GET\",\"path\":\"/cli\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/web/ClientServerService.ts\",\"line\":901,\"mount\":\"\",\"kind\":\"http\",\"domain\":\"web\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/http/browser-control-api.ts\",\"packages/backend-next/src/modules/web/public.ts\",\"packages/backend-next/src/modules/web/browser-tools.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/browser-tools.test.ts\",\"packages/backend-next/test/helpers/browser-tools-source.ts\",\"docs/superpowers/compatibility/browser-tools/README.md\"],\"note\":\"#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.\",\"evidenceRevision\":\"ad78b2a8d36302a946bdf02f2a32b91581dc6449\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "d19c5d60c19ccba206c34ba418df8473d6f1e8a7c841c730c0708e6462003d48",
+      "currentSha256": "a4d1ab75959c20605068509eaa01187eeda89c9f964243bbdf6d83964b492452",
+      "patches": [
+        {
+          "offset": 562991,
+          "previous": "| GET /bios | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/web/ClientServerService.ts#L895)  | — |\n| GET /cli | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/web/ClientServerService.ts#L901)  | — |\n",
+          "insert": "| GET /bios | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/web/ClientServerService.ts#L895)  | [browser-control-api.ts](../../../../packages/backend-next/src/http/browser-control-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/web/public.ts) / [browser-tools.ts](../../../../packages/backend-next/src/modules/web/browser-tools.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [browser-tools.test.ts](../../../../packages/backend-next/test/integration/browser-tools.test.ts) / [browser-tools-source.ts](../../../../packages/backend-next/test/helpers/browser-tools-source.ts) / [README.md](../../../../docs/superpowers/compatibility/browser-tools/README.md) / 証跡参照revision: `ad78b2a8d36302a946bdf02f2a32b91581dc6449` |\n| GET /cli | [HTML・feed・preview・公開配布経路](README.md#domain-web) / [#196](https://github.com/tiramiss-community/tiramiss/issues/196) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/web/ClientServerService.ts#L901)  | [browser-control-api.ts](../../../../packages/backend-next/src/http/browser-control-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/web/public.ts) / [browser-tools.ts](../../../../packages/backend-next/src/modules/web/browser-tools.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [browser-tools.test.ts](../../../../packages/backend-next/test/integration/browser-tools.test.ts) / [browser-tools-source.ts](../../../../packages/backend-next/test/helpers/browser-tools-source.ts) / [README.md](../../../../docs/superpowers/compatibility/browser-tools/README.md) / 証跡参照revision: `ad78b2a8d36302a946bdf02f2a32b91581dc6449` |\n"
+        }
+      ]
+    }
+  }
+}

@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { Context } from 'hono';
-import { renderClientErrorPage, renderFlushPage } from '../modules/web/public.js';
+import { renderClientErrorPage, renderFlushPage, renderBrowserToolPage } from '../modules/web/public.js';
+import { upstreamRelease } from '../config/upstream-release.js';
 
 function parserError(context: Context, status: 400 | 413 | 415, code: string, message: string) {
 	const error = status === 400 ? 'Bad Request' : status === 413 ? 'Payload Too Large' : 'Unsupported Media Type';
@@ -104,11 +105,14 @@ export function createBrowserControlApi(options: {
 		}
 		return clearBrowserCache(context);
 	});
-	for (const path of ['/flush', '/streaming']) {
+	for (const path of ['/flush', '/streaming', '/bios', '/cli']) {
 		app.use(path, async (context, next) => {
 			context.header('X-Frame-Options', 'DENY');
 			await next();
 		});
+	}
+	for (const page of ['bios', 'cli'] as const) {
+		app.get(`/${page}`, context => context.body(renderBrowserToolPage(page, upstreamRelease.version), 200, { 'Content-Type': 'text/html; charset=utf-8' }));
 	}
 	app.get('/flush', context => {
 		const origin = context.req.header('origin');

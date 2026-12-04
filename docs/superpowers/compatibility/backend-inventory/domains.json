@@ -8154,6 +8154,38 @@
       ],
       "note": "#451 combined completion of update/delete deadline changes/cancellation, active-state changes, exact reservation identity, full personal/global audit and partial queue/storage failures. Literal pinned service/queue methods over real PG/Redis compared in existing immutable update/delete receipts; current regression runs linked by create receipt. Other moderation and parent #194/#114 remain separate.",
       "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:895": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/browser-control-api.ts",
+        "packages/backend-next/src/modules/web/public.ts",
+        "packages/backend-next/src/modules/web/browser-tools.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/browser-tools.test.ts",
+        "packages/backend-next/test/helpers/browser-tools-source.ts",
+        "docs/superpowers/compatibility/browser-tools/README.md"
+      ],
+      "note": "#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.",
+      "evidenceRevision": "ad78b2a8d36302a946bdf02f2a32b91581dc6449"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:901": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/browser-control-api.ts",
+        "packages/backend-next/src/modules/web/public.ts",
+        "packages/backend-next/src/modules/web/browser-tools.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/browser-tools.test.ts",
+        "packages/backend-next/test/helpers/browser-tools-source.ts",
+        "docs/superpowers/compatibility/browser-tools/README.md"
+      ],
+      "note": "#561 bounded /bios and /cli: ordinary GET/HEAD HTML, fixed upstream version, client DENY header and query/AP Accept behavior; 8 literal-source/listening HTTP comparisons plus 2 linked-asset checks. The two route contracts only; browser interaction/API capabilities, non-GET parser/not-found, general client errors, SPA/embed and /url/fallback precedence remain outside this proof. #561/#563/#196/#114 remain open. Earlier browser-control exclusions are historical.",
+      "evidenceRevision": "ad78b2a8d36302a946bdf02f2a32b91581dc6449"
     }
   }
 }

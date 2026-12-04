@@ -1,0 +1,14 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "bios": {
+      "path": "packages/backend/src/server/web/views/bios.tsx",
+      "sha256": "043479c761117b2a6abf52f330a7fb0d34104ee59e98f393bfdf5116ebeb1ec5"
+    },
+    "cli": {
+      "path": "packages/backend/src/server/web/views/cli.tsx",
+      "sha256": "dd87a14a3f2a932473de3c38d55d1f9ba7432e17b08fe43fbd4bad6dd8a63458"
+    }
+  },
+  "version": "2026.10.1-alpha.0"
+}
