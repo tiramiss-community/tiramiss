@@ -494,6 +494,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			health: health.check,
 			favoriteAchievements,
 			announcementArchives,
+			clearAnnouncementArchive: jobs.clearAnnouncementArchive,
 			noteCharts,
 			actorEmojis,
 			avatarDecorations,

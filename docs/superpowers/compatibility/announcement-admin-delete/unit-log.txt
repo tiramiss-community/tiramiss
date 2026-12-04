@@ -1,0 +1,14 @@
+$ vitest run --config vitest.config.ts test/unit/announcement-admin-delete.test.ts test/unit/announcement-admin-list.test.ts test/unit/announcement-archive.test.ts test/unit/announcements.test.ts test/unit/composition/http-app.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-announcement-delete-dec4/packages/backend-next
+
+
+ Test Files  5 passed (5)
+      Tests  62 passed (62)
+   Start at  13:18:54
+   Duration  7.25s (transform 56%, import 33%, tests 11%, worker 1%)
+
+  Transform  transforming modules took 3.52s · 56% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

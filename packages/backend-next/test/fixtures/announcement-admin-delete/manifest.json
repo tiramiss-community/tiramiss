@@ -1,0 +1,20 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "delete": {
+      "source": "packages/backend/src/server/api/endpoints/admin/announcements/delete.ts",
+      "blob": "6d1e1b0a10e84a99bc03bff27d9ca97fa0df5825",
+      "sha256": "2a10b731ce23bb20bced42f8799bb7f9730d416f5042b79590d51d5c47710417"
+    },
+    "AnnouncementService": {
+      "source": "packages/backend/src/core/AnnouncementService.ts",
+      "blob": "0f84e5f5aff121983bd1e1d3f22995d01df2f70c",
+      "sha256": "366d4647c93f9085f1aa6418589d98eed5dc938a4f1560fe7c7ce34c9c5314ac"
+    },
+    "QueueService": {
+      "source": "packages/backend/src/core/QueueService.ts",
+      "blob": "c09fde4ce26238b4b10a4cde97363597b7a131ce",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+    }
+  }
+}

@@ -7811,6 +7811,70 @@
       ],
       "note": "#451 bounded list slice: normal listening HTTP/PG global/personal active/archived/all, strict expiration, all-reader counts, ID/date pagination, persisted roles/scopes, DB failures/recovery. Pinned literal endpoint/QueryService with real repositories and explicit clock/ID codec; not full upstream server. Unit62, HTTP61 (new27+existing34), build/typecheck/shipping PASS. Create/update/delete, six audit logs, announcementCreated and scheduling changes remain unimplemented; #451/#194/#114 remain open.",
       "evidenceRevision": "09c459794ea9a2b3325a65f778d151663391557c"
+    },
+    "api:admin/announcements/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-delete-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
+    },
+    "moderation-log-type:deleteGlobalAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-delete-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
+    },
+    "moderation-log-type:deleteUserAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-delete-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
+    },
+    "queue-producer:clearAnnouncementArchive": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-delete-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.",
+      "evidenceRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186"
     }
   }
 }

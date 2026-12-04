@@ -1,0 +1,9 @@
+# Webレビュー後のdrain回帰テスト強化
+
+CodeRabbit の追加レビューは、元のFKロック試験が1回のmicrotask待ちだけでdrain未完了を判断していた点を指摘した。製品runtimeは `e517b56cd585a8f8658e0dc3443f40c229cad186` から変更しない。
+
+`moderation_log` だけに SHARE table lock を取り、ROW EXCLUSIVEを要求する監査INSERTだけを止める。認証や他の終了待機処理をブロックしない。PostgreSQLで実際のINSERT lock待機を確認した後、100msの観測区間で通常アプリのdrainが完了しないことを確認し、解放後の完了と監査1行を確認する。SELECT countはSHAREと共存する。
+
+監査のpending待機を一時的に削除したmutationでは `completed` を観測して1件失敗し、正常runtimeへ戻した同じ試験を含むお知らせ周辺93件が成功した。mutationの15件skipは名前で対象1件だけを選んだ結果であり、全件成功記録と混同しない。型検査・shippingと元の証跡検査も再実行する。
+
+元の実測ログ・current-evidenceを上書きせず、追加試験の入力・実測をこのディレクトリへ保存する。変更したテストの元byte列は有限predecessorに記録する。元の全scripts検査にある5件の過去証跡失敗は基点f479b45158でも同じassertion/hashで再現し、この変更では修正しない。
