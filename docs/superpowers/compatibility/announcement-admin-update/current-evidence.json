@@ -1,0 +1,94 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseline": "dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a",
+  "runtimeRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5",
+  "upstreamFullServerMeasured": false,
+  "verificationSnapshot": "Current exact hashes; whitespace-only test cleanup follows runtimeRevision. update-final and unit runs measured the cleaned test files. integration118 preceded only that whitespace cleanup.",
+  "inputs": {
+    "docs/backend-next/backlog.json": "1c4d014260dee5f9d59a621c0bdf2f94f15de5aa62f835af001d5d7126dc0529",
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "cbe5f61b2db7316aafc7609d25f2adaf42348c139e3070e086c521e0d3c70d02",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "d0266efa15ed4566082fc49cd38f52b8433c019bdee690f12bc7c9474f28a443",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "59f01f20a92672f59348a1b54799c9dc281110b9305c1a64307e06d58b904eed",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "0b146d35adb8b5e9362c86640f957caf6f8ae41c1e75806225b6393142bc1db0",
+    "packages/backend-next/src/composition/announcements-http.ts": "25b0014fa964942bd5b069cc967144ff1b797e7a959a95078ecf1178475909cb",
+    "packages/backend-next/src/modules/audit/public.ts": "fa32bafa778a7e7974aa1771aa675b0b7c04c760d217868e670da16e39296f1c",
+    "packages/backend-next/src/platform/connect-resources.ts": "1b760f87782ad5115ef7bc0ca12fa0858508b04704d1ffd77bc019d831dca98a",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "79966703f3dec97599a2a5384711937a0da3b6aa2c69fb6965a7ed3653796cd0",
+    "packages/backend-next/src/modules/announcement/admin-update.ts": "2b3a5bab85a3dea3471f784dc3a438c822c03fa396dc2cfd1c1bfe9489975e71",
+    "packages/backend-next/test/unit/announcement-admin-update.test.ts": "dfbebf72ea6d32664a6f7129a6dbb7441138e56e34a3fd2e28030ad6e7c7c98e",
+    "packages/backend-next/test/integration/announcement-admin-update.test.ts": "d2e9212b8fbef7ed83255deb5245cff3a470b39b2bdca13474d504236e71f01f",
+    "packages/backend-next/test/helpers/announcement-admin-update-source.ts": "63f75f4d660ffdfcf7b21aa0f92a1edd0f90bb006517dc65e0761d14b94f33cf",
+    "docs/superpowers/compatibility/announcement-admin-update/README.md": "90aab548e143372d8d6b69ea6237d6f2c87a919dd9a3650122967da7df6b226f",
+    "docs/superpowers/compatibility/announcement-admin-update/predecessor.json": "b52b3f5e3e0cc4c48f06aa5afd34be820da4c7783f9594b43c5ef43d9ae43f87",
+    "scripts/announcement-admin-update-contract.test.mjs": "9318af63496c6e40321600b6dfd95db8b0e9c5d11b0bf6e217c03b0a1a3fca44",
+    "scripts/compatibility-inputs/announcement-admin-update.json": "a532eeab6bcc7f60cdea292c3d338d5f1c59cbcbcead50d90ef7a2b2ed737120",
+    "packages/backend-next/test/fixtures/announcement-admin-update/update.ts.txt": "5dcad0bf56d392445949d9dd1cf683fc5c8983a6c75a48db5fbf85caeee691b3",
+    "packages/backend-next/test/fixtures/announcement-admin-update/manifest.json": "b90b154f5213c4ddd6a1bffed3bea6da5be22133fe61417c1ded197c514c35b6",
+    "packages/backend-next/test/fixtures/announcement-admin-delete/AnnouncementService.ts.txt": "366d4647c93f9085f1aa6418589d98eed5dc938a4f1560fe7c7ce34c9c5314ac",
+    "packages/backend-next/test/fixtures/announcement-admin-delete/QueueService.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+  },
+  "runs": [
+    {
+      "name": "unit",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/unit-log.txt",
+      "sha256": "7ed5bd0252be5fedcca3b2b4ad44f9571e206f138ec6e50ddc16bbd0b4493111"
+    },
+    {
+      "name": "integration",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/integration-log.txt",
+      "sha256": "2b9e8e2e03154ee912040ea04dc5e7e1559280827fed20906ce764bd8e49a283"
+    },
+    {
+      "name": "update-final",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/update-final-log.txt",
+      "sha256": "f5a025ef48fdfdd5e1e4c565957d7a43894c82fe5c457864f844413b991f680d"
+    },
+    {
+      "name": "build",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/build-log.txt",
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "name": "typecheck",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/typecheck-log.txt",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "shipping",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/shipping-log.txt",
+      "sha256": "69fda46f441c74b9a3e2dc7a745eebd4317c372cfbe3adbcb0bdd0d2096f2e56"
+    },
+    {
+      "name": "inventory",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/inventory-log.txt",
+      "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    }
+  ],
+  "history": [
+    {
+      "name": "red",
+      "result": "FAIL",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/history-red-log.txt",
+      "sha256": "6b9df48c00611194652094ce21a0457bc16da54ad34afc3d2d0dab3cd79c2a5b"
+    },
+    {
+      "name": "first-integration",
+      "result": "FAIL",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/history-first-integration-log.txt",
+      "sha256": "a0bfbef7b89a0ad3914c37990ac6263a93bce58e49d11067ea678c7cd3f5f481"
+    },
+    {
+      "name": "queue-injection",
+      "result": "FAIL",
+      "log": "docs/superpowers/compatibility/announcement-admin-update/history-queue-injection-log.txt",
+      "sha256": "ae7c768bdfabf984efabbcd41bb4cf27925b25a69c161f2c766ead4c427394da"
+    }
+  ]
+}
