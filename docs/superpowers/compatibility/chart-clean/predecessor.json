@@ -1,0 +1,107 @@
+{
+  "baseline": "c8fa953c1e",
+  "scope": "Exact additive chart cleanup component; historical measurements stay historical, no remeasurement claim.",
+  "files": {
+    "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousSha256": "b267baaa020c216c67068728323fdc9b25a5f97ede8ba41d0f12b1f18586cbdb",
+      "currentSha256": "32de0fe7536735078209eecdee7296198ed2d895bc63d35d49b69a3d9605895d",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { createCleanChartsHandler } from './clean-charts-job.js';\nimport { createCleanChartsProcessor } from '../platform/job-queue/clean-charts.js';\n"
+        },
+        {
+          "offset": 4081,
+          "previous": "",
+          "insert": "\t\tconst chartCleanup = createCleanChartsHandler(resources);\n\t\towner.runtime.handle(definitions.cleanCharts, createCleanChartsProcessor(chartCleanup.clean, resources.logger));\n"
+        },
+        {
+          "offset": 4420,
+          "previous": "\t\t\tconst results = await Promise.allSettled([cleanup.idle(), retention.idle()]);\n",
+          "insert": "\t\t\tconst results = await Promise.allSettled([cleanup.idle(), retention.idle(), chartCleanup.idle()]);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/chart/public.ts": {
+      "previousSha256": "700ae262a77e1ccae4657c1a642e75bda31ca21ba1829ed24f02fd6f1f92d855",
+      "currentSha256": "8e87483d77d948f882212624904ee16f649eb6ea42aa51cb08e181ec1f33df1b",
+      "patches": [
+        {
+          "offset": 469,
+          "previous": "",
+          "insert": "export { createChartCleanup } from './clean-charts.js';\nexport type { ChartCleanupInput } from './clean-charts.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "18878b74ab3a9c8ff0ac98b46ee51b7461cbc538495608a6c05f5bca3a64302d",
+      "currentSha256": "00cd3e42df575ecc75739248662fbb2f6b69626bc90e39405398a8b357c7897f",
+      "patches": [
+        {
+          "offset": 792,
+          "previous": "",
+          "insert": "import { CLEAN_CHARTS, cleanChartsSchedule, cleanChartsJob } from './job-queue/clean-charts.js';\n"
+        },
+        {
+          "offset": 14155,
+          "previous": "",
+          "insert": "\t\t\tawait producer.queue(definitions.cleanCharts.options.queue!).upsertJobScheduler(CLEAN_CHARTS, cleanChartsSchedule, cleanChartsJob);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "10265dbc1ffaa92a1703a0791c4e37c6b29771e30f765fbe334c348248fb8c35",
+      "currentSha256": "15c0432bcb1de04d977337250893eae1f7eced94aac1f5d3fc1b2fce483bcd40",
+      "patches": [
+        {
+          "offset": 312,
+          "previous": "",
+          "insert": "import { CLEAN_CHARTS } from './clean-charts.js';\n"
+        },
+        {
+          "offset": 2140,
+          "previous": "",
+          "insert": "\treadonly cleanCharts: JobDefinition<Record<string, unknown>, void>;\n"
+        },
+        {
+          "offset": 4664,
+          "previous": "",
+          "insert": "\t\tcleanCharts: defineJob<Record<string, unknown>, void>(CLEAN_CHARTS, { queue: system }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousSha256": "3a789a348242b80df9c7b1790981eb16432b77e9a6ce959e6aff980d3b0527d6",
+      "currentSha256": "c074d6be1b6114b99dfd1ae0d61c43453457728beaa421f9c7391f5a5edcfabb",
+      "patches": [
+        {
+          "offset": 7669,
+          "previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanRemoteNotes', 'other-owner', 'resyncCharts']);\n",
+          "insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'other-owner', 'resyncCharts']);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "d09844ae467715e8e4108ac5a4d8159a882848e60e6624ffb6c159daa6d9824c",
+      "currentSha256": "23ef7f0b2ccf6201cc49827563d2a32814fa67e761174966e6751ea1d1678923",
+      "patches": [
+        {
+          "offset": 2950,
+          "previous": "test('registers three defaults and five named system handlers before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers three defaults and six named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3603,
+          "previous": "\texpect(handlers.size).toBe(8);\n",
+          "insert": "\texpect(handlers.size).toBe(9);\n"
+        },
+        {
+          "offset": 3811,
+          "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts']) {\n",
+          "insert": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts']) {\n"
+        }
+      ]
+    }
+  }
+}

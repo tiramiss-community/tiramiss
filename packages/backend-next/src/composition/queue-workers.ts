@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createCleanChartsHandler } from './clean-charts-job.js';
+import { createCleanChartsProcessor } from '../platform/job-queue/clean-charts.js';
 import { createRetentionHandler } from './retention-job.js';
 import { createResyncChartsProcessor } from '../platform/job-queue/resync-charts.js';
 import { createRetentionProcessor } from '../platform/job-queue/retention.js';
@@ -81,10 +83,12 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 
 	try {
 		owner.runtime.handle(definitions.resyncCharts, createResyncChartsProcessor(() => resources.noteCharts.resync(), resources.logger));
+		const chartCleanup = createCleanChartsHandler(resources);
+		owner.runtime.handle(definitions.cleanCharts, createCleanChartsProcessor(chartCleanup.clean, resources.logger));
 		const cleanup = createDailyCleanupHandler(resources, config);
 		const retention = createRetentionHandler(resources, config);
 		drains.set('system', async () => {
-			const results = await Promise.allSettled([cleanup.idle(), retention.idle()]);
+			const results = await Promise.allSettled([cleanup.idle(), retention.idle(), chartCleanup.idle()]);
 			const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
 			if (failures.length) {
 				throw new AggregateError(failures, 'System work drain failed');

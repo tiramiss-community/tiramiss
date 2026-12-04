@@ -10,6 +10,7 @@ import { createNoteCharts, createUsersCharts, createChartResync } from '../modul
 import { createAnnouncementArchives } from '../modules/announcement/public.js';
 import { createAnnouncementArchiveStore } from './database/announcement-archive.js';
 import { createNoteChartStore } from './database/chart/store.js';
+import { CLEAN_CHARTS, cleanChartsSchedule, cleanChartsJob } from './job-queue/clean-charts.js';
 import { RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob } from './job-queue/resync-charts.js';
 import { createNoteChartCounts } from './database/note-chart-counts.js';
 import { createUserChartCounts } from './database/user-chart-counts.js';
@@ -311,6 +312,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			await producer.queue(definitions.clean.options.queue!).upsertJobScheduler(CLEAN, dailyCleanupSchedule, dailyCleanupJob);
 			await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
 			await producer.queue(definitions.resyncCharts.options.queue!).upsertJobScheduler(RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob);
+			await producer.queue(definitions.cleanCharts.options.queue!).upsertJobScheduler(CLEAN_CHARTS, cleanChartsSchedule, cleanChartsJob);
 		} catch (error) {
 			if (lostQueue !== undefined) {
 				throw new DiagnosticError('JOB_QUEUE_REDIS_ENDED', { queue: lostQueue });
