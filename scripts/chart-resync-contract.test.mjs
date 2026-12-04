@@ -33,7 +33,7 @@ test('resync measurement retains exact runtime inputs and validation logs', () =
 	const evidence = JSON.parse(read(directory + 'current-evidence.json'));
 	assert.equal(evidence.runtimeRevision, 'ab238cf01abfa1ecf90096b972b087e8c4a14a3e');
 	assert.equal(evidence.productReleaseApproved, false);
-	for (const [path, expected] of Object.entries(evidence.inputs)) {
+	for (const [path, expected] of Object.entries({ ...evidence.inputs, ...evidence.metadataInputs })) {
 		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
 	}
 	assert.deepEqual(evidence.runs.map(run => run.name), ['source', 'build', 'typecheck', 'unit', 'integration', 'process', 'shipping']);
