@@ -1,0 +1,33 @@
+Node v24.17.0; dedicated Compose backend-next-audit-551 (PG57451/Redis58451)
+
+instance-admin source 59 cases --check PASS
+
+
+ RUN  v5.0.3 /tmp/tiramiss-role-dec4/packages/backend-next
+
+
+ Test Files  1 passed (1)
+      Tests  60 passed (60)
+   Start at  09:37:14
+   Duration  676ms (transform 55%, import 41%, tests 3%, worker 1%)
+
+
+
+ RUN  v5.0.3 /tmp/tiramiss-role-dec4/packages/backend-next
+
+(node:71) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:112) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  2 passed (2)
+      Tests  118 passed (118)
+   Start at  09:40:14
+   Duration  13.97s (tests 57%, transform 25%, import 18%)
+
+  Transform  transforming modules took 3.47s · 25% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+
+Production and test TypeScript checks: exit 0 after local backend-upstream tsc + tsc-alias build.

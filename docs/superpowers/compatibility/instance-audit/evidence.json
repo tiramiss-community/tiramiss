@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "issue": 551,
+  "parent": 194,
+  "date": "2026-12-04",
+  "baseline": "e49ae62f7814a6a5dbe20b592d273f54c630a218",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "runtimeChanged": false,
+  "upstreamFullServerMeasured": false,
+  "issueComplete": false,
+  "verifiedIds": [
+    "moderation-log-type:suspendRemoteInstance",
+    "moderation-log-type:unsuspendRemoteInstance",
+    "moderation-log-type:updateRemoteInstanceNote"
+  ],
+  "blockedIds": {
+    "moderation-log-type:createSystemWebhook": {
+      "owner": 350,
+      "reason": "SystemWebhook management API and audit not implemented at baseline"
+    },
+    "moderation-log-type:updateSystemWebhook": {
+      "owner": 350,
+      "reason": "SystemWebhook management API and audit not implemented at baseline"
+    },
+    "moderation-log-type:deleteSystemWebhook": {
+      "owner": 350,
+      "reason": "SystemWebhook management API and audit not implemented at baseline"
+    }
+  },
+  "sourceScope": "Pinned literal endpoint callback/UtilityService.toPuny; repository/audit/metadata doubles and real TypeORM empty-update SQL validation. Recorded expectations replayed over real next HTTP/PG/Redis; generated instance and actor IDs substituted only.",
+  "measurements": [
+    {
+      "command": "UPSTREAM_ROOT=/home/osamu/develop/tiramiss node docs/superpowers/compatibility/remote-user/instance-admin-source-probe.mjs --check",
+      "result": "PASS",
+      "observations": 59
+    },
+    {
+      "command": "node node_modules/vitest/vitest.mjs run --config vitest.config.ts test/unit/federation/instance-admin.test.ts",
+      "cwd": "packages/backend-next",
+      "result": "PASS",
+      "tests": 60
+    },
+    {
+      "command": "BACKEND_NEXT_TEST_DB_PORT=57451 BACKEND_NEXT_TEST_REDIS_PORT=58451 node node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts test/integration/instance-audit.test.ts test/integration/instance-admin.test.ts",
+      "cwd": "packages/backend-next",
+      "result": "PASS",
+      "tests": 118,
+      "newAuditTests": 92,
+      "existingAdminTests": 26,
+      "failures": 0,
+      "skips": 0
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc6 --noEmit -p packages/backend-next/tsconfig.json; node node_modules/typescript/bin/tsc6 --noEmit -p packages/backend-next/tsconfig.test.json",
+      "result": "PASS"
+    }
+  ],
+  "inspectedInputs": {
+    "packages/backend-next/src/modules/federation/instance-admin.ts": "a09a439791365a29a40205210d41043266c8e927a2be94d62a89ef8ee07be9d2",
+    "packages/backend-next/src/composition/instance-admin.ts": "75b24d5ccf7360153f241f028679e7ea40cad06e87db95b5527492a99edcb74f",
+    "packages/backend-next/src/composition/instance-admin-http.ts": "1a80f1c69c4236cad41e3ddce49618741cf2a5e90e8431d08300aeadcec45b82",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+    "packages/backend-next/test/integration/instance-audit.test.ts": "948b90995e945248e136fe883cbf57d59bf0c471d125b0ee001d0bf5e41e084d",
+    "packages/backend-next/test/integration/instance-admin.test.ts": "abc81e7c90e149abf16b62c2c7ba4647ace06a47ab95eab20b0943c75b3f15b0",
+    "packages/backend-next/test/unit/federation/instance-admin.test.ts": "263a57a6d88d0881c569cca98dea6ad00eb4a7c1e6064d12fc902ace34cb498a",
+    "docs/superpowers/compatibility/remote-user/instance-admin-source-probe.mjs": "bdcbe67058c21eefddeb35f6f3892b9e6fc64b66f8fbc463efed80d8b58314c3",
+    "docs/superpowers/compatibility/remote-user/instance-admin-observations.json": "9b55fbd4029dd9d6a2b88da3221702ef72f458ce583af4433279eeb4c9d3bea2"
+  },
+  "artifacts": {
+    "docs/superpowers/compatibility/instance-audit/verification.txt": "c3213139751c0c4cf6ec2d470a561f197f9f43b8c09a12b304de546375696408"
+  }
+}
