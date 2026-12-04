@@ -77,7 +77,7 @@ export async function listenHttp(app: Hono, config: RuntimeConfig['http']): Prom
 
 	try {
 		if (config.socket && config.chmodSocket) {
-			await chmod(config.socket, parseInt(config.chmodSocket, 8));
+			await chmod(config.socket, config.chmodSocket);
 		}
 	} catch (error) {
 		await closeHttp(server);

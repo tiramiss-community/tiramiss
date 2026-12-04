@@ -1,0 +1,17 @@
+{
+  "issue": 565,
+  "baseRevision": "dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a",
+  "files": {
+    "packages/backend-next/src/processes/http.ts": {
+      "previousSha256": "f88db8189b75bef8ba2452317dc35b0761bcd7edb11e5ec54e0d627665897a15",
+      "currentSha256": "8c9e6bf8869fe4d281e878af778ed5e794c15183d567d2eb3b6f914ad1cf3b42",
+      "patches": [
+        {
+          "offset": 2558,
+          "previous": "await chmod(config.socket, parseInt(config.chmodSocket, 8));",
+          "insert": "await chmod(config.socket, config.chmodSocket);"
+        }
+      ]
+    }
+  }
+}
