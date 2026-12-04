@@ -1,0 +1,45 @@
+{
+  "baseline": "36b882be4b468cf1fb8358665388034568ec9c36",
+  "scope": "CI test-only scheduler ownership correction; payload/source observations and original measurements remain unchanged.",
+  "files": {
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousRevision": "36b882be4b468cf1fb8358665388034568ec9c36",
+      "previousSha256": "c074d6be1b6114b99dfd1ae0d61c43453457728beaa421f9c7391f5a5edcfabb",
+      "currentSha256": "b8da00366c598e5ffe0a7eb68e660e86fad68f72cbe30229b26ea8e5be5129ba",
+      "patches": [
+        {
+          "offset": 6750,
+          "previous": "",
+          "insert": "test('normal startup preserves current scheduler keys owned by other handlers and removes obsolete keys', async () => {\n\tawait prepare({ id: 'scheduler-ownership', notes: [] });\n\tawait queue.upsertJobScheduler('tickCharts', { pattern: '55 * * * *' }, { name: 'tickCharts', data: {} });\n\tconst otherCurrent = (await queue.getJobSchedulers()).find(row => row.key === 'tickCharts');\n\tawait queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'cleanRemoteNotes' });\n\tconst resources = await connectResources(database.config, logger);\n\ttry {\n\t\tconst schedulers = await queue.getJobSchedulers();\n\t\texpect(schedulers.find(row => row.key === 'tickCharts')).toEqual(otherCurrent);\n\t\texpect(schedulers.find(row => row.key === 'other-owner')).toBeUndefined();\n\t} finally {\n\t\tawait resources.close();\n\t\tawait queue.removeJobScheduler('tickCharts');\n\t}\n});\n\n"
+        },
+        {
+          "offset": 7893,
+          "previous": "\tawait queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'other-owner' });\n",
+          "insert": ""
+        },
+        {
+          "offset": 8437,
+          "previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'other-owner', 'resyncCharts']);\n\t\tawait queue.removeJobScheduler('other-owner');\n",
+          "insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'resyncCharts']);\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/remote-note-cleanup/README.md": {
+      "previousRevision": "36b882be4b468cf1fb8358665388034568ec9c36",
+      "previousSha256": "0e1ba55b46f1ae5b8c74c92a142e8f83ecedcbc2bd58c5a501b97e09b68bd290",
+      "currentSha256": "ab08c2a8cd5e010a5ee4df268946a91091a29ff0ab6ec0637534cf5eb9949bdd",
+      "patches": [
+        {
+          "offset": 220,
+          "previous": "各 HTTP / worker 子の通常資源起動で system queue に `cleanRemoteNotes` / `0 4 * * *` / `immediately:false` を冪等登録する。タイムゾーンを追加せず、本家同様に BullMQ の既定に従う。他所有者の scheduler を削除せず、既存 `archiveAnnouncement` と3業務 queue を維持する。system worker は既定 concurrency 1、limiter なし。成功・失敗を7日間保持し、attempts は追加しない。新しい scheduler payload は `{ schemaVersion: 1 }` を保存し、固定本家由来の保存済み `{}` も受け入れる。管理 retry と BullMQ の指定済み attempts は既存の規則を維持する。未実装 system 名をデフォルト handler で成功させない。\n",
+          "insert": "各 HTTP / worker 子の通常資源起動で system queue に `cleanRemoteNotes` / `0 4 * * *` / `immediately:false` を冪等登録する。タイムゾーンを追加せず、本家同様に BullMQ の既定に従う。現行の本家9キーに属する他所有者の scheduler と、既存 `archiveAnnouncement`・3業務 queue を維持する。#478 / PR #706 で通常起動の旧定義清掃を接続したため、9キー以外の system scheduler は削除する。system worker は既定 concurrency 1、limiter なし。成功・失敗を7日間保持し、attempts は追加しない。新しい scheduler payload は `{ schemaVersion: 1 }` を保存し、固定本家由来の保存済み `{}` も受け入れる。管理 retry と BullMQ の指定済み attempts は既存の規則を維持する。未実装 system 名をデフォルト handler で成功させない。\n"
+        },
+        {
+          "offset": 8625,
+          "previous": "",
+          "insert": "\n## PR #706 の scheduler 試験補正\n\n旧integrationはcleanRemoteNotes単独登録時に、任意の `other-owner` キーを保持する期待を置いていた。#478の本家相当の旧定義清掃を全通常起動へ接続した後は、このキーが廃止対象になる。payload/worker試験から旧キーfixtureを分離し、別の通常起動試験で現行 `tickCharts` の完全保持と、現行job名を持つ旧 `other-owner` キーの削除を確認する。過去の観測・実測は当時の限定範囲として保持し、[今回の失敗再現と実PG/Redis検証](../chart-schedulers/ci-validation.json)を別記する。\n"
+        }
+      ]
+    }
+  }
+}

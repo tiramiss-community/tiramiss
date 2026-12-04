@@ -1,0 +1,216 @@
+{
+	"upstream": {
+		"revision": "8e07cf085adf7009583d234a208e30436f020e26",
+		"path": "packages/backend/src/core/QueueService.ts",
+		"sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+	},
+	"upserts": [
+		{
+			"key": "tickCharts",
+			"schedule": {
+				"pattern": "55 * * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "tickCharts",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "resyncCharts",
+			"schedule": {
+				"pattern": "0 0 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "resyncCharts",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "cleanCharts",
+			"schedule": {
+				"pattern": "0 0 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "cleanCharts",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "aggregateRetention",
+			"schedule": {
+				"pattern": "0 0 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "aggregateRetention",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "clean",
+			"schedule": {
+				"pattern": "0 0 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "clean",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "checkExpiredMutings",
+			"schedule": {
+				"pattern": "*/5 * * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "checkExpiredMutings",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "bakeBufferedReactions",
+			"schedule": {
+				"pattern": "0 0 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "bakeBufferedReactions",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "checkModeratorsActivity",
+			"schedule": {
+				"pattern": "30 * * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "checkModeratorsActivity",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		},
+		{
+			"key": "cleanRemoteNotes",
+			"schedule": {
+				"pattern": "0 4 * * *",
+				"immediately": false
+			},
+			"template": {
+				"name": "cleanRemoteNotes",
+				"opts": {
+					"removeOnComplete": {
+						"age": 604800
+					},
+					"removeOnFail": {
+						"age": 604800
+					}
+				}
+			}
+		}
+	],
+	"fixture": [
+		{
+			"key": "tickCharts",
+			"name": "old-name"
+		},
+		{
+			"key": "resyncCharts",
+			"name": "old-name"
+		},
+		{
+			"key": "cleanCharts",
+			"name": "old-name"
+		},
+		{
+			"key": "aggregateRetention",
+			"name": "old-name"
+		},
+		{
+			"key": "clean",
+			"name": "old-name"
+		},
+		{
+			"key": "checkExpiredMutings",
+			"name": "old-name"
+		},
+		{
+			"key": "bakeBufferedReactions",
+			"name": "old-name"
+		},
+		{
+			"key": "checkModeratorsActivity",
+			"name": "old-name"
+		},
+		{
+			"key": "cleanRemoteNotes",
+			"name": "old-name"
+		},
+		{
+			"key": "old-chart-key",
+			"name": "cleanCharts"
+		}
+	],
+	"removed": [
+		"old-chart-key"
+	]
+}
