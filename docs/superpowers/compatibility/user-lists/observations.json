@@ -1,0 +1,474 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/create.ts",
+      "gitBlob": "7daf05ba4eceb7e61b59a477d35eb65537589762",
+      "sha256": "cae6829ef358c9554c18a6f30432bad65deecd293bdf2affcb7c04582b4bbaca"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/update.ts",
+      "gitBlob": "a38f84d7b0cc5b58b7a1f0ea69033e5be0ff0482",
+      "sha256": "5a2af0ba0575e05eb20d7256ddbd6b8410fd94866bdf6a46fa14eedf573a77a0"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/delete.ts",
+      "gitBlob": "dc0d28a0eb3f13dac8b70cf07770b4bc7ba32b9e",
+      "sha256": "1b5526781778615af92f9f0f6f2a8b8697207713f813791d982792663c205ed1"
+    },
+    {
+      "path": "packages/backend/src/core/entities/UserListEntityService.ts",
+      "gitBlob": "b77249c5cb72c5a1622e057e02becc804c8571db",
+      "sha256": "1a041d049e96134607a59ef34bda4b9539133972ca76a7d0faa127f68569c5d9"
+    },
+    {
+      "path": "packages/backend/src/models/_.ts",
+      "gitBlob": "c4528e3a7731c98e90d99e9ed5f1a3a78523263b",
+      "sha256": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "gitBlob": "986949f1f21b0ee12eeaf609a3079f12016466a8",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    },
+    {
+      "path": "packages/backend/src/models/UserList.ts",
+      "gitBlob": "05fd833b6fe92dc7bc9405a34a83fa33d528e0ce",
+      "sha256": "fef1a7b39a43d16c2637cedc0e8e87bfc9a63c8108bf309130e4fffb94506fcd"
+    },
+    {
+      "path": "packages/backend/src/models/UserListMembership.ts",
+      "gitBlob": "1a2b3fffc1550360cadd42a7c468d400f4da86a9",
+      "sha256": "02f537c794940fb5f2a24da83886e9cfde6cd2732c0dc77cd3153aa9fda646cc"
+    }
+  ],
+  "corpusSha256": "d0a6eafb15e735b565e0bb0a610879f27062ddca547a58afe9a87af66cef7521",
+  "doubles": [
+    "Repository operations use in-memory rows; schema defaults and cascade are explicit doubles.",
+    "RoleService returns the per-case userListLimit; IdService.parse uses fixed epoch plus base36 ID prefix.",
+    "Full Nest HTTP, PostgreSQL, cache and role evaluation are not executed by this source probe."
+  ],
+  "access": {
+    "create": {
+      "requireCredential": true,
+      "kind": "write:account",
+      "prohibitMoved": true
+    },
+    "update": {
+      "requireCredential": true,
+      "kind": "write:account",
+      "prohibitMoved": false
+    },
+    "delete": {
+      "requireCredential": true,
+      "kind": "write:account",
+      "prohibitMoved": false
+    }
+  },
+  "cases": [
+    {
+      "id": "create",
+      "result": {
+        "id": "0000000200000001",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "friends",
+        "userIds": [],
+        "isPublic": false
+      },
+      "rows": [
+        {
+          "id": "0000000200000001",
+          "userId": "alice",
+          "name": "friends",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "create-space",
+      "result": {
+        "id": "0000000200000001",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": " ",
+        "userIds": [],
+        "isPublic": false
+      },
+      "rows": [
+        {
+          "id": "0000000200000001",
+          "userId": "alice",
+          "name": " ",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "create-max",
+      "result": {
+        "id": "0000000200000001",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "userIds": [],
+        "isPublic": false
+      },
+      "rows": [
+        {
+          "id": "0000000200000001",
+          "userId": "alice",
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "create-empty",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "create-long",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "create-limit",
+      "error": {
+        "code": "TOO_MANY_USERLISTS",
+        "id": "0cf21a28-7715-4f39-a20d-777bfdb8d138"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "create-foreign-not-counted",
+      "result": {
+        "id": "0000000200000001",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "friends",
+        "userIds": [],
+        "isPublic": false
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        },
+        {
+          "id": "0000000200000001",
+          "userId": "alice",
+          "name": "friends",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "create-zero-limit",
+      "error": {
+        "code": "TOO_MANY_USERLISTS",
+        "id": "0cf21a28-7715-4f39-a20d-777bfdb8d138"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "create-fail",
+      "error": {
+        "message": "insert unavailable"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "update-rename",
+      "result": {
+        "id": "0000000100000001",
+        "createdAt": "2000-01-01T00:00:00.001Z",
+        "name": "renamed",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": false
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "renamed",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-publish",
+      "result": {
+        "id": "0000000100000001",
+        "createdAt": "2000-01-01T00:00:00.001Z",
+        "name": "old",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": true
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-both",
+      "result": {
+        "id": "0000000100000001",
+        "createdAt": "2000-01-01T00:00:00.001Z",
+        "name": "new",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "new",
+          "isPublic": true
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-noop",
+      "error": {
+        "message": "Cannot perform update query because update values are not defined. Call \"qb.set(...)\" method to specify updated values."
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-empty",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-long",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-bad-public",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "0000000100000001",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "update-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "796666fe-3dff-4d39-becb-8a5932c1d5b7"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "update-foreign",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "796666fe-3dff-4d39-becb-8a5932c1d5b7"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "update-invalid-id",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "update-fail",
+      "error": {
+        "message": "update unavailable"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "delete-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "78436795-db79-42f5-b1e2-55ea2cf19166"
+      },
+      "rows": [],
+      "memberships": []
+    },
+    {
+      "id": "delete-foreign",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "78436795-db79-42f5-b1e2-55ea2cf19166"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "bob",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "delete-invalid-id",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "delete-fail",
+      "error": {
+        "message": "delete unavailable"
+      },
+      "rows": [
+        {
+          "id": "0000000100000001",
+          "userId": "alice",
+          "name": "old",
+          "isPublic": false
+        }
+      ],
+      "memberships": []
+    },
+    {
+      "id": "delete",
+      "rows": [],
+      "memberships": []
+    }
+  ]
+}

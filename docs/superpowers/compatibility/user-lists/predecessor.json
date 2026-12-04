@@ -1,0 +1,38 @@
+{
+  "baseline": "43876fca66",
+  "scope": "#309 create/update/delete HTTP registration and route assertions only",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "889962a8530dc33c3aa5f23994491cf0f73c41525803d6b0013b8a5940dc96d9",
+      "currentSha256": "1dd2254c4f26178ee27aa125d0443ee8a33fb510d5999b587d7b763c1c8f9204",
+      "patches": [
+        {
+          "offset": 2176,
+          "previous": "",
+          "insert": "-http.js';\nimport { createUserListsHttp } from './user-lists"
+        },
+        {
+          "offset": 5940,
+          "previous": "",
+          "insert": "UserListsHttp(resources, config))\n\t\t.route('/', create"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "7cbefa4444e6e503117cd5e035a695666ea4862d97c7f87da718c19ff38cf1b9",
+      "currentSha256": "3a65e866900dc3c84c1cc201f98fa31bda25cfe544b1d17089260800dd10380a",
+      "patches": [
+        {
+          "offset": 1801,
+          "previous": "",
+          "insert": "', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete"
+        },
+        {
+          "offset": 5488,
+          "previous": "",
+          "insert": "\n\t\t'users/lists/create', 'users/lists/update', 'users/lists/delete',"
+        }
+      ]
+    }
+  }
+}
