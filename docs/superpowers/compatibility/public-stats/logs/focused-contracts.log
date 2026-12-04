@@ -1,0 +1,29 @@
+✔ API registry uses exported names and ignores nearby tests and comments (6.934187ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.481768ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (6.500156ms)
+✔ switch inventory includes stream command aliases and relationship actions (0.996684ms)
+✔ HTTP route constants resolve only explicit string declarations (1.16322ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (1.631541ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.336979ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.571036ms)
+✔ verified or partial status requires existing implementation and test evidence (0.360797ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.327203ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.469711ms)
+✔ database compatibility changes preserve exact historical inputs without accepting unmeasured drift (21.175373ms)
+✔ measured replica input preserves its exact predecessor while fresh drift remains visible (0.86806ms)
+✔ measured post-save and failed-initialization fixes preserve exact predecessors without accepting later drift (3.083866ms)
+✔ per-query primary reads and initialization ownership keep exact prior inputs and reject future drift (1.557293ms)
+✔ slow-query diagnostic wiring retains exact prior inputs without hiding further drift (3.369842ms)
+✔ independently measured transitions reconstruct the common input and each included component (4.028411ms)
+✔ unrecorded changes remain visible on individual and combined results (0.790287ms)
+✔ historical readers retain the text representation for UTF-8 inputs (0.963115ms)
+✔ a recorded shortcut across merge bases preserves the intermediate measured input (0.714719ms)
+✔ repeated repository projections isolate returned buffers and still hash changed input bytes (49.792355ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.375351

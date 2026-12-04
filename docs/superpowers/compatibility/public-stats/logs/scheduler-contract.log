@@ -1,0 +1,12 @@
+✔ scheduler cleanup preserves exact historical component inputs and rejects unrecorded drift (43.567677ms)
+✔ scheduler evidence binds measured runtime inputs and successful logs without changing release approval (2.635364ms)
+✔ CI scheduler expectation changes preserve historical test inputs and reject unrecorded drift (0.796781ms)
+✔ CI follow-up binds the original failure, fresh real dependency run and unchanged runtime (1.062397ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.444836
