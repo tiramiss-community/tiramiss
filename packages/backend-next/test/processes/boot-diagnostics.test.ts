@@ -54,7 +54,15 @@ test.each(['supervisor', 'http', 'worker'])('%s logs boot facts once, before dep
 	expect(boot.map(record => record.event)).toEqual(['boot.environment', 'boot.machine.hostname', 'boot.machine.platform', 'boot.machine.resources', 'boot.nodejs']);
 	expect(boot.every(record => record.process === entry && typeof record.pid === 'number')).toBe(true);
 	expect(result.stdout).not.toMatch(/private-(password|redis|environment)-578/);
-	expect(result.records.some(record => record.event === 'startup.failed')).toBe(true);
+	const startupFailures = result.records.filter(record => record.event === 'startup.failed');
+	if (entry === 'supervisor') {
+		expect(boot.filter(record => ['http', 'worker'].includes(String(record.process)))).toEqual([]);
+		const childFailures = startupFailures.filter(record => ['http', 'worker'].includes(String(record.process)));
+		expect(childFailures.length).toBeGreaterThan(0);
+		expect(childFailures.every(record => record.pid !== boot[0].pid)).toBe(true);
+	} else {
+		expect(startupFailures.some(record => record.process === entry && record.pid === boot[0].pid)).toBe(true);
+	}
 });
 
 test('boot domains control output independently of the process domain', async () => {

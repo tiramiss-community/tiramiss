@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { logBootDiagnostics } from '../../src/platform/boot-diagnostics.js';
 import type { LoggingConfig } from '../../src/config/logging.js';
 
@@ -58,9 +58,33 @@ test('verbose reveals machine diagnostics but cannot override a disabled domain'
 	expect(capture({ NODE_ENV: 'production', MK_VERBOSE: '1' }, { domains: { 'core.boot.machine': 'off' } }).filter(record => record.level === 'debug')).toEqual([]);
 });
 
-test('suppressed machine diagnostics do not collect hostname, CPU or memory facts', () => {
+function failingMachineReads() {
 	const unavailable = () => {
-		throw new Error('suppressed machine facts must not be sampled');
+		throw new Error('private-machine-read-failure');
 	};
-	expect(() => logBootDiagnostics('http', undefined, { environment: { NODE_ENV: 'production' }, sink: () => {}, machine: { ...machine, hostname: unavailable, cpus: unavailable, totalmem: unavailable, freemem: unavailable } })).not.toThrow();
+	return { hostname: vi.fn(unavailable), cpus: vi.fn(unavailable), totalmem: vi.fn(unavailable), freemem: vi.fn(unavailable) };
+}
+
+test('suppressed machine diagnostics do not collect hostname, CPU or memory facts', () => {
+	const reads = failingMachineReads();
+	logBootDiagnostics('http', undefined, { environment: { NODE_ENV: 'production' }, sink: () => {}, machine: { ...machine, ...reads } });
+	for (const read of Object.values(reads)) {
+		expect(read).toHaveBeenCalledTimes(0);
+	}
+});
+
+test('verbose machine getter failures are contained and subsequent diagnostics continue', () => {
+	const reads = failingMachineReads();
+	const lines: string[] = [];
+	logBootDiagnostics('http', undefined, { environment: { NODE_ENV: 'production', MK_VERBOSE: '1' }, sink: line => lines.push(line), machine: { ...machine, ...reads } });
+	for (const read of Object.values(reads)) {
+		expect(read).toHaveBeenCalledTimes(1);
+	}
+
+	const records = lines.map(line => JSON.parse(line));
+	expect(records.map(record => record.event)).toEqual(['boot.environment', 'boot.machine.hostname', 'boot.machine.platform', 'boot.machine.resources', 'boot.nodejs']);
+	expect(records[1].hostname).toBe('[Unsupported]: property access failed');
+	expect(records[3]).toMatchObject({ cpuCores: '[Unsupported]: property access failed', totalMemoryGiB: '[Unsupported]: property access failed', availableMemoryGiB: '[Unsupported]: property access failed' });
+	expect(records.at(-1)).toMatchObject({ event: 'boot.nodejs', version: machine.version });
+	expect(lines.join('\n')).not.toContain('private-machine-read-failure');
 });

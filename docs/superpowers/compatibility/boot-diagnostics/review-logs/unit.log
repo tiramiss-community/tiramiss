@@ -1,0 +1,9 @@
+
+ RUN  v5.0.3 /tmp/tira-578-dec4c/packages/backend-next
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  21:24:02
+   Duration  666ms (tests 74%, transform 16%, import 8%, worker 2%)
+

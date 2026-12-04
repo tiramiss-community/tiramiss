@@ -8,6 +8,14 @@ Refs #578 / #138 / #135。fork基点は `43876fca667d36f63141dbf706298338355447a
 
 本家と同じ `core.boot.env` / `core.boot.machine` / `core.boot.nodejs` domainで閾値を選び、既存 `process` / `pid` は実際のSupervisor/HTTP/workerを維持する。JSON/pretty・quiet/test・verbose・production・off・長大値/秘密除去は共通loggerを使う。全環境変数・設定・認証情報を列挙せず、NODE_ENVと固定されたOS情報だけを記録する。機械情報の取得はdebug出力時まで遅らせる。
 
+非production（NODE_ENV未設定・空文字・development等）の既定閾値は、本家に合わせてdebugである。そのためMK_VERBOSE未指定でもhostname・platform・CPU数・メモリ量が記録される意図した動作。productionの既定閾値はinfoなのでマシン情報を出さない。testとMK_QUIETは全診断を抑制する。環境にかかわらずマシン情報だけを抑制するには次を指定する。このdomainのoffはMK_VERBOSEでも維持される。
+
+```yaml
+logging:
+  domains:
+    core.boot.machine: off
+```
+
 本家の文面は構造化eventと属性へ変換する。`boot.environment` の `environment: null` が未設定、空文字は空文字のまま。2警告は `boot.environment.not_production` と `boot.environment.production_warning`。マシン情報は `boot.machine.hostname/platform/resources`、Node versionは `boot.nodejs`。`core.boot.machine: off` はverboseでも出力しない。既存process domainと同様、core.boot階層は他domainから独立して閾値を選ぶ。
 
 `source/` は固定本家の変更しないファイル全体。`reference.cjs` はTypeScript ASTから3つの関数を抜き出し、明示したlogger・OS・process doubleで実行する。保存した5環境の観測と新実装の事実・レベル・domainを比較する。既存の閾値試験が本家LogManagerのフィルタを別に検証する。これは本家full server/DBでの起動比較ではない。
@@ -17,3 +25,5 @@ Refs #578 / #138 / #135。fork基点は `43876fca667d36f63141dbf706298338355447a
 [検証結果](verification.md)。既存receiptは書き換えず、既存5ファイルの今回の正確な差分を `predecessor.json` と `scripts/compatibility-inputs/boot-diagnostics.json` へ登録する。未知の追加変更は復元しない。先行stdout待機のcontractも既存投影を通して歴史的入力を検査する。
 
 本家greet（welcome/version/ロゴ/寄付案内）、config成功・初期化/modeの案内、未処理拒否/例外、API/client/chart domainやlogging全体の残比較は#578に残る。既存JSON既定/無色pretty/process識別の差異・既存担当・正式な対応順は変更しない。
+
+PR #709のレビュー対応による試験補強と新測定は [review-followup.md](review-followup.md) に分ける。上記の初回receiptと保存ログは当時の測定のまま保持する。
