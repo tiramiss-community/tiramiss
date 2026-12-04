@@ -1,0 +1,83 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseline": "c8fa953c1e9934d7e78290d266e81563c3ab099c",
+  "runtimeRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2",
+  "upstreamFullServerMeasured": false,
+  "verificationSnapshot": "Production runtime and original tests from runtimeRevision. Helper indentation-only correction follows it; integration-helper-final40 measures the current helper. Full unit7374+optional skip1, near79, and combined integration158 preceded only that helper whitespace correction. Initial route-registration assertion failure fixed before successful reruns. Exact current input hashes are retained.",
+  "inputs": {
+    "docs/backend-next/backlog.json": "363958278c8ed6490c28c01bbb39b3ba5cc26b7ac87bc3a9daf77478a9b21234",
+    "docs/superpowers/compatibility/announcement-admin-create/README.md": "47e728c82e755a04e5842034ee603e4839ef0d70984fbeab1678910e1960a6c8",
+    "docs/superpowers/compatibility/announcement-admin-create/predecessor.json": "400fbb8d4652ee184e97e2a0c5fe2a28805d6a9b12f8083ef75a36c57c74a62e",
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "14a94e8a48758f0d7d4982bd68c6cd40ee6d5b39dd92673b9c69e1dc80f64f3e",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "bff91ac449daef58c3c4283ccec4d681b5af8e95f189447522f143261ac42b0b",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "327b1855c61f03d4b0209148c2a49c69c1e5d378bb08ace3be311c4093fab4f2",
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "7af10d380ff630721c2d42b383aa8d8d9c21df0b79bcd62f5b9cdcce82eb2a29",
+    "packages/backend-next/src/composition/announcements-http.ts": "7a01937e596f2bb4be6660cc04b70d7d164d64fbc0603ec7d737f4cb0200fcf1",
+    "packages/backend-next/src/modules/announcement/admin-create.ts": "ca507d20ccc441fc4c0915191dc4485b8334ad29eb45e7f9a809a74824b3f690",
+    "packages/backend-next/src/modules/audit/public.ts": "b4928166bb8be6d5ef72e46d6ead1876466a41fcc90d936a4de53e24ff81f7ee",
+    "packages/backend-next/src/platform/posting-stream.ts": "30a832e13fd2b205cc219db9a82b1c481a017e647be2e2eeb5368d3a614ef23c",
+    "packages/backend-next/test/fixtures/ad-admin/miRepository.ts.txt": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26",
+    "packages/backend-next/test/fixtures/announcement-admin-create/AnnouncementEntityService.ts.txt": "cbc6c59ad90de592806bf03bb17c6937c01923b97f5d0741931c3e2f67d827db",
+    "packages/backend-next/test/fixtures/announcement-admin-create/GlobalEventService.ts.txt": "4cca6fcbc95dcc3b61c5ca8ab440ae6a0a302776f8ea44fef33dfdb43245bae8",
+    "packages/backend-next/test/fixtures/announcement-admin-create/create.ts.txt": "1dab547507976d62c9c2b2278f514a721e627c5ef2790acd81db77891fba8ca8",
+    "packages/backend-next/test/fixtures/announcement-admin-create/manifest.json": "12cf5546056b1671de63d4c71e7a3cf2a7a09cd6b3f572ff5f7e6c3e60f6e2e9",
+    "packages/backend-next/test/fixtures/announcement-admin-delete/AnnouncementService.ts.txt": "366d4647c93f9085f1aa6418589d98eed5dc938a4f1560fe7c7ce34c9c5314ac",
+    "packages/backend-next/test/fixtures/announcement-admin-delete/QueueService.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+    "packages/backend-next/test/helpers/announcement-admin-create-source.ts": "f72ee4d6f02e43dacbfbaa96453e3095f803de109f370044550fbe493d8fac6e",
+    "packages/backend-next/test/integration/announcement-admin-create.test.ts": "d8d2b3135e17c87e086d622b774a323fdcb81e8df7fe1b6745ec6cefa12e5a69",
+    "packages/backend-next/test/unit/announcement-admin-create.test.ts": "ed78a33f4640becefaa60c25ce691cc3f44317b9c26f4de1c75cc6b6e333c70d",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "e9fa646174c717ae2164ad32dead2303a7f271ea4cb334ece46c810440ce3efe",
+    "scripts/announcement-admin-create-contract.test.mjs": "0114379070cd69bacc3d118ef40da40a3bdad2a5db2c8f4c1e0008dbcedef416",
+    "scripts/compatibility-inputs/announcement-admin-create.json": "c245be9b9c9f53f3c9c222415529fe73f01212a31406d6e5e77b4d2ac9816765"
+  },
+  "runs": [
+    {
+      "name": "unit-all",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/unit-all-log.txt",
+      "sha256": "9642efd76011f2b55e1d71e8885afa99c0f647dff8b6b6a0ecb0d15f0c0f827b"
+    },
+    {
+      "name": "unit-near",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/unit-near-log.txt",
+      "sha256": "29a6b172db046d49ebd2949032e1213e3c1a688c5d1010d8a947ec3ca41d5a77"
+    },
+    {
+      "name": "integration",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/integration-log.txt",
+      "sha256": "e45f63fc735fbd60ed84c81a194c09458b874a0d3dc69b004ce7041e285370f8"
+    },
+    {
+      "name": "build",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/build-log.txt",
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "name": "typecheck",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/typecheck-log.txt",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "shipping",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/shipping-log.txt",
+      "sha256": "463cdeed14c7bb6b3c2c4125f2ded5e022ca29b8488800dfbd36c2267530d8af"
+    },
+    {
+      "name": "inventory",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/inventory-log.txt",
+      "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "integration-helper-final",
+      "result": "PASS",
+      "log": "docs/superpowers/compatibility/announcement-admin-create/integration-helper-final-log.txt",
+      "sha256": "e9fdc92280551dd53733ae1def2eaf2c384fdfc66db9cec3f09bed38028744c7"
+    }
+  ]
+}
