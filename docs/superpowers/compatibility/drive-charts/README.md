@@ -33,6 +33,8 @@ node --test scripts/*-contract*.test.mjs
 node scripts/check-shipping.mjs --base origin/develop
 ```
 
-初回の新単体は192件中160失敗で、旧readerがNoteのキーを返すことを確認した。修正後の近傍 chart 単体は227件成功。通常HTTPのcompositionが期待するroute一覧へ2入口を追加し、compositionを含む最終件数を後述する。実HTTP/PGの3件（内192比較）と近傍を合わせた18件/3files、build/typecheckは成功した。pgの既存並行query deprecation warningは残る。
+初回の新単体は192件中160失敗で、旧readerがNoteのキーを返すことを確認した。修正後の近傍 chart 単体は227件成功。通常HTTPのcompositionが期待するroute一覧へ2入口を追加し、compositionを含む254件も成功した。実HTTP/PGの3件（内192比較）と近傍を合わせた18件/3files、build/typecheckは成功した。有効tokenの追加fixtureは初回17文字で既存char(16)の準備時エラーになったため16文字へ直し、実HTTP/PG3件を再実行して成功した。pgの既存並行query deprecation warningは残る。
 
 過去の入力hashを更新せず、`compatibility-predecessor.json` と共通の `scripts/compatibility-inputs/` で今回の正確な差分だけを基準バイトへ投影する。新contractは各入力の正確な復元と未知の追記がそのまま残ることを確認する。初回root検証中にcompositionのroute期待値を編集したため、その未登録のhash変更で159件が失敗した。変更を固定し、そのtestも投影へ含めて再実行する。過去のreceipt、測定件数、source observationsは書き換えていない。
+
+独立レビューは実装 `4566812367a1fadf155a24013d43cf75926f59b4` にブロッカーなし。別の専用環境でsource192・単体192・実HTTP/PG18件（内192比較）・predecessor7件・changed-file lintを実行し成功した。通常のPR #696をdevelop向けに公開した。
