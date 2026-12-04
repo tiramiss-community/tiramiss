@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { MiAnnouncement, MiUser } from 'backend-upstream/entities';
+import { createAnnouncementAdminUpdate, AnnouncementUpdateError } from '../modules/announcement/admin-update.js';
 import { createAnnouncementAdminDelete, AdminAnnouncementMissing } from '../modules/announcement/admin-delete.js';
 import { appendModerationLog } from '../platform/database/moderation-log.js';
 import { createAnnouncementAdminList } from '../modules/announcement/admin-list.js';
@@ -16,10 +17,11 @@ import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createAnnouncementStore } from '../platform/database/announcements.js';
 import { createAnnouncementPublisher } from '../platform/announcement-publisher.js';
 import { createIdCodec } from '../platform/id-codec.js';
+import type { ModerationLogEntry } from '../modules/audit/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream' | 'clearAnnouncementArchive'>, config: RuntimeConfig) {
+export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream' | 'clearAnnouncementArchive' | 'scheduleAnnouncementArchive'>, config: RuntimeConfig) {
 	const ids = createIdCodec(config.id);
 	const publisher = createAnnouncementPublisher(userId => resources.postingStream.main(userId, 'readAllAnnouncements'), resources.logger);
 	const application = createAnnouncements({
@@ -28,18 +30,18 @@ export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataS
 		readAll: publisher.publish,
 	});
 	const pending = new Set<Promise<void>>();
-	const adminDelete = createAnnouncementAdminDelete({
-		async readActor(userId, now) {
+	const adminPorts = {
+		async readActor(userId: string, now: number) {
 			return roleAccessFacts(userId, await readRoleAuthorizationFacts(resources.dataSource.manager, userId, ids.createdAtFromId), now);
 		},
-		find: id => resources.dataSource.getRepository(MiAnnouncement).findOneBy({ id }),
-		async remove(id) {
+		find: (id: string) => resources.dataSource.getRepository(MiAnnouncement).findOneBy({ id }),
+		async remove(id: string) {
 			await resources.dataSource.getRepository(MiAnnouncement).delete(id);
 		},
-		clearArchive: (id, date) => resources.clearAnnouncementArchive(id, date),
-		findUser: id => resources.dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { username: true, host: true } }),
-		audit(entry) {
-			// The pinned service starts its audit after deletion/cancellation without awaiting it.
+		clearArchive: (id: string, date: Date) => resources.clearAnnouncementArchive(id, date),
+		findUser: (id: string) => resources.dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { username: true, host: true } }),
+		audit(entry: ModerationLogEntry) {
+			// The pinned service starts its audit after saving and reservation changes without awaiting it.
 			const work = appendModerationLog(resources.dataSource.manager, entry, ids.newId).catch(error => {
 				try {
 					resources.logger.error('announcement.audit-failed', { error });
@@ -48,6 +50,15 @@ export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataS
 			pending.add(work);
 			void work.then(() => pending.delete(work));
 		},
+	};
+	const adminDelete = createAnnouncementAdminDelete(adminPorts);
+	const adminUpdate = createAnnouncementAdminUpdate({
+		...adminPorts,
+		async update(id, patch) {
+			await resources.dataSource.getRepository(MiAnnouncement).update(id, patch);
+		},
+		after: id => resources.dataSource.getRepository(MiAnnouncement).findOneByOrFail({ id }),
+		scheduleArchive: (id, date) => resources.scheduleAnnouncementArchive(id, date),
 	});
 	const adminList = createAnnouncementAdminList({
 		list: createAnnouncementAdminListReader(resources.dataSource.manager),
@@ -61,6 +72,10 @@ export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataS
 		endpoints: [...createAnnouncementEndpoints(application), {
 			name: 'admin/announcements/list', access: { requireCredential: true, requireModerator: true, kind: 'read:admin:announcements' },
 			handle: (access, input) => adminList(access, input, Date.now()),
+		}, {
+			name: 'admin/announcements/update', access: { requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' },
+			handle: (access, input) => adminUpdate(access, input, Date.now()),
+			errors: error => error instanceof AnnouncementUpdateError ? { code: error.code, id: error.id, message: error.message } : undefined,
 		}, {
 			name: 'admin/announcements/delete', access: { requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' },
 			handle: (access, input) => adminDelete(access, input, Date.now()),

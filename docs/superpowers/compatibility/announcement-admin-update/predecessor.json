@@ -1,0 +1,89 @@
+{
+  "baseline": "dcdd88fe2973b714eea308ccb98ce8cf73ca2c3a",
+  "files": {
+    "packages/backend-next/src/composition/announcements-http.ts": {
+      "previousSha256": "3cca5fd246361e98c163962f3ee128df48e0dcaddf3a6e6fdc5a5785352315bd",
+      "currentSha256": "25b0014fa964942bd5b069cc967144ff1b797e7a959a95078ecf1178475909cb",
+      "patches": [
+        {
+          "offset": 171,
+          "previous": "",
+          "insert": "import { createAnnouncementAdminUpdate, AnnouncementUpdateError } from '../modules/announcement/admin-update.js';\n"
+        },
+        {
+          "offset": 1335,
+          "previous": "",
+          "insert": "import type { ModerationLogEntry } from '../modules/audit/public.js';\n"
+        },
+        {
+          "offset": 1524,
+          "previous": "export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream' | 'clearAnnouncementArchive'>, config: RuntimeConfig) {\n",
+          "insert": "export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream' | 'clearAnnouncementArchive' | 'scheduleAnnouncementArchive'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 2208,
+          "previous": "\tconst adminDelete = createAnnouncementAdminDelete({\n\t\tasync readActor(userId, now) {\n",
+          "insert": "\tconst adminPorts = {\n\t\tasync readActor(userId: string, now: number) {\n"
+        },
+        {
+          "offset": 2417,
+          "previous": "\t\tfind: id => resources.dataSource.getRepository(MiAnnouncement).findOneBy({ id }),\n\t\tasync remove(id) {\n",
+          "insert": "\t\tfind: (id: string) => resources.dataSource.getRepository(MiAnnouncement).findOneBy({ id }),\n\t\tasync remove(id: string) {\n"
+        },
+        {
+          "offset": 2617,
+          "previous": "\t\tclearArchive: (id, date) => resources.clearAnnouncementArchive(id, date),\n\t\tfindUser: id => resources.dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { username: true, host: true } }),\n\t\taudit(entry) {\n\t\t\t// The pinned service starts its audit after deletion/cancellation without awaiting it.\n",
+          "insert": "\t\tclearArchive: (id: string, date: Date) => resources.clearAnnouncementArchive(id, date),\n\t\tfindUser: (id: string) => resources.dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { username: true, host: true } }),\n\t\taudit(entry: ModerationLogEntry) {\n\t\t\t// The pinned service starts its audit after saving and reservation changes without awaiting it.\n"
+        },
+        {
+          "offset": 3331,
+          "previous": "",
+          "insert": "\t};\n\tconst adminDelete = createAnnouncementAdminDelete(adminPorts);\n\tconst adminUpdate = createAnnouncementAdminUpdate({\n\t\t...adminPorts,\n\t\tasync update(id, patch) {\n\t\t\tawait resources.dataSource.getRepository(MiAnnouncement).update(id, patch);\n\t\t},\n\t\tafter: id => resources.dataSource.getRepository(MiAnnouncement).findOneByOrFail({ id }),\n\t\tscheduleArchive: (id, date) => resources.scheduleAnnouncementArchive(id, date),\n"
+        },
+        {
+          "offset": 4512,
+          "previous": "",
+          "insert": "\t\t\tname: 'admin/announcements/update', access: { requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' },\n\t\t\thandle: (access, input) => adminUpdate(access, input, Date.now()),\n\t\t\terrors: error => error instanceof AnnouncementUpdateError ? { code: error.code, id: error.id, message: error.message } : undefined,\n\t\t}, {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "1bf6877d231cfb7aaffeb451d00d2ea8f24b252a0f7af7c36ade1f83771311cd",
+      "currentSha256": "fa32bafa778a7e7974aa1771aa675b0b7c04c760d217868e670da16e39296f1c",
+      "patches": [
+        {
+          "offset": 872,
+          "previous": "export type ModerationLogType = 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n",
+          "insert": "export type ModerationLogType = 'updateGlobalAnnouncement' | 'updateUserAnnouncement' | 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "90d4458efaae19c5a7b0a4592c0ba03d7936c450ee6ef4ec02249ebc5f72c8ab",
+      "currentSha256": "1b760f87782ad5115ef7bc0ca12fa0858508b04704d1ffd77bc019d831dca98a",
+      "patches": [
+        {
+          "offset": 24488,
+          "previous": "",
+          "insert": "\t\t\tscheduleAnnouncementArchive: jobs.scheduleAnnouncementArchive,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "965d5d5b7873ca17b215445f8f8af13071a2d671864777d1528e2e7aee19d158",
+      "currentSha256": "79966703f3dec97599a2a5384711937a0da3b6aa2c69fb6965a7ed3653796cd0",
+      "patches": [
+        {
+          "offset": 2309,
+          "previous": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/list', '/api/admin/announcements/delete', '/api/users/relation',\n",
+          "insert": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/list', '/api/admin/announcements/update', '/api/admin/announcements/delete', '/api/users/relation',\n"
+        },
+        {
+          "offset": 5356,
+          "previous": "\t\t'reversi/surrender', 'admin/announcements/list', 'admin/announcements/delete',\n",
+          "insert": "\t\t'reversi/surrender', 'admin/announcements/list', 'admin/announcements/update', 'admin/announcements/delete',\n"
+        }
+      ]
+    }
+  }
+}
