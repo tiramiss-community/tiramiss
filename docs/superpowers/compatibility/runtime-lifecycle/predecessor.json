@@ -1,0 +1,126 @@
+{
+  "issue": 565,
+  "baseRevision": "f479b4515867c3583dac59345ed05002b191f66e",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "a33ff12736523b93105d67d92aeff3fcaf28e6656d86e2a52cf9153a22cbbb76",
+      "currentSha256": "dd4410dd1571e0473ec546936afd74a096c93e1670083628a76f2858957f578a",
+      "patches": [
+        {
+          "offset": 66739,
+          "previous": "    {\"id\": \"config:pidFile\", \"kind\": \"config\", \"name\": \"pidFile\", \"source\": \"packages/backend/src/config.ts\", \"line\": 120, \"domain\": \"operations\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"note\": \"本家設定・運用入口の互換（#138）\"},\n",
+          "insert": "    {\"id\":\"config:pidFile\",\"kind\":\"config\",\"name\":\"pidFile\",\"source\":\"packages/backend/src/config.ts\",\"line\":120,\"domain\":\"operations\",\"status\":\"verified\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"note\":\"#565 pidFile slice: 固定master.tsのnative書込み文と通常Supervisorで作成・cwd相対上書き・PID内容・SIGTERM/SIGINT後保持・ENOENT/EISDIR起動拒否を確認。単独HTTP/workerは書き換えない。#565の他設定・終了契約と親#138/#114は未完了。\",\"implementation\":[\"packages/backend-next/src/config/load-config.ts\",\"packages/backend-next/src/entrypoints/supervisor.ts\"],\"verification\":[\"packages/backend-next/test/unit/config.test.ts\",\"packages/backend-next/test/processes/supervisor.test.ts\",\"docs/superpowers/compatibility/runtime-lifecycle/README.md\"],\"evidenceRevision\":\"80ff99d0d58e49bb7427aef35171f19bc0948cac\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "598d2e5913698c8258d0bdaa3b063ad7a0f1ab7afa42365b0a93e0e0a85b9b03",
+      "currentSha256": "fb650471499a0ab079ebfbecb4198dd72714e52dcfe66ae97d0150eca16e8215",
+      "patches": [
+        {
+          "offset": 397739,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"config:pidFile\",\"kind\":\"config\",\"name\":\"pidFile\",\"source\":\"packages/backend/src/config.ts\",\"line\":120,\"domain\":\"operations\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"note\":\"本家設定・運用入口の互換（#138）\"},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"config:pidFile\",\"kind\":\"config\",\"name\":\"pidFile\",\"source\":\"packages/backend/src/config.ts\",\"line\":120,\"domain\":\"operations\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"note\":\"#565 pidFile slice: 固定master.tsのnative書込み文と通常Supervisorで作成・cwd相対上書き・PID内容・SIGTERM/SIGINT後保持・ENOENT/EISDIR起動拒否を確認。単独HTTP/workerは書き換えない。#565の他設定・終了契約と親#138/#114は未完了。\",\"implementation\":[\"packages/backend-next/src/config/load-config.ts\",\"packages/backend-next/src/entrypoints/supervisor.ts\"],\"verification\":[\"packages/backend-next/test/unit/config.test.ts\",\"packages/backend-next/test/processes/supervisor.test.ts\",\"docs/superpowers/compatibility/runtime-lifecycle/README.md\"],\"evidenceRevision\":\"80ff99d0d58e49bb7427aef35171f19bc0948cac\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "f56f8bec2295e5eb0b30a71d469344a1ca4abaf9573089bd56a89c92806cfb2b",
+      "currentSha256": "203103ae33ad2763ca7b36a51648ff1d77466ce0e40a80173ebff87258d68421",
+      "patches": [
+        {
+          "offset": 425775,
+          "previous": "| pidFile（監査: 曖昧） | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/config.ts#L120)  | — |\n",
+          "insert": "| pidFile（監査: 曖昧） | [起動・migration・CLI・配布](README.md#domain-operations) / [#138](https://github.com/tiramiss-community/tiramiss/issues/138) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/config.ts#L120)  | [load-config.ts](../../../../packages/backend-next/src/config/load-config.ts) / [supervisor.ts](../../../../packages/backend-next/src/entrypoints/supervisor.ts) / [config.test.ts](../../../../packages/backend-next/test/unit/config.test.ts) / [supervisor.test.ts](../../../../packages/backend-next/test/processes/supervisor.test.ts) / [README.md](../../../../docs/superpowers/compatibility/runtime-lifecycle/README.md) / 証跡参照revision: `80ff99d0d58e49bb7427aef35171f19bc0948cac` |\n"
+        }
+      ]
+    },
+    "packages/backend-next/README.md": {
+      "previousSha256": "0f4f8602b02162e84d01bfeed5be0e2343006f402fa47602c7dd644216a9efab",
+      "currentSha256": "52da74d3f6dcc886606c2dfa916c03bb7104bc301f248ba298b67ca6f6687af6",
+      "patches": [
+        {
+          "offset": 4759,
+          "previous": "",
+          "insert": "トップレベルの `pidFile` を指定すると、通常の `start` は子の起動前にSupervisorのPIDを改行なしで書く。相対パスは作業ディレクトリ基準で、既存ファイルは上書きし、書込み失敗は起動失敗になる。終了後も本家と同じくファイルを残すため、readyや生存確認には使わない。単独の `start:http` / `start:worker` はこのファイルを操作しない。[固定本家との比較範囲](../../docs/superpowers/compatibility/runtime-lifecycle/README.md)を参照。\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "d92fb102a040a01b9299a1b13f23259e014fcdec0aba80b0a65e1aab326b208b",
+      "currentSha256": "87e1334028b7965d94d8baf45e43b26a32ee50a2d71e86195174d2f2ecf0a7b8",
+      "patches": [
+        {
+          "offset": 8315,
+          "previous": "",
+          "insert": "\t\tpidFile: optional(source.pidFile, value => text(value, 'pidFile', true)),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "af3b02a29a19986a0f72e760c6a2bc9fc6928d44ad67efb06bc82d8688f1b5b4",
+      "currentSha256": "3521a9f550226a9f07cf9f699e494b5a41126630a50f7aec4f892e26bdec82aa",
+      "patches": [
+        {
+          "offset": 1484,
+          "previous": "",
+          "insert": "\tpidFile?: string;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/supervisor.ts": {
+      "previousSha256": "377dce73f4f7b522b4771ad2cbfbf38928d32766c8230d8ce4977d7e6fc7809d",
+      "currentSha256": "39166ab3de8dbd9e9e0c4780d990117ba054164de31b247747e3a63ebdef5c19",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { writeFileSync } from 'node:fs';\n"
+        },
+        {
+          "offset": 433,
+          "previous": "",
+          "insert": "\tif (config.pidFile) {\n\t\twriteFileSync(config.pidFile, process.pid.toString());\n\t}\n\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/process.ts": {
+      "previousSha256": "8c3d7c971c4c00267ebb5c8b154a6a5d13c5b7bdf6a4c8d60960a5fde439d9ce",
+      "currentSha256": "9287b3184698b6fc467e5da84a37d0b1c2a78ddfc78f2d5c3308b141682db81b",
+      "patches": [
+        {
+          "offset": 1002,
+          "previous": "",
+          "insert": "\t\t\tpidFile: config.pidFile,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/supervisor.test.ts": {
+      "previousSha256": "a88f3ab54d31fddf069bcef77244cd200a45ea466862af39ed8489b9aec8584e",
+      "currentSha256": "a8ee0366677bc6a32af761dd271f00e7e7988caf9862673c58979a582e6fda59",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { readFile, writeFile } from 'node:fs/promises';\nimport { join, relative } from 'node:path';\n"
+        },
+        {
+          "offset": 3899,
+          "previous": "",
+          "insert": "\ntest.each([\n\t{ path: 'absolute', signal: 'SIGTERM', existing: false },\n\t{ path: 'relative', signal: 'SIGINT', existing: true },\n] as const)('writes the Supervisor PID to an $path pidFile and retains it after $signal', async ({ path, signal, existing }) => {\n\tconst owner = await configuration(database.config);\n\tconst pidFile = join(owner.directory, 'runtime.pid');\n\tif (existing) {\n\t\tawait writeFile(pidFile, 'old PID contents longer than the new PID');\n\t}\n\tconst config = await configuration({\n\t\t...database.config,\n\t\tpidFile: path === 'relative' ? relative(process.cwd(), pidFile) : pidFile,\n\t\thttp: { port: await freePort() },\n\t});\n\tconst supervisor = launch('built/entrypoints/supervisor.js', config.path);\n\ttry {\n\t\tawait supervisor.ready;\n\t\texpect(await readFile(pidFile, 'utf8')).toBe(String(supervisor.child.pid));\n\t\tsupervisor.child.kill(signal);\n\t\texpect((await supervisor.exit).code, supervisor.output()).toBe(0);\n\t\texpect(await readFile(pidFile, 'utf8')).toBe(String(supervisor.child.pid));\n\t} finally {\n\t\tawait supervisor.close();\n\t\tawait config.close();\n\t\tawait owner.close();\n\t}\n});\n\ntest.each(['ENOENT', 'EISDIR'])('rejects pidFile write failure %s before spawning children', async code => {\n\tconst owner = await configuration(database.config);\n\tconst pidFile = code === 'ENOENT' ? join(owner.directory, 'missing', 'runtime.pid') : owner.directory;\n\tconst config = await configuration({ ...database.config, pidFile, http: { port: await freePort() } });\n\tconst supervisor = launch('built/entrypoints/supervisor.js', config.path);\n\ttry {\n\t\tawait expect(supervisor.ready).rejects.toThrow('Exited before ready');\n\t\texpect((await supervisor.exit).code, supervisor.output()).toBe(1);\n\t\texpect(supervisor.messages).toEqual([]);\n\t\texpect(supervisor.output()).toContain('startup.failed');\n\t\texpect(supervisor.output()).toContain(code);\n\t\texpect(supervisor.output()).not.toContain('process.ready');\n\t} finally {\n\t\tawait supervisor.close();\n\t\tawait config.close();\n\t\tawait owner.close();\n\t}\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "bdea5c39a66340125cdbcb4a2fdc78854b043140868465bf87cd77b0e990ba1b",
+      "currentSha256": "6e65d7b6a857b273909dc04037affa6f1abd0fa927b78ffc093db61ce153dda4",
+      "patches": [
+        {
+          "offset": 14056,
+          "previous": "",
+          "insert": "\ntest.each(['runtime.pid', '/tmp/backend-next.pid', ''])('preserves the pidFile path: %s', async pidFile => {\n\tconst value = await loadConfig({ configFile: await configFrom({ ...requiredOnly, url: 'http://example.test', pidFile }), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });\n\texpect(value).toHaveProperty('pidFile', pidFile);\n});\n\ntest.each([true, 123, { invalid: true }])('rejects non-string pidFile settings: %s', async pidFile => {\n\tawait expect(loadConfig({ configFile: await configFrom({ ...requiredOnly, url: 'http://example.test', pidFile }), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).rejects.toMatchObject({ code: 'INVALID_CONFIG', details: { field: 'pidFile' } });\n});\n"
+        }
+      ]
+    }
+  }
+}

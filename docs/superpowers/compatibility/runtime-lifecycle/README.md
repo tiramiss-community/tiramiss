@@ -35,4 +35,6 @@ pnpm --filter backend-next test test/unit/config.test.ts
 BACKEND_NEXT_TEST_DB_PORT=56532 BACKEND_NEXT_TEST_REDIS_PORT=57479 pnpm --filter backend-next test:process test/processes/supervisor.test.ts test/processes/children.test.ts
 ```
 
+`predecessor.json` と `scripts/compatibility-inputs/pid-file.json` は今回の既存入力10ファイルの正確な差分だけを基準コミットへ戻す。過去の測定・入力hashは更新せず、未知の追記は投影せずに拒否する。これにより旧設定・process補助・対応表を参照する履歴検査を維持する。
+
 PID以外の既存プロセステストも再実行したが、今回の実装範囲はPIDに限る。`clusterLimit`・`threadPoolSize`、chmod/listen失敗の全経路、telemetry/logging終了順など#565の残契約は後続で検証・実装する。全体の設定互換性や配布・切替の完成を主張しない。
