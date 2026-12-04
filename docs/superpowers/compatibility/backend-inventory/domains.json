@@ -1526,6 +1526,54 @@
     }
   ],
   "overrides": {
+    "http:packages/backend/src/server/api/ApiServerService.ts:179": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/browser-control-api.ts",
+        "packages/backend-next/src/modules/web/public.ts",
+        "packages/backend-next/src/modules/web/error-page.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/helpers/browser-control-source.ts",
+        "docs/superpowers/compatibility/browser-control/README.md"
+      ],
+      "note": "#561 bounded slice: cache-clear API, /flush Origin/cookie/HTML/error ID, non-WS /streaming and client frame headers; 96 literal-source/listening HTTP comparisons. Full upstream app, every parser/framing variant, /bios, /cli, general client errors and SPA/fallback precedence remain unverified or unimplemented. #561/#563/#196/#114 remain open.",
+      "evidenceRevision": "181ffc7d7d2ed2e11f5618678aa44b68d16583e0"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:907": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/browser-control-api.ts",
+        "packages/backend-next/src/modules/web/public.ts",
+        "packages/backend-next/src/modules/web/error-page.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/helpers/browser-control-source.ts",
+        "docs/superpowers/compatibility/browser-control/README.md"
+      ],
+      "note": "#561 bounded slice: cache-clear API, /flush Origin/cookie/HTML/error ID, non-WS /streaming and client frame headers; 96 literal-source/listening HTTP comparisons. Full upstream app, every parser/framing variant, /bios, /cli, general client errors and SPA/fallback precedence remain unverified or unimplemented. #561/#563/#196/#114 remain open.",
+      "evidenceRevision": "181ffc7d7d2ed2e11f5618678aa44b68d16583e0"
+    },
+    "http:packages/backend/src/server/web/ClientServerService.ts:928": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/http/browser-control-api.ts",
+        "packages/backend-next/src/modules/web/public.ts",
+        "packages/backend-next/src/modules/web/error-page.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "packages/backend-next/test/helpers/browser-control-source.ts",
+        "docs/superpowers/compatibility/browser-control/README.md"
+      ],
+      "note": "#561 bounded slice: cache-clear API, /flush Origin/cookie/HTML/error ID, non-WS /streaming and client frame headers; 96 literal-source/listening HTTP comparisons. Full upstream app, every parser/framing variant, /bios, /cli, general client errors and SPA/fallback precedence remain unverified or unimplemented. #561/#563/#196/#114 remain open.",
+      "evidenceRevision": "181ffc7d7d2ed2e11f5618678aa44b68d16583e0"
+    },
     "api:admin/roles/update-default-policies": {
       "status": "verified",
       "implementation": [

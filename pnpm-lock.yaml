@@ -949,6 +949,12 @@ importers:
         specifier: 8.22.0
         version: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     devDependencies:
+      '@fastify/cors':
+        specifier: 11.3.0
+        version: 11.3.0
+      '@fastify/multipart':
+        specifier: 10.1.2
+        version: 10.1.2
       '@kitajs/html':
         specifier: 4.2.13
         version: 4.2.13

@@ -8,35 +8,7 @@ import { createBackendHttpApp } from '../../../src/composition/http-app.js';
 import { createRoleHttpApp } from '../../../src/composition/role-http.js';
 import { createBackendHttpApp as legacy } from '../../../src/composition/note-http.js';
 import { testConfig } from '../../helpers/database.js';
-import type { RuntimeResources } from '../../../src/composition/create-runtime.js';
-
-function fixture() {
-	const events: string[] = [];
-	const repository = { find: vi.fn(async () => [{ federation: 'all' }]), findOne: vi.fn(async () => null), findOneBy: vi.fn(async () => null), findOneByOrFail: vi.fn(async () => ({ federation: 'all' })), findBy: vi.fn(async () => []) };
-	const resources = {
-		defaultRolePolicies: { updateDefaultPolicies: vi.fn() },
-		meta: { fetch: async () => (await repository.find())[0] },
-		outboundHttp: { send: vi.fn() },
-		instanceAdministration: { updateInstance: vi.fn(), refreshMetadata: vi.fn() },
-		dataSource: { manager: { getRepository: () => repository } },
-		logger: { error: vi.fn() },
-		roleMaterials: { get changes() {
-			events.push('role'); return {};
-		} },
-		actorInstanceRegistration: { start: () => {
-			throw new Error('unexpected actor instance mutation');
-		} },
-		userHashtags: { start: () => {
-			throw new Error('unexpected actor mutation');
-		} },
-		notePostSave: { start: vi.fn() },
-		noteCharts: { users: { update: vi.fn(), read: vi.fn(async () => ({ local: { total: [0] } })) }, read: vi.fn(async () => ({ local: { total: [0] } })) },
-		notePostDelete: { get start() {
-			events.push('note'); return vi.fn();
-		} },
-	} as unknown as RuntimeResources;
-	return { resources, events, repository };
-}
+import { createHttpAppFixture as fixture } from '../../helpers/backend-http-fixture.js';
 
 test('composed app retains Role, Actor, Note, optional queue and unknown route behavior', async () => {
 	const { resources, events } = fixture();
@@ -46,7 +18,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 	expect(events).toEqual(['note', 'role', 'role']);
 	expect(legacy).toBe(createBackendHttpApp);
 	expect([...new Set(app.routes.map(route => route.path))]).toEqual([
-		'/*', '/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
+		'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
 		'/api/charts/notes', '/api/charts/user/notes',
 		'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',
 		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
@@ -339,4 +311,19 @@ test('ordinary HTTP applies external AP redirect filtering beyond the AP alias r
 	const allowed = await app.request('/test-redirect', { headers: { Accept: 'application/activity+json' } });
 	expect(allowed.status).toBe(302);
 	expect(allowed.headers.get('location')).toBe('https://remote.test/image');
+});
+
+test('flush failure returns a correlation ID matching the ordinary resource logger', async () => {
+	const { resources } = fixture();
+	const app = createBackendHttpApp(resources, testConfig());
+	const response = await app.request('/flush', { headers: { Origin: 'null' } });
+	const body = await response.text();
+	const id = body.match(/ERROR ID: ([a-f0-9-]{36})/)?.[1];
+	expect(response.status).toBe(500);
+	expect(id).toMatch(/^[a-f0-9-]{36}$/);
+	expect(resources.logger.error).toHaveBeenCalledExactlyOnceWith('client.browser-control-failed', { error: expect.any(TypeError), id });
+	expect(response.headers.get('set-cookie')).toBeNull();
+	expect(body).not.toContain('Invalid URL');
+	const unaffected = await app.request('/api/roles/show', { method: 'POST', body: '{}' });
+	expect(unaffected.headers.get('content-type')).toMatch(/^application\/json/);
 });

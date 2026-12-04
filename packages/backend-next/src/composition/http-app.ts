@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { createBrowserControlApi } from '../http/browser-control-api.js';
 import { serverHeaders } from '../http/server-headers.js';
 import { createRetentionHttp } from './retention-http.js';
 import { createBubbleGameHttp } from './bubble-game-http.js';
@@ -74,6 +75,9 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath })
 		.use('*', serverHeaders(config, async () => (await resources.meta.fetch()).allowExternalApRedirect))
+		.route('/', createBrowserControlApi({
+			url: config.url, reportError: (error, id) => resources.logger.error('client.browser-control-failed', { error, id }),
+		}))
 		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createRetentionHttp(resources))
