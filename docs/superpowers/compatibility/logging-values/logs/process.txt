@@ -5,6 +5,6 @@ $ vitest run --config vitest.process.config.ts test/processes/logging-values.tes
 
  Test Files  1 passed (1)
       Tests  2 passed (2)
-   Start at  09:41:17
-   Duration  229ms (tests 62%, transform 23%, import 11%, worker 4%)
+   Start at  09:45:57
+   Duration  296ms (tests 61%, transform 22%, import 11%, worker 6%)
 

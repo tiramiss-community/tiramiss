@@ -2,15 +2,15 @@ $ vitest run --config vitest.config.ts
 
  RUN  v5.0.3 /tmp/tiramiss-logging-dec4/packages/backend-next
 
-{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T00:42:02.386Z","level":"error","event":"webfinger.failed","process":"http","pid":1240337}
-{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T00:42:02.389Z","level":"error","event":"webfinger.failed","process":"http","pid":1240337}
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T00:46:51.237Z","level":"error","event":"webfinger.failed","process":"http","pid":1261360}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T00:46:51.255Z","level":"error","event":"webfinger.failed","process":"http","pid":1261360}
 
  Test Files  230 passed (230)
       Tests  7119 passed | 1 skipped (7120)
-   Start at  09:41:03
-   Duration  147.74s (import 49%, tests 42%, transform 7%, worker 2%)
+   Start at  09:45:40
+   Duration  143.59s (import 47%, tests 44%, transform 8%, worker 1%)
 
-     Import  1223 modules were evaluated 2532 times · 52.76s total, 49% of tracked time
-             ~27.28s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  1223 modules were evaluated 2378 times · 50.26s total, 47% of tracked time
+             ~24.41s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 

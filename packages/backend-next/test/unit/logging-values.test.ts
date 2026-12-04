@@ -59,9 +59,9 @@ test('bounds the serialized attributes including escaped strings and large keys'
 test('does not evaluate sensitive getters and survives failing ordinary getters', () => {
 	let sensitiveReads = 0;
 	const fields = { get token() {
-		sensitiveReads++; throw new Error('secret'); 
+		sensitiveReads++; throw new Error('secret');
 	}, get broken() {
-		throw new Error('broken'); 
+		throw new Error('broken');
 	} };
 	expect(log(fields)).toMatchObject({ token: '[REDACTED]', broken: '[Unsupported]: property access failed' });
 	expect(sensitiveReads).toBe(0);
@@ -80,7 +80,7 @@ test('preserves safe error diagnostics while normalizing cyclic details and code
 test('stops reading broad attributes when escaped UTF-8 consumes the byte budget', () => {
 	let reads = 0;
 	const item = { get text() {
-		reads++; return '\u0000'.repeat(8192); 
+		reads++; return '\u0000'.repeat(8192);
 	} };
 	const output = log({ matrix: Array.from({ length: 100 }, () => Array.from({ length: 100 }, () => item)) });
 	expect(reads).toBeLessThanOrEqual(2);

@@ -45,7 +45,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 	function atom(value: null | boolean | number | string): Value {
 		const bytes = Buffer.byteLength(JSON.stringify(value));
 		if (bytes > remainingBytes) {
-			remainingBytes = 0; return truncated; 
+			remainingBytes = 0; return truncated;
 		}
 		remainingBytes -= bytes;
 		return value;
