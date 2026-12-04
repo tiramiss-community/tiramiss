@@ -1,0 +1,43 @@
+$ vitest run --config vitest.process.config.ts test/processes/health.test.ts
+
+ RUN  v5.0.3 /tmp/tira-480-dec4c/packages/backend-next
+
+(node:1878632) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/processes/health.test.ts (5 tests | 1 failed) 11187ms
+   × blackholed Redis preserves upstream pending semantics and bounded shutdown (other probe rejects=true) 1481ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/health.test.ts > blackholed Redis preserves upstream pending semantics and bounded shutdown (other probe rejects=true)
+AssertionError: {"timestamp":"2026-12-04T12:35:18.335Z","level":"info","event":"process.ready","process":"http","pid":1879176}
+{"error":{"name":"AggregateError"},"timestamp":"2026-12-04T12:35:18.419Z","level":"error","event":"shutdown.failed","process":"http","pid":1879176}
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/processes/health.test.ts:129:51
+    127|   expect(responded).toBe(false);
+    128|   child.child.kill('SIGTERM');
+    129|   expect((await child.exit).code, child.output()).toBe(rejected ? 0 : …
+       |                                                   ^
+    130|   await request;
+    131|  } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  21:35:03
+   Duration  14.60s (tests 78%, transform 17%, import 6%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-480-dec4c/packages/backend-next
+

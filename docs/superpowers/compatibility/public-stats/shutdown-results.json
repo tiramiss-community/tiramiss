@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "issue": 480,
+  "pullRequest": 710,
+  "failedCiJob": 145043248460,
+  "baseline": "6586a15cbfd6687329d3b2709e73921fd8126ca3",
+  "runtimeRevision": "7288e1c373cdf5503c55db9c4f36eed8b6dc70f0",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "productReleaseApproved": false,
+  "environment": {
+    "node": "26.13.1",
+    "pnpm": "12.9.1",
+    "typeorm": "1.1.1",
+    "ioredis": "5.11.1",
+    "postgres": "18",
+    "redis": "8",
+    "composeProject": "backend-next-stats-480-dec4c",
+    "postgresPort": 59780,
+    "redisPort": 57880,
+    "pubsubRedisPort": 57881
+  },
+  "inputs": {
+    "packages/backend-next/src/platform/database/data-source.ts": "b2fe66cae97b0bdc7ba5cc103a3e2656546d40996ebadda456b715209e8018e8",
+    "packages/backend-next/src/platform/database/runtime-query-cache.ts": "caefd0be3db28ac7e01a1f407d99592b6be769d5256fe67cd566ac74a9e0caa8",
+    "packages/backend-next/src/platform/database/runtime-data-source.ts": "02757ca6a7835038aab0b81609985c970336452d948a67d11e64debbf644597a",
+    "packages/backend-next/src/platform/connect-resources.ts": "2173a907a39a1c3d9a21ddc5db7735f8a4f79e6dff4a2ea870e7aa1e2e5f7803",
+    "packages/backend-next/src/processes/http.ts": "eb55105263a697a06661e2bb0c264a923e481d612a75cff22ce2521746e4c179",
+    "packages/backend-next/src/processes/lifecycle.ts": "de9701a6b7a5e057614ca2f6dc198923106d5c59652d1c13a98863cde32c3d01",
+    "packages/backend-next/src/platform/resource-scope.ts": "2234d776d55759848812b2b6699fceea4b78070928c95a0ea866ab424591854a",
+    "packages/backend-next/test/integration/public-stats.test.ts": "7bbf23e07d5371b8163204c7cb135a142f8a51521cf3040519ea2440587a67ea",
+    "packages/backend-next/test/integration/database-diagnostics.test.ts": "139494ddc6ab90d5d01ace3f77be50dffcbccf0e57e45363c143fe6779a8f221",
+    "packages/backend-next/test/unit/public-stats.test.ts": "ab4796086b9c8148c2a101a95c6c1a8249c4a1a1ab95dffcf4c50f4a6f37fa1d",
+    "packages/backend-next/test/processes/health.test.ts": "75e969646ed64bebd9fd457e22ffe04cc7e8efff5eb6b9c495685fc9c8984475",
+    "packages/backend-next/test/processes/supervisor.test.ts": "a8ee0366677bc6a32af761dd271f00e7e7988caf9862673c58979a582e6fda59",
+    "packages/backend-next/test/helpers/process.ts": "9287b3184698b6fc467e5da84a37d0b1c2a78ddfc78f2d5c3308b141682db81b",
+    "packages/backend-next/test/helpers/pinned-database-diagnostics.ts": "1a5c197a55f0f2827bf366105187b68b12e09ac89b3f2dd74017b6171d280c65",
+    "packages/backend-next/test/fixtures/database-options/postgres.ts.txt": "c6879b6b23c5fb1e7518ff0eaa02397791470732389954648f42ab13c0eaaa74",
+    "packages/backend-next/test/fixtures/database-options/stats.ts.txt": "be92712b4bc18caf4571ec198d995fca330103aac7a0ae1d970e8923603210e1"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-build.log",
+      "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-typecheck.log",
+      "sha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/public-stats.test.ts test/unit/database-options.test.ts test/unit/config.test.ts test/unit/composition/http-app.test.ts",
+      "result": "PASS",
+      "passed": 117,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-unit.log",
+      "sha256": "d9d9476aa1e30d6241f8eacf59e228732ae0bb2a34832663d38d65ac6fc74e62"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=59780 BACKEND_NEXT_TEST_REDIS_PORT=57880 BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT=57881 pnpm --filter backend-next test:process test/processes/health.test.ts test/processes/supervisor.test.ts",
+      "result": "PASS",
+      "passed": 15,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-process.log",
+      "sha256": "c700a15e583ffb27ef1255ab31fd68468f012631f4c932d8df17aa22331b08eb"
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=59780 BACKEND_NEXT_TEST_REDIS_PORT=57880 pnpm --filter backend-next test:integration test/integration/public-stats.test.ts test/integration/database-diagnostics.test.ts",
+      "result": "PASS",
+      "passed": 19,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-integration.log",
+      "sha256": "cb19cab328639bb1e9283db529843c3e6eb84c86282af3ffedab5d9e099d76c9"
+    },
+    {
+      "name": "contracts",
+      "command": "node --test scripts/database-options-contract.test.mjs scripts/backend-contract-inventory.test.mjs scripts/parallel-inputs-contract.test.mjs scripts/chart-schedulers-contract.test.mjs",
+      "result": "PASS",
+      "passed": 25,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-contracts.log",
+      "sha256": "c97c846ac7c1331222cd1392e1c2960fd732f39418486305633fc4ff2acb2ccf"
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-inventory.log",
+      "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 6586a15cbf",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-shipping.log",
+      "sha256": "902d7d702c990549a9ff9e1bee421a290853a30ee29b40b7aa01ef0e78729f79"
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "original-reproduction",
+      "result": "FAIL",
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-original-reproduction.log",
+      "sha256": "87a33320f7438fd9315654d90536c2fa7f09eec444a137115b53ef8d97dfd590"
+    },
+    {
+      "name": "built-only-cleanup-diagnostic",
+      "result": "FAIL",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 4,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-built-only-cleanup-diagnostic.log",
+      "sha256": "72775bae0be89721d4f44264b279937a8bbca6545dab75cc4c2221a177cf931f"
+    },
+    {
+      "name": "built-only-cache-disabled-control",
+      "result": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 4,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-built-only-cache-disabled-control.log",
+      "sha256": "deeea9f453fe89beda23803820ac5dd8408d9eb9666f7cb22f63537e37993231"
+    },
+    {
+      "name": "first-end-wait-reconnect-regression",
+      "result": "FAIL",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 5,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shutdown-first-end-wait-reconnect-regression.log",
+      "sha256": "bc2b6bba574fb85713aecd3901d4467d10c1041f33a777959f8e84607105c65e"
+    }
+  ],
+  "cause": "The newly enabled TypeORM query-cache connection awaited QUIT; the blackhole proxy dropped its OK and forwarded socket close, producing Connection is closed and failing cleanup. Removing only the cache Redis argument from built connect-resources made the unchanged failing test pass.",
+  "fix": "Supported provider inherits TypeORM query/cache behavior and changes only disconnect to the existing runtime socket policy. Connected clients await end; reconnecting clients cancel backoff without waiting for another end from an already closed socket.",
+  "limits": [
+    "Existing health test expectations are unchanged.",
+    "Final reconnect regression allows two seconds against a 15-second retry and clears its deadline in finally.",
+    "Read/write/serialization/prefix/TTL remain inherited and are checked with the existing actual PG/Redis stats comparison.",
+    "The full local unit/process/root suites were not rerun after the fix; PR CI is separate.",
+    "Original R1 results, logs and pre-fix root run are preserved rather than being treated as fresh results."
+  ],
+  "archiveReview": "All archived success and diagnostic logs were inspected; they contain test commands/results, test-only paths and cleanup stacks, with no credentials or user data. Bytes were copied unchanged."
+}

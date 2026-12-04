@@ -1,0 +1,69 @@
+$ vitest run --config vitest.process.config.ts test/processes/health.test.ts -t 'other probe rejects=true'
+
+ RUN  v5.0.3 /tmp/tira-480-dec4c/packages/backend-next
+
+(node:1879966) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/processes/health.test.ts (5 tests | 1 failed | 4 skipped) 4082ms
+   × blackholed Redis preserves upstream pending semantics and bounded shutdown (other probe rejects=true) 1425ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/health.test.ts > blackholed Redis preserves upstream pending semantics and bounded shutdown (other probe rejects=true)
+AssertionError: {"timestamp":"2026-12-04T12:35:48.747Z","level":"info","event":"process.ready","process":"http","pid":1880060}
+CLEANUP_DIAGNOSTIC Error: Connection is closed.
+    at close (/tmp/tira-480-dec4c/node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:214:25)
+    at Socket.<anonymous> (/tmp/tira-480-dec4c/node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:181:20)
+    at Socket.wrapper (node:events:639:12)
+    at Socket.emit (node:events:514:20)
+    at TCP.<anonymous> (node:net:362:12)
+CLEANUP_DIAGNOSTIC AggregateError: Resource cleanup failed
+    at ResourceScope.cleanup (file:///tmp/tira-480-dec4c/packages/backend-next/built/platform/resource-scope.js:32:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ResourceScope.cleanup (file:///tmp/tira-480-dec4c/packages/backend-next/built/platform/resource-scope.js:23:17)
+    at async finish (file:///tmp/tira-480-dec4c/packages/backend-next/built/entrypoints/run-child.js:30:13) {
+  [errors]: [
+    Error: Connection is closed.
+        at close (/tmp/tira-480-dec4c/node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:214:25)
+        at Socket.<anonymous> (/tmp/tira-480-dec4c/node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:181:20)
+        at Socket.wrapper (node:events:639:12)
+        at Socket.emit (node:events:514:20)
+        at TCP.<anonymous> (node:net:362:12)
+  ]
+}
+{"error":{"name":"AggregateError"},"timestamp":"2026-12-04T12:35:48.854Z","level":"error","event":"shutdown.failed","process":"http","pid":1880060}
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ close ../../node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:214:25
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:181:20
+ ❯ ResourceScope.cleanup built/platform/resource-scope.js:32:19
+ ❯ ResourceScope.cleanup built/platform/resource-scope.js:23:17
+ ❯ close ../../node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:214:25
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/ioredis@5.11.1_supports-color@10.2.2/node_modules/ioredis/built/redis/event_handler.js:181:20
+ ❯ test/processes/health.test.ts:129:51
+    127|   expect(responded).toBe(false);
+    128|   child.child.kill('SIGTERM');
+    129|   expect((await child.exit).code, child.output()).toBe(rejected ? 0 : …
+       |                                                   ^
+    130|   await request;
+    131|  } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  21:35:43
+   Duration  5.77s (tests 72%, transform 21%, import 7%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-480-dec4c/packages/backend-next
+

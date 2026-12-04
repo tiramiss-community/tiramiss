@@ -1,0 +1,103 @@
+{
+  "baseline": "6586a15cbfd6687329d3b2709e73921fd8126ca3",
+  "purpose": "Preserve the exact initial public-stats inputs before the query-cache socket shutdown fix; old runs are historical, not renewed.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "5b16494f41e14ad752774c9a7dd38bfcbf475a5d210bb0bf3e8a7f81504301b4",
+      "currentSha256": "0f081c624986a2eaf8e9ba26d1c2dbc8b9e54b3f856707ac4d4528afe3ef6e8e",
+      "patches": [
+        {
+          "offset": 326190,
+          "previous": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stats/public.ts\",\"packages/backend-next/src/composition/public-stats-http.ts\",\"packages/backend-next/src/platform/database/public-stats.ts\",\"packages/backend-next/src/platform/database/data-source.ts\",\"packages/backend-next/src/platform/database/runtime-data-source.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/config/load-config.ts\"],\"verification\":[\"packages/backend-next/test/unit/public-stats.test.ts\",\"packages/backend-next/test/integration/public-stats.test.ts\",\"packages/backend-next/test/helpers/pinned-public-stats.ts\",\"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\"docs/superpowers/compatibility/public-stats/README.md\"],\"note\":\"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.\",\"evidenceRevision\":\"4e6236b1d68c3bc34b4d7d7e5867e517d2938384\"},\n",
+          "insert": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stats/public.ts\",\"packages/backend-next/src/composition/public-stats-http.ts\",\"packages/backend-next/src/platform/database/public-stats.ts\",\"packages/backend-next/src/platform/database/data-source.ts\",\"packages/backend-next/src/platform/database/runtime-data-source.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/config/load-config.ts\",\"packages/backend-next/src/platform/database/runtime-query-cache.ts\"],\"verification\":[\"packages/backend-next/test/unit/public-stats.test.ts\",\"packages/backend-next/test/integration/public-stats.test.ts\",\"packages/backend-next/test/helpers/pinned-public-stats.ts\",\"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\"docs/superpowers/compatibility/public-stats/README.md\",\"packages/backend-next/test/processes/health.test.ts\",\"packages/backend-next/test/processes/supervisor.test.ts\"],\"note\":\"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.\",\"evidenceRevision\":\"7288e1c373cdf5503c55db9c4f36eed8b6dc70f0\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "ad4768ea4e4d9e7ed81101f1a4b381de2f8a4c590b0c1cffd817ad19f215468c",
+      "currentSha256": "43e3dabe301fef68ca4c4354b8d399d9a7b634ee87493eb745f578c9966c0e89",
+      "patches": [
+        {
+          "offset": 340732,
+          "previous": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/stats/public.ts) / [public-stats-http.ts](../../../../packages/backend-next/src/composition/public-stats-http.ts) / [public-stats.ts](../../../../packages/backend-next/src/platform/database/public-stats.ts) / [data-source.ts](../../../../packages/backend-next/src/platform/database/data-source.ts) / [runtime-data-source.ts](../../../../packages/backend-next/src/platform/database/runtime-data-source.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [load-config.ts](../../../../packages/backend-next/src/config/load-config.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/unit/public-stats.test.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/integration/public-stats.test.ts) / [pinned-public-stats.ts](../../../../packages/backend-next/test/helpers/pinned-public-stats.ts) / [stats.ts.txt](../../../../packages/backend-next/test/fixtures/database-options/stats.ts.txt) / [README.md](../../../../docs/superpowers/compatibility/public-stats/README.md) / 証跡参照revision: `4e6236b1d68c3bc34b4d7d7e5867e517d2938384` |\n",
+          "insert": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/stats/public.ts) / [public-stats-http.ts](../../../../packages/backend-next/src/composition/public-stats-http.ts) / [public-stats.ts](../../../../packages/backend-next/src/platform/database/public-stats.ts) / [data-source.ts](../../../../packages/backend-next/src/platform/database/data-source.ts) / [runtime-data-source.ts](../../../../packages/backend-next/src/platform/database/runtime-data-source.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [load-config.ts](../../../../packages/backend-next/src/config/load-config.ts) / [runtime-query-cache.ts](../../../../packages/backend-next/src/platform/database/runtime-query-cache.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/unit/public-stats.test.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/integration/public-stats.test.ts) / [pinned-public-stats.ts](../../../../packages/backend-next/test/helpers/pinned-public-stats.ts) / [stats.ts.txt](../../../../packages/backend-next/test/fixtures/database-options/stats.ts.txt) / [README.md](../../../../docs/superpowers/compatibility/public-stats/README.md) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [supervisor.test.ts](../../../../packages/backend-next/test/processes/supervisor.test.ts) / 証跡参照revision: `7288e1c373cdf5503c55db9c4f36eed8b6dc70f0` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "c664b68c918e29ad777e8a1e45c8b7433102e17520359184e754cddefff35f2d",
+      "currentSha256": "b5e9d555f2774e3ca4125ee54a4bee53693a23f8c8dab3ca5e2d9bfd867b36b2",
+      "patches": [
+        {
+          "offset": 574671,
+          "previous": "        \"packages/backend-next/src/config/load-config.ts\"\n",
+          "insert": "        \"packages/backend-next/src/config/load-config.ts\",\n        \"packages/backend-next/src/platform/database/runtime-query-cache.ts\"\n"
+        },
+        {
+          "offset": 575121,
+          "previous": "        \"docs/superpowers/compatibility/public-stats/README.md\"\n",
+          "insert": "        \"docs/superpowers/compatibility/public-stats/README.md\",\n        \"packages/backend-next/test/processes/health.test.ts\",\n        \"packages/backend-next/test/processes/supervisor.test.ts\"\n"
+        },
+        {
+          "offset": 575324,
+          "previous": "      \"note\": \"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.\",\n      \"evidenceRevision\": \"4e6236b1d68c3bc34b4d7d7e5867e517d2938384\"\n",
+          "insert": "      \"note\": \"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.\",\n      \"evidenceRevision\": \"7288e1c373cdf5503c55db9c4f36eed8b6dc70f0\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/public-stats/README.md": {
+      "previousSha256": "f67fa7273581c66cea1c5f996e3e39d959f0cc1449e8d552298b6200fa351002",
+      "currentSha256": "f5ba8ae21068ab66c57ef072754d14a669f58b81fdbce8c7b7989662c714bab5",
+      "patches": [
+        {
+          "offset": 4878,
+          "previous": "root契約は対象database/inventory/射影21件とscheduler証跡guard4件を確認する。最終全root実行は別集計として実行中。途中入力の全root実行は失敗/中断の記録として残し、最終全root結果には使わない。\n",
+          "insert": "root契約は対象database/inventory/射影21件とscheduler証跡guard4件を確認する。初期R1の全rootは別集計で1145 PASS / 既存1 SKIP / FAIL0（全1146件）。これは下記の停止修正前の測定であり、修正後の全root成功へ読み替えない。途中入力の全root実行は失敗/中断の記録として残し、最終全root結果には使わない。\n"
+        },
+        {
+          "offset": 6921,
+          "previous": "",
+          "insert": "\n## CI #710: query cache の停止を既存runtimeへ接続する修正\n\n初期実装を含む CI process job `145043248460` は、既存の `health.test.ts` のblackhole＋subscriber拒否ケースで `shutdown.failed` / exit1を返した（期待はexit0）。専用Composeでも同じ1件が再現した。builtの一時診断で ioredis の `Connection is closed.` を確認し、DataSourceへ渡すcache用Redis設定だけを外すと同じケースが通過した。flakyとして扱わず、新しいcache接続に起因する回帰として修正した。診断とcache無効化はbuiltだけで行い、最終buildで取り除いた。\n\nTypeORM 1.1.1の `RedisQueryResultCache.disconnect` は `client.quit()` を待つ。proxyはQUITのOKを捨てる一方でserver側のsocket closeを伝えるため、そのcommandがrejectし、すべての受理済み処理が終わった後のcleanupを失敗にしていた。supported `cache.provider` に狭い `RuntimeQueryCache` subclassを渡し、connect・read/write・serialization・TTL・prefixを継承したまま、disconnectだけを既存runtimeのsocket解放に合わせた。HTTP/workerの受付停止とwork drainの後にDataSourceを破棄し、接続中の専用socketはdisconnectしてendを待つ。新しいQUIT応答への依存を終了段階へ持ち込まない。本家cacheの終了方法とは差があり、query結果の互換性と既存runtimeの停止契約を区別する。\n\n独立レビューで、cache clientは本家同様にretryが有効である点も確認した。ioredis 5.11.1はreconnecting中のdisconnectでretry timerを消しても、閉じたsocketから二度目のendを通知しない。この状態では先にstatusを判定し、disconnectでtimerを取り消して完了する。接続済みのend待ちは維持する。実RedisのCLIENT KILL→15秒backoffで、最初のend待ち案が150ms後も未完了であることを再現し、修正後は2秒の余裕ある期限内にdestroy完了、retry timer取消、新しいend listener非残留、接続消失を確認した。期限timerはfinallyでclearし、destroy開始前のsetup/assertion失敗ではPGも解放する。\n\n修正後はbuild・typecheck、近傍単体117件、通常health/supervisorのprocess15件、stats/diagnosticsの実依存19件、対象root25件、shippingがPASS。元のhealthテストの期待は変更していない。修正後の全unit・全process・全rootはローカルで再実行しておらず、PRのCIは別判定とする。`shutdown-results.json` に今回の入力・成功/失敗ログ、`root-results.json` に修正前R1の広域runを別に保存する。ログは内容を点検し、認証情報・利用者データが無いことを確認して全バイト同梱する。元の `results.json` と9本のR1ログは保持し、過去の成功を新しいruntimeの再測定に使わない。\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/data-source.ts": {
+      "previousSha256": "3043ef8edeacffdebbfbfb999aa39ac07ea30a7150ee5b14a92269a99aef2def",
+      "currentSha256": "b2fe66cae97b0bdc7ba5cc103a3e2656546d40996ebadda456b715209e8018e8",
+      "patches": [
+        {
+          "offset": 219,
+          "previous": "",
+          "insert": "import { RuntimeQueryCache } from './runtime-query-cache.js';\n"
+        },
+        {
+          "offset": 1818,
+          "previous": "\t\t\ttype: 'ioredis' as const, options: { ...redis, keyPrefix: `${redis.prefix}:query:` },\n",
+          "insert": "\t\t\ttype: 'ioredis' as const, provider: (source: DataSource) => new RuntimeQueryCache(source), options: { ...redis, keyPrefix: `${redis.prefix}:query:` },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/public-stats.test.ts": {
+      "previousSha256": "3c125b57cdc1143f65fe7f8146f727400dc991c7c57d4f15ccbb03d1bcbdf87c",
+      "currentSha256": "7bbf23e07d5371b8163204c7cb135a142f8a51521cf3040519ea2440587a67ea",
+      "patches": [
+        {
+          "offset": 12858,
+          "previous": "",
+          "insert": "\ntest('query cache destroy cancels a reconnect timer after its socket already closed', async () => {\n\tvi.stubEnv('NODE_ENV', 'production');\n\tconst connectionName = `stats-reconnecting-${database.config.database.database}`;\n\tconst source = createDataSource(database.config.database, 30000, logger, { ...database.config.redis, connectionName, retryStrategy: () => 15000 });\n\tconst observer = new Redis({ ...database.config.redis, keyPrefix: '' });\n\tlet cacheClient: Redis | undefined;\n\tlet stopping: Promise<void> | undefined;\n\tlet deadline: ReturnType<typeof setTimeout> | undefined;\n\ttry {\n\t\tawait source.initialize();\n\t\t// TypeORM exposes no public cache-client handle; inspect this fixed-version adapter boundary.\n\t\tcacheClient = (source.queryResultCache as unknown as { client: Redis }).client;\n\t\tawait cacheClient.ping();\n\t\tconst reconnecting = new Promise<void>(resolve => cacheClient!.once('reconnecting', () => resolve()));\n\t\tawait observer.client('KILL', 'ID', String(await cacheClient.client('ID')));\n\t\tawait reconnecting;\n\t\texpect(cacheClient.status).toBe('reconnecting');\n\t\tconst ended = vi.fn();\n\t\tcacheClient.on('end', ended);\n\t\tconst endListeners = cacheClient.listenerCount('end');\n\t\tstopping = source.destroy();\n\t\tconst finished = await Promise.race([stopping.then(() => true), new Promise<boolean>(resolve => {\n\t\t\tdeadline = setTimeout(() => resolve(false), 2000);\n\t\t})]);\n\t\texpect(finished).toBe(true);\n\t\texpect(source.isInitialized).toBe(false);\n\t\texpect(ended).not.toHaveBeenCalled();\n\t\texpect(cacheClient.listenerCount('end')).toBe(endListeners);\n\t\texpect((cacheClient as unknown as { reconnectTimeout: unknown }).reconnectTimeout).toBeNull();\n\t\texpect(await observer.client('LIST')).not.toContain(`name=${connectionName} `);\n\t} finally {\n\t\tclearTimeout(deadline);\n\t\ttry {\n\t\t\t// Before destroy takes ownership, failed setup/assertions must still close PG.\n\t\t\tif (!stopping && source.isInitialized) {\n\t\t\t\tawait source.destroy();\n\t\t\t}\n\t\t} finally {\n\t\t\tcacheClient?.disconnect();\n\t\t\tawait observer.quit();\n\t\t}\n\t}\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/public-stats.test.ts": {
+      "previousSha256": "4a88214e8a16f2788dcdad31e5ec9e884d1e2732aa3e733a7574b12ea3deb61d",
+      "currentSha256": "ab4796086b9c8148c2a101a95c6c1a8249c4a1a1ab95dffcf4c50f4a6f37fa1d",
+      "patches": [
+        {
+          "offset": 3222,
+          "previous": "\t\texpect(next.options.cache).toEqual(pinned.options.cache);\n",
+          "insert": "\t\tif (typeof next.options.cache === 'object') {\n\t\t\tconst { provider, ...cache } = next.options.cache;\n\t\t\texpect(provider).toBeTypeOf('function');\n\t\t\texpect(cache).toEqual(pinned.options.cache);\n\t\t} else {\n\t\t\texpect(next.options.cache).toEqual(pinned.options.cache);\n\t\t}\n"
+        }
+      ]
+    }
+  }
+}

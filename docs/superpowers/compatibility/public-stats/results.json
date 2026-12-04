@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "issue": 480,
+  "upstreamRepository": "misskey-dev/misskey",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseline": "43876fca667d36f63141dbf706298338355447a7",
+  "runtimeRevision": "4e6236b1d68c3bc34b4d7d7e5867e517d2938384",
+  "environment": {
+    "node": "26.13.1",
+    "pnpm": "12.9.1",
+    "postgres": "18",
+    "redis": "8",
+    "typeorm": "1.1.1",
+    "pg": "8.23.1",
+    "composeProject": "backend-next-stats-480-dec4c",
+    "postgresPort": 59780,
+    "redisPort": 57880
+  },
+  "productReleaseApproved": false,
+  "inputs": {
+    "packages/backend-next/src/composition/http-app.ts": "a30344daaab8becc98b58296addefb873c097b980bd440890d5ab3878b00730e",
+    "packages/backend-next/src/composition/public-stats-http.ts": "8d2644d6e96a6546c3b877033a88878f29aca347f5c4efb966501eef9228adc3",
+    "packages/backend-next/src/config/load-config.ts": "135e8dea764a3865b580aaa2fcdcfa469454750bf88ae35fa40416feb552521c",
+    "packages/backend-next/src/config/types.ts": "07a93951c4d58394a4d7c7dd9ef8604731fb83038b4eb0ec2452d03f595f63f5",
+    "packages/backend-next/src/http/api-endpoint.ts": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+    "packages/backend-next/src/http/api-request.ts": "d3d76bd84e7d96a7ee16137e8993b14f24a4620d6ed66f6895788781a635621a",
+    "packages/backend-next/src/modules/chart/note-charts.ts": "ef6c1b8e470165edcfdc34a9fed33df5cb3976809c5583b523bc324e0dbfdf21",
+    "packages/backend-next/src/modules/stats/public.ts": "839b56c6ec8d8e17054c66537db9ff7dc3d2d1f00d4314bb255ba15466857111",
+    "packages/backend-next/src/platform/connect-resources.ts": "2173a907a39a1c3d9a21ddc5db7735f8a4f79e6dff4a2ea870e7aa1e2e5f7803",
+    "packages/backend-next/src/platform/database/chart/store.ts": "e81df474ee57c06b3a3ec8d0a9292c1497f9f3563441d5d86385b2cb52ba7236",
+    "packages/backend-next/src/platform/database/data-source.ts": "3043ef8edeacffdebbfbfb999aa39ac07ea30a7150ee5b14a92269a99aef2def",
+    "packages/backend-next/src/platform/database/public-stats.ts": "eb7620cccecd082a5c4e3091aba30de37cf3e42cfb75ce1ebb00aa190db14b8f",
+    "packages/backend-next/src/platform/database/runtime-data-source.ts": "02757ca6a7835038aab0b81609985c970336452d948a67d11e64debbf644597a",
+    "packages/backend-next/test/fixtures/database-options/postgres.ts.txt": "c6879b6b23c5fb1e7518ff0eaa02397791470732389954648f42ab13c0eaaa74",
+    "packages/backend-next/test/fixtures/database-options/stats.ts.txt": "be92712b4bc18caf4571ec198d995fca330103aac7a0ae1d970e8923603210e1",
+    "packages/backend-next/test/helpers/pinned-database-diagnostics.ts": "1a5c197a55f0f2827bf366105187b68b12e09ac89b3f2dd74017b6171d280c65",
+    "packages/backend-next/test/helpers/pinned-public-stats.ts": "93d2627805744906a11863561319f732843ba3cfd16027035cebe81d1a704e51",
+    "packages/backend-next/test/integration/public-stats.test.ts": "3c125b57cdc1143f65fe7f8146f727400dc991c7c57d4f15ccbb03d1bcbdf87c",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "25cd74a6d2fbd0a250e47af80decd2148df52479b08b92398ab120c5d24a3559",
+    "packages/backend-next/test/unit/config.test.ts": "3a76528854ef326185b6eee0288407f745d21fa795a87346ce4878b79e17347f",
+    "packages/backend-next/test/unit/public-stats.test.ts": "4a88214e8a16f2788dcdad31e5ec9e884d1e2732aa3e733a7574b12ea3deb61d",
+    "packages/backend-upstream/.managed-files.json": "f222445ea5f3711c4bea3234bae30b8419ae7f4e7542bcf714a71e4a0aed9f54",
+    "packages/backend-upstream/upstream-sync.json": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+  },
+  "runs": [
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/build.log",
+      "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/typecheck.log",
+      "sha256": "dad1f6b7fdb3713b11586f331be9df847ea782601f3e9bea9735cb28f6dc54e5"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/public-stats.test.ts test/unit/config.test.ts test/unit/chart test/unit/database-options.test.ts test/unit/composition/http-app.test.ts",
+      "result": "PASS",
+      "passed": 363,
+      "log": "docs/superpowers/compatibility/public-stats/logs/unit.log",
+      "sha256": "59fe64261d1f43214ad5a9f3baebd3357a60c75436a8cba287fa69674c683364"
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=59780 BACKEND_NEXT_TEST_REDIS_PORT=57880 pnpm --filter backend-next test:integration test/integration/public-stats.test.ts test/integration/database-diagnostics.test.ts",
+      "result": "PASS",
+      "passed": 18,
+      "log": "docs/superpowers/compatibility/public-stats/logs/integration.log",
+      "sha256": "45b2111c271dd6a940c33fbd25741e56a83b2143659774b0eb98e4c1236a250a"
+    },
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/sync.log",
+      "sha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/inventory.log",
+      "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "focused-contracts",
+      "command": "node --test scripts/database-options-contract.test.mjs scripts/backend-contract-inventory.test.mjs scripts/parallel-inputs-contract.test.mjs",
+      "result": "PASS",
+      "passed": 21,
+      "log": "docs/superpowers/compatibility/public-stats/logs/focused-contracts.log",
+      "sha256": "be8d8770ecae7a6516e48055d34db60faf27529755d06d4f2b2c06a26ae51da5"
+    },
+    {
+      "name": "scheduler-contract",
+      "command": "node --test scripts/chart-schedulers-contract.test.mjs",
+      "result": "PASS",
+      "passed": 4,
+      "log": "docs/superpowers/compatibility/public-stats/logs/scheduler-contract.log",
+      "sha256": "f1102813dc02814d3d0a089d5d381c1f7a3d4bec41a6001ae1a0f11b9f8a754d"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 43876fca66",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/public-stats/logs/shipping.log",
+      "sha256": "7bb792781ac57027c444816b81c3cc1307cc2710e643c722546c1f573c7853e8"
+    }
+  ],
+  "limitations": [
+    "Pinned endpoint callback uses explicit chart/auth boundaries; source count repositories and query cache use real PG/Redis. No full upstream server claim.",
+    "Chart reader algorithms keep prior #274/#319 comparisons; source endpoint receives the next reader as a boundary in real dependency tests.",
+    "All unit/process suites not rerun. Final all-root contract run is separate and was still running when this record was fixed.",
+    "Old broad contract runs used intermediate inputs and failed or were interrupted; they are not final PASS evidence.",
+    "Initial fixture/config failures survive as narrative only; red missing-module and early broad-contract failure logs remain under /tmp.",
+    "No legacy backend API schema, Entity or migration change; misskey-js generation and migration DDL validation are not applicable."
+  ],
+  "logArchiveReview": "All nine logs were inspected before inclusion. They contain commands, public fixture paths, counts, timings and known pg warnings; no credentials or user content were found, so bytes and hashes are unchanged."
+}

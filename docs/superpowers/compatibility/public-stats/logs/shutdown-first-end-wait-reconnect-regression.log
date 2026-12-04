@@ -1,0 +1,45 @@
+$ vitest run --config vitest.integration.config.ts test/integration/public-stats.test.ts -t 'query cache destroy cancels'
+
+ RUN  v5.0.3 /tmp/tira-480-dec4c/packages/backend-next
+
+(node:1883659) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/public-stats.test.ts (6 tests | 1 failed | 5 skipped) 2342ms
+   × query cache destroy cancels a reconnect timer after its socket already closed 192ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/public-stats.test.ts > query cache destroy cancels a reconnect timer after its socket already closed
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/public-stats.test.ts:282:20
+    280|   const stopping = source.destroy();
+    281|   const finished = await Promise.race([stopping.then(() => true), new …
+    282|   expect(finished).toBe(true);
+       |                    ^
+    283|   expect(source.isInitialized).toBe(false);
+    284|   expect(ended).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  21:38:43
+   Duration  7.06s (transform 45%, tests 34%, import 21%)
+
+  Transform  transforming modules took 3.12s · 45% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-480-dec4c/packages/backend-next
+

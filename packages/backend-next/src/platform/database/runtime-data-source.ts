@@ -29,6 +29,9 @@ export function createRuntimeDataSource(options: Extract<DataSourceOptions, { ty
 				pools.clear();
 				return this;
 			} catch (error) {
+				// Cache initialization can fail before TypeORM marks this source initialized.
+				// Its normal destroy path may already have disconnected; preserve the original error.
+				await this.queryResultCache?.disconnect().catch(() => {});
 				// Failed connect() metadata queries can leave a borrowed runner; pg end() waits for its return.
 				const driver = this.driver as PostgresDriver;
 				await Promise.allSettled([...driver.connectedQueryRunners].map(runner => runner.release()));

@@ -1,0 +1,39 @@
+{
+  "baseline": "43876fca667d36f63141dbf706298338355447a7",
+  "purpose": "Exact final stats inventory component against the common base for composition with independent PR #708; preserves prior measurements.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "d53291d92434979430bf1e53d585a7ff0ed251bd3f2997098af060c4fc48c315",
+      "currentSha256": "0f081c624986a2eaf8e9ba26d1c2dbc8b9e54b3f856707ac4d4528afe3ef6e8e",
+      "patches": [
+        {
+          "offset": 326190,
+          "previous": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stats/public.ts\",\"packages/backend-next/src/composition/public-stats-http.ts\",\"packages/backend-next/src/platform/database/public-stats.ts\",\"packages/backend-next/src/platform/database/data-source.ts\",\"packages/backend-next/src/platform/database/runtime-data-source.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/config/load-config.ts\",\"packages/backend-next/src/platform/database/runtime-query-cache.ts\"],\"verification\":[\"packages/backend-next/test/unit/public-stats.test.ts\",\"packages/backend-next/test/integration/public-stats.test.ts\",\"packages/backend-next/test/helpers/pinned-public-stats.ts\",\"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\"docs/superpowers/compatibility/public-stats/README.md\",\"packages/backend-next/test/processes/health.test.ts\",\"packages/backend-next/test/processes/supervisor.test.ts\"],\"note\":\"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.\",\"evidenceRevision\":\"7288e1c373cdf5503c55db9c4f36eed8b6dc70f0\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "0a45d4589ed0bc22f2df7a1ff614edf20426316d158e12e0e5a7d4e8c356c617",
+      "currentSha256": "43e3dabe301fef68ca4c4354b8d399d9a7b634ee87493eb745f578c9966c0e89",
+      "patches": [
+        {
+          "offset": 340732,
+          "previous": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | — |\n",
+          "insert": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/stats/public.ts) / [public-stats-http.ts](../../../../packages/backend-next/src/composition/public-stats-http.ts) / [public-stats.ts](../../../../packages/backend-next/src/platform/database/public-stats.ts) / [data-source.ts](../../../../packages/backend-next/src/platform/database/data-source.ts) / [runtime-data-source.ts](../../../../packages/backend-next/src/platform/database/runtime-data-source.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [load-config.ts](../../../../packages/backend-next/src/config/load-config.ts) / [runtime-query-cache.ts](../../../../packages/backend-next/src/platform/database/runtime-query-cache.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/unit/public-stats.test.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/integration/public-stats.test.ts) / [pinned-public-stats.ts](../../../../packages/backend-next/test/helpers/pinned-public-stats.ts) / [stats.ts.txt](../../../../packages/backend-next/test/fixtures/database-options/stats.ts.txt) / [README.md](../../../../docs/superpowers/compatibility/public-stats/README.md) / [health.test.ts](../../../../packages/backend-next/test/processes/health.test.ts) / [supervisor.test.ts](../../../../packages/backend-next/test/processes/supervisor.test.ts) / 証跡参照revision: `7288e1c373cdf5503c55db9c4f36eed8b6dc70f0` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "5ece0404671e08363554ef88913510607ea8fea81ca1cbdc2e69ad2011b2c733",
+      "currentSha256": "b5e9d555f2774e3ca4125ee54a4bee53693a23f8c8dab3ca5e2d9bfd867b36b2",
+      "patches": [
+        {
+          "offset": 574113,
+          "previous": "",
+          "insert": "    },\n    \"api:stats\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/stats/public.ts\",\n        \"packages/backend-next/src/composition/public-stats-http.ts\",\n        \"packages/backend-next/src/platform/database/public-stats.ts\",\n        \"packages/backend-next/src/platform/database/data-source.ts\",\n        \"packages/backend-next/src/platform/database/runtime-data-source.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/config/load-config.ts\",\n        \"packages/backend-next/src/platform/database/runtime-query-cache.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/public-stats.test.ts\",\n        \"packages/backend-next/test/integration/public-stats.test.ts\",\n        \"packages/backend-next/test/helpers/pinned-public-stats.ts\",\n        \"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\n        \"docs/superpowers/compatibility/public-stats/README.md\",\n        \"packages/backend-next/test/processes/health.test.ts\",\n        \"packages/backend-next/test/processes/supervisor.test.ts\"\n      ],\n      \"note\": \"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.\",\n      \"evidenceRevision\": \"7288e1c373cdf5503c55db9c4f36eed8b6dc70f0\"\n"
+        }
+      ]
+    }
+  }
+}

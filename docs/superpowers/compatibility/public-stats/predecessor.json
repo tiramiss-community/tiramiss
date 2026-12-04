@@ -1,0 +1,174 @@
+{
+  "baseline": "43876fca667d36f63141dbf706298338355447a7",
+  "purpose": "Preserve exact historic proof inputs before public stats/query cache; these projections do not renew the old measurements.",
+  "files": {
+    "docs/backend-next/ROADMAP.md": {
+      "previousSha256": "f35b370f789dd8692fa438e443380fc3a1f82537756d9faa1d46fa5f3f20ca12",
+      "currentSha256": "36ac5192644fe28571db24ea186a2ef3623f6dd4da1297737bf1b5e164efdb71",
+      "patches": [
+        {
+          "offset": 310,
+          "previous": "",
+          "insert": "\n2026-12-04: #480 の公開 `POST stats` を notes/users の hour chart と reaction/instance の1時間 query cacheで実装・有限比較した。`db.disableCache`・test環境のcache無効化、prefix・期限・取得失敗・通常/起動失敗時の解放を通常入口へ接続する。[比較範囲と実測](../superpowers/compatibility/public-stats/README.md)。GET405/private HTTP cache・固定Drive使用量0を維持し、#567の診断差異と親#200/#114は未完了。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "d53291d92434979430bf1e53d585a7ff0ed251bd3f2997098af060c4fc48c315",
+      "currentSha256": "5b16494f41e14ad752774c9a7dd38bfcbf475a5d210bb0bf3e8a7f81504301b4",
+      "patches": [
+        {
+          "offset": 326190,
+          "previous": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:stats\",\"name\":\"stats\",\"source\":\"packages/backend/src/server/api/endpoints/stats.ts\",\"line\":1,\"registryLine\":385,\"kind\":\"api\",\"domain\":\"analytics\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stats/public.ts\",\"packages/backend-next/src/composition/public-stats-http.ts\",\"packages/backend-next/src/platform/database/public-stats.ts\",\"packages/backend-next/src/platform/database/data-source.ts\",\"packages/backend-next/src/platform/database/runtime-data-source.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/config/load-config.ts\"],\"verification\":[\"packages/backend-next/test/unit/public-stats.test.ts\",\"packages/backend-next/test/integration/public-stats.test.ts\",\"packages/backend-next/test/helpers/pinned-public-stats.ts\",\"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\"docs/superpowers/compatibility/public-stats/README.md\"],\"note\":\"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.\",\"evidenceRevision\":\"4e6236b1d68c3bc34b4d7d7e5867e517d2938384\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "0a45d4589ed0bc22f2df7a1ff614edf20426316d158e12e0e5a7d4e8c356c617",
+      "currentSha256": "ad4768ea4e4d9e7ed81101f1a4b381de2f8a4c590b0c1cffd817ad19f215468c",
+      "patches": [
+        {
+          "offset": 340732,
+          "previous": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | — |\n",
+          "insert": "| stats | [charts・retention・統計](README.md#domain-analytics) / [#200](https://github.com/tiramiss-community/tiramiss/issues/200) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/stats.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/stats/public.ts) / [public-stats-http.ts](../../../../packages/backend-next/src/composition/public-stats-http.ts) / [public-stats.ts](../../../../packages/backend-next/src/platform/database/public-stats.ts) / [data-source.ts](../../../../packages/backend-next/src/platform/database/data-source.ts) / [runtime-data-source.ts](../../../../packages/backend-next/src/platform/database/runtime-data-source.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [load-config.ts](../../../../packages/backend-next/src/config/load-config.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/unit/public-stats.test.ts) / [public-stats.test.ts](../../../../packages/backend-next/test/integration/public-stats.test.ts) / [pinned-public-stats.ts](../../../../packages/backend-next/test/helpers/pinned-public-stats.ts) / [stats.ts.txt](../../../../packages/backend-next/test/fixtures/database-options/stats.ts.txt) / [README.md](../../../../docs/superpowers/compatibility/public-stats/README.md) / 証跡参照revision: `4e6236b1d68c3bc34b4d7d7e5867e517d2938384` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "5ece0404671e08363554ef88913510607ea8fea81ca1cbdc2e69ad2011b2c733",
+      "currentSha256": "c664b68c918e29ad777e8a1e45c8b7433102e17520359184e754cddefff35f2d",
+      "patches": [
+        {
+          "offset": 574113,
+          "previous": "",
+          "insert": "    },\n    \"api:stats\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/stats/public.ts\",\n        \"packages/backend-next/src/composition/public-stats-http.ts\",\n        \"packages/backend-next/src/platform/database/public-stats.ts\",\n        \"packages/backend-next/src/platform/database/data-source.ts\",\n        \"packages/backend-next/src/platform/database/runtime-data-source.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/config/load-config.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/public-stats.test.ts\",\n        \"packages/backend-next/test/integration/public-stats.test.ts\",\n        \"packages/backend-next/test/helpers/pinned-public-stats.ts\",\n        \"packages/backend-next/test/fixtures/database-options/stats.ts.txt\",\n        \"docs/superpowers/compatibility/public-stats/README.md\"\n      ],\n      \"note\": \"#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open.\",\n      \"evidenceRevision\": \"4e6236b1d68c3bc34b4d7d7e5867e517d2938384\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "889962a8530dc33c3aa5f23994491cf0f73c41525803d6b0013b8a5940dc96d9",
+      "currentSha256": "a30344daaab8becc98b58296addefb873c097b980bd440890d5ab3878b00730e",
+      "patches": [
+        {
+          "offset": 265,
+          "previous": "",
+          "insert": "import { createPublicStatsHttp } from './public-stats-http.js';\n"
+        },
+        {
+          "offset": 5160,
+          "previous": "",
+          "insert": "\t\t.route('/', createPublicStatsHttp(resources))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "87e1334028b7965d94d8baf45e43b26a32ee50a2d71e86195174d2f2ecf0a7b8",
+      "currentSha256": "135e8dea764a3865b580aaa2fcdcfa469454750bf88ae35fa40416feb552521c",
+      "patches": [
+        {
+          "offset": 9967,
+          "previous": "",
+          "insert": "\t\t\tdisableCache: optional(db.disableCache, value => {\n\t\t\t\tif (typeof value !== 'boolean') {\n\t\t\t\t\tthrow new DiagnosticError('INVALID_CONFIG', { field: 'db.disableCache' });\n\t\t\t\t}\n\t\t\t\treturn value;\n\t\t\t}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "3521a9f550226a9f07cf9f699e494b5a41126630a50f7aec4f892e26bdec82aa",
+      "currentSha256": "07a93951c4d58394a4d7c7dd9ef8604731fb83038b4eb0ec2452d03f595f63f5",
+      "patches": [
+        {
+          "offset": 447,
+          "previous": "",
+          "insert": "\tdisableCache?: boolean;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "513839933d014b8011ecea7a00f998c6b2b6b60dc1ae5c6206347f181ac8797c",
+      "currentSha256": "2173a907a39a1c3d9a21ddc5db7735f8a4f79e6dff4a2ea870e7aa1e2e5f7803",
+      "patches": [
+        {
+          "offset": 7039,
+          "previous": "\t\tconst dataSource = createDataSource(config.database, config.processes.startupTimeoutMs, logger);\n",
+          "insert": "\t\tconst dataSource = createDataSource(config.database, config.processes.startupTimeoutMs, logger, config.redis);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/data-source.ts": {
+      "previousSha256": "6099f03bb992d2386d3170b794813113773ac3e63092574628c391d4f30db4cd",
+      "currentSha256": "3043ef8edeacffdebbfbfb999aa39ac07ea30a7150ee5b14a92269a99aef2def",
+      "patches": [
+        {
+          "offset": 578,
+          "previous": "import type { DatabaseConfig } from '../../config/types.js';\n",
+          "insert": "import type { DatabaseConfig, RedisConfig } from '../../config/types.js';\n"
+        },
+        {
+          "offset": 915,
+          "previous": "\tconst { replicas: _replicas, ...primary } = config;\n",
+          "insert": "\tconst { replicas: _replicas, disableCache: _disableCache, ...primary } = config;\n"
+        },
+        {
+          "offset": 1280,
+          "previous": "export function createDataSource(config: DatabaseConfig, timeoutMs = 30000, logger: Logger = createLogger('database')): DataSource {\n",
+          "insert": "export function createDataSource(config: DatabaseConfig, timeoutMs = 30000, logger: Logger = createLogger('database'), redis?: RedisConfig): DataSource {\n"
+        },
+        {
+          "offset": 1654,
+          "previous": "",
+          "insert": "\t\t...(redis === undefined ? {} : { cache: !config.disableCache && process.env.NODE_ENV !== 'test' ? {\n\t\t\ttype: 'ioredis' as const, options: { ...redis, keyPrefix: `${redis.prefix}:query:` },\n\t\t} : false }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/runtime-data-source.ts": {
+      "previousSha256": "d33a94ef6567e01106a2eb0368fa5790de395e658276d745546903147f1a6075",
+      "currentSha256": "02757ca6a7835038aab0b81609985c970336452d948a67d11e64debbf644597a",
+      "patches": [
+        {
+          "offset": 977,
+          "previous": "",
+          "insert": "\t\t\t\t// Cache initialization can fail before TypeORM marks this source initialized.\n\t\t\t\t// Its normal destroy path may already have disconnected; preserve the original error.\n\t\t\t\tawait this.queryResultCache?.disconnect().catch(() => {});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "7cbefa4444e6e503117cd5e035a695666ea4862d97c7f87da718c19ff38cf1b9",
+      "currentSha256": "25cd74a6d2fbd0a250e47af80decd2148df52479b08b92398ab120c5d24a3559",
+      "patches": [
+        {
+          "offset": 1035,
+          "previous": "\t\t'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '/cli', '/healthz', '/healthz/', '/api/*', '/api/retention', '/api/charts/drive', '/api/charts/user/drive', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n",
+          "insert": "\t\t'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '/cli', '/healthz', '/healthz/', '/api/*',\n\t\t'/api/stats',\n\t\t'/api/retention', '/api/charts/drive', '/api/charts/user/drive', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "6e65d7b6a857b273909dc04037affa6f1abd0fa927b78ffc093db61ce153dda4",
+      "currentSha256": "3a76528854ef326185b6eee0288407f745d21fa795a87346ce4878b79e17347f",
+      "patches": [
+        {
+          "offset": 14765,
+          "previous": "",
+          "insert": "\ntest.each([true, false])('preserves db.disableCache=%s for runtime query caching', async disableCache => {\n\tconst file = await configFrom({ url: 'https://example.test', port: 3000, db: { host: 'localhost', port: 5432, db: 'test', user: 'tester', disableCache }, redis: { host: 'localhost', port: 6379 } });\n\texpect((await loadConfig({ configFile: file })).database.disableCache).toBe(disableCache);\n});\n"
+        }
+      ]
+    },
+    "scripts/chart-schedulers-contract.test.mjs": {
+      "previousSha256": "4c008a06278edddd00513af2d4a86860ea3da253d6b350e6fc41860ea2346cc5",
+      "currentSha256": "a032def281b06f655e36b8399149a21b6d8ef4f6576a47c3639c33e605df1c2b",
+      "patches": [
+        {
+          "offset": 1589,
+          "previous": "\t\tassert.equal(sha(read(path)), expected, path);\n",
+          "insert": "\t\tassert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);\n\t\tconst drift = Buffer.concat([read(path), Buffer.from('unrecorded later runtime input')]);\n\t\tassert.equal(projectParallelInput(path, drift, expected), drift, path);\n"
+        },
+        {
+          "offset": 3014,
+          "previous": "\t\tassert.equal(sha(read(path)), expected, path);\n",
+          "insert": "\t\tassert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);\n\t\tconst drift = Buffer.concat([read(path), Buffer.from('unrecorded later runtime input')]);\n\t\tassert.equal(projectParallelInput(path, drift, expected), drift, path);\n"
+        }
+      ]
+    }
+  }
+}

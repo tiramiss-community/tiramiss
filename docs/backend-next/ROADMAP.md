@@ -3,6 +3,8 @@
 更新: 2026-11-15（#361の選定訂正）。判断基準は [GOALS](GOALS.md)。全体Issueは [#114](https://github.com/tiramiss-community/tiramiss/issues/114)。本書は工程と現在地、Issueは個別作業と依存、各PRは実装・検証結果を持つ。
 
 
+2026-12-04: #480 の公開 `POST stats` を notes/users の hour chart と reaction/instance の1時間 query cacheで実装・有限比較した。`db.disableCache`・test環境のcache無効化、prefix・期限・取得失敗・通常/起動失敗時の解放を通常入口へ接続する。[比較範囲と実測](../superpowers/compatibility/public-stats/README.md)。GET405/private HTTP cache・固定Drive使用量0を維持し、#567の診断差異と親#200/#114は未完了。
+
 ## 現在の作業入口（2026-11-15補正、2026-11-14全工程再編を継承）
 
 [BACKLOG](BACKLOG.md) と [全318単位のカタログ](backlog.json) を #114 全工程の現在の作業選定・完了条件・依存の入口とする。S1だけでなく既存S1–S5、独立領域、運用・追従・配布・切替を含む。親は領域を取りまとめ、有限の子が実装・比較を閉じる。件数は公開完了数や機能完成率ではない。

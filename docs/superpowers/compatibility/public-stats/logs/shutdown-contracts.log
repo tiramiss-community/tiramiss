@@ -1,0 +1,33 @@
+✔ API registry uses exported names and ignores nearby tests and comments (5.75665ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.541688ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (5.851181ms)
+✔ switch inventory includes stream command aliases and relationship actions (0.889708ms)
+✔ HTTP route constants resolve only explicit string declarations (1.11336ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (1.769436ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.316232ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.491922ms)
+✔ verified or partial status requires existing implementation and test evidence (0.35822ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.403758ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.494074ms)
+✔ scheduler cleanup preserves exact historical component inputs and rejects unrecorded drift (48.120754ms)
+✔ scheduler evidence binds measured runtime inputs and successful logs without changing release approval (2.129284ms)
+✔ CI scheduler expectation changes preserve historical test inputs and reject unrecorded drift (0.573465ms)
+✔ CI follow-up binds the original failure, fresh real dependency run and unchanged runtime (0.998792ms)
+✔ database compatibility changes preserve exact historical inputs without accepting unmeasured drift (20.219871ms)
+✔ measured replica input preserves its exact predecessor while fresh drift remains visible (0.903217ms)
+✔ measured post-save and failed-initialization fixes preserve exact predecessors without accepting later drift (9.823961ms)
+✔ per-query primary reads and initialization ownership keep exact prior inputs and reject future drift (1.748452ms)
+✔ slow-query diagnostic wiring retains exact prior inputs without hiding further drift (3.396694ms)
+✔ independently measured transitions reconstruct the common input and each included component (1.711909ms)
+✔ unrecorded changes remain visible on individual and combined results (0.424584ms)
+✔ historical readers retain the text representation for UTF-8 inputs (0.235438ms)
+✔ a recorded shortcut across merge bases preserves the intermediate measured input (0.454176ms)
+✔ repeated repository projections isolate returned buffers and still hash changed input bytes (48.775484ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.847503
