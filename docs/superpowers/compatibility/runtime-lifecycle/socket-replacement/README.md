@@ -28,6 +28,6 @@ node --test scripts/*-contract*.test.mjs
 node scripts/check-shipping.mjs --base c8fa953c1e
 ```
 
-[predecessor.json](predecessor.json) と `scripts/compatibility-inputs/socket-replacement.json` は本sliceの既存3ファイルの正確な差分のみを変更前bytesへ戻す。過去の測定・hashを付け替えず、未知の追記は受け入れない。
+[predecessor.json](predecessor.json) と `scripts/compatibility-inputs/socket-replacement.json` は本sliceの既存3ファイルの正確な差分のみを変更前bytesへ戻す。過去の測定・hashを付け替えず、未知の追記は受け入れない。PR #698の履歴検査もこの登録済み投影で当時のcurrent bytesを復元してから比較する。socket/PID/共通投影の近傍契約16件が成功し、replacement descriptorのseal・3ファイルの両方向復元・未知の追記拒否も検査する。
 
 `clusterLimit`/`threadPoolSize`、telemetry/logging終了順、全終了期限契約、unlinkのOS権限拒否、競合中の外部path変更は未検証・残責任。#565全体や配布・切替の完成を意味しない。
