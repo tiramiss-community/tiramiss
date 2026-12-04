@@ -15,7 +15,18 @@
     "packages/backend-next/test/fixtures/browser-tools/manifest.json": "6237cf71fbd7de2ddc91284b6f723c13caa0ed29f781d42f679bab880323b52d",
     "packages/backend-next/test/fixtures/user-feeds/manifest.json": "a0b75e3da2d6a38487757d3e67a7dd1fd68ad2d9190b90625fae3182a0452500",
     "packages/backend-next/test/fixtures/user-feeds/client.ts.txt": "8915cc056efcf97f930bd538c84bed253a25b2042d22cb259167fb4f686575c4",
-    "packages/backend-next/test/fixtures/user-feeds/html-template.ts.txt": "061331ce9f35097a0189ab4054beba38e45fffa71c3e434916f6a9612a82e747"
+    "packages/backend-next/test/fixtures/user-feeds/html-template.ts.txt": "061331ce9f35097a0189ab4054beba38e45fffa71c3e434916f6a9612a82e747",
+    "packages/backend-next/src/composition/http-app.ts": "889962a8530dc33c3aa5f23994491cf0f73c41525803d6b0013b8a5940dc96d9",
+    "packages/backend-next/src/composition/static-assets-http.ts": "44e5dcba2a9eb5cfc10844e3316e1193ae0cd9fa80fc40e03e4bec848ab55a7e",
+    "packages/backend-next/src/http/static-assets-api.ts": "7655d344f8035d4b0c094c1730e1caf173176bf22b7ab655d8fbf1e92c280984",
+    "packages/backend-next/src/http/server-headers.ts": "23ed32f801980906256baf5e3fb1e7ed30e9ea3534795ee7744506798af5555b",
+    "packages/backend-next/src/processes/http.ts": "eb55105263a697a06661e2bb0c264a923e481d612a75cff22ce2521746e4c179",
+    "packages/backend-next/test/helpers/backend-http-fixture.ts": "16a09a1ebeee0fb4a857303914dcd283894cce5dee345328b0cf568b055ddd6e",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/assets/misc/bios.css": "92c78c0456355ff0a7740a29faadc19ad11cf54d3580e6e05336e0de7b2659b3",
+    "packages/backend-next/assets/misc/bios.js": "a8ca03ab2bef309e39b39dda152ecd283a014a0dfa067af1083c3de37b5b5399",
+    "packages/backend-next/assets/misc/cli.css": "128b978b0d5d7bbdaa1e492c46d77b5cc9e332541dd473d3f38641a09b002859",
+    "packages/backend-next/assets/misc/cli.js": "bb07bfabb6b33156be34f4c450150a12432a245fb24c04cfc80e37cad0fcb1fa"
   },
   "checks": [
     {
@@ -38,5 +49,6 @@
       "command": "backend-next typecheck (production and tests)",
       "status": "PASS"
     }
-  ]
+  ],
+  "runtimeRevision": "ad78b2a8d36302a946bdf02f2a32b91581dc6449"
 }
