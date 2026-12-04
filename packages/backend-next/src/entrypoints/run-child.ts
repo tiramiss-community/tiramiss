@@ -4,6 +4,7 @@
  */
 import { loadConfig } from '../config/load-config.js';
 import { createLogger } from '../platform/logger.js';
+import { flushLogOutput } from '../platform/log-output.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RunningProcess } from '../processes/lifecycle.js';
 import type { ProcessRole } from '../processes/protocol.js';
@@ -40,6 +41,11 @@ export async function runChild(
 		} catch (error) {
 			failed = true;
 			logger.error('shutdown.failed', { error });
+		}
+
+		// Keep the existing forced deadline active while the output is draining.
+		if (!await flushLogOutput(shutdownMs)) {
+			process.exit(1);
 		}
 
 		clearTimeout(forced);

@@ -6,9 +6,12 @@ import { writeFileSync } from 'node:fs';
 import { loadConfig } from '../config/load-config.js';
 import { runSupervisor } from '../processes/supervisor.js';
 import { createLogger } from '../platform/logger.js';
+import { flushLogOutput } from '../platform/log-output.js';
 const logger = createLogger('supervisor');
+let flushTimeoutMs = 30000;
 try {
 	const config = await loadConfig();
+	flushTimeoutMs = config.processes.shutdownTimeoutMs;
 	logger.configure(config.logging);
 	if (config.pidFile) {
 		writeFileSync(config.pidFile, process.pid.toString());
@@ -24,8 +27,14 @@ try {
 	});
 } catch (error) {
 	logger.error('startup.failed', { error });
+	await flushLogOutput(flushTimeoutMs);
 	process.exitCode = 1;
 }
 if (process.connected) {
 	process.disconnect?.();
+}
+
+// A failed flush can leave stdout with active writes, so exitCode alone cannot terminate this process.
+if (process.exitCode !== 0) {
+	process.exit(process.exitCode);
 }

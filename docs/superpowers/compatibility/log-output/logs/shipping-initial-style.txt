@@ -1,0 +1,40 @@
+Lint: packages/backend-next (9 files)
+
+/tmp/tiramiss-batch578b/packages/backend-next/test/processes/log-output.test.ts
+  29:36  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  29:54  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  50:46  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  50:65  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+
+/tmp/tiramiss-batch578b/packages/backend-next/test/unit/log-output-source.test.ts
+  23:39   error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  23:60   error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  25:11   error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  25:35   error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  46:67   error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  46:102  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+
+/tmp/tiramiss-batch578b/packages/backend-next/test/unit/log-output.test.ts
+  34:67  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  34:89  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  65:67  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  65:81  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+
+/tmp/tiramiss-batch578b/packages/backend-next/test/unit/supervisor.test.ts
+  114:37  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  114:83  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  144:25  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  144:47  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+  144:63  error  Statement inside of curly braces should be on next line                                                        @stylistic/brace-style
+  144:85  error  Closing curly brace should be on the same line as opening curly brace or on the line after the previous block  @stylistic/brace-style
+
+✖ 20 problems (20 errors, 0 warnings)
+  20 errors and 0 warnings potentially fixable with the `--fix` option.
+
+SPDX: OK — CI 判定と HTML コメント形式を対象 4094 ファイルが通過した。追加確認は不要。
+Locale safety: PASS
+
+Shipping checks:
+Lint:          FAIL
+SPDX:          PASS
+Locale safety: PASS

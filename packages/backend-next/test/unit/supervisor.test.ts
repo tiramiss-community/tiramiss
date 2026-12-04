@@ -101,3 +101,68 @@ test('stops normally during startup and recovers partially spawned children on f
 	).toBe(1);
 	expect(first.signals).toEqual(['SIGTERM']);
 });
+
+test('flushes the final event after child cleanup using only the remaining shutdown budget', async () => {
+	const signals = new EventEmitter();
+	const config = testConfig();
+	config.processes.shutdownTimeoutMs = 1000;
+	const children: Child[] = [];
+	let flushed = false;
+	let stopped = false;
+	const completion = runSupervisor(config, {
+		signals,
+		logger: {
+			error() {},
+			info(event) {
+				stopped ||= event === 'supervisor.stopped';
+			},
+		},
+		spawn: role => {
+			const child = new Child(role, true);
+			children.push(child);
+			return child as unknown as ChildProcess;
+		},
+		async flushLogs(remaining) {
+			expect(stopped).toBe(true);
+			expect(remaining).toBeGreaterThan(0);
+			expect(remaining).toBeLessThan(1000);
+			flushed = true;
+			return true;
+		},
+	});
+	signals.emit('SIGTERM');
+	await new Promise(resolve => setTimeout(resolve, 20));
+	// Both spawned children must finish before the flush starts.
+	for (const child of children) {
+		child.emit('exit', 0, null);
+	}
+	expect(await completion).toBe(0);
+	expect(flushed).toBe(true);
+});
+
+test('a failed flush is attempted once without logging back into the failed output', async () => {
+	const signals = new EventEmitter();
+	const events: string[] = [];
+	let flushes = 0;
+	const completion = runSupervisor(testConfig(), {
+		signals,
+		logger: {
+			info(event) {
+				events.push(event);
+			},
+			error(event) {
+				events.push(event);
+			},
+		},
+		spawn: role => new Child(role) as unknown as ChildProcess,
+		async flushLogs() {
+			flushes++;
+			return false;
+		},
+	});
+	signals.emit('SIGTERM');
+	signals.emit('SIGINT');
+	expect(await completion).toBe(1);
+	expect(flushes).toBe(1);
+	expect(events).toEqual(['supervisor.stopped']);
+});

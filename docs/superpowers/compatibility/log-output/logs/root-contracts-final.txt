@@ -1,0 +1,19 @@
+✔ only the exact stdout shutdown changes restore their unchanged historical predecessors (2.408917ms)
+✔ logging threshold comparison retains exact pinned source and scoped runtime measurements (4.207812ms)
+✔ only exact threshold changes restore measured historical inputs and reject later drift (2.627961ms)
+✔ fixed logging format methods reproduce the captured outputs without upstream Git (308.055399ms)
+✔ explicit logging formats retain scoped successful runtime measurements (5.170648ms)
+✔ only the two exact format changes restore their historical input bytes (0.88337ms)
+✔ R2 original receipt stays immutable and chart follow-up projects its exact historical product inputs (5.993893ms)
+✔ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/src/processes/lifecycle.ts (9.497271ms)
+✔ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/src/processes/lifecycle.ts (10.957314ms)
+✔ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/test/unit/lifecycle.test.ts (4.077492ms)
+✔ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/test/unit/lifecycle.test.ts (5.247333ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.488243

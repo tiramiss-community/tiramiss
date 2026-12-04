@@ -1,0 +1,131 @@
+{
+  "issue": 578,
+  "baseRevision": "6a48ed83ffadea4afc383a4397d94c0556528cfd",
+  "purpose": "Restore only the exact stdout shutdown delta to historical measured inputs; this does not remeasure or update historical receipts.",
+  "files": {
+    "packages/backend-next/src/entrypoints/run-child.ts": {
+      "previousSha256": "a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a",
+      "currentSha256": "05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0",
+      "patches": [
+        {
+          "offset": 212,
+          "previous": "",
+          "insert": "import { flushLogOutput } from '../platform/log-output.js';\n"
+        },
+        {
+          "offset": 1204,
+          "previous": "",
+          "insert": "\t\t}\n\n\t\t// Keep the existing forced deadline active while the output is draining.\n\t\tif (!await flushLogOutput(shutdownMs)) {\n\t\t\tprocess.exit(1);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/supervisor.ts": {
+      "previousSha256": "39166ab3de8dbd9e9e0c4780d990117ba054164de31b247747e3a63ebdef5c19",
+      "currentSha256": "86a649a1c92ded4da26c45007fb1e7b6fca0b57802e8af3fa8c63ec9107158f6",
+      "patches": [
+        {
+          "offset": 313,
+          "previous": "",
+          "insert": "import { flushLogOutput } from '../platform/log-output.js';\n"
+        },
+        {
+          "offset": 416,
+          "previous": "",
+          "insert": "let flushTimeoutMs = 30000;\n"
+        },
+        {
+          "offset": 486,
+          "previous": "",
+          "insert": "\tflushTimeoutMs = config.processes.shutdownTimeoutMs;\n"
+        },
+        {
+          "offset": 908,
+          "previous": "",
+          "insert": "\tawait flushLogOutput(flushTimeoutMs);\n"
+        },
+        {
+          "offset": 1024,
+          "previous": "",
+          "insert": "\n// A failed flush can leave stdout with active writes, so exitCode alone cannot terminate this process.\nif (process.exitCode !== 0) {\n\tprocess.exit(process.exitCode);\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/supervisor.ts": {
+      "previousSha256": "7f76b5a20741961745dca3bd063bcd652dd780251f18f25b01076b6906088618",
+      "currentSha256": "a2ffd856b8503799e9a1d9ea70737c6f2af25fc273b123e242f64b1f3b37f7d2",
+      "patches": [
+        {
+          "offset": 274,
+          "previous": "",
+          "insert": "import { flushLogOutput } from '../platform/log-output.js';\n"
+        },
+        {
+          "offset": 644,
+          "previous": "",
+          "insert": "\tflushLogs(timeoutMs: number): Promise<boolean>;\n"
+        },
+        {
+          "offset": 1132,
+          "previous": "",
+          "insert": "\t\tflushLogs: flushLogOutput,\n"
+        },
+        {
+          "offset": 1504,
+          "previous": "",
+          "insert": "\t\tlet flushing = false;\n\t\tlet shutdownDeadline = 0;\n"
+        },
+        {
+          "offset": 1603,
+          "previous": "\t\tconst finish = () => {\n\t\t\tif (!stopping || children.some((child) => !child.exited)) {\n",
+          "insert": "\t\tconst finish = async () => {\n\t\t\tif (!stopping || flushing || children.some((child) => !child.exited)) {\n"
+        },
+        {
+          "offset": 1721,
+          "previous": "",
+          "insert": "\t\t\t}\n\n\t\t\tflushing = true;\n\t\t\tdependencies.logger.info('supervisor.stopped', { failed });\n\t\t\ttry {\n\t\t\t\tconst flushed = await dependencies.flushLogs(Math.max(0, shutdownDeadline - performance.now()));\n\t\t\t\tfailed ||= !flushed;\n\t\t\t} catch {\n\t\t\t\tfailed = true;\n"
+        },
+        {
+          "offset": 2142,
+          "previous": "\t\t\tdependencies.logger.info('supervisor.stopped', { failed });\n",
+          "insert": ""
+        },
+        {
+          "offset": 2257,
+          "previous": "\t\t\t\tfinish();\n",
+          "insert": "\t\t\t\tvoid finish();\n"
+        },
+        {
+          "offset": 2314,
+          "previous": "",
+          "insert": "\t\t\tshutdownDeadline = performance.now() + config.processes.shutdownTimeoutMs;\n"
+        },
+        {
+          "offset": 2587,
+          "previous": "\t\t\t\tfinish();\n",
+          "insert": "\t\t\t\tvoid finish();\n"
+        },
+        {
+          "offset": 2754,
+          "previous": "\t\t\tfinish();\n",
+          "insert": "\t\t\tvoid finish();\n"
+        },
+        {
+          "offset": 4135,
+          "previous": "\t\t\t\t\t\tfinish();\n",
+          "insert": "\t\t\t\t\t\tvoid finish();\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/supervisor.test.ts": {
+      "previousSha256": "d0ccf8292ce440c375a24ba9d07b3e4e46947e25a8fc2ce44b7c90b73d8c8aee",
+      "currentSha256": "7f59a50f3350e71f54e76a0453809cebca0cb53b5c71881e0f4bbbefcadfc339",
+      "patches": [
+        {
+          "offset": 2980,
+          "previous": "",
+          "insert": "\ntest('flushes the final event after child cleanup using only the remaining shutdown budget', async () => {\n\tconst signals = new EventEmitter();\n\tconst config = testConfig();\n\tconfig.processes.shutdownTimeoutMs = 1000;\n\tconst children: Child[] = [];\n\tlet flushed = false;\n\tlet stopped = false;\n\tconst completion = runSupervisor(config, {\n\t\tsignals,\n\t\tlogger: {\n\t\t\terror() {},\n\t\t\tinfo(event) {\n\t\t\t\tstopped ||= event === 'supervisor.stopped';\n\t\t\t},\n\t\t},\n\t\tspawn: role => {\n\t\t\tconst child = new Child(role, true);\n\t\t\tchildren.push(child);\n\t\t\treturn child as unknown as ChildProcess;\n\t\t},\n\t\tasync flushLogs(remaining) {\n\t\t\texpect(stopped).toBe(true);\n\t\t\texpect(remaining).toBeGreaterThan(0);\n\t\t\texpect(remaining).toBeLessThan(1000);\n\t\t\tflushed = true;\n\t\t\treturn true;\n\t\t},\n\t});\n\tsignals.emit('SIGTERM');\n\tawait new Promise(resolve => setTimeout(resolve, 20));\n\t// Both spawned children must finish before the flush starts.\n\tfor (const child of children) {\n\t\tchild.emit('exit', 0, null);\n\t}\n\texpect(await completion).toBe(0);\n\texpect(flushed).toBe(true);\n});\n\ntest('a failed flush is attempted once without logging back into the failed output', async () => {\n\tconst signals = new EventEmitter();\n\tconst events: string[] = [];\n\tlet flushes = 0;\n\tconst completion = runSupervisor(testConfig(), {\n\t\tsignals,\n\t\tlogger: {\n\t\t\tinfo(event) {\n\t\t\t\tevents.push(event);\n\t\t\t},\n\t\t\terror(event) {\n\t\t\t\tevents.push(event);\n\t\t\t},\n\t\t},\n\t\tspawn: role => new Child(role) as unknown as ChildProcess,\n\t\tasync flushLogs() {\n\t\t\tflushes++;\n\t\t\treturn false;\n\t\t},\n\t});\n\tsignals.emit('SIGTERM');\n\tsignals.emit('SIGINT');\n\texpect(await completion).toBe(1);\n\texpect(flushes).toBe(1);\n\texpect(events).toEqual(['supervisor.stopped']);\n});\n"
+        }
+      ]
+    }
+  }
+}

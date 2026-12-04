@@ -1,0 +1,47 @@
+✔ only the exact stdout shutdown changes restore their unchanged historical predecessors (2.443975ms)
+✔ logging threshold comparison retains exact pinned source and scoped runtime measurements (5.324008ms)
+✔ only exact threshold changes restore measured historical inputs and reject later drift (2.046532ms)
+✔ fixed logging format methods reproduce the captured outputs without upstream Git (346.625842ms)
+✔ explicit logging formats retain scoped successful runtime measurements (4.96748ms)
+✔ only the two exact format changes restore their historical input bytes (0.875596ms)
+✔ R2 original receipt stays immutable and chart follow-up projects its exact historical product inputs (6.407586ms)
+✔ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/src/processes/lifecycle.ts (9.945176ms)
+✔ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/src/processes/lifecycle.ts (11.872312ms)
+✔ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/test/unit/lifecycle.test.ts (5.988931ms)
+✔ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/test/unit/lifecycle.test.ts (5.722732ms)
+✖ the finite Meta proof inputs still match the measured bytes (2.731298ms)
+✔ only the three owned inventory rows are asserted, preserving incomplete management API scope (13.88691ms)
+✔ R1 is retained as historical proof of the former fixture-only boundary (0.343106ms)
+✔ the lifecycle-only predecessor checks live injected bytes and fresh JSON within one validation scope (12.848073ms)
+✔ successful runs retain actual log hashes when logs are available (0.461078ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 461.830227
+
+✖ failing tests:
+
+test at scripts/meta-initialization-proof.test.mjs:22:1
+✖ the finite Meta proof inputs still match the measured bytes (2.731298ms)
+  AssertionError [ERR_ASSERTION]: Measured Meta proof input drift: packages/backend-next/src/platform/meta-cache.ts
+  + actual - expected
+  
+  + '06e824f2166011bb9be9402aa2a01da3472c1ea51c9f34856f11a17ff1f3c1b6'
+  - 'a1ed13fbdbec2ec9e12f4517be8ee337d921d8de50bf85b62c638e7ccc73ea04'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-proof.test.mjs:36:68)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '06e824f2166011bb9be9402aa2a01da3472c1ea51c9f34856f11a17ff1f3c1b6',
+    expected: 'a1ed13fbdbec2ec9e12f4517be8ee337d921d8de50bf85b62c638e7ccc73ea04',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
