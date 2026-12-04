@@ -56,11 +56,16 @@ test.each(['http', 'worker'].flatMap(role => ['json', 'pretty'].map(format => ({
 		expect(await instance.exit, instance.error()).toEqual([0, null]);
 		await closed;
 		const lines = output.trim().split('\n');
-		expect(lines).toHaveLength(258);
+		expect(lines).toHaveLength(260);
 		if (format === 'json') {
-			expect(lines.slice(1, -1).map(line => JSON.parse(line).index)).toEqual(Array.from({ length: 256 }, (_, index) => index));
+			expect(lines.slice(0, 3).map(line => JSON.parse(line).event)).toEqual(['boot.environment', 'boot.nodejs', 'process.ready']);
+			expect(lines.slice(3, -1).map(line => JSON.parse(line).index)).toEqual(Array.from({ length: 256 }, (_, index) => index));
 			expect(JSON.parse(lines.at(-1)!)).toMatchObject({ event: 'shutdown.complete' });
 		} else {
+			expect(lines[0]).toContain('boot.environment');
+			expect(lines[1]).toContain('boot.nodejs');
+			expect(lines[2]).toContain('process.ready');
+			expect(lines.slice(3, -1).map(line => JSON.parse(line.slice(line.indexOf('{'))).index)).toEqual(Array.from({ length: 256 }, (_, index) => index));
 			expect(lines.at(-1)).toContain('shutdown.complete');
 		}
 	} finally {

@@ -1,0 +1,27 @@
+✔ boot diagnostic source fixtures remain pinned to the upstream commit (1.813627ms)
+✔ only the exact five-file bootstrap delta restores historical measured inputs (3.620287ms)
+✔ environment logging retains pinned env source and scoped successful measurements (4.567312ms)
+✔ only exact environment changes restore historical inputs; unknown drift is rejected (3.829656ms)
+✔ only the exact stdout shutdown changes restore their unchanged historical predecessors (5.136121ms)
+✔ logging threshold comparison retains exact pinned source and scoped runtime measurements (6.732115ms)
+✔ only exact threshold changes restore measured historical inputs and reject later drift (2.826247ms)
+✔ fixed logging format methods reproduce the captured outputs without upstream Git (336.758036ms)
+✔ explicit logging formats retain scoped successful runtime measurements (5.70441ms)
+✔ only the two exact format changes restore their historical input bytes (0.664904ms)
+✔ fixed normalizer source reproduces all captured cases (342.125112ms)
+✔ logging values retain immutable runtime inputs and successful scoped measurements (2.413763ms)
+✔ only the exact ordinary logger change restores historical evidence inputs (0.805071ms)
+✔ oversized-key follow-up preserves the exact R1 measurement and only known source transitions (2.624541ms)
+✔ undefined-budget and bounded key selection follow only their exact measured predecessors (0.706576ms)
+✔ final trim and bigint follow-up retains the R3 measurements through exact source transitions (0.488056ms)
+✔ nested diagnostic fix retains historical depth measurements through exact transitions (0.552467ms)
+✔ worker logging successor has actual focused and process measurements, while historical bytes remain historical (16.910473ms)
+✔ worker logging measured files, record and available raw logs reject corruption (54.892365ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.820365

@@ -1,0 +1,26 @@
+{
+  "baseRevision": "43876fca667d36f63141dbf706298338355447a7",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "v24.17.0",
+  "upstreamFullServerMeasured": false,
+  "issueComplete": false,
+  "inputs": {
+    "packages/backend-next/src/entrypoints/run-child.ts": "7d6759242269194f41266d9bacfb4ad4904febadfbcc574e24a1b22116f27027",
+    "packages/backend-next/src/entrypoints/supervisor.ts": "326d6034707adadd18c390e0f66eab886a6e2b4b6ea12c0a1c556cc47cbd96c5",
+    "packages/backend-next/src/processes/supervisor.ts": "970db4510b4eee53f0212507f6d29f63ece71e0fcda7d5d0687b1ba8d26d1395",
+    "packages/backend-next/src/platform/logger.ts": "14299e2851b49c0a8b7943fc5a19a5125c20f3e3e7e7ff8666f4259e08a7962b",
+    "packages/backend-next/src/platform/boot-diagnostics.ts": "79fbad6900b0c65b238bc63efa775a9ff476aea1cd4249507bd6edea88c39c75",
+    "packages/backend-next/test/unit/boot-diagnostics.test.ts": "22650c8c3a6944dbeecfc5a7195f2764f1fb315c2dd928ab7e532bfba8b23491",
+    "packages/backend-next/test/unit/boot-diagnostics-source.test.ts": "b1545e6a4e9d3cc04191217614938448018c16f3f3a03848288882ed4212d617",
+    "packages/backend-next/test/processes/boot-diagnostics.test.ts": "0240cee3e260d0b9d9717fc7f8e0687a7d585b65737ba81a5d00296f57c8d642",
+    "packages/backend-next/test/processes/log-output.test.ts": "83b5fdf09b6db3df990888ef0edd30ba72a0eb8041045604898b564f27bae8fd",
+    "scripts/boot-diagnostics-contract.test.mjs": "5be9172567a897bae808bccb05333b0e0afdd9ed9089c2b50f15c650b5f7cc6d",
+    "scripts/log-output-contract.test.mjs": "8c2a881cc22ba181ee108d9dedb0a821674642918737b11d04473b2ba5d6860d",
+    "scripts/compatibility-inputs/boot-diagnostics.json": "62f8e2a16e35e11232c4c8226249c009990901f2e2aea8f2b830cb60b8f0df42",
+    "docs/superpowers/compatibility/boot-diagnostics/reference.cjs": "4c87f714cd11472a0266d3fb4e4e0d3ac97682ca81351e43c5b5c5d235fe1464",
+    "docs/superpowers/compatibility/boot-diagnostics/source-observations.json": "d9bc4d8a10a44c4ad59fbeae028ae93469e0c8bea9f5d31c7a10837fdf63c5f8",
+    "docs/superpowers/compatibility/boot-diagnostics/source/master.ts.txt": "5c2899358190ad3a927bf2b7beec26144c181941e80b5275e495b39e3e113344",
+    "docs/superpowers/compatibility/boot-diagnostics/source/show-machine-info.ts.txt": "08e610e6a24b4b22ea70f2d5b2be77e3ea4e90eda6ec5e79cd655a6d7fba5ca0",
+    "docs/superpowers/compatibility/boot-diagnostics/predecessor.json": "96e1fc848eff845690c292195ba32493cc5308105ac49ba0195c0dc5c466bb92"
+  }
+}

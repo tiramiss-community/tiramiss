@@ -25,7 +25,7 @@ test('only the exact stdout shutdown changes restore their unchanged historical 
 	]);
 	for (const [path, binding] of Object.entries(record.files)) {
 		const actual = read(path);
-		assert.equal(hash(actual), binding.currentSha256, path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
 		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);
 		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift);

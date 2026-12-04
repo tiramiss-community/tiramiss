@@ -1,0 +1,32 @@
+{
+  "baseRevision": "ca37da7187c44ecf35615ebe65a919fcbbd62077",
+  "reviewId": 6188819240,
+  "node": "v24.17.0",
+  "issueComplete": false,
+  "upstreamFullServerMeasured": false,
+  "priorReceiptSha256": "3d665dfb93a76805a5e17221ad195cb9e32cef5c7bbee757285668244ba31025",
+  "unchangedProductInputs": {
+    "packages/backend-next/src/entrypoints/run-child.ts": "7d6759242269194f41266d9bacfb4ad4904febadfbcc574e24a1b22116f27027",
+    "packages/backend-next/src/entrypoints/supervisor.ts": "326d6034707adadd18c390e0f66eab886a6e2b4b6ea12c0a1c556cc47cbd96c5",
+    "packages/backend-next/src/processes/supervisor.ts": "970db4510b4eee53f0212507f6d29f63ece71e0fcda7d5d0687b1ba8d26d1395",
+    "packages/backend-next/src/platform/logger.ts": "14299e2851b49c0a8b7943fc5a19a5125c20f3e3e7e7ff8666f4259e08a7962b",
+    "packages/backend-next/src/platform/boot-diagnostics.ts": "79fbad6900b0c65b238bc63efa775a9ff476aea1cd4249507bd6edea88c39c75"
+  },
+  "reviewInputs": {
+    "packages/backend-next/test/unit/boot-diagnostics.test.ts": "f1891f36d25800d5063420e17f46cc077f016b5cde9da464ba61a18f30147a1f",
+    "packages/backend-next/test/processes/boot-diagnostics.test.ts": "b11020144da2022eab79f532db348183963043ab4c2cb403361e1f0807022e93",
+    "docs/superpowers/compatibility/boot-diagnostics/README.md": "e539eddb68357843c06c72dc711c1a630f2aac2ce81c376af6a4a29d2c7cea4e"
+  },
+  "newMeasurementLogs": {
+    "docs/superpowers/compatibility/boot-diagnostics/review-logs/contracts.log": "ceb2ffd78e422fbb69518a825070d367aac6acdadc71488b062a406a7784c3f6",
+    "docs/superpowers/compatibility/boot-diagnostics/review-logs/process.log": "82e024802e76c8a33179b32869ff3f666c65dbf97c2c9ae389d9535b79d27f65",
+    "docs/superpowers/compatibility/boot-diagnostics/review-logs/shipping.log": "e598a19016e5f882950a65effde546d3d9a01d12cab977a8880ccd977225e011",
+    "docs/superpowers/compatibility/boot-diagnostics/review-logs/typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/superpowers/compatibility/boot-diagnostics/review-logs/unit.log": "6076f9f8e038a22ba3af491e57909e2c0b4ff47abe419d6d59bdac860e212635"
+  },
+  "passed": {
+    "unit": 15,
+    "process": 8,
+    "contracts": 19
+  }
+}

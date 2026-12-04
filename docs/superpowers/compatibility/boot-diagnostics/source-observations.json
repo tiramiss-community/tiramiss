@@ -1,0 +1,200 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "scope": "literal pinned boot environment/node and machine functions; explicit logger, process and OS doubles; not upstream full boot",
+  "sources": {
+    "boot/master.ts": "5c2899358190ad3a927bf2b7beec26144c181941e80b5275e495b39e3e113344",
+    "misc/show-machine-info.ts": "08e610e6a24b4b22ea70f2d5b2be77e3ea4e90eda6ec5e79cd655a6d7fba5ca0"
+  },
+  "cases": [
+    {
+      "environment": null,
+      "records": [
+        {
+          "domain": "core.boot.env",
+          "level": "info",
+          "message": "NODE_ENV is not set"
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "The environment is not in production mode."
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "DO NOT USE FOR PRODUCTION PURPOSE!"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Hostname: machine-578"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Platform: linux Arch: x64"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "CPU: 2 core MEM: 8.0GB (available: 3.3GB)"
+        },
+        {
+          "domain": "core.boot.nodejs",
+          "level": "info",
+          "message": "Version v24.17.0 detected."
+        }
+      ]
+    },
+    {
+      "environment": "",
+      "records": [
+        {
+          "domain": "core.boot.env",
+          "level": "info",
+          "message": "NODE_ENV: "
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "The environment is not in production mode."
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "DO NOT USE FOR PRODUCTION PURPOSE!"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Hostname: machine-578"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Platform: linux Arch: x64"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "CPU: 2 core MEM: 8.0GB (available: 3.3GB)"
+        },
+        {
+          "domain": "core.boot.nodejs",
+          "level": "info",
+          "message": "Version v24.17.0 detected."
+        }
+      ]
+    },
+    {
+      "environment": "development",
+      "records": [
+        {
+          "domain": "core.boot.env",
+          "level": "info",
+          "message": "NODE_ENV: development"
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "The environment is not in production mode."
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "DO NOT USE FOR PRODUCTION PURPOSE!"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Hostname: machine-578"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Platform: linux Arch: x64"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "CPU: 2 core MEM: 8.0GB (available: 3.3GB)"
+        },
+        {
+          "domain": "core.boot.nodejs",
+          "level": "info",
+          "message": "Version v24.17.0 detected."
+        }
+      ]
+    },
+    {
+      "environment": "production",
+      "records": [
+        {
+          "domain": "core.boot.env",
+          "level": "info",
+          "message": "NODE_ENV: production"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Hostname: machine-578"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Platform: linux Arch: x64"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "CPU: 2 core MEM: 8.0GB (available: 3.3GB)"
+        },
+        {
+          "domain": "core.boot.nodejs",
+          "level": "info",
+          "message": "Version v24.17.0 detected."
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "records": [
+        {
+          "domain": "core.boot.env",
+          "level": "info",
+          "message": "NODE_ENV: test"
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "The environment is not in production mode."
+        },
+        {
+          "domain": "core.boot.env",
+          "level": "warn",
+          "message": "DO NOT USE FOR PRODUCTION PURPOSE!"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Hostname: machine-578"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "Platform: linux Arch: x64"
+        },
+        {
+          "domain": "core.boot.machine",
+          "level": "debug",
+          "message": "CPU: 2 core MEM: 8.0GB (available: 3.3GB)"
+        },
+        {
+          "domain": "core.boot.nodejs",
+          "level": "info",
+          "message": "Version v24.17.0 detected."
+        }
+      ]
+    }
+  ]
+}

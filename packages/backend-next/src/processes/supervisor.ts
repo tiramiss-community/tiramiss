@@ -21,7 +21,7 @@ interface SupervisorDependencies {
 export function runSupervisor(config: RuntimeConfig, overrides: Partial<SupervisorDependencies> = {}): Promise<number> {
 	const dependencies: SupervisorDependencies = {
 		spawn: (role) =>
-			fork(fileURLToPath(new URL(`../entrypoints/${role}.js`, import.meta.url)), [], {
+			fork(fileURLToPath(new URL(`../entrypoints/${role}.js`, import.meta.url)), ['--supervised'], {
 				stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
 			}),
 		signals: process,
