@@ -17,7 +17,7 @@ test.each([[0, 0, 0, 0, 0, 0], [29, 17, 9, 4, 6, 3], [-1, 0, 12, 7, 1, 2]])('mat
 			calls.push([series, ...args]); return { local: { total: [local] }, remote: { total: [remote] } };
 		};
 		const count = (name: string, value: number) => async (options?: unknown) => {
-			calls.push([name, options]); return value; 
+			calls.push([name, options]); return value;
 		};
 		const notes = chart('notes', notesLocal, notesRemote), users = chart('users', usersLocal, usersRemote);
 		const reactionCount = count('reactions', reactions), instanceCount = count('instances', instances);
@@ -34,13 +34,13 @@ test.each(['notes', 'users', 'reactions', 'instances'])('retrieval failure at %s
 	const calls: string[] = [];
 	const run = async (name: string) => {
 		calls.push(name); if (name === failure) {
-			throw new Error(name); 
-		} return { local: { total: [0] }, remote: { total: [0] } }; 
+			throw new Error(name);
+		} return { local: { total: [0] }, remote: { total: [0] } };
 	};
 	await expect(readPublicStats({ readChart: async series => run(series), reactions: async () => {
-		await run('reactions'); return 0; 
+		await run('reactions'); return 0;
 	}, instances: async () => {
-		await run('instances'); return 0; 
+		await run('instances'); return 0;
 	} })).rejects.toThrow(failure);
 	expect(calls).toEqual(failure === 'notes' ? ['notes'] : failure === 'users' ? ['notes', 'users'] : ['notes', 'users', 'reactions', 'instances']);
 });
@@ -55,7 +55,7 @@ test.each([['production', false], ['development', false], ['production', true], 
 		expect(databaseOptions({ ...config.database, disableCache })).not.toHaveProperty('cache');
 		expect(databaseOptions({ ...config.database, disableCache })).not.toHaveProperty('disableCache');
 	} finally {
-		vi.unstubAllEnvs(); 
+		vi.unstubAllEnvs();
 	}
 });
 

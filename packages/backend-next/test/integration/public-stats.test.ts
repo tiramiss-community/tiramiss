@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { serve } from '@hono/node-server';
-import { MiInstance, MiNote, MiNoteReaction, MiUser } from 'backend-upstream/entities';
+import { MiDriveFile, MiInstance, MiNote, MiNoteReaction, MiUser } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
@@ -25,10 +25,10 @@ beforeAll(async () => {
 	await migrateDatabase(database.config.database);
 });
 afterAll(async () => {
-	await database?.close(); 
+	await database?.close();
 });
 afterEach(() => {
-	vi.restoreAllMocks(); vi.unstubAllEnvs(); 
+	vi.restoreAllMocks(); vi.unstubAllEnvs();
 });
 
 async function start(config: RuntimeConfig) {
@@ -39,12 +39,12 @@ async function start(config: RuntimeConfig) {
 	try {
 		await new Promise<void>((resolve, reject) => {
 			server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, address => {
-				url = `http://127.0.0.1:${address.port}`; resolve(); 
+				url = `http://127.0.0.1:${address.port}`; resolve();
 			});
 			server.once('error', reject);
 		});
 	} catch (error) {
-		await resources.close(); throw error; 
+		await resources.close(); throw error;
 	}
 	return {
 		resources,
@@ -52,30 +52,31 @@ async function start(config: RuntimeConfig) {
 		async close() {
 			try {
 				if (server && 'closeAllConnections' in server) {
-					server.closeAllConnections(); 
+					server.closeAllConnections();
 				}
 				if (server) {
-					await new Promise<void>((resolve, reject) => server!.close(error => error ? reject(error) : resolve())); 
+					await new Promise<void>((resolve, reject) => server!.close(error => error ? reject(error) : resolve()));
 				}
 			} finally {
 				try {
-					await drainHttpAppWork(app); 
+					await drainHttpAppWork(app);
 				} finally {
-					await resources.close(); 
-				} 
+					await resources.close();
+				}
 			}
 		},
 	};
 }
 
 async function reset(source: ReturnType<typeof createDataSource>) {
+	await source.getRepository(MiDriveFile).deleteAll();
 	await source.getRepository(MiNoteReaction).deleteAll();
 	await source.getRepository(MiNote).deleteAll();
 	await source.getRepository(MiUser).deleteAll();
 	await source.getRepository(MiInstance).deleteAll();
 	for (const series of ['notes', 'users'] as const) {
 		for (const span of ['hour', 'day'] as const) {
-			await source.getRepository(noteChartSchemas[series][span]).clear(); 
+			await source.getRepository(noteChartSchemas[series][span]).clear();
 		}
 	}
 }
@@ -85,6 +86,10 @@ async function seed(source: ReturnType<typeof createDataSource>) {
 	await source.getRepository(MiNote).insert({ id: 'statsnote', userId: 'statsreader', text: 'fixture', visibility: 'public' });
 	await source.getRepository(MiNoteReaction).insert({ id: 'statsreaction', userId: 'statsreader', noteId: 'statsnote', reaction: 'like' });
 	await source.getRepository(MiInstance).insert({ id: 'statsinstance', firstRetrievedAt: new Date(), host: 'stats.test' });
+	await source.getRepository(MiDriveFile).insert([
+		{ id: 'statslocalfile', userId: 'statsreader', userHost: null, md5: 'local', name: 'local', type: 'text/plain', size: 1234, storedInternal: false, url: 'https://files.test/local' },
+		{ id: 'statsremotefile', userId: null, userHost: 'remote.test', md5: 'remote', name: 'remote', type: 'text/plain', size: 5678, storedInternal: false, url: 'https://files.test/remote' },
+	]);
 }
 
 function expected(notesLocal = 0, notesRemote = 0, usersLocal = 0, usersRemote = 0, reactionsCount = 0, instances = 0) {
@@ -130,10 +135,10 @@ test('normal HTTP uses hour charts rather than current rows, preserves empty/his
 			expect(response.status).toBe(500);
 			expect(await response.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
 		} finally {
-			await source.query('ALTER TABLE stats_hidden_notes RENAME TO __chart__notes'); 
+			await source.query('ALTER TABLE stats_hidden_notes RENAME TO __chart__notes');
 		}
 	} finally {
-		await running.close(); 
+		await running.close();
 	}
 });
 
@@ -158,7 +163,7 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 		expect(await (await running.request()).json()).toEqual(await readPinned());
 		expect(await keys()).toHaveLength(4);
 		for (const key of await keys()) {
-			expect(await redis.pttl(key)).toBeGreaterThan(3500000); 
+			expect(await redis.pttl(key)).toBeGreaterThan(3500000);
 		}
 		await seed(source);
 		expect(await (await running.request()).json()).toEqual(expected());
@@ -171,7 +176,7 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 		expect(await source.getRepository(MiInstance).count()).toBe(1);
 		// Force the existing Redis entries to expire without waiting a wall-clock hour.
 		for (const key of await keys()) {
-			await redis.pexpire(key, 1); 
+			await redis.pexpire(key, 1);
 		}
 		await vi.waitFor(async () => expect(await keys()).toHaveLength(0));
 		expect(await (await running.request()).json()).toEqual(expected(33, 12, 0, 0, 1, 1));
@@ -179,7 +184,7 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 		const before = await snapshot(source);
 		// A live Redis error must fail the endpoint rather than fall back to the database.
 		for (const key of await keys()) {
-			await redis.del(key); await redis.lpush(key, 'wrong-type'); 
+			await redis.del(key); await redis.lpush(key, 'wrong-type');
 		}
 		expect((await running.request()).status).toBe(500);
 		await expect(readPinned()).rejects.toThrow('WRONGTYPE');
@@ -190,28 +195,28 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 			expect((await running.request()).status).toBe(500);
 			await expect(readPinned()).rejects.toThrow();
 		} finally {
-			await source.query('ALTER TABLE stats_hidden_reactions RENAME TO note_reaction'); 
+			await source.query('ALTER TABLE stats_hidden_reactions RENAME TO note_reaction');
 		}
 		expect(await snapshot(source)).toEqual(before);
 		expect((await running.request()).status).toBe(200);
 	} finally {
 		try {
 			if (pinned.isInitialized) {
-				await pinned.destroy(); 
-			} 
+				await pinned.destroy();
+			}
 		} finally {
 			try {
-				await running.close(); 
+				await running.close();
 			} finally {
 				const clients = await redis.client('LIST') as string;
 				expect(clients).not.toContain(`name=${connectionName} `);
 				expect(clients).not.toContain(`name=${connectionName}-pinned `);
 				const remaining = await keys();
 				if (remaining.length) {
-					await redis.del(...remaining); 
+					await redis.del(...remaining);
 				}
 				await redis.quit();
-			} 
+			}
 		}
 	}
 });
@@ -226,25 +231,31 @@ test.each([['production', true], ['test', false]] as const)('normal stats bypass
 		await seed(running.resources.dataSource);
 		expect(await (await running.request()).json()).toEqual(expected(0, 0, 0, 0, 1, 1));
 	} finally {
-		await running.close(); 
+		await running.close();
 	}
 });
 
 test('cache connected before failed initialization is released together with its database pools', async () => {
 	vi.stubEnv('NODE_ENV', 'production');
 	const connectionName = `stats-init-${database.config.database.database}`;
-	const source = createDataSource(database.config.database, 30000, logger, { ...database.config.redis, connectionName });
+	const source = createDataSource({ ...database.config.database, extra: { ...database.config.database.extra, application_name: connectionName } }, 30000, logger, { ...database.config.redis, connectionName });
+	const observer = await createDataSource(database.config.database).initialize();
 	const cache = source.queryResultCache!;
 	const connect = cache.connect.bind(cache);
 	vi.spyOn(cache, 'connect').mockImplementation(async () => {
-		await connect(); throw new Error('injected after cache connect'); 
+		await connect(); throw new Error('injected after cache connect');
 	});
 	const redis = new Redis({ ...database.config.redis, keyPrefix: '' });
 	try {
 		await expect(source.initialize()).rejects.toThrow('injected after cache connect');
 		expect(source.isInitialized).toBe(false);
+		expect(await observer.query('SELECT application_name FROM pg_stat_activity WHERE application_name = $1', [connectionName])).toEqual([]);
 		expect(await redis.client('LIST')).not.toContain(`name=${connectionName} `);
 	} finally {
-		await redis.quit(); 
+		try {
+			await observer.destroy();
+		} finally {
+			await redis.quit();
+		}
 	}
 });
