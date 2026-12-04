@@ -51,6 +51,7 @@ export interface RuntimeConfig {
 	logging?: import('./logging.js').LoggingConfig;
 	deactivateAntennaThreshold?: number;
 	enableIpRateLimit?: boolean;
+	disableHsts?: boolean;
 	trustProxy?: boolean | number | string | string[];
 	fulltextSearch?: { provider?: string };
 	meilisearch?: MeilisearchConfig;

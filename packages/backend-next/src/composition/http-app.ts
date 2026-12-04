@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
+import { serverHeaders } from '../http/server-headers.js';
 import { createRetentionHttp } from './retention-http.js';
 import { createBubbleGameHttp } from './bubble-game-http.js';
 import { createHealthHttpApp } from '../http/health.js';
@@ -72,6 +73,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath })
+		.use('*', serverHeaders(config, async () => (await resources.meta.fetch()).allowExternalApRedirect))
 		.route('/', createHealthHttpApp(() => resources.health(), isReady))
 		.use('/api/*', apiIpLogging((userId, ip) => ipLog.record(userId, ip), config.trustProxy))
 		.route('/', createRetentionHttp(resources))

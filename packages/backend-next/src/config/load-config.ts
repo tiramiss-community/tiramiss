@@ -198,6 +198,12 @@ export async function loadConfig(
 			}
 			return value;
 		}),
+		disableHsts: optional(source.disableHsts, value => {
+			if (typeof value !== 'boolean') {
+				throw new DiagnosticError('INVALID_CONFIG', { field: 'disableHsts' });
+			}
+			return value;
+		}),
 		trustProxy: optional(source.trustProxy, value => {
 			if (typeof value === 'boolean' || typeof value === 'number') {
 				return value;

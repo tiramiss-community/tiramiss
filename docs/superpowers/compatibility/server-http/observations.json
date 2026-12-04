@@ -1,0 +1,313 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "source": {
+    "path": "packages/backend/src/server/ServerService.ts",
+    "sha256": "f2e254ff190067175f9015553b88ebe1faaabb55e63d26dfaf060d4669685c17"
+  },
+  "corpusSha256": "7ffcca41ac5191a6fc3bf52bd6eec39c5dcb9b602aabf08addedb564197e6438",
+  "nodeVersion": "v24.17.0",
+  "fastifyVersion": "5.12.5",
+  "observationKind": "literal ServerService HSTS and onSend hooks; real listening Fastify with synthetic route and explicit Meta/config; not full application",
+  "cases": [
+    {
+      "id": "external",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "allow",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "html",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "wildcard",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "case-insensitive",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "ld-profile",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "ld-no-profile",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "same-host",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://example.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "host-lookalike",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://example.test.remote/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://example.test.remote/actor."
+    },
+    {
+      "id": "same-host-http-prod",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<http://example.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at http://example.test/actor."
+    },
+    {
+      "id": "same-host-http-test",
+      "status": 302,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "http://example.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": ""
+    },
+    {
+      "id": "relative",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "</static-assets/avatar.png>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at /static-assets/avatar.png."
+    },
+    {
+      "id": "status-200",
+      "status": 200,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "unchanged"
+    },
+    {
+      "id": "status-299",
+      "status": 299,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "unchanged"
+    },
+    {
+      "id": "status-300",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "status-301",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "status-307",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "status-308",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "status-399",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "status-400",
+      "status": 400,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": "https://remote.test/actor",
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "unchanged"
+    },
+    {
+      "id": "no-location",
+      "status": 200,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": null,
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "unchanged"
+    },
+    {
+      "id": "http-config",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": null,
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "disabled-hsts",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": null,
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "false-hsts",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/actor>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/actor."
+    },
+    {
+      "id": "unicode-location",
+      "status": 406,
+      "headers": {
+        "strict-transport-security": "max-age=15552000; preload",
+        "location": null,
+        "link": "<https://remote.test/%25E3%2583%2586%25E3%2582%25B9%25E3%2583%2588>; rel=\"canonical\"",
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=180"
+      },
+      "body": "Refusing to relay remote ActivityPub object lookup.\n\nPlease remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at https://remote.test/%E3%83%86%E3%82%B9%E3%83%88."
+    }
+  ]
+}

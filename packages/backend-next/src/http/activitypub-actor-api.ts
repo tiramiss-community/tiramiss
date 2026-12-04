@@ -4,6 +4,7 @@
  */
 import accepts from 'accepts';
 import { Hono } from 'hono';
+import { activityPubRedirect } from './server-headers.js';
 import { apContext } from '../modules/federation/ap-context.js';
 import { renderLocalActor, renderLocalKey, actorLookupAcct } from '../modules/federation/public.js';
 import type { Context } from 'hono';
@@ -114,19 +115,7 @@ export function createActivityPubActorAliasKeyApi(parts: ActorParts & {
 				if (user.uri === null || parts.isSelfHost(user.host)) {
 					return c.body(null, 500);
 				}
-				const location = user.uri;
-				const effectiveLocation = parts.production ? location : location.replace(/^http:\/\//, 'https://');
-				if (!await parts.allowExternalApRedirect()
-					&& /application\/activity\+json|application\/ld\+json.+activitystreams/i.test(c.req.header('accept') ?? '')
-					&& !effectiveLocation.startsWith(`https://${new URL(parts.selfUrl).host}/`)) {
-					c.header('Content-Type', 'text/plain; charset=utf-8');
-					c.header('Link', `<${encodeURI(location)}>; rel="canonical"`);
-					return c.body([
-						'Refusing to relay remote ActivityPub object lookup.', '',
-						`Please remove 'application/activity+json' and 'application/ld+json' from the Accept header or fetch using the authoritative URL at ${location}.`,
-					].join('\n'), 406);
-				}
-				return c.redirect(location, 301);
+				return await activityPubRedirect(c, user.uri, 301, parts);
 			}
 			// Source sets success metadata before actor rendering, including rendering errors.
 			c.header('Cache-Control', 'public, max-age=180');

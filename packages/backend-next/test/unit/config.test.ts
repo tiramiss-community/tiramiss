@@ -213,3 +213,8 @@ test('loads explicit logging levels and domain settings for normal runtime consu
  const value = await loadConfig({ configFile: await config('logging: { level: warn, domains: { worker: off, "worker.delivery": debug } }'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
  expect(value.logging).toEqual({ level: 'warn', domains: { worker: 'off', 'worker.delivery': 'debug' } });
 });
+
+test.each([true, false])('preserves disableHsts=%s from upstream YAML', async disableHsts => {
+	const value = await loadConfig({ configFile: await config(`disableHsts: ${disableHsts}`), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } });
+	expect(value).toHaveProperty('disableHsts', disableHsts);
+});
