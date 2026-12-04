@@ -1,0 +1,94 @@
+{
+  "runtimeRevision": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+  "forkBaseline": "c8fa953c1e",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "scope": "Direct changed runtime/test/source inputs plus database/process helpers and upstream sync manifest; not the full transitive dependency closure. Original frozen validation is preserved before later test-only review fixes. No full upstream server/PG comparison.",
+  "inputs": {
+    "docs/superpowers/compatibility/chart-clean/source-observations.json": "a7547492a57fcaf1af45d77f4a6effdf6e5ef1cc6438b8993298b01c281b0b12",
+    "docs/superpowers/compatibility/chart-clean/source-probe.mjs": "fbc734b8136382bfa1f2ab56ee7bfe5c58489894074fc904a4815631d06ba2a2",
+    "packages/backend-next/src/composition/clean-charts-job.ts": "889601d5e7a16ee499e35348d93483cb3a53372a262767c022904bd8c206c6bf",
+    "packages/backend-next/src/composition/queue-workers.ts": "32de0fe7536735078209eecdee7296198ed2d895bc63d35d49b69a3d9605895d",
+    "packages/backend-next/src/modules/chart/clean-charts.ts": "c430d512c7fb4e067f4780e16e458e6a67bfd483faa4a988bf3737db1384bc1d",
+    "packages/backend-next/src/modules/chart/public.ts": "8e87483d77d948f882212624904ee16f649eb6ea42aa51cb08e181ec1f33df1b",
+    "packages/backend-next/src/platform/connect-resources.ts": "00cd3e42df575ecc75739248662fbb2f6b69626bc90e39405398a8b357c7897f",
+    "packages/backend-next/src/platform/database/chart/cleanup.ts": "365deb37ee4b1cbc942e2bfb069e7cb3d9caf8eafd2657a9ba7714548bdb4994",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "15c0432bcb1de04d977337250893eae1f7eced94aac1f5d3fc1b2fce483bcd40",
+    "packages/backend-next/src/platform/job-queue/clean-charts.ts": "a395caca7cf334b62d93d6e7bf0d45515082c8559060cc771eb6edb00882f34b",
+    "packages/backend-next/test/integration/chart-clean.test.ts": "2d03a641c550b35c1799d09f2d2cabed53933cfb7336e97d256fb6c65a72127e",
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "c074d6be1b6114b99dfd1ae0d61c43453457728beaa421f9c7391f5a5edcfabb",
+    "packages/backend-next/test/processes/chart-clean.test.ts": "9db76d021ae2bcb9f406555f2d5aa931954f6282dbbfe54c2a29f9fcdd8c23f5",
+    "packages/backend-next/test/unit/chart/clean-charts.test.ts": "3c4528e746cfe82c4e29bca27a0088d596398893b023b35af466cc1f4dbca221",
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": "23ef7f0b2ccf6201cc49827563d2a32814fa67e761174966e6751ea1d1678923",
+    "packages/backend-next/test/unit/job-queue/clean-charts.test.ts": "19087c0ccd08ef011f073f846c0acff5199bb29431a875e90e950920bae8b5d8",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/process.ts": "9287b3184698b6fc467e5da84a37d0b1c2a78ddfc78f2d5c3308b141682db81b",
+    "packages/backend-upstream/upstream-sync.json": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd"
+  },
+  "runs": [
+    {
+      "name": "source",
+      "command": "node docs/superpowers/compatibility/chart-clean/source-probe.mjs",
+      "result": "PASS",
+      "passed": 26,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/source.log",
+      "sha256": "f4c5c027b429ac1f2ffca802dc44ea9655a992061647ac3b4395f0cc87b0dd37"
+    },
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/sync.log",
+      "sha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/build.log",
+      "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/typecheck.log",
+      "sha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/chart test/unit/job-queue/clean-charts.test.ts test/unit/job-queue/resync-charts.test.ts test/unit/composition/queue-workers.test.ts test/unit/remote-emoji-resources.test.ts",
+      "result": "PASS",
+      "passed": 289,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/unit.log",
+      "sha256": "b579ad96f75c957ee7a206b97a457b258d5ea36d0fb15f129f7641765e6823d3"
+    },
+    {
+      "name": "integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55478 BACKEND_NEXT_TEST_REDIS_PORT=56578 pnpm --filter backend-next test:integration test/integration/chart-clean.test.ts test/integration/chart-resync.test.ts test/integration/remote-note-cleanup.test.ts",
+      "result": "PASS",
+      "passed": 33,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/integration.log",
+      "sha256": "70a8a799d684be2752a5576618b101215e4f4a75517ffe5b76ce0ced28ff9170"
+    },
+    {
+      "name": "process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55478 BACKEND_NEXT_TEST_REDIS_PORT=56578 pnpm --filter backend-next test:process test/processes/chart-clean.test.ts test/processes/chart-resync.test.ts",
+      "result": "PASS",
+      "passed": 5,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/process.log",
+      "sha256": "c5fc5c54661754ab0704e4d407e95e9f0d4bea2441601b7fa138b98f06630d0b"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base c8fa953c1e",
+      "result": "PASS",
+      "passed": null,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/shipping.log",
+      "sha256": "a15e5c856c3eec186152d1a8bd378c3abdee4a426e260f912244ec960cfa8c70"
+    }
+  ],
+  "productReleaseApproved": false
+}

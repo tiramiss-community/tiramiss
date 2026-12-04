@@ -6,3 +6,5 @@ export { createNoteCharts, interpolateChart, noteMetrics, chartKeys, isAccumulat
 export type { ChartSeries, ChartSpan, ChartValues, ChartRow, NoteChartStore, ChartNote } from './note-charts.js';
 export { createUsersCharts } from './users-charts.js';
 export { createChartResync } from './resync-charts.js';
+export { createChartCleanup } from './clean-charts.js';
+export type { ChartCleanupInput } from './clean-charts.js';

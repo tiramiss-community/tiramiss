@@ -1,0 +1,409 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "method": "Literal Chart.clean, 12 schemas, clean processor and scheduler; repository/logger/time doubles, no upstream server/PG",
+  "now": 1796428783789,
+  "inputs": [
+    {
+      "path": "packages/backend/src/core/chart/core.ts",
+      "sha256": "0fae5de0dcfb05018ffaf4f83bfc82e377d3fe316f05d4e057c3edc8c52bb6b3"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/federation.ts",
+      "sha256": "51a8ad4a385532bb115a1e0da4c2a4f6b8c2b9518ec1f793b09069d0c5c1dff8"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/notes.ts",
+      "sha256": "71e98fe6381d988759b0c7d9488bbc03de0d3c49ad40d87d93a0201f7836507d"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/users.ts",
+      "sha256": "7fe6a6d7ccd251efc248a90bd11ce9ce1a9c82c6e0d1dde849e647a76735b8eb"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/active-users.ts",
+      "sha256": "4081700ad775efccc33ba25269caa3c56340d350ef4dc51b4a214afab6e2cd5f"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/instance.ts",
+      "sha256": "d8e58691fc760fc1d62bf19dc4938395ca6383717948bd260316ec6ef33b0530"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/per-user-notes.ts",
+      "sha256": "f0e9f55c3b331bc7c1da4453794dd06cfda7817bdb2fa4d89bedd749aa99dc92"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/per-user-pv.ts",
+      "sha256": "1110e8e342c0414d1d1ddb21476ebc1ca00a77d76128dab900a2759711e2f91f"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/drive.ts",
+      "sha256": "bc1e16a6db07a1069eebd03bd49b86e1cc883ba5deb0a76b36302c0de52384e4"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/per-user-reactions.ts",
+      "sha256": "722963f36b195225c9a9d4560167ee1346af1845f09cf03fe5f4211d989b8256"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/per-user-following.ts",
+      "sha256": "8b3364dafb9ebd3e1564cad900862eda0aa72ecb70aa340c3d7fd94d658f69ee"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/per-user-drive.ts",
+      "sha256": "85a64aab477f036a9034ec7688c490f86be4d79edc3940aa424dc078aa036451"
+    },
+    {
+      "path": "packages/backend/src/core/chart/charts/entities/ap-request.ts",
+      "sha256": "3ee57dc4cdd005f4945faed8dee354592aed94c8894bfc184e3f0331e00dfbe3"
+    },
+    {
+      "path": "packages/backend/src/queue/processors/CleanChartsProcessorService.ts",
+      "sha256": "01cfa7074c099247772c37d37fa3b94942084f98016665660e444f92f060dfc5"
+    },
+    {
+      "path": "packages/backend/src/core/QueueService.ts",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333"
+    }
+  ],
+  "series": [
+    {
+      "name": "federation",
+      "entityName": "federation",
+      "metrics": [
+        "deliveredInstances",
+        "inboxInstances",
+        "stalled"
+      ],
+      "calls": [
+        {
+          "span": "hour",
+          "columns": {
+            "unique_temp___deliveredInstances": [],
+            "unique_temp___inboxInstances": [],
+            "unique_temp___stalled": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        },
+        {
+          "span": "day",
+          "columns": {
+            "unique_temp___deliveredInstances": [],
+            "unique_temp___inboxInstances": [],
+            "unique_temp___stalled": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "entityName": "notes",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "users",
+      "entityName": "users",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "activeUsers",
+      "entityName": "activeUsers",
+      "metrics": [
+        "read",
+        "write",
+        "registeredWithinWeek",
+        "registeredWithinMonth",
+        "registeredWithinYear",
+        "registeredOutsideWeek",
+        "registeredOutsideMonth",
+        "registeredOutsideYear"
+      ],
+      "calls": [
+        {
+          "span": "hour",
+          "columns": {
+            "unique_temp___read": [],
+            "unique_temp___write": [],
+            "unique_temp___registeredWithinWeek": [],
+            "unique_temp___registeredWithinMonth": [],
+            "unique_temp___registeredWithinYear": [],
+            "unique_temp___registeredOutsideWeek": [],
+            "unique_temp___registeredOutsideMonth": [],
+            "unique_temp___registeredOutsideYear": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        },
+        {
+          "span": "day",
+          "columns": {
+            "unique_temp___read": [],
+            "unique_temp___write": [],
+            "unique_temp___registeredWithinWeek": [],
+            "unique_temp___registeredWithinMonth": [],
+            "unique_temp___registeredWithinYear": [],
+            "unique_temp___registeredOutsideWeek": [],
+            "unique_temp___registeredOutsideMonth": [],
+            "unique_temp___registeredOutsideYear": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        }
+      ]
+    },
+    {
+      "name": "instance",
+      "entityName": "instance",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "perUserNotes",
+      "entityName": "perUserNotes",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "perUserPv",
+      "entityName": "perUserPv",
+      "metrics": [
+        "upv.user",
+        "upv.visitor"
+      ],
+      "calls": [
+        {
+          "span": "hour",
+          "columns": {
+            "unique_temp___upv_user": [],
+            "unique_temp___upv_visitor": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        },
+        {
+          "span": "day",
+          "columns": {
+            "unique_temp___upv_user": [],
+            "unique_temp___upv_visitor": []
+          },
+          "gt": 1796169583,
+          "lt": 1796342383
+        }
+      ]
+    },
+    {
+      "name": "drive",
+      "entityName": "drive",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "perUserReactions",
+      "entityName": "perUserReaction",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "perUserFollowing",
+      "entityName": "perUserFollowing",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "perUserDrive",
+      "entityName": "perUserDrive",
+      "metrics": [],
+      "calls": []
+    },
+    {
+      "name": "apRequest",
+      "entityName": "apRequest",
+      "metrics": [],
+      "calls": []
+    }
+  ],
+  "cases": [
+    {
+      "fail": null,
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive",
+        "perUserReactions",
+        "perUserFollowing",
+        "perUserDrive",
+        "apRequest"
+      ],
+      "error": null
+    },
+    {
+      "fail": "federation",
+      "events": [
+        "federation"
+      ],
+      "error": "federation failed"
+    },
+    {
+      "fail": "notes",
+      "events": [
+        "federation",
+        "notes"
+      ],
+      "error": "notes failed"
+    },
+    {
+      "fail": "users",
+      "events": [
+        "federation",
+        "notes",
+        "users"
+      ],
+      "error": "users failed"
+    },
+    {
+      "fail": "activeUsers",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers"
+      ],
+      "error": "activeUsers failed"
+    },
+    {
+      "fail": "instance",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance"
+      ],
+      "error": "instance failed"
+    },
+    {
+      "fail": "perUserNotes",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes"
+      ],
+      "error": "perUserNotes failed"
+    },
+    {
+      "fail": "perUserPv",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv"
+      ],
+      "error": "perUserPv failed"
+    },
+    {
+      "fail": "drive",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive"
+      ],
+      "error": "drive failed"
+    },
+    {
+      "fail": "perUserReactions",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive",
+        "perUserReactions"
+      ],
+      "error": "perUserReactions failed"
+    },
+    {
+      "fail": "perUserFollowing",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive",
+        "perUserReactions",
+        "perUserFollowing"
+      ],
+      "error": "perUserFollowing failed"
+    },
+    {
+      "fail": "perUserDrive",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive",
+        "perUserReactions",
+        "perUserFollowing",
+        "perUserDrive"
+      ],
+      "error": "perUserDrive failed"
+    },
+    {
+      "fail": "apRequest",
+      "events": [
+        "federation",
+        "notes",
+        "users",
+        "activeUsers",
+        "instance",
+        "perUserNotes",
+        "perUserPv",
+        "drive",
+        "perUserReactions",
+        "perUserFollowing",
+        "perUserDrive",
+        "apRequest"
+      ],
+      "error": "apRequest failed"
+    }
+  ],
+  "schedule": {
+    "name": "cleanCharts",
+    "pattern": "0 0 * * *",
+    "immediately": false,
+    "removeOnComplete": {
+      "age": 604800
+    },
+    "removeOnFail": {
+      "age": 604800
+    }
+  }
+}

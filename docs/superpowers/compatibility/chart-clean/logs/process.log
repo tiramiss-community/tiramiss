@@ -1,0 +1,14 @@
+$ vitest run --config vitest.process.config.ts test/processes/chart-clean.test.ts test/processes/chart-resync.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-chart478/packages/backend-next
+
+(node:1646053) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:1648321) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  16:41:42
+   Duration  37.69s (tests 85%, transform 9%, import 6%)
+

@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { defineJob } from '@mokurokujs/core';
 import { defineQueueForBullMQ } from '@mokurokujs/bullmq-adapter';
 import { AGGREGATE_RETENTION } from './retention.js';
+import { CLEAN_CHARTS } from './clean-charts.js';
 import { RESYNC_CHARTS } from './resync-charts.js';
 import { CLEAN } from './daily-cleanup.js';
 import { CLEAN_REMOTE_NOTES } from './clean-remote-notes.js';
@@ -35,6 +36,7 @@ export interface BusinessJobConfig {
 export interface BusinessJobDefinitions {
 	readonly queues: readonly [BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition];
 	readonly aggregateRetention: JobDefinition<Record<string, unknown>, void>;
+	readonly cleanCharts: JobDefinition<Record<string, unknown>, void>;
 	readonly resyncCharts: JobDefinition<Record<string, unknown>, void>;
 	readonly clean: JobDefinition<Record<string, unknown>, void>;
 	readonly cleanRemoteNotes: JobDefinition<Record<string, unknown>, CleanRemoteNotesResult>;
@@ -77,6 +79,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 		queues: [poll, deliver, webhook, system],
 		aggregateRetention: defineJob<Record<string, unknown>, void>(AGGREGATE_RETENTION, { queue: system }),
 		clean: defineJob<Record<string, unknown>, void>(CLEAN, { queue: system }),
+		cleanCharts: defineJob<Record<string, unknown>, void>(CLEAN_CHARTS, { queue: system }),
 		resyncCharts: defineJob<Record<string, unknown>, void>(RESYNC_CHARTS, { queue: system }),
 		cleanRemoteNotes: defineJob<Record<string, unknown>, CleanRemoteNotesResult>(CLEAN_REMOTE_NOTES, { queue: system }),
 		announcementArchive: defineJob<AnnouncementArchiveJob, void>(ARCHIVE_ANNOUNCEMENT, { queue: system }),

@@ -1,0 +1,35 @@
+{
+  "reviewedRuntime": "c9b094ecb85fa403bcd15d2bdfe2eaedd5cdf668",
+  "scope": "Independent review found no functional blocker. Test-only indentation/trailing-space corrections and explicit future delayed-scheduler assertions; runtime unchanged.",
+  "inputs": {
+    "packages/backend-next/test/unit/chart/clean-charts.test.ts": "99a86d0187dc034681c9b5b9e852440ddfd1a339dccc537f9130c5a2491970e8",
+    "packages/backend-next/test/integration/chart-clean.test.ts": "d9a28763bb0b56a90420da0eec806a6d619f815e0c4cd4d22a4c08b5da4505a7",
+    "packages/backend-next/test/processes/chart-clean.test.ts": "34c4e138f782800debc2f2e0b51910597ff509151de1188249c795eeea957286"
+  },
+  "runs": [
+    {
+      "name": "review-unit",
+      "command": "pnpm --filter backend-next test test/unit/chart/clean-charts.test.ts",
+      "result": "PASS",
+      "passed": 7,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/review-unit.log",
+      "sha256": "d234c2906b98de493addd8edec7d6443ec05c8206aa0ca7feb91190575ef956b"
+    },
+    {
+      "name": "review-integration",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55478 BACKEND_NEXT_TEST_REDIS_PORT=56578 pnpm --filter backend-next test:integration test/integration/chart-clean.test.ts",
+      "result": "PASS",
+      "passed": 2,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/review-integration.log",
+      "sha256": "3d2131b3a51457858a618dea3ab33df35e5775647aec3c7ea8fccf0cb9052696"
+    },
+    {
+      "name": "review-process",
+      "command": "BACKEND_NEXT_TEST_DB_PORT=55478 BACKEND_NEXT_TEST_REDIS_PORT=56578 pnpm --filter backend-next test:process test/processes/chart-clean.test.ts",
+      "result": "PASS",
+      "passed": 3,
+      "log": "docs/superpowers/compatibility/chart-clean/logs/review-process.log",
+      "sha256": "1980dfa422b473a25305781f4426c80c84401b30167c7ebd09cc00ed7358f75e"
+    }
+  ]
+}
