@@ -23,8 +23,9 @@ beforeAll(async () => {
 	await source.query('INSERT INTO __chart__federation (date, "unique_temp___deliveredInstances") VALUES ($1, $2)', [date, ['host.test']]);
 	await source.query('INSERT INTO __chart_day__federation (date, "unique_temp___deliveredInstances") VALUES ($1, $2)', [date, ['host.test']]);
 	await queue.upsertJobScheduler('cleanCharts', { pattern: '0 7 * * *' }, { name: 'cleanCharts', data: {} });
-	await queue.upsertJobScheduler('other-owner', { pattern: '0 8 * * *' }, { name: 'other-owner', data: {} });
-	otherScheduler = (await queue.getJobSchedulers()).find(row => row.key === 'other-owner');
+	await queue.upsertJobScheduler('tickCharts', { pattern: '55 * * * *' }, { name: 'tickCharts', data: {} });
+	await queue.upsertJobScheduler('other-owner', { pattern: '0 8 * * *' }, { name: 'cleanCharts', data: {} });
+	otherScheduler = (await queue.getJobSchedulers()).find(row => row.key === 'tickCharts');
 });
 
 afterAll(async () => {
@@ -67,7 +68,8 @@ test('normal worker SIGTERM waits for accepted clean; restart accepts queued leg
 		const schedulers = await queue.getJobSchedulers();
 		expect(schedulers.filter(row => row.name === 'cleanCharts')).toHaveLength(1);
 		expect(schedulers.find(row => row.key === 'cleanCharts')).toMatchObject({ pattern: '0 0 * * *', template: { data: { schemaVersion: 1 } } });
-		expect(schedulers.find(row => row.key === 'other-owner')).toEqual(otherScheduler);
+		expect(schedulers.find(row => row.key === 'tickCharts')).toEqual(otherScheduler);
+		expect(schedulers.find(row => row.key === 'other-owner')).toBeUndefined();
 		child.child.kill('SIGTERM');
 		expect((await child.exit).code, child.output()).toBe(0);
 	} finally {

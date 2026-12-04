@@ -50,7 +50,7 @@ test('public actor emoji resources insert distinct aid IDs within one millisecon
 	vi.spyOn(database, 'createDataSource').mockReturnValue(source);
 	vi.spyOn(source, 'initialize').mockResolvedValue(source);
 	const schedule = vi.fn(async () => undefined);
-	vi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule } as never);
+	vi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({ upsertJobScheduler: schedule, getJobSchedulers: async () => [] } as never);
 	vi.spyOn(JobRuntime.prototype, 'ready').mockResolvedValue();
 	vi.spyOn(JobRuntime.prototype, 'stop').mockResolvedValue();
 	vi.spyOn(Date, 'now').mockReturnValue(1800000000000);
@@ -80,4 +80,41 @@ test('public actor emoji resources insert distinct aid IDs within one millisecon
 	} finally {
 		await resources.close();
 	}
+});
+
+test('normal startup waits for obsolete scheduler removal and closes resources if removal fails', async () => {
+	const config = testConfig();
+	const source = database.createDataSource(config.database);
+	Object.defineProperty(source, 'isInitialized', { value: true });
+	vi.spyOn(database, 'createDataSource').mockReturnValue(source);
+	vi.spyOn(source, 'initialize').mockResolvedValue(source);
+	const destroy = vi.spyOn(source, 'destroy').mockResolvedValue();
+	let rejectRemoval!: (error: Error) => void;
+	const removal = new Promise<boolean>((_, reject) => {
+		rejectRemoval = reject;
+	});
+	const removeJobScheduler = vi.fn(() => removal);
+	vi.spyOn(BullMQQueueManager.prototype, 'getOrCreateQueue').mockReturnValue({
+		upsertJobScheduler: async () => undefined,
+		getJobSchedulers: async () => [{ key: 'old-chart-key' }],
+		removeJobScheduler,
+	} as never);
+	vi.spyOn(JobRuntime.prototype, 'ready').mockResolvedValue();
+	const stop = vi.spyOn(JobRuntime.prototype, 'stop').mockResolvedValue();
+	let settled = false;
+	const failure = Error('scheduler removal failed');
+	const startup = connectResources(config, createLogger('scheduler-test', () => {}));
+	void startup.then(() => {
+		settled = true;
+	}, () => {
+		settled = true;
+	});
+	const rejected = expect(startup).rejects.toBe(failure);
+	await vi.waitFor(() => expect(removeJobScheduler).toHaveBeenCalledOnce());
+	expect(settled).toBe(false);
+	expect(stop).not.toHaveBeenCalled();
+	rejectRemoval(failure);
+	await rejected;
+	expect(stop).toHaveBeenCalledOnce();
+	expect(destroy).toHaveBeenCalledOnce();
 });
