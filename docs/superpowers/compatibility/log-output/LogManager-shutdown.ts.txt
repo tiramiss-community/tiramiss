@@ -1,0 +1,14 @@
+	/** backendに残っているログをflushしてから終了処理を行います。 */
+	public shutdown(): Promise<void> {
+		if (this.shutdownPromise != null) return this.shutdownPromise;
+
+		this.shutdownPromise = (async () => {
+			try {
+				await this.backend.flush?.();
+			} finally {
+				await this.backend.close?.();
+			}
+		})();
+
+		return this.shutdownPromise;
+	}

@@ -5,6 +5,7 @@
 import { fork, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createLogger, type Logger } from '../platform/logger.js';
+import { flushLogOutput } from '../platform/log-output.js';
 import { isReadyMessage, type ProcessRole } from './protocol.js';
 import type { EventEmitter } from 'node:events';
 import type { RuntimeConfig } from '../config/types.js';
@@ -13,6 +14,7 @@ interface SupervisorDependencies {
 	spawn(role: ProcessRole): ChildProcess;
 	signals: Pick<EventEmitter, 'on' | 'off'>;
 	logger: Logger;
+	flushLogs(timeoutMs: number): Promise<boolean>;
 	onReady(children: readonly { role: ProcessRole; pid: number | undefined }[]): void;
 }
 
@@ -23,6 +25,7 @@ export function runSupervisor(config: RuntimeConfig, overrides: Partial<Supervis
 				stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
 			}),
 		signals: process,
+		flushLogs: flushLogOutput,
 		logger: overrides.logger ?? createLogger('supervisor', undefined, config.logging),
 		onReady: () => {},
 		...overrides,
@@ -33,29 +36,40 @@ export function runSupervisor(config: RuntimeConfig, overrides: Partial<Supervis
 		let stopping = false;
 		let failed = false;
 		let announced = false;
+		let flushing = false;
+		let shutdownDeadline = 0;
 		let forceTimer: NodeJS.Timeout | undefined;
 
-		const finish = () => {
-			if (!stopping || children.some((child) => !child.exited)) {
+		const finish = async () => {
+			if (!stopping || flushing || children.some((child) => !child.exited)) {
 				return;
+			}
+
+			flushing = true;
+			dependencies.logger.info('supervisor.stopped', { failed });
+			try {
+				const flushed = await dependencies.flushLogs(Math.max(0, shutdownDeadline - performance.now()));
+				failed ||= !flushed;
+			} catch {
+				failed = true;
 			}
 
 			clearTimeout(startupTimer);
 			clearTimeout(forceTimer);
 			dependencies.signals.off('SIGTERM', onSignal);
 			dependencies.signals.off('SIGINT', onSignal);
-			dependencies.logger.info('supervisor.stopped', { failed });
 			resolve(failed ? 1 : 0);
 		};
 
 		const stop = (failure: boolean) => {
 			failed ||= failure;
 			if (stopping) {
-				finish();
+				void finish();
 				return;
 			}
 
 			stopping = true;
+			shutdownDeadline = performance.now() + config.processes.shutdownTimeoutMs;
 			clearTimeout(startupTimer);
 			forceTimer = setTimeout(() => {
 				failed = true;
@@ -64,14 +78,14 @@ export function runSupervisor(config: RuntimeConfig, overrides: Partial<Supervis
 						state.child.kill('SIGKILL');
 					}
 				}
-				finish();
+				void finish();
 			}, config.processes.shutdownTimeoutMs);
 			for (const state of children) {
 				if (!state.exited) {
 					state.child.kill('SIGTERM');
 				}
 			}
-			finish();
+			void finish();
 		};
 
 		const onSignal = () => {
@@ -118,7 +132,7 @@ export function runSupervisor(config: RuntimeConfig, overrides: Partial<Supervis
 						dependencies.logger.error('child.unexpected_exit', { role, code, signal });
 						stop(true);
 					} else {
-						finish();
+						void finish();
 					}
 				});
 

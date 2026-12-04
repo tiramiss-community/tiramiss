@@ -1,0 +1,264 @@
+✖ logging threshold comparison retains exact pinned source and scoped runtime measurements (2.626877ms)
+✖ only exact threshold changes restore measured historical inputs and reject later drift (1.075785ms)
+✔ fixed logging format methods reproduce the captured outputs without upstream Git (332.698399ms)
+✖ explicit logging formats retain scoped successful runtime measurements (2.12899ms)
+✔ only the two exact format changes restore their historical input bytes (0.776478ms)
+✖ R2 original receipt stays immutable and chart follow-up projects its exact historical product inputs (5.989199ms)
+✖ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/src/processes/lifecycle.ts (3.387221ms)
+✖ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/src/processes/lifecycle.ts (2.900419ms)
+✖ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/test/unit/lifecycle.test.ts (2.305977ms)
+✖ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/test/unit/lifecycle.test.ts (2.088466ms)
+✖ the finite Meta proof inputs still match the measured bytes (2.621693ms)
+✔ only the three owned inventory rows are asserted, preserving incomplete management API scope (15.451708ms)
+✔ R1 is retained as historical proof of the former fixture-only boundary (0.345514ms)
+✖ the lifecycle-only predecessor checks live injected bytes and fresh JSON within one validation scope (5.916454ms)
+✔ successful runs retain actual log hashes when logs are available (0.355138ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 5
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 441.453185
+
+✖ failing tests:
+
+test at scripts/log-thresholds-contract.test.mjs:15:1
+✖ logging threshold comparison retains exact pinned source and scoped runtime measurements (2.626877ms)
+  AssertionError [ERR_ASSERTION]: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/log-thresholds-contract.test.mjs:25:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/log-thresholds-contract.test.mjs:38:1
+✖ only exact threshold changes restore measured historical inputs and reject later drift (1.075785ms)
+  AssertionError [ERR_ASSERTION]: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/log-thresholds-contract.test.mjs:47:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/logging-formats-contract.test.mjs:28:1
+✖ explicit logging formats retain scoped successful runtime measurements (2.12899ms)
+  AssertionError [ERR_ASSERTION]: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/logging-formats-contract.test.mjs:34:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'a9b19fe451e89da0ff3f22a19436148e2353e66e81a8fd74b54beeb64ab3155a',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-history-contract.test.mjs:19:1
+✖ R2 original receipt stays immutable and chart follow-up projects its exact historical product inputs (5.989199ms)
+  AssertionError [ERR_ASSERTION]: R2 product input changed: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-history-contract.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-history-contract.test.mjs:32:2
+✖ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/src/processes/lifecycle.ts (3.387221ms)
+  AssertionError [ERR_ASSERTION]: Meta startup measured current input drift: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:43:11
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:76:18
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at scopedEvidenceValidation (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:44:9)
+      at validateMetaInitializationEvidence (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:31:9)
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:67:22
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:87:16
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:40:15)
+      at withEvidenceRequestedPath (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:83:9)
+      at readPreMetaInitialization (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:61:9) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-history-contract.test.mjs:37:2
+✖ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/src/processes/lifecycle.ts (2.900419ms)
+  AssertionError [ERR_ASSERTION]: Meta startup measured current input drift: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:43:11
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:76:18
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at scopedEvidenceValidation (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:44:9)
+      at validateMetaInitializationEvidence (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:31:9)
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:67:22
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:87:16
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at withEvidenceRequestedPath (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:83:9)
+      at readPreMetaInitialization (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:61:9) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-history-contract.test.mjs:32:2
+✖ both terminal and historical readers project the unchanged measured predecessor: packages/backend-next/test/unit/lifecycle.test.ts (2.305977ms)
+  AssertionError [ERR_ASSERTION]: Meta startup measured current input drift: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:43:11
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:76:18
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at scopedEvidenceValidation (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:44:9)
+      at validateMetaInitializationEvidence (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:31:9)
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:67:22
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:87:16
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:40:15)
+      at withEvidenceRequestedPath (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:83:9)
+      at readPreMetaInitialization (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:61:9) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-history-contract.test.mjs:37:2
+✖ same-scope injected current drift and JSON drift reject before projection: packages/backend-next/test/unit/lifecycle.test.ts (2.088466ms)
+  AssertionError [ERR_ASSERTION]: Meta startup measured current input drift: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:43:11
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:76:18
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at scopedEvidenceValidation (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:44:9)
+      at validateMetaInitializationEvidence (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:31:9)
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:67:22
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:87:16
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at withEvidenceRequestedPath (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:83:9)
+      at readPreMetaInitialization (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:61:9) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-proof.test.mjs:22:1
+✖ the finite Meta proof inputs still match the measured bytes (2.621693ms)
+  AssertionError [ERR_ASSERTION]: Measured Meta proof input drift: packages/backend-next/src/platform/meta-cache.ts
+  + actual - expected
+  
+  + '06e824f2166011bb9be9402aa2a01da3472c1ea51c9f34856f11a17ff1f3c1b6'
+  - 'a1ed13fbdbec2ec9e12f4517be8ee337d921d8de50bf85b62c638e7ccc73ea04'
+  
+      at TestContext.<anonymous> (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-proof.test.mjs:36:68)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '06e824f2166011bb9be9402aa2a01da3472c1ea51c9f34856f11a17ff1f3c1b6',
+    expected: 'a1ed13fbdbec2ec9e12f4517be8ee337d921d8de50bf85b62c638e7ccc73ea04',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/meta-initialization-proof.test.mjs:59:1
+✖ the lifecycle-only predecessor checks live injected bytes and fresh JSON within one validation scope (5.916454ms)
+  AssertionError [ERR_ASSERTION]: Meta startup measured current input drift: packages/backend-next/src/entrypoints/run-child.ts
+  + actual - expected
+  
+  + '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0'
+  - 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57'
+  
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:43:11
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:76:18
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at scopedEvidenceValidation (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:44:9)
+      at validateMetaInitializationEvidence (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:31:9)
+      at file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:67:22
+      at file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:87:16
+      at inEvidenceValidationScope (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:38:26)
+      at withEvidenceRequestedPath (file:///tmp/tiramiss-batch578b/scripts/evidence-validation-scope.mjs:83:9)
+      at readPreMetaInitialization (file:///tmp/tiramiss-batch578b/scripts/meta-initialization-evidence.mjs:61:9) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '05d42c74baeefc258973e1eaa3f9a204f5e09dcc3673a4c920702e52dcee50b0',
+    expected: 'e88d777c6297086d698b02f887449779af44699417be00feb90df1f272eabd57',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

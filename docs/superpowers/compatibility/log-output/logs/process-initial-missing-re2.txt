@@ -1,0 +1,64 @@
+$ vitest run --config vitest.process.config.ts test/processes/log-output.test.ts test/processes/logging-format.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-batch578b/packages/backend-next
+
+ ❯ test/processes/logging-format.test.ts (6 tests | 4 failed) 3685ms
+   × normal Supervisor and children retain JSON diagnostics with format "json" 754ms
+   × normal Supervisor and children retain JSON diagnostics with format undefined 720ms
+   × normal Supervisor and children select pretty diagnostics in piped production stdout, with time "" 701ms
+   × normal Supervisor and children select pretty diagnostics in piped production stdout, with time "1" 712ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/processes/logging-format.test.ts > normal Supervisor and children retain JSON diagnostics with format "json"
+ FAIL  test/processes/logging-format.test.ts > normal Supervisor and children retain JSON diagnostics with format undefined
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/processes/logging-format.test.ts:38:115
+     36|  expect(result.stdout).not.toContain('private-password');
+     37|  const records = result.stdout.trim().split('\n').map(line => JSON.par…
+     38|  expect(records.some(record => record.event === 'startup.failed' && ['…
+       |                                                                                                                   ^
+     39|  expect(records.some(record => record.process === 'supervisor')).toBe(…
+     40|  expect(records.every(record => Number.isInteger(record.pid))).toBe(tr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/processes/logging-format.test.ts > normal Supervisor and children select pretty diagnostics in piped production stdout, with time ""
+ FAIL  test/processes/logging-format.test.ts > normal Supervisor and children select pretty diagnostics in piped production stdout, with time "1"
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/processes/logging-format.test.ts:51:77
+     49|  const prefix = time ? '\\d\\d:\\d\\d:\\d\\d ' : '';
+     50|  expect(lines.every(line => new RegExp(`^${prefix}(ERR |INFO|WARN|VERB…
+     51|  expect(lines.some(line => /\[(http|worker)\]\tstartup.failed/.test(li…
+       |                                                                             ^
+     52|  expect(lines.some(line => line.includes('[supervisor]'))).toBe(true);
+     53| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 12 passed (16)
+   Start at  19:41:49
+   Duration  7.89s (tests 99%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-batch578b/packages/backend-
+  │ next
+
