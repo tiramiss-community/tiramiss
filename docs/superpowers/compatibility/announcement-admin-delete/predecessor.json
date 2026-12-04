@@ -1,0 +1,190 @@
+{
+  "baseline": "f479b4515867c3583dac59345ed05002b191f66e",
+  "files": {
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "1e69583b6ff21d035e817717ba063e63a22fc9cab8445e11c76c768f65178cf7",
+      "currentSha256": "65760538c9a31c9dd393e7f98ca082217a98c3d1491baf19b4b026bd7e6fd267",
+      "patches": [
+        {
+          "offset": 665032,
+          "previous": "      \"readiness_reason\": \"管理一覧は通常HTTP/PGで限定比較済み。作成・更新・削除、監査、通知、予約変更の実装・比較が残る。#451未完了。\",\n",
+          "insert": "      \"readiness_reason\": \"管理一覧と削除（期限予約取消・global/user監査）は通常HTTP/PG/Redisで限定比較済み。作成・更新、作成通知、予約変更の実装・比較が残る。#451未完了。\",\n"
+        },
+        {
+          "offset": 668116,
+          "previous": "        \"admin/announcements/list限定slice: docs/superpowers/compatibility/announcement-admin-list/README.md。新27+既存お知らせ34の実HTTP/PG、近傍unit62 PASS。残るCRUD/ログ/配信/予約変更を完了とはしない。\"\n",
+          "insert": "        \"admin/announcements/list限定slice: docs/superpowers/compatibility/announcement-admin-list/README.md。新27+既存お知らせ34の実HTTP/PG、近傍unit62 PASS。残るCRUD/ログ/配信/予約変更を完了とはしない。 admin/announcements/delete: docs/superpowers/compatibility/announcement-admin-delete/README.md。実HTTP/PG/Redis93（新削除16）・近傍unit62 PASS。削除、予約取消、2監査種別を比較。create/update/作成配信/予約変更は残る。\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "a33ff12736523b93105d67d92aeff3fcaf28e6656d86e2a52cf9153a22cbbb76",
+      "currentSha256": "7051c7902d3fcb047b126245248a3d298a0c539eab3b85c8b1c8195a06dce4f1",
+      "patches": [
+        {
+          "offset": 233870,
+          "previous": "    {\"id\": \"moderation-log-type:deleteGlobalAnnouncement\", \"kind\": \"moderation-log-type\", \"name\": \"deleteGlobalAnnouncement\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"moderation-log-type:deleteGlobalAnnouncement\", \"kind\": \"moderation-log-type\", \"name\": \"deleteGlobalAnnouncement\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/announcement/admin-delete.ts\", \"packages/backend-next/src/composition/announcements-http.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"], \"verification\": [\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\", \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\", \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\", \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"], \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\", \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        },
+        {
+          "offset": 238537,
+          "previous": "    {\"id\": \"moderation-log-type:deleteUserAnnouncement\", \"kind\": \"moderation-log-type\", \"name\": \"deleteUserAnnouncement\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"moderation-log-type:deleteUserAnnouncement\", \"kind\": \"moderation-log-type\", \"name\": \"deleteUserAnnouncement\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/announcement/admin-delete.ts\", \"packages/backend-next/src/composition/announcements-http.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"], \"verification\": [\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\", \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\", \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\", \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"], \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\", \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        },
+        {
+          "offset": 310084,
+          "previous": "    {\"id\": \"queue-producer:clearAnnouncementArchive\", \"kind\": \"queue-producer\", \"name\": \"clearAnnouncementArchive\", \"source\": \"packages/backend/src/core/QueueService.ts\", \"line\": 286, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"queue-producer:clearAnnouncementArchive\", \"kind\": \"queue-producer\", \"name\": \"clearAnnouncementArchive\", \"source\": \"packages/backend/src/core/QueueService.ts\", \"line\": 286, \"domain\": \"moderation\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/announcement/admin-delete.ts\", \"packages/backend-next/src/composition/announcements-http.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"], \"verification\": [\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\", \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\", \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\", \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"], \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.\", \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "598d2e5913698c8258d0bdaa3b063ad7a0f1ab7afa42365b0a93e0e0a85b9b03",
+      "currentSha256": "7c27306b019829f88940df84f8ceaa4934e3b5c532201c5c147c1fe6a22be5b2",
+      "patches": [
+        {
+          "offset": 56274,
+          "previous": "    {\"id\":\"api:admin/announcements/delete\",\"name\":\"admin/announcements/delete\",\"source\":\"packages/backend/src/server/api/endpoints/admin/announcements/delete.ts\",\"line\":1,\"registryLine\":27,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/announcements/delete\",\"name\":\"admin/announcements/delete\",\"source\":\"packages/backend/src/server/api/endpoints/admin/announcements/delete.ts\",\"line\":1,\"registryLine\":27,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/announcement/admin-delete.ts\",\"packages/backend-next/src/composition/announcements-http.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\"docs/superpowers/compatibility/announcement-admin-delete/README.md\"],\"note\":\"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\"evidenceRevision\":\"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        },
+        {
+          "offset": 670678,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:deleteGlobalAnnouncement\",\"kind\":\"moderation-log-type\",\"name\":\"deleteGlobalAnnouncement\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:deleteGlobalAnnouncement\",\"kind\":\"moderation-log-type\",\"name\":\"deleteGlobalAnnouncement\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/announcement/admin-delete.ts\",\"packages/backend-next/src/composition/announcements-http.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\"docs/superpowers/compatibility/announcement-admin-delete/README.md\"],\"note\":\"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\"evidenceRevision\":\"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        },
+        {
+          "offset": 675244,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:deleteUserAnnouncement\",\"kind\":\"moderation-log-type\",\"name\":\"deleteUserAnnouncement\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:deleteUserAnnouncement\",\"kind\":\"moderation-log-type\",\"name\":\"deleteUserAnnouncement\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/announcement/admin-delete.ts\",\"packages/backend-next/src/composition/announcements-http.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\"docs/superpowers/compatibility/announcement-admin-delete/README.md\"],\"note\":\"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\"evidenceRevision\":\"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        },
+        {
+          "offset": 772307,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"queue-producer:clearAnnouncementArchive\",\"kind\":\"queue-producer\",\"name\":\"clearAnnouncementArchive\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":286,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"queue-producer:clearAnnouncementArchive\",\"kind\":\"queue-producer\",\"name\":\"clearAnnouncementArchive\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":286,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/announcement/admin-delete.ts\",\"packages/backend-next/src/composition/announcements-http.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\"docs/superpowers/compatibility/announcement-admin-delete/README.md\"],\"note\":\"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.\",\"evidenceRevision\":\"e517b56cd585a8f8658e0dc3443f40c229cad186\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "f56f8bec2295e5eb0b30a71d469344a1ca4abaf9573089bd56a89c92806cfb2b",
+      "currentSha256": "1ef09a37c4d95b90e40a29549aa573cd7a6148c54c3c524e486ae40ea3a58385",
+      "patches": [
+        {
+          "offset": 60695,
+          "previous": "| admin/announcements/delete | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/announcements/delete.ts#L1)  | — |\n",
+          "insert": "| admin/announcements/delete | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/announcements/delete.ts#L1)  | [admin-delete.ts](../../../../packages/backend-next/src/modules/announcement/admin-delete.ts) / [announcements-http.ts](../../../../packages/backend-next/src/composition/announcements-http.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/unit/announcement-admin-delete.test.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/integration/announcement-admin-delete.test.ts) / [announcement-admin-delete-source.ts](../../../../packages/backend-next/test/helpers/announcement-admin-delete-source.ts) / [README.md](../../../../docs/superpowers/compatibility/announcement-admin-delete/README.md) / 証跡参照revision: `e517b56cd585a8f8658e0dc3443f40c229cad186` |\n"
+        },
+        {
+          "offset": 700484,
+          "previous": "| deleteGlobalAnnouncement | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| deleteGlobalAnnouncement | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [admin-delete.ts](../../../../packages/backend-next/src/modules/announcement/admin-delete.ts) / [announcements-http.ts](../../../../packages/backend-next/src/composition/announcements-http.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/unit/announcement-admin-delete.test.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/integration/announcement-admin-delete.test.ts) / [announcement-admin-delete-source.ts](../../../../packages/backend-next/test/helpers/announcement-admin-delete-source.ts) / [README.md](../../../../docs/superpowers/compatibility/announcement-admin-delete/README.md) / 証跡参照revision: `e517b56cd585a8f8658e0dc3443f40c229cad186` |\n"
+        },
+        {
+          "offset": 704651,
+          "previous": "| deleteUserAnnouncement | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| deleteUserAnnouncement | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [admin-delete.ts](../../../../packages/backend-next/src/modules/announcement/admin-delete.ts) / [announcements-http.ts](../../../../packages/backend-next/src/composition/announcements-http.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/unit/announcement-admin-delete.test.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/integration/announcement-admin-delete.test.ts) / [announcement-admin-delete-source.ts](../../../../packages/backend-next/test/helpers/announcement-admin-delete-source.ts) / [README.md](../../../../docs/superpowers/compatibility/announcement-admin-delete/README.md) / 証跡参照revision: `e517b56cd585a8f8658e0dc3443f40c229cad186` |\n"
+        },
+        {
+          "offset": 809898,
+          "previous": "| clearAnnouncementArchive | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L286)  | — |\n",
+          "insert": "| clearAnnouncementArchive | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L286)  | [admin-delete.ts](../../../../packages/backend-next/src/modules/announcement/admin-delete.ts) / [announcements-http.ts](../../../../packages/backend-next/src/composition/announcements-http.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/unit/announcement-admin-delete.test.ts) / [announcement-admin-delete.test.ts](../../../../packages/backend-next/test/integration/announcement-admin-delete.test.ts) / [announcement-admin-delete-source.ts](../../../../packages/backend-next/test/helpers/announcement-admin-delete-source.ts) / [README.md](../../../../docs/superpowers/compatibility/announcement-admin-delete/README.md) / 証跡参照revision: `e517b56cd585a8f8658e0dc3443f40c229cad186` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "380d3f5b61573e69332be0e6dc7dd0724afc6f92997f53ed5646a1879610204b",
+      "currentSha256": "c1b7cf89a7204c750b5725a4bf9bb562c2b7ec779e3d4708613a9fab916e184e",
+      "patches": [
+        {
+          "offset": 538769,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/announcements/delete\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/announcement/admin-delete.ts\",\n        \"packages/backend-next/src/composition/announcements-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\n        \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"\n      ],\n      \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\n      \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"\n    },\n    \"moderation-log-type:deleteGlobalAnnouncement\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/announcement/admin-delete.ts\",\n        \"packages/backend-next/src/composition/announcements-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\n        \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"\n      ],\n      \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\n      \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"\n    },\n    \"moderation-log-type:deleteUserAnnouncement\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/announcement/admin-delete.ts\",\n        \"packages/backend-next/src/composition/announcements-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\n        \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"\n      ],\n      \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open.\",\n      \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"\n    },\n    \"queue-producer:clearAnnouncementArchive\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/announcement/admin-delete.ts\",\n        \"packages/backend-next/src/composition/announcements-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/integration/announcement-admin-delete.test.ts\",\n        \"packages/backend-next/test/helpers/announcement-admin-delete-source.ts\",\n        \"docs/superpowers/compatibility/announcement-admin-delete/README.md\"\n      ],\n      \"note\": \"#451 delete operation: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, full snapshots, actor/type/info, cascade reads, exact-date reservation cancellation, role/scope/input/missing/retry, storage/Redis/audit failures and blocked audit drain. Literal fixed endpoint/service/queue with real repositories and Redis, explicit audit transport; not full upstream server. Unit62, integration93 (new16), build/typecheck/shipping PASS. Queue.remove return0 for locked jobs is preserved. Create/update and announcementCreated remain unimplemented; #451/#194/#114 remain open. Cancellation is connected to deletion; update rescheduling is not implemented.\",\n      \"evidenceRevision\": \"e517b56cd585a8f8658e0dc3443f40c229cad186\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/announcements-http.ts": {
+      "previousSha256": "19857cce2088296f319dc4089f35a1ea571e59b240343617690370c3eccceadb",
+      "currentSha256": "3cca5fd246361e98c163962f3ee128df48e0dcaddf3a6e6fdc5a5785352315bd",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { MiAnnouncement, MiUser } from 'backend-upstream/entities';\nimport { createAnnouncementAdminDelete, AdminAnnouncementMissing } from '../modules/announcement/admin-delete.js';\nimport { appendModerationLog } from '../platform/database/moderation-log.js';\n"
+        },
+        {
+          "offset": 1340,
+          "previous": "export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream'>, config: RuntimeConfig) {\n",
+          "insert": "export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'postingStream' | 'clearAnnouncementArchive'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 1944,
+          "previous": "",
+          "insert": "\t});\n\tconst pending = new Set<Promise<void>>();\n\tconst adminDelete = createAnnouncementAdminDelete({\n\t\tasync readActor(userId, now) {\n\t\t\treturn roleAccessFacts(userId, await readRoleAuthorizationFacts(resources.dataSource.manager, userId, ids.createdAtFromId), now);\n\t\t},\n\t\tfind: id => resources.dataSource.getRepository(MiAnnouncement).findOneBy({ id }),\n\t\tasync remove(id) {\n\t\t\tawait resources.dataSource.getRepository(MiAnnouncement).delete(id);\n\t\t},\n\t\tclearArchive: (id, date) => resources.clearAnnouncementArchive(id, date),\n\t\tfindUser: id => resources.dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { username: true, host: true } }),\n\t\taudit(entry) {\n\t\t\t// The pinned service starts its audit after deletion/cancellation without awaiting it.\n\t\t\tconst work = appendModerationLog(resources.dataSource.manager, entry, ids.newId).catch(error => {\n\t\t\t\ttry {\n\t\t\t\t\tresources.logger.error('announcement.audit-failed', { error });\n\t\t\t\t} catch { /* Diagnostics cannot change saved state or prevent draining. */ }\n\t\t\t});\n\t\t\tpending.add(work);\n\t\t\tvoid work.then(() => pending.delete(work));\n\t\t},\n"
+        },
+        {
+          "offset": 3810,
+          "previous": "",
+          "insert": "\t\t}, {\n\t\t\tname: 'admin/announcements/delete', access: { requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' },\n\t\t\thandle: (access, input) => adminDelete(access, input, Date.now()),\n\t\t\terrors: error => error instanceof AdminAnnouncementMissing ? { code: error.code, id: error.id, message: error.message } : undefined,\n"
+        },
+        {
+          "offset": 4195,
+          "previous": "\treturn { app, idle: publisher.idle };\n",
+          "insert": "\treturn { app, async idle() {\n\t\tawait publisher.idle();\n\t\twhile (pending.size) {\n\t\t\tawait Promise.all([...pending]);\n\t\t}\n\t} };\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "31349f4011f829df58af1c0a677394d8335bea772149cca2122741339a5efa9f",
+      "currentSha256": "1bf6877d231cfb7aaffeb451d00d2ea8f24b252a0f7af7c36ade1f83771311cd",
+      "patches": [
+        {
+          "offset": 872,
+          "previous": "export type ModerationLogType = 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n",
+          "insert": "export type ModerationLogType = 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "6f87995c7ef2a02bc282e66a1177c572c091a59305e0bf830fc8c3cd4de1745e",
+      "currentSha256": "90d4458efaae19c5a7b0a4592c0ba03d7936c450ee6ef4ec02249ebc5f72c8ab",
+      "patches": [
+        {
+          "offset": 24428,
+          "previous": "",
+          "insert": "\t\t\tclearAnnouncementArchive: jobs.clearAnnouncementArchive,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "4e6f995b40e81eaa95cb4a83e846366ec40986fa69ba5d9c6393c71b98a6cece",
+      "currentSha256": "1f609a845d7e2be5382c320d4b24a5a34e8a7f3108ede5c59213e8edcca02f65",
+      "patches": [
+        {
+          "offset": 2489,
+          "previous": "",
+          "insert": "\tclearAnnouncementArchive(announcementId: string, autoArchiveAt: Date): Promise<void>;\n"
+        },
+        {
+          "offset": 5113,
+          "previous": "",
+          "insert": "\t\tasync clearAnnouncementArchive(announcementId, autoArchiveAt) {\n\t\t\towner.assertOpen();\n\t\t\tconst { opts } = announcementArchiveJob(announcementId, autoArchiveAt, Date.now());\n\t\t\tawait owner.queue(definitions.announcementArchive.options.queue!).remove(opts.jobId);\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "d9564edd40dedd42355928e46b295962da8590b554f5636f14cfc2ee2b6aed7d",
+      "currentSha256": "aacb19e7ac63d701f28eb43f9a59bc9ad299fe9a0a7322f574b057bbbd9018e2",
+      "patches": [
+        {
+          "offset": 2262,
+          "previous": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/list', '/api/users/relation',\n",
+          "insert": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/list', '/api/admin/announcements/delete', '/api/users/relation',\n"
+        },
+        {
+          "offset": 5274,
+          "previous": "\t\t'reversi/surrender', 'admin/announcements/list',\n",
+          "insert": "\t\t'reversi/surrender', 'admin/announcements/list', 'admin/announcements/delete',\n"
+        }
+      ]
+    }
+  }
+}
