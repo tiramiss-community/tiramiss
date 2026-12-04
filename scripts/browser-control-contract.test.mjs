@@ -34,3 +34,15 @@ test('browser-control shared edits preserve exact historical inputs', () => {
 		assert.equal(sha(projectParallelInput(path, read(path), binding.previousSha256)), binding.previousSha256, path);
 	}
 });
+
+test('listening browser comparisons run in the mandatory integration lane', () => {
+	const receipt = JSON.parse(read(directory + 'test-placement-verification.json'));
+	assert.equal(receipt.sourceHttpCases, 96);
+	assert.deepEqual(receipt.checks.map(check => [check.kind, check.status, check.passed]), [['unit', 'PASS', 31], ['integration', 'PASS', 96], ['typecheck', 'PASS', undefined]]);
+	for (const [path, expected] of Object.entries(receipt.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	assert.match(read('packages/backend-next/vitest.integration.config.ts').toString(), /test\/integration\/\*\*\/\*\.test\.ts/);
+	assert.match(read('.github/workflows/test-backend-next.yml').toString(), /run: pnpm --filter backend-next test:integration/);
+	assert.doesNotMatch(read('packages/backend-next/test/unit/composition/http-app.test.ts').toString(), /listenHttp|source\.listen/);
+});

@@ -1,0 +1,31 @@
+{
+  "baseRevision": "1dcbaae8891e63d418e6218483dd30c4bc43e389",
+  "runtimeRevision": "181ffc7d7d2ed2e11f5618678aa44b68d16583e0",
+  "sourceHttpCases": 96,
+  "inputs": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "d9564edd40dedd42355928e46b295962da8590b554f5636f14cfc2ee2b6aed7d",
+    "packages/backend-next/test/helpers/backend-http-fixture.ts": "16a09a1ebeee0fb4a857303914dcd283894cce5dee345328b0cf568b055ddd6e",
+    "packages/backend-next/test/integration/browser-control.test.ts": "2933436b401bdd077478a8b2bb4f5e04ff731a3f35201b93461e89ddb1cc5615",
+    "packages/backend-next/vitest.integration.config.ts": "1cdd81bcc048440b1fe6feea6c80c3a4b74b9cd0117abb1171ea767a02bb2979",
+    ".github/workflows/test-backend-next.yml": "8d08b72a17971c76e1a60337ab5b26c0a26b78811557d2dc253d0a06ba8e3506"
+  },
+  "checks": [
+    {
+      "kind": "unit",
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/user-feed-errors.test.ts",
+      "status": "PASS",
+      "passed": 31
+    },
+    {
+      "kind": "integration",
+      "command": "pnpm --filter backend-next test:integration test/integration/browser-control.test.ts",
+      "status": "PASS",
+      "passed": 96
+    },
+    {
+      "kind": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS"
+    }
+  ]
+}
