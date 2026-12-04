@@ -1,0 +1,35 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseRevision": "e49ae62f7814a6a5dbe20b592d273f54c630a218",
+  "upstreamFullApplicationMeasured": false,
+  "sourceHttpCases": 96,
+  "inputs": {
+    "packages/backend-next/package.json": "b398cc5f55f01ec6c6b677e7224d8aae16356869c741f88bf1a1767574a2fa2e",
+    "pnpm-lock.yaml": "b2102b477b5637615964b0c7b2fb4d7995ff671024385ff1e2d1fc27097ed237",
+    "packages/backend-next/src/composition/http-app.ts": "1765d2365b86af4a23e87f6006e7cc7cc1b0f238db2632f18cf65581e3c01136",
+    "packages/backend-next/src/http/browser-control-api.ts": "7108e1efa50fad5263b4124230e82bf1599fe05d90b95d582d54fb10e411615d",
+    "packages/backend-next/src/modules/web/public.ts": "55132f029e59a696592e772839a39868241221394451666999c43c800d6b33d7",
+    "packages/backend-next/src/modules/web/error-page.ts": "f741ed7794e4013856f051c0e796e97a4ccd1e277e9e554b496ef8fd6c229927",
+    "packages/backend-next/src/modules/user-feeds/error-page.ts": "4eff16623ae7174df2e23bf8194ecc15e8e989a342c339529c7632c38aa0198a",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "e689f54deb9d3ef087fa88db061cfab76c08beefb1d323fa9c9803757b78484c",
+    "packages/backend-next/test/helpers/browser-control-source.ts": "a829bb481aae3b7c1f022b8f1558b5703fac4173902135dd22013d34b2f73c76",
+    "packages/backend-next/test/fixtures/browser-control/manifest.json": "5661eb25a70e11d58ce6069ea98e1fe8347f013acdd7ca26710d62e76029d840"
+  },
+  "checks": [
+    {
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/user-feed-errors.test.ts",
+      "status": "PASS",
+      "files": 2,
+      "passed": 127
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS"
+    },
+    {
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS"
+    }
+  ],
+  "runtimeRevision": "181ffc7d7d2ed2e11f5618678aa44b68d16583e0"
+}
