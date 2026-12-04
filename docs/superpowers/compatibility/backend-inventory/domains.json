@@ -5369,6 +5369,66 @@
       "note": "#405: all eight registry APIs through ordinary HTTP; owner/token-ID domain/exact scope/key isolation, JSON values and type labels, upsert/remove/missing behavior, native-only scopes listing and no-domain mainStream registryUpdated. Pinned literal callbacks/service/schema39 use explicit repository/event doubles; listening HTTP/PG/Redis/main WebSocket comparison and rejection/storage/publication failures verified. Empty-domain asymmetry and absent uniqueness constraint retained. No full upstream server measurement; #180/#114 remain incomplete.",
       "evidenceRevision": "0e7a0ba45e858dbc9c01c617a1669793d7fdec86"
     },
+    "api:users/lists/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/public.ts",
+        "packages/backend-next/src/platform/database/user-lists.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-lists.test.ts",
+        "packages/backend-next/test/integration/user-lists.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/user-lists/source-probe.mjs",
+        "docs/superpowers/compatibility/user-lists/observations.json",
+        "scripts/user-lists-contract.test.mjs",
+        "docs/superpowers/compatibility/user-lists/README.md"
+      ],
+      "evidenceRevision": "546861ac346dc20ccc02dfb4530364f5f201d409",
+      "note": "#309 first slice: ordinary create/update/delete HTTP paths; owner isolation, Role userListLimit, name limits, private defaults, optional public/name updates, moved/suspended/scope order, membership rendering and delete cascade. Fixed literal callback/schema/pack source25 and unit25; listening HTTP/PG25; composition/import28 PASS. Empty update retains TypeORM 500. Repository/Role/ID doubles are explicit in source probe; no full upstream server measurement. show/list/favorite/unfavorite and UserListFavorite sync remain in #309; membership mutations/public cloning in #312, and #187/#114 remain incomplete."
+    },
+    "api:users/lists/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/public.ts",
+        "packages/backend-next/src/platform/database/user-lists.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-lists.test.ts",
+        "packages/backend-next/test/integration/user-lists.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/user-lists/source-probe.mjs",
+        "docs/superpowers/compatibility/user-lists/observations.json",
+        "scripts/user-lists-contract.test.mjs",
+        "docs/superpowers/compatibility/user-lists/README.md"
+      ],
+      "evidenceRevision": "546861ac346dc20ccc02dfb4530364f5f201d409",
+      "note": "#309 first slice: ordinary create/update/delete HTTP paths; owner isolation, Role userListLimit, name limits, private defaults, optional public/name updates, moved/suspended/scope order, membership rendering and delete cascade. Fixed literal callback/schema/pack source25 and unit25; listening HTTP/PG25; composition/import28 PASS. Empty update retains TypeORM 500. Repository/Role/ID doubles are explicit in source probe; no full upstream server measurement. show/list/favorite/unfavorite and UserListFavorite sync remain in #309; membership mutations/public cloning in #312, and #187/#114 remain incomplete."
+    },
+    "api:users/lists/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/public.ts",
+        "packages/backend-next/src/platform/database/user-lists.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-lists.test.ts",
+        "packages/backend-next/test/integration/user-lists.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/user-lists/source-probe.mjs",
+        "docs/superpowers/compatibility/user-lists/observations.json",
+        "scripts/user-lists-contract.test.mjs",
+        "docs/superpowers/compatibility/user-lists/README.md"
+      ],
+      "evidenceRevision": "546861ac346dc20ccc02dfb4530364f5f201d409",
+      "note": "#309 first slice: ordinary create/update/delete HTTP paths; owner isolation, Role userListLimit, name limits, private defaults, optional public/name updates, moved/suspended/scope order, membership rendering and delete cascade. Fixed literal callback/schema/pack source25 and unit25; listening HTTP/PG25; composition/import28 PASS. Empty update retains TypeORM 500. Repository/Role/ID doubles are explicit in source probe; no full upstream server measurement. show/list/favorite/unfavorite and UserListFavorite sync remain in #309; membership mutations/public cloning in #312, and #187/#114 remain incomplete."
+    },
     "api:users/update-memo": {
       "status": "verified",
       "implementation": [
