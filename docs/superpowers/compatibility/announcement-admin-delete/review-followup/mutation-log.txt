@@ -1,0 +1,43 @@
+$ vitest run --config vitest.integration.config.ts test/integration/announcement-admin-delete.test.ts -t 'HTTP completes while only audit'
+
+ RUN  v5.0.3 /tmp/tiramiss-announcement-delete-dec4/packages/backend-next
+
+(node:135) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ test/integration/announcement-admin-delete.test.ts (16 tests | 1 failed | 15 skipped) 2212ms
+   × HTTP completes while only audit writes are blocked, and application drain waits for it 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/announcement-admin-delete.test.ts > HTTP completes while only audit writes are blocked, and application drain waits for it
+AssertionError: expected 'completed' to be 'still-pending' // Object.is equality
+
+Expected: "still-pending"
+Received: "completed"
+
+ ❯ test/integration/announcement-admin-delete.test.ts:225:19
+    223|    new Promise<string>(resolve => setTimeout(() => resolve('still-pend…
+    224|   ]);
+    225|   expect(outcome).toBe('still-pending');
+       |                   ^
+    226|   expect(drained).toBe(false);
+    227|   expect(await resources.dataSource.getRepository(MiModerationLog).cou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  13:43:55
+   Duration  6.15s (transform 42%, tests 37%, import 22%)
+
+  Transform  transforming modules took 2.53s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-announcement-delete-dec4/
+  │ packages/backend-next
+

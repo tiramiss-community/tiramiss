@@ -1,0 +1,26 @@
+{
+  "baseline": "f1ec0a0930d3869ba61d0fbb1ef463e1a9caafc6",
+  "files": {
+    "packages/backend-next/test/integration/announcement-admin-delete.test.ts": {
+      "previousSha256": "c805d7cd4a8867ca17645d3b0dcae6f738965ff9745809191e3831b3e79fdd18",
+      "currentSha256": "80b6778265142d8326d230b987fb6c7fcd2bb8ffde1d4825524ab64968e7dea5",
+      "patches": [
+        {
+          "offset": 10875,
+          "previous": "test('HTTP completes while audit is blocked by a real FK lock, and application drain waits for it', async () => {\n",
+          "insert": "test('HTTP completes while only audit writes are blocked, and application drain waits for it', async () => {\n"
+        },
+        {
+          "offset": 11124,
+          "previous": "\tawait lock.query('SELECT id FROM \"user\" WHERE id = $1 FOR UPDATE', [seed.actors.moderator.id]);\n",
+          "insert": "\tawait lock.query('LOCK TABLE moderation_log IN SHARE MODE');\n"
+        },
+        {
+          "offset": 11823,
+          "previous": "\t\tawait Promise.resolve();\n",
+          "insert": "\t\tconst outcome = await Promise.race([\n\t\t\tdraining.then(() => 'completed'),\n\t\t\tnew Promise<string>(resolve => setTimeout(() => resolve('still-pending'), 100)),\n\t\t]);\n\t\texpect(outcome).toBe('still-pending');\n"
+        }
+      ]
+    }
+  }
+}

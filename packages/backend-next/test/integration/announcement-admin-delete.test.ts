@@ -197,12 +197,12 @@ test('actual audit failure preserves HTTP success, deletion and cancellation and
 	}
 });
 
-test('HTTP completes while audit is blocked by a real FK lock, and application drain waits for it', async () => {
+test('HTTP completes while only audit writes are blocked, and application drain waits for it', async () => {
 	await insert(false, false);
 	const lock = resources.dataSource.createQueryRunner();
 	await lock.connect();
 	await lock.startTransaction();
-	await lock.query('SELECT id FROM "user" WHERE id = $1 FOR UPDATE', [seed.actors.moderator.id]);
+	await lock.query('LOCK TABLE moderation_log IN SHARE MODE');
 	let response: Response | undefined;
 	const operation = request({ id: 'announcement' }).then(value => {
 		response = value; return value; 
@@ -218,7 +218,11 @@ test('HTTP completes while audit is blocked by a real FK lock, and application d
 		draining = drainHttpAppWork(app).then(() => {
 			drained = true; 
 		});
-		await Promise.resolve();
+		const outcome = await Promise.race([
+			draining.then(() => 'completed'),
+			new Promise<string>(resolve => setTimeout(() => resolve('still-pending'), 100)),
+		]);
+		expect(outcome).toBe('still-pending');
 		expect(drained).toBe(false);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 	} finally {

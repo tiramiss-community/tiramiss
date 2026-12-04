@@ -1,0 +1,36 @@
+{
+  "runtimeChanged": false,
+  "runtimeRevision": "e517b56cd585a8f8658e0dc3443f40c229cad186",
+  "predecessor": "docs/superpowers/compatibility/announcement-admin-delete/review-followup/predecessor.json",
+  "predecessorSha256": "e33dccb04e83aef5adf7ee82345b0ef9131a2990a9dc26c7a10280e9d60487c1",
+  "inputs": {
+    "packages/backend-next/test/integration/announcement-admin-delete.test.ts": "80b6778265142d8326d230b987fb6c7fcd2bb8ffde1d4825524ab64968e7dea5",
+    "packages/backend-next/src/composition/announcements-http.ts": "3cca5fd246361e98c163962f3ee128df48e0dcaddf3a6e6fdc5a5785352315bd"
+  },
+  "runs": [
+    {
+      "name": "mutation",
+      "expectedExitCode": 1,
+      "log": "docs/superpowers/compatibility/announcement-admin-delete/review-followup/mutation-log.txt",
+      "sha256": "4c29af5f0d627d59b376755d270f4ddd9d7514f37d8c940d3c27ad52e2a09893"
+    },
+    {
+      "name": "integration",
+      "expectedExitCode": 0,
+      "log": "docs/superpowers/compatibility/announcement-admin-delete/review-followup/integration-log.txt",
+      "sha256": "942b2ddaac14afc80cfb8ee8c891e3c294aa142a8b298fd50a49a61139f86a57"
+    },
+    {
+      "name": "typecheck",
+      "expectedExitCode": 0,
+      "log": "docs/superpowers/compatibility/announcement-admin-delete/review-followup/typecheck-log.txt",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "shipping",
+      "expectedExitCode": 0,
+      "log": "docs/superpowers/compatibility/announcement-admin-delete/review-followup/shipping-log.txt",
+      "sha256": "8f45afec6079ececd4a8de16dc2a863e520b84deff3efce1be4a5a625b27e129"
+    }
+  ]
+}
