@@ -1,0 +1,69 @@
+{
+  "baseline": "4df37c0161fa7aa7c3603e29e9e920d5f7741d4c",
+  "scope": "Exact contracts-only native Node test sharding and matching CI assertions. Restores historical workflow and contract-test bytes only; earlier feature measurements are not rerun or renewed. Inventory remains required once and foundation still requires every lane.",
+  "files": {
+    ".github/workflows/test-backend-next.yml": {
+      "previousSha256": "8d08b72a17971c76e1a60337ab5b26c0a26b78811557d2dc253d0a06ba8e3506",
+      "currentSha256": "c9b53835f35e8d62d123fc4adb9ca8b3de91068863600bed846bf179945a35b5",
+      "patches": [
+        {
+          "offset": 2303,
+          "previous": "",
+          "insert": "    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3]\n"
+        },
+        {
+          "offset": 2792,
+          "previous": "",
+          "insert": "        if: ${{ matrix.shard == 1 }}\n"
+        },
+        {
+          "offset": 2960,
+          "previous": "        run: node --test scripts/*-contract*.test.mjs\n",
+          "insert": "        run: node --test --test-shard=${{ matrix.shard }}/3 scripts/*-contract*.test.mjs\n"
+        }
+      ]
+    },
+    "scripts/backend-next-ci-contract.test.mjs": {
+      "previousSha256": "d92d69bb26f005bb083cade0d26674b6fb8de2ab5dcb07e7d9853ba3f0b1a4ef",
+      "currentSha256": "2c7f1334db0b75739a19296966e1c8f60264c874f107b9c79d4ef26043c6d0cc",
+      "patches": [
+        {
+          "offset": 826,
+          "previous": " contracts: ['node scripts/backend-contract-inventory.mjs --check', 'node --test scripts/*-contract*.test.mjs'],\n",
+          "insert": " contracts: ['node scripts/backend-contract-inventory.mjs --check', 'node --test --test-shard=${{ matrix.shard }}/3 scripts/*-contract*.test.mjs'],\n"
+        },
+        {
+          "offset": 3574,
+          "previous": "",
+          "insert": "test('contract sharding restores only the exact preceding workflow and rejects unrecorded drift', () => {\n const path = '.github/workflows/test-backend-next.yml';\n const actual = readFileSync(new URL('../' + path, import.meta.url));\n const baseline = '8d08b72a17971c76e1a60337ab5b26c0a26b78811557d2dc253d0a06ba8e3506';\n const previous = projectParallelInput(path, actual, baseline);\n assert.equal(createHash('sha256').update(previous).digest('hex'), baseline);\n assert.equal(projectParallelInput(path, previous, baseline), previous);\n const drift = Buffer.concat([actual, Buffer.from('\\n')]);\n assert.equal(projectParallelInput(path, drift, baseline), drift);\n});\n\ntest('all contract files run through native sharding and inventory runs on one shard', () => {\n const contracts = workflow.jobs.contracts;\n assert.deepEqual(contracts.strategy.matrix.shard, [1, 2, 3]);\n const inventory = contracts.steps.filter(step => step.run === owned.contracts[0]);\n assert.equal(inventory.length, 1);\n assert.equal(inventory[0].if, '${{ matrix.shard == 1 }}');\n const tests = contracts.steps.filter(step => step.run?.includes('scripts/*-contract*.test.mjs'));\n assert.equal(tests.length, 1);\n assert.equal(tests[0].run, owned.contracts[1]);\n assert.equal(tests[0].if, undefined);\n assert.equal(contracts.strategy['fail-fast'], false);\n});\n\n"
+        },
+        {
+          "offset": 5474,
+          "previous": "test('five independent lanes preserve each validation once, plus explicit per-runner preparation', () => {\n",
+          "insert": "test('five independent lanes preserve each validation, with contracts split across three runners', () => {\n"
+        },
+        {
+          "offset": 5962,
+          "previous": "  assert.equal(job.strategy, undefined);\n",
+          "insert": "  if (id === 'contracts') assert.deepEqual(job.strategy, { 'fail-fast': false, matrix: { shard: [1, 2, 3] } });\n  else assert.equal(job.strategy, undefined);\n"
+        },
+        {
+          "offset": 7104,
+          "previous": "   assert.equal(step.if, undefined);\n",
+          "insert": "   if (id === 'contracts' && step.run === owned.contracts[0]) assert.equal(step.if, '${{ matrix.shard == 1 }}');\n   else assert.equal(step.if, undefined);\n"
+        }
+      ]
+    },
+    "scripts/notes-pagination-contract.test.mjs": {
+      "previousSha256": "466b4447c4c6997410b24cfa8ba9f2111b281d30ed3b69f99e81b20c972e348e",
+      "currentSha256": "38bc7f056e5ee94b425c143293461cb70f19946886e2581524c3c079a474f5f3",
+      "patches": [
+        {
+          "offset": 1393,
+          "previous": "\tassert(workflow.jobs.contracts.steps.some(step => step.run === 'node --test scripts/*-contract*.test.mjs'));\n",
+          "insert": "\tassert.deepEqual(workflow.jobs.contracts.strategy.matrix.shard, [1, 2, 3]);\n\tassert(workflow.jobs.contracts.steps.some(step => step.run === 'node --test --test-shard=${{ matrix.shard }}/3 scripts/*-contract*.test.mjs' && step.if === undefined));\n"
+        }
+      ]
+    }
+  }
+}
