@@ -21,7 +21,8 @@ test('notes comparison documents trigger the normal backend contract CI on push 
 	for (const event of ['push', 'pull_request']) {
 		assert(workflow.on[event].paths.includes('docs/superpowers/compatibility/notes-pagination/**'));
 	}
-	assert(workflow.jobs.contracts.steps.some(step => step.run === 'node --test scripts/*-contract*.test.mjs'));
+	assert.deepEqual(workflow.jobs.contracts.strategy.matrix.shard, [1, 2, 3]);
+	assert(workflow.jobs.contracts.steps.some(step => step.run === 'node --test --test-shard=${{ matrix.shard }}/3 scripts/*-contract*.test.mjs' && step.if === undefined));
 });
 
 test('independent notes measurement binds all15 current inputs and the exact five follow-up constants', () => {

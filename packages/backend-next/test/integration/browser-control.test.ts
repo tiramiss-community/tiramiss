@@ -62,6 +62,9 @@ test.each(browserControlCases.map((input, index) => ({ ...input, id: index + 1 }
 		const expected = await observe((source.server.address() as { port: number }).port);
 		expect(await observe((server.address() as { port: number }).port)).toEqual(expected);
 	} finally {
+		// Responses are consumed above; close test-owned sockets instead of waiting for unread request bodies to time out.
+		server.closeAllConnections();
+		source.server.closeAllConnections();
 		await Promise.all([closeHttp(server), source.close()]);
 	}
 });

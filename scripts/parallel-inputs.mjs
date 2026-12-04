@@ -9,6 +9,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const directory = new URL('./compatibility-inputs/', import.meta.url);
 const paths = new Map();
+const projections = new Map();
+const projectionLimit = 16;
 for (const filename of readdirSync(directory).sort()) {
 	const descriptor = JSON.parse(readFileSync(new URL(filename, directory)));
 	const record = readFileSync(new URL('../' + descriptor.path, import.meta.url));
@@ -92,12 +94,17 @@ function restoreComponent(before, entry) {
 	return component;
 }
 
-function project(entries, actual, expectedSha256) {
+function project(entries, actual, expectedSha256, cache) {
 	const input = Buffer.isBuffer(actual) ? actual : Buffer.from(actual);
 	const result = bytes => bytes === input ? actual : typeof actual === 'string' ? bytes.toString('utf8') : bytes;
+	// Reuse only the reconstruction of an exact content identity against the
+	// immutable repository records. Every call still hashes the supplied bytes,
+	// including mutable buffers reused by a reader after an earlier projection.
+	const inputIdentity = digest(input);
+	const key = cache && (expectedSha256 === undefined || typeof expectedSha256 === 'string') ? `${inputIdentity}:${expectedSha256 ?? ''}` : undefined;
+	if (key !== undefined && cache.has(key)) return result(Buffer.from(cache.get(key)));
 	const visited = new Set();
-	function find(current) {
-		const identity = digest(current);
+	function find(current, identity = digest(current)) {
 		if (identity === expectedSha256) return current;
 		if (visited.has(identity)) return;
 		visited.add(identity);
@@ -111,12 +118,21 @@ function project(entries, actual, expectedSha256) {
 		}
 		if (!expectedSha256) return current;
 	}
-	return result(find(input) ?? input);
+	const projected = find(input, inputIdentity) ?? input;
+	// Unknown drift passes through without being retained. Copies isolate both
+	// the first result and later results from the private, verified predecessor.
+	if (key !== undefined && projected !== input) {
+		if (cache.size >= projectionLimit) cache.delete(cache.keys().next().value);
+		cache.set(key, Buffer.from(projected));
+	}
+	return result(projected);
 }
 
 export function projectParallelInput(path, actual, expectedSha256) {
 	const entries = paths.get(path);
-	return entries ? project(entries, actual, expectedSha256) : actual;
+	if (!entries) return actual;
+	if (!projections.has(path)) projections.set(path, new Map());
+	return project(entries, actual, expectedSha256, projections.get(path));
 }
 
 export function projectRecordedChanges(bindings, actual, expectedSha256) {

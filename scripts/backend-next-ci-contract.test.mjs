@@ -16,7 +16,7 @@ const lanes = [...sourceLanes, 'distribution'];
 const setupCommands = ['pnpm install --frozen-lockfile --filter backend-next...', 'git diff --exit-code pnpm-lock.yaml'];
 const build = 'pnpm --filter backend-next... build';
 const owned = {
- contracts: ['node scripts/backend-contract-inventory.mjs --check', 'node --test scripts/*-contract*.test.mjs'],
+ contracts: ['node scripts/backend-contract-inventory.mjs --check', 'node --test --test-shard=${{ matrix.shard }}/3 scripts/*-contract*.test.mjs'],
  checks: ['sudo apt update\nsudo apt install -y ffmpeg\n', 'pnpm --filter backend-upstream sync:check', build, 'pnpm --filter backend-next... typecheck', 'pnpm --filter backend-next... lint', 'pnpm --filter backend-upstream test', 'pnpm --filter backend-next test'],
  integration: [build, 'pnpm --filter backend-next test:integration', 'pnpm --filter backend-next test:acceptance'],
  process: [build, 'pnpm --filter backend-next test:process'],
@@ -48,6 +48,30 @@ test('distribution CI projects only its exact workflow delta for historical comp
  assert.equal(projectParallelInput(path, drift, baseline), drift);
 });
 
+test('contract sharding restores only the exact preceding workflow and rejects unrecorded drift', () => {
+ const path = '.github/workflows/test-backend-next.yml';
+ const actual = readFileSync(new URL('../' + path, import.meta.url));
+ const baseline = '8d08b72a17971c76e1a60337ab5b26c0a26b78811557d2dc253d0a06ba8e3506';
+ const previous = projectParallelInput(path, actual, baseline);
+ assert.equal(createHash('sha256').update(previous).digest('hex'), baseline);
+ assert.equal(projectParallelInput(path, previous, baseline), previous);
+ const drift = Buffer.concat([actual, Buffer.from('\n')]);
+ assert.equal(projectParallelInput(path, drift, baseline), drift);
+});
+
+test('all contract files run through native sharding and inventory runs on one shard', () => {
+ const contracts = workflow.jobs.contracts;
+ assert.deepEqual(contracts.strategy.matrix.shard, [1, 2, 3]);
+ const inventory = contracts.steps.filter(step => step.run === owned.contracts[0]);
+ assert.equal(inventory.length, 1);
+ assert.equal(inventory[0].if, '${{ matrix.shard == 1 }}');
+ const tests = contracts.steps.filter(step => step.run?.includes('scripts/*-contract*.test.mjs'));
+ assert.equal(tests.length, 1);
+ assert.equal(tests[0].run, owned.contracts[1]);
+ assert.equal(tests[0].if, undefined);
+ assert.equal(contracts.strategy['fail-fast'], false);
+});
+
 test('existing triggers remain and every script helper change triggers the checks', () => {
  assert.deepEqual(workflow.on.push.branches, ['master', 'develop']);
  assert.equal(Object.hasOwn(workflow.on, 'workflow_dispatch'), true);
@@ -59,7 +83,7 @@ test('existing triggers remain and every script helper change triggers the check
  assert.equal(workflow.concurrency, undefined);
 });
 
-test('five independent lanes preserve each validation once, plus explicit per-runner preparation', () => {
+test('five independent lanes preserve each validation, with contracts split across three runners', () => {
  assert.deepEqual(Object.keys(workflow.jobs).sort(), [...lanes, 'foundation'].sort());
  const allCommands = [];
  for (const id of lanes) {
@@ -68,7 +92,8 @@ test('five independent lanes preserve each validation once, plus explicit per-ru
   assert.equal(job.needs, undefined, `${id} must start independently`);
   assert.equal(job.if, undefined);
   assert.equal(job['continue-on-error'], undefined);
-  assert.equal(job.strategy, undefined);
+  if (id === 'contracts') assert.deepEqual(job.strategy, { 'fail-fast': false, matrix: { shard: [1, 2, 3] } });
+  else assert.equal(job.strategy, undefined);
   const steps = job.steps;
   const commands = steps.filter(s => s.run).map(s => s.run);
   assert.deepEqual(commands, [...(id === 'distribution' ? [] : setupCommands), ...owned[id]], `${id} changed or omitted a check`);
@@ -84,7 +109,8 @@ test('five independent lanes preserve each validation once, plus explicit per-ru
   }
   for (const step of steps) {
    assert.equal(step['continue-on-error'], undefined);
-   assert.equal(step.if, undefined);
+   if (id === 'contracts' && step.run === owned.contracts[0]) assert.equal(step.if, '${{ matrix.shard == 1 }}');
+   else assert.equal(step.if, undefined);
    assert.equal(step['working-directory'], undefined);
   }
  }

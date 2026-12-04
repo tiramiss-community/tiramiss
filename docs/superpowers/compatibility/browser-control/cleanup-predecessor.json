@@ -1,0 +1,17 @@
+{
+  "baseline": "4df37c0161fa7aa7c3603e29e9e920d5f7741d4c",
+  "scope": "Close only test-owned sockets after browser-control HTTP comparisons complete; preserve original request headers, all 96 cases, assertions, fixtures, and historical measurement receipts.",
+  "files": {
+    "packages/backend-next/test/integration/browser-control.test.ts": {
+      "previousSha256": "2933436b401bdd077478a8b2bb4f5e04ff731a3f35201b93461e89ddb1cc5615",
+      "currentSha256": "3dc94749739ead6eaecebf9641daf3b07f4cbc3172b77bdc5ee39650bf60a7da",
+      "patches": [
+        {
+          "offset": 4534,
+          "previous": "",
+          "insert": "\t\t// Responses are consumed above; close test-owned sockets instead of waiting for unread request bodies to time out.\n\t\tserver.closeAllConnections();\n\t\tsource.server.closeAllConnections();\n"
+        }
+      ]
+    }
+  }
+}
