@@ -48,7 +48,7 @@
       "command": "pnpm --filter backend-next... build",
       "result": "PASS",
       "passed": null,
-      "log": "/tmp/480-build.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/build.log",
       "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
     },
     {
@@ -56,7 +56,7 @@
       "command": "pnpm --filter backend-next... typecheck",
       "result": "PASS",
       "passed": null,
-      "log": "/tmp/480-typecheck.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/typecheck.log",
       "sha256": "dad1f6b7fdb3713b11586f331be9df847ea782601f3e9bea9735cb28f6dc54e5"
     },
     {
@@ -64,7 +64,7 @@
       "command": "pnpm --filter backend-next test test/unit/public-stats.test.ts test/unit/config.test.ts test/unit/chart test/unit/database-options.test.ts test/unit/composition/http-app.test.ts",
       "result": "PASS",
       "passed": 363,
-      "log": "/tmp/480-unit-final.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/unit.log",
       "sha256": "59fe64261d1f43214ad5a9f3baebd3357a60c75436a8cba287fa69674c683364"
     },
     {
@@ -72,7 +72,7 @@
       "command": "BACKEND_NEXT_TEST_DB_PORT=59780 BACKEND_NEXT_TEST_REDIS_PORT=57880 pnpm --filter backend-next test:integration test/integration/public-stats.test.ts test/integration/database-diagnostics.test.ts",
       "result": "PASS",
       "passed": 18,
-      "log": "/tmp/480-integration.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/integration.log",
       "sha256": "45b2111c271dd6a940c33fbd25741e56a83b2143659774b0eb98e4c1236a250a"
     },
     {
@@ -80,7 +80,7 @@
       "command": "pnpm --filter backend-upstream sync:check",
       "result": "PASS",
       "passed": null,
-      "log": "/tmp/480-sync.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/sync.log",
       "sha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
     },
     {
@@ -88,7 +88,7 @@
       "command": "node scripts/backend-contract-inventory.mjs --check",
       "result": "PASS",
       "passed": null,
-      "log": "/tmp/480-inventory.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/inventory.log",
       "sha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
     },
     {
@@ -96,7 +96,7 @@
       "command": "node --test scripts/database-options-contract.test.mjs scripts/backend-contract-inventory.test.mjs scripts/parallel-inputs-contract.test.mjs",
       "result": "PASS",
       "passed": 21,
-      "log": "/tmp/480-focused-contracts.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/focused-contracts.log",
       "sha256": "be8d8770ecae7a6516e48055d34db60faf27529755d06d4f2b2c06a26ae51da5"
     },
     {
@@ -104,7 +104,7 @@
       "command": "node --test scripts/chart-schedulers-contract.test.mjs",
       "result": "PASS",
       "passed": 4,
-      "log": "/tmp/480-schedulers-contract.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/scheduler-contract.log",
       "sha256": "f1102813dc02814d3d0a089d5d381c1f7a3d4bec41a6001ae1a0f11b9f8a754d"
     },
     {
@@ -112,7 +112,7 @@
       "command": "node scripts/check-shipping.mjs --base 43876fca66",
       "result": "PASS",
       "passed": null,
-      "log": "/tmp/480-shipping.log",
+      "log": "docs/superpowers/compatibility/public-stats/logs/shipping.log",
       "sha256": "7bb792781ac57027c444816b81c3cc1307cc2710e643c722546c1f573c7853e8"
     }
   ],
@@ -123,5 +123,6 @@
     "Old broad contract runs used intermediate inputs and failed or were interrupted; they are not final PASS evidence.",
     "Initial fixture/config failures survive as narrative only; red missing-module and early broad-contract failure logs remain under /tmp.",
     "No legacy backend API schema, Entity or migration change; misskey-js generation and migration DDL validation are not applicable."
-  ]
+  ],
+  "logArchiveReview": "All nine logs were inspected before inclusion. They contain commands, public fixture paths, counts, timings and known pg warnings; no credentials or user content were found, so bytes and hashes are unchanged."
 }
