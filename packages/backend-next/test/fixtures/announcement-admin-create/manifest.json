@@ -1,0 +1,41 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "create": {
+      "source": "packages/backend/src/server/api/endpoints/admin/announcements/create.ts",
+      "blob": "3494faaedae2e2e50c4194bc0f14f750cf3f2cf3",
+      "sha256": "1dab547507976d62c9c2b2278f514a721e627c5ef2790acd81db77891fba8ca8",
+      "fixture": "create.ts.txt"
+    },
+    "AnnouncementService": {
+      "source": "packages/backend/src/core/AnnouncementService.ts",
+      "blob": "0f84e5f5aff121983bd1e1d3f22995d01df2f70c",
+      "sha256": "366d4647c93f9085f1aa6418589d98eed5dc938a4f1560fe7c7ce34c9c5314ac",
+      "fixture": "../announcement-admin-delete/AnnouncementService.ts.txt"
+    },
+    "QueueService": {
+      "source": "packages/backend/src/core/QueueService.ts",
+      "blob": "c09fde4ce26238b4b10a4cde97363597b7a131ce",
+      "sha256": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+      "fixture": "../announcement-admin-delete/QueueService.ts.txt"
+    },
+    "AnnouncementEntityService": {
+      "source": "packages/backend/src/core/entities/AnnouncementEntityService.ts",
+      "blob": "90b04d0229a659fafa09796c2b37675621bdb44d",
+      "sha256": "cbc6c59ad90de592806bf03bb17c6937c01923b97f5d0741931c3e2f67d827db",
+      "fixture": "AnnouncementEntityService.ts.txt"
+    },
+    "GlobalEventService": {
+      "source": "packages/backend/src/core/GlobalEventService.ts",
+      "blob": "5221b2e532ec8a4310eb10226789ac1ce8ef0183",
+      "sha256": "4cca6fcbc95dcc3b61c5ca8ab440ae6a0a302776f8ea44fef33dfdb43245bae8",
+      "fixture": "GlobalEventService.ts.txt"
+    },
+    "miRepository": {
+      "source": "packages/backend/src/models/_.ts",
+      "sha256": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26",
+      "fixture": "../ad-admin/miRepository.ts.txt",
+      "blob": "c4528e3a7731c98e90d99e9ed5f1a3a78523263b"
+    }
+  }
+}

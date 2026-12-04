@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createAnnouncementAdminCreate, AnnouncementCreateDateInvalid } from '../modules/announcement/admin-create.js';
 import { MiAnnouncement, MiUser } from 'backend-upstream/entities';
 import { createAnnouncementAdminUpdate, AnnouncementUpdateError } from '../modules/announcement/admin-update.js';
 import { createAnnouncementAdminDelete, AdminAnnouncementMissing } from '../modules/announcement/admin-delete.js';
@@ -51,6 +52,27 @@ export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataS
 			void work.then(() => pending.delete(work));
 		},
 	};
+	const adminCreate = createAnnouncementAdminCreate({
+		...adminPorts,
+		async insert(row) {
+			await resources.dataSource.getRepository(MiAnnouncement).insert(row);
+			return resources.dataSource.getRepository(MiAnnouncement).findOneByOrFail({ id: row.id });
+		},
+		scheduleArchive: (id, date) => resources.scheduleAnnouncementArchive(id, date),
+		newId: () => ids.newId(), createdAtFromId: ids.createdAtFromId, now: () => Date.now(),
+		publish(userId, announcement) {
+			// Stream publication is started after the reservation and never changes the HTTP result.
+			const work = Promise.resolve().then(() => userId
+				? resources.postingStream.main(userId, 'announcementCreated', { announcement })
+				: resources.postingStream.broadcast('announcementCreated', { announcement })).catch(error => {
+				try {
+					resources.logger.error('announcement.publish-failed', { error });
+				} catch { /* Diagnostics cannot prevent draining. */ }
+			});
+			pending.add(work);
+			void work.then(() => pending.delete(work));
+		},
+	});
 	const adminDelete = createAnnouncementAdminDelete(adminPorts);
 	const adminUpdate = createAnnouncementAdminUpdate({
 		...adminPorts,
@@ -70,6 +92,10 @@ export function createAnnouncementsHttp(resources: Pick<RuntimeResources, 'dataS
 	const app = createApiEndpoints({
 		authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),
 		endpoints: [...createAnnouncementEndpoints(application), {
+			name: 'admin/announcements/create', access: { requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' },
+			handle: (access, input) => adminCreate(access, input),
+			errors: error => error instanceof AnnouncementCreateDateInvalid ? { code: error.code, id: error.id, message: error.message } : undefined,
+		}, {
 			name: 'admin/announcements/list', access: { requireCredential: true, requireModerator: true, kind: 'read:admin:announcements' },
 			handle: (access, input) => adminList(access, input, Date.now()),
 		}, {
