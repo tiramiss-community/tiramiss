@@ -7531,6 +7531,22 @@
       ],
       "evidenceRevision": "7576762ad82553f40f99c950d74d9f1fd08efec5",
       "note": "#479: 固定本家literal processor/endpoint/schedulerと実PG/Redis/通常HTTPを有限比較。厳密31日/24時間・local timezone・local利用者・最新30行・cohort一意性・旧payload/retry/停止再開・非待機更新の終了待機を検証。INSERT後失敗の完全修復は本家同様に保証せず、chart全体/親#200/#114を完成扱いしない。"
+    },
+    "api:admin/announcements/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-list.ts",
+        "packages/backend-next/src/platform/database/announcement-admin-list.ts",
+        "packages/backend-next/src/composition/announcements-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-list.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-list.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-list-source.ts",
+        "docs/superpowers/compatibility/announcement-admin-list/README.md"
+      ],
+      "note": "#451 bounded list slice: normal listening HTTP/PG global/personal active/archived/all, strict expiration, all-reader counts, ID/date pagination, persisted roles/scopes, DB failures/recovery. Pinned literal endpoint/QueryService with real repositories and explicit clock/ID codec; not full upstream server. Unit62, HTTP61 (new27+existing34), build/typecheck/shipping PASS. Create/update/delete, six audit logs, announcementCreated and scheduling changes remain unimplemented; #451/#194/#114 remain open.",
+      "evidenceRevision": "09c459794ea9a2b3325a65f778d151663391557c"
     }
   }
 }

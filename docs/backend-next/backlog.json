@@ -15017,7 +15017,7 @@
         "本家 test/e2e/announcements.ts、実 DB/Redis/HTTP・配信比較。今回は未実行"
       ],
       "readiness": "waiting",
-      "readiness_reason": "予約変更取消・broadcast・一覧が必要。",
+      "readiness_reason": "管理一覧は通常HTTP/PGで限定比較済み。作成・更新・削除、監査、通知、予約変更の実装・比較が残る。#451未完了。",
       "size": "L",
       "contract_ids": [
         "api:admin/announcements/create",
@@ -15076,7 +15076,8 @@
       "evidence": [
         "[packages/backend/src/core/AnnouncementService.ts:89](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AnnouncementService.ts#L89)",
         "[packages/backend/src/core/AnnouncementService.ts:152](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AnnouncementService.ts#L152)",
-        "[packages/backend/test/e2e/announcements.ts:74](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/test/e2e/announcements.ts#L74)"
+        "[packages/backend/test/e2e/announcements.ts:74](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/test/e2e/announcements.ts#L74)",
+        "admin/announcements/list限定slice: docs/superpowers/compatibility/announcement-admin-list/README.md。新27+既存お知らせ34の実HTTP/PG、近傍unit62 PASS。残るCRUD/ログ/配信/予約変更を完了とはしない。"
       ],
       "nativeParentNumber": 194
     },

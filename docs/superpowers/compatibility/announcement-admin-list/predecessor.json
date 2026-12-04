@@ -1,0 +1,91 @@
+{
+  "baseline": "599afd50bfbf6223a272e07f1fbab8c20463f810",
+  "files": {
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "46b43fc1f72984df5f7b6a88d9ecccfdc9802e7e3bc81a0f8c2e20ecdfe8cb78",
+      "currentSha256": "1e69583b6ff21d035e817717ba063e63a22fc9cab8445e11c76c768f65178cf7",
+      "patches": [
+        {
+          "offset": 665032,
+          "previous": "      \"readiness_reason\": \"予約変更取消・broadcast・一覧が必要。\",\n",
+          "insert": "      \"readiness_reason\": \"管理一覧は通常HTTP/PGで限定比較済み。作成・更新・削除、監査、通知、予約変更の実装・比較が残る。#451未完了。\",\n"
+        },
+        {
+          "offset": 667877,
+          "previous": "        \"[packages/backend/test/e2e/announcements.ts:74](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/test/e2e/announcements.ts#L74)\"\n",
+          "insert": "        \"[packages/backend/test/e2e/announcements.ts:74](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/test/e2e/announcements.ts#L74)\",\n        \"admin/announcements/list限定slice: docs/superpowers/compatibility/announcement-admin-list/README.md。新27+既存お知らせ34の実HTTP/PG、近傍unit62 PASS。残るCRUD/ログ/配信/予約変更を完了とはしない。\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f347f949b18161326a28718e7d813413e376f84dcb56b3d70e81ad381e982ae0",
+      "currentSha256": "f455836a8e39cfa2162fb11d391051c2540c6318a902780543d2684af9012eed",
+      "patches": [
+        {
+          "offset": 56527,
+          "previous": "    {\"id\":\"api:admin/announcements/list\",\"name\":\"admin/announcements/list\",\"source\":\"packages/backend/src/server/api/endpoints/admin/announcements/list.ts\",\"line\":1,\"registryLine\":28,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/announcements/list\",\"name\":\"admin/announcements/list\",\"source\":\"packages/backend/src/server/api/endpoints/admin/announcements/list.ts\",\"line\":1,\"registryLine\":28,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/announcement/admin-list.ts\",\"packages/backend-next/src/platform/database/announcement-admin-list.ts\",\"packages/backend-next/src/composition/announcements-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/announcement-admin-list.test.ts\",\"packages/backend-next/test/integration/announcement-admin-list.test.ts\",\"packages/backend-next/test/helpers/announcement-admin-list-source.ts\",\"docs/superpowers/compatibility/announcement-admin-list/README.md\"],\"note\":\"#451 bounded list slice: normal listening HTTP/PG global/personal active/archived/all, strict expiration, all-reader counts, ID/date pagination, persisted roles/scopes, DB failures/recovery. Pinned literal endpoint/QueryService with real repositories and explicit clock/ID codec; not full upstream server. Unit62, HTTP61 (new27+existing34), build/typecheck/shipping PASS. Create/update/delete, six audit logs, announcementCreated and scheduling changes remain unimplemented; #451/#194/#114 remain open.\",\"evidenceRevision\":\"09c459794ea9a2b3325a65f778d151663391557c\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "774b5dd9ab54213690ed909a396aa5d7c1c686c7962140bebd16be254a2e1ba1",
+      "currentSha256": "efef6b498dcacc3a7614ea44622383d7b906025a4e33def526f75cea4a61bdce",
+      "patches": [
+        {
+          "offset": 61058,
+          "previous": "| admin/announcements/list | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/announcements/list.ts#L1)  | — |\n",
+          "insert": "| admin/announcements/list | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/announcements/list.ts#L1)  | [admin-list.ts](../../../../packages/backend-next/src/modules/announcement/admin-list.ts) / [announcement-admin-list.ts](../../../../packages/backend-next/src/platform/database/announcement-admin-list.ts) / [announcements-http.ts](../../../../packages/backend-next/src/composition/announcements-http.ts) / [announcement-admin-list.test.ts](../../../../packages/backend-next/test/unit/announcement-admin-list.test.ts) / [announcement-admin-list.test.ts](../../../../packages/backend-next/test/integration/announcement-admin-list.test.ts) / [announcement-admin-list-source.ts](../../../../packages/backend-next/test/helpers/announcement-admin-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/announcement-admin-list/README.md) / 証跡参照revision: `09c459794ea9a2b3325a65f778d151663391557c` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "bd104cbe8cb7b3b35be063d037da710af4a85d3c7b573ad416192911eb73dec2",
+      "currentSha256": "cd56d6d5b8b498a0fdf15b3eb690e903b2c246e49bdccca713fce2f708f68a73",
+      "patches": [
+        {
+          "offset": 525745,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/announcements/list\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/announcement/admin-list.ts\",\n        \"packages/backend-next/src/platform/database/announcement-admin-list.ts\",\n        \"packages/backend-next/src/composition/announcements-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/announcement-admin-list.test.ts\",\n        \"packages/backend-next/test/integration/announcement-admin-list.test.ts\",\n        \"packages/backend-next/test/helpers/announcement-admin-list-source.ts\",\n        \"docs/superpowers/compatibility/announcement-admin-list/README.md\"\n      ],\n      \"note\": \"#451 bounded list slice: normal listening HTTP/PG global/personal active/archived/all, strict expiration, all-reader counts, ID/date pagination, persisted roles/scopes, DB failures/recovery. Pinned literal endpoint/QueryService with real repositories and explicit clock/ID codec; not full upstream server. Unit62, HTTP61 (new27+existing34), build/typecheck/shipping PASS. Create/update/delete, six audit logs, announcementCreated and scheduling changes remain unimplemented; #451/#194/#114 remain open.\",\n      \"evidenceRevision\": \"09c459794ea9a2b3325a65f778d151663391557c\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/announcements-http.ts": {
+      "previousSha256": "d1ae1e54f434d591abef74a88e5df558439c88416a4b28923d3421afe0ada986",
+      "currentSha256": "19857cce2088296f319dc4089f35a1ea571e59b240343617690370c3eccceadb",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { createAnnouncementAdminList } from '../modules/announcement/admin-list.js';\nimport { roleAccessFacts } from '../modules/role/public.js';\nimport { createAnnouncementAdminListReader } from '../platform/database/announcement-admin-list.js';\nimport { readRoleAuthorizationFacts } from '../platform/database/role-authorization-facts.js';\n"
+        },
+        {
+          "offset": 1659,
+          "previous": "",
+          "insert": "\tconst adminList = createAnnouncementAdminList({\n\t\tlist: createAnnouncementAdminListReader(resources.dataSource.manager),\n\t\tidFromDate: ids.newId, createdAtFromId: ids.createdAtFromId,\n\t\tasync readActor(userId, now) {\n\t\t\treturn roleAccessFacts(userId, await readRoleAuthorizationFacts(resources.dataSource.manager, userId, ids.createdAtFromId), now);\n\t\t},\n\t});\n"
+        },
+        {
+          "offset": 2144,
+          "previous": "\t\tendpoints: createAnnouncementEndpoints(application), logger: resources.logger,\n",
+          "insert": "\t\tendpoints: [...createAnnouncementEndpoints(application), {\n\t\t\tname: 'admin/announcements/list', access: { requireCredential: true, requireModerator: true, kind: 'read:admin:announcements' },\n\t\t\thandle: (access, input) => adminList(access, input, Date.now()),\n\t\t}], logger: resources.logger,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "41b48b82d032d47a4b095c8d87ab4427c0ee32794f04a479dcc3243d53211610",
+      "currentSha256": "375de43bb843cbd61488668e0118f8262b4b931d8f5b99e28bccc768956e7e61",
+      "patches": [
+        {
+          "offset": 3466,
+          "previous": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/users/relation',\n",
+          "insert": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/list', '/api/users/relation',\n"
+        },
+        {
+          "offset": 6443,
+          "previous": "\t\t'reversi/surrender',\n",
+          "insert": "\t\t'reversi/surrender', 'admin/announcements/list',\n"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+✔ announcement list runtime/source inputs and actual validation logs retain their recorded hashes (2.953242ms)
+✔ announcement list shared-input changes restore exact parents and reject unrelated drift (60.404091ms)
+✔ API registry uses exported names and ignores nearby tests and comments (22.140858ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (1.76551ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (26.613795ms)
+✔ switch inventory includes stream command aliases and relationship actions (3.355811ms)
+✔ HTTP route constants resolve only explicit string declarations (11.910143ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (6.447055ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (1.091408ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (1.843518ms)
+✔ verified or partial status requires existing implementation and test evidence (1.734403ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (1.894492ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (5.279768ms)
+✔ independently measured transitions reconstruct the common input and each included component (3.968665ms)
+✔ unrecorded changes remain visible on individual and combined results (0.651832ms)
+✔ historical readers retain the text representation for UTF-8 inputs (1.050891ms)
+✔ a recorded shortcut across merge bases preserves the intermediate measured input (2.358532ms)
+✔ public status restores exactly its measured predecessor: packages/backend-next/package.json (7.479098ms)
+✔ public status restores exactly its measured predecessor: pnpm-lock.yaml (77.987253ms)
+✔ public status restores exactly its measured predecessor: packages/backend-next/src/composition/http-app.ts (12.306859ms)
+✔ public status restores exactly its measured predecessor: packages/backend-next/src/platform/database/note-authors.ts (0.854947ms)
+✔ public status restores exactly its measured predecessor: packages/backend-next/test/unit/composition/http-app.test.ts (72.560077ms)
+✔ pinned status callback snapshots retain recorded source identities (1.119828ms)
+✔ public-status receipt preserves its actual inputs and does not claim MIME serving completed (36.313834ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.58532
