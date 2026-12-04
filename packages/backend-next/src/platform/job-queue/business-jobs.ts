@@ -42,6 +42,7 @@ export interface BusinessJobDefinitions {
 	readonly userWebhook: JobDefinition<StoredUserWebhookJob, string>;
 }
 export interface BusinessJobProducers {
+	clearAnnouncementArchive(announcementId: string, autoArchiveAt: Date): Promise<void>;
 	scheduleAnnouncementArchive(announcementId: string, autoArchiveAt: Date): Promise<void>;
 	schedulePollEnded(input: { noteId: string; delayMs: number }): Promise<void>;
 	deliverMany(batch: DeliverBatch): Promise<void>;
@@ -84,6 +85,11 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 
 export function createBusinessJobProducers(owner: OwnedBusinessJobRuntime, definitions: BusinessJobDefinitions, config: Pick<BusinessJobConfig, 'deliverJobMaxAttempts'>): BusinessJobProducers {
 	return {
+		async clearAnnouncementArchive(announcementId, autoArchiveAt) {
+			owner.assertOpen();
+			const { opts } = announcementArchiveJob(announcementId, autoArchiveAt, Date.now());
+			await owner.queue(definitions.announcementArchive.options.queue!).remove(opts.jobId);
+		},
 		async scheduleAnnouncementArchive(announcementId, autoArchiveAt) {
 			owner.assertOpen();
 			const { data, opts } = announcementArchiveJob(announcementId, autoArchiveAt, Date.now());
