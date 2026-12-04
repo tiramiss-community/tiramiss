@@ -75,6 +75,8 @@
 		"misskey-reversi": "workspace:*"
 	},
 	"devDependencies": {
+		"@fastify/cors": "11.3.0",
+		"@fastify/multipart": "10.1.2",
 		"@kitajs/html": "4.2.13",
 		"fastify": "5.12.5",
 		"@types/node": "26.6.4",
