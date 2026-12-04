@@ -1,0 +1,50 @@
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-451/packages/backend-next
+
+ ❯ test/unit/composition/http-app.test.ts (27 tests | 1 failed) 510ms
+   × composed app retains Role, Actor, Note, optional queue and unknown route behavior 111ms
+{"classification":"unexpected-failure","stage":"user-read","timestamp":"2026-12-04T07:38:46.325Z","level":"error","event":"webfinger.failed","process":"http","pid":1158}
+{"classification":"unexpected-failure","stage":"meta-read","timestamp":"2026-12-04T07:38:46.332Z","level":"error","event":"webfinger.failed","process":"http","pid":1158}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/composition/http-app.test.ts > composed app retains Role, Actor, Note, optional queue and unknown route behavior
+AssertionError: expected [ '/*', …(180) ] to deeply equal [ '/*', …(179) ]
+
+- Expected
++ Received
+
+@@ -57,10 +57,11 @@
+    "/api/hashtags/search",
+    "/api/hashtags/show",
+    "/api/announcements",
+    "/api/announcements/show",
+    "/api/i/read-announcement",
++   "/api/admin/announcements/create",
+    "/api/admin/announcements/list",
+    "/api/admin/announcements/update",
+    "/api/admin/announcements/delete",
+    "/api/users/relation",
+    "/api/drive/files/show",
+
+ ❯ test/unit/composition/http-app.test.ts:20:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 235 passed (236)
+      Tests  1 failed | 7373 passed | 1 skipped (7375)
+   Start at  16:37:40
+   Duration  154.63s (tests 45%, import 43%, transform 10%, worker 1%)
+
+     Import  1241 modules were evaluated 2349 times · 50.92s total, 43% of tracked time
+             ~24.02s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-451/packages/backend-next
+

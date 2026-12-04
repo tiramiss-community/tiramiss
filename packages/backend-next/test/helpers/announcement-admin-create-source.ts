@@ -71,8 +71,8 @@ export function createAnnouncementAdminCreateSource(manager: EntityManager, queu
 		globalEventService: {
 			config: { host: 'example.test' },
 			redisForPub: { publish(channel: string, value: string) {
- pending.push(redis.publish(channel, value)); 
-} },
+					pending.push(redis.publish(channel, value));
+				} },
 			publish: method(eventFile, 'publish'),
 			publishMainStream: method(eventFile, 'publishMainStream'),
 			publishBroadcastStream: method(eventFile, 'publishBroadcastStream'),

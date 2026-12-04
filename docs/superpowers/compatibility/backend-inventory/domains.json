@@ -7969,6 +7969,113 @@
       ],
       "note": "#451 update slice: normal listening HTTP/PG/Redis global/personal local/remote, active/inactive, partial fields, image omission/empty/null, invalid dates, full before/after audit snapshots, scope/role/errors, exact-date cancellation/rescheduling and partial storage/queue/audit failure effects. Literal pinned endpoint/service/queue methods use real repositories and Redis; not full upstream server. Unit75/integration118 (new25), build/typecheck/shipping PASS. Create and announcementCreated remain unimplemented; #451/#194/#114 remain open.",
       "evidenceRevision": "5c315e5a752da0af5dd9e6f1c276fbb671beeac5"
+    },
+    "api:admin/announcements/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "moderation-log-type:createGlobalAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "moderation-log-type:createUserAnnouncement": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "stream-event:Broadcast.announcementCreated": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "stream-event:MainEvent.announcementCreated": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "responsibility:instance-moderation:34": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-create.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/announcement-admin-create.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-create.test.ts",
+        "packages/backend-next/test/helpers/announcement-admin-create-source.ts"
+      ],
+      "note": "#451 create completion: ordinary listening HTTP/PG/Redis and actual WebSockets; global/local-personal/remote-personal defaults, silent delivery, full saved audit snapshot, scope/role/schema/date errors, FK/storage/queue/publication/audit failures and audit drain. Fixed literal endpoint/create/pack/repository/queue/stream methods with real PG/Redis, explicit access facts and audit/ID transports; not full upstream Nest server. New create40 and near unit79 PASS; historical list/update/delete receipts and current announcement regressions complete #451 contracts. CheckModeratorsActivity caller and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
+    },
+    "responsibility:instance-moderation:35": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/announcement/admin-update.ts",
+        "packages/backend-next/src/modules/announcement/admin-delete.ts",
+        "packages/backend-next/src/composition/announcements-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/announcement-admin-update.test.ts",
+        "packages/backend-next/test/integration/announcement-admin-delete.test.ts",
+        "docs/superpowers/compatibility/announcement-admin-update/README.md",
+        "docs/superpowers/compatibility/announcement-admin-delete/README.md"
+      ],
+      "note": "#451 combined completion of update/delete deadline changes/cancellation, active-state changes, exact reservation identity, full personal/global audit and partial queue/storage failures. Literal pinned service/queue methods over real PG/Redis compared in existing immutable update/delete receipts; current regression runs linked by create receipt. Other moderation and parent #194/#114 remain separate.",
+      "evidenceRevision": "8e3db808cf9ab729f244c844e067816cfade5cc2"
     }
   }
 }
