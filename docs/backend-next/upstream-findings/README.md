@@ -73,3 +73,4 @@
 | [UF-030](packages/backend/src/core/ChannelMutingService.md) | `core/ChannelMutingService.ts` | cold cacheで保存済channel muteを見落とし重複作成・解除失敗になる | 引き継いだ（#504） | 未報告 |
 | [UF-031](packages/backend/src/core/ChannelMutingService.md#uf-031-expired-id-deletion-can-exceed-the-postgresql-bind-parameter-limit) | `core/ChannelMutingService.ts` | 大きな期限切れID集合が単一DELETEのbind上限を超える | 引き継いだ（#504） | 未報告 |
 | [UF-032](packages/backend/src/core/ChannelMutingService.md#uf-032-a-refresh-started-before-unmute-can-refill-stale-material-after-invalidation) | `core/ChannelMutingService.ts` / `misc/cache.ts` | 先行refreshがunmute後に古い集合を再登録できる | 引き継いだ（#504） | 未報告 |
+| [UF-035](packages/backend/src/core/ChannelMutingService.md#uf-035-replica-lag-can-persist-in-channel-mute-cache) | `core/ChannelMutingService.ts` / `models/RepositoryModule.ts` / `postgres.ts` | replicaの古い集合がchannel mute cacheへ保持され得る（runner選択実測・効果は推論） | 引き継いだ（#504） | 未報告 |

@@ -23,3 +23,11 @@
 - 影響: 解除済みチャンネルのミュートがTTLまたは次のrefreshまで残る場合がある。
 - 新実装での扱い: 本家のliteral cacheと新cacheを、取得完了を遅延させる同じ入力で比較し、delete後に古い集合を再登録することを確認した。世代管理による追加の整合性保証はこの移植sliceで追加しない。
 - 本家への報告: 未報告。
+
+### UF-035 Replica lag can persist in channel mute cache
+
+- 本家: [`8e07cf0` ChannelMutingService.ts:32](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/ChannelMutingService.ts#L32)、[`RepositoryModule.ts:433`](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/RepositoryModule.ts#L433)、[`postgres.ts:262`](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/postgres.ts#L262)。
+- 内容: channel mute cacheのfetcherは通常Repositoryのfindであり、miRepositoryはfindを上書きしない。replication設定にread-mode指定はなく、固定版と同じTypeORM1.1.1の実SelectQueryBuilderはslave runnerを選んだ。これはDB未接続のrunner選択probeで確認した。
+- 影響: replica反映前の古い集合がRedisの30分cacheへ入ると、反映後もミュート状態が古いまま参照される可能性がある。この影響はroutingと保持契約からの推論であり、このsliceでは実standbyを停止したchannelフローを測定していない。
+- 新実装での扱い: 本家と同じ通常Repository routingを維持する。primary固定は鮮度契約を変えるため黙って追加しない。入力・実観測・推論の区別は比較資料の `replica-review-observation.json` に記録した。
+- 本家への報告: 未報告。
