@@ -1,0 +1,155 @@
+{
+  "baseline": "85aef2b879a6676dfca4f9bb036036814464a232",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+      "currentSha256": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+      "patches": [
+        {
+          "offset": 3919,
+          "previous": "",
+          "insert": "import type { MiddlewareHandler } from 'hono';\n"
+        },
+        {
+          "offset": 3967,
+          "previous": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {\n",
+          "insert": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: MiddlewareHandler) {\n"
+        },
+        {
+          "offset": 4811,
+          "previous": "\tconst app = new Hono({ getPath: getStaticAssetsPath })\n",
+          "insert": "\tconst app = new Hono({ getPath: getStaticAssetsPath });\n\tif (accessLog) {\n\t\tapp.use('*', accessLog);\n\t}\n\tapp\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/logging.ts": {
+      "previousSha256": "4b19adee60949689c8a3180b9f24d41bf00c67298ac57f80a6812dc54f98d54e",
+      "currentSha256": "a5b730838eb873779b988246f4a184ff1f4046a32f03e179682a44086bdb45dd",
+      "patches": [
+        {
+          "offset": 313,
+          "previous": "",
+          "insert": "const statusClasses = ['2xx', '3xx', '4xx', '5xx'] as const;\ntype StatusClass = typeof statusClasses[number];\nconst defaultAccessBodyMaxBytes = 16 * 1024;\nconst maxAccessBodyBytes = 128 * 1024;\n\nexport interface AccessLoggingConfig {\n\treadonly statusClasses: readonly StatusClass[];\n\treadonly bodies: {\n\t\treadonly request: boolean;\n\t\treadonly response: boolean;\n\t\treadonly maxBytes: number;\n\t};\n}\n\n"
+        },
+        {
+          "offset": 880,
+          "previous": "",
+          "insert": "\treadonly access?: AccessLoggingConfig;\n}\n\nfunction invalid(field: string): never {\n\tthrow new DiagnosticError('INVALID_CONFIG', { field });\n}\n\nfunction parseAccessConfig(value: unknown): AccessLoggingConfig | undefined {\n\tif (value == null) {\n\t\treturn undefined;\n\t}\n\tif (typeof value !== 'object' || Array.isArray(value)) {\n\t\treturn invalid('logging.access');\n\t}\n\tconst raw = value as { statusClasses?: unknown; bodies?: unknown };\n\tconst selected = new Set<StatusClass>();\n\tif (raw.statusClasses !== undefined) {\n\t\tif (!Array.isArray(raw.statusClasses)) {\n\t\t\treturn invalid('logging.access.statusClasses');\n\t\t}\n\t\tfor (const [index, status] of raw.statusClasses.entries()) {\n\t\t\tif (!statusClasses.includes(status)) {\n\t\t\t\treturn invalid(`logging.access.statusClasses[${index}]`);\n\t\t\t}\n\t\t\tselected.add(status);\n\t\t}\n\t}\n\n\tconst resolved = { statusClasses: [...selected], bodies: { request: false, response: false, maxBytes: defaultAccessBodyMaxBytes } };\n\tif (raw.bodies !== undefined) {\n\t\tif (typeof raw.bodies !== 'object' || raw.bodies === null || Array.isArray(raw.bodies)) {\n\t\t\treturn invalid('logging.access.bodies');\n\t\t}\n\t\tconst bodies = raw.bodies as Record<string, unknown>;\n\t\tfor (const side of ['request', 'response'] as const) {\n\t\t\tconst enabled = bodies[side];\n\t\t\tif (enabled !== undefined) {\n\t\t\t\tif (typeof enabled !== 'boolean') {\n\t\t\t\t\treturn invalid(`logging.access.bodies.${side}`);\n\t\t\t\t}\n\t\t\t\tresolved.bodies[side] = enabled;\n\t\t\t}\n\t\t}\n\t\tconst maxBytes = bodies.maxBytes;\n\t\tif (maxBytes !== undefined) {\n\t\t\tif (typeof maxBytes !== 'number' || !Number.isSafeInteger(maxBytes) || maxBytes <= 0 || maxBytes > maxAccessBodyBytes) {\n\t\t\t\treturn invalid('logging.access.bodies.maxBytes');\n\t\t\t}\n\t\t\tresolved.bodies.maxBytes = maxBytes;\n\t\t}\n\t}\n\treturn resolved;\n"
+        },
+        {
+          "offset": 2773,
+          "previous": "\tconst invalid = (field: string): never => {\n\t\tthrow new DiagnosticError('INVALID_CONFIG', { field });\n\t};\n",
+          "insert": ""
+        },
+        {
+          "offset": 3401,
+          "previous": "",
+          "insert": "\tconst access = parseAccessConfig(source.access);\n"
+        },
+        {
+          "offset": 4143,
+          "previous": "\treturn { ...(source.format != null ? { format: source.format as 'pretty' | 'json' } : {}), level: configuredLevel, domains };\n",
+          "insert": "\treturn {\n\t\t...(source.format != null ? { format: source.format as 'pretty' | 'json' } : {}),\n\t\tlevel: configuredLevel,\n\t\tdomains,\n\t\t...(access ? { access } : {}),\n\t};\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/log-format.ts": {
+      "previousSha256": "3b2973b9c3f1cc431c709ec16e5bfc2c062bb62be2fd5bfc426badf624202bdb",
+      "currentSha256": "9c77e7863e71db5fb571a5e38dab87296e84288a4524f04e7cec0c521667822c",
+      "patches": [
+        {
+          "offset": 358,
+          "previous": "",
+          "insert": "export interface AccessLogMetadata {\n\tmethod: string;\n\troute: string | null;\n\tstatusCode: number;\n\tdurationMs: number;\n\tresponseSizeBytes: number | null;\n\terrorType?: string;\n}\n\ninterface AccessLogRecord extends AccessLogMetadata {\n\ttype: 'access';\n\ttimestamp: string;\n\tprocessId: number;\n\tisPrimary: boolean;\n\tworkerId: number | null;\n}\n\nfunction formatTime(timestamp: string): string {\n\tconst date = new Date(timestamp);\n\treturn [date.getHours(), date.getMinutes(), date.getSeconds()].map(part => String(part).padStart(2, '0')).join(':');\n}\n\n"
+        },
+        {
+          "offset": 1314,
+          "previous": "\t\tconst date = new Date(timestamp);\n\t\tconst time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(part => String(part).padStart(2, '0')).join(':');\n\t\tline = `${time} ${line}`;\n",
+          "insert": "\t\tline = `${formatTime(timestamp)} ${line}`;\n"
+        },
+        {
+          "offset": 1456,
+          "previous": "",
+          "insert": "\nexport function formatAccessLog(record: AccessLogRecord, format: 'pretty' | 'json', withLogTime: boolean): string {\n\tif (format === 'json') {\n\t\treturn JSON.stringify(record);\n\t}\n\tconst { method, route, statusCode, durationMs, responseSizeBytes, errorType, isPrimary, workerId, timestamp } = record;\n\tconst label = labels[statusCode >= 500 ? 'error' : statusCode >= 400 ? 'warn' : 'info'];\n\tconst size = responseSizeBytes == null ? '-' : `${responseSizeBytes}B`;\n\tconst time = withLogTime ? `${formatTime(timestamp)} ` : '';\n\tconst details = errorType === undefined ? '' : ` ${JSON.stringify({ errorType })}`;\n\treturn `${time}${label} ${isPrimary ? '*' : workerId}\\t[access]\\t${method} ${route ?? '-'} ${statusCode} ${durationMs.toFixed(2)}ms ${size}${details}`;\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "7f4b79d2b2f1b62d9f80ddb6f988c760f635346643014f940dc1682c6c292680",
+      "currentSha256": "b061ad05b1a88570f385b1a762953e8b048aa1cf59cc3da67cde3c82bc4cc73a",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import cluster from 'node:cluster';\nimport { normalizeLogFields } from './log-values.js';\nimport { formatAccessLog, formatLog } from './log-format.js';\nimport type { AccessLogMetadata } from './log-format.js';\n"
+        },
+        {
+          "offset": 389,
+          "previous": "import { normalizeLogFields } from './log-values.js';\nimport { formatLog } from './log-format.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 703,
+          "previous": "",
+          "insert": "\twriteAccess?(record: AccessLogMetadata): void;\n"
+        },
+        {
+          "offset": 1055,
+          "previous": "): Logger & Required<Pick<Logger, 'debug' | 'warn'>> & { configure(config?: LoggingConfig): void } {\n",
+          "insert": "): Logger & Required<Pick<Logger, 'debug' | 'warn' | 'writeAccess'>> & { configure(config?: LoggingConfig): void } {\n"
+        },
+        {
+          "offset": 1393,
+          "previous": "",
+          "insert": "\tlet accessStatusClasses = configuration.access?.statusClasses;\n"
+        },
+        {
+          "offset": 1559,
+          "previous": "",
+          "insert": "\tconst withLogTime = () => Boolean(environment.MK_WITH_LOG_TIME);\n"
+        },
+        {
+          "offset": 2434,
+          "previous": "\t\t\t}, format, Boolean(environment.MK_WITH_LOG_TIME)),\n",
+          "insert": "\t\t\t}, format, withLogTime()),\n"
+        },
+        {
+          "offset": 2582,
+          "previous": "",
+          "insert": "\t\t\taccessStatusClasses = config.access?.statusClasses;\n"
+        },
+        {
+          "offset": 3019,
+          "previous": "",
+          "insert": "\t\twriteAccess({ method, route, statusCode, durationMs, responseSizeBytes, errorType }) {\n\t\t\tif (quiet || !accessStatusClasses?.some(statusClass => statusClass === `${Math.floor(statusCode / 100)}xx`)) {\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tsink(formatAccessLog({\n\t\t\t\ttype: 'access',\n\t\t\t\ttimestamp: new Date().toISOString(),\n\t\t\t\tmethod,\n\t\t\t\troute,\n\t\t\t\tstatusCode,\n\t\t\t\tdurationMs,\n\t\t\t\tresponseSizeBytes,\n\t\t\t\t...(errorType !== undefined ? { errorType } : {}),\n\t\t\t\tprocessId: process.pid,\n\t\t\t\tisPrimary: cluster.isPrimary,\n\t\t\t\tworkerId: cluster.isPrimary ? null : (cluster.worker?.id ?? null),\n\t\t\t}, format, withLogTime()));\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/http.ts": {
+      "previousSha256": "eb55105263a697a06661e2bb0c264a923e481d612a75cff22ce2521746e4c179",
+      "currentSha256": "cd245a6cab04818b1289927fbdd87b5c2cea770896e20c5377b0f5274bff0d8c",
+      "patches": [
+        {
+          "offset": 579,
+          "previous": "",
+          "insert": "import { createHttpAccessLog, type HttpAccessLog } from '../http/access-log.js';\n"
+        },
+        {
+          "offset": 1085,
+          "previous": "export async function listenHttp(app: Hono, config: RuntimeConfig['http']): Promise<Server> {\n",
+          "insert": "export async function listenHttp(app: Hono, config: RuntimeConfig['http'], accessLog?: HttpAccessLog): Promise<Server> {\n"
+        },
+        {
+          "offset": 1449,
+          "previous": "",
+          "insert": "\t\taccessLog?.observe(request, response);\n"
+        },
+        {
+          "offset": 5105,
+          "previous": "\t\t\tserver = await listenHttp(createBackendHttpApp(resources, config, queues.api, () => ready), config.http);\n",
+          "insert": "\t\t\tconst accessLog = createHttpAccessLog(config.logging, resources.logger);\n\t\t\tconst app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog?.middleware);\n\t\t\tserver = await listenHttp(app, config.http, accessLog);\n"
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { drainHttpAppWork } from '../composition/http-app-work.js';
 import { createBackendHttpApp } from '../composition/http-app.js';
 import { openPostingWebSocket } from '../composition/posting-websocket.js';
 import { openQueueHttp } from '../composition/queue-http.js';
+import { createHttpAccessLog, type HttpAccessLog } from '../http/access-log.js';
 import { createServerStats, serverStatsMetrics } from '../platform/server-stats.js';
 import { startManagedProcess } from './lifecycle.js';
 import type { Hono } from 'hono';
@@ -24,11 +25,12 @@ interface HttpState {
 
 const states = new WeakMap<Server, HttpState>();
 
-export async function listenHttp(app: Hono, config: RuntimeConfig['http']): Promise<Server> {
+export async function listenHttp(app: Hono, config: RuntimeConfig['http'], accessLog?: HttpAccessLog): Promise<Server> {
 	const state: HttpState = { draining: false, active: new Set(), drainers: new Set(), afterRequests: () => drainHttpAppWork(app) };
 	const listener = getRequestListener(app.fetch);
 
 	const server: Server = createServer((request, response) => {
+		accessLog?.observe(request, response);
 		if (state.draining) {
 			const headers: Record<string, string> = { Connection: 'close' };
 			if (['/healthz', '/healthz/'].includes(request.url?.split('?')[0] ?? '')) {
@@ -150,7 +152,9 @@ export function startHttp(config: RuntimeConfig) {
 				metrics: serverStatsMetrics,
 				onError: error => resources.logger.error('server-stats.sample-failed', { error }),
 			});
-			server = await listenHttp(createBackendHttpApp(resources, config, queues.api, () => ready), config.http);
+			const accessLog = createHttpAccessLog(config.logging, resources.logger);
+			const app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog?.middleware);
+			server = await listenHttp(app, config.http, accessLog);
 		} catch (error) {
 			await serverStats?.close();
 			await queues.close();

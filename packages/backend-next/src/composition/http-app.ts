@@ -62,8 +62,9 @@ import { createRoleHttpApp } from './role-http.js';
 import { createTestControlsHttp } from './test-controls-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
+import type { MiddlewareHandler } from 'hono';
 
-export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {
+export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: MiddlewareHandler) {
 	const note = prepareNoteRoutes(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
@@ -75,7 +76,11 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
-	const app = new Hono({ getPath: getStaticAssetsPath })
+	const app = new Hono({ getPath: getStaticAssetsPath });
+	if (accessLog) {
+		app.use('*', accessLog);
+	}
+	app
 		.use('*', serverHeaders(config, async () => (await resources.meta.fetch()).allowExternalApRedirect))
 		.route('/', createBrowserControlApi({
 			url: config.url, reportError: (error, id) => resources.logger.error('client.browser-control-failed', { error, id }),
