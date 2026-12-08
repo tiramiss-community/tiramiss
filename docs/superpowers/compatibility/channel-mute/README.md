@@ -33,6 +33,8 @@ node scripts/check-shipping.mjs --base 85aef2b879a6676dfca4f9bb036036814464a232
 
 Measured with Node 24.17.0, pnpm 12.9.1, PostgreSQL 18 and Redis 8. The initial normal-HTTP RED returned 404. Independent review found moved-response kind and accepted-expiry drain defects; dedicated regressions reproduced both before repair. An initial Ultracode launcher sandbox failure produced no review; the approved read-only-worker run is separate. The first CodeRabbit review covered only four tracked wiring files; it cannot certify the then-untracked implementation.
 
+Latest measured validation for implementation `5ee2600d44ecbc259e2afe4aa85e933617a6bfc4`: build/typecheck and upstream sync PASS; unit/stream 407 tests across 13 files PASS; real channel-mute/lifecycle 24 tests across two files PASS; changed-file lint/SPDX/locale PASS. No schema or migration changes.
+
 ## Remaining owners / source concern
 
 - #504: packed `channels/mute/list` and its active-time query; Channel rendering prerequisite #502. No new list endpoint in this slice.
