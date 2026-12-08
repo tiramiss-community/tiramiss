@@ -41,7 +41,7 @@
     },
     "packages/backend-next/test/unit/composition/http-app.test.ts": {
       "previousSha256": "3e6cd624834a00eae5b8917a98ca760fa74a3d8b41ca3a591b26d00630d820b0",
-      "currentSha256": "a16ee78bb4bc4319a8d4f7817e6ca60b0d10f44abddc6ba852081b6c9e4278d5",
+      "currentSha256": "7cb257c3eebdf9d9755dee6f7396bc48594efda483c5127e9d68ba71c96077be",
       "patches": [
         {
           "offset": 3765,
@@ -49,9 +49,9 @@
           "insert": "gallery/posts/create', '/api/gallery/posts/update', '/api/gallery/posts/delete', '/api/gallery/posts/show',\n\t\t'/api/"
         },
         {
-          "offset": 6928,
+          "offset": 5908,
           "previous": "",
-          "insert": "te',\n\t\t'gallery/posts/create', 'gallery/posts/update', 'gallery/posts/dele"
+          "insert": "\n\t\t'gallery/posts/create', 'gallery/posts/update', 'gallery/posts/delete',"
         }
       ]
     }

@@ -29,10 +29,9 @@ export function createGalleryHttp(resources: Pick<RuntimeResources, 'dataSource'
 		...createGalleryStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }),
 		newId: () => ids.newId(Date.now()), now: Date.now,
 		limit,
-
 		audit(entry) {
 			// The upstream log promise is not awaited after deletion.
-			const task = Promise.resolve().then(() => appendModerationLog(manager, entry, ids.newId)).then(() => {}, error => {
+			const task = Promise.resolve().then(() => appendModerationLog(manager, entry, ids.newId)).then(() => { }, error => {
 				try {
 					resources.logger.error('gallery.audit-failed', { error });
 				} catch { /* Saved state does not depend on diagnostics. */ }
@@ -46,7 +45,7 @@ export function createGalleryHttp(resources: Pick<RuntimeResources, 'dataSource'
 		logger: resources.logger,
 		endpoints: (['create', 'update', 'delete', 'show'] as const).map(operation => ({
 			name: `gallery/posts/${operation}`,
-			limitGuest: operation === 'create' || operation === 'update' ? async ip => {
+			limitGuest: operation === 'create' || operation === 'update' ? async (ip) => {
 				if (ip !== undefined && config.enableIpRateLimit !== false) {
 					await limit(operation, ipRateActor(ip), 1);
 				}
@@ -57,8 +56,8 @@ export function createGalleryHttp(resources: Pick<RuntimeResources, 'dataSource'
 		})),
 	});
 	return { app, async idle() {
-		while (pending.size) {
-			await Promise.all([...pending]);
-		}
-	} };
+			while (pending.size) {
+				await Promise.all([...pending]);
+			}
+		} };
 }

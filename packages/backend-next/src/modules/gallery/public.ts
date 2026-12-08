@@ -12,17 +12,30 @@ export interface GalleryFields {
 	isSensitive: boolean;
 }
 export interface GalleryRow extends GalleryFields {
-	id: string; userId: string; updatedAt: Date; likedCount: number; tags: string[];
+	id: string;
+	userId: string;
+	updatedAt: Date;
+	likedCount: number;
+	tags: string[];
 }
 export interface GalleryPorts {
-	readActor(id: string, now: number): Promise<AccessFacts & { movedToUri: string | null; rateLimitFactor: number }>;
+	readActor(id: string, now: number): Promise<AccessFacts & {
+		movedToUri: string | null;
+		rateLimitFactor: number;
+	}>;
 	limit(operation: 'create' | 'update', id: string, factor: number): Promise<void>;
 	find(id: string): Promise<GalleryRow | null>;
 	ownedFiles(ids: string[], userId: string): Promise<string[]>;
 	insert(row: Omit<GalleryRow, 'likedCount' | 'tags'>): Promise<GalleryRow>;
-	update(id: string, userId: string, change: Partial<GalleryFields> & { updatedAt: Date }): Promise<void>;
+	update(id: string, userId: string, change: Partial<GalleryFields> & {
+		updatedAt: Date;
+	}): Promise<void>;
 	delete(id: string): Promise<void>;
-	load(row: GalleryRow, viewerId: string | null, now: number): Promise<{ user: Record<string, unknown>; files: Record<string, unknown>[]; isLiked?: boolean }>;
+	load(row: GalleryRow, viewerId: string | null, now: number): Promise<{
+		user: Record<string, unknown>;
+		files: Record<string, unknown>[];
+		isLiked?: boolean;
+	}>;
 	ownerUsername(id: string): Promise<string>;
 	audit(entry: ModerationLogEntry): void;
 	newId(): string;
@@ -37,8 +50,12 @@ export class GalleryError extends Error {
 const postId = { type: 'string', format: 'misskey:id' };
 const fields = { title: { type: 'string', minLength: 1 }, description: { type: 'string', nullable: true }, fileIds: { type: 'array', uniqueItems: true, minItems: 1, maxItems: 32, items: postId }, isSensitive: { type: 'boolean', default: false } };
 const createInput = compileInput<GalleryFields>({ type: 'object', properties: fields, required: ['title', 'fileIds'] });
-const updateInput = compileInput<Partial<GalleryFields> & { postId: string }>({ type: 'object', properties: { postId, ...fields }, required: ['postId'] });
-const idInput = compileInput<{ postId: string }>({ type: 'object', properties: { postId }, required: ['postId'] });
+const updateInput = compileInput<Partial<GalleryFields> & {
+	postId: string;
+}>({ type: 'object', properties: { postId, ...fields }, required: ['postId'] });
+const idInput = compileInput<{
+	postId: string;
+}>({ type: 'object', properties: { postId }, required: ['postId'] });
 const missing = { show: '1137bf14-c5b0-4604-85bb-5b5371b1cd45', delete: 'ae52f367-4bd7-4ecd-afc6-5672fff427f5' };
 export function renderGallery(row: GalleryRow, materials: Awaited<ReturnType<GalleryPorts['load']>>, createdAtFromId: GalleryPorts['createdAtFromId']) {
 	return { id: row.id, createdAt: new Date(createdAtFromId(row.id)).toISOString(), updatedAt: row.updatedAt.toISOString(), userId: row.userId, user: materials.user, title: row.title, description: row.description, fileIds: row.fileIds, files: materials.files, ...(row.tags.length ? { tags: row.tags } : {}), isSensitive: row.isSensitive, likedCount: row.likedCount, ...('isLiked' in materials ? { isLiked: materials.isLiked } : {}) };

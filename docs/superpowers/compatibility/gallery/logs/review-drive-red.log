@@ -1,0 +1,103 @@
+$ vitest run --config vitest.integration.config.ts test/integration/gallery.test.ts
+
+ RUN  v5.0.3 /tmp/tira-dec9-gallery/packages/backend-next
+
+(node:138) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"09dcc0eb-0f21-4e8f-823e-d6264818c463","timestamp":"2026-12-08T23:36:14.220Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"0a75cbe0-9013-4170-8ecd-ebd2ea983793","timestamp":"2026-12-08T23:36:14.290Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"1a0e4b6b-e8cb-498f-b3f4-7bfa0fa4b1a5","timestamp":"2026-12-08T23:36:14.302Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"885798d5-9ded-439a-a65f-9d5a3505bd5a","timestamp":"2026-12-08T23:36:14.454Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"0f7c1ae5-422a-40d2-9c5b-1a116d46d24b","timestamp":"2026-12-08T23:36:14.467Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"1cf4029e-cc83-4652-b03f-ee07acca03b2","timestamp":"2026-12-08T23:36:14.486Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"0547bfc9-7b58-4f91-9f38-eb0ff9ca2de2","timestamp":"2026-12-08T23:36:18.009Z","level":"error","event":"api.failed","process":"gallery","pid":138}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-08T23:36:18.026Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":138}
+ ❯ test/integration/gallery.test.ts (11 tests | 2 failed) 7562ms
+   × create filters foreign/missing attachments in input order and renders saved public Drive data 132ms
+   × create/update/show Drive files match actual fixed packManyByIds through packNullable 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/gallery.test.ts > create filters foreign/missing attachments in input order and renders saved public Drive data
+AssertionError: expected { id: 'file2', …(15) } to match object { …(5) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -4,7 +4,7 @@
+      "height": 10,
+      "width": 20,
+    },
+    "url": "https://storage/public-file2",
+    "user": null,
+-   "userId": "alice",
++   "userId": null,
+  }
+
+ ❯ test/integration/gallery.test.ts:68:24
+     66|  expect(view).toMatchObject({ title: 'new', description: null, fileIds…
+     67|  expect(view).not.toHaveProperty('tags'); expect(view.files.map((file:…
+     68|  expect(view.files[0]).toMatchObject({ url: 'https://storage/public-fi…
+       |                        ^
+     69|  expect(view.files[0]).not.toHaveProperty('requestIp');
+     70|  expect(await posts().findOneByOrFail({ id: view.id })).toMatchObject(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/gallery.test.ts > create/update/show Drive files match actual fixed packManyByIds through packNullable
+AssertionError: expected [ { id: 'file', …(15) }, …(1) ] to deeply equal [ { id: 'file', …(15) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -16,11 +16,11 @@
+      "size": 1,
+      "thumbnailUrl": "https://storage/public-file",
+      "type": "image/png",
+      "url": "https://storage/public-file",
+      "user": null,
+-     "userId": "alice",
++     "userId": null,
+    },
+    {
+      "blurhash": null,
+      "comment": null,
+      "createdAt": "2000-01-01T07:14:21.770Z",
+@@ -37,8 +37,8 @@
+      "size": 1,
+      "thumbnailUrl": "https://storage/public-file2",
+      "type": "image/png",
+      "url": "https://storage/public-file2",
+      "user": null,
+-     "userId": "alice",
++     "userId": null,
+    },
+  ]
+
+ ❯ test/integration/gallery.test.ts:203:22
+    201|   const view = await response.json();
+    202|   const expected = await packPinnedGalleryFiles(view.fileIds, stored, …
+    203|   expect(view.files).toEqual(JSON.parse(JSON.stringify(expected)));
+       |                      ^
+    204|   expect(view.files.every((file: any) => file.userId === 'alice' && fi…
+    205|  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  08:36:04
+   Duration  13.46s (tests 57%, transform 30%, import 13%)
+
+  Transform  transforming modules took 4.03s · 30% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tira-dec9-gallery/packages/backend-
+  │ next
+

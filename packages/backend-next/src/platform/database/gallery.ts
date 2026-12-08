@@ -11,7 +11,6 @@ import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import { driveStoredFile } from './drive-files.js';
 import { renderDriveFile } from '../../modules/drive/files-public.js';
-import { readFromPrimary } from './primary-read.js';
 import type { DataSource } from 'typeorm';
 import type { GalleryPorts, GalleryRow } from '../../modules/gallery/public.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
@@ -49,7 +48,7 @@ export function createGalleryStore(source: DataSource, media: DriveFileMediaOpti
 		},
 		async insert(value) {
 			await posts.insert(value);
-			return readFromPrimary(source, async primary => row(await primary.getRepository(MiGalleryPost).findOneByOrFail({ id: value.id })));
+			return row(await posts.findOneByOrFail({ id: value.id }));
 		},
 		async update(id, userId, change) {
 			await posts.update({ id, userId }, change);
@@ -78,8 +77,9 @@ export function createGalleryStore(source: DataSource, media: DriveFileMediaOpti
 			const user = authors.get(owner.id)!.view;
 			const found = new Map((await manager.getRepository(MiDriveFile).findBy({ id: In(gallery.fileIds) })).map(file => [file.id, file]));
 			const files = gallery.fileIds.flatMap(id => {
- const file = found.get(id); return file ? [renderDriveFile(driveStoredFile(file), meta.proxyRemoteFiles, media)] : []; 
-});
+				const file = found.get(id);
+				return file ? [renderDriveFile(driveStoredFile(file), meta.proxyRemoteFiles, media, { nullable: true })] : [];
+			});
 			return { user, files, ...(viewerId ? { isLiked: await manager.getRepository(MiGalleryLike).existsBy({ postId: gallery.id, userId: viewerId }) } : {}) };
 		},
 	};

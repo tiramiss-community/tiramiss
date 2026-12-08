@@ -11,18 +11,18 @@ function setup(actor = 'alice') {
 	let saved = structuredClone(row);
 	const audits: unknown[] = [];
 	const application = createGallery({
-		readActor: async () => ({ isSuspended: false, isModerator: actor === 'moderator', isAdministrator: false, movedToUri: null, rateLimitFactor: 1 }), limit: async () => {},
-		find: async id => id === saved.id ? saved : null,
-		ownedFiles: async ids => ids.filter(id => id === 'file'),
-		insert: async value => (saved = { ...value, description: value.description ?? null, tags: [], likedCount: 0 }),
+		readActor: async () => ({ isSuspended: false, isModerator: actor === 'moderator', isAdministrator: false, movedToUri: null, rateLimitFactor: 1 }), limit: async () => { },
+		find: async (id) => id === saved.id ? saved : null,
+		ownedFiles: async (ids) => ids.filter(id => id === 'file'),
+		insert: async (value) => (saved = { ...value, description: value.description ?? null, tags: [], likedCount: 0 }),
 		update: async (id, userId, change) => {
- if (saved.id === id && saved.userId === userId) {
-saved = { ...saved, ...change };
-} 
-},
-		delete: async () => {}, ownerUsername: async () => 'alice', audit: entry => {
- audits.push(entry); 
-},
+			if (saved.id === id && saved.userId === userId) {
+				saved = { ...saved, ...change };
+			}
+		},
+		delete: async () => { }, ownerUsername: async () => 'alice', audit: entry => {
+			audits.push(entry);
+		},
 		load: async (_post, viewer) => ({ user: { id: 'alice' }, files: [{ id: 'file' }], ...(viewer ? { isLiked: viewer === 'bob' } : {}) }),
 		newId: () => 'newpost', now: () => 1000, createdAtFromId: () => 0,
 	});
@@ -57,8 +57,10 @@ test('moderator deletion logs snapshot; foreign deletion denied', async () => {
 	await expect(foreign.application.delete(foreign.access, { postId: 'post' }, 0)).rejects.toMatchObject({ code: 'ACCESS_DENIED' });
 });
 test('guest show omits like and empty tags, missing post has endpoint error', async () => {
-	const s = setup(); const guest = createAccessRequest({ requireCredential: false }, null);
+	const s = setup();
+	const guest = createAccessRequest({ requireCredential: false }, null);
 	const shown = await s.application.show(guest, { postId: 'post' }, 0);
-	expect(shown).not.toHaveProperty('isLiked'); expect(shown).not.toHaveProperty('tags');
+	expect(shown).not.toHaveProperty('isLiked');
+	expect(shown).not.toHaveProperty('tags');
 	await expect(s.application.show(guest, { postId: 'missing' }, 0)).rejects.toMatchObject({ code: 'NO_SUCH_POST', id: '1137bf14-c5b0-4604-85bb-5b5371b1cd45' });
 });
