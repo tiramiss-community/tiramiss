@@ -343,3 +343,46 @@ test('records a completed refusal while draining with its empty response length'
 		await (stopping ?? closeHttp(server));
 	}
 });
+
+test('unmatched API middleware logs null while matched wildcard handlers retain their route and 404 bytes', async () => {
+	const { app, accessLog, lines } = setup({ access: { statusClasses: allStatuses } });
+
+	function routes(target: Hono) {
+		target.use('/api/*', async (c, next) => {
+			c.header('X-Middleware', 'preserved');
+			await next();
+		});
+		target.post('/api/items/:id', c => c.text('ok'));
+		target.all('/wild/*', c => c.req.path.endsWith('/missing') ? c.notFound() : c.text('ok'));
+	}
+
+	routes(app);
+	app.all('*', accessLog!.fallback);
+	const baseline = new Hono();
+	routes(baseline);
+	const ordinary = await listenHttp(baseline, { port: 0 });
+	const observed = await listenHttp(app, { port: 0 }, accessLog);
+	try {
+		for (const [path, method, route, status] of [
+			['/api/none', 'GET', null, 404],
+			['/api/items/private', 'GET', null, 404],
+			['/api/items/private', 'POST', '/api/items/:id', 200],
+			['/wild/private', 'GET', '/wild/*', 200],
+			['/wild/missing', 'GET', '/wild/*', 404],
+		] as const) {
+			const normal = await fetch(url(ordinary, path), { method });
+			const logged = await fetch(url(observed, path), { method });
+			expect(logged.status).toBe(status);
+			expect(logged.status).toBe(normal.status);
+			for (const header of ['content-type', 'content-length', 'x-middleware']) {
+				expect(logged.headers.get(header)).toBe(normal.headers.get(header));
+			}
+			expect(Buffer.from(await logged.arrayBuffer())).toEqual(Buffer.from(await normal.arrayBuffer()));
+			expect(JSON.parse(lines.at(-1)!)).toMatchObject({ method, route, statusCode: status });
+		}
+		expect(lines).toHaveLength(5);
+		expect(lines.join('\n')).not.toContain('private');
+	} finally {
+		await Promise.all([closeHttp(ordinary), closeHttp(observed)]);
+	}
+});

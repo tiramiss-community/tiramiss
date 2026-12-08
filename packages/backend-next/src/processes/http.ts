@@ -153,7 +153,7 @@ export function startHttp(config: RuntimeConfig) {
 				onError: error => resources.logger.error('server-stats.sample-failed', { error }),
 			});
 			const accessLog = createHttpAccessLog(config.logging, resources.logger);
-			const app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog?.middleware);
+			const app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog);
 			server = await listenHttp(app, config.http, accessLog);
 		} catch (error) {
 			await serverStats?.close();

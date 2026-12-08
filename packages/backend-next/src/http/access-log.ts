@@ -5,12 +5,13 @@
 import { performance } from 'node:perf_hooks';
 import { routePath } from 'hono/route';
 import type { IncomingMessage, OutgoingHttpHeader, OutgoingHttpHeaders, ServerResponse } from 'node:http';
-import type { MiddlewareHandler } from 'hono';
+import type { Handler, MiddlewareHandler } from 'hono';
 import type { LoggingConfig } from '../config/logging.js';
 import type { Logger } from '../platform/logger.js';
 
 export interface HttpAccessLog {
 	middleware: MiddlewareHandler;
+	fallback: Handler;
 	observe(request: IncomingMessage, response: ServerResponse): void;
 }
 
@@ -65,7 +66,7 @@ export function createHttpAccessLog(logging: LoggingConfig | undefined, logger: 
 		return undefined;
 	}
 
-	const metadata = new WeakMap<ServerResponse, { route: string | null; errorType?: string }>();
+	const metadata = new WeakMap<ServerResponse, { route: string | null; errorType?: string; unmatched?: boolean }>();
 	return {
 		async middleware(c, next) {
 			try {
@@ -75,12 +76,20 @@ export function createHttpAccessLog(logging: LoggingConfig | undefined, logger: 
 				const state = outgoing && metadata.get(outgoing);
 				if (state) {
 					const route = routePath(c);
-					state.route = route && route !== '*' && route !== '/*' ? route : null;
+					state.route = !state.unmatched && route && route !== '*' && route !== '/*' ? route : null;
 					if (c.error) {
 						state.errorType = errorType(c.error);
 					}
 				}
 			}
+		},
+		fallback(c) {
+			const outgoing: ServerResponse | undefined = c.env?.outgoing;
+			const state = outgoing && metadata.get(outgoing);
+			if (state) {
+				state.unmatched = true;
+			}
+			return c.notFound();
 		},
 		observe(request, response) {
 			const start = performance.now();
@@ -101,7 +110,8 @@ export function createHttpAccessLog(logging: LoggingConfig | undefined, logger: 
 				try {
 					logger.writeAccess?.({
 						method,
-						...state,
+						route: state.route,
+						...(state.errorType !== undefined ? { errorType: state.errorType } : {}),
 						statusCode: response.statusCode,
 						durationMs: performance.now() - start,
 						responseSizeBytes: size,

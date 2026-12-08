@@ -62,9 +62,9 @@ import { createRoleHttpApp } from './role-http.js';
 import { createTestControlsHttp } from './test-controls-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
-import type { MiddlewareHandler } from 'hono';
+import type { HttpAccessLog } from '../http/access-log.js';
 
-export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: MiddlewareHandler) {
+export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {
 	const note = prepareNoteRoutes(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
@@ -78,7 +78,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
-		app.use('*', accessLog);
+		app.use('*', accessLog.middleware);
 	}
 	app
 		.use('*', serverHeaders(config, async () => (await resources.meta.fetch()).allowExternalApRedirect))
@@ -142,6 +142,10 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	app.route('/', createTestControlsHttp(resources, config));
 	if (queueApi) {
 		app.route('/', queueApi);
+	}
+	if (accessLog) {
+		// A final fallback distinguishes unmatched middleware from registered wildcard handlers.
+		app.all('*', accessLog.fallback);
 	}
 	const ipLog = createApiIpLog({
 		enabled: async () => (await resources.meta.fetch()).enableIpLogging,

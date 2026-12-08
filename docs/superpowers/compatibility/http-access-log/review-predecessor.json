@@ -1,0 +1,89 @@
+{
+  "baseline": "2423093c186e0a1a819a844d522cd685e723d0e7",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+      "currentSha256": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+      "patches": [
+        {
+          "offset": 3919,
+          "previous": "import type { MiddlewareHandler } from 'hono';\n",
+          "insert": "import type { HttpAccessLog } from '../http/access-log.js';\n"
+        },
+        {
+          "offset": 3980,
+          "previous": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: MiddlewareHandler) {\n",
+          "insert": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {\n"
+        },
+        {
+          "offset": 4928,
+          "previous": "\t\tapp.use('*', accessLog);\n",
+          "insert": "\t\tapp.use('*', accessLog.middleware);\n"
+        },
+        {
+          "offset": 8508,
+          "previous": "",
+          "insert": "\tif (accessLog) {\n\t\t// A final fallback distinguishes unmatched middleware from registered wildcard handlers.\n\t\tapp.all('*', accessLog.fallback);\n\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/access-log.ts": {
+      "previousSha256": "c44696c6705ffb67b98c1975713aad03eed645e419dd666c68649ecd6896f7b0",
+      "currentSha256": "4adeb83898ce3343d06cca35fab12008f920804194aaaa97475c8443c388a4cd",
+      "patches": [
+        {
+          "offset": 297,
+          "previous": "import type { MiddlewareHandler } from 'hono';\n",
+          "insert": "import type { Handler, MiddlewareHandler } from 'hono';\n"
+        },
+        {
+          "offset": 531,
+          "previous": "",
+          "insert": "\tfallback: Handler;\n"
+        },
+        {
+          "offset": 2771,
+          "previous": "\tconst metadata = new WeakMap<ServerResponse, { route: string | null; errorType?: string }>();\n",
+          "insert": "\tconst metadata = new WeakMap<ServerResponse, { route: string | null; errorType?: string; unmatched?: boolean }>();\n"
+        },
+        {
+          "offset": 3139,
+          "previous": "\t\t\t\t\tstate.route = route && route !== '*' && route !== '/*' ? route : null;\n",
+          "insert": "\t\t\t\t\tstate.route = !state.unmatched && route && route !== '*' && route !== '/*' ? route : null;\n"
+        },
+        {
+          "offset": 3317,
+          "previous": "",
+          "insert": "\t\t},\n\t\tfallback(c) {\n\t\t\tconst outgoing: ServerResponse | undefined = c.env?.outgoing;\n\t\t\tconst state = outgoing && metadata.get(outgoing);\n\t\t\tif (state) {\n\t\t\t\tstate.unmatched = true;\n\t\t\t}\n\t\t\treturn c.notFound();\n"
+        },
+        {
+          "offset": 4653,
+          "previous": "\t\t\t\t\t\t...state,\n",
+          "insert": "\t\t\t\t\t\troute: state.route,\n\t\t\t\t\t\t...(state.errorType !== undefined ? { errorType: state.errorType } : {}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/processes/http.ts": {
+      "previousSha256": "cd245a6cab04818b1289927fbdd87b5c2cea770896e20c5377b0f5274bff0d8c",
+      "currentSha256": "6cf5b54088528cd380a3c2273555ac6aa6791cf14bf461297618cb72a6364701",
+      "patches": [
+        {
+          "offset": 5181,
+          "previous": "\t\t\tconst app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog?.middleware);\n",
+          "insert": "\t\t\tconst app = createBackendHttpApp(resources, config, queues.api, () => ready, accessLog);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/http-access-log.test.ts": {
+      "previousSha256": "f9f60fe5e9a23afc8a7dccbe1103a07ef1135677db8958f3062cc55eb40d922f",
+      "currentSha256": "f512524343c476d45a0e19c2ccc2eeac31c25caab00cd376ef6a07358fa8107f",
+      "patches": [
+        {
+          "offset": 13660,
+          "previous": "",
+          "insert": "\ntest('unmatched API middleware logs null while matched wildcard handlers retain their route and 404 bytes', async () => {\n\tconst { app, accessLog, lines } = setup({ access: { statusClasses: allStatuses } });\n\n\tfunction routes(target: Hono) {\n\t\ttarget.use('/api/*', async (c, next) => {\n\t\t\tc.header('X-Middleware', 'preserved');\n\t\t\tawait next();\n\t\t});\n\t\ttarget.post('/api/items/:id', c => c.text('ok'));\n\t\ttarget.all('/wild/*', c => c.req.path.endsWith('/missing') ? c.notFound() : c.text('ok'));\n\t}\n\n\troutes(app);\n\tapp.all('*', accessLog!.fallback);\n\tconst baseline = new Hono();\n\troutes(baseline);\n\tconst ordinary = await listenHttp(baseline, { port: 0 });\n\tconst observed = await listenHttp(app, { port: 0 }, accessLog);\n\ttry {\n\t\tfor (const [path, method, route, status] of [\n\t\t\t['/api/none', 'GET', null, 404],\n\t\t\t['/api/items/private', 'GET', null, 404],\n\t\t\t['/api/items/private', 'POST', '/api/items/:id', 200],\n\t\t\t['/wild/private', 'GET', '/wild/*', 200],\n\t\t\t['/wild/missing', 'GET', '/wild/*', 404],\n\t\t] as const) {\n\t\t\tconst normal = await fetch(url(ordinary, path), { method });\n\t\t\tconst logged = await fetch(url(observed, path), { method });\n\t\t\texpect(logged.status).toBe(status);\n\t\t\texpect(logged.status).toBe(normal.status);\n\t\t\tfor (const header of ['content-type', 'content-length', 'x-middleware']) {\n\t\t\t\texpect(logged.headers.get(header)).toBe(normal.headers.get(header));\n\t\t\t}\n\t\t\texpect(Buffer.from(await logged.arrayBuffer())).toEqual(Buffer.from(await normal.arrayBuffer()));\n\t\t\texpect(JSON.parse(lines.at(-1)!)).toMatchObject({ method, route, statusCode: status });\n\t\t}\n\t\texpect(lines).toHaveLength(5);\n\t\texpect(lines.join('\\n')).not.toContain('private');\n\t} finally {\n\t\tawait Promise.all([closeHttp(ordinary), closeHttp(observed)]);\n\t}\n});\n"
+        }
+      ]
+    }
+  }
+}

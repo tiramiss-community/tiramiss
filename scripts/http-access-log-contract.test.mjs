@@ -25,3 +25,18 @@ test('access metadata preserves exact historical logger, config and HTTP inputs 
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
 	}
 });
+
+test('the unmatched-route follow-up preserves its exact first-head inputs and rejects unknown drift', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/http-access-log-review.json'));
+	assert.equal(sha(read(descriptor.path)), descriptor.sha256);
+	const record = JSON.parse(read(descriptor.path));
+	assert.equal(record.baseline, '2423093c186e0a1a819a844d522cd685e723d0e7');
+	assert.equal(Object.keys(record.files).length, 4);
+	for (const [path, binding] of Object.entries(record.files)) {
+		const actual = read(path);
+		assert.equal(sha(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
+		assert.equal(sha(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
+	}
+});
