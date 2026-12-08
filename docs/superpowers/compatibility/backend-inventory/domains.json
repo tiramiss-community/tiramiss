@@ -8420,6 +8420,96 @@
       ],
       "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
       "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Only seven list management/read/favorite APIs complete #309; membership/public cloning and antennas remain outside this slice."
+    },
+    "api:antennas/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/public.ts",
+        "packages/backend-next/src/platform/database/antenna-management.ts",
+        "packages/backend-next/src/composition/antenna-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/antenna/management.test.ts",
+        "packages/backend-next/test/integration/antenna-management.test.ts",
+        "docs/superpowers/compatibility/antenna-management/source-probe.mjs",
+        "docs/superpowers/compatibility/antenna-management/observations.json",
+        "docs/superpowers/compatibility/antenna-management/README.md"
+      ],
+      "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
+      "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
+    },
+    "api:antennas/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/public.ts",
+        "packages/backend-next/src/platform/database/antenna-management.ts",
+        "packages/backend-next/src/composition/antenna-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/antenna/management.test.ts",
+        "packages/backend-next/test/integration/antenna-management.test.ts",
+        "docs/superpowers/compatibility/antenna-management/source-probe.mjs",
+        "docs/superpowers/compatibility/antenna-management/observations.json",
+        "docs/superpowers/compatibility/antenna-management/README.md"
+      ],
+      "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
+      "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
+    },
+    "api:antennas/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/public.ts",
+        "packages/backend-next/src/platform/database/antenna-management.ts",
+        "packages/backend-next/src/composition/antenna-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/antenna/management.test.ts",
+        "packages/backend-next/test/integration/antenna-management.test.ts",
+        "docs/superpowers/compatibility/antenna-management/source-probe.mjs",
+        "docs/superpowers/compatibility/antenna-management/observations.json",
+        "docs/superpowers/compatibility/antenna-management/README.md"
+      ],
+      "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
+      "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
+    },
+    "api:antennas/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/public.ts",
+        "packages/backend-next/src/platform/database/antenna-management.ts",
+        "packages/backend-next/src/composition/antenna-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/antenna/management.test.ts",
+        "packages/backend-next/test/integration/antenna-management.test.ts",
+        "docs/superpowers/compatibility/antenna-management/source-probe.mjs",
+        "docs/superpowers/compatibility/antenna-management/observations.json",
+        "docs/superpowers/compatibility/antenna-management/README.md"
+      ],
+      "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
+      "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
+    },
+    "api:antennas/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/public.ts",
+        "packages/backend-next/src/platform/database/antenna-management.ts",
+        "packages/backend-next/src/composition/antenna-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/antenna/management.test.ts",
+        "packages/backend-next/test/integration/antenna-management.test.ts",
+        "docs/superpowers/compatibility/antenna-management/source-probe.mjs",
+        "docs/superpowers/compatibility/antenna-management/observations.json",
+        "docs/superpowers/compatibility/antenna-management/README.md"
+      ],
+      "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
+      "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
     }
   }
 }

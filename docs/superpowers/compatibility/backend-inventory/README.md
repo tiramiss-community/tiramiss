@@ -6,6 +6,10 @@
 
 契約行に明示した `evidenceRevision` は、その行の `implementation` / `verification` の存在検査だけを別の40桁固定Git SHAへ結び付ける。省略行とdomain参照は従来のglobal `implementationCommit` を使い、過去の同名metadataの意味は変更しない。生成表にも行別revisionを表示する。独立した作業で全行の基準を一括で進める必要はなく、未取得commit・可変ref・その木にないpathは拒否する。この検査はファイルの存在だけを確認するもので、実行結果・測定した入力の一致は各行の比較資料とreceiptが示す。
 
+## #314 アンテナ管理
+
+通常HTTPのcreate/update/delete/show/listとpackerを追加し、固定source37・単体223・実HTTP/PG61（2通常HTTP子processの既存producer反映を含む）を比較した。[範囲・実測・限界](../antenna-management/README.md)。Role期限境界、所有、入力・既定値、参照list、DB/publish失敗とdrainを確認する。API5行とpackerのみverifiedへ更新し、EntityとAntennaService全体はpartialを維持する。notes/remove-note、Move、import/export/clean、全WS・全本家server比較と親#185/#114の完成は含まない。
+
 ## 監査基準
 
 - 本家: `8e07cf085adf7009583d234a208e30436f020e26`。`backend-upstream/upstream-sync.json` と同じ SHA。fork の現在の `packages/backend` からは列挙しない。
