@@ -112,6 +112,11 @@ test('invalid input and no owned attachments leave persistence unchanged', async
 });
 test('credentials/scopes/suspension/moved-account gate applies before validation; delete permits moved owner', async () => {
 	await reset();
+	for (const operation of ['create', 'update', 'delete']) {
+		const response = await call(operation, {}, null);
+		expect(response.status).toBe(401);
+		expect((await response.json()).error.code).toBe('CREDENTIAL_REQUIRED');
+	}
 	for (const [token, code, status] of [[null, 'CREDENTIAL_REQUIRED', 401], ['invalidtoken', 'AUTHENTICATION_FAILED', 401], ['galleryread', 'PERMISSION_DENIED', 403]] as const) {
 		const response = await call('create', {}, token);
 		expect(response.status).toBe(status);

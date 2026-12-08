@@ -1,0 +1,26 @@
+$ vitest run --config vitest.integration.config.ts test/integration/gallery.test.ts
+
+ RUN  v5.0.3 /tmp/tira-dec9-gallery/packages/backend-next
+
+(node:362) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"0d8aa567-67d8-44ef-890d-a3189cccba3d","timestamp":"2026-12-08T23:39:39.218Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"d649cf43-0394-4c21-ac50-9a1e509a8aea","timestamp":"2026-12-08T23:39:39.274Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"f1f98249-4909-4278-bfdd-7a2b186ae0d6","timestamp":"2026-12-08T23:39:39.283Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"786283ad-c4d8-46b3-81cb-ac27f233eb1f","timestamp":"2026-12-08T23:39:39.420Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"3754afa1-4631-44b5-9e2f-b25f4578765e","timestamp":"2026-12-08T23:39:39.431Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"6b16334a-ea68-4101-8055-653396d54060","timestamp":"2026-12-08T23:39:39.444Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"fd0aaecd-7664-4311-af5b-e916bdfe4d00","timestamp":"2026-12-08T23:39:42.213Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-08T23:39:42.226Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"6022afc9-72a2-47b8-92c8-b785285ad8f0","timestamp":"2026-12-08T23:39:42.285Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"cc590909-b2e6-46b1-950a-afcf37ffe263","timestamp":"2026-12-08T23:39:42.300Z","level":"error","event":"api.failed","process":"gallery","pid":362}
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  08:39:29
+   Duration  12.40s (tests 50%, transform 36%, import 14%)
+
+  Transform  transforming modules took 4.36s · 36% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
