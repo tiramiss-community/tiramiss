@@ -21,8 +21,8 @@ Supervisorは通常のbuilt入口を起動し、preloadで最初の診断後に�
 ```sh
 node docs/superpowers/compatibility/process-diagnostics/reference-process-errors.cjs /path/to/upstream-git
 node docs/superpowers/compatibility/process-diagnostics/reference-process-errors.cjs --fixtures
-pnpm --filter backend-next test test/unit/process-errors.test.ts test/unit/logger.test.ts test/unit/supervisor.test.ts test/unit/log-output.test.ts
-pnpm --filter backend-next test:process test/processes/process-errors.test.ts test/processes/logging-format.test.ts test/processes/log-output.test.ts
+pnpm --filter backend-next test test/unit/process-errors.test.ts test/unit/logger.test.ts test/unit/logging-values.test.ts test/unit/logging-values-source.test.ts test/unit/logging-format.test.ts test/unit/supervisor.test.ts test/unit/log-output.test.ts
+pnpm --filter backend-next test:process test/processes/process-errors.test.ts test/processes/logging-format.test.ts test/processes/log-output.test.ts test/processes/logging-values.test.ts
 node --test scripts/process-diagnostics-contract.test.mjs
 ```
 
