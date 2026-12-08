@@ -15,10 +15,12 @@ test('clip source observations reproduce from pinned source methods and input by
 	execFileSync(process.execPath, ['docs/superpowers/compatibility/clip-management/source-probe.mjs', '--check'], { cwd: root, stdio: 'pipe' });
 });
 test('clip shared-input predecessor restores historical bytes and rejects unknown drift', () => {
-	const predecessor = JSON.parse(read('docs/superpowers/compatibility/clip-management/predecessor.json'));
-	for (const [path, binding] of Object.entries(predecessor.files)) {
-		const bytes = read(path);
-		assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);
-		assert.deepEqual(projectParallelInput(path, Buffer.concat([bytes, Buffer.from('DRIFT')]), binding.previousSha256), Buffer.concat([bytes, Buffer.from('DRIFT')]), path);
+	for (const name of ['predecessor', 'review-predecessor', 'inventory-predecessor']) {
+		const predecessor = JSON.parse(read(`docs/superpowers/compatibility/clip-management/${name}.json`));
+		for (const [path, binding] of Object.entries(predecessor.files)) {
+			const bytes = read(path);
+			assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);
+			assert.deepEqual(projectParallelInput(path, Buffer.concat([bytes, Buffer.from('DRIFT')]), binding.previousSha256), Buffer.concat([bytes, Buffer.from('DRIFT')]), path);
+		}
 	}
 });
