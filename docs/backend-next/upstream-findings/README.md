@@ -42,6 +42,8 @@
 
 | ID | 本家のファイル | 要約 | 新実装 | 本家への報告 |
 | --- | --- | --- | --- | --- |
+| [UF-033](packages/backend/src/server/api/endpoints/antennas/create.md) | `server/api/endpoints/antennas/create.ts` | 同時作成の件数確認と保存が直列化されない（source読解） | 引き継いだ（#314） | 未報告 |
+| [UF-034](packages/backend/src/models/_.md) | `models/_.ts`・`antennas/create.ts`・`antennas/update.ts` | 保存直後の再読込がreplica遅延の影響を受ける（source読解） | 引き継いだ（#314） | 未報告 |
 | [UF-001](packages/backend/src/core/ModerationLogService.md#uf-001-モデレーションログの書き込み失敗が検出されない) | `core/ModerationLogService.ts` ほか全57の呼び出し元 | モデレーションログの書き込み失敗が検出されない | 変えた | 未報告 |
 | [UF-002](packages/backend/src/core/PageService.md#uf-002-ページ削除がロールバックしても削除ログが残る) | `core/PageService.ts` | ページ削除がロールバックしても削除ログが残る | 未移植（#191） | 未報告 |
 | [UF-003](packages/backend/src/core/DeleteAccountService.md#uf-003-アカウント削除の前に削除ログを書く) | `core/DeleteAccountService.ts` | アカウント削除の前に削除ログを書く | 未移植（#199） | 未報告 |
@@ -70,5 +72,3 @@
 | [UF-027](packages/backend/src/core/FlashService.md) | `core/FlashService.ts` | Play 複数語検索のパラメーターが最後の語で上書きされる | 引き継いだ（#424） | 未報告 |
 | [UF-028](packages/backend/src/server/api/endpoints/flash/unlike.md) | `server/api/endpoints/flash/unlike.ts` | 同じ like の並行 unlike は削除0件でも count を減らす | 引き継いだ（#424） | 未報告 |
 | [UF-029](packages/backend/src/core/ReversiService.md) | `core/ReversiService.ts` | 招待/ランダム待機のpipelineがZADD拒否を結果配列から検出しない | 引き継いだ（#471、実Redisで比較） | 未報告 |
-| [UF-030](packages/backend/src/server/api/endpoints/antennas/create.md) | `server/api/endpoints/antennas/create.ts` | 同時作成の件数確認と保存が直列化されない（source読解） | 引き継いだ（#314） | 未報告 |
-| [UF-031](packages/backend/src/models/_.md) | `models/_.ts`・`antennas/create.ts`・`antennas/update.ts` | 保存直後の再読込がreplica遅延の影響を受ける（source読解） | 引き継いだ（#314） | 未報告 |

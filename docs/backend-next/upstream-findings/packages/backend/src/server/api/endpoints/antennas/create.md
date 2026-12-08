@@ -1,6 +1,6 @@
 # antennas/create
 
-### UF-030 同時作成の件数確認と保存が直列化されない
+### UF-033 同時作成の件数確認と保存が直列化されない
 
 - 本家: [固定8e07cf0のcount・Role上限確認](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/antennas/create.ts#L105)と、その後のinsertOne。
 - 内容: 利用者のアンテナ数を数え、Role上限を取得してから別の操作で保存する。同じ利用者による複数の作成を直列化するロック・transactionはない。
