@@ -1,0 +1,113 @@
+{
+  "baseRevision": "85aef2b879a6676dfca4f9bb036036814464a232",
+  "accessRevision": "bb900275fec9cabf3886b55fee7cc6f0fedd945e",
+  "peerRevisions": {
+    "antenna": "76e4647adf674f7a95f9b1979bfc5f428a76b7bd",
+    "channel": "419717390944c661d2a7e167ed1103d48dd56c5e"
+  },
+  "path": "packages/backend-next/src/composition/http-app.ts",
+  "cases": [
+    {
+      "name": "antenna",
+      "sourceSha256": "fee9e6b5fafb8f59a8f51dda8807fbe116237051b20c6013d0bec53d8b6dbabe",
+      "projections": [
+        {
+          "target": "85aef2b879a6676dfca4f9bb036036814464a232",
+          "expected": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "actual": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "pass": true
+        },
+        {
+          "target": "2423093c186e0a1a819a844d522cd685e723d0e7",
+          "expected": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "actual": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "pass": true
+        },
+        {
+          "target": "bb900275fec9cabf3886b55fee7cc6f0fedd945e",
+          "expected": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "actual": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "pass": true
+        },
+        {
+          "target": "76e4647adf674f7a95f9b1979bfc5f428a76b7bd",
+          "expected": "6864da94f2cf75e55a7c5f4c605a097da490b021eaab13b88572143add2b8245",
+          "actual": "6864da94f2cf75e55a7c5f4c605a097da490b021eaab13b88572143add2b8245",
+          "pass": true
+        }
+      ],
+      "unknownDriftRejected": true,
+      "missingComponentRejected": true
+    },
+    {
+      "name": "channel",
+      "sourceSha256": "e1a3911501de68cf53288a98900e5b8d60bb60665d6e8be54ceb9c0b4083cfa5",
+      "projections": [
+        {
+          "target": "85aef2b879a6676dfca4f9bb036036814464a232",
+          "expected": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "actual": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "pass": true
+        },
+        {
+          "target": "2423093c186e0a1a819a844d522cd685e723d0e7",
+          "expected": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "actual": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "pass": true
+        },
+        {
+          "target": "bb900275fec9cabf3886b55fee7cc6f0fedd945e",
+          "expected": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "actual": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "pass": true
+        },
+        {
+          "target": "419717390944c661d2a7e167ed1103d48dd56c5e",
+          "expected": "fcead8f16b64b5a3e971d43aa02edd613fcd3e1bd44e2ae4399bedb245396bdc",
+          "actual": "fcead8f16b64b5a3e971d43aa02edd613fcd3e1bd44e2ae4399bedb245396bdc",
+          "pass": true
+        }
+      ],
+      "unknownDriftRejected": true,
+      "missingComponentRejected": true
+    },
+    {
+      "name": "both",
+      "sourceSha256": "d603a1fb1470135d64787aab433e7060345190fda486974794a7ba08c23013de",
+      "projections": [
+        {
+          "target": "85aef2b879a6676dfca4f9bb036036814464a232",
+          "expected": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "actual": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+          "pass": true
+        },
+        {
+          "target": "2423093c186e0a1a819a844d522cd685e723d0e7",
+          "expected": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "actual": "9f451d8a28134a1679d123d856b9f29a40813bec4a24cea13bc541d0fd12ed46",
+          "pass": true
+        },
+        {
+          "target": "bb900275fec9cabf3886b55fee7cc6f0fedd945e",
+          "expected": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "actual": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+          "pass": true
+        },
+        {
+          "target": "76e4647adf674f7a95f9b1979bfc5f428a76b7bd",
+          "expected": "6864da94f2cf75e55a7c5f4c605a097da490b021eaab13b88572143add2b8245",
+          "actual": "6864da94f2cf75e55a7c5f4c605a097da490b021eaab13b88572143add2b8245",
+          "pass": true
+        },
+        {
+          "target": "419717390944c661d2a7e167ed1103d48dd56c5e",
+          "expected": "fcead8f16b64b5a3e971d43aa02edd613fcd3e1bd44e2ae4399bedb245396bdc",
+          "actual": "fcead8f16b64b5a3e971d43aa02edd613fcd3e1bd44e2ae4399bedb245396bdc",
+          "pass": true
+        }
+      ],
+      "unknownDriftRejected": true,
+      "missingComponentRejected": true
+    }
+  ]
+}
