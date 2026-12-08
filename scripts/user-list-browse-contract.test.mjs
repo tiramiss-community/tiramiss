@@ -29,7 +29,7 @@ test('list browse/favorite reproduces literal fixed source with explicit doubles
 });
 
 test('list browse/favorite additions preserve exact predecessor bytes and refuse unrecorded changes', () => {
-	const records = ['predecessor.json', 'inventory-predecessor.json', 'review-predecessor.json'].map(name => JSON.parse(read(directory + name)));
+	const records = ['predecessor.json', 'inventory-predecessor.json', 'review-predecessor.json', 'race-predecessor.json'].map(name => JSON.parse(read(directory + name)));
 	for (const [path, binding] of records.flatMap(record => Object.entries(record.files))) {
 		const bytes = read(path);
 		assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);

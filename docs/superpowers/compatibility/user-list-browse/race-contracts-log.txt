@@ -1,0 +1,13 @@
+✔ list browse/favorite reproduces literal fixed source with explicit doubles (446.660362ms)
+✔ list browse/favorite additions preserve exact predecessor bytes and refuse unrecorded changes (24.878479ms)
+✔ list browse/favorite receipt binds measured inputs and raw successful logs (1.293537ms)
+✔ list management observations reproduce the fixed literal source and input corpus (527.499641ms)
+✔ list registration preserves historical inputs and refuses changed bytes after a valid read (2.115806ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.549424

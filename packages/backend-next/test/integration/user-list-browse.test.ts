@@ -9,6 +9,7 @@ import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
+import { loadPinnedListFavorite } from '../helpers/user-list-favorite-source.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
@@ -154,6 +155,59 @@ test.each(['favorite', 'unfavorite'] as const)('%s write failure returns HTTP500
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_list_favorite_write ON user_list_favorite');
 		await resources.dataSource.query('DROP FUNCTION reject_list_favorite_write()');
+	}
+});
+
+test.each(['source', 'http'] as const)('concurrent favorites preserve pinned check-then-insert %s outcomes', async mode => {
+	const manager = resources.dataSource.manager;
+	const lists = manager.getRepository(MiUserList);
+	const favorites = manager.getRepository(MiUserListFavorite);
+	const listId = `race${mode}`;
+	await lists.insert({ id: listId, userId: 'alice', name: 'race', isPublic: true });
+	const holder = resources.dataSource.createQueryRunner();
+	await holder.connect();
+	await holder.query('SELECT pg_advisory_lock(309, 713)');
+	await manager.query('CREATE FUNCTION delay_list_favorite_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_advisory_xact_lock(309, 713); RETURN NEW; END $$');
+	await manager.query('CREATE TRIGGER delay_list_favorite_insert BEFORE INSERT ON user_list_favorite FOR EACH ROW EXECUTE FUNCTION delay_list_favorite_insert()');
+	let pending: Promise<unknown> | undefined;
+	try {
+		const source = loadPinnedListFavorite();
+		let sequence = 0;
+		const context = { userListsRepository: lists, userListFavoritesRepository: favorites, idService: { gen: () => `racefavorite${++sequence}` } };
+		const start = () => mode === 'source' ? source.call(context, { listId }, { id: 'alice' }) : request('favorite', { listId });
+		const results = Promise.allSettled([start(), start()]);
+		pending = results;
+		let waiting = 0;
+		const deadline = Date.now() + 5000;
+		while (waiting !== 2 && Date.now() < deadline) {
+			const [row] = await manager.query("SELECT count(*)::int AS count FROM pg_locks WHERE locktype = 'advisory' AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) AND classid = 309 AND objid = 713 AND NOT granted");
+			waiting = row.count;
+			if (waiting !== 2) {
+				await new Promise(resolve => setTimeout(resolve, 10));
+			}
+		}
+		expect(waiting).toBe(2);
+		await holder.query('SELECT pg_advisory_unlock(309, 713)');
+		const outcomes = await results;
+		if (mode === 'source') {
+			expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+			const failure = outcomes.find(result => result.status === 'rejected') as PromiseRejectedResult;
+			expect(failure.reason).toMatchObject({ code: '23505' });
+		} else {
+			const responses = outcomes.map(result => {
+				expect(result.status).toBe('fulfilled');
+				return (result as PromiseFulfilledResult<Response>).value;
+			});
+			expect(responses.map(response => response.status).sort()).toEqual([204, 500]);
+			expect((await responses.find(response => response.status === 500)!.json()).error.code).toBe('INTERNAL_ERROR');
+		}
+		expect(await favorites.countBy({ userListId: listId, userId: 'alice' })).toBe(1);
+	} finally {
+		await holder.query('SELECT pg_advisory_unlock_all()');
+		await pending;
+		await holder.release();
+		await manager.query('DROP TRIGGER delay_list_favorite_insert ON user_list_favorite');
+		await manager.query('DROP FUNCTION delay_list_favorite_insert()');
 	}
 });
 

@@ -1,20 +1,21 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
   "runtimeRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
-  "scope": "#309 remaining read/favorite slice; unit48 and HTTP52 are included in near counts, not added again",
+  "scope": "#309 remaining read/favorite slice; current HTTP56 and old management25 are included in near81, not added again",
   "upstreamFullServerMeasured": false,
   "inputs": {
     "packages/backend-next/src/modules/user-list/browse.ts": "35fe077fd1ae1b67d947125363e11bf0bee3cb2d9070d9a4be1f03b4a0c20f99",
     "packages/backend-next/src/platform/database/user-list-browse.ts": "674a53e15dbe9f83d01bc6a977d0f63c1bf0b3f82d92e8a5ceb58d829065b341",
     "packages/backend-next/src/composition/user-lists-http.ts": "4ac47f63bcf94af52ab0c728be6dbeccb9e2020f502a8385ba051a93650a1bf2",
     "packages/backend-next/test/unit/user-list-browse.test.ts": "ba87e275d4b51f3b828b1826e5e7760b91728d7e99ce34d0cfae2c1407c102b4",
-    "packages/backend-next/test/integration/user-list-browse.test.ts": "5980b6892dae815e7434dbbc52275527f2266e2f8cb98e7c52adda741bf73ccd",
+    "packages/backend-next/test/integration/user-list-browse.test.ts": "33b64974e8c7c2b712dd1b941bacd4ecddc20d9795304de4d27f7a069435d37f",
     "packages/backend-upstream/upstream-sync.json": "1b8a3d95ced5ed2d3df5372669ec3269cdcaf77b499b706d509036c702a249ab",
     "packages/backend-upstream/src/models/UserListFavorite.ts": "38779e5d16454ac1ae5e925b54256a921441b15e1e59281121d9e6ce8caab59c",
     "docs/superpowers/compatibility/user-list-browse/corpus.json": "0b5ed59155820d8bb275206512d13e50e34ef64c8f8b982e3cc1e19f5d2a32fa",
     "docs/superpowers/compatibility/user-list-browse/observations.json": "affc0bed94d9ce46321f03f40ebfeaf7ad575d60deca8614c74b5d22cefef67a",
     "docs/superpowers/compatibility/user-list-browse/source-probe.mjs": "3614d4dd9026f50ba46c5026aaef815d296fb0e58095b169bcbbe38608b21b8e",
-    ".github/workflows/test-backend-next.yml": "97c4fd2fdd4ad6007d0bed49ff5c64d34409a1e443df3a714026899586a540c7"
+    ".github/workflows/test-backend-next.yml": "97c4fd2fdd4ad6007d0bed49ff5c64d34409a1e443df3a714026899586a540c7",
+    "packages/backend-next/test/helpers/user-list-favorite-source.ts": "a53399b87167baf2380dab3207d5c2f0a589462719f532b8baa5141a1dd4e1ee"
   },
   "runs": [
     {
@@ -27,9 +28,9 @@
     {
       "name": "integration",
       "result": "PASS",
-      "tests": 79,
-      "log": "docs/superpowers/compatibility/user-list-browse/integration-r3-log.txt",
-      "sha256": "9c388be8a9d97735f33f5735fdba5e097e2670bd075405b18e49c52d3d2bd38a"
+      "tests": 81,
+      "log": "docs/superpowers/compatibility/user-list-browse/integration-r4-log.txt",
+      "sha256": "51c83c259f90edba92ae18cda9f4ff3e0b2ea09c7bdce1ed7185733b8dbfdab7"
     },
     {
       "name": "sync",
@@ -63,7 +64,7 @@
       "name": "typecheck",
       "result": "PASS",
       "tests": null,
-      "log": "docs/superpowers/compatibility/user-list-browse/typecheck-r3-log.txt",
+      "log": "docs/superpowers/compatibility/user-list-browse/typecheck-r4-log.txt",
       "sha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
     },
     {
@@ -86,11 +87,25 @@
       "tests": null,
       "log": "docs/superpowers/compatibility/user-list-browse/review-shipping-log.txt",
       "sha256": "163da47deb5203e16113b56810a4b4842cb7087317e8972353e8f88593c5cd24"
+    },
+    {
+      "name": "race-contracts",
+      "result": "PASS",
+      "tests": 5,
+      "log": "docs/superpowers/compatibility/user-list-browse/race-contracts-log.txt",
+      "sha256": "d0308234f63a8ca7b058c484141e4c72a8a81b59944a588778de97e4ee1e2b38"
+    },
+    {
+      "name": "race-shipping",
+      "result": "PASS",
+      "tests": null,
+      "log": "docs/superpowers/compatibility/user-list-browse/race-shipping-log.txt",
+      "sha256": "c80ddf313e9893df516a22fec945257e52251113bb0285e869ad447efbd14f6f"
     }
   ],
   "previousEvidence": {
-    "path": "docs/superpowers/compatibility/user-list-browse/previous-evidence-e249.json",
-    "sha256": "f79afb20e1049826b8106ce3a827196d2972b03ffde7da3809c39903b393407f"
+    "path": "docs/superpowers/compatibility/user-list-browse/previous-evidence-811.json",
+    "sha256": "c6da00770c8b23345a144094d08f11cf6fe4d6ed1ac0c9fc6baec15b5a69078c"
   },
-  "verificationScope": "R3 independent-review followup: readable-table PostgreSQL INSERT and DELETE rejection, unchanged rows, and workflow-only compatibility data trigger"
+  "verificationScope": "R4 pinned literal favorite callback over real PG vs normal listening HTTP: both requests pass preliminary reads before INSERT; one saved row, source23505 and HTTP500 preserve fixed behavior"
 }

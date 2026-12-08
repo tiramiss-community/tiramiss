@@ -39,3 +39,11 @@ CHANGELOG候補: backend-nextでユーザーリストの公開参照とお気に
 ## 独立レビュー後の追加検証 R3（2026-12-08）
 
 runtime `40e03069b79af61d075404e338fac50b8e2e1750` の業務処理は維持し、同じ通常HTTPとPGでINSERT/DELETEだけをtriggerで拒否する2件を追加した。事前のshow読取成功・HTTP500・行保持を検証し、近傍HTTP/PG79件（新54＋先行25）とtypecheckがPASS。最初のtable rename試験は読取失敗の証跡として保持する。workflowのpush/pull_request両方へ比較資料のpathを追加し、YAML読込で両filterを確認した。過去の77件のreceipt/logは`previous-evidence-e249.json`と旧logにそのまま保持し、current-evidenceは79件の新測定へ更新する。review-predecessorはこのtest/CI差分だけを正確に逆投影する。
+
+## Webレビューの同時favorite指摘と限定比較 R4（2026-12-08）
+
+固定本家favoriteは公開存在確認→既存favorite確認→Repository.insertで、一意制約違反の変換・transactionはない。直列の重複は`ALREADY_FAVORITED`だが、2要求が両方未登録を観測した後の競合はDB例外になる。Webレビューの400への変換提案は本家との差異を新設するため採用しない。
+
+`user-list-favorite-source.ts`は固定Git blobのhashを既存observations manifestで照合し、同じliteral callbackを実TypeORM Repository/PGへ接続する。advisory lockをBEFORE INSERT triggerで待ち、両要求が存在確認を通過してINSERTへ到達したことをpg_locksの2待機で確認してから解放する。本家callbackは成功1＋未処理23505、新実装の通常listening HTTPは204＋500となり、どちらも保存は1行だった。IDだけdoubleで、本家full HTTP/Nestではない。誰が勝つかや任意の実時間レースを一般化する測定ではない。
+
+近傍HTTP/PG81件（新56＋先行25）とtypecheckがPASS。旧R3の79件receiptは`previous-evidence-811.json`と旧logに保持し、current-evidenceは81件へ更新した。R1–R3の「並行favorite未測定」は履歴として保持し、この2つの強制競合の結果だけを追加する。業務runtime `40e03069b79af61d075404e338fac50b8e2e1750`、本家SHAとAPI挙動は変更していない。

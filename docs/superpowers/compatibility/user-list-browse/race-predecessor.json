@@ -1,0 +1,22 @@
+{
+  "baseline": "811a84df1d57dce1d11d4bc68d787f114f496967",
+  "scope": "#309 test-only literal-source/HTTP race verification; original runtime and R3 measurement remain unchanged",
+  "files": {
+    "packages/backend-next/test/integration/user-list-browse.test.ts": {
+      "previousSha256": "5980b6892dae815e7434dbbc52275527f2266e2f8cb98e7c52adda741bf73ccd",
+      "currentSha256": "33b64974e8c7c2b712dd1b941bacd4ecddc20d9795304de4d27f7a069435d37f",
+      "patches": [
+        {
+          "offset": 646,
+          "previous": "",
+          "insert": "import { loadPinnedListFavorite } from '../helpers/user-list-favorite-source.js';\n"
+        },
+        {
+          "offset": 10080,
+          "previous": "",
+          "insert": "test.each(['source', 'http'] as const)('concurrent favorites preserve pinned check-then-insert %s outcomes', async mode => {\n\tconst manager = resources.dataSource.manager;\n\tconst lists = manager.getRepository(MiUserList);\n\tconst favorites = manager.getRepository(MiUserListFavorite);\n\tconst listId = `race${mode}`;\n\tawait lists.insert({ id: listId, userId: 'alice', name: 'race', isPublic: true });\n\tconst holder = resources.dataSource.createQueryRunner();\n\tawait holder.connect();\n\tawait holder.query('SELECT pg_advisory_lock(309, 713)');\n\tawait manager.query('CREATE FUNCTION delay_list_favorite_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_advisory_xact_lock(309, 713); RETURN NEW; END $$');\n\tawait manager.query('CREATE TRIGGER delay_list_favorite_insert BEFORE INSERT ON user_list_favorite FOR EACH ROW EXECUTE FUNCTION delay_list_favorite_insert()');\n\tlet pending: Promise<unknown> | undefined;\n\ttry {\n\t\tconst source = loadPinnedListFavorite();\n\t\tlet sequence = 0;\n\t\tconst context = { userListsRepository: lists, userListFavoritesRepository: favorites, idService: { gen: () => `racefavorite${++sequence}` } };\n\t\tconst start = () => mode === 'source' ? source.call(context, { listId }, { id: 'alice' }) : request('favorite', { listId });\n\t\tconst results = Promise.allSettled([start(), start()]);\n\t\tpending = results;\n\t\tlet waiting = 0;\n\t\tconst deadline = Date.now() + 5000;\n\t\twhile (waiting !== 2 && Date.now() < deadline) {\n\t\t\tconst [row] = await manager.query(\"SELECT count(*)::int AS count FROM pg_locks WHERE locktype = 'advisory' AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) AND classid = 309 AND objid = 713 AND NOT granted\");\n\t\t\twaiting = row.count;\n\t\t\tif (waiting !== 2) {\n\t\t\t\tawait new Promise(resolve => setTimeout(resolve, 10));\n\t\t\t}\n\t\t}\n\t\texpect(waiting).toBe(2);\n\t\tawait holder.query('SELECT pg_advisory_unlock(309, 713)');\n\t\tconst outcomes = await results;\n\t\tif (mode === 'source') {\n\t\t\texpect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);\n\t\t\tconst failure = outcomes.find(result => result.status === 'rejected') as PromiseRejectedResult;\n\t\t\texpect(failure.reason).toMatchObject({ code: '23505' });\n\t\t} else {\n\t\t\tconst responses = outcomes.map(result => {\n\t\t\t\texpect(result.status).toBe('fulfilled');\n\t\t\t\treturn (result as PromiseFulfilledResult<Response>).value;\n\t\t\t});\n\t\t\texpect(responses.map(response => response.status).sort()).toEqual([204, 500]);\n\t\t\texpect((await responses.find(response => response.status === 500)!.json()).error.code).toBe('INTERNAL_ERROR');\n\t\t}\n\t\texpect(await favorites.countBy({ userListId: listId, userId: 'alice' })).toBe(1);\n\t} finally {\n\t\tawait holder.query('SELECT pg_advisory_unlock_all()');\n\t\tawait pending;\n\t\tawait holder.release();\n\t\tawait manager.query('DROP TRIGGER delay_list_favorite_insert ON user_list_favorite');\n\t\tawait manager.query('DROP FUNCTION delay_list_favorite_insert()');\n\t}\n});\n\n"
+        }
+      ]
+    }
+  }
+}
