@@ -2,6 +2,22 @@
   "baseline": "85aef2b879a6676dfca4f9bb036036814464a232",
   "scope": "#504 finite channel mute write/cache/expiry prerequisite; exact existing runtime and inventory inputs; preserve unrelated historical proof and unknown drift",
   "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "00e30eeb1b442adadc167ac54e019aa9da3c7383ed19a7aa36a263076b5fb1f9",
+      "currentSha256": "c0fe793e63db606067a52176896e28f8c69dd4b07d959e97b3dedea25dea361b",
+      "patches": [
+        {
+          "offset": 2867,
+          "previous": "",
+          "insert": "\t\t'/api/channels/mute/create', '/api/channels/mute/delete',\n"
+        },
+        {
+          "offset": 5677,
+          "previous": "",
+          "insert": "\t\t'channels/mute/create', 'channels/mute/delete',\n"
+        }
+      ]
+    },
     "packages/backend-next/src/composition/http-app.ts": {
       "previousSha256": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
       "currentSha256": "fcead8f16b64b5a3e971d43aa02edd613fcd3e1bd44e2ae4399bedb245396bdc",
