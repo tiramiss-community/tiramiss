@@ -151,9 +151,18 @@ test('created conditional roles do not chain; a pre-existing assignment expires 
 });
 
 function allPolicies(boolean: boolean, number: number, chat: string, fileTypes: string[]) {
-	return Object.fromEntries(Object.entries(baseline).map(([key, value]) => [key,
-																																																																											typeof value === 'boolean' ? boolean : typeof value === 'number' ? number : key === 'chatAvailability' ? chat : fileTypes,
-	]));
+	return Object.fromEntries(Object.entries(baseline).map(([key, value]) => {
+		if (typeof value === 'boolean') {
+			return [key, boolean];
+		}
+		if (typeof value === 'number') {
+			return [key, number];
+		}
+		if (key === 'chatAvailability') {
+			return [key, chat];
+		}
+		return [key, fileTypes];
+	}));
 }
 
 test('all 39 policies flow through default replacement, create priority/useDefault, update and delete while an old operation stays fixed', async () => {
