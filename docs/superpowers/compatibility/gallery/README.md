@@ -27,3 +27,7 @@ node scripts/check-shipping.mjs --base eb98018616
 一覧・like更新は #426、packMany・他の呼出経路を含む横断比較は #427 に残る。GalleryLikeのreadとcascadeは実装するが、GalleryLike packer/更新・クライアント・Drive upload・本番切替は対象外。#191/#114全体を完了とはしない。対応表のGalleryPost packerは単体packのpartialを維持する。
 
 CHANGELOG候補: backend-nextにギャラリー投稿の作成・更新・削除・表示を追加。
+
+## 終了処理の独立レビュー修正
+
+監査のidle待機を他のdrainと同じPromise.allへ入れ、他領域のdrainとIP logger closeを同時に開始する。初回コードbdeaの直列待機を修正した。変更後のGallery/Flash/composition単体92件、実HTTP/PG/Redis10件、型検査の再実行は `logs/drain-*.log`。旧ログは初回測定として保持する。共有入力のpredecessorはこの変更を含む現在値へ更新する。

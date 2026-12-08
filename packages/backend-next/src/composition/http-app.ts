@@ -144,8 +144,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await gallery.idle();
-		await Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
+		await Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), gallery.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));
