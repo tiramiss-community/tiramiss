@@ -358,3 +358,7 @@ BASELINE: 本家migrationの同一接続上の並行queryによるpg非推奨警
 
 独立レビュー初回で、本家probe末尾の空行によるlint失敗と成功記録の不一致を1件修正。修正後に本家HTTP34件とprobe lintを再実行してexit0を確認した。共通flowは初期ロール/割り当てを自身で投入し、両実装で更新前のfalse/55も確認する。新実装acceptance63件とshippingも再実行PASS。
 再レビューで未解消Critical/Important/Minorは0件。レビュアーの独立実行もacceptance63件・本家probe lintはPASS、共有fixture/probeと参照checkoutの複製一致を確認。
+
+## #416 の CRUD・既定 policy 更新後の評価
+
+#414 / #415 の更新経路を、全19条件と全39 policy、優先度・root・file上限、実際の次の管理API操作へ接続した。[追加比較・実測・残範囲](update-evaluation-416.md)を参照する。割当/解除API #313 とその更新後の証拠は残るため、#416 / #181 と `capability:roles` 全体を完了とはしない。
