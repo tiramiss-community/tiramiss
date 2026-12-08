@@ -33,42 +33,51 @@ test('delete cancels only its clip timer before deleted, including a previously 
 	vi.useFakeTimers();
 	const events: unknown[] = [];
 	const updates = createClipUpdates((id, type) => events.push([id, type]));
-	updates.updated('a'); updates.updated('a'); updates.updated('b'); updates.updated('b');
+	updates.updated('a');
+	updates.updated('a');
+	updates.updated('b');
+	updates.updated('b');
 	updates.deleted('a');
 	vi.advanceTimersByTime(3000);
 	expect(events).toEqual([['a', 'updated'], ['b', 'updated'], ['a', 'deleted'], ['b', 'updated']]);
 	updates.close();
 });
-
 for (const item of corpus.cases) {
 	test(`management matches pinned source: ${item.id}`, async () => {
 		let rows: ClipRow[] = corpus.rows.map(row => ({ ...row, lastClippedAt: row.lastClippedAt ? new Date(row.lastClippedAt) : null }));
-		const events: Array<{ id: string; type: string }> = [];
+		const events: Array<{
+			id: string;
+			type: string;
+		}> = [];
 		const expected = observations.cases.find(value => value.id === item.id)!;
 		const fail = (operation: string) => {
 			if ('fail' in item && item.fail === operation) {
-				throw Error(`${operation} unavailable`); 
-			} 
+				throw Error(`${operation} unavailable`);
+			}
 		};
 		const application = createClipManagement({
 			readActor: async () => ({ isSuspended: false, isModerator: false, isAdministrator: false, movedToUri: null }),
 			readLimit: async () => 'limit' in item ? item.limit! : 5,
-			count: async userId => rows.filter(row => row.userId === userId).length,
+			count: async (userId) => rows.filter(row => row.userId === userId).length,
 			find: async (id, userId) => rows.find(row => row.id === id && (userId === undefined || row.userId === userId)) ?? null,
 			async insert(row) {
-				fail('insert'); rows.push(row); return row; 
+				fail('insert');
+				rows.push(row);
+				return row;
 			},
 			async update(id, change) {
-				fail('update'); rows = rows.map(row => row.id === id ? { ...row, ...Object.fromEntries(Object.entries(change).filter(([,value]) => value !== undefined)) } : row); 
+				fail('update');
+				rows = rows.map(row => row.id === id ? { ...row, ...Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined)) } : row);
 			},
 			async delete(id) {
-				fail('delete'); rows = rows.filter(row => row.id !== id); 
+				fail('delete');
+				rows = rows.filter(row => row.id !== id);
 			},
 			load: async (row, viewerId) => ({ user: { id: row.userId }, favoritedCount: row.id === corpus.newId ? 0 : 2, ...(viewerId === null ? {} : { isFavorited: row.id !== corpus.newId && viewerId === 'bob' }), ...(row.userId === viewerId ? { notesCount: row.id === corpus.newId ? 0 : 3 } : {}) }),
 			updated: id => {
-				events.push({ id, type: 'updated' }); 
+				events.push({ id, type: 'updated' });
 			}, deleted: id => {
-				events.push({ id, type: 'deleted' }); 
+				events.push({ id, type: 'deleted' });
 			},
 			newId: () => corpus.newId, now: () => corpus.now, createdAtFromId: () => corpus.now,
 		});
@@ -77,27 +86,34 @@ for (const item of corpus.cases) {
 		const access = createAccessRequest({ requireCredential: operation !== 'show', kind: operation === 'show' ? 'read:account' : 'write:account' }, actorId === null ? null : { userId: actorId!, native: true });
 		let result: unknown, error: unknown;
 		try {
-			result = await application.execute(operation, access, structuredClone(item.input)); 
+			result = await application.execute(operation, access, structuredClone(item.input));
 		} catch (caught) {
-			const e = caught as Error & { code?: string; id?: string };
+			const e = caught as Error & {
+				code?: string;
+				id?: string;
+			};
 			error = e.code ? { code: e.code, ...(e.id ? { id: e.id } : {}) } : caught instanceof InputInvalid ? { code: 'INVALID_PARAM' } : { message: e.message };
 		}
 		expect(JSON.parse(JSON.stringify({ id: item.id, result, error, rows, events }))).toEqual(expected);
 	});
 }
-
 for (const item of corpus.timers) {
 	test(`fake clock matches pinned source timer: ${item.id}`, () => {
-		vi.useFakeTimers(); vi.setSystemTime(0);
-		const events: Array<{ id: string; type: string; at: number }> = [];
+		vi.useFakeTimers();
+		vi.setSystemTime(0);
+		const events: Array<{
+			id: string;
+			type: string;
+			at: number;
+		}> = [];
 		const updates = createClipUpdates((id, type) => events.push({ id, type, at: Date.now() }));
 		for (const step of item.steps) {
 			if ('update' in step) {
-				updates.updated(step.update!); 
+				updates.updated(step.update!);
 			} else if ('delete' in step) {
-				updates.deleted(step.delete!); 
+				updates.deleted(step.delete!);
 			} else {
-				vi.advanceTimersByTime(step.advance!); 
+				vi.advanceTimersByTime(step.advance!);
 			}
 		}
 		expect(events).toEqual(observations.timers.find(expected => expected.id === item.id)!.events);
