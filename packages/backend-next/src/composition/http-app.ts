@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createChannelMuteHttp } from './channel-mute.js';
 import { Hono } from 'hono';
 import { createBrowserControlApi } from '../http/browser-control-api.js';
 import { serverHeaders } from '../http/server-headers.js';
@@ -91,6 +92,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', createChannelMuteHttp(resources))
 		.route('/', createUserListsHttp(resources, config))
 		.route('/', createBubbleGameHttp(resources, config))
 		.route('/', createPushRegistrationHttp(resources, config))

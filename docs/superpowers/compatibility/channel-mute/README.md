@@ -1,0 +1,44 @@
+# Channel mute write / expiry prerequisite (#504)
+
+Fixed upstream: `misskey-dev/misskey` `8e07cf085adf7009583d234a208e30436f020e26`. Fork input: `85aef2b879a6676dfca4f9bb036036814464a232`. `backend-upstream/upstream-sync.json` is unchanged. This is a finite first #504 slice; #504/#187/#300/#513/#199/#114 remain open.
+
+## Implemented boundary
+
+Normal `POST channels/mute/create` / `delete` use the existing token/scope gate, moved/suspended checks, literal endpoint errors and source validation order. Creation handles omitted/null/zero as indefinite, rejects truthy expiry <= the clock after cache lookup, and accepts future expiry. Delete removes all matching stored rows, including cold-cache duplicates.
+
+The process-owned channel cache uses existing internal events: `muteChannel` starts refresh; `unmuteChannel` deletes memory/Redis. It stores all saved rows, including expired rows, at `kvcache:channelMutingChannels:<userId>` (configured Redis key prefix applies), with Redis EX 1800 and memory 60000 ms; memory remains usable at equality. API checks call `get`, while normal WebSocket facts call `fetch` and retain the existing ten-second facts refresh. No extra global invalidation is introduced.
+
+`resources.channelMuting.eraseExpired(now)` selects `< now`, deletes selected IDs, then starts a refresh per affected user without waiting for refresh or publishing internal events. Null/equal/future rows remain. The caller sees SELECT/DELETE failures. Refresh failures are diagnostic after deletion and are drained on shutdown; a completed deletion is not rolled back. Source memory-before-Redis writes and the resulting stale shared-cache window on Redis failure remain. Accepted expiry work is tracked before storage starts, so resource close waits for storage and detached refresh.
+
+## Comparison and verification
+
+Pinned full source files live in `packages/backend-next/test/fixtures/channel-mute`. `test/helpers/channel-mute-source.ts` verifies SHA-256 before compiling literal endpoint callbacks, `RedisKVCache` / `MemoryKVCache` classes and channel expiry methods. Only repository/cache/clock/decorator/event boundaries are supplied by the harness. Unit comparison uses explicit source-method doubles; integration executes the literal expiry methods against real PG and literal cache classes against real Redis. This is not a full upstream Nest/Fastify server comparison.
+
+- Unit: 11 literal endpoint cases, expiry clock-after-cache regression, accepted-storage/refresh shutdown regression; nearest stream tests also run.
+- Actual listening HTTP / PG / Redis: credentials and scope, suspended/moved status and header, malformed/unknown input, finite/indefinite saves, duplicate/error precedence, events and TTL, cold-cache behavior, strict expiry and rerun, SELECT and post-selection DELETE failures, Redis post-delete failure, and close rejection.
+- Normal WebSocket: a channel note is suppressed using a warm mute cache even after the stored row is removed independently; unmute invalidation allows the next socket to receive it. This distinguishes cached material from DB fallback.
+- Literal cache comparison changes Redis independently of memory at 60000/60001 ms, so wrong memory TTL is observable.
+
+Reproduce from the repo root with the documented dedicated test Compose project and isolated ports:
+
+```sh
+BACKEND_NEXT_TEST_DB_PORT=55484 BACKEND_NEXT_TEST_REDIS_PORT=56484 docker compose -p channel-mute-504 -f packages/backend-next/compose.test.yml up -d postgres redis
+pnpm --filter backend-upstream sync:check
+pnpm --filter backend-next... build
+pnpm --filter backend-next... typecheck
+pnpm --filter backend-next test test/unit/channel-mute.test.ts test/unit/stream
+BACKEND_NEXT_TEST_DB_PORT=55484 BACKEND_NEXT_TEST_REDIS_PORT=56484 pnpm --filter backend-next test:integration test/integration/channel-mute.test.ts test/integration/streaming-lifecycle.test.ts
+node scripts/check-shipping.mjs --base 85aef2b879a6676dfca4f9bb036036814464a232
+```
+
+Measured with Node 24.17.0, pnpm 12.9.1, PostgreSQL 18 and Redis 8. The initial normal-HTTP RED returned 404. Independent review found moved-response kind and accepted-expiry drain defects; dedicated regressions reproduced both before repair. An initial Ultracode launcher sandbox failure produced no review; the approved read-only-worker run is separate. The first CodeRabbit review covered only four tracked wiring files; it cannot certify the then-untracked implementation.
+
+## Remaining owners / source concern
+
+- #504: packed `channels/mute/list` and its active-time query; Channel rendering prerequisite #502. No new list endpoint in this slice.
+- #513: user-mute expiry prerequisite #417, actual system worker / five-minute scheduler / scheduler cleanup and process failure comparisons. This slice does not register a no-op scheduler.
+- #300: remaining follow/block/list/user/renote cache contracts and writer proofs. This slice proves only channel-muted material and its writer.
+- Fanout HTTP TL consumers are not claimed here; the current normal stream consumer is measured.
+- Cold `get` treats persisted mutes as absent, so create may add duplicates and delete may report NOT_MUTING until cache population. Preserved and measured; [UF-030](../../../backend-next/upstream-findings/packages/backend/src/core/ChannelMutingService.md).
+
+Event publication and detached cache failures are recorded rather than becoming unhandled rejections after commit. This does not add replay, stronger delivery guarantees or product-release approval.

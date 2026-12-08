@@ -2,6 +2,9 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createChannelMuteRuntime } from '../composition/channel-mute.js';
+import { createChannelMuteCache } from './channel-mute-cache.js';
+import { createChannelMuteStore } from './database/channel-mute.js';
 import { AGGREGATE_RETENTION, retentionSchedule, retentionJob } from './job-queue/retention.js';
 import { CLEAN, dailyCleanupSchedule, dailyCleanupJob } from './job-queue/daily-cleanup.js';
 import { createFavoriteAchievements } from '../composition/favorite-achievements.js';
@@ -268,6 +271,17 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (cancelled) {
 			throw timeout;
 		}
+		const channelMuteStore = createChannelMuteStore(dataSource.manager);
+		const channelMuting = createChannelMuteRuntime({
+			store: channelMuteStore,
+			cache: createChannelMuteCache({ redis, events: internalEvents, read: channelMuteStore.read, onError: error => logger.error('channel-mute.cache-failed', { error }) }),
+			id: config.id,
+			publish: async (type, body) => {
+				await rolePublisher.publish(new URL(config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
+			},
+			onError: error => logger.error('channel-mute.follow-up-failed', { error }),
+		});
+		scope.defer(channelMuting.close);
 		const avatarDecorations = createAvatarDecorationCache({ events: internalEvents, read: createAvatarDecorationReader(dataSource.manager) });
 		scope.defer(avatarDecorations.close);
 		const meta = createMetaCache({ events: internalEvents, read: () => readMeta(dataSource.manager), onError: error => logger.error('meta-cache.reload-failed', { error }) });
@@ -501,6 +515,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		active = true;
 		return {
 			health: health.check,
+			channelMuting,
 			favoriteAchievements,
 			announcementArchives,
 			clearAnnouncementArchive: jobs.clearAnnouncementArchive,
