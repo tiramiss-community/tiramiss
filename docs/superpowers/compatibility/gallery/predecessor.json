@@ -38,6 +38,22 @@
           "insert": "deleteGalleryPost' | '"
         }
       ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "3e6cd624834a00eae5b8917a98ca760fa74a3d8b41ca3a591b26d00630d820b0",
+      "currentSha256": "a16ee78bb4bc4319a8d4f7817e6ca60b0d10f44abddc6ba852081b6c9e4278d5",
+      "patches": [
+        {
+          "offset": 3765,
+          "previous": "",
+          "insert": "gallery/posts/create', '/api/gallery/posts/update', '/api/gallery/posts/delete', '/api/gallery/posts/show',\n\t\t'/api/"
+        },
+        {
+          "offset": 6928,
+          "previous": "",
+          "insert": "te',\n\t\t'gallery/posts/create', 'gallery/posts/update', 'gallery/posts/dele"
+        }
+      ]
     }
   }
 }
