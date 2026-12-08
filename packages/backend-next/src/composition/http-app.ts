@@ -34,6 +34,7 @@ import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createRegistryHttp } from './registry-http.js';
+import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createUserListsHttp } from './user-lists-http.js';
 import { createPushRegistrationHttp } from './push-registration-http.js';
@@ -65,6 +66,7 @@ import type { RuntimeConfig } from '../config/types.js';
 
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {
 	const note = prepareNoteRoutes(resources, config);
+	const antennaManagement = createAntennaManagementHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
 	const fileMutations = createDriveFileMutationsHttp(resources, config);
@@ -91,6 +93,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', antennaManagement.app)
 		.route('/', createUserListsHttp(resources, config))
 		.route('/', createBubbleGameHttp(resources, config))
 		.route('/', createPushRegistrationHttp(resources, config))
@@ -131,7 +134,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	registerHttpAppWork(app, async () => {
-		await Promise.all([registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
+		await Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
 	});
 	registerNoteRoutes(app, resources, note);
 	app.route('/', createTestControlsHttp(resources, config));
