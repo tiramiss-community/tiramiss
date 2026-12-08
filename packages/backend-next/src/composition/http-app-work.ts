@@ -11,5 +11,9 @@ export function registerHttpAppWork(app: Hono, idle: () => Promise<void>): void 
 }
 /** Call after accepted HTTP handlers finish, so none can add later work. */
 export async function drainHttpAppWork(app: Hono): Promise<void> {
-	await Promise.all((work.get(app) ?? []).map(idle => idle()));
+	const results = await Promise.allSettled((work.get(app) ?? []).map(idle => Promise.resolve().then(idle)));
+	const failure = results.find(result => result.status === 'rejected');
+	if (failure) {
+		throw failure.reason;
+	}
 }

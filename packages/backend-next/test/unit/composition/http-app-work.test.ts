@@ -12,15 +12,16 @@ test('drain starts each registered feature concurrently and waits for all succes
 	let secondStarted = false;
 	let drained = false;
 	registerHttpAppWork(app, async () => {
-		firstStarted = true; await new Promise<void>(resolve => {
-			release = resolve; 
-		}); 
+		firstStarted = true;
+		await new Promise<void>(resolve => {
+			release = resolve;
+		});
 	});
 	registerHttpAppWork(app, async () => {
-		secondStarted = true; 
+		secondStarted = true;
 	});
 	const drain = drainHttpAppWork(app).then(() => {
-		drained = true; 
+		drained = true;
 	});
 	await Promise.resolve();
 	expect(firstStarted).toBe(true);
@@ -30,16 +31,30 @@ test('drain starts each registered feature concurrently and waits for all succes
 	await drain;
 	expect(drained).toBe(true);
 });
-test('a rejected feature preserves the drain failure while other registered work starts', async () => {
+test('a rejected feature waits for every other callback to finish before returning the failure', async () => {
 	const app = new Hono();
-	let otherStarted = false;
+	const failure = Error('drain failed');
+	let release!: () => void;
+	let otherFinished = false;
+	let settled = false;
 	registerHttpAppWork(app, async () => {
-		throw Error('drain failed'); 
+		throw failure;
 	});
 	registerHttpAppWork(app, async () => {
-		otherStarted = true; 
+		await new Promise<void>(resolve => {
+			release = resolve;
+		});
+		otherFinished = true;
 	});
-	await expect(drainHttpAppWork(app)).rejects.toThrow('drain failed');
-	expect(otherStarted).toBe(true);
+	const drain = drainHttpAppWork(app).then(() => undefined, error => {
+		settled = true;
+		return error;
+	});
+	await new Promise(resolve => setImmediate(resolve));
+	expect(settled).toBe(false);
+	expect(otherFinished).toBe(false);
+	release();
+	expect(await drain).toBe(failure);
+	expect(otherFinished).toBe(true);
 	await drainHttpAppWork(new Hono());
 });
