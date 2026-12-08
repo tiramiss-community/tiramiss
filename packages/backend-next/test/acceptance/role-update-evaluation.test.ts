@@ -68,6 +68,19 @@ async function create(patch: object = {}) {
 	return result.id as string;
 }
 
+async function expectDefinition(roleId: string, condFormula: object | null) {
+	for (const runtime of [local, remote]) {
+		await vi.waitFor(async () => {
+			const definition = (await runtime.roleMaterials.readRoles()).find(role => role.id === roleId);
+			if (condFormula === null) {
+				expect(definition).toBeUndefined();
+			} else {
+				expect(definition).toHaveProperty('condFormula', condFormula);
+			}
+		});
+	}
+}
+
 async function expectPolicies(expected: object, userId = seeded.actors.ordinary.id) {
 	expect(await effective(userId, local)).toMatchObject(expected);
 	await vi.waitFor(async () => expect(await effective(userId)).toMatchObject(expected));
@@ -109,15 +122,18 @@ afterAll(async () => {
 
 test.each(conditions)('persisted create/update/delete evaluates condition %j as %j on the next operation', async (original, expected) => {
 	const formula = original.type === 'roleAssignedTo' ? { ...original, roleId: seeded.roleId } : original;
-	expect((await effective()).canInvite).toBe(false);
+	await expectPolicies({ canInvite: false });
 	const roleId = await create({ condFormula: formula });
+	await expectDefinition(roleId, formula);
 	await expectPolicies({ canInvite: expected });
 	const negated = { type: 'not', value: formula };
 	expect((await request('update', { roleId, condFormula: negated })).status).toBe(204);
 	expect((await local.dataSource.getRepository(MiRole).findOneByOrFail({ id: roleId })).condFormula).toEqual(negated);
+	await expectDefinition(roleId, negated);
 	await expectPolicies({ canInvite: !expected });
 	expect((await request('delete', { roleId })).status).toBe(204);
 	expect(await local.dataSource.getRepository(MiRole).findOneBy({ id: roleId })).toBeNull();
+	await expectDefinition(roleId, null);
 	await expectPolicies({ canInvite: false });
 });
 
@@ -164,10 +180,15 @@ test('all 39 policies flow through default replacement, create priority/useDefau
 				anonymous.evaluation.close();
 			}
 		}
-		expect((await request('update', { roleId: high, policies: Object.fromEntries(Object.entries(lowValues).map(([key, value]) => [key, policy(value, 2)])) })).status).toBe(204);
-		await expectPolicies(lowValues);
+		const highValues = allPolicies(true, 5, 'readonly', ['video/*']);
+		expect((await request('update', { roleId: high, policies: Object.fromEntries(Object.entries(highValues).map(([key, value]) => [key, policy(value, 2)])) })).status).toBe(204);
+		for (const actor of ['ordinary', 'root']) {
+			await expectPolicies(highValues, seeded.actors[actor].id);
+		}
 		expect((await request('delete', { roleId: high })).status).toBe(204);
-		await expectPolicies(lowValues);
+		for (const actor of ['ordinary', 'root']) {
+			await expectPolicies(lowValues, seeded.actors[actor].id);
+		}
 		expect((await request('delete', { roleId: low })).status).toBe(204);
 		await expectPolicies({ ...second, uploadableFileTypes: ['image/png'], maxFileSizeMb: 19 });
 		expect(await active.session.getEffectivePolicies(seeded.actors.ordinary.id)).toEqual({ ...baseline, maxFileSizeMb: 19 });

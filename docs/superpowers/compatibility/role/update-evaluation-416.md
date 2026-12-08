@@ -6,11 +6,11 @@
 
 ## 追加した証拠
 
-`packages/backend-next/test/integration/role-update-evaluation.test.ts` は専用 PostgreSQL / Redis、全 migration、実 token と listening HTTP を使い、通常 `createBackendHttpApp` へ送信する。別 runtime の温まった Role 材料 cache と自 runtime の双方で、次の新しい評価操作を確認する。
+`packages/backend-next/test/acceptance/role-update-evaluation.test.ts` は専用 PostgreSQL / Redis、全 migration、実 token と listening HTTP を使い、通常 `createBackendHttpApp` へ送信する。別 runtime の温まった Role 材料 cache と自 runtime の双方で、次の新しい評価操作を確認する。
 
 | 対象 | 入力・観測 |
 | --- | --- |
-| 全19条件 | `admin/roles/create` で保存した条件式を評価し、`update` で同じ式を `not` へ置換して反転、`delete` 後に適用が消えることを確認。User は固定本家 probe と同じ属性・件数、ID由来の作成日時から10秒後を明示する。created条件の等号はfalse、件数の等号はtrue。保存した式・削除行も別DB読取で確認する |
+| 全19条件 | `admin/roles/create` で保存した条件式を評価し、`update` で同じ式を `not` へ置換して反転、`delete` 後に適用が消えることを確認。User は固定本家 probe と同じ属性・件数、ID由来の作成日時から10秒後を明示する。created条件の等号はfalse、件数の等号はtrue。保存した式・削除行も別DB読取で確認する。作成前に両runtimeを温め、各更新後に材料cacheの定義/式/削除を直接確認し、policy結果がfalseのままの操作でも古い定義が残らないことを区別する |
 | 条件の非連鎖・期限 | createした条件付きRoleを参照する `roleAssignedTo` は連鎖しない。別の既存手動割当を参照する条件付きRoleは期限直前に一致し、等号で不一致。温まった材料でも期限行を削除しない |
 | 全39 policy | 共通 `policy-defaults.json` の全キーを読み、priority=1のRole作成→priority=2/useDefaultのRole作成→HTTP既定policy置換→既定値の再置換→上位Roleの通常override更新→上位・下位Role削除を評価する。boolean全件、numeric全件、chat、file typesがそれぞれ基本値・優先度選択・override・復帰を通る |
 | root・file上限・匿名 | rootも通常policyを受ける。ログイン済みは `20 MiB - 1 byte` を19MBへ切り下げて適用し、匿名は31MBの基本値と未trim配列を保持する。既定値の再置換も、作成済みuseDefault Roleへ次操作で反映する |
@@ -31,9 +31,11 @@ BACKEND_NEXT_TEST_DB_PORT=55416 BACKEND_NEXT_TEST_REDIS_PORT=56416 pnpm --filter
 node scripts/check-shipping.mjs --base 2f1097b581
 ```
 
-Role受け入れ用configへ新規ファイルを追加し、結合configからは除外してCIの既存acceptance stepで実行する。
+Role受け入れ用configへ `test/acceptance/` の新規ファイルを追加し、CIの既存acceptance stepで実行する。結合configは変更しない。
 
-実測: build / typecheck PASS、近傍Role unit 181件/15ファイル PASS、Role acceptance 87件/3ファイル PASS（追加22件）。inventory --check PASS。変更3 TSファイルのlint・SPDX・locale safety PASS。pgの同一client並行query非推奨警告は既存のもの。旧backendのAPI型再生成・schema/migration追加検査は対象外。
+実測: build / typecheck PASS、近傍Role unit 181件/15ファイル PASS、Role acceptance 87件/3ファイル PASS（追加22件）。inventory --check PASS。変更2 TSファイルのlint・SPDX・locale safety PASS。pgの同一client並行query非推奨警告は既存のもの。旧backendのAPI型再生成・schema/migration追加検査は対象外。
+
+独立レビュー後の再検証: 条件結果が変わらない作成/削除でも定義cacheの更新を識別し、上位Roleは下位Roleと異なる値へ更新してordinary/root双方のoverrideと削除後の復帰を確認した。typecheck、acceptance87件、browser-controlの既存履歴契約3件がPASS。結合configを元のbytesへ戻し、専用acceptanceディレクトリで収集するため、既存の履歴hashを変更しない。
 
 ## 残範囲
 
