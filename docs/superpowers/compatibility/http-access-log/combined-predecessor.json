@@ -1,0 +1,31 @@
+{
+  "baseline": "85aef2b879a6676dfca4f9bb036036814464a232",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+      "currentSha256": "0c60e3b03a58c4eb9a6ef7430292103c083f5fe7bc625f29acae4856e74a9c6d",
+      "patches": [
+        {
+          "offset": 3919,
+          "previous": "",
+          "insert": "import type { HttpAccessLog } from '../http/access-log.js';\n"
+        },
+        {
+          "offset": 3980,
+          "previous": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true) {\n",
+          "insert": "export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {\n"
+        },
+        {
+          "offset": 4853,
+          "previous": "\tconst app = new Hono({ getPath: getStaticAssetsPath })\n",
+          "insert": "\tconst app = new Hono({ getPath: getStaticAssetsPath });\n\tif (accessLog) {\n\t\tapp.use('*', accessLog.middleware);\n\t}\n\tapp\n"
+        },
+        {
+          "offset": 8508,
+          "previous": "",
+          "insert": "\tif (accessLog) {\n\t\t// A final fallback distinguishes unmatched middleware from registered wildcard handlers.\n\t\tapp.all('*', accessLog.fallback);\n\t}\n"
+        }
+      ]
+    }
+  }
+}

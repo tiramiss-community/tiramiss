@@ -1,0 +1,383 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "inputSHA256": {
+    "packages/backend/src/logging/LogNormalizer.ts": "893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8",
+    "packages/backend/src/logging/LogManager.ts": "fdc6c898791b76f3f7d53d5a25ba61f6de83d4fc3f434db7c9ce3643ea030bd6",
+    "packages/backend/src/logging/JsonConsoleBackend.ts": "bd351be0e1b0a7c0bd817c54186f6d1789e8da87898b3ca1ee7fde75920c63ef",
+    "packages/backend/src/server/http-access-log.ts": "d04aa866ec1c0dd9f35c53f4dbab38c165d1050f1c08bf14ae5a67eb0bc2788b"
+  },
+  "probeSHA256": "5ac3ebb103c0dcca8172320ee0bcd0d49ebccde8d786f6d121209cae98828200",
+  "observationKind": "Literal source methods with fixed clock, process and environment, mocked Fastify hooks and injected JSON sink",
+  "configuration": [
+    {
+      "id": "omitted",
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "null-access",
+      "input": null,
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "defaults",
+      "input": {},
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "explicit-empty",
+      "input": {
+        "statusClasses": []
+      },
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "status-classes",
+      "input": {
+        "statusClasses": [
+          "4xx",
+          "2xx",
+          "4xx",
+          "5xx",
+          "3xx"
+        ]
+      },
+      "resolved": {
+        "statusClasses": [
+          "4xx",
+          "2xx",
+          "5xx",
+          "3xx"
+        ],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": true,
+      "warnings": []
+    },
+    {
+      "id": "minimum",
+      "input": {
+        "bodies": {
+          "request": true,
+          "maxBytes": 1
+        }
+      },
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": true,
+          "response": false,
+          "maxBytes": 1
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "maximum",
+      "input": {
+        "bodies": {
+          "response": true,
+          "maxBytes": 131072
+        }
+      },
+      "resolved": {
+        "statusClasses": [],
+        "bodies": {
+          "request": false,
+          "response": true,
+          "maxBytes": 131072
+        }
+      },
+      "enabled": false,
+      "warnings": []
+    },
+    {
+      "id": "above-maximum",
+      "input": {
+        "bodies": {
+          "maxBytes": 131073
+        }
+      },
+      "error": "logging.access.bodies.maxBytes must be a positive integer no greater than 131072"
+    },
+    {
+      "id": "zero",
+      "input": {
+        "bodies": {
+          "maxBytes": 0
+        }
+      },
+      "error": "logging.access.bodies.maxBytes must be a positive integer no greater than 131072"
+    },
+    {
+      "id": "fraction",
+      "input": {
+        "bodies": {
+          "maxBytes": 1.5
+        }
+      },
+      "error": "logging.access.bodies.maxBytes must be a positive integer no greater than 131072"
+    },
+    {
+      "id": "string-size",
+      "input": {
+        "bodies": {
+          "maxBytes": "16384"
+        }
+      },
+      "error": "logging.access.bodies.maxBytes must be a positive integer no greater than 131072"
+    },
+    {
+      "id": "bad-access",
+      "input": true,
+      "error": "logging.access must be an object"
+    },
+    {
+      "id": "bad-classes",
+      "input": {
+        "statusClasses": "2xx"
+      },
+      "error": "logging.access.statusClasses must be an array"
+    },
+    {
+      "id": "bad-class",
+      "input": {
+        "statusClasses": [
+          "2xx",
+          "1xx"
+        ]
+      },
+      "error": "logging.access.statusClasses[1] must be one of 2xx, 3xx, 4xx, or 5xx"
+    },
+    {
+      "id": "bad-bodies",
+      "input": {
+        "bodies": null
+      },
+      "error": "logging.access.bodies must be an object"
+    },
+    {
+      "id": "bad-request",
+      "input": {
+        "bodies": {
+          "request": "true"
+        }
+      },
+      "error": "logging.access.bodies.request must be a boolean"
+    },
+    {
+      "id": "bad-response",
+      "input": {
+        "bodies": {
+          "response": 1
+        }
+      },
+      "error": "logging.access.bodies.response must be a boolean"
+    },
+    {
+      "id": "production",
+      "nodeEnv": "production",
+      "input": {
+        "statusClasses": [
+          "4xx"
+        ],
+        "bodies": {
+          "request": true,
+          "response": true
+        }
+      },
+      "resolved": {
+        "statusClasses": [
+          "4xx"
+        ],
+        "bodies": {
+          "request": false,
+          "response": false,
+          "maxBytes": 16384
+        }
+      },
+      "enabled": true,
+      "warnings": [
+        "logging.access.bodies is disabled in production mode"
+      ]
+    }
+  ],
+  "responseCases": [
+    {
+      "id": "ok",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": [
+        {
+          "type": "access",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "method": "GET",
+          "route": "/items/:id",
+          "statusCode": 200,
+          "durationMs": 12.5,
+          "responseSizeBytes": 2,
+          "processId": 579,
+          "isPrimary": false,
+          "workerId": 2
+        }
+      ]
+    },
+    {
+      "id": "redirect",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": [
+        {
+          "type": "access",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "method": "GET",
+          "route": "/redirect",
+          "statusCode": 302,
+          "durationMs": 12.5,
+          "responseSizeBytes": 0,
+          "processId": 579,
+          "isPrimary": false,
+          "workerId": 2
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": [
+        {
+          "type": "access",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "method": "GET",
+          "route": null,
+          "statusCode": 404,
+          "durationMs": 12.5,
+          "responseSizeBytes": null,
+          "processId": 579,
+          "isPrimary": false,
+          "workerId": 2
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": [
+        {
+          "type": "access",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "method": "GET",
+          "route": "/failure",
+          "statusCode": 500,
+          "durationMs": 12.5,
+          "responseSizeBytes": 6,
+          "errorType": "AccessTestError",
+          "processId": 579,
+          "isPrimary": false,
+          "workerId": 2
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": [
+        {
+          "type": "access",
+          "timestamp": "2026-12-08T00:00:00.000Z",
+          "method": "GET",
+          "route": "/stream",
+          "statusCode": 200,
+          "durationMs": 12.5,
+          "responseSizeBytes": null,
+          "processId": 579,
+          "isPrimary": false,
+          "workerId": 2
+        }
+      ]
+    },
+    {
+      "id": "selected-out",
+      "hooks": [
+        "onRequest",
+        "onError",
+        "onSend",
+        "onResponse"
+      ],
+      "records": []
+    },
+    {
+      "id": "disabled",
+      "hooks": [],
+      "records": []
+    },
+    {
+      "id": "quiet",
+      "hooks": [],
+      "records": []
+    }
+  ]
+}
