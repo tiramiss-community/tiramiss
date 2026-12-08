@@ -1,0 +1,27 @@
+{
+  "baseline": "b485c4ecca",
+  "scope": "Multiple HTTP drain callbacks used by independent gallery and clip composition.",
+  "files": {
+    "packages/backend-next/src/composition/http-app-work.ts": {
+      "previousSha256": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e",
+      "currentSha256": "84a15972f303f1f70cc929e27500ac6a0701cbae8335397f9e6469e3fb847c29",
+      "patches": [
+        {
+          "offset": 137,
+          "previous": "const work = new WeakMap<Hono, () => Promise<void>>();\n",
+          "insert": "const work = new WeakMap<Hono, Array<() => Promise<void>>>();\n"
+        },
+        {
+          "offset": 281,
+          "previous": "\twork.set(app, idle);\n",
+          "insert": "\tconst callbacks = work.get(app) ?? [];\n\tcallbacks.push(idle);\n\twork.set(app, callbacks);\n"
+        },
+        {
+          "offset": 517,
+          "previous": "\tawait work.get(app)?.();\n",
+          "insert": "\tconst results = await Promise.allSettled((work.get(app) ?? []).map(idle => Promise.resolve().then(idle)));\n\tconst failure = results.find(result => result.status === 'rejected');\n\tif (failure) {\n\t\tthrow failure.reason;\n\t}\n"
+        }
+      ]
+    }
+  }
+}
