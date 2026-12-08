@@ -15,7 +15,7 @@ import { createChannelMuteCache } from '../../src/platform/channel-mute-cache.js
 import { WebSocket } from 'ws';
 import { In } from 'typeorm';
 import { Redis } from 'ioredis';
-import { createChannelMuteRuntime } from '../../src/composition/channel-mute.js';
+import { createChannelMuteRuntime, createChannelMuteHttp } from '../../src/composition/channel-mute.js';
 import { createChannelMuteStore } from '../../src/platform/database/channel-mute.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { createPostingStream } from '../../src/platform/posting-stream.js';
@@ -93,7 +93,7 @@ test('create refreshes shared cache and delete invalidates it; duplicate precede
 	expect((await request('create', { channelId: 'channel', expiresAt: 0 })).status).toBe(204);
 	await expect.poll(async () => (await resources.channelMuting.cache.get('alice'))?.has('channel')).toBe(true);
 	const key = 'kvcache:channelMutingChannels:alice';
-	expect(await resources.redis.get(key)).toBe('["channel"]');
+	await expect.poll(() => resources.redis.get(key)).toBe('["channel"]');
 	expect(await resources.redis.ttl(key)).toBeGreaterThan(1790);
 	expect((await (await request('create', { channelId: 'channel', expiresAt: 1 })).json()).error.code).toBe('ALREADY_MUTING_CHANNEL');
 	expect((await request('delete', { channelId: 'channel' })).status).toBe(204);
@@ -140,9 +140,9 @@ test('expiry removes strictly older rows, refreshes affected cache and reruns sa
 	const pinned = createPinnedChannelCache(resources.redis, createChannelMuteStore(resources.dataSource.manager).read, () => now);
 	try {
 		const service = createPinnedChannelMuteService(rows, { refresh: async (id: string) => {
-				await pinned.refresh(id);
-				refreshed++;
-			} }, now, { In });
+			await pinned.refresh(id);
+			refreshed++;
+		} }, now, { In });
 		await service.eraseExpiredMutings();
 		await expect.poll(() => refreshed).toBe(1);
 		expect((await rows.find()).map(row => row.id).sort()).toEqual(forkRows);
@@ -174,11 +174,11 @@ test('real Redis cold, warm, TTL and refresh behavior agree with literal upstrea
 	}) => void) | undefined;
 	const fork = createChannelMuteCache({ redis: resources.redis,
 		events: { register(value) {
-				handler = value.onInternal;
-				return () => {
-					handler = undefined;
-				};
-			} },
+			handler = value.onInternal;
+			return () => {
+				handler = undefined;
+			};
+		} },
 		read: async () => new Set(stored), now: () => clock, onError: () => { },
 	});
 	const pinned = createPinnedChannelCache(resources.redis, async () => new Set(stored), () => clock);
@@ -188,6 +188,8 @@ test('real Redis cold, warm, TTL and refresh behavior agree with literal upstrea
 		const cold = await cache.get('cacheuser');
 		const fetched = [...await cache.fetch('cacheuser')];
 		const ttl = await resources.redis.ttl('kvcache:channelMutingChannels:cacheuser');
+		expect(ttl).toBeGreaterThan(1790);
+		expect(ttl).toBeLessThanOrEqual(1800);
 		stored = new Set(['other']);
 		await resources.redis.set('kvcache:channelMutingChannels:cacheuser', '["redisother"]');
 		clock += 60000;
@@ -197,7 +199,7 @@ test('real Redis cold, warm, TTL and refresh behavior agree with literal upstrea
 		await cache.refresh('cacheuser');
 		const refreshed = [...(await cache.get('cacheuser'))!];
 		await cache.delete('cacheuser');
-		return { cold, fetched, ttl, equal, redis, refreshed, deleted: await cache.get('cacheuser') };
+		return { cold, fetched, equal, redis, refreshed, deleted: await cache.get('cacheuser') };
 	}
 
 	try {
@@ -205,7 +207,7 @@ test('real Redis cold, warm, TTL and refresh behavior agree with literal upstrea
 		stored = new Set(['channel']);
 		clock = 1700000000000;
 		expect(await observe(fork)).toEqual(source);
-		expect(source).toEqual({ cold: undefined, fetched: ['channel'], ttl: 1800, equal: ['channel'], redis: ['redisother'], refreshed: ['other'], deleted: undefined });
+		expect(source).toEqual({ cold: undefined, fetched: ['channel'], equal: ['channel'], redis: ['redisother'], refreshed: ['other'], deleted: undefined });
 		stored = new Set(['channel']);
 		handler?.({ type: 'muteChannel', body: { userId: 'cacheuser' } });
 		await expect.poll(async () => [...(await fork.get('cacheuser') ?? [])]).toEqual(['channel']);
@@ -315,4 +317,52 @@ test('a PostgreSQL DELETE failure after selection preserves rows and cache; a la
 	await resources.channelMuting.idle();
 	expect(await rows.count()).toBe(0);
 	expect([...(await resources.channelMuting.cache.get('alice'))!]).toEqual([]);
+});
+test('a future-expiry public POST saves its exact timestamp', async () => {
+	const expiresAt = Date.now() + 60000;
+	expect((await request('create', { channelId: 'channel', expiresAt })).status).toBe(204);
+	expect((await resources.dataSource.getRepository(MiChannelMuting).findOneByOrFail({ userId: 'alice', channelId: 'channel' })).expiresAt?.getTime()).toBe(expiresAt);
+	await expect.poll(() => resources.redis.get('kvcache:channelMutingChannels:alice')).toBe('["channel"]');
+	expect((await request('delete', { channelId: 'channel' })).status).toBe(204);
+	await expect.poll(() => resources.redis.get('kvcache:channelMutingChannels:alice')).toBeNull();
+});
+test('publication rejection is diagnostic after successful HTTP create and delete commits', async () => {
+	const store = createChannelMuteStore(resources.dataSource.manager);
+	const errors: unknown[] = [];
+	const cache = createChannelMuteCache({ redis: resources.redis, read: store.read, events: { register: () => () => { } }, onError: error => {
+		errors.push(error); 
+	} });
+	const channelMuting = createChannelMuteRuntime({
+		store, cache, id: database.config.id, onError: error => {
+			errors.push(error); 
+		},
+		publish: async () => {
+			throw new Error('injected publish failure'); 
+		},
+	});
+	const local = await listenHttp(createChannelMuteHttp({ dataSource: resources.dataSource, logger: resources.logger, channelMuting }), { port: 0 });
+	const localUrl = `http://127.0.0.1:${(local.address() as {
+		port: number;
+	}).port}`;
+
+	async function call(operation: string) {
+		return fetch(`${localUrl}/api/channels/mute/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', channelId: 'channel' }) });
+	}
+
+	try {
+		expect((await call('create')).status).toBe(204);
+		await channelMuting.idle();
+		expect(await resources.dataSource.getRepository(MiChannelMuting).count()).toBe(1);
+		expect(errors).toHaveLength(1);
+		await cache.fetch('alice');
+		expect((await call('delete')).status).toBe(204);
+		await channelMuting.idle();
+		expect(await resources.dataSource.getRepository(MiChannelMuting).count()).toBe(0);
+		expect(errors).toHaveLength(2);
+		expect(errors.every(error => error instanceof Error && error.message === 'injected publish failure')).toBe(true);
+	} finally {
+		await closeHttp(local);
+		await channelMuting.close();
+		await resources.redis.del('kvcache:channelMutingChannels:alice');
+	}
 });

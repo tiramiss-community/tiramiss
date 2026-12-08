@@ -7,7 +7,7 @@ import { createChannelMuteRuntime } from '../../src/composition/channel-mute.js'
 import { createChannelMuteCache } from '../../src/platform/channel-mute-cache.js';
 import { createAccessRequest } from '../../src/modules/access/public.js';
 import { createChannelMuting } from '../../src/modules/channel-mute/public.js';
-import { channelMuteEndpoint } from '../helpers/channel-mute-source.js';
+import { channelMuteEndpoint, createPinnedChannelCache } from '../helpers/channel-mute-source.js';
 const now = 1700000000000;
 const cases = [
 	{ name: 'indefinite', operation: 'create', input: { channelId: 'channel' }, exists: true, muted: false },
@@ -109,9 +109,9 @@ test('closing drains accepted expiry storage and detached refresh while erase it
 	const errors: unknown[] = [];
 	const cache = createChannelMuteCache({
 		redis: { get: async (key) => redisValues.get(key) ?? null, set: async (key, value) => {
-				redisValues.set(key, value);
-				return 'OK';
-			}, del: async (key) => Number(redisValues.delete(key)) },
+			redisValues.set(key, value);
+			return 'OK';
+		}, del: async (key) => Number(redisValues.delete(key)) },
 		read: async () => read, events: { register: () => () => { } }, onError: error => errors.push(error),
 	});
 	const runtime = createChannelMuteRuntime({
@@ -140,4 +140,39 @@ test('closing drains accepted expiry storage and detached refresh while erase it
 		releaseRead(new Set());
 		await runtime.close();
 	}
+});
+
+test('a delayed refresh can refill after invalidation as in the literal fixed cache', async () => {
+	async function observe(source: boolean) {
+		const stored = new Map<string, string>();
+		let release!: (value: Set<string>) => void;
+		const read = new Promise<Set<string>>(resolve => {
+			release = resolve; 
+		});
+		const redis = { get: async (key: string) => stored.get(key) ?? null, set: async (key: string, value: string) => {
+			stored.set(key, value); 
+		}, del: async (key: string) => {
+			stored.delete(key); 
+		} };
+		const cache = source ? createPinnedChannelCache(redis, async () => read, () => now) : createChannelMuteCache({ redis, read: async () => read, events: { register: () => () => {} }, onError: () => {}, now: () => now });
+		try {
+			const refresh = cache.refresh('alice');
+			await cache.delete('alice');
+			const invalidated = await cache.get('alice');
+			release(new Set(['old']));
+			await refresh;
+			return { invalidated, refilled: [...(await cache.get('alice'))!] };
+		} finally {
+			release(new Set());
+			if ('close' in cache) {
+				await cache.close();
+			} else {
+				cache.dispose();
+			}
+		}
+	}
+
+	const source = await observe(true);
+	expect(source).toEqual({ invalidated: undefined, refilled: ['old'] });
+	expect(await observe(false)).toEqual(source);
 });

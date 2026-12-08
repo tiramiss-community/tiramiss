@@ -33,7 +33,7 @@ node scripts/check-shipping.mjs --base 85aef2b879a6676dfca4f9bb036036814464a232
 
 Measured with Node 24.17.0, pnpm 12.9.1, PostgreSQL 18 and Redis 8. The initial normal-HTTP RED returned 404. Independent review found moved-response kind and accepted-expiry drain defects; dedicated regressions reproduced both before repair. An initial Ultracode launcher sandbox failure produced no review; the approved read-only-worker run is separate. The first CodeRabbit review covered only four tracked wiring files; it cannot certify the then-untracked implementation.
 
-Latest measured validation for implementation `5ee2600d44ecbc259e2afe4aa85e933617a6bfc4`: build/typecheck and upstream sync PASS; unit/stream 407 tests across 13 files PASS; real channel-mute/lifecycle 24 tests across two files PASS; changed-file lint/SPDX/locale PASS. No schema or migration changes.
+Latest measured validation for implementation `5ee2600d44ecbc259e2afe4aa85e933617a6bfc4`: build/typecheck and upstream sync PASS; channel-mute unit14 PASS plus the unchanged stream394 tests previously PASS; real channel-mute12 plus lifecycle14 tests PASS; changed-file lint/SPDX/locale PASS. No schema or migration changes. Follow-up tests add a real future-expiry POST and real-HTTP committed writes with an injected rejected publisher port.
 
 ## Remaining owners / source concern
 
@@ -41,6 +41,10 @@ Latest measured validation for implementation `5ee2600d44ecbc259e2afe4aa85e93361
 - #513: user-mute expiry prerequisite #417, actual system worker / five-minute scheduler / scheduler cleanup and process failure comparisons. This slice does not register a no-op scheduler.
 - #300: remaining follow/block/list/user/renote cache contracts and writer proofs. This slice proves only channel-muted material and its writer.
 - Fanout HTTP TL consumers are not claimed here; the current normal stream consumer is measured.
+- A delayed source refresh can refill after unmute invalidation; the literal source/fork regression preserves this known race ([UF-032](../../../backend-next/upstream-findings/packages/backend/src/core/ChannelMutingService.md#uf-032-a-refresh-started-before-unmute-can-refill-stale-material-after-invalidation)). Generation guards would add a guarantee beyond this source behavior.
+- The source single-DELETE ID list has a bind-parameter limit for very large backlogs; preserved as [UF-031](../../../backend-next/upstream-findings/packages/backend/src/core/ChannelMutingService.md#uf-031-expired-id-deletion-can-exceed-the-postgresql-bind-parameter-limit). The independent review observed generated query parameters, not a live backlog of that size.
 - Cold `get` treats persisted mutes as absent, so create may add duplicates and delete may report NOT_MUTING until cache population. Preserved and measured; [UF-030](../../../backend-next/upstream-findings/packages/backend/src/core/ChannelMutingService.md).
 
 Event publication and detached cache failures are recorded rather than becoming unhandled rejections after commit. This does not add replay, stronger delivery guarantees or product-release approval.
+
+Independent review disposition: Ultracode completed two read-only workers; moved-response/drain findings reproduced and repaired, source-parity limitations are UF-031/UF-032. CodeRabbit reviewed the 16 staged code/test/plan files and found three items: moved response fixed, real TTL comparison changed to a bounded independent assertion, stale refill retained only after literal-source comparison. CodeRabbit result persistence returned EROFS; review output completed. The final exact predecessor descriptor covers eight shared paths; targeted historic/projection tests51 PASS and all eight exact digests/unknown-drift probes PASS.
