@@ -19,7 +19,7 @@ import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { StreamFacts, StreamNote } from '../../modules/stream/public.js';
 
-export function createStreamingReader(manager: EntityManager, redis: Redis, logger: Logger, options: NoteMediaOptions, actorEmojis?: Pick<ActorEmojiCache, 'remote'>) {
+export function createStreamingReader(manager: EntityManager, redis: Redis, logger: Logger, options: NoteMediaOptions, actorEmojis?: Pick<ActorEmojiCache, 'remote'>, channelMuting?: { fetch(userId: string): Promise<Set<string>> }) {
 	const authenticate = createTokenAuthenticator(manager, logger);
 	const reader = createNoteReader(manager, redis, options, actorEmojis);
 	return {
@@ -53,13 +53,13 @@ export function createStreamingReader(manager: EntityManager, redis: Redis, logg
 				manager.getRepository(MiUserProfile).findOneByOrFail({ userId }),
 				manager.getRepository(MiFollowing).findBy({ followerId: userId }),
 				manager.getRepository(MiChannelFollowing).findBy({ followerId: userId }),
-				manager.getRepository(MiChannelMuting).findBy({ userId }),
+				channelMuting ? channelMuting.fetch(userId) : manager.getRepository(MiChannelMuting).findBy({ userId }).then(rows => new Set(rows.map(row => row.channelId))),
 				manager.getRepository(MiMuting).findBy({ muterId: userId }),
 				manager.getRepository(MiBlocking).findBy({ blockeeId: userId }),
 				manager.getRepository(MiRenoteMuting).findBy({ muterId: userId }),
 			]);
 			return { ...facts, following: new Map(following.map(f => [f.followeeId, { withReplies: f.withReplies }])),
-				followingChannels: new Set(channels.map(c => c.followeeId)), mutedChannels: new Set(mutedChannels.map(c => c.channelId)),
+				followingChannels: new Set(channels.map(c => c.followeeId)), mutedChannels,
 				mutedUsers: new Set(muted.map(m => m.muteeId)), blockingUsers: new Set(blocked.map(b => b.blockerId)),
 				renoteMutedUsers: new Set(renoteMuted.map(m => m.muteeId)), mutedInstances: new Set(profile.mutedInstances) };
 		},

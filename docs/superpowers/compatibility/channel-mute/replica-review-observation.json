@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "forkSnapshot": "683e1199ffe5270765c5611f668f9c0da08432a9",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sourceInspection": {
+    "factory": "packages/backend/src/postgres.ts:262-299 (replication without defaultMode)",
+    "repository": "packages/backend/src/models/RepositoryModule.ts:433-437 (MiChannelMuting ordinary repository extended with miRepository)",
+    "extension": "packages/backend/src/models/_.ts:89-97 (insertOne only)",
+    "cacheFetcher": "packages/backend/src/core/ChannelMutingService.ts:32-41 (ordinary find)",
+    "typeormPin": "packages/backend/package.json:141 (1.1.1)"
+  },
+  "measuredRunnerProbe": {
+    "node": "24.17.0",
+    "typeorm": "1.1.1",
+    "isReplicated": true,
+    "defaultRead": "slave",
+    "actualSelectRunner": "slave",
+    "databaseConnectionOpened": false
+  },
+  "reproduce": {
+    "cwd": "packages/backend-next",
+    "command": "node --input-type=module",
+    "source": "import { DataSource, SelectQueryBuilder } from 'typeorm';\nconst source = new DataSource({ type: 'postgres', replication: { master: { host: '127.0.0.1', database: 'unused' }, slaves: [{ host: '127.0.0.1', database: 'unused' }] } });\nconst query = new SelectQueryBuilder(source);\nconst runner = query.obtainQueryRunner();\nconsole.log({ isReplicated: source.driver.isReplicated, defaultRead: source.defaultReplicationModeForReads(), actualSelectRunner: runner.getReplicationMode(), databaseConnectionOpened: false });\nawait runner.release();\n"
+  },
+  "inference": "A stale replica result can populate the measured 30-minute Redis channel-mute cache after a primary write. This combined channel flow was not measured with a paused live standby.",
+  "decision": "Preserve pinned ordinary Repository routing; primary forcing would add a different freshness contract."
+}

@@ -1526,6 +1526,48 @@
     }
   ],
   "overrides": {
+    "api:channels/mute/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel-mute/public.ts",
+        "packages/backend-next/src/composition/channel-mute.ts",
+        "packages/backend-next/src/platform/database/channel-mute.ts",
+        "packages/backend-next/src/platform/channel-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel-mute.test.ts",
+        "packages/backend-next/test/integration/channel-mute.test.ts",
+        "packages/backend-next/test/helpers/channel-mute-source.ts",
+        "docs/superpowers/compatibility/channel-mute/README.md"
+      ],
+      "evidenceRevision": "5ee2600d44ecbc259e2afe4aa85e933617a6bfc4",
+      "note": "#504 finite create/delete + channel-only cache/normal WS + narrow strict-expiry storage slice; fixed-source endpoint/cache/expiry comparisons and real HTTP/PG/Redis including failures. Packed mute list (#502/#504), user relation caches (#300), actual system worker/scheduler (#513), and parent domains remain unfinished. See docs/superpowers/compatibility/channel-mute/README.md."
+    },
+    "api:channels/mute/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel-mute/public.ts",
+        "packages/backend-next/src/composition/channel-mute.ts",
+        "packages/backend-next/src/platform/database/channel-mute.ts",
+        "packages/backend-next/src/platform/channel-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel-mute.test.ts",
+        "packages/backend-next/test/integration/channel-mute.test.ts",
+        "packages/backend-next/test/helpers/channel-mute-source.ts",
+        "docs/superpowers/compatibility/channel-mute/README.md"
+      ],
+      "evidenceRevision": "5ee2600d44ecbc259e2afe4aa85e933617a6bfc4",
+      "note": "#504 finite create/delete + channel-only cache/normal WS + narrow strict-expiry storage slice; fixed-source endpoint/cache/expiry comparisons and real HTTP/PG/Redis including failures. Packed mute list (#502/#504), user relation caches (#300), actual system worker/scheduler (#513), and parent domains remain unfinished. See docs/superpowers/compatibility/channel-mute/README.md."
+    },
     "http:packages/backend/src/server/api/ApiServerService.ts:179": {
       "status": "partial",
       "implementation": [
