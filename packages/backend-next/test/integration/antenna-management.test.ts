@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { MiAccessToken, MiAntenna, MiMeta, MiUser, MiUserList, MiUserProfile } from 'backend-upstream/entities';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { MiAccessToken, MiAntenna, MiMeta, MiRole, MiRoleAssignment, MiUser, MiUserList, MiUserProfile } from 'backend-upstream/entities';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
@@ -88,6 +88,9 @@ for (const expected of observations.cases) {
 		} else {
 			expect(response.status, JSON.stringify(body)).toBe(item.operation === 'delete' ? 204 : 200);
 			if ('result' in expected) {
+				for (const packed of Array.isArray(body) ? body : [body]) {
+					expect(packed.createdAt).toBe(new Date(createIdCodec(database.config.id).createdAtFromId(packed.id)).toISOString());
+				}
 				expect(normalize(body)).toEqual(expected.result);
 			}
 		}
@@ -140,10 +143,17 @@ test('unavailable table returns ordinary HTTP failures without changing saved ro
 	expect(await repo.find()).toEqual(before);
 });
 
-test('publication failure keeps committed creation/update/delete successful and drains diagnostics', async () => {
-	const failedApp = createBackendHttpApp({ ...resources, publishInternalEvent: async () => {
- throw Error('publisher unavailable'); 
-} }, database.config);
+test('publication failure keeps committed changes successful and drain waits for all diagnostics', async () => {
+	let release!: () => void;
+	const gate = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const publish = vi.fn(async (_type: string, _body: object) => {
+		await gate;
+		throw Error('publisher unavailable');
+	});
+	const log = vi.fn();
+	const failedApp = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error: log }, publishInternalEvent: publish }, database.config);
 	await resources.dataSource.getRepository(MiAntenna).createQueryBuilder().delete().execute();
 	const call = (operation: string, body: object) => failedApp.request(`/api/antennas/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', ...body }) });
 	const created = await call('create', input);
@@ -152,12 +162,27 @@ test('publication failure keeps committed creation/update/delete successful and 
 	expect((await call('update', { antennaId: id, name: 'saved' })).status).toBe(200);
 	expect((await resources.dataSource.getRepository(MiAntenna).findOneByOrFail({ id })).name).toBe('saved');
 	expect((await call('delete', { antennaId: id })).status).toBe(204);
-	await drainHttpAppWork(failedApp);
+	expect(publish.mock.calls.map(([type]) => type)).toEqual(['antennaCreated', 'antennaUpdated', 'antennaDeleted']);
+	let drained = false;
+	const draining = drainHttpAppWork(failedApp).then(() => {
+		drained = true;
+	});
+	await new Promise(resolve => setImmediate(resolve));
+	expect(drained).toBe(false);
+	expect(log).not.toHaveBeenCalled();
+	release();
+	await draining;
+	expect(log).toHaveBeenCalledTimes(3);
+	for (const call of log.mock.calls) {
+		expect(call).toEqual(['antenna.publish-failed', { error: expect.objectContaining({ message: 'publisher unavailable' }) }]);
+	}
 	expect(await resources.dataSource.getRepository(MiAntenna).count()).toBe(0);
 });
 
 test('two normal HTTP child processes apply create/update/delete before matching subsequent posts', async () => {
 	await resources.dataSource.getRepository(MiAntenna).createQueryBuilder().delete().execute();
+	const warmId = createIdCodec(database.config.id).newId();
+	await resources.dataSource.getRepository(MiAntenna).insert({ id: warmId, userId: 'alice', name: 'warm barrier', src: 'all', keywords: [['barrier']], withReplies: false, withFile: false, lastUsedAt: new Date() });
 	const portA = await freePort();
 	const portB = await freePort();
 	const configA = await configuration({ ...database.config, http: { port: portA } });
@@ -173,8 +198,10 @@ test('two normal HTTP child processes apply create/update/delete before matching
 	};
 	try {
 		await Promise.all([childA.ready, childB.ready]);
-		await post(hostA, 'warm A');
-		await post(hostB, 'warm B');
+		for (const host of [hostA, hostB]) {
+			const warm = await post(host, 'barrier warm');
+			await expect.poll(() => resources.redis.lrange(`list:antennaTimeline:${warmId}`, 0, -1)).toContain(warm);
+		}
 		const response = await request('create', input, 'alicetoken123456', hostA);
 		expect(response.status, await response.clone().text()).toBe(200);
 		const { id } = await response.json();
@@ -192,9 +219,13 @@ test('two normal HTTP child processes apply create/update/delete before matching
 			second = await post(hostB, 'changed matching');
 			return (await resources.redis.lrange(timeline, 0, -1)).includes(second);
 		}, { timeout: 10000 }).toBe(true);
-		const rejected = await post(hostB, 'hello no longer matches');
-		await drainHttpAppWork(app);
-		expect(await resources.redis.lrange(timeline, 0, -1)).not.toContain(rejected);
+		const rejected = await post(hostB, 'hello barrier no longer matches');
+		// Both antenna timeline writes share one Redis batch; the barrier hit
+		// therefore completes this note's matching batch before the negative check.
+		await expect.poll(() => resources.redis.lrange(`list:antennaTimeline:${warmId}`, 0, -1)).toContain(rejected);
+		expect((await request('delete', { antennaId: id }, 'alicetoken123456', hostA)).status).toBe(204);
+		// Same publisher/subscriber order: sentinel creation follows deletion, so a
+		// sentinel hit proves the consumer has passed the deletion event.
 		const sentinelResponse = await request('create', { ...input, name: 'sentinel', keywords: [['changed']] }, 'alicetoken123456', hostA);
 		const sentinel = await sentinelResponse.json();
 		expect(sentinelResponse.status).toBe(200);
@@ -202,10 +233,15 @@ test('two normal HTTP child processes apply create/update/delete before matching
 			const probe = await post(hostB, 'changed sentinel');
 			return (await resources.redis.lrange(`list:antennaTimeline:${sentinel.id}`, 0, -1)).includes(probe);
 		}, { timeout: 10000 }).toBe(true);
-		expect((await request('delete', { antennaId: id }, 'alicetoken123456', hostA)).status).toBe(204);
 		const afterDelete = await post(hostB, 'changed after deletion');
 		await expect.poll(() => resources.redis.lrange(`list:antennaTimeline:${sentinel.id}`, 0, -1)).toContain(afterDelete);
-		expect(await resources.redis.lrange(timeline, 0, -1)).not.toContain(afterDelete);
+		// The child owns accepted post-save work; its zero exit drains every
+		// timeline write before either negative assertion.
+		childB.child.kill('SIGTERM');
+		expect((await childB.exit).code, childB.output()).toBe(0);
+		const completedTimeline = await resources.redis.lrange(timeline, 0, -1);
+		expect(completedTimeline).not.toContain(rejected);
+		expect(completedTimeline).not.toContain(afterDelete);
 	} finally {
 		childA.child.kill('SIGTERM'); childB.child.kill('SIGTERM');
 		expect((await childA.exit).code, childA.output()).toBe(0);
@@ -213,3 +249,37 @@ test('two normal HTTP child processes apply create/update/delete before matching
 		await configA.close(); await configB.close();
 	}
 }, 60000);
+
+test('assigned Role quota applies, and expiry during a blocked count cannot preserve its allowance', async () => {
+	const manager = resources.dataSource.manager;
+	await manager.getRepository(MiAntenna).createQueryBuilder().delete().execute();
+	await manager.getRepository(MiMeta).update('singleton', { policies: { antennaLimit: 0 } as never });
+	await manager.getRepository(MiRole).insert({ id: 'antennarole', name: 'allow antenna', description: '', updatedAt: new Date(), lastUsedAt: new Date(), policies: { antennaLimit: { useDefault: false, priority: 1, value: 1 } } as never });
+	await manager.getRepository(MiRoleAssignment).insert({ id: 'antennaassignment', userId: 'alice', roleId: 'antennarole', expiresAt: new Date(Date.now() + 60000) });
+	const runner = resources.dataSource.createQueryRunner();
+	let pending: Promise<Response> | undefined;
+	try {
+		expect((await request('create', input)).status).toBe(200);
+		await manager.getRepository(MiAntenna).createQueryBuilder().delete().execute();
+		await runner.startTransaction();
+		await runner.query('LOCK TABLE antenna IN ACCESS EXCLUSIVE MODE');
+		pending = request('create', input);
+		await expect.poll(async () => {
+			const waiting = await manager.query("SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%antenna%' AND pid <> pg_backend_pid()");
+			return waiting.length;
+		}).toBeGreaterThan(0);
+		await manager.getRepository(MiRoleAssignment).update('antennaassignment', { expiresAt: new Date(Date.now() - 1) });
+		await runner.commitTransaction();
+		const response = await pending;
+		expect((await response.json()).error.code).toBe('TOO_MANY_ANTENNAS');
+		expect(await manager.getRepository(MiAntenna).count()).toBe(0);
+	} finally {
+		if (runner.isTransactionActive) {
+			await runner.rollbackTransaction();
+		}
+		await pending;
+		await runner.release();
+		await manager.getRepository(MiRole).delete('antennarole');
+		await manager.getRepository(MiMeta).update('singleton', { policies: {} });
+	}
+});

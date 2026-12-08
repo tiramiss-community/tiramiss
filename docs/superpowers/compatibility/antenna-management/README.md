@@ -1,11 +1,11 @@
 # アンテナ管理 #314
 
-固定本家 `8e07cf085adf7009583d234a208e30436f020e26`、fork 基準 `85aef2b879`。
+固定本家 `8e07cf085adf7009583d234a208e30436f020e26`、fork 基準 `85aef2b879a6676dfca4f9bb036036814464a232`。
 通常 HTTP の `antennas/create/update/delete/show/list`、所有者制限、Role の antennaLimit、keyword と参照 list の検証、既定値と描画を実装した。新たな appender・producer・購読基盤は追加していない。
 
 `source-probe.mjs` は固定 Git オブジェクトの5 endpoint の callback / meta / paramDef と AntennaEntityService.pack を実行し、37入力の応答・エラー・保存結果・internalイベントを `observations.json` に記録する。Repository・Role・publisher・ID/時刻は明示した double。IDの日時解析と本家全HTTPサーバー/PGの実行比較は含まない。insert既定値は同期Entityに合わせ、実PG検証でも確認する。
 
-新実装の単体40件と通常composition27件、実HTTP/PG36件を確認。後者は32入力の保存・応答比較、認証/認可/移行制限、DB障害、publish失敗後の確定結果、および別々の通常HTTP子プロセス2個でアンテナ作成→更新→削除と次投稿のRedis timeline照合まで含む。生成IDと更新時刻は実時刻を検証してから比較用固定値へ正規化する。既存メモリ一覧・pub/subの非同期・cold fetch競合・再購読動作は維持する。通知送信失敗は診断してdrainし、保存済操作の成功応答を失敗へ変えない。
+新実装の単体41件と通常composition27件、既存producer/lifecycle回帰を合わせた単体223件、実HTTP/PG61件（管理37件と既存producer24件）を確認。後者は32入力の保存・応答比較、認証/認可/移行制限、割当Roleによる上限変更とcount待機中の期限切れ、DB障害、publish失敗後の確定結果・未完了drain・3種の診断、および別々の通常HTTP子プロセス2個でアンテナ作成→更新→削除と次投稿のRedis timeline照合まで含む。応答createdAtが応答IDの復号結果と一致することを各描画で確認し、生成IDと更新時刻は実時刻を検証してから比較用固定値へ正規化する。Role判定はfacts取得後、作成/更新時刻は保存直前に取得する。2子processのwarm-upは既存barrierアンテナへの投稿照合で完了を確認し、否定検査は投稿を受理した子processの正常終了・post-save drain後に行う。既存メモリ一覧・pub/subの非同期・cold fetch競合・再購読動作は維持する。通知送信失敗は診断してdrainし、保存済操作の成功応答を失敗へ変えない。
 
 ```sh
 node docs/superpowers/compatibility/antenna-management/source-probe.mjs --check

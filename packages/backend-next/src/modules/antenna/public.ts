@@ -28,7 +28,7 @@ export interface AntennaRow extends AntennaSettings {
 export type AntennaOperation = 'create' | 'update' | 'delete' | 'show' | 'list';
 export interface AntennaPorts {
 	readActor(id: string): Promise<AccessFacts & { movedToUri: string | null }>;
-	readLimit(id: string, now: number): Promise<number>;
+	readLimit(id: string): Promise<number>;
 	count(userId: string): Promise<number>;
 	find(id: string, userId?: string): Promise<AntennaRow | null>;
 	list(userId: string): Promise<AntennaRow[]>;
@@ -38,6 +38,7 @@ export interface AntennaPorts {
 	delete(id: string): Promise<void>;
 	publish(type: 'antennaCreated' | 'antennaUpdated' | 'antennaDeleted', row: AntennaRow): void;
 	newId(now: number): string;
+	now(): number;
 	createdAtFromId(id: string): number;
 }
 export class AntennaError extends Error {
@@ -75,7 +76,7 @@ export function renderAntenna(row: AntennaRow, createdAtFromId: AntennaPorts['cr
 export function createAntennaManagement(ports: AntennaPorts) {
 	const pack = (row: AntennaRow) => renderAntenna(row, ports.createdAtFromId);
 	return {
-		async execute(operation: AntennaOperation, access: AccessRequest, raw: unknown, now: number) {
+		async execute(operation: AntennaOperation, access: AccessRequest, raw: unknown) {
 			const actor = requireCredential(access.credential);
 			const facts = await ports.readActor(actor.userId);
 			if (facts.isSuspended) {
@@ -94,7 +95,7 @@ export function createAntennaManagement(ports: AntennaPorts) {
 				if (emptyKeywords(ps.keywords, ps.excludeKeywords)) {
 					throw new AntennaError('EMPTY_KEYWORD', '53ee222e-1ddd-4f9a-92e5-9fb82ddb463a', 'Either keywords or excludeKeywords is required.');
 				}
-				if (await ports.count(actor.userId) >= await ports.readLimit(actor.userId, now)) {
+				if (await ports.count(actor.userId) >= await ports.readLimit(actor.userId)) {
 					throw new AntennaError('TOO_MANY_ANTENNAS', 'faf47050-e8b5-438c-913c-db2b1576fde4', 'You cannot create antenna any more.');
 				}
 				let userListId: string | null = null;
@@ -104,6 +105,7 @@ export function createAntennaManagement(ports: AntennaPorts) {
 					}
 					userListId = ps.userListId;
 				}
+				const now = ports.now();
 				const row = await ports.insert({ ...settingsFrom(ps), name: ps.name, src: ps.src, keywords: ps.keywords, excludeKeywords: ps.excludeKeywords, users: ps.users, caseSensitive: ps.caseSensitive, withReplies: ps.withReplies, withFile: ps.withFile, id: ports.newId(now), userId: actor.userId, userListId, lastUsedAt: new Date(now) });
 				ports.publish('antennaCreated', row);
 				return pack(row);
@@ -134,7 +136,7 @@ export function createAntennaManagement(ports: AntennaPorts) {
 				userListId = change.userListId;
 			}
 			const settings = settingsFrom(change);
-			await ports.update(row.id, { ...settings, ...(change.userListId === undefined ? {} : { userListId }), isActive: true, lastUsedAt: new Date(now) });
+			await ports.update(row.id, { ...settings, ...(change.userListId === undefined ? {} : { userListId }), isActive: true, lastUsedAt: new Date(ports.now()) });
 			const updated = await ports.find(row.id);
 			if (!updated) {
 				throw Error('Antenna disappeared after update');

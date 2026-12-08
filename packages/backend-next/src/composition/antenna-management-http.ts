@@ -18,14 +18,14 @@ export function createAntennaManagementHttp(resources: Pick<RuntimeResources, 'd
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
 	const application = createAntennaManagement({
-		...createAntennaManagementStore(manager), ...ids,
+		...createAntennaManagementStore(manager), ...ids, now: Date.now,
 		async readActor(id) {
 			const user = await manager.getRepository(MiUser).findOneByOrFail({ id });
 			return { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false, movedToUri: user.movedToUri };
 		},
-		async readLimit(userId, now) {
+		async readLimit(userId) {
 			const facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);
-			return evaluatePolicies({ userId, roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, now), basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).antennaLimit;
+			return evaluatePolicies({ userId, roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now()), basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).antennaLimit;
 		},
 		publish(type, row) {
 			const work = Promise.resolve().then(() => resources.publishInternalEvent(type, row)).catch(error => {
@@ -43,7 +43,7 @@ export function createAntennaManagementHttp(resources: Pick<RuntimeResources, 'd
 			endpoints: (['create', 'update', 'delete', 'show', 'list'] as const).map(operation => ({
 				name: `antennas/${operation}`,
 				access: { requireCredential: true, kind: `${operation === 'show' || operation === 'list' ? 'read' : 'write'}:account` },
-				handle: (access, input) => application.execute(operation, access, input, Date.now()),
+				handle: (access, input) => application.execute(operation, access, input),
 				errors: error => error instanceof AntennaError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' : 'client' } : undefined,
 			})),
 		}),

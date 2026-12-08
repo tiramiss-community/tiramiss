@@ -16,21 +16,21 @@ function setup() {
 		readLimit: async () => 5, count: async () => 0,
 		find: vi.fn<AntennaPorts['find']>(async () => null), list: async () => [], listOwned: async () => false,
 		insert: vi.fn<AntennaPorts['insert']>(), update: vi.fn(), delete: vi.fn(), publish: vi.fn(),
-		newId: () => 'new', createdAtFromId: () => 1700000000000,
+		now: () => 1700000000000, newId: () => 'new', createdAtFromId: () => 1700000000000,
 	};
 	return { ports, app: createAntennaManagement(ports) };
 }
 
 test('empty keywords fail before role limit and persistence', async () => {
 	const { ports, app } = setup();
-	await expect(app.execute('create', access(), { ...input, keywords: [] }, 1700000000000)).rejects.toMatchObject({ code: 'EMPTY_KEYWORD', id: '53ee222e-1ddd-4f9a-92e5-9fb82ddb463a' });
+	await expect(app.execute('create', access(), { ...input, keywords: [] })).rejects.toMatchObject({ code: 'EMPTY_KEYWORD', id: '53ee222e-1ddd-4f9a-92e5-9fb82ddb463a' });
 	expect(ports.insert).not.toHaveBeenCalled();
 });
 
 test('role limit fails before missing list and persistence', async () => {
 	const { ports, app } = setup();
 	ports.readLimit = async () => 0;
-	await expect(app.execute('create', access(), { ...input, src: 'list', userListId: 'missing' }, 1700000000000)).rejects.toMatchObject({ code: 'TOO_MANY_ANTENNAS' });
+	await expect(app.execute('create', access(), { ...input, src: 'list', userListId: 'missing' })).rejects.toMatchObject({ code: 'TOO_MANY_ANTENNAS' });
 	expect(ports.insert).not.toHaveBeenCalled();
 });
 
@@ -38,9 +38,9 @@ test('moved account cannot create or update but may delete/read', async () => {
 	const { ports, app } = setup();
 	ports.readActor = async () => ({ isSuspended: false, isModerator: false, isAdministrator: false, movedToUri: 'https://elsewhere.test/user' });
 	for (const operation of ['create', 'update'] as const) {
-		await expect(app.execute(operation, access(), {}, 1700000000000)).rejects.toMatchObject({ code: 'YOUR_ACCOUNT_MOVED' });
+		await expect(app.execute(operation, access(), {})).rejects.toMatchObject({ code: 'YOUR_ACCOUNT_MOVED' });
 	}
-	await expect(app.execute('delete', access(), { antennaId: 'missing' }, 1700000000000)).rejects.toMatchObject({ code: 'NO_SUCH_ANTENNA', id: 'b34dcf9d-348f-44bb-99d0-6c9314cfe2df' });
+	await expect(app.execute('delete', access(), { antennaId: 'missing' })).rejects.toMatchObject({ code: 'NO_SUCH_ANTENNA', id: 'b34dcf9d-348f-44bb-99d0-6c9314cfe2df' });
 });
 
 import corpus from '../../../../../docs/superpowers/compatibility/antenna-management/corpus.json' with { type: 'json' };
@@ -78,11 +78,11 @@ for (const expected of observations.cases) {
 			delete: async id => {
 				failure('delete'); rows = rows.filter(row => row.id !== id);
 			},
-			publish: (type, row) => events.push({ type, row }), newId: () => corpus.newId, createdAtFromId: () => corpus.now,
+			publish: (type, row) => events.push({ type, row }), now: () => corpus.now, newId: () => corpus.newId, createdAtFromId: () => corpus.now,
 		});
 		let result, error;
 		try {
-			result = await app.execute(item.operation as AntennaOperation, access(), structuredClone(item.input), corpus.now);
+			result = await app.execute(item.operation as AntennaOperation, access(), structuredClone(item.input));
 		} catch (caught) {
 			const e = caught as Error & { code?: string; id?: string };
 			error = e instanceof InputInvalid ? { code: 'INVALID_PARAM' } : e.code ? { code: e.code, id: e.id } : { message: e.message };
@@ -90,3 +90,23 @@ for (const expected of observations.cases) {
 		expect(JSON.parse(JSON.stringify({ id: item.id, result, error, rows, events }))).toEqual(expected);
 	});
 }
+
+test('creation and update sample their write clock after awaited validation', async () => {
+	const { ports, app } = setup();
+	let now = 1700000000000;
+	ports.now = () => now;
+	ports.listOwned = async () => {
+		now += 1000;
+		return true;
+	};
+	const row: AntennaRow = { ...input, src: 'list', id: 'new', userId: 'alice', userListId: 'owned', lastUsedAt: new Date(now), isActive: true, localOnly: false, excludeBots: false, excludeNotesInSensitiveChannel: false };
+	ports.insert.mockImplementation(async inserted => {
+		expect(inserted.lastUsedAt.getTime()).toBe(now);
+		return { ...row, ...inserted };
+	});
+	await app.execute('create', access(), { ...input, src: 'list', userListId: 'owned' });
+	expect(ports.insert.mock.calls[0][0].lastUsedAt.getTime()).toBe(1700000001000);
+	ports.find.mockResolvedValue(row);
+	await app.execute('update', access(), { antennaId: 'new', userListId: 'owned' });
+	expect(ports.update).toHaveBeenCalledWith('new', expect.objectContaining({ lastUsedAt: new Date(1700000002000) }));
+});
