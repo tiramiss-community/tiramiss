@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/process-errors.test.ts test/unit/logger.test.ts test/unit/supervisor.test.ts test/unit/log-output.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-578-dec8/packages/backend-next
+
+
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Start at  14:01:43
+   Duration  799ms (import 42%, tests 28%, transform 26%, worker 4%)
+
+    Isolate  4 workers spawned · ~92ms startup each (spawn + environment, per file)
+             at least ~277ms faster with isolate: false — reuses workers across files instead of one per file
+

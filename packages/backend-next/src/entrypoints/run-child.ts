@@ -6,6 +6,7 @@ import { loadConfig } from '../config/load-config.js';
 import { createLogger } from '../platform/logger.js';
 import { logBootDiagnostics } from '../platform/boot-diagnostics.js';
 import { flushLogOutput } from '../platform/log-output.js';
+import { installProcessErrorHandlers } from '../platform/process-errors.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RunningProcess } from '../processes/lifecycle.js';
 import type { ProcessRole } from '../processes/protocol.js';
@@ -15,6 +16,7 @@ export async function runChild(
 	start: (config: RuntimeConfig) => Promise<RunningProcess>,
 ): Promise<void> {
 	const logger = createLogger(role);
+	const removeProcessErrorHandlers = installProcessErrorHandlers(logger);
 	let running: RunningProcess | undefined;
 	let stopping = false;
 	let failed = false;
@@ -54,6 +56,7 @@ export async function runChild(
 		process.off('SIGTERM', onSignal);
 		process.off('SIGINT', onSignal);
 		process.off('disconnect', onDisconnect);
+		removeProcessErrorHandlers();
 		if (process.connected) {
 			process.disconnect?.();
 		}

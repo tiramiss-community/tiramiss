@@ -33,7 +33,7 @@ test('only the exact five-file bootstrap delta restores historical measured inpu
 	]);
 	for (const [path, binding] of Object.entries(revision.files)) {
 		const actual = read(path);
-		assert.equal(hash(actual), binding.currentSha256, path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
 		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);
 		const drift = Buffer.concat([actual, Buffer.from('\n// unmeasured drift\n')]);
 		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);

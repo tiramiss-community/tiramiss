@@ -1,0 +1,72 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "source": {
+    "path": "packages/backend/src/boot/process-error-handler.ts",
+    "sha256": "3d6f0f11f2454086cfecb75a1f003c4586707f140ce37db769ab03a06132e25c"
+  },
+  "scope": "Actual fixed source with EventEmitter and logger double; no server or raw Error serialization",
+  "cases": [
+    {
+      "quiet": false,
+      "loggerThrows": false,
+      "rejectionListeners": 1,
+      "exceptionListeners": 1,
+      "writes": [
+        {
+          "level": "error",
+          "event": "process.unhandled_rejection",
+          "originalError": true
+        },
+        {
+          "level": "error",
+          "event": "process.uncaught_exception",
+          "originalError": true
+        }
+      ]
+    },
+    {
+      "quiet": false,
+      "loggerThrows": true,
+      "rejectionListeners": 1,
+      "exceptionListeners": 1,
+      "writes": [
+        {
+          "level": "error",
+          "event": "process.unhandled_rejection",
+          "originalError": true
+        },
+        {
+          "level": "error",
+          "event": "process.uncaught_exception",
+          "originalError": true
+        }
+      ]
+    },
+    {
+      "quiet": true,
+      "loggerThrows": false,
+      "rejectionListeners": 0,
+      "exceptionListeners": 1,
+      "writes": [
+        {
+          "level": "error",
+          "event": "process.uncaught_exception",
+          "originalError": true
+        }
+      ]
+    },
+    {
+      "quiet": true,
+      "loggerThrows": true,
+      "rejectionListeners": 0,
+      "exceptionListeners": 1,
+      "writes": [
+        {
+          "level": "error",
+          "event": "process.uncaught_exception",
+          "originalError": true
+        }
+      ]
+    }
+  ]
+}

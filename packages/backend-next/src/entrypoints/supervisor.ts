@@ -8,7 +8,9 @@ import { runSupervisor } from '../processes/supervisor.js';
 import { createLogger } from '../platform/logger.js';
 import { logBootDiagnostics } from '../platform/boot-diagnostics.js';
 import { flushLogOutput } from '../platform/log-output.js';
+import { installProcessErrorHandlers } from '../platform/process-errors.js';
 const logger = createLogger('supervisor');
+const removeProcessErrorHandlers = installProcessErrorHandlers(logger);
 let flushTimeoutMs = 30000;
 try {
 	const config = await loadConfig();
@@ -32,6 +34,7 @@ try {
 	await flushLogOutput(flushTimeoutMs);
 	process.exitCode = 1;
 }
+removeProcessErrorHandlers();
 if (process.connected) {
 	process.disconnect?.();
 }
