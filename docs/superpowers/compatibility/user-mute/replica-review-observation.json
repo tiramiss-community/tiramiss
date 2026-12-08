@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "forkSnapshot": "21a993c6605d30a550c66848d48959b90d10f3c4",
+  "node": "v24.20.0",
+  "typeorm": "1.1.1",
+  "sourceInspection": [
+    "CacheService userMutings and renoteMutings cache fetchers use ordinary Repository.find",
+    "RepositoryModule mutings/renoteMutings repositories use the same miRepository extension (insertOne only)",
+    "postgres replication does not override the default read mode"
+  ],
+  "measuredRunnerProbe": {
+    "isReplicated": true,
+    "defaultRead": "slave",
+    "actualSelectRunner": "slave",
+    "databaseConnectionOpened": false
+  },
+  "inference": "A stale replica result can populate the measured 30-minute mute cache after a primary write. No paused live standby/mute flow was measured.",
+  "decision": "Preserve pinned ordinary Repository routing; primary forcing would change the freshness contract.",
+  "reproduce": {
+    "cwd": "packages/backend-next",
+    "command": "node --input-type=module",
+    "source": "import { DataSource, SelectQueryBuilder } from 'typeorm';\nconst source = new DataSource({ type: 'postgres', replication: { master: { host: '127.0.0.1', database: 'unused' }, slaves: [{ host: '127.0.0.1', database: 'unused' }] } });\nconst runner = new SelectQueryBuilder(source).obtainQueryRunner();\nconsole.log({ isReplicated: source.driver.isReplicated, defaultRead: source.defaultReplicationModeForReads(), actualSelectRunner: runner.getReplicationMode(), databaseConnectionOpened: false });\nawait runner.release();\n"
+  }
+}

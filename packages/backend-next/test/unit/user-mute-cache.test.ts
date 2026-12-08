@@ -108,3 +108,28 @@ test('literal cache and new cache both update memory before a failed Redis write
 		}
 	}
 });
+
+test('literal upstream and new cache preserve an older refresh completing after the unmute refresh', async () => {
+	async function run(source: boolean) {
+		let release!: (value: Set<string>) => void;
+		const delayed = new Promise<Set<string>>(resolve => { release = resolve; });
+		let reads = 0;
+		const read = async () => ++reads === 1 ? delayed : new Set<string>();
+		const values = new Map<string, string>();
+		const redis = { get: async (key: string) => values.get(key) ?? null, set: async (key: string, value: string) => { values.set(key, value); }, del: async (key: string) => { values.delete(key); } };
+		const cache = source ? createPinnedChannelCache(redis, read, () => 0) : createUserMuteCache({ redis, namespace: 'userMutings', read, now: () => 0 });
+		try {
+			const stale = cache.refresh('alice');
+			await cache.refresh('alice');
+			expect([...(await cache.fetch('alice'))]).toEqual([]);
+			release(new Set(['bob']));
+			await stale;
+			return { memory: [...(await cache.fetch('alice'))], redis: [...values.values()] };
+		} finally {
+			if ('dispose' in cache) { cache.dispose(); } else { await cache.close(); }
+		}
+	}
+	const source = await run(true);
+	expect(source).toEqual({ memory: ['bob'], redis: ['["bob"]'] });
+	expect(await run(false)).toEqual(source);
+});
