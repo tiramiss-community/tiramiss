@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createUserMuteHttp } from './user-mute.js';
 import { createChannelMuteHttp } from './channel-mute.js';
 import { Hono } from 'hono';
 import { createBrowserControlApi } from '../http/browser-control-api.js';
@@ -112,6 +113,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', announcements.app)
 		.route('/', createUserRelationHttp(resources))
 		.route('/', createChannelMuteHttp(resources))
+		.route('/', createUserMuteHttp(resources))
 		.route('/', createDriveFilesHttp(resources, config))
 		.route('/', fileMutations.app)
 		.route('/', pages.app)

@@ -16,7 +16,7 @@ export async function openPostingWebSocket(server: Server, resources: RuntimeRes
 	const reversi = createReversiSetupStream(resources, config);
 	const streaming = await openStreamingServer(server, {
 		redis: { ...config.redisForPubsub, connectTimeout: config.processes.startupTimeoutMs }, selfUrl: config.url,
-		ports: { ...createStreamingReader(resources.dataSource.manager, resources.reactionsRedis, resources.logger, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId }, resources.actorEmojis, resources.channelMuting.cache), reversiGame: reversi },
+		ports: { ...createStreamingReader(resources.dataSource.manager, resources.reactionsRedis, resources.logger, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId }, resources.actorEmojis, resources.channelMuting.cache, resources.userMuting), reversiGame: reversi },
 		logger: resources.logger, onFailure, queueStats, serverStats,
 	});
 	return { async close() {

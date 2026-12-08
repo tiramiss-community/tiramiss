@@ -9,6 +9,7 @@ export function createHttpAppFixture() {
 	const events: string[] = [];
 	const repository = { find: vi.fn(async () => [{ federation: 'all' }]), findOne: vi.fn(async () => null), findOneBy: vi.fn(async () => null), findOneByOrFail: vi.fn(async () => ({ federation: 'all' })), findBy: vi.fn(async () => []) };
 	const resources = {
+		userMuting: { limitGuest: vi.fn(async () => {}) },
 		defaultRolePolicies: { updateDefaultPolicies: vi.fn() },
 		meta: { fetch: async () => (await repository.find())[0] },
 		outboundHttp: { send: vi.fn() },
