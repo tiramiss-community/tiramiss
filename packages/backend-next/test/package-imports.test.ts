@@ -129,7 +129,19 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	const listFavorite = source.getMetadata('MiUserListFavorite');
 	expect(listFavorite.tableName).toBe('user_list_favorite');
 	expect(listFavorite.relations.map(row => [row.propertyName, row.onDelete])).toEqual([['user', 'CASCADE'], ['userList', 'CASCADE']]);
-	expect(source.entityMetadatas).toHaveLength(56);
+	for (const [model, table, relatedTables] of [
+		['MiClip', 'clip', ['user']],
+		['MiClipNote', 'clip_note', ['note', 'clip']],
+		['MiClipFavorite', 'clip_favorite', ['user', 'clip']],
+		['MiGalleryPost', 'gallery_post', ['user']],
+		['MiGalleryLike', 'gallery_like', ['user', 'gallery_post']],
+	] as const) {
+		const metadata = source.getMetadata(model);
+		expect(metadata.tableName).toBe(table);
+		expect(metadata.relations.map(relation => relation.inverseEntityMetadata.tableName)).toEqual(relatedTables);
+		expect(metadata.relations.every(relation => relation.onDelete === 'CASCADE')).toBe(true);
+	}
+	expect(source.entityMetadatas).toHaveLength(61);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {
