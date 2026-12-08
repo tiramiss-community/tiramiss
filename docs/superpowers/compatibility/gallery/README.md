@@ -1,0 +1,29 @@
+# Gallery投稿 CRUD #425
+
+固定本家 `8e07cf085adf7009583d234a208e30436f020e26`、fork基点 `eb980186164e61f0319d87ecb913a495656f3565`、実装 `bdea357e4d816db41058d3d209c3faaad60e2302`。親 #191 / 全体 #114。先行するファイル照会 #279 は CLOSED、既存 Drive 表示関数と UserLite reader を再利用する。GalleryPost / GalleryLike は固定 manifest の機械同期（共通同期コミット `0e6f017004e799447514e3a33d94b79e6797f4ba`）から取得する。共通コミットに含む Clip 3 Entity は並行する #461 の入力であり、本sliceの Clip 実装を意味しない。
+
+通常入口へ `gallery/posts/create`・`update`・`delete`・`show` を登録した。UseCase は認証・scope・suspension・moved-account・Role と保存判断を持ち、DB adapter は TypeORM から plain facts を渡す。表示材料の取得後はDBへアクセスせず変換する。独自 migration・永続ジョブ・再試行・トランザクション保証は追加しない。
+
+作成・更新は本人が所有する添付だけを入力順で採用する。無効・他人の添付を混ぜても有効なものがあれば保存し、すべて無効なら固定本家どおり500で保存しない。添付は1–32件・重複なし、titleは空文字不可。title256 / description2048のDB制約を利用する。更新で省略したフィールドは維持するが、isSensitiveの既定falseは毎回適用する。固定本家は `(id, userId)` でUPDATEした後 `id` だけでrefetchするため、他人の更新は変更せず元の投稿を200で返す。存在しない更新は500になる。この挙動を独自のACCESS_DENIEDへ置き換えない。
+
+showは匿名でも利用でき、元のfileIdsを維持しながら実在するfilesだけを入力順で返す。添付は一般向け表示（所有者用情報・requestIp等を含めない）。空tagsと匿名isLikedは省略し、認証済みは現在のGalleryLikeを読む。create/updateも本人のisLikedを含む。削除は本人または現在のmoderatorが実行でき、移行済み本人の削除も許可する。他人の削除時だけ、削除後の作者照会と非待機 `deleteGalleryPost` 監査を行う。監査失敗は診断し、HTTP終了時に開始済み処理を待つ既存compositionの扱いを使う。確定済み削除を巻き戻したり再試行したりしない。
+
+## 比較・実測
+
+`test/fixtures/gallery/` は4 endpointとGalleryPostEntityServiceの固定ソース全文・SHA256。`test/unit/gallery/source.test.ts` はASTで実際のcallback / paramDef / packを抽出実行し、同じ14入力を新UseCaseと比較する。作成・部分更新・本人/他人/moderator・欠損・匿名/認証/likedの結果、保存行、エラー、監査snapshotを比較する。Repository / UserLite / Drive / Role / ID / 時計は明示したdouble。本家full Nest HTTP / PostgreSQL、UserLite・Drive packer全体、cache鮮度を比較したとは扱わない。
+
+新実装は実listening HTTP・PG18・Redis8・native/access tokenで10テストを実行した。添付所有権・入力順・欠損・public Drive表示、viewer like、更新既定値と他者無変更、入力不正、scope/凍結/移行の順、削除監査とlike CASCADE、保存制約失敗・保存後refetch失敗・削除拒否・監査拒否後の状態、productionのcreate20/update300の独立した1時間枠・guest/user分離・429/Retry-After、migration履歴・schema差分を確認した。primaryで作成直後の行をrefetchする既存Flashと同じ差異を維持する。通常show/update読取と表示材料にreplica同期保証は追加しない。
+
+Node v26.13.1 / pnpm12.9.1、専用Compose `tira-dec9-gallery`、PG56435 / Redis57435。共有misskey-infraには接続しない。ビルド・型検査・近傍単体（Gallery20 + Flash45 = 65）・結合10・shippingはPASS。`logs/` は当該実行の出力。初回はread-only pnpm engine lock、未buildのReversi型、scope用16文字tokenがnativeとして解釈されるfixture、lint書式で失敗した。独立pnpm12.9.1・依存順build・fixture修正後の成功を記録した。PG warningと意図した500/監査失敗の診断はテストの障害注入に伴う。
+
+```sh
+pnpm --filter backend-next... build
+pnpm --filter backend-next... typecheck
+pnpm --filter backend-next test test/unit/gallery test/unit/flash
+BACKEND_NEXT_TEST_DB_PORT=56435 BACKEND_NEXT_TEST_REDIS_PORT=57435 pnpm --filter backend-next test:integration test/integration/gallery.test.ts
+node scripts/check-shipping.mjs --base eb98018616
+```
+
+一覧・like更新は #426、packMany・他の呼出経路を含む横断比較は #427 に残る。GalleryLikeのreadとcascadeは実装するが、GalleryLike packer/更新・クライアント・Drive upload・本番切替は対象外。#191/#114全体を完了とはしない。対応表のGalleryPost packerは単体packのpartialを維持する。
+
+CHANGELOG候補: backend-nextにギャラリー投稿の作成・更新・削除・表示を追加。
