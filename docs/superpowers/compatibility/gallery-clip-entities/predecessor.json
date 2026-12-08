@@ -1,0 +1,44 @@
+{
+  "baseline": "eb980186164e61f0319d87ecb913a495656f3565",
+  "scope": "Gallery and clip entity synchronization for #425 and #461; preserve prior verification inputs.",
+  "files": {
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "554738b9862499811cb7cfe50f2a382e2d0fab8b92bd9b59ebc2bc22d4954759",
+      "currentSha256": "8fc2988771c4b68098167a3355ac5f0c60862ff5b4a8caed26959e0c8d1089a1",
+      "patches": [
+        {
+          "offset": 17144,
+          "previous": "",
+          "insert": "\t\"src/models/Clip.ts\",\n\t\"src/models/ClipFavorite.ts\",\n\t\"src/models/ClipNote.ts\",\n"
+        },
+        {
+          "offset": 17419,
+          "previous": "",
+          "insert": "\t\"src/models/GalleryLike.ts\",\n\t\"src/models/GalleryPost.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "566cf272062f8131e53f4ac9acc3b8b8f36cf965542734582df65c51c562f1ae",
+      "currentSha256": "13bf9a1903c6cf1fe5ce0a1339aae8565d2584d7ddd089218768171a958c9036",
+      "patches": [
+        {
+          "offset": 3469,
+          "previous": "export { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite];\n",
+          "insert": "import { MiGalleryPost } from '../src/models/GalleryPost.js';\nimport { MiGalleryLike } from '../src/models/GalleryLike.js';\nimport { MiClip } from '../src/models/Clip.js';\nimport { MiClipNote } from '../src/models/ClipNote.js';\nimport { MiClipFavorite } from '../src/models/ClipFavorite.js';\nexport { MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite };\nexport const entities = [MiWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "1b8a3d95ced5ed2d3df5372669ec3269cdcaf77b499b706d509036c702a249ab",
+      "currentSha256": "ea07ffaa32743026c023f2246339141afa2bce24ebf95472d653a4a4d81d28df",
+      "patches": [
+        {
+          "offset": 1761,
+          "previous": "\t\t\"src/models/UserListFavorite.ts\"\n",
+          "insert": "\t\t\"src/models/UserListFavorite.ts\",\n\t\t\"src/models/GalleryPost.ts\",\n\t\t\"src/models/GalleryLike.ts\",\n\t\t\"src/models/Clip.ts\",\n\t\t\"src/models/ClipNote.ts\",\n\t\t\"src/models/ClipFavorite.ts\"\n"
+        }
+      ]
+    }
+  }
+}
