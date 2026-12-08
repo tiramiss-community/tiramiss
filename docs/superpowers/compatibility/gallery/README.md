@@ -30,10 +30,14 @@ CHANGELOG候補: backend-nextにギャラリー投稿の作成・更新・削除
 
 ## 終了処理の独立レビュー修正
 
-監査のidle待機を他のdrainと同じPromise.allへ入れ、他領域のdrainとIP logger closeを同時に開始する。初回コードbdeaの直列待機を修正した。変更後のGallery/Flash/composition単体92件、実HTTP/PG/Redis10件、型検査の再実行は `logs/drain-*.log`。旧ログは初回測定として保持する。共有入力のpredecessorはこの変更を含む現在値へ更新する。
+この段階では監査のidle待機を他のdrainと同じPromise.allへ入れ、他領域のdrainとIP logger closeを同時に開始する修正を行った。初回コードbdeaの直列待機を修正した。変更後のGallery/Flash/composition単体92件、実HTTP/PG/Redis10件、型検査の再実行は `logs/drain-*.log`。旧ログは初回測定として保持する。共有入力のpredecessorはこの変更を含む現在値へ更新する。
 
 ## 独立レビュー: Drive packerと保存後の読取
 
 初回のDrive doubleはidだけを返しており、GalleryPostEntityServiceが呼ぶpackManyByIds→packManyByIdsMap→packMany→packNullableのuserIdを検証していなかった。本家はnullable経路でfile.userIdを保持する。新adapterをnullable表示へ合わせ、固定DriveFileEntityServiceの全文・hashと上記4メソッド・getPublicProperties/getPublicUrl/getThumbnailUrlのliteral実行を追加した。ローカルPNGのmime判定、Repository、ID時刻は明示したdoubleで、remote/proxy/動画・Drive全体の比較へ広げない。create/update/showの実HTTP応答のfiles全体をこのsource chainと比較する。修正前はuserIdの差で2テストが失敗した（review-drive-red.log）。
 
 保存直後にprimaryでrefetchしていた初回コードも、固定本家insertOneの通常Repository読取へ戻した。従来の「packing failure」テスト名は実際にはsaved-row refetch失敗だったため訂正した。新たに実DBへ保存した後のlike material読取へ失敗を注入し、create/updateが500でも保存済み変更を保持することを確認する。初回ログは履歴として保持し、これらの修正後の結果はlogs/review-*.logへ記録する。
+
+## 最終: 複数のHTTP終了処理の登録
+
+並行PRのWebレビューを受け、共通helperをc03369b6daで複数登録へ対応した。Galleryのidleは既存Promise.allに足さず、同じappへ独立登録する。全登録callbackを開始し、全件のsettleを待った後に失敗を伝える。通常galleryの監査成功・監査失敗後のdrainを含む単体92件・実HTTP/PG/Redis12件、型検査の再実行はlogs/registration-*.log。共通helperの過去入力はgallery-clip-entities/http-drain-predecessor.jsonで維持する。

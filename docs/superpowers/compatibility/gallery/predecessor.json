@@ -4,7 +4,7 @@
   "files": {
     "packages/backend-next/src/composition/http-app.ts": {
       "previousSha256": "d603a1fb1470135d64787aab433e7060345190fda486974794a7ba08c23013de",
-      "currentSha256": "a379823ab966aaac63bcde070c395b6bfc33f3436d43d997257c0a262eed9d04",
+      "currentSha256": "e1e4dcc7abd2b727a74f434a05e2d7f38cbbb4bcb8b570c0a7886df0a08347e9",
       "patches": [
         {
           "offset": 2535,
@@ -22,9 +22,9 @@
           "insert": "gallery.app)\n\t\t.route('/', "
         },
         {
-          "offset": 8636,
+          "offset": 8919,
           "previous": "",
-          "insert": "gallery.idle(), "
+          "insert": "registerHttpAppWork(app, gallery.idle);\n\t"
         }
       ]
     },
