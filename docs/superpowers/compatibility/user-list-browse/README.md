@@ -12,6 +12,8 @@ favorite/unfavorite は資格→凍結→write:account→入力の順に判定�
 
 新実装の通常 listening HTTP/実PG52件で同48入力、optional scope・凍結/移行済、公開変更後保持・削除cascade、テーブル障害500、全 migration履歴・schema差分0を確認する。近傍 create/update/delete25件も再実行し合計77件PASS。composition/importを含む単体101件PASS。最初の実PG試行では nullable host 列だけの select により local User が未取得となる6失敗を検出し、id+host の取得へ修正した。修正後の77件は0失敗。最初の単体では新entity数と公開APIの資格期待を調整し、修正後101件は0失敗。
 
+`current-evidence.json` は有限の測定入力と実行ログのhashを保持する。source48・単体101・実HTTP/PG77・同期5・近傍契約19、build/typecheck・inventory・shippingはPASS。広域root契約は別の実行として扱い、この記録へ成功件数を足さない。
+
 Node26.13.1 / pnpm12.9.1、独立clone `/tmp/tiramiss-lists-309-dec8` と専用 Compose project `tira-list309-dec8`、PG62432/Redis62379を使用する。
 
 ```sh

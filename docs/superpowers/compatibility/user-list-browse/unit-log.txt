@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/user-list-browse.test.ts test/unit/user-lists.test.ts test/unit/composition/http-app.test.ts test/package-imports.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-lists-309-dec8/packages/backend-next
+
+
+ Test Files  4 passed (4)
+      Tests  101 passed (101)
+   Start at  14:00:42
+   Duration  3.62s (transform 49%, import 34%, tests 16%)
+
+    Isolate  4 workers spawned · ~87ms startup each (spawn + environment, per file)
+             at least ~262ms faster with isolate: false — reuses workers across files instead of one per file
+
