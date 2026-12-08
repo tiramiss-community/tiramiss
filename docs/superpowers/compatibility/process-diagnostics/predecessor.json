@@ -1,0 +1,47 @@
+{
+  "baseline": "2f1097b58157207de6654c7662984707996da688",
+  "files": {
+    "packages/backend-next/src/entrypoints/run-child.ts": {
+      "previousSha256": "7d6759242269194f41266d9bacfb4ad4904febadfbcc574e24a1b22116f27027",
+      "currentSha256": "a52000c6d50d77266ddbed52454bacf86cf4cbe06ac99205d56ac2807fbf8665",
+      "patches": [
+        {
+          "offset": 336,
+          "previous": "",
+          "insert": ".js';\nimport { installProcessErrorHandlers } from '../platform/process-errors"
+        },
+        {
+          "offset": 767,
+          "previous": "",
+          "insert": ");\n\tconst removeProcessErrorHandlers = installProcessErrorHandlers(logger"
+        },
+        {
+          "offset": 1733,
+          "previous": "",
+          "insert": ");\n\t\tremoveProcessErrorHandlers("
+        }
+      ]
+    },
+    "packages/backend-next/src/entrypoints/supervisor.ts": {
+      "previousSha256": "326d6034707adadd18c390e0f66eab886a6e2b4b6ea12c0a1c556cc47cbd96c5",
+      "currentSha256": "6589c4001e8b0146bfef610d023d72228680a4ed704af8d02da17c728d4fef07",
+      "patches": [
+        {
+          "offset": 443,
+          "previous": "",
+          "insert": "import { installProcessErrorHandlers } from '../platform/process-errors.js';\n"
+        },
+        {
+          "offset": 560,
+          "previous": "",
+          "insert": ");\nconst removeProcessErrorHandlers = installProcessErrorHandlers(logger"
+        },
+        {
+          "offset": 1242,
+          "previous": "",
+          "insert": "removeProcessErrorHandlers();\n"
+        }
+      ]
+    }
+  }
+}

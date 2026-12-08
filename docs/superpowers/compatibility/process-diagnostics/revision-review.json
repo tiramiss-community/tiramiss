@@ -1,0 +1,168 @@
+{
+  "baseRevision": "af50e729ed66d635db47b29a6500c425724ba62c",
+  "files": {
+    "docs/superpowers/compatibility/process-diagnostics/reference-process-errors.cjs": {
+      "previousSha256": "575448b6c6efaf2d6ad01b597259e310c8fd4502a0855069ec3374c6546cef95",
+      "currentSha256": "eb98fba1d731e4ad93cd348f77a1200ac2e2a3e49bd3550070b2dcba90ee164e",
+      "patches": [
+        {
+          "offset": 1128,
+          "previous": "",
+          "insert": "normalizerPath = 'packages/backend/src/logging/LogNormalizer.ts';\nconst normalizerSource = repository === '--fixtures' ? readFileSync(join(__dirname, '../logging-values/source/LogNormalizer.ts.txt'), 'utf8') : execFileSync('git', ['-C', repository, 'show', `${commit}:${normalizerPath}`], { encoding: 'utf8' });\nconst normalizer = {};\nvm.runInNewContext(ts.transpileModule(normalizerSource, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, { exports: normalizer, require: name => { if (name !== 'node:buffer') throw new Error(name); return require(name); } });\nconst redaction = ['password', 'passwd', 'passphrase', 'token', 'secret', 'authorization', 'cookie', 'apikey', 'privatekey', 'credential', 'captcha', 'hcaptcharesponse', 'grecaptcharesponse', 'turnstileresponse', 'mcaptcharesponse', 'testcaptcharesponse', 'i', 'id', 'reason', 'message'].flatMap(key => [key, key.toUpperCase(), key.split('').join('-'), key.split('').join('_'), key.split('').join('.'), key.split('').join(' ')]).map(key => ({ key, redacted: normalizer.defaultLogRedactor([], key) }));\nconst "
+        },
+        {
+          "offset": 3141,
+          "previous": "",
+          "insert": ", plus actual default key redactor"
+        },
+        {
+          "offset": 3216,
+          "previous": "",
+          "insert": "normalizerSource: { path: normalizerPath, sha256: createHash('sha256').update(normalizerSource).digest('hex') }, redaction, "
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/process-diagnostics/source-observations.json": {
+      "previousSha256": "40ed5c3994348a32429694bbe05cb75136b303ba890a377f5d70fb90b0dfe3c1",
+      "currentSha256": "fd1b3727b2ff482ed9dfd2ea6a94397cfbb6e3745a03a8dcbb231679635e0118",
+      "patches": [
+        {
+          "offset": 291,
+          "previous": "",
+          "insert": ", plus actual default key redactor"
+        },
+        {
+          "offset": 364,
+          "previous": "",
+          "insert": ",\n  \"normalizerSource\": {\n    \"path\": \"packages/backend/src/logging/LogNormalizer.ts\",\n    \"sha256\": \"893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8\"\n  },\n  \"redaction\": [\n    {\n      \"key\": \"password\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"PASSWORD\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p-a-s-s-w-o-r-d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p_a_s_s_w_o_r_d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p.a.s.s.w.o.r.d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p a s s w o r d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"passwd\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"PASSWD\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p-a-s-s-w-d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p_a_s_s_w_d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p.a.s.s.w.d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p a s s w d\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"passphrase\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"PASSPHRASE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p-a-s-s-p-h-r-a-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p_a_s_s_p_h_r_a_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p.a.s.s.p.h.r.a.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p a s s p h r a s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"token\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"TOKEN\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t-o-k-e-n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t_o_k_e_n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t.o.k.e.n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t o k e n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"secret\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"SECRET\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"s-e-c-r-e-t\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"s_e_c_r_e_t\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"s.e.c.r.e.t\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"s e c r e t\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"authorization\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"AUTHORIZATION\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a-u-t-h-o-r-i-z-a-t-i-o-n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a_u_t_h_o_r_i_z_a_t_i_o_n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a.u.t.h.o.r.i.z.a.t.i.o.n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a u t h o r i z a t i o n\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"cookie\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"COOKIE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c-o-o-k-i-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c_o_o_k_i_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c.o.o.k.i.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c o o k i e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"apikey\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"APIKEY\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a-p-i-k-e-y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a_p_i_k_e_y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a.p.i.k.e.y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"a p i k e y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"privatekey\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"PRIVATEKEY\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p-r-i-v-a-t-e-k-e-y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p_r_i_v_a_t_e_k_e_y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p.r.i.v.a.t.e.k.e.y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"p r i v a t e k e y\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"credential\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"CREDENTIAL\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c-r-e-d-e-n-t-i-a-l\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c_r_e_d_e_n_t_i_a_l\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c.r.e.d.e.n.t.i.a.l\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c r e d e n t i a l\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"captcha\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"CAPTCHA\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c-a-p-t-c-h-a\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c_a_p_t_c_h_a\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c.a.p.t.c.h.a\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"c a p t c h a\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"hcaptcharesponse\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"HCAPTCHARESPONSE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"h-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"h_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"h.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"h c a p t c h a r e s p o n s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"grecaptcharesponse\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"GRECAPTCHARESPONSE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"g-r-e-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"g_r_e_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"g.r.e.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"g r e c a p t c h a r e s p o n s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"turnstileresponse\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"TURNSTILERESPONSE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t-u-r-n-s-t-i-l-e-r-e-s-p-o-n-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t_u_r_n_s_t_i_l_e_r_e_s_p_o_n_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t.u.r.n.s.t.i.l.e.r.e.s.p.o.n.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t u r n s t i l e r e s p o n s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"mcaptcharesponse\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"MCAPTCHARESPONSE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"m-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"m_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"m.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"m c a p t c h a r e s p o n s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"testcaptcharesponse\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"TESTCAPTCHARESPONSE\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t-e-s-t-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t_e_s_t_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t.e.s.t.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"t e s t c a p t c h a r e s p o n s e\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"i\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"I\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"i\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"i\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"i\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"i\",\n      \"redacted\": true\n    },\n    {\n      \"key\": \"id\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"ID\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"i-d\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"i_d\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"i.d\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"i d\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"reason\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"REASON\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"r-e-a-s-o-n\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"r_e_a_s_o_n\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"r.e.a.s.o.n\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"r e a s o n\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"message\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"MESSAGE\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"m-e-s-s-a-g-e\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"m_e_s_s_a_g_e\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"m.e.s.s.a.g.e\",\n      \"redacted\": false\n    },\n    {\n      \"key\": \"m e s s a g e\",\n      \"redacted\": false\n    }\n  ]"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/log-values.ts": {
+      "previousSha256": "e3560cc6a96415c617cd66128623de9f3fc8b3d3fd0aa8b2e20dbd1b7bab85e4",
+      "currentSha256": "d18fa057073f11b96b23d8943526ad6d95fd15a8c01d5c47126fa908cf116f43",
+      "patches": [
+        {
+          "offset": 2005,
+          "previous": "",
+          "insert": ", redact?: (key: string) => boolean"
+        },
+        {
+          "offset": 5508,
+          "previous": "",
+          "insert": " || Boolean(redact?.(key))"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/logger.ts": {
+      "previousSha256": "14299e2851b49c0a8b7943fc5a19a5125c20f3e3e7e7ff8666f4259e08a7962b",
+      "currentSha256": "7f4b79d2b2f1b62d9f80ddb6f988c760f635346643014f940dc1682c6c292680",
+      "patches": [
+        {
+          "offset": 548,
+          "previous": "",
+          "insert": ", redact?: (key: string) => boolean"
+        },
+        {
+          "offset": 1727,
+          "previous": "",
+          "insert": ", redact?: (key: string) => boolean"
+        },
+        {
+          "offset": 1970,
+          "previous": "",
+          "insert": ", redact"
+        },
+        {
+          "offset": 2622,
+          "previous": "",
+          "insert": ", redact"
+        },
+        {
+          "offset": 2667,
+          "previous": "",
+          "insert": ", redact"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/process-errors.ts": {
+      "previousSha256": "d863c6705dbaff785b01cbb5dc8b540e8432390620c853ed9b62b7e7f42261ba",
+      "currentSha256": "18122aa665715bd68147072bb711cc5f42f6f0cd241034124068cf62fcf67880",
+      "patches": [
+        {
+          "offset": 194,
+          "previous": "",
+          "insert": "\n\nconst sensitiveParts = [\n\t'password', 'passwd', 'passphrase', 'token', 'secret', 'authorization', 'cookie', 'apikey',\n\t'privatekey', 'credential', 'captcha', 'hcaptcharesponse', 'grecaptcharesponse',\n\t'turnstileresponse', 'mcaptcharesponse', 'testcaptcharesponse',\n];\n\nfunction redactProcessField(key: string): boolean {\n\tconst normalized = key.toLowerCase().replace(/[-_.\\s]/g, '');\n\treturn normalized === 'i' || sensitiveParts.some(part => normalized.includes(part));\n}"
+        },
+        {
+          "offset": 1021,
+          "previous": "",
+          "insert": ", redactProcessField"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/process-errors.test.ts": {
+      "previousSha256": "4640b539e2ffa1dcdf6a80a7d78378a4dcf17bed6abd254247636c3f438c61ae",
+      "currentSha256": "a83545bd61adb9e3a1700c598e155085e621ab09db25e1251aadeb79f5566e3e",
+      "patches": [
+        {
+          "offset": 1155,
+          "previous": "",
+          "insert": ", nested: { cookie: 'placeholder-value', 'api-key': 'placeholder-value', i: 'placeholder-value' }"
+        },
+        {
+          "offset": 2759,
+          "previous": "",
+          "insert": "expect(result.stdout).not.toContain('placeholder-value');\n\t"
+        },
+        {
+          "offset": 3547,
+          "previous": "",
+          "insert": ").toEqual(expect.arrayContaining(['process.unhandled_rejection', 'process.uncaught_exception', 'process.ready']));\n\texpect(events"
+        },
+        {
+          "offset": 4283,
+          "previous": "",
+          "insert": "');\n\texpect(result.stdout).not.toContain('placeholder-value"
+        },
+        {
+          "offset": 6719,
+          "previous": "",
+          "insert": "expect(result.stdout).not.toContain('placeholder-value');\n\t"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/process-errors.test.ts": {
+      "previousSha256": "198e68aa89b4213543ab0f8fc6530ccd5c9e1318f963f7ac24b94d00fc219940",
+      "currentSha256": "4bbb30411d5a0b0118d1b9f153ee3984609018e78e2291242665c332fe7a9a82",
+      "patches": [
+        {
+          "offset": 3275,
+          "previous": "",
+          "insert": "\ntest('arbitrary structured process values apply the fixed upstream field rules before reading values', () => {\n\tconst events = new EventEmitter();\n\tconst lines: string[] = [];\n\tconst logger = createLogger('http', line => lines.push(line), {}, {});\n\tconst dispose = installProcessErrorHandlers(logger, events, {});\n\tconst read = vi.fn(() => 'placeholder-value');\n\tconst details = Object.fromEntries(['cookie', 'API-Key', 'i', 'credential', 'captcha', 'private_key', 'hcaptcha.response'].map(key => [key, 'placeholder-value']));\n\tObject.defineProperty(details, 'set_cookie', { enumerable: true, get: read });\n\tfor (const event of ['unhandledRejection', 'uncaughtException']) {\n\t\tevents.emit(event, { nested: [details], id: 'visible-id' });\n\t}\n\texpect(read).not.toHaveBeenCalled();\n\tfor (const line of lines) {\n\t\texpect(line).not.toContain('placeholder-value');\n\t\texpect(JSON.parse(line).error).toEqual({ nested: [Object.fromEntries(Object.keys(details).map(key => [key, '[REDACTED]']))], id: 'visible-id' });\n\t}\n\tdispose();\n});\n\ntest('process values honor all fixed upstream default key variants', async () => {\n\tconst { readFileSync } = await import('node:fs');\n\tconst observation = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/process-diagnostics/source-observations.json', import.meta.url), 'utf8'));\n\tfor (const { key, redacted } of observation.redaction) {\n\t\tconst events = new EventEmitter();\n\t\tconst lines: string[] = [];\n\t\tconst logger = createLogger('worker', line => lines.push(line), {}, {});\n\t\tconst dispose = installProcessErrorHandlers(logger, events, {});\n\t\tevents.emit('unhandledRejection', { nested: { [key]: 'placeholder-value' } });\n\t\texpect(JSON.parse(lines[0]).error.nested[key], key).toBe(redacted ? '[REDACTED]' : 'placeholder-value');\n\t\tdispose();\n\t}\n});\n"
+        }
+      ]
+    },
+    "scripts/process-diagnostics-contract.test.mjs": {
+      "previousSha256": "a6f2209927c2d17d84bb0d6fa548a1a9f0484d1294b9ff020d2675f2aef94fba",
+      "currentSha256": "abef66d7436bff5dd654e40650faea461db4bbfcf74bc24c56d83eafb60ec115",
+      "patches": [
+        {
+          "offset": 1157,
+          "previous": "",
+          "insert": ");\n\tassert.equal(hash(read('docs/superpowers/compatibility/logging-values/source/LogNormalizer.ts.txt')), observation.normalizerSource.sha256);\n\tassert.equal(observation.redaction.length, 120"
+        },
+        {
+          "offset": 2770,
+          "previous": "",
+          "insert": "path of ['packages/backend-next/src/platform/logger.ts', 'packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/src/processes/supervisor.ts']) {\n\t\tassert.ok(receipt.inputSha256[path], path);\n\t\tconst drift = Buffer.concat([read(path), Buffer.from('\\nunknown drift')]);\n\t\tassert.equal(projectParallelInput(path, drift, receipt.inputSha256[path]), drift, path);\n\t}\n\tfor (const "
+        },
+        {
+          "offset": 3414,
+          "previous": "",
+          "insert": "\ntest('review follow-up seals the prior measurement and only accepts its exact input transitions', () => {\n\tconst descriptor = JSON.parse(read('scripts/compatibility-inputs/process-diagnostics-review.json'));\n\tassert.equal(hash(read(descriptor.path)), descriptor.sha256);\n\tconst revision = JSON.parse(read(descriptor.path));\n\tfor (const [path, binding] of Object.entries(revision.files)) {\n\t\tconst actual = read(path);\n\t\tassert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);\n\t\tassert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);\n\t\tconst drift = Buffer.concat([actual, Buffer.from('\\nunknown drift')]);\n\t\tassert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);\n\t}\n\tconst current = JSON.parse(read(root + 'verification.json'));\n\tassert.equal(hash(read(current.previousVerification.path)), current.previousVerification.sha256);\n\tconst previous = JSON.parse(read(current.previousVerification.path));\n\tfor (const [path, expected] of Object.entries(previous.inputSha256)) {\n\t\tassert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);\n\t}\n\tfor (const run of previous.runs) {\n\t\tassert.equal(hash(read(run.log)), run.logSha256);\n\t}\n});\n"
+        }
+      ]
+    }
+  }
+}
