@@ -37,3 +37,16 @@ test('list browse/favorite additions preserve exact predecessor bytes and refuse
 		assert.equal(projectParallelInput(path, changed, binding.previousSha256), changed, path);
 	}
 });
+
+test('list browse/favorite receipt binds measured inputs and raw successful logs', () => {
+	const evidence = JSON.parse(read(directory + 'current-evidence.json'));
+	assert.equal(evidence.runtimeRevision, '40e03069b79af61d075404e338fac50b8e2e1750');
+	assert.equal(evidence.upstreamFullServerMeasured, false);
+	for (const [path, expected] of Object.entries(evidence.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	for (const run of evidence.runs) {
+		assert.equal(run.result, 'PASS');
+		assert.equal(sha(read(run.log)), run.sha256, run.name);
+	}
+});
