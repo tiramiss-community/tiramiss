@@ -1,0 +1,2948 @@
+{
+  "newId": "00000005aaaa",
+  "doubles": [
+    "Literal pinned endpoint callback/meta/schema and UserListEntityService.pack; Repository material reads and writes are in-memory doubles.",
+    "Actor authentication and API gate are tested separately against new HTTP; source callback receives the specified actor or null.",
+    "IdService date double maps first eight base36 digits to epoch 2000. No full upstream HTTP/PG measurement."
+  ],
+  "cases": [
+    {
+      "id": "show-None-False-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": false
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-False-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": false
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-False-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": false
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": true
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": true
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": true
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": false
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": false
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": false
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": true
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": true
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": true
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": false
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": false
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": false
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-00000001aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa",
+        "forPublic": true
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-00000002aaaa",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa",
+        "forPublic": true
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-missing",
+      "operation": "show",
+      "input": {
+        "listId": "missing",
+        "forPublic": true
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-default-owner",
+      "operation": "show",
+      "input": {
+        "listId": "00000001aaaa"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-default-guest-public",
+      "operation": "show",
+      "input": {
+        "listId": "00000002aaaa"
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-None",
+      "operation": "list",
+      "input": {},
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-alice",
+      "operation": "list",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-bob",
+      "operation": "list",
+      "input": {
+        "userId": "bob"
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-remote",
+      "operation": "list",
+      "input": {
+        "userId": "remote"
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-missing",
+      "operation": "list",
+      "input": {
+        "userId": "missing"
+      },
+      "actor": null,
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-None",
+      "operation": "list",
+      "input": {},
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-alice",
+      "operation": "list",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-bob",
+      "operation": "list",
+      "input": {
+        "userId": "bob"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-remote",
+      "operation": "list",
+      "input": {
+        "userId": "remote"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-missing",
+      "operation": "list",
+      "input": {
+        "userId": "missing"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-None",
+      "operation": "list",
+      "input": {},
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-alice",
+      "operation": "list",
+      "input": {
+        "userId": "alice"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-bob",
+      "operation": "list",
+      "input": {
+        "userId": "bob"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-remote",
+      "operation": "list",
+      "input": {
+        "userId": "remote"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-missing",
+      "operation": "list",
+      "input": {
+        "userId": "missing"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-00000001aaaa",
+      "operation": "favorite",
+      "input": {
+        "listId": "00000001aaaa"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-00000002aaaa",
+      "operation": "favorite",
+      "input": {
+        "listId": "00000002aaaa"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-missing",
+      "operation": "favorite",
+      "input": {
+        "listId": "missing"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-existing",
+      "operation": "favorite",
+      "input": {
+        "listId": "00000002aaaa"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-00000001aaaa",
+      "operation": "unfavorite",
+      "input": {
+        "listId": "00000001aaaa"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-00000002aaaa",
+      "operation": "unfavorite",
+      "input": {
+        "listId": "00000002aaaa"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-missing",
+      "operation": "unfavorite",
+      "input": {
+        "listId": "missing"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-existing",
+      "operation": "unfavorite",
+      "input": {
+        "listId": "00000002aaaa"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-own-public",
+      "operation": "favorite",
+      "input": {
+        "listId": "00000004aaaa"
+      },
+      "actor": "bob",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-invalid",
+      "operation": "show",
+      "input": {
+        "listId": "invalid!"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-invalid",
+      "operation": "list",
+      "input": {
+        "userId": 12
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-invalid",
+      "operation": "favorite",
+      "input": {},
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-invalid",
+      "operation": "unfavorite",
+      "input": {
+        "listId": "invalid!"
+      },
+      "actor": "alice",
+      "rows": [
+        {
+          "id": "00000001aaaa",
+          "userId": "alice",
+          "name": "Alice private",
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "userId": "alice",
+          "name": "Alice public",
+          "isPublic": true
+        },
+        {
+          "id": "00000003aaaa",
+          "userId": "bob",
+          "name": "Bob private",
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "userId": "bob",
+          "name": "Bob public",
+          "isPublic": true
+        }
+      ],
+      "users": [
+        {
+          "id": "alice",
+          "host": null
+        },
+        {
+          "id": "bob",
+          "host": null
+        },
+        {
+          "id": "remote",
+          "host": "elsewhere.test"
+        }
+      ],
+      "memberships": [
+        {
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    }
+  ]
+}

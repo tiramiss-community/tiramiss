@@ -1,0 +1,117 @@
+{
+  "baseline": "2f1097b58157207de6654c7662984707996da688",
+  "scope": "#309 exact finite additive read/favorite implementation and synchronization; preserve historical measurements without changing expectations",
+  "files": {
+    "packages/backend-next/src/composition/user-lists-http.ts": {
+      "previousSha256": "a05c62f119b2f0caae9d5238311bbe21e86ae7e38d345fc3626f422fc527ea69",
+      "currentSha256": "4ac47f63bcf94af52ab0c728be6dbeccb9e2020f502a8385ba051a93650a1bf2",
+      "patches": [
+        {
+          "offset": 151,
+          "previous": "",
+          "insert": "s';\nimport { createUserListBrowse } from '../modules/user-list/browse.js';\nimport { createUserListBrowseStore } from '../platform/database/user-list-browse.j"
+        },
+        {
+          "offset": 812,
+          "previous": "",
+          "insert": " } from '../http/api-endpoint.js';\nimport type { ApiEndpoint"
+        },
+        {
+          "offset": 1872,
+          "previous": "",
+          "insert": "const browse = createUserListBrowse({\n\t\t...createUserListBrowseStore(manager), ...ids,\n\t\tasync readActor(id) {\n\t\t\tconst user = await manager.getRepository(MiUser).findOneByOrFail({ id });\n\t\t\treturn { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false };\n\t\t},\n\t});\n\t"
+        },
+        {
+          "offset": 2296,
+          "previous": "",
+          "insert": "[..."
+        },
+        {
+          "offset": 2345,
+          "previous": "",
+          "insert": "<ApiEndpoint>"
+        },
+        {
+          "offset": 2749,
+          "previous": "",
+          "insert": " ...(['show', 'list', 'favorite', 'unfavorite'] as const).map<ApiEndpoint>(operation => ({\n\t\t\tname: `users/lists/${operation}`,\n\t\t\taccess: { requireCredential: operation === 'favorite' || operation === 'unfavorite', kind: operation === 'show' || operation === 'list' ? 'read:account' : 'write:account' },\n\t\t\thandle: (access, input) => browse.execute(operation, access, input),\n\t\t\terrors: error => error instanceof UserListError ? { code: error.code, id: error.id, message: error.message, kind: 'client' as const } : undefined,\n\t\t}))],"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "d638d61a1598e9d2ed91b2627852b87a76875802c67c03ff30f6dfdd0d051f8e",
+      "currentSha256": "165884126abb39a5bf59e60a11fd6bbb2d9596334705804d8be25dca6f8f7f66",
+      "patches": [
+        {
+          "offset": 8895,
+          "previous": "",
+          "insert": "const listFavorite = source.getMetadata('MiUserListFavorite');\n\texpect(listFavorite.tableName).toBe('user_list_favorite');\n\texpect(listFavorite.relations.map(row => [row.propertyName, row.onDelete])).toEqual([['user', 'CASCADE'], ['userList', 'CASCADE']]);\n\t"
+        },
+        {
+          "offset": 9198,
+          "previous": "5",
+          "insert": "6"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "3d26563f44ad3caa10bfe6b28c3224dad7abb22dcb52a66a9ab8b9324bda84ac",
+      "currentSha256": "00e30eeb1b442adadc167ac54e019aa9da3c7383ed19a7aa36a263076b5fb1f9",
+      "patches": [
+        {
+          "offset": 1898,
+          "previous": "",
+          "insert": "te', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavori"
+        },
+        {
+          "offset": 5680,
+          "previous": "",
+          "insert": "te', 'users/lists/favorite', 'users/lists/unfavori"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "f222445ea5f3711c4bea3234bae30b8419ae7f4e7542bcf714a71e4a0aed9f54",
+      "currentSha256": "554738b9862499811cb7cfe50f2a382e2d0fab8b92bd9b59ebc2bc22d4954759",
+      "patches": [
+        {
+          "offset": 18217,
+          "previous": "",
+          "insert": "Favorite.ts\",\n\t\"src/models/UserList"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "eb0d0abfe266a9cf4743fa6c2b8c93b237e4579d25ebce47b7ec22af39699486",
+      "currentSha256": "566cf272062f8131e53f4ac9acc3b8b8f36cf965542734582df65c51c562f1ae",
+      "patches": [
+        {
+          "offset": 3397,
+          "previous": "",
+          "insert": "import { MiUserListFavorite } from '../src/models/UserListFavorite.js';\n"
+        },
+        {
+          "offset": 4243,
+          "previous": "",
+          "insert": ", MiUserListFavorite"
+        },
+        {
+          "offset": 5057,
+          "previous": "",
+          "insert": ", MiUserListFavorite"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "b538162bd380abdb604a514896c7a1bfa8789066c3453fc29eae57c5393b9acd",
+      "currentSha256": "1b8a3d95ced5ed2d3df5372669ec3269cdcaf77b499b706d509036c702a249ab",
+      "patches": [
+        {
+          "offset": 1759,
+          "previous": "",
+          "insert": ",\n\t\t\"src/models/UserListFavorite.ts\""
+        }
+      ]
+    }
+  }
+}
