@@ -399,6 +399,7 @@
 	"src/models/UserIp.ts",
 	"src/models/UserKeypair.ts",
 	"src/models/UserList.ts",
+	"src/models/UserListFavorite.ts",
 	"src/models/UserListMembership.ts",
 	"src/models/UserMemo.ts",
 	"src/models/UserNotePining.ts",

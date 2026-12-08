@@ -1,0 +1,33 @@
+{
+  "baseline": "e2490f8e5f220020fa3a6a98cb416fe2361cb1c6",
+  "scope": "#309 independent review: CI trigger and test-only SQL write fault injection; old runtime and prior receipts preserved",
+  "files": {
+    ".github/workflows/test-backend-next.yml": {
+      "previousSha256": "c9b53835f35e8d62d123fc4adb9ca8b3de91068863600bed846bf179945a35b5",
+      "currentSha256": "97c4fd2fdd4ad6007d0bed49ff5c64d34409a1e443df3a714026899586a540c7",
+      "patches": [
+        {
+          "offset": 82,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/user-list-browse/**'\n"
+        },
+        {
+          "offset": 1233,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/user-list-browse/**'\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-list-browse.test.ts": {
+      "previousSha256": "315fc0fd17628a7551a62fba583f5bfc020d757bfd0c2c492b2dcf87c87a740b",
+      "currentSha256": "5980b6892dae815e7434dbbc52275527f2266e2f8cb98e7c52adda741bf73ccd",
+      "patches": [
+        {
+          "offset": 8379,
+          "previous": "",
+          "insert": "test.each(['favorite', 'unfavorite'] as const)('%s write failure returns HTTP500 after a successful lookup and preserves rows', async operation => {\n\tconst lists = resources.dataSource.getRepository(MiUserList);\n\tconst favorites = resources.dataSource.getRepository(MiUserListFavorite);\n\tconst listId = `reject${operation}`;\n\tawait lists.insert({ id: listId, userId: 'alice', name: 'reject write', isPublic: true });\n\tif (operation === 'unfavorite') {\n\t\tawait favorites.insert({ id: 'rejectexisting', userId: 'alice', userListId: listId });\n\t}\n\tconst before = await favorites.findBy({ userListId: listId });\n\tawait resources.dataSource.query(\"CREATE FUNCTION reject_list_favorite_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected favorite write failure'; END $$\");\n\tawait resources.dataSource.query(`CREATE TRIGGER reject_list_favorite_write BEFORE ${operation === 'favorite' ? 'INSERT' : 'DELETE'} ON user_list_favorite FOR EACH ROW EXECUTE FUNCTION reject_list_favorite_write()`);\n\ttry {\n\t\texpect(await (await request('show', { listId, forPublic: true })).json()).toMatchObject({ likedCount: before.length, isLiked: operation === 'unfavorite' });\n\t\tconst response = await request(operation, { listId });\n\t\texpect(response.status).toBe(500);\n\t\texpect((await response.json()).error.code).toBe('INTERNAL_ERROR');\n\t\texpect(await favorites.findBy({ userListId: listId })).toEqual(before);\n\t} finally {\n\t\tawait resources.dataSource.query('DROP TRIGGER reject_list_favorite_write ON user_list_favorite');\n\t\tawait resources.dataSource.query('DROP FUNCTION reject_list_favorite_write()');\n\t}\n});\n\n"
+        }
+      ]
+    }
+  }
+}

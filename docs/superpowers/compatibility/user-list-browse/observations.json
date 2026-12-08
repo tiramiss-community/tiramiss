@@ -1,0 +1,834 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/show.ts",
+      "gitBlob": "c6d477a92fe0cd49b6c3296d3fb18d4b2f5a56b1",
+      "sha256": "6728350945f2bc87a1dd512573988eb83db2ee969cc76a3bedc9894f171c82c1"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/list.ts",
+      "gitBlob": "4241ef1cd059e0add7adda733131b5e91190e190",
+      "sha256": "d46b82433ea836d9fd15156d491d3d8204ca8b9b94c4d15cab4c290b673fa63c"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/favorite.ts",
+      "gitBlob": "fd142d5a015022a3e9f9a7ea6319a3911a9ac8a4",
+      "sha256": "e0a3534d86bbcaf4d9768fadae7eb0182a510b78eb7d39b9cc37383f6963054a"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/lists/unfavorite.ts",
+      "gitBlob": "3f4bd5af8cb9a59439ea2378aeac285d3d6167ac",
+      "sha256": "ba45d1f5ce68c5b56ec24c7be7e83ef8c9b4605bc0e5526d11fa54fdace922bd"
+    },
+    {
+      "path": "packages/backend/src/core/entities/UserListEntityService.ts",
+      "gitBlob": "b77249c5cb72c5a1622e057e02becc804c8571db",
+      "sha256": "1a041d049e96134607a59ef34bda4b9539133972ca76a7d0faa127f68569c5d9"
+    },
+    {
+      "path": "packages/backend/src/models/UserListFavorite.ts",
+      "gitBlob": "67ab92d98c65107d12c5f859107804edad053fc1",
+      "sha256": "38779e5d16454ac1ae5e925b54256a921441b15e1e59281121d9e6ce8caab59c"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "gitBlob": "986949f1f21b0ee12eeaf609a3079f12016466a8",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    }
+  ],
+  "corpusSha256": "0b5ed59155820d8bb275206512d13e50e34ef64c8f8b982e3cc1e19f5d2a32fa",
+  "doubles": [
+    "Literal pinned endpoint callback/meta/schema and UserListEntityService.pack; Repository material reads and writes are in-memory doubles.",
+    "Actor authentication and API gate are tested separately against new HTTP; source callback receives the specified actor or null.",
+    "IdService date double maps first eight base36 digits to epoch 2000. No full upstream HTTP/PG measurement."
+  ],
+  "access": {
+    "show": {
+      "requireCredential": false,
+      "kind": "read:account",
+      "prohibitMoved": false
+    },
+    "list": {
+      "requireCredential": false,
+      "kind": "read:account",
+      "prohibitMoved": false
+    },
+    "favorite": {
+      "requireCredential": true,
+      "kind": "write:account",
+      "prohibitMoved": false
+    },
+    "unfavorite": {
+      "requireCredential": true,
+      "kind": "write:account",
+      "prohibitMoved": false
+    }
+  },
+  "cases": [
+    {
+      "id": "show-None-False-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-False-00000002aaaa",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-False-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-00000002aaaa",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true,
+        "likedCount": 1,
+        "isLiked": false
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-None-True-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-00000001aaaa",
+      "result": {
+        "id": "00000001aaaa",
+        "createdAt": "2000-01-01T00:00:00.001Z",
+        "name": "Alice private",
+        "userIds": [],
+        "isPublic": false
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-00000002aaaa",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-False-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-00000002aaaa",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true,
+        "likedCount": 1,
+        "isLiked": false
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-alice-True-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-00000002aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-False-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-00000002aaaa",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true,
+        "likedCount": 1,
+        "isLiked": true
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-bob-True-missing",
+      "error": {
+        "code": "NO_SUCH_LIST",
+        "id": "7bc05c21-1d7a-41ae-88f1-66820f4dc686"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-default-owner",
+      "result": {
+        "id": "00000001aaaa",
+        "createdAt": "2000-01-01T00:00:00.001Z",
+        "name": "Alice private",
+        "userIds": [],
+        "isPublic": false
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "show-default-guest-public",
+      "result": {
+        "id": "00000002aaaa",
+        "createdAt": "2000-01-01T00:00:00.002Z",
+        "name": "Alice public",
+        "userIds": [
+          "bob"
+        ],
+        "isPublic": true
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-None",
+      "error": {
+        "code": "INVALID_PARAM",
+        "id": "ab36de0e-29e9-48cb-9732-d82f1281620d"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-alice",
+      "result": [
+        {
+          "id": "00000002aaaa",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "name": "Alice public",
+          "userIds": [
+            "bob"
+          ],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-bob",
+      "result": [
+        {
+          "id": "00000004aaaa",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "name": "Bob public",
+          "userIds": [],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-remote",
+      "error": {
+        "code": "REMOTE_USER_NOT_ALLOWED",
+        "id": "53858f1b-3315-4a01-81b7-db9b48d4b79a"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-None-missing",
+      "error": {
+        "code": "NO_SUCH_USER",
+        "id": "a8af4a82-0980-4cc4-a6af-8b0ffd54465e"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-None",
+      "result": [
+        {
+          "id": "00000001aaaa",
+          "createdAt": "2000-01-01T00:00:00.001Z",
+          "name": "Alice private",
+          "userIds": [],
+          "isPublic": false
+        },
+        {
+          "id": "00000002aaaa",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "name": "Alice public",
+          "userIds": [
+            "bob"
+          ],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-alice",
+      "result": [
+        {
+          "id": "00000002aaaa",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "name": "Alice public",
+          "userIds": [
+            "bob"
+          ],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-bob",
+      "result": [
+        {
+          "id": "00000004aaaa",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "name": "Bob public",
+          "userIds": [],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-remote",
+      "error": {
+        "code": "REMOTE_USER_NOT_ALLOWED",
+        "id": "53858f1b-3315-4a01-81b7-db9b48d4b79a"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-alice-missing",
+      "error": {
+        "code": "NO_SUCH_USER",
+        "id": "a8af4a82-0980-4cc4-a6af-8b0ffd54465e"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-None",
+      "result": [
+        {
+          "id": "00000003aaaa",
+          "createdAt": "2000-01-01T00:00:00.003Z",
+          "name": "Bob private",
+          "userIds": [],
+          "isPublic": false
+        },
+        {
+          "id": "00000004aaaa",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "name": "Bob public",
+          "userIds": [],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-alice",
+      "result": [
+        {
+          "id": "00000002aaaa",
+          "createdAt": "2000-01-01T00:00:00.002Z",
+          "name": "Alice public",
+          "userIds": [
+            "bob"
+          ],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-bob",
+      "result": [
+        {
+          "id": "00000004aaaa",
+          "createdAt": "2000-01-01T00:00:00.004Z",
+          "name": "Bob public",
+          "userIds": [],
+          "isPublic": true
+        }
+      ],
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-remote",
+      "error": {
+        "code": "REMOTE_USER_NOT_ALLOWED",
+        "id": "53858f1b-3315-4a01-81b7-db9b48d4b79a"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-bob-missing",
+      "error": {
+        "code": "NO_SUCH_USER",
+        "id": "a8af4a82-0980-4cc4-a6af-8b0ffd54465e"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "7dbaf3cf-7b42-4b8f-b431-b3919e580dbe"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-00000002aaaa",
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        },
+        {
+          "id": "00000005aaaa",
+          "userId": "alice",
+          "userListId": "00000002aaaa"
+        }
+      ]
+    },
+    {
+      "id": "favorite-missing",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "7dbaf3cf-7b42-4b8f-b431-b3919e580dbe"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-existing",
+      "error": {
+        "code": "ALREADY_FAVORITED",
+        "id": "6425bba0-985b-461e-af1b-518070e72081"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-00000001aaaa",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "baedb33e-76b8-4b0c-86a8-9375c0a7b94b"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-00000002aaaa",
+      "error": {
+        "code": "ALREADY_FAVORITED",
+        "id": "835c4b27-463d-4cfa-969b-a9058678d465"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-missing",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "baedb33e-76b8-4b0c-86a8-9375c0a7b94b"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-existing",
+      "favorites": []
+    },
+    {
+      "id": "favorite-own-public",
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        },
+        {
+          "id": "00000005aaaa",
+          "userId": "bob",
+          "userListId": "00000004aaaa"
+        }
+      ]
+    },
+    {
+      "id": "show-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "list-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "favorite-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "favorites": [
+        {
+          "id": "like1",
+          "userListId": "00000002aaaa",
+          "userId": "bob"
+        }
+      ]
+    }
+  ]
+}

@@ -126,7 +126,10 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(retention.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'dateKey')).toBe(true);
 	expect(retention.columns.find(column => column.propertyName === 'userIds')?.isArray).toBe(true);
 	expect(retention.columns.find(column => column.propertyName === 'data')?.type).toBe('jsonb');
-	expect(source.entityMetadatas).toHaveLength(55);
+	const listFavorite = source.getMetadata('MiUserListFavorite');
+	expect(listFavorite.tableName).toBe('user_list_favorite');
+	expect(listFavorite.relations.map(row => [row.propertyName, row.onDelete])).toEqual([['user', 'CASCADE'], ['userList', 'CASCADE']]);
+	expect(source.entityMetadatas).toHaveLength(56);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {

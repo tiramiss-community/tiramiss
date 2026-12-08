@@ -8271,6 +8271,155 @@
       ],
       "note": "#480: POST stats reads notes/users hour chart latest totals and cached reaction/instance counts; Drive usage remains zero. Fixed literal endpoint callback plus real TypeORM source factory/PG/Redis compare one-hour TTL, expiration, current-row/chart mismatch, retrieval errors and release. GET405/private HTTP caching follows pinned metadata/server defaults. Source charts/auth are explicit boundaries, not a full upstream server; chart readers retain #274/#319 evidence. #567 diagnostic differences and parent #200/#114 remain open. CI #710 shutdown follow-up keeps TypeORM read/write semantics and closes the owned socket after runtime drain; connected end and already-closed reconnect backoff are covered. Original health expectations remain unchanged.",
       "evidenceRevision": "7288e1c373cdf5503c55db9c4f36eed8b6dc70f0"
+    },
+    "api:users/lists/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete."
+    },
+    "api:users/lists/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete."
+    },
+    "api:users/lists/favorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete."
+    },
+    "api:users/lists/unfavorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete."
+    },
+    "entity:user_list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-upstream/upstream-sync.json",
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/package-imports.test.ts",
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Fixed entity bytes and PostgreSQL schema are synchronized; no upstream migration rewrite."
+    },
+    "entity:user_list_favorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-upstream/upstream-sync.json",
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/package-imports.test.ts",
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Fixed entity bytes and PostgreSQL schema are synchronized; no upstream migration rewrite."
+    },
+    "packer:UserListEntityService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/public.ts",
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. pack is implemented; packMembershipsMany remains in #312 and is not claimed."
+    },
+    "capability:collections": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/user-list/browse.ts",
+        "packages/backend-next/src/platform/database/user-list-browse.ts",
+        "packages/backend-next/src/composition/user-lists-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-list-browse.test.ts",
+        "packages/backend-next/test/integration/user-list-browse.test.ts",
+        "docs/superpowers/compatibility/user-list-browse/source-probe.mjs",
+        "docs/superpowers/compatibility/user-list-browse/observations.json",
+        "docs/superpowers/compatibility/user-list-browse/README.md",
+        "scripts/user-list-browse-contract.test.mjs"
+      ],
+      "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
+      "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Only seven list management/read/favorite APIs complete #309; membership/public cloning and antennas remain outside this slice."
     }
   }
 }

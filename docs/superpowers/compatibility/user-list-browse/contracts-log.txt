@@ -1,0 +1,27 @@
+✔ announcement create receipts bind exact inputs and measured validation logs (65.315553ms)
+✔ announcement create historical shared inputs restore exact predecessor bytes and reject drift (77.331071ms)
+✔ announcement create completion retains existing update/delete/list evidence and parent scope (9.802503ms)
+✔ announcement create executes immutable pinned fixtures including repository, pack and stream methods (87.390761ms)
+✔ API registry uses exported names and ignores nearby tests and comments (7.453972ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.591914ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (5.957442ms)
+✔ switch inventory includes stream command aliases and relationship actions (1.155043ms)
+✔ HTTP route constants resolve only explicit string declarations (1.855597ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (2.835965ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.551978ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.936849ms)
+✔ verified or partial status requires existing implementation and test evidence (0.596625ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.683204ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.811577ms)
+✔ list browse/favorite reproduces literal fixed source with explicit doubles (642.318151ms)
+✔ list browse/favorite additions preserve exact predecessor bytes and refuse unrecorded changes (29.85767ms)
+✔ list management observations reproduce the fixed literal source and input corpus (736.448863ms)
+✔ list registration preserves historical inputs and refuses changed bytes after a valid read (2.389432ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 893.355828
