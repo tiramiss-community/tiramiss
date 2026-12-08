@@ -134,6 +134,29 @@ test('favorite persistence failures are HTTP500 and leave saved state unchanged'
 	expect(await resources.dataSource.getRepository(MiUserListFavorite).countBy({ userListId: 'failurelist' })).toBe(0);
 });
 
+test.each(['favorite', 'unfavorite'] as const)('%s write failure returns HTTP500 after a successful lookup and preserves rows', async operation => {
+	const lists = resources.dataSource.getRepository(MiUserList);
+	const favorites = resources.dataSource.getRepository(MiUserListFavorite);
+	const listId = `reject${operation}`;
+	await lists.insert({ id: listId, userId: 'alice', name: 'reject write', isPublic: true });
+	if (operation === 'unfavorite') {
+		await favorites.insert({ id: 'rejectexisting', userId: 'alice', userListId: listId });
+	}
+	const before = await favorites.findBy({ userListId: listId });
+	await resources.dataSource.query("CREATE FUNCTION reject_list_favorite_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected favorite write failure'; END $$");
+	await resources.dataSource.query(`CREATE TRIGGER reject_list_favorite_write BEFORE ${operation === 'favorite' ? 'INSERT' : 'DELETE'} ON user_list_favorite FOR EACH ROW EXECUTE FUNCTION reject_list_favorite_write()`);
+	try {
+		expect(await (await request('show', { listId, forPublic: true })).json()).toMatchObject({ likedCount: before.length, isLiked: operation === 'unfavorite' });
+		const response = await request(operation, { listId });
+		expect(response.status).toBe(500);
+		expect((await response.json()).error.code).toBe('INTERNAL_ERROR');
+		expect(await favorites.findBy({ userListId: listId })).toEqual(before);
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER reject_list_favorite_write ON user_list_favorite');
+		await resources.dataSource.query('DROP FUNCTION reject_list_favorite_write()');
+	}
+});
+
 test('synchronized favorite entity and all migration histories match PostgreSQL', async () => {
 	await assertMigrationsApplied(database.config.database);
 	await assertSchemaMatches(database.config.database);

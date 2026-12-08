@@ -1,0 +1,24 @@
+✔ API registry uses exported names and ignores nearby tests and comments (5.794695ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.463269ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (5.8161ms)
+✔ switch inventory includes stream command aliases and relationship actions (1.247957ms)
+✔ HTTP route constants resolve only explicit string declarations (1.144551ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (1.629537ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.323048ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.539909ms)
+✔ verified or partial status requires existing implementation and test evidence (0.406628ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.365362ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.492779ms)
+✔ list browse/favorite reproduces literal fixed source with explicit doubles (531.680208ms)
+✔ list browse/favorite additions preserve exact predecessor bytes and refuse unrecorded changes (25.563233ms)
+✔ list browse/favorite receipt binds measured inputs and raw successful logs (1.277598ms)
+✔ list management observations reproduce the fixed literal source and input corpus (601.997516ms)
+✔ list registration preserves historical inputs and refuses changed bytes after a valid read (1.974161ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.868977

@@ -35,3 +35,7 @@ node scripts/check-shipping.mjs --base 2f1097b581
 #309の7管理/参照/favorite APIは揃うが、membership変更・公開複製/proxy followは#312、TLとpackMembershipsManyは別sliceに残る。collections能力・親#187/#114全体を完了としない。predecessor は本sliceの正確な変更だけを逆投影して既存証跡を保持し、過去の測定結果を昇格・改変しない。
 
 CHANGELOG候補: backend-nextでユーザーリストの公開参照とお気に入り登録・解除を通常APIから利用可能にする。
+
+## 独立レビュー後の追加検証 R3（2026-12-08）
+
+runtime `40e03069b79af61d075404e338fac50b8e2e1750` の業務処理は維持し、同じ通常HTTPとPGでINSERT/DELETEだけをtriggerで拒否する2件を追加した。事前のshow読取成功・HTTP500・行保持を検証し、近傍HTTP/PG79件（新54＋先行25）とtypecheckがPASS。最初のtable rename試験は読取失敗の証跡として保持する。workflowのpush/pull_request両方へ比較資料のpathを追加し、YAML読込で両filterを確認した。過去の77件のreceipt/logは`previous-evidence-e249.json`と旧logにそのまま保持し、current-evidenceは79件の新測定へ更新する。review-predecessorはこのtest/CI差分だけを正確に逆投影する。

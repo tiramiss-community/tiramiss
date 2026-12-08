@@ -29,7 +29,7 @@ test('list browse/favorite reproduces literal fixed source with explicit doubles
 });
 
 test('list browse/favorite additions preserve exact predecessor bytes and refuse unrecorded changes', () => {
-	const records = ['predecessor.json', 'inventory-predecessor.json'].map(name => JSON.parse(read(directory + name)));
+	const records = ['predecessor.json', 'inventory-predecessor.json', 'review-predecessor.json'].map(name => JSON.parse(read(directory + name)));
 	for (const [path, binding] of records.flatMap(record => Object.entries(record.files))) {
 		const bytes = read(path);
 		assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);
@@ -42,6 +42,11 @@ test('list browse/favorite receipt binds measured inputs and raw successful logs
 	const evidence = JSON.parse(read(directory + 'current-evidence.json'));
 	assert.equal(evidence.runtimeRevision, '40e03069b79af61d075404e338fac50b8e2e1750');
 	assert.equal(evidence.upstreamFullServerMeasured, false);
+	assert.equal(sha(read(evidence.previousEvidence.path)), evidence.previousEvidence.sha256);
+	const previous = JSON.parse(read(evidence.previousEvidence.path));
+	for (const [path, expected] of Object.entries(previous.inputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
 	for (const [path, expected] of Object.entries(evidence.inputs)) {
 		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
 	}
