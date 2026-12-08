@@ -1,0 +1,10 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "packages/backend/src/server/api/endpoints/gallery/posts/create.ts": "14ed107c403fa2133e8c6e42338575fb1d3e8be98ad83bfb3ec1509834bdcc99",
+    "packages/backend/src/server/api/endpoints/gallery/posts/update.ts": "d015b381e9b2576c7fbb932d76638f7d763345e6252d8dfa9fd6bc71f4c52571",
+    "packages/backend/src/server/api/endpoints/gallery/posts/delete.ts": "a134e268a451bba194007f7ba2c97f6f9a02c8c4c4de3159c4f699488481f4f1",
+    "packages/backend/src/server/api/endpoints/gallery/posts/show.ts": "55e73f51119795038eb2c7afb916bf277a14b4d038d72b592f4b512573cc1717",
+    "packages/backend/src/core/entities/GalleryPostEntityService.ts": "5fd8a38e9d78ca602c67f23208a786bb3acf6385b952531c97137d26cfa25cf5"
+  }
+}
