@@ -22,7 +22,7 @@ logging: { format: ${format} }
 	const script = `
 import { runChild } from ${JSON.stringify(pathToFileURL(resolve('built/entrypoints/run-child.js')).href)};
 function faults() {
- setTimeout(() => { void Promise.reject({ password: 'private-password', reason: 'failure' }); }, 0);
+ setTimeout(() => { void Promise.reject({ password: 'private-password', nested: { cookie: 'placeholder-value', 'api-key': 'placeholder-value', i: 'placeholder-value' }, reason: 'failure' }); }, 0);
  setTimeout(() => { throw new Error('private-password'); }, 5);
 }
 await runChild(${JSON.stringify(role)}, async () => {
@@ -49,6 +49,7 @@ test.each(['http', 'worker'])('real %s child logs both faults and remains alive 
 	expect(result.code, JSON.stringify(result)).toBe(0);
 	expect(result.stderr).toBe('stopped\nlisteners:0,0\n');
 	expect(result.stdout).not.toContain('private-password');
+	expect(result.stdout).not.toContain('placeholder-value');
 	const records = result.stdout.trim().split('\n').map(line => JSON.parse(line));
 	expect(records.filter(record => record.event.startsWith('process.')).map(record => record.event)).toEqual(['process.ready', 'process.unhandled_rejection', 'process.uncaught_exception']);
 	expect(records.every(record => record.process === role && Number.isInteger(record.pid))).toBe(true);
@@ -59,6 +60,7 @@ test('faults during child startup preserve readiness and graceful cleanup', asyn
 	expect(result.code, JSON.stringify(result)).toBe(0);
 	expect(result.stderr).toBe('stopped\nlisteners:0,0\n');
 	const events = result.stdout.trim().split('\n').map(line => JSON.parse(line).event);
+	expect(events).toEqual(expect.arrayContaining(['process.unhandled_rejection', 'process.uncaught_exception', 'process.ready']));
 	expect(events.indexOf('process.unhandled_rejection')).toBeLessThan(events.indexOf('process.ready'));
 	expect(events.indexOf('process.uncaught_exception')).toBeLessThan(events.indexOf('process.ready'));
 });
@@ -69,6 +71,7 @@ test('pretty uses the configured common formatter for process errors', async () 
 	expect(result.stdout).toMatch(/ERR {2}\d+\t\[worker\]\tprocess.unhandled_rejection/);
 	expect(result.stdout).toMatch(/ERR {2}\d+\t\[worker\]\tprocess.uncaught_exception/);
 	expect(result.stdout).not.toContain('private-password');
+	expect(result.stdout).not.toContain('placeholder-value');
 });
 
 test.each([{ MK_QUIET: '1' }, { NODE_ENV: 'test' }])('quiet suppresses both faults without changing normal shutdown: %j', async environment => {
@@ -119,6 +122,7 @@ if (!process.argv.includes('--supervised')) {
 		expect(result.code).toBe(1);
 		expect(result.stderr).toBe('');
 		expect(result.stdout).not.toContain('private-password');
+	expect(result.stdout).not.toContain('placeholder-value');
 		const records = result.stdout.trim().split('\n').map(line => JSON.parse(line));
 		expect(records.filter(record => record.process === 'supervisor').map(record => record.event)).toEqual(expect.arrayContaining(['process.unhandled_rejection', 'process.uncaught_exception', 'supervisor.stopped']));
 		expect(records.some(record => record.event === 'startup.failed' && record.process !== 'supervisor')).toBe(true);

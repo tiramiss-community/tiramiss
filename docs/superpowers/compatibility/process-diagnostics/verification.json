@@ -7,51 +7,62 @@
   "upstreamFullServerMeasured": false,
   "productReleaseApproved": false,
   "inputSha256": {
-    "packages/backend-next/src/platform/process-errors.ts": "d863c6705dbaff785b01cbb5dc8b540e8432390620c853ed9b62b7e7f42261ba",
+    "packages/backend-next/src/platform/process-errors.ts": "18122aa665715bd68147072bb711cc5f42f6f0cd241034124068cf62fcf67880",
     "packages/backend-next/src/entrypoints/run-child.ts": "a52000c6d50d77266ddbed52454bacf86cf4cbe06ac99205d56ac2807fbf8665",
     "packages/backend-next/src/entrypoints/supervisor.ts": "6589c4001e8b0146bfef610d023d72228680a4ed704af8d02da17c728d4fef07",
-    "packages/backend-next/test/unit/process-errors.test.ts": "198e68aa89b4213543ab0f8fc6530ccd5c9e1318f963f7ac24b94d00fc219940",
-    "packages/backend-next/test/processes/process-errors.test.ts": "4640b539e2ffa1dcdf6a80a7d78378a4dcf17bed6abd254247636c3f438c61ae",
+    "packages/backend-next/test/unit/process-errors.test.ts": "4bbb30411d5a0b0118d1b9f153ee3984609018e78e2291242665c332fe7a9a82",
+    "packages/backend-next/test/processes/process-errors.test.ts": "a83545bd61adb9e3a1700c598e155085e621ab09db25e1251aadeb79f5566e3e",
     "scripts/boot-diagnostics-contract.test.mjs": "db452d70d2505ddf71525d0a14951ef6f4ba04a24eddac31020daa55df3f27d2",
-    "scripts/process-diagnostics-contract.test.mjs": "a6f2209927c2d17d84bb0d6fa548a1a9f0484d1294b9ff020d2675f2aef94fba",
+    "scripts/process-diagnostics-contract.test.mjs": "abef66d7436bff5dd654e40650faea461db4bbfcf74bc24c56d83eafb60ec115",
     "scripts/compatibility-inputs/process-diagnostics.json": "b69ccf1536d179704cae3d16db11ffadf44cfc36e879965799dbb1d218188e44",
     "docs/superpowers/compatibility/process-diagnostics/predecessor.json": "b810dda5b9ddd0a36b150dad58741a9a9eb01e4891570bfc403b4f2e6a6c930d",
-    "docs/superpowers/compatibility/process-diagnostics/reference-process-errors.cjs": "575448b6c6efaf2d6ad01b597259e310c8fd4502a0855069ec3374c6546cef95",
-    "docs/superpowers/compatibility/process-diagnostics/source-observations.json": "40ed5c3994348a32429694bbe05cb75136b303ba890a377f5d70fb90b0dfe3c1",
-    "docs/superpowers/compatibility/process-diagnostics/source/process-error-handler.ts.txt": "3d6f0f11f2454086cfecb75a1f003c4586707f140ce37db769ab03a06132e25c"
+    "docs/superpowers/compatibility/process-diagnostics/reference-process-errors.cjs": "eb98fba1d731e4ad93cd348f77a1200ac2e2a3e49bd3550070b2dcba90ee164e",
+    "docs/superpowers/compatibility/process-diagnostics/source-observations.json": "fd1b3727b2ff482ed9dfd2ea6a94397cfbb6e3745a03a8dcbb231679635e0118",
+    "docs/superpowers/compatibility/process-diagnostics/source/process-error-handler.ts.txt": "3d6f0f11f2454086cfecb75a1f003c4586707f140ce37db769ab03a06132e25c",
+    "packages/backend-next/src/platform/logger.ts": "7f4b79d2b2f1b62d9f80ddb6f988c760f635346643014f940dc1682c6c292680",
+    "packages/backend-next/src/platform/log-values.ts": "d18fa057073f11b96b23d8943526ad6d95fd15a8c01d5c47126fa908cf116f43",
+    "packages/backend-next/src/processes/supervisor.ts": "970db4510b4eee53f0212507f6d29f63ece71e0fcda7d5d0687b1ba8d26d1395",
+    "docs/superpowers/compatibility/logging-values/source/LogNormalizer.ts.txt": "893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8",
+    "packages/backend-upstream/.managed-files.json": "f222445ea5f3711c4bea3234bae30b8419ae7f4e7542bcf714a71e4a0aed9f54",
+    "docs/superpowers/compatibility/process-diagnostics/revision-review.json": "6baec98f5703cd8f99e677470422b8cc906b2eadc0ea742ac0604c430b911f9b",
+    "scripts/compatibility-inputs/process-diagnostics-review.json": "af08907a625c1d49ae71d11e182d3fb7220598f33481970a3f406a27beb22a5c"
   },
   "runs": [
     {
       "command": "pnpm --filter backend-next build",
       "exitCode": 0,
-      "log": "docs/superpowers/compatibility/process-diagnostics/logs/build.txt",
+      "log": "docs/superpowers/compatibility/process-diagnostics/logs/build-review.txt",
       "logSha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
     },
     {
       "command": "pnpm --filter backend-next typecheck",
       "exitCode": 0,
-      "log": "docs/superpowers/compatibility/process-diagnostics/logs/types.txt",
+      "log": "docs/superpowers/compatibility/process-diagnostics/logs/types-review.txt",
       "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
     },
     {
-      "command": "pnpm --filter backend-next test test/unit/process-errors.test.ts test/unit/logger.test.ts test/unit/supervisor.test.ts test/unit/log-output.test.ts",
+      "command": "pnpm --filter backend-next test test/unit/process-errors.test.ts test/unit/logger.test.ts test/unit/logging-values.test.ts test/unit/logging-values-source.test.ts test/unit/logging-format.test.ts test/unit/supervisor.test.ts test/unit/log-output.test.ts",
       "exitCode": 0,
-      "log": "docs/superpowers/compatibility/process-diagnostics/logs/unit.txt",
-      "logSha256": "6bdb9bde0db743858622909679b7b511601d91fcc860097bc0844b46c3c40ac7",
-      "testCount": 23
+      "log": "docs/superpowers/compatibility/process-diagnostics/logs/unit-review.txt",
+      "logSha256": "60fe41d2f7d6088aeb56be8f59b69278d9402a278b09f309fdd1e37512c0ce91",
+      "testCount": 76
     },
     {
-      "command": "pnpm --filter backend-next test:process test/processes/process-errors.test.ts test/processes/logging-format.test.ts test/processes/log-output.test.ts",
+      "command": "pnpm --filter backend-next test:process test/processes/process-errors.test.ts test/processes/logging-format.test.ts test/processes/log-output.test.ts test/processes/logging-values.test.ts",
       "exitCode": 0,
-      "log": "docs/superpowers/compatibility/process-diagnostics/logs/process.txt",
-      "logSha256": "492c3dc56401afd718799122f684fbbe5ee4f558dcfc03c176bc583dcb899944",
-      "testCount": 27
+      "log": "docs/superpowers/compatibility/process-diagnostics/logs/process-review.txt",
+      "logSha256": "b5030fd6fecfcd7d69aa08291abb071a585d782b9bd5e387a8edf27f026defa1",
+      "testCount": 29
     },
     {
       "command": "node scripts/check-shipping.mjs",
       "exitCode": 0,
-      "log": "docs/superpowers/compatibility/process-diagnostics/logs/shipping.txt",
-      "logSha256": "027a025ba8a7d1ff22ae62994835a126576d3548e0b5b549b6a646cfa5b6a1c3"
+      "log": "docs/superpowers/compatibility/process-diagnostics/logs/shipping-review.txt",
+      "logSha256": "34ba19ed3d6aba2908e8b2ea6613d37ecae3a7549565063b6c1c7dedfc9326a3"
     }
-  ]
+  ],
+  "previousVerification": {
+    "path": "docs/superpowers/compatibility/process-diagnostics/verification-r1.json",
+    "sha256": "b6a38e0eca78accc41e9d23c2f79b3770a2a018994e71e033bad2e80ceb24226"
+  }
 }

@@ -10,7 +10,7 @@ export interface Logger {
 	debug?(event: string, fields?: Record<string, unknown>): void;
 	warn?(event: string, fields?: Record<string, unknown>): void;
 	info(event: string, fields?: Record<string, unknown>): void;
-	error(event: string, fields?: Record<string, unknown>): void;
+	error(event: string, fields?: Record<string, unknown>, redact?: (key: string) => boolean): void;
 }
 
 const levelOrder = { debug: 0, info: 1, warn: 2, error: 3, fatal: 4 };
@@ -34,7 +34,7 @@ export function createLogger(
 			?? configuredLevel ?? (environment.NODE_ENV === 'production' ? 'info' : 'debug');
 		return minimum === 'off' || !verbose ? minimum : 'debug';
 	};
-	const emit = (level: keyof typeof levelOrder, event: string, fields: Record<string, unknown> = {}) => {
+	const emit = (level: keyof typeof levelOrder, event: string, fields: Record<string, unknown> = {}, redact?: (key: string) => boolean) => {
 		if (quiet) {
 			return;
 		}
@@ -44,7 +44,7 @@ export function createLogger(
 		}
 		sink(
 			formatLog({
-				...normalizeLogFields(fields),
+				...normalizeLogFields(fields, redact),
 				...(domain !== role ? { domain } : {}),
 				timestamp: new Date().toISOString(),
 				level,
@@ -69,8 +69,8 @@ export function createLogger(
 		info: (event, fields) => {
 			emit('info', event, fields);
 		},
-		error: (event, fields) => {
-			emit('error', event, fields);
+		error: (event, fields, redact) => {
+			emit('error', event, fields, redact);
 		},
 	};
 }

@@ -69,7 +69,7 @@ function selectLogKeys(value: object): { keys: string[]; omitted: boolean } {
 }
 
 /** Normalize ordinary diagnostic fields using the upstream standard limits. */
-export function normalizeLogFields(fields: Record<string, unknown>): Record<string, Value> {
+export function normalizeLogFields(fields: Record<string, unknown>, redact?: (key: string) => boolean): Record<string, Value> {
 	const seen = new WeakSet<object>();
 	// Bound intermediate traversal too, before the final serialized-byte check.
 	let remaining = 10_000;
@@ -171,7 +171,7 @@ export function normalizeLogFields(fields: Record<string, unknown>): Record<stri
 					omittedKey = true;
 					continue;
 				}
-				const sensitive = /pass|token|secret|authorization|config|privateKey/i.test(key);
+				const sensitive = /pass|token|secret|authorization|config|privateKey/i.test(key) || Boolean(redact?.(key));
 				const child = sensitive ? undefined : readProperty(value, key);
 				// Omitted optional fields must not spend the output budget.
 				if (!sensitive && child === undefined) {

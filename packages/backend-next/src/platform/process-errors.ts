@@ -5,6 +5,17 @@
 import type { EventEmitter } from 'node:events';
 import type { Logger } from './logger.js';
 
+const sensitiveParts = [
+	'password', 'passwd', 'passphrase', 'token', 'secret', 'authorization', 'cookie', 'apikey',
+	'privatekey', 'credential', 'captcha', 'hcaptcharesponse', 'grecaptcharesponse',
+	'turnstileresponse', 'mcaptcharesponse', 'testcaptcharesponse',
+];
+
+function redactProcessField(key: string): boolean {
+	const normalized = key.toLowerCase().replace(/[-_.\s]/g, '');
+	return normalized === 'i' || sensitiveParts.some(part => normalized.includes(part));
+}
+
 export function installProcessErrorHandlers(
 	logger: Logger,
 	events: Pick<EventEmitter, 'on' | 'off'> = process,
@@ -13,7 +24,7 @@ export function installProcessErrorHandlers(
 	const quiet = Boolean(environment.MK_QUIET) || environment.NODE_ENV === 'test';
 	const report = (event: string, error: unknown) => {
 		try {
-			logger.error(event, { error });
+			logger.error(event, { error }, redactProcessField);
 		} catch {
 			// A failed diagnostic must not throw again from the process exception handler.
 		}

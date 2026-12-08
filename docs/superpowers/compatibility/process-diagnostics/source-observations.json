@@ -4,7 +4,493 @@
     "path": "packages/backend/src/boot/process-error-handler.ts",
     "sha256": "3d6f0f11f2454086cfecb75a1f003c4586707f140ce37db769ab03a06132e25c"
   },
-  "scope": "Actual fixed source with EventEmitter and logger double; no server or raw Error serialization",
+  "scope": "Actual fixed source with EventEmitter and logger double, plus actual default key redactor; no server or raw Error serialization",
+  "normalizerSource": {
+    "path": "packages/backend/src/logging/LogNormalizer.ts",
+    "sha256": "893bfc0677c79b1c54d1427574c7e8587d0fc990fd589b26ae8dd6326fd56af8"
+  },
+  "redaction": [
+    {
+      "key": "password",
+      "redacted": true
+    },
+    {
+      "key": "PASSWORD",
+      "redacted": true
+    },
+    {
+      "key": "p-a-s-s-w-o-r-d",
+      "redacted": true
+    },
+    {
+      "key": "p_a_s_s_w_o_r_d",
+      "redacted": true
+    },
+    {
+      "key": "p.a.s.s.w.o.r.d",
+      "redacted": true
+    },
+    {
+      "key": "p a s s w o r d",
+      "redacted": true
+    },
+    {
+      "key": "passwd",
+      "redacted": true
+    },
+    {
+      "key": "PASSWD",
+      "redacted": true
+    },
+    {
+      "key": "p-a-s-s-w-d",
+      "redacted": true
+    },
+    {
+      "key": "p_a_s_s_w_d",
+      "redacted": true
+    },
+    {
+      "key": "p.a.s.s.w.d",
+      "redacted": true
+    },
+    {
+      "key": "p a s s w d",
+      "redacted": true
+    },
+    {
+      "key": "passphrase",
+      "redacted": true
+    },
+    {
+      "key": "PASSPHRASE",
+      "redacted": true
+    },
+    {
+      "key": "p-a-s-s-p-h-r-a-s-e",
+      "redacted": true
+    },
+    {
+      "key": "p_a_s_s_p_h_r_a_s_e",
+      "redacted": true
+    },
+    {
+      "key": "p.a.s.s.p.h.r.a.s.e",
+      "redacted": true
+    },
+    {
+      "key": "p a s s p h r a s e",
+      "redacted": true
+    },
+    {
+      "key": "token",
+      "redacted": true
+    },
+    {
+      "key": "TOKEN",
+      "redacted": true
+    },
+    {
+      "key": "t-o-k-e-n",
+      "redacted": true
+    },
+    {
+      "key": "t_o_k_e_n",
+      "redacted": true
+    },
+    {
+      "key": "t.o.k.e.n",
+      "redacted": true
+    },
+    {
+      "key": "t o k e n",
+      "redacted": true
+    },
+    {
+      "key": "secret",
+      "redacted": true
+    },
+    {
+      "key": "SECRET",
+      "redacted": true
+    },
+    {
+      "key": "s-e-c-r-e-t",
+      "redacted": true
+    },
+    {
+      "key": "s_e_c_r_e_t",
+      "redacted": true
+    },
+    {
+      "key": "s.e.c.r.e.t",
+      "redacted": true
+    },
+    {
+      "key": "s e c r e t",
+      "redacted": true
+    },
+    {
+      "key": "authorization",
+      "redacted": true
+    },
+    {
+      "key": "AUTHORIZATION",
+      "redacted": true
+    },
+    {
+      "key": "a-u-t-h-o-r-i-z-a-t-i-o-n",
+      "redacted": true
+    },
+    {
+      "key": "a_u_t_h_o_r_i_z_a_t_i_o_n",
+      "redacted": true
+    },
+    {
+      "key": "a.u.t.h.o.r.i.z.a.t.i.o.n",
+      "redacted": true
+    },
+    {
+      "key": "a u t h o r i z a t i o n",
+      "redacted": true
+    },
+    {
+      "key": "cookie",
+      "redacted": true
+    },
+    {
+      "key": "COOKIE",
+      "redacted": true
+    },
+    {
+      "key": "c-o-o-k-i-e",
+      "redacted": true
+    },
+    {
+      "key": "c_o_o_k_i_e",
+      "redacted": true
+    },
+    {
+      "key": "c.o.o.k.i.e",
+      "redacted": true
+    },
+    {
+      "key": "c o o k i e",
+      "redacted": true
+    },
+    {
+      "key": "apikey",
+      "redacted": true
+    },
+    {
+      "key": "APIKEY",
+      "redacted": true
+    },
+    {
+      "key": "a-p-i-k-e-y",
+      "redacted": true
+    },
+    {
+      "key": "a_p_i_k_e_y",
+      "redacted": true
+    },
+    {
+      "key": "a.p.i.k.e.y",
+      "redacted": true
+    },
+    {
+      "key": "a p i k e y",
+      "redacted": true
+    },
+    {
+      "key": "privatekey",
+      "redacted": true
+    },
+    {
+      "key": "PRIVATEKEY",
+      "redacted": true
+    },
+    {
+      "key": "p-r-i-v-a-t-e-k-e-y",
+      "redacted": true
+    },
+    {
+      "key": "p_r_i_v_a_t_e_k_e_y",
+      "redacted": true
+    },
+    {
+      "key": "p.r.i.v.a.t.e.k.e.y",
+      "redacted": true
+    },
+    {
+      "key": "p r i v a t e k e y",
+      "redacted": true
+    },
+    {
+      "key": "credential",
+      "redacted": true
+    },
+    {
+      "key": "CREDENTIAL",
+      "redacted": true
+    },
+    {
+      "key": "c-r-e-d-e-n-t-i-a-l",
+      "redacted": true
+    },
+    {
+      "key": "c_r_e_d_e_n_t_i_a_l",
+      "redacted": true
+    },
+    {
+      "key": "c.r.e.d.e.n.t.i.a.l",
+      "redacted": true
+    },
+    {
+      "key": "c r e d e n t i a l",
+      "redacted": true
+    },
+    {
+      "key": "captcha",
+      "redacted": true
+    },
+    {
+      "key": "CAPTCHA",
+      "redacted": true
+    },
+    {
+      "key": "c-a-p-t-c-h-a",
+      "redacted": true
+    },
+    {
+      "key": "c_a_p_t_c_h_a",
+      "redacted": true
+    },
+    {
+      "key": "c.a.p.t.c.h.a",
+      "redacted": true
+    },
+    {
+      "key": "c a p t c h a",
+      "redacted": true
+    },
+    {
+      "key": "hcaptcharesponse",
+      "redacted": true
+    },
+    {
+      "key": "HCAPTCHARESPONSE",
+      "redacted": true
+    },
+    {
+      "key": "h-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e",
+      "redacted": true
+    },
+    {
+      "key": "h_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e",
+      "redacted": true
+    },
+    {
+      "key": "h.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e",
+      "redacted": true
+    },
+    {
+      "key": "h c a p t c h a r e s p o n s e",
+      "redacted": true
+    },
+    {
+      "key": "grecaptcharesponse",
+      "redacted": true
+    },
+    {
+      "key": "GRECAPTCHARESPONSE",
+      "redacted": true
+    },
+    {
+      "key": "g-r-e-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e",
+      "redacted": true
+    },
+    {
+      "key": "g_r_e_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e",
+      "redacted": true
+    },
+    {
+      "key": "g.r.e.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e",
+      "redacted": true
+    },
+    {
+      "key": "g r e c a p t c h a r e s p o n s e",
+      "redacted": true
+    },
+    {
+      "key": "turnstileresponse",
+      "redacted": true
+    },
+    {
+      "key": "TURNSTILERESPONSE",
+      "redacted": true
+    },
+    {
+      "key": "t-u-r-n-s-t-i-l-e-r-e-s-p-o-n-s-e",
+      "redacted": true
+    },
+    {
+      "key": "t_u_r_n_s_t_i_l_e_r_e_s_p_o_n_s_e",
+      "redacted": true
+    },
+    {
+      "key": "t.u.r.n.s.t.i.l.e.r.e.s.p.o.n.s.e",
+      "redacted": true
+    },
+    {
+      "key": "t u r n s t i l e r e s p o n s e",
+      "redacted": true
+    },
+    {
+      "key": "mcaptcharesponse",
+      "redacted": true
+    },
+    {
+      "key": "MCAPTCHARESPONSE",
+      "redacted": true
+    },
+    {
+      "key": "m-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e",
+      "redacted": true
+    },
+    {
+      "key": "m_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e",
+      "redacted": true
+    },
+    {
+      "key": "m.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e",
+      "redacted": true
+    },
+    {
+      "key": "m c a p t c h a r e s p o n s e",
+      "redacted": true
+    },
+    {
+      "key": "testcaptcharesponse",
+      "redacted": true
+    },
+    {
+      "key": "TESTCAPTCHARESPONSE",
+      "redacted": true
+    },
+    {
+      "key": "t-e-s-t-c-a-p-t-c-h-a-r-e-s-p-o-n-s-e",
+      "redacted": true
+    },
+    {
+      "key": "t_e_s_t_c_a_p_t_c_h_a_r_e_s_p_o_n_s_e",
+      "redacted": true
+    },
+    {
+      "key": "t.e.s.t.c.a.p.t.c.h.a.r.e.s.p.o.n.s.e",
+      "redacted": true
+    },
+    {
+      "key": "t e s t c a p t c h a r e s p o n s e",
+      "redacted": true
+    },
+    {
+      "key": "i",
+      "redacted": true
+    },
+    {
+      "key": "I",
+      "redacted": true
+    },
+    {
+      "key": "i",
+      "redacted": true
+    },
+    {
+      "key": "i",
+      "redacted": true
+    },
+    {
+      "key": "i",
+      "redacted": true
+    },
+    {
+      "key": "i",
+      "redacted": true
+    },
+    {
+      "key": "id",
+      "redacted": false
+    },
+    {
+      "key": "ID",
+      "redacted": false
+    },
+    {
+      "key": "i-d",
+      "redacted": false
+    },
+    {
+      "key": "i_d",
+      "redacted": false
+    },
+    {
+      "key": "i.d",
+      "redacted": false
+    },
+    {
+      "key": "i d",
+      "redacted": false
+    },
+    {
+      "key": "reason",
+      "redacted": false
+    },
+    {
+      "key": "REASON",
+      "redacted": false
+    },
+    {
+      "key": "r-e-a-s-o-n",
+      "redacted": false
+    },
+    {
+      "key": "r_e_a_s_o_n",
+      "redacted": false
+    },
+    {
+      "key": "r.e.a.s.o.n",
+      "redacted": false
+    },
+    {
+      "key": "r e a s o n",
+      "redacted": false
+    },
+    {
+      "key": "message",
+      "redacted": false
+    },
+    {
+      "key": "MESSAGE",
+      "redacted": false
+    },
+    {
+      "key": "m-e-s-s-a-g-e",
+      "redacted": false
+    },
+    {
+      "key": "m_e_s_s_a_g_e",
+      "redacted": false
+    },
+    {
+      "key": "m.e.s.s.a.g.e",
+      "redacted": false
+    },
+    {
+      "key": "m e s s a g e",
+      "redacted": false
+    }
+  ],
   "cases": [
     {
       "quiet": false,

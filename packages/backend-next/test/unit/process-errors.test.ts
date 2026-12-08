@@ -67,3 +67,36 @@ test('handler registration and observations match the fixed upstream method with
 		dispose();
 	}
 });
+
+test('arbitrary structured process values apply the fixed upstream field rules before reading values', () => {
+	const events = new EventEmitter();
+	const lines: string[] = [];
+	const logger = createLogger('http', line => lines.push(line), {}, {});
+	const dispose = installProcessErrorHandlers(logger, events, {});
+	const read = vi.fn(() => 'placeholder-value');
+	const details = Object.fromEntries(['cookie', 'API-Key', 'i', 'credential', 'captcha', 'private_key', 'hcaptcha.response'].map(key => [key, 'placeholder-value']));
+	Object.defineProperty(details, 'set_cookie', { enumerable: true, get: read });
+	for (const event of ['unhandledRejection', 'uncaughtException']) {
+		events.emit(event, { nested: [details], id: 'visible-id' });
+	}
+	expect(read).not.toHaveBeenCalled();
+	for (const line of lines) {
+		expect(line).not.toContain('placeholder-value');
+		expect(JSON.parse(line).error).toEqual({ nested: [Object.fromEntries(Object.keys(details).map(key => [key, '[REDACTED]']))], id: 'visible-id' });
+	}
+	dispose();
+});
+
+test('process values honor all fixed upstream default key variants', async () => {
+	const { readFileSync } = await import('node:fs');
+	const observation = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/process-diagnostics/source-observations.json', import.meta.url), 'utf8'));
+	for (const { key, redacted } of observation.redaction) {
+		const events = new EventEmitter();
+		const lines: string[] = [];
+		const logger = createLogger('worker', line => lines.push(line), {}, {});
+		const dispose = installProcessErrorHandlers(logger, events, {});
+		events.emit('unhandledRejection', { nested: { [key]: 'placeholder-value' } });
+		expect(JSON.parse(lines[0]).error.nested[key], key).toBe(redacted ? '[REDACTED]' : 'placeholder-value');
+		dispose();
+	}
+});

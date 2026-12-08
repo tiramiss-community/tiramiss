@@ -20,6 +20,8 @@ test('fixed process-error handler reproduces the captured registration and diagn
 	assert.equal(observation.commit, '8e07cf085adf7009583d234a208e30436f020e26');
 	assert.equal(hash(read(root + 'source/process-error-handler.ts.txt')), observation.source.sha256);
 	assert.equal(observation.cases.length, 4);
+	assert.equal(hash(read('docs/superpowers/compatibility/logging-values/source/LogNormalizer.ts.txt')), observation.normalizerSource.sha256);
+	assert.equal(observation.redaction.length, 120);
 });
 
 test('only the exact process handler entrypoint changes restore historical inputs', () => {
@@ -44,6 +46,11 @@ test('scoped runtime measurement keeps input hashes and successful runs', () => 
 	for (const [path, expected] of Object.entries(receipt.inputSha256)) {
 		assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
 	}
+	for (const path of ['packages/backend-next/src/platform/logger.ts', 'packages/backend-next/src/platform/log-values.ts', 'packages/backend-next/src/processes/supervisor.ts']) {
+		assert.ok(receipt.inputSha256[path], path);
+		const drift = Buffer.concat([read(path), Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, receipt.inputSha256[path]), drift, path);
+	}
 	for (const run of receipt.runs) {
 		assert.equal(run.exitCode, 0);
 		const log = read(run.log);
@@ -51,5 +58,27 @@ test('scoped runtime measurement keeps input hashes and successful runs', () => 
 		if (run.testCount != null) {
 			assert.match(log.toString(), new RegExp(`Tests\\s+${run.testCount} passed`));
 		}
+	}
+});
+
+test('review follow-up seals the prior measurement and only accepts its exact input transitions', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/process-diagnostics-review.json'));
+	assert.equal(hash(read(descriptor.path)), descriptor.sha256);
+	const revision = JSON.parse(read(descriptor.path));
+	for (const [path, binding] of Object.entries(revision.files)) {
+		const actual = read(path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.currentSha256)), binding.currentSha256, path);
+		assert.equal(hash(projectParallelInput(path, actual, binding.previousSha256)), binding.previousSha256, path);
+		const drift = Buffer.concat([actual, Buffer.from('\nunknown drift')]);
+		assert.equal(projectParallelInput(path, drift, binding.previousSha256), drift, path);
+	}
+	const current = JSON.parse(read(root + 'verification.json'));
+	assert.equal(hash(read(current.previousVerification.path)), current.previousVerification.sha256);
+	const previous = JSON.parse(read(current.previousVerification.path));
+	for (const [path, expected] of Object.entries(previous.inputSha256)) {
+		assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	for (const run of previous.runs) {
+		assert.equal(hash(read(run.log)), run.logSha256);
 	}
 });
