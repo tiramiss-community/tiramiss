@@ -1,0 +1,48 @@
+{
+  "baseRevision": "85aef2b879a6676dfca4f9bb036036814464a232",
+  "purpose": "Exact #314 HTTP composition additions; preserve historical measurements without promoting old results.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "currentSha256": "6864da94f2cf75e55a7c5f4c605a097da490b021eaab13b88572143add2b8245",
+      "previousSha256": "942864637ca7ebce2875ed8e58db0f2a93063dea47a1a3385397165f6cf973c2",
+      "patches": [
+        {
+          "offset": 2208,
+          "previous": "",
+          "insert": "AntennaManagementHttp } from './antenna-management-http.js';\nimport { create"
+        },
+        {
+          "offset": 4172,
+          "previous": "",
+          "insert": "(resources, config);\n\tconst antennaManagement = createAntennaManagementHttp"
+        },
+        {
+          "offset": 6197,
+          "previous": "",
+          "insert": "antennaManagement.app)\n\t\t.route('/', "
+        },
+        {
+          "offset": 8150,
+          "previous": "",
+          "insert": "antennaManagement.idle(), "
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "currentSha256": "aa809e5e9e49b3e9b3f29b0e6b07262dd7285e5b82c00b8227d27461d21b6481",
+      "previousSha256": "00e30eeb1b442adadc167ac54e019aa9da3c7383ed19a7aa36a263076b5fb1f9",
+      "patches": [
+        {
+          "offset": 1819,
+          "previous": "",
+          "insert": "', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list"
+        },
+        {
+          "offset": 5735,
+          "previous": "",
+          "insert": "'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', "
+        }
+      ]
+    }
+  }
+}

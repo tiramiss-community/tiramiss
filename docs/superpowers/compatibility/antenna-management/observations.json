@@ -1,0 +1,2862 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/core/entities/AntennaEntityService.ts",
+      "sha256": "fbec2f6f2e8ccd13414d72e4ec2f5a68cc91ae68a6b8e767ced44bf98c6e46af",
+      "gitBlob": "1f8c8ae3e8e6f9bf70181e4ec7373be808d65e5a"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/antennas/create.ts",
+      "sha256": "830c5c1094c188c60e04015c16a31a84948d0eb83d4999e23b89038f3ad4c6d6",
+      "gitBlob": "c075608491a8781d9595987776552072e7cf36b7"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/antennas/update.ts",
+      "sha256": "e1aae69e6ed75cc27d96ad9f34e2da723cccaa27723c1c343c7c46690eb53cdb",
+      "gitBlob": "53fc4db1b7772a7acdd084f2da420cf43f85275e"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/antennas/delete.ts",
+      "sha256": "bb491306173005171d0572b8aee35e61637ac7cf47cc9db434fdbd63c95d90b9",
+      "gitBlob": "2258954b56b515aa38abf578d8e12a19f33b06de"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/antennas/show.ts",
+      "sha256": "bdfa059e3da5eba9615cd9332bcf33b42de53121b1724cf6487e891cf0a04a9d",
+      "gitBlob": "a40f187d0bc9ea07d5c586b7fda225fc026bc0b8"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/antennas/list.ts",
+      "sha256": "2f3d2ca3cdd2080ac57d0e74999e050a88606258413df1d70844991c13f3b857",
+      "gitBlob": "83d29f9c8c80902d36eca33fac5bfb278d711e0e"
+    }
+  ],
+  "corpusSha256": "1377f92d3f04691e7a2795fb9acd6583e9e9643310d1aaadf6dd6b020c6a449b",
+  "doubles": "Literal endpoint callbacks/paramDef/meta and packer; repository and role/event/ID collaborators replaced. Fixed clock and ID; insert defaults model synchronized Entity. No full upstream server or database.",
+  "cases": [
+    {
+      "id": "create-defaults",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-flags",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": true,
+        "excludeBots": true,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": true,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": true,
+          "excludeBots": true,
+          "excludeNotesInSensitiveChannel": true,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": true,
+            "excludeBots": true,
+            "excludeNotesInSensitiveChannel": true,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-empty",
+      "error": {
+        "code": "EMPTY_KEYWORD",
+        "id": "53ee222e-1ddd-4f9a-92e5-9fb82ddb463a"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "create-whitespace",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            " "
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [
+            [
+              " "
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [
+              [
+                " "
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-exclusion-only",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [],
+        "excludeKeywords": [
+          [
+            "x"
+          ]
+        ],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [],
+          "excludeKeywords": [
+            [
+              "x"
+            ]
+          ],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [],
+            "excludeKeywords": [
+              [
+                "x"
+              ]
+            ],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-limit",
+      "error": {
+        "code": "TOO_MANY_ANTENNAS",
+        "id": "faf47050-e8b5-438c-913c-db2b1576fde4"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "create-list",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "list",
+        "userListId": "owned",
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "list",
+          "userListId": "owned",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "list",
+            "userListId": "owned",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-foreign-list",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "95063e93-a283-4b8b-9aa5-bcdb8df69a7f"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "create-list-null",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "list",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "list",
+          "userListId": null,
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "list",
+            "userListId": null,
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-ignore-list",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-extra-fields",
+      "result": {
+        "id": "new",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": true,
+          "id": "new",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "userId": "alice",
+          "name": "news",
+          "src": "all",
+          "userListId": null,
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaCreated",
+          "row": {
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false,
+            "isActive": true,
+            "id": "new",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "userId": "alice",
+            "name": "news",
+            "src": "all",
+            "userListId": null,
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "show-own",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": false,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "show-foreign",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "c06569fb-b025-4f23-b22d-1fcd20d2816b"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "show-missing",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "c06569fb-b025-4f23-b22d-1fcd20d2816b"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-own",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "all",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-foreign",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "10c673ac-8852-48eb-aa1f-f5b67f069290"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-missing",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "10c673ac-8852-48eb-aa1f-f5b67f069290"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "delete-own",
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaDeleted",
+          "row": {
+            "name": "news",
+            "src": "all",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": false,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "delete-foreign",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "b34dcf9d-348f-44bb-99d0-6c9314cfe2df"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "delete-missing",
+      "error": {
+        "code": "NO_SUCH_ANTENNA",
+        "id": "b34dcf9d-348f-44bb-99d0-6c9314cfe2df"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "list-own",
+      "result": [
+        {
+          "id": "antenna",
+          "createdAt": "2023-11-14T22:13:20.000Z",
+          "name": "news",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "src": "all",
+          "userListId": null,
+          "users": [],
+          "caseSensitive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "withReplies": false,
+          "withFile": false,
+          "excludeNotesInSensitiveChannel": false,
+          "isActive": false,
+          "hasUnreadNote": false,
+          "notify": false
+        }
+      ],
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-empty-both",
+      "error": {
+        "code": "EMPTY_KEYWORD",
+        "id": "721aaff6-4e1b-4d88-8de6-877fae9f68c4"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-empty-one",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "all",
+            "keywords": [],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-list",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "list",
+        "userListId": "owned",
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "list",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": "owned",
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "list",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": "owned",
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-foreign-list",
+      "error": {
+        "code": "NO_SUCH_USER_LIST",
+        "id": "1c6b35c9-943e-48c2-81e4-2844989407f7"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-clear-list",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "list",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "list",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "list",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-ignore-list",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "all",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "update-extra-fields",
+      "result": {
+        "id": "antenna",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "name": "news",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "src": "all",
+        "userListId": null,
+        "users": [],
+        "caseSensitive": false,
+        "localOnly": false,
+        "excludeBots": false,
+        "withReplies": false,
+        "withFile": false,
+        "excludeNotesInSensitiveChannel": false,
+        "isActive": true,
+        "hasUnreadNote": false,
+        "notify": false
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": true,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": [
+        {
+          "type": "antennaUpdated",
+          "row": {
+            "name": "news",
+            "src": "all",
+            "keywords": [
+              [
+                "hello"
+              ]
+            ],
+            "excludeKeywords": [],
+            "users": [],
+            "caseSensitive": false,
+            "withReplies": false,
+            "withFile": false,
+            "id": "antenna",
+            "userId": "alice",
+            "userListId": null,
+            "lastUsedAt": "2023-11-14T22:13:20.000Z",
+            "isActive": true,
+            "localOnly": false,
+            "excludeBots": false,
+            "excludeNotesInSensitiveChannel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-db-failure",
+      "error": {
+        "message": "insert unavailable"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "update-db-failure",
+      "error": {
+        "message": "update unavailable"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "delete-db-failure",
+      "error": {
+        "message": "delete unavailable"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "show-db-failure",
+      "error": {
+        "message": "find unavailable"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "list-db-failure",
+      "error": {
+        "message": "find unavailable"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "invalid-name",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "invalid-src",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "invalid-keyword",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "missing-required",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "antenna",
+          "userId": "alice",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        },
+        {
+          "name": "news",
+          "src": "all",
+          "keywords": [
+            [
+              "hello"
+            ]
+          ],
+          "excludeKeywords": [],
+          "users": [],
+          "caseSensitive": false,
+          "withReplies": false,
+          "withFile": false,
+          "id": "other",
+          "userId": "bob",
+          "userListId": null,
+          "lastUsedAt": "2023-11-14T22:13:20.000Z",
+          "isActive": false,
+          "localOnly": false,
+          "excludeBots": false,
+          "excludeNotesInSensitiveChannel": false
+        }
+      ],
+      "events": []
+    }
+  ]
+}

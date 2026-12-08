@@ -1,0 +1,511 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "now": 1700000000000,
+  "newId": "new",
+  "actorId": "alice",
+  "rows": [
+    {
+      "name": "news",
+      "src": "all",
+      "keywords": [
+        [
+          "hello"
+        ]
+      ],
+      "excludeKeywords": [],
+      "users": [],
+      "caseSensitive": false,
+      "withReplies": false,
+      "withFile": false,
+      "id": "antenna",
+      "userId": "alice",
+      "userListId": null,
+      "lastUsedAt": "2023-11-14T22:13:20.000Z",
+      "isActive": false,
+      "localOnly": false,
+      "excludeBots": false,
+      "excludeNotesInSensitiveChannel": false
+    },
+    {
+      "name": "news",
+      "src": "all",
+      "keywords": [
+        [
+          "hello"
+        ]
+      ],
+      "excludeKeywords": [],
+      "users": [],
+      "caseSensitive": false,
+      "withReplies": false,
+      "withFile": false,
+      "id": "other",
+      "userId": "bob",
+      "userListId": null,
+      "lastUsedAt": "2023-11-14T22:13:20.000Z",
+      "isActive": false,
+      "localOnly": false,
+      "excludeBots": false,
+      "excludeNotesInSensitiveChannel": false
+    }
+  ],
+  "lists": [
+    {
+      "id": "owned",
+      "userId": "alice"
+    },
+    {
+      "id": "foreign",
+      "userId": "bob"
+    }
+  ],
+  "cases": [
+    {
+      "id": "create-defaults",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "create-flags",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "localOnly": true,
+        "excludeBots": true,
+        "excludeNotesInSensitiveChannel": true
+      }
+    },
+    {
+      "id": "create-empty",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            ""
+          ]
+        ],
+        "excludeKeywords": [
+          []
+        ],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "create-whitespace",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            " "
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "create-exclusion-only",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [],
+        "excludeKeywords": [
+          [
+            "x"
+          ]
+        ],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "create-limit",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      },
+      "limit": 0
+    },
+    {
+      "id": "create-list",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "list",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "userListId": "owned"
+      }
+    },
+    {
+      "id": "create-foreign-list",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "list",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "userListId": "foreign"
+      }
+    },
+    {
+      "id": "create-list-null",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "list",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "userListId": null
+      }
+    },
+    {
+      "id": "create-ignore-list",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "userListId": "foreign"
+      }
+    },
+    {
+      "id": "create-extra-fields",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false,
+        "isActive": false,
+        "userId": "bob",
+        "expression": "ignored"
+      }
+    },
+    {
+      "id": "show-own",
+      "operation": "show",
+      "input": {
+        "antennaId": "antenna"
+      }
+    },
+    {
+      "id": "show-foreign",
+      "operation": "show",
+      "input": {
+        "antennaId": "other"
+      }
+    },
+    {
+      "id": "show-missing",
+      "operation": "show",
+      "input": {
+        "antennaId": "missing"
+      }
+    },
+    {
+      "id": "update-own",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna"
+      }
+    },
+    {
+      "id": "update-foreign",
+      "operation": "update",
+      "input": {
+        "antennaId": "other"
+      }
+    },
+    {
+      "id": "update-missing",
+      "operation": "update",
+      "input": {
+        "antennaId": "missing"
+      }
+    },
+    {
+      "id": "delete-own",
+      "operation": "delete",
+      "input": {
+        "antennaId": "antenna"
+      }
+    },
+    {
+      "id": "delete-foreign",
+      "operation": "delete",
+      "input": {
+        "antennaId": "other"
+      }
+    },
+    {
+      "id": "delete-missing",
+      "operation": "delete",
+      "input": {
+        "antennaId": "missing"
+      }
+    },
+    {
+      "id": "list-own",
+      "operation": "list",
+      "input": {}
+    },
+    {
+      "id": "update-empty-both",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "keywords": [],
+        "excludeKeywords": []
+      }
+    },
+    {
+      "id": "update-empty-one",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "keywords": []
+      }
+    },
+    {
+      "id": "update-list",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "src": "list",
+        "userListId": "owned"
+      }
+    },
+    {
+      "id": "update-foreign-list",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "src": "list",
+        "userListId": "foreign"
+      }
+    },
+    {
+      "id": "update-clear-list",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "src": "list",
+        "userListId": null
+      }
+    },
+    {
+      "id": "update-ignore-list",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "userListId": "foreign"
+      }
+    },
+    {
+      "id": "update-extra-fields",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna",
+        "isActive": false,
+        "userId": "bob",
+        "expression": "ignored"
+      }
+    },
+    {
+      "id": "create-db-failure",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      },
+      "fail": "insert"
+    },
+    {
+      "id": "update-db-failure",
+      "operation": "update",
+      "input": {
+        "antennaId": "antenna"
+      },
+      "fail": "update"
+    },
+    {
+      "id": "delete-db-failure",
+      "operation": "delete",
+      "input": {
+        "antennaId": "antenna"
+      },
+      "fail": "delete"
+    },
+    {
+      "id": "show-db-failure",
+      "operation": "show",
+      "input": {
+        "antennaId": "antenna"
+      },
+      "fail": "find"
+    },
+    {
+      "id": "list-db-failure",
+      "operation": "list",
+      "input": {},
+      "fail": "find"
+    },
+    {
+      "id": "invalid-name",
+      "operation": "create",
+      "input": {
+        "name": "",
+        "src": "all",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "invalid-src",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "unknown",
+        "keywords": [
+          [
+            "hello"
+          ]
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "invalid-keyword",
+      "operation": "create",
+      "input": {
+        "name": "news",
+        "src": "all",
+        "keywords": [
+          1
+        ],
+        "excludeKeywords": [],
+        "users": [],
+        "caseSensitive": false,
+        "withReplies": false,
+        "withFile": false
+      }
+    },
+    {
+      "id": "missing-required",
+      "operation": "create",
+      "input": {}
+    }
+  ]
+}
