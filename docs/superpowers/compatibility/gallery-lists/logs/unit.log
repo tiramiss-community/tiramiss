@@ -4,10 +4,10 @@
 
  Test Files  5 passed (5)
       Tests  56 passed (56)
-   Start at  09:50:03
-   Duration  5.97s (transform 49%, import 38%, tests 12%, worker 1%)
+   Start at  09:53:32
+   Duration  11.20s (transform 51%, import 37%, tests 11%)
 
-  Transform  transforming modules took 2.66s · 49% of tracked time, re-done on every run
+  Transform  transforming modules took 5.27s · 51% of tracked time, re-done on every run
              persist transforms across runs with fsModuleCache: true
              learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
 

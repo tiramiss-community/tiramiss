@@ -16,6 +16,8 @@ posts・本人投稿・ユーザー投稿は Post ID、本人 like は Like ID �
 
 本家 full Nest HTTP、UserLite/Role cache の鮮度、厳密な同時操作やレプリカ遅延は未測定。独自診断・終了時 drain は既存の運用境界を利用する。#427 の横断比較・HTML/OGP #196、親 #191/#114 全体は未完了。過去 #425 の receipt は今回の結果へ付け替えない。
 
+初回成功測定は `verification-initial.json` と不変 revision `0eea814a00` に保持する。最終測定では空一覧で Like 材料を読まないこととコードの末尾空白を修正し、同じ56/24件・build/typecheckを再実行した。
+
 Node 24.17.0 / pnpm 12.9.1。専用 Compose `gallery426`、PG55546 / Redis56546。本作業の通常単体56件・実HTTP/PG/Redis24件、build/typecheck/sync/shipping の成功ログ・入力 hash は verification.json に記録する。初回の composition 一覧順・oracle の型注釈の失敗ログは earlier に保持し、製品成功へ数えない。
 
 ```sh

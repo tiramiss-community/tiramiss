@@ -1,14 +1,5 @@
-[WARN] Could not lock the dependency install at /tmp/tiramiss-gallery426: Read-only file system (os error 30). Installing without it, which is unsafe if another pnpm is installing there concurrently.
-Scope: 3 of 19 workspace projects
-Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
-
-  × installing dependencies
-  ╰─▶ Failed to open the store operation lock at "pnpm-store-operation-locks":
-      Read-only file system (os error 30)
-
-[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
-packages/backend-upstream build$ tsc -p tsconfig.json && tsc-alias -p tsconfig.json
 packages/misskey-reversi build$ node ./build.js
+packages/backend-upstream build$ tsc -p tsconfig.json && tsc-alias -p tsconfig.json
 packages/misskey-reversi build: [misskey-reversi] start building...
 packages/misskey-reversi build: [misskey-reversi] build succeeded.
 packages/misskey-reversi build: [misskey-reversi] finish building.

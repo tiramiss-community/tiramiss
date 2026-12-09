@@ -1,27 +1,27 @@
 
  RUN  v5.0.3 /tmp/tiramiss-gallery426/packages/backend-next
 
-(node:70) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(node:200) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"82fc0f9e-1530-4001-9382-771df7f83d8a","timestamp":"2026-12-09T00:51:30.239Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"33769b90-083b-43df-91b5-f5fdad259def","timestamp":"2026-12-09T00:51:30.301Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"8ff51f71-d56c-4e10-b162-c1ee6db9061b","timestamp":"2026-12-09T00:51:30.313Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"66096005-38d7-4cbe-b46c-a231d071a565","timestamp":"2026-12-09T00:51:30.464Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"d9391ec8-45d1-4a5f-a1db-4850f4f2e3cc","timestamp":"2026-12-09T00:51:30.479Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"3f83bff1-7822-458b-b001-75c9c4e4c86c","timestamp":"2026-12-09T00:51:30.494Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"1dd436a3-d04c-4514-8677-ec0c4a7738bc","timestamp":"2026-12-09T00:51:33.619Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:51:33.635Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"310b86cf-8b4a-41dd-9479-0273520d176f","timestamp":"2026-12-09T00:51:33.703Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"62b9b360-46bc-4dc0-a7d6-19fbda7a59bf","timestamp":"2026-12-09T00:51:33.720Z","level":"error","event":"api.failed","process":"gallery","pid":70}
-(node:110) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"9414e7da-c417-4650-bb8c-c7afa1634639","timestamp":"2026-12-09T00:54:01.406Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"a6d44efa-51f7-4d21-9113-ca19fb7320fa","timestamp":"2026-12-09T00:54:01.542Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"627b4455-e668-4ac2-9e24-762e390e924e","timestamp":"2026-12-09T00:54:01.566Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"c7351919-871e-491b-8574-6fd0f819e4a6","timestamp":"2026-12-09T00:54:01.836Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"f232925f-a156-4ece-97cc-fd8e5bcb6041","timestamp":"2026-12-09T00:54:01.861Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"7da672cf-f7f7-4c71-a8f4-dc9c418012f8","timestamp":"2026-12-09T00:54:01.895Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"c67d33d3-a10f-46fa-b2e7-0ba3e41bd12e","timestamp":"2026-12-09T00:54:07.553Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:54:07.585Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"e4d0fa7c-56d9-470a-8d8f-d8df27ea7289","timestamp":"2026-12-09T00:54:07.717Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"16ad321f-87dd-4b80-9a24-5d4b8cd9a5a4","timestamp":"2026-12-09T00:54:07.749Z","level":"error","event":"api.failed","process":"gallery","pid":200}
+(node:240) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-{"endpoint":"gallery/posts/like","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"f2c51cb1-aa99-4d9c-ba65-0927e467f550","timestamp":"2026-12-09T00:51:39.161Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
-{"endpoint":"gallery/posts/unlike","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"db52f805-11a9-48cb-b186-268d91ee9cdc","timestamp":"2026-12-09T00:51:39.182Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
-{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:51:39.200Z","level":"error","event":"gallery.count-failed","process":"gallery-lists","pid":110}
-{"endpoint":"gallery/posts/like","error":{"name":"Error"},"errorId":"b9d83865-39af-4059-a9d4-94cddbf094aa","timestamp":"2026-12-09T00:51:39.319Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
+{"endpoint":"gallery/posts/like","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"dd2535eb-22ed-4871-a0f5-0bc950276af7","timestamp":"2026-12-09T00:54:18.320Z","level":"error","event":"api.failed","process":"gallery-lists","pid":240}
+{"endpoint":"gallery/posts/unlike","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"5bb8fc9c-930e-42f7-9c96-aee518630a45","timestamp":"2026-12-09T00:54:18.354Z","level":"error","event":"api.failed","process":"gallery-lists","pid":240}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:54:18.384Z","level":"error","event":"gallery.count-failed","process":"gallery-lists","pid":240}
+{"endpoint":"gallery/posts/like","error":{"name":"Error"},"errorId":"8bfb0ee6-ac4b-44a6-b009-70b3dde41b45","timestamp":"2026-12-09T00:54:18.558Z","level":"error","event":"api.failed","process":"gallery-lists","pid":240}
 
  Test Files  2 passed (2)
       Tests  24 passed (24)
-   Start at  09:51:21
-   Duration  18.06s (tests 58%, transform 23%, import 19%)
+   Start at  09:53:44
+   Duration  34.49s (tests 59%, transform 23%, import 18%)
 
