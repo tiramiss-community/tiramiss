@@ -1,0 +1,53 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "packages/backend/src/core/QueryService.ts": {
+      "fixture": "core_QueryService.ts.txt",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    "packages/backend/src/core/FeaturedService.ts": {
+      "fixture": "core_FeaturedService.ts.txt",
+      "sha256": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d"
+    },
+    "packages/backend/src/core/entities/GalleryPostEntityService.ts": {
+      "fixture": "core_entities_GalleryPostEntityService.ts.txt",
+      "sha256": "5fd8a38e9d78ca602c67f23208a786bb3acf6385b952531c97137d26cfa25cf5"
+    },
+    "packages/backend/src/core/entities/GalleryLikeEntityService.ts": {
+      "fixture": "core_entities_GalleryLikeEntityService.ts.txt",
+      "sha256": "dac4f18c57fd1f22c474addc010482f049a98de146ede2a04d8d68283d13c67e"
+    },
+    "packages/backend/src/server/api/endpoints/gallery/posts/like.ts": {
+      "fixture": "server_api_endpoints_gallery_posts_like.ts.txt",
+      "sha256": "b51ac5afa82100b633934050fec2bda6e22c2f4eb13f0653ddcfdd554dfe8e45"
+    },
+    "packages/backend/src/server/api/endpoints/gallery/posts/unlike.ts": {
+      "fixture": "server_api_endpoints_gallery_posts_unlike.ts.txt",
+      "sha256": "5284f29a9ab49c913c77c0dff6c254f6b3baa66184d5b0990cca01697b950263"
+    },
+    "packages/backend/src/server/api/endpoints/gallery/featured.ts": {
+      "fixture": "server_api_endpoints_gallery_featured.ts.txt",
+      "sha256": "af7fe6f145b1ac29bcde2112e4f122751061f699fc7c12e505041dfdd0e1d78c"
+    },
+    "packages/backend/src/server/api/endpoints/gallery/popular.ts": {
+      "fixture": "server_api_endpoints_gallery_popular.ts.txt",
+      "sha256": "4e0d67d3f3516146a3b29f4fea12c7eb04e3d0f37c3144dee89530ccb94c79f0"
+    },
+    "packages/backend/src/server/api/endpoints/gallery/posts.ts": {
+      "fixture": "server_api_endpoints_gallery_posts.ts.txt",
+      "sha256": "1e28234da359e8f18ce20bb613e8817520728dee0d2ff2cf315f84245691ae15"
+    },
+    "packages/backend/src/server/api/endpoints/i/gallery/likes.ts": {
+      "fixture": "server_api_endpoints_i_gallery_likes.ts.txt",
+      "sha256": "0d3396ac3a0221db9d33e358334fe92ef298b2f657442edc44790093d4a1c7e8"
+    },
+    "packages/backend/src/server/api/endpoints/i/gallery/posts.ts": {
+      "fixture": "server_api_endpoints_i_gallery_posts.ts.txt",
+      "sha256": "6608422b43e2b19c3abc5c6d821f25907446c9405b7d18a4a482027cbe262257"
+    },
+    "packages/backend/src/server/api/endpoints/users/gallery/posts.ts": {
+      "fixture": "server_api_endpoints_users_gallery_posts.ts.txt",
+      "sha256": "33ee3c2e12a4a697e73a5abb0e5e815d3c459c128ea914f33369afda37381b10"
+    }
+  }
+}
