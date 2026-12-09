@@ -15,12 +15,18 @@ test('clip source observations reproduce from pinned source methods and input by
 	execFileSync(process.execPath, ['docs/superpowers/compatibility/clip-management/source-probe.mjs', '--check'], { cwd: root, stdio: 'pipe' });
 });
 test('clip shared-input predecessor restores historical bytes and rejects unknown drift', () => {
-	for (const name of ['predecessor', 'review-predecessor', 'inventory-predecessor', 'web-predecessor', 'web-inventory-predecessor']) {
+	const parallel = JSON.parse(read('docs/superpowers/compatibility/clip-management/parallel-predecessor.json'));
+	for (const name of ['parallel-predecessor', 'predecessor', 'review-predecessor', 'inventory-predecessor', 'web-predecessor', 'web-inventory-predecessor']) {
 		const predecessor = JSON.parse(read(`docs/superpowers/compatibility/clip-management/${name}.json`));
 		for (const [path, binding] of Object.entries(predecessor.files)) {
-			const bytes = read(path);
+			const actual = read(path);
+			// Recover this PR's measured bytes before replaying its successive review edits.
+			const component = parallel.files[path];
+			const bytes = component ? projectParallelInput(path, actual, component.currentSha256) : actual;
+			if (component) assert.equal(sha(bytes), component.currentSha256, path);
 			assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);
-			assert.deepEqual(projectParallelInput(path, Buffer.concat([bytes, Buffer.from('DRIFT')]), binding.previousSha256), Buffer.concat([bytes, Buffer.from('DRIFT')]), path);
+			const drift = Buffer.concat([actual, Buffer.from('DRIFT')]);
+			assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift, path);
 		}
 	}
 });
