@@ -19,7 +19,7 @@ test('Gallery list executable oracle binds all twelve fixed source fixtures', ()
  for (const entry of Object.values(manifest.files)) assert.equal(hash(read(base+entry.fixture)),entry.sha256);
 });
 test('Gallery shared changes preserve historical measured inputs and refuse unknown edits', () => {
- for (const name of ['shared-component', 'inventory-component']) {
+ for (const name of ['shared-component', 'inventory-component', 'review-component']) {
  const component = JSON.parse(read(directory+name+'.json'));
  for (const [path,binding] of Object.entries(component.files)) {
   assert.equal(hash(projectParallelInput(path,read(path),binding.previousSha256)),binding.previousSha256,path);
@@ -35,5 +35,14 @@ test('Gallery list receipt binds successful executions and exact product inputs'
  assert.equal(receipt.integrationTests,24);
  assert.equal(receipt.unitTests,56);
  for (const [path,digest] of Object.entries(receipt.inputs)) assert.equal(hash(projectParallelInput(path,read(path),digest)),digest,path);
+ for (const run of receipt.runs) { assert.equal(run.exitCode,0,run.name); assert.equal(hash(read(run.log)),run.logSha256,run.name); }
+});
+
+test('Gallery review followup binds scoped revalidation without relabeling prior measurements', () => {
+ const receipt=JSON.parse(read(directory+'review-verification.json'));
+ assert.equal(receipt.upstreamFullServerMeasured,false);
+ assert.equal(receipt.integrationTests,13);
+ assert.equal(receipt.unitTests,29);
+ for (const [path,digest] of Object.entries(receipt.inputs)) assert.equal(hash(read(path)),digest,path);
  for (const run of receipt.runs) { assert.equal(run.exitCode,0,run.name); assert.equal(hash(read(run.log)),run.logSha256,run.name); }
 });

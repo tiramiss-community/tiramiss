@@ -39,13 +39,23 @@ beforeAll(async () => {
 	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
+	try {
+		if (server) {
+			await closeHttp(server);
+		}
+	} finally {
+		try {
+			if (app) {
+				await drainHttpAppWork(app);
+			}
+		} finally {
+			try {
+				await resources?.close();
+			} finally {
+				await database?.close();
+			}
+		}
 	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
 });
 
 async function request(operation: keyof typeof paths, input: object = {}, token: string | null = tokens.bob) {
@@ -276,3 +286,53 @@ test('batch hydration preserves show materials and uses a constant number of SQL
 		expect(all.get(row.id)).toEqual({ user: shown.user, files: shown.files, isLiked: shown.isLiked });
 	}
 });
+
+test('parallel unlike preserves pinned source deletion/count/ranking results, including zero-row deletion', async () => {
+	for (const mode of ['source', 'http'] as const) {
+		await reset();
+		const id = codec.newId(Date.now());
+		await posts().insert({ id, userId: 'alice', title: 'parallel', updatedAt: new Date(), fileIds: [], likedCount: 1 });
+		await likes().insert({ id: 'racinglike', postId: id, userId: 'bob' });
+		const window = Math.floor((Date.now() - Date.parse('2023-01-01T00:00:00Z')) / 259200000);
+		const key = `featuredGalleryPostsRanking:${window}`;
+		await resources.redis.zadd(key, 1, id);
+		const affected: number[] = [];
+		const original = likes().delete.bind(likes());
+		const deletion = vi.spyOn(likes(), 'delete').mockImplementation(async (...args) => {
+			const result = await original(...args); affected.push(result.affected ?? 0); return result;
+		});
+		const blocker = resources.dataSource.createQueryRunner();
+		await blocker.connect(); await blocker.startTransaction(); await blocker.query('LOCK TABLE gallery_like IN SHARE MODE');
+		const calls = Array.from({ length: 2 }, () => mode === 'source' ? source('unlike', { postId: id }, 'bob') : request('unlike', { postId: id }));
+		try {
+			try {
+				let waiting = 0; const deadline = Date.now() + 5000;
+				while (waiting < 2 && Date.now() < deadline) {
+					const [row] = await resources.dataSource.query('SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type=\'Lock\' AND query LIKE \'DELETE %gallery_like%\'');
+					waiting = row.waiting;
+					if (waiting < 2) {
+						await new Promise(resolve => setTimeout(resolve, 10));
+					}
+				}
+				expect(waiting).toBe(2);
+			} finally {
+				await blocker.commitTransaction(); await blocker.release();
+			}
+			const result = await Promise.all(calls);
+			if (mode === 'http') {
+				expect(result.map(value => (value as Response).status)).toEqual([204, 204]);
+			} else {
+				expect(result).toEqual([{ result: null }, { result: null }]);
+			}
+			await drainHttpAppWork(app);
+			expect(affected.sort()).toEqual([0, 1]);
+			expect(await likes().existsBy({ postId: id, userId: 'bob' })).toBe(false);
+			expect((await posts().findOneByOrFail({ id })).likedCount).toBe(-1);
+			expect(await resources.redis.zscore(key, id)).toBe('-1');
+			expect((await (await request('unlike', { postId: id })).json()).error.code).toBe('NOT_LIKED');
+		} finally {
+			await Promise.allSettled(calls);
+			deletion.mockRestore();
+		}
+	}
+}, 20000);

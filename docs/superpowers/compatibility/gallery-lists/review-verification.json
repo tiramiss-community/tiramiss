@@ -1,0 +1,43 @@
+{
+  "runtimeUnchanged": true,
+  "upstreamFullServerMeasured": false,
+  "integrationTests": 13,
+  "unitTests": 29,
+  "inputs": {
+    "packages/backend-next/test/unit/gallery/lists.test.ts": "82a9649fbbb428e7c089f5feded0fc8d2ce19a4e59c0432121dc3dde052ee492",
+    "packages/backend-next/test/integration/gallery-lists.test.ts": "66626ec0f750a5bdae7dbd6a9a765fd87b43e54110fd574f307902d5be30ff3a",
+    "docs/backend-next/upstream-findings/packages/backend/src/server/api/endpoints/gallery/posts/unlike.md": "39e8a60b099666a74335ddfb6bac4ff265d16b70e78612790bbefe7330caee32",
+    "docs/backend-next/upstream-findings/README.md": "e244f27fc54c28f266652d0b2154c90440388926ffb4e722ccc7e45171c6e9e0"
+  },
+  "runs": [
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/review-unit.log",
+      "logSha256": "b69342dd413c21d7c8f7445c099f079ba3344ef8596996b01938ad2dcd9d88fe"
+    },
+    {
+      "name": "integration",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/review-integration.log",
+      "logSha256": "f102517467b1cec52bcf391aaf7d574739b311c71d8b2379306015aab368d9e5"
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/review-typecheck.log",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/review-shipping.log",
+      "logSha256": "904d5d36654a71b2c7ea0e94e8680211b0d85397f65f750c0236be15ab043744"
+    }
+  ],
+  "decisions": [
+    "Parallel unlike double-decrements are reproduced in literal source and ordinary HTTP; retained to match fixed upstream, UF-038.",
+    "Correct isLiked test title and teardown all owned dependencies in ordered finally blocks.",
+    "Document partial Like/ranking failure and lack of API retry repair guarantee."
+  ]
+}

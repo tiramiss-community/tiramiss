@@ -33,3 +33,11 @@ node scripts/check-shipping.mjs --base c3e5797b6d
 ```
 
 CHANGELOG 候補: backend-next に Gallery のいいね・一覧を追加。
+
+## レビュー追補
+
+固定本家のランキング失敗は、like 行を保存済み・count 未加算、または unlike 行を削除済み・count 未減算という部分完了を残す。同じ要求の再試行は ALREADY_LIKED / NOT_LIKED となり、その再試行だけで count を補正する API はない。将来の再集計や保存契約の変更は別の仕様判断であり、この移植で回復保証を追加しない。
+
+同じ行の同時 unlike も固定版は削除件数を見ずにランキングと count を減らす。実 PG の SHARE table lock によって2件の DELETE 待機を観測してから解放し、literal source と通常 HTTP の両方で削除件数 `[0,1]`、両要求成功、count とランキング `1→-1`、後続 retry の NOT_LIKED を確認した。[UF-038](../../../backend-next/upstream-findings/packages/backend/src/server/api/endpoints/gallery/posts/unlike.md)。原子的な削除・件数修復は追加していない。その他の競合やレプリカ遅延を測定した意味ではない。
+
+CLI レビューの残りはテスト名の isLiked 契約、終了失敗時にも順序通り後続リソースを閉じる finally、上記部分完了の説明で対応する。レビュー後の証跡は review-verification.json、測定済みテストの元 bytes は review-component.json で復元する。既存の初回・最終 receipt は変更しない。

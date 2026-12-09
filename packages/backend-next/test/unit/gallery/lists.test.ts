@@ -52,7 +52,7 @@ test('failed save is propagated without count update or implicit retry', async (
 	await expect(f.application().mutate('like', access(), { postId: 'gallery' }, 0)).rejects.toThrow('save failed');
 	expect(attempts).toBe(1); expect(f.counts).toEqual([]);
 });
-test('my and user lists omit viewer-specific liked state, my-likes wraps the like ID', async () => {
+test('my and user lists include viewer-specific liked state, likes wraps the like ID', async () => {
 	const f = fixture(); const app = f.application();
 	for (const operation of ['my', 'users'] as const) {
 		const result = await app.list(operation, access(), { userId: 'alice' }, 0);
