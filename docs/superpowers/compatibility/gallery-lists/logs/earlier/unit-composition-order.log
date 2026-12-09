@@ -1,0 +1,49 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-gallery426/packages/backend-next
+
+ ❯ test/unit/composition/http-app.test.ts (27 tests | 1 failed) 308ms
+   × composed app retains Role, Actor, Note, optional queue and unknown route behavior 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/composition/http-app.test.ts > composed app retains Role, Actor, Note, optional queue and unknown route behavior
+AssertionError: expected [ '/*', …(217) ] to deeply equal [ '/*', …(217) ]
+
+- Expected
++ Received
+
+@@ -127,12 +127,12 @@
+    "/api/gallery/posts/like",
+    "/api/gallery/posts/unlike",
+    "/api/gallery/featured",
+    "/api/gallery/popular",
+    "/api/gallery/posts",
+-   "/api/i/gallery/likes",
+    "/api/i/gallery/posts",
++   "/api/i/gallery/likes",
+    "/api/users/gallery/posts",
+    "/api/fetch-external-resources",
+    "/api/fetch-rss",
+    "/:user{@[^/]+\\.atom}",
+    "/:user{@[^/]+\\.rss}",
+
+ ❯ test/unit/composition/http-app.test.ts:20:60
+     18|  expect(events).toEqual(['note', 'role', 'role']);
+     19|  expect(legacy).toBe(createBackendHttpApp);
+     20|  expect([...new Set(app.routes.map(route => route.path))]).toEqual([
+       |                                                            ^
+     21|   '/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '…
+     22|   '/api/stats',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 55 passed (56)
+   Start at  09:49:19
+   Duration  5.51s (import 42%, transform 42%, tests 15%, worker 1%)
+
+  Transform  transforming modules took 2.05s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

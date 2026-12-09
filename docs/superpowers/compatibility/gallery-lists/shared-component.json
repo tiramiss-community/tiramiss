@@ -1,0 +1,43 @@
+{
+  "baseline": "c3e5797b6d",
+  "scope": "Gallery likes and list composition registration; historical inputs remain immutable.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "5d4225a04837b74eb987b3c7dbfcbdd6a12aafb795b150956e2491ca847f0510",
+      "currentSha256": "7ed3531d47c0efa29d716df662a8315bbb82cc9db69e73804fd37d3742f6304e",
+      "patches": [
+        {
+          "offset": 2665,
+          "previous": "",
+          "insert": "ListsHttp } from './gallery-lists-http.js';\nimport { createGallery"
+        },
+        {
+          "offset": 5136,
+          "previous": "",
+          "insert": "Http(resources, config);\n\tconst galleryLists = createGalleryLists"
+        },
+        {
+          "offset": 7725,
+          "previous": "",
+          "insert": "galleryLists.app)\n\t\t.route('/', "
+        },
+        {
+          "offset": 9543,
+          "previous": "",
+          "insert": "registerHttpAppWork(app, galleryLists.idle);\n\t"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "a4dc640d8c3ee45040f3993a14d6f7b657338ecdc06f9a73ffc089bb8a65ccd9",
+      "currentSha256": "7c18204114986473327f712800bcca96796e6cce118ffeee7154f58008522c4c",
+      "patches": [
+        {
+          "offset": 4048,
+          "previous": "",
+          "insert": "',\n\t\t'/api/gallery/posts/like', '/api/gallery/posts/unlike', '/api/gallery/featured', '/api/gallery/popular', '/api/gallery/posts', '/api/i/gallery/posts', '/api/i/gallery/likes', '/api/users/gallery/posts"
+        }
+      ]
+    }
+  }
+}
