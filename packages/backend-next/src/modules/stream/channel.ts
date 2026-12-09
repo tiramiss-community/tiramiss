@@ -18,6 +18,7 @@ export interface StreamSelectionReader {
 }
 
 export interface StreamPorts {
+	clip?(id: string): Promise<{ userId: string; isPublic: boolean } | null>;
 	reversiGame?: { command(gameId: string, userId: string, type: string, body: unknown): void };
 	selection?: StreamSelectionReader;
 	/** Start once immediately, then repeat; cancellation prevents later starts. */

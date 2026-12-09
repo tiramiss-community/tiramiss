@@ -58,12 +58,12 @@ export function instanceMuted(note: StreamNote, facts: StreamFacts): boolean {
 	return [note, note.reply, note.renote].some(n => facts.mutedInstances.has(n?.user?.host ?? ''));
 }
 
-export function noteMuted(note: StreamNote, facts: StreamFacts): boolean {
+export function noteMuted(note: StreamNote, facts: StreamFacts, directlyViewedChannel?: string): boolean {
 	const related = [note.userId, note.replyUserId ?? note.reply?.userId, note.renoteUserId ?? note.renote?.userId];
 	return instanceMuted(note, facts)
 		|| related.some(id => typeof id === 'string' && (facts.mutedUsers.has(id) || facts.blockingUsers.has(id)))
 		|| (pureRenote(note) && facts.renoteMutedUsers.has(note.user.id))
-		|| [note.channelId, note.renote?.channelId].some(id => id != null && facts.mutedChannels.has(id));
+		|| [note.channelId, note.renote?.channelId].some(id => id != null && id !== directlyViewedChannel && facts.mutedChannels.has(id));
 }
 
 export function filterHomeNote(note: StreamNote, facts: StreamFacts, params: Record<string, unknown>): boolean {
