@@ -3,6 +3,27 @@
   "baseRevision": "e90b6455e470f1dcbc750f9f6e5df8ca1d377752",
   "purpose": "Exact predecessor projection for #502 shared inputs; historical measurements remain historical, current channel behavior is measured separately.",
   "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "9bec599135b67d4dde5f0823ab1916e205e71ff524de785134655ff1597e6b23",
+      "currentSha256": "b3c645543584fa67ec0f5241af822ba6b9c8022a2b5524d8b07c9a886eb3f4f7",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem } from 'backend-upstream/entities';\n",
+          "insert": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 1688,
+          "previous": "",
+          "insert": "\tconst channelFavorite = source.getMetadata(MiChannelFavorite);\n\texpect(channelFavorite.tableName).toBe('channel_favorite');\n\texpect(channelFavorite.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'userId,channelId')).toBe(true);\n\tfor (const [property, table] of [['user', 'user'], ['channel', 'channel']] as const) {\n\t\tconst relation = channelFavorite.relations.find(value => value.propertyName === property);\n\t\texpect(relation?.inverseEntityMetadata.tableName).toBe(table);\n\t\texpect(relation?.onDelete).toBe('CASCADE');\n\t}\n"
+        },
+        {
+          "offset": 10355,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(61);\n",
+          "insert": "\texpect(source.entityMetadatas).toHaveLength(62);\n"
+        }
+      ]
+    },
     "packages/backend-next/test/unit/composition/http-app.test.ts": {
       "previousSha256": "d2719fd18287e9c224c9e0d3391225581adeefcf94e40b6af503f7d91faa43d1",
       "currentSha256": "41113c323b871e0c8c5abf67ccb1ac9b34b086e39d52d98f9d0113effdf9a889",
