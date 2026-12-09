@@ -28,6 +28,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/reversi/surrender',
 		'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/create', '/api/admin/announcements/list', '/api/admin/announcements/update', '/api/admin/announcements/delete', '/api/users/relation',
 		'/api/channels/mute/create', '/api/channels/mute/delete',
+		'/api/mute/create', '/api/mute/delete', '/api/renote-mute/create', '/api/renote-mute/delete',
 		'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',
 		'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',
 		'/api/gallery/posts/create', '/api/gallery/posts/update', '/api/gallery/posts/delete', '/api/gallery/posts/show',
@@ -52,7 +53,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'clips/create', 'clips/update', 'clips/delete', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',
 		'reversi/surrender', 'admin/announcements/create', 'admin/announcements/list', 'admin/announcements/update', 'admin/announcements/delete',
 		'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update',
-		'channels/mute/create', 'channels/mute/delete',
+		'channels/mute/create', 'channels/mute/delete', 'mute/create', 'mute/delete', 'renote-mute/create', 'renote-mute/delete',
 	]) {
 		const response = await app.request(`/api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 		expect(response.status).toBe(401);

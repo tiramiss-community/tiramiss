@@ -4,7 +4,7 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
-import { MiBlocking, MiDriveFile, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiBlocking, MiDriveFile, MiFollowing, MiMeta, MiNote, MiNoteReaction, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { createTestDatabase } from '../helpers/database.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
@@ -93,6 +93,15 @@ async function post(input: Record<string, unknown> = {}) {
 	expect(response.status).toBe(200);
 	await resources.notePostSave.idle();
 	return ((await response.json()) as any).createdNote;
+}
+
+async function writeMute(kind: 'mute' | 'renote-mute', operation: 'create' | 'delete') {
+	const response = await fetch(`http://127.0.0.1:${port}/api/${kind}/${operation}`, {
+		method: 'POST', headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ i: seed.actors.root.token, userId: seed.actors.ordinary.id }),
+	});
+	expect(response.status, await response.text()).toBe(204);
+	await resources.userMuting.idle();
 }
 
 async function subscribeAll(token?: string) {
@@ -188,15 +197,14 @@ test('real role policies gate guests and signed-in subscribers at each connect, 
 test('real relationship rows suppress muted, blocked and renote-muted producers and populate each viewers reaction', async () => {
 	const self = await subscribeAll(seed.actors.ordinary.token);
 	for (const kind of ['mute', 'block', 'renote-mute'] as const) {
-		const id = seed.codec.newId(Date.now());
-		if (kind === 'mute') {
-			await source.getRepository(MiMuting).insert({ id, muterId: seed.actors.root.id, muteeId: seed.actors.ordinary.id });
-		}
+		let remove: () => Promise<unknown>;
 		if (kind === 'block') {
+			const id = seed.codec.newId(Date.now());
 			await source.getRepository(MiBlocking).insert({ id, blockerId: seed.actors.ordinary.id, blockeeId: seed.actors.root.id });
-		}
-		if (kind === 'renote-mute') {
-			await source.getRepository(MiRenoteMuting).insert({ id, muterId: seed.actors.root.id, muteeId: seed.actors.ordinary.id });
+			remove = () => source.getRepository(MiBlocking).delete(id);
+		} else {
+			await writeMute(kind, 'create');
+			remove = () => writeMute(kind, 'delete');
 		}
 		const viewer = await subscribeAll(seed.actors.root.token);
 		const original = await post();
@@ -205,15 +213,7 @@ test('real relationship rows suppress muted, blocked and renote-muted producers 
 		await settle();
 		expect(delivered(viewer, published.id)).toEqual([]);
 		viewer.socket.terminate();
-		if (kind === 'mute') {
-			await source.getRepository(MiMuting).delete(id);
-		}
-		if (kind === 'block') {
-			await source.getRepository(MiBlocking).delete(id);
-		}
-		if (kind === 'renote-mute') {
-			await source.getRepository(MiRenoteMuting).delete(id);
-		}
+		await remove();
 	}
 	const viewer = await subscribeAll(seed.actors.root.token);
 	const guest = await subscribeAll();

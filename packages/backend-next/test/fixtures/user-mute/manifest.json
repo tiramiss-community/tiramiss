@@ -1,0 +1,29 @@
+{
+  "upstream": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "mute-create": {
+      "path": "packages/backend/src/server/api/endpoints/mute/create.ts",
+      "sha256": "4c0573ec2c4471704c969112e7c86e6435715433bab0d933537ac8c733dbef30"
+    },
+    "mute-delete": {
+      "path": "packages/backend/src/server/api/endpoints/mute/delete.ts",
+      "sha256": "ad33f8e98d18365d1921f5747890c52b373cf18e917191137ebedd7d5533f1bc"
+    },
+    "renote-mute-create": {
+      "path": "packages/backend/src/server/api/endpoints/renote-mute/create.ts",
+      "sha256": "d58b4523fdc17cee09dacd9537fc7c0730a19ea14878cf35a5e9381ce0a5e8f4"
+    },
+    "renote-mute-delete": {
+      "path": "packages/backend/src/server/api/endpoints/renote-mute/delete.ts",
+      "sha256": "5fa027b029cbe66e0d7ac59fa8800ffbe2380ed774b53c79af5430af3df4d16c"
+    },
+    "UserMutingService": {
+      "path": "packages/backend/src/core/UserMutingService.ts",
+      "sha256": "d8b06e05cd8bc4c2c97aaea4bbcb10d6e3b3762ca9ba79dd9e8db7400dcd7cee"
+    },
+    "UserRenoteMutingService": {
+      "path": "packages/backend/src/core/UserRenoteMutingService.ts",
+      "sha256": "883ae402f1c39c5da4bf6cd4af02be4a63f9bef5957cd5d4e7603aa274517d9a"
+    }
+  }
+}

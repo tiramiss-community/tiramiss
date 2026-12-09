@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { openUserMuting } from '../composition/user-mute.js';
 import { createChannelMuteRuntime } from '../composition/channel-mute.js';
 import { createChannelMuteCache } from './channel-mute-cache.js';
 import { createChannelMuteStore } from './database/channel-mute.js';
@@ -271,6 +272,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (cancelled) {
 			throw timeout;
 		}
+		const userMuting = openUserMuting({ dataSource, redis, logger }, config);
+		scope.defer(userMuting.close);
 		const channelMuteStore = createChannelMuteStore(dataSource.manager);
 		const channelMuting = createChannelMuteRuntime({
 			store: channelMuteStore,
@@ -515,7 +518,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		active = true;
 		return {
 			health: health.check,
-			channelMuting,
+			channelMuting, userMuting,
 			favoriteAchievements,
 			announcementArchives,
 			clearAnnouncementArchive: jobs.clearAnnouncementArchive,

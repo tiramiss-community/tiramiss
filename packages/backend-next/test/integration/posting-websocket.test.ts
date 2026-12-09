@@ -4,7 +4,7 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
-import { MiAccessToken, MiApp, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiAccessToken, MiApp, MiFollowing, MiNote, MiNoteReaction, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { createTestDatabase } from '../helpers/database.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
@@ -158,7 +158,12 @@ test('activity wakes the user/following flags and refreshed facts suppress a new
 		expect(await source.getRepository(MiUser).findOneByOrFail({ id: seed.actors.root.id })).toMatchObject({ isHibernated: false, lastActiveDate: expect.any(Date) });
 		expect(await source.getRepository(MiFollowing).findOneByOrFail({ followerId: seed.actors.root.id, followeeId: seed.actors.ordinary.id })).toMatchObject({ isFollowerHibernated: false });
 	});
-	await source.getRepository(MiMuting).insert({ id: seed.codec.newId(Date.now()), muterId: seed.actors.root.id, muteeId: seed.actors.ordinary.id });
+	const muted = await fetch(`http://127.0.0.1:${port}/api/mute/create`, {
+		method: 'POST', headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ i: seed.actors.root.token, userId: seed.actors.ordinary.id }),
+	});
+	expect(muted.status, await muted.text()).toBe(204);
+	await resources.userMuting.idle();
 	await new Promise(resolve => setTimeout(resolve, 10500));
 	const publisher = createPostingStream(resources.redis, database.config.url);
 	await publisher.main(seed.actors.root.id, 'notification', { id: 'muted', userId: seed.actors.ordinary.id });

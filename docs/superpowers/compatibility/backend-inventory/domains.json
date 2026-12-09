@@ -5492,6 +5492,102 @@
       "note": "#294: fixed-source19 and ordinary listening HTTP/PG validate save/update/stable id/null-or-empty delete/unknown user/errors and author isolation. Viewer-scoped UserMemoReader is a narrow read material; full UserDetailed and accounts/#180 remain unfinished. Full upstream server is not measured. See docs/superpowers/compatibility/user-memo/README.md.",
       "evidenceRevision": "80f91dac6eb110a441e4d19d03fc3b6160fe536c"
     },
+    "api:mute/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/public.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/platform/database/user-mute.ts",
+        "packages/backend-next/src/platform/user-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-mute.test.ts",
+        "packages/backend-next/test/unit/user-mute-cache.test.ts",
+        "packages/backend-next/test/integration/user-mute.test.ts",
+        "packages/backend-next/test/helpers/user-mute-source.ts",
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
+      ],
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
+      "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
+    },
+    "api:mute/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/public.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/platform/database/user-mute.ts",
+        "packages/backend-next/src/platform/user-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-mute.test.ts",
+        "packages/backend-next/test/unit/user-mute-cache.test.ts",
+        "packages/backend-next/test/integration/user-mute.test.ts",
+        "packages/backend-next/test/helpers/user-mute-source.ts",
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
+      ],
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
+      "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
+    },
+    "api:renote-mute/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/public.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/platform/database/user-mute.ts",
+        "packages/backend-next/src/platform/user-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-mute.test.ts",
+        "packages/backend-next/test/unit/user-mute-cache.test.ts",
+        "packages/backend-next/test/integration/user-mute.test.ts",
+        "packages/backend-next/test/helpers/user-mute-source.ts",
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
+      ],
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
+      "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
+    },
+    "api:renote-mute/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/public.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/platform/database/user-mute.ts",
+        "packages/backend-next/src/platform/user-mute-cache.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/posting-websocket.ts",
+        "packages/backend-next/src/platform/database/streaming.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/user-mute.test.ts",
+        "packages/backend-next/test/unit/user-mute-cache.test.ts",
+        "packages/backend-next/test/integration/user-mute.test.ts",
+        "packages/backend-next/test/helpers/user-mute-source.ts",
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
+      ],
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
+      "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
+    },
     "api:users/relation": {
       "status": "verified",
       "implementation": [

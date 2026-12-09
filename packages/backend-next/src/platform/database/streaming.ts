@@ -2,24 +2,24 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { readStreamingTimelinePolicies } from './streaming-timeline-policies.js';
-import { settleAll } from '../settle-all.js';
 import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { EntityNotFoundError, type EntityManager } from 'typeorm';
+import { settleAll } from '../settle-all.js';
 import { emptyStreamFacts } from '../../modules/stream/public.js';
 import { readNotePlan, renderNote } from '../../modules/note/public.js';
 import { normalizeReaction } from '../../modules/note/public.js';
 import { allowsPermission } from '../../modules/access/public.js';
+import { readStreamingTimelinePolicies } from './streaming-timeline-policies.js';
 import { createTokenAuthenticator } from './authenticate.js';
 import { createNoteReader } from './note-reader.js';
 import { readMeta } from './meta.js';
-import { EntityNotFoundError, type EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 import type { Logger } from '../logger.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { StreamFacts, StreamNote } from '../../modules/stream/public.js';
 
-export function createStreamingReader(manager: EntityManager, redis: Redis, logger: Logger, options: NoteMediaOptions, actorEmojis?: Pick<ActorEmojiCache, 'remote'>, channelMuting?: { fetch(userId: string): Promise<Set<string>> }) {
+export function createStreamingReader(manager: EntityManager, redis: Redis, logger: Logger, options: NoteMediaOptions, actorEmojis?: Pick<ActorEmojiCache, 'remote'>, channelMuting?: { fetch(userId: string): Promise<Set<string>> }, userMuting?: { muted: { fetch(id: string): Promise<Set<string>> }; renoteMuted: { fetch(id: string): Promise<Set<string>> } }) {
 	const authenticate = createTokenAuthenticator(manager, logger);
 	const reader = createNoteReader(manager, redis, options, actorEmojis);
 	return {
@@ -54,14 +54,14 @@ export function createStreamingReader(manager: EntityManager, redis: Redis, logg
 				manager.getRepository(MiFollowing).findBy({ followerId: userId }),
 				manager.getRepository(MiChannelFollowing).findBy({ followerId: userId }),
 				channelMuting ? channelMuting.fetch(userId) : manager.getRepository(MiChannelMuting).findBy({ userId }).then(rows => new Set(rows.map(row => row.channelId))),
-				manager.getRepository(MiMuting).findBy({ muterId: userId }),
+				userMuting ? userMuting.muted.fetch(userId) : manager.getRepository(MiMuting).findBy({ muterId: userId }).then(rows => new Set(rows.map(row => row.muteeId))),
 				manager.getRepository(MiBlocking).findBy({ blockeeId: userId }),
-				manager.getRepository(MiRenoteMuting).findBy({ muterId: userId }),
+				userMuting ? userMuting.renoteMuted.fetch(userId) : manager.getRepository(MiRenoteMuting).findBy({ muterId: userId }).then(rows => new Set(rows.map(row => row.muteeId))),
 			]);
 			return { ...facts, following: new Map(following.map(f => [f.followeeId, { withReplies: f.withReplies }])),
-				followingChannels: new Set(channels.map(c => c.followeeId)), mutedChannels,
-				mutedUsers: new Set(muted.map(m => m.muteeId)), blockingUsers: new Set(blocked.map(b => b.blockerId)),
-				renoteMutedUsers: new Set(renoteMuted.map(m => m.muteeId)), mutedInstances: new Set(profile.mutedInstances) };
+												followingChannels: new Set(channels.map(c => c.followeeId)), mutedChannels,
+												mutedUsers: muted, blockingUsers: new Set(blocked.map(b => b.blockerId)),
+												renoteMutedUsers: renoteMuted, mutedInstances: new Set(profile.mutedInstances) };
 		},
 		async hidingFollowing(userId: string | null): Promise<ReadonlySet<string>> {
 			return new Set(userId ? (await manager.getRepository(MiFollowing).findBy({ followerId: userId })).map(f => f.followeeId) : []);
