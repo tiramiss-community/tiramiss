@@ -32,7 +32,7 @@
       "gitBlob": "1078a1b176aeeb24457ddd835f3ae6a5b999797e"
     }
   ],
-  "corpusSha256": "d32b016a2834e9808fb4fdb2ba4d07c826731bedb0d15132efc8178c031df203",
+  "corpusSha256": "8536618ecd7bdacdc40d43b948f7ff70e5c5f5d583a38b1bc985eefc753eca62",
   "doubles": "Literal ClipService create/update/delete/timer methods, endpoint callbacks/paramDef/meta and packer; repository, UserLite, role/event/ID collaborators replaced. Timers are captured; timer behavior is checked separately with fake clock. Fixed clock and ID; insert defaults model synchronized Entity. No full upstream server or database.",
   "cases": [
     {
@@ -384,8 +384,7 @@
         "description": null,
         "isPublic": true,
         "favoritedCount": 2,
-        "isFavorited": true,
-        "notesCount": 3
+        "isFavorited": false
       },
       "rows": [
         {

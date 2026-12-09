@@ -17,15 +17,21 @@ import { createTestDatabase } from '../helpers/database.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import corpus from '../../../../docs/superpowers/compatibility/clip-management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/clip-management/observations.json' with { type: 'json' };
-
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let resources: Awaited<ReturnType<typeof connectResources>>;
 let subscriber: Redis;
-const messages: Array<{ channel: string; message: { type: string; body: unknown } }> = [];
+const messages: Array<{
+	channel: string;
+	message: {
+		type: string;
+		body: unknown;
+	};
+}> = [];
 beforeAll(async () => {
 	database = await createTestDatabase();
+	database.config.redisForPubsub = { ...database.config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
 	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('clip-test', () => {}));
+	resources = await connectResources(database.config, createTestLogger('clip-test', () => { }));
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
@@ -53,6 +59,12 @@ afterAll(async () => {
 	await database?.close();
 });
 
+async function receivedUpdates(count: number) {
+	await vi.waitFor(() => {
+		expect(messages.filter(row => row.message.type === 'updated')).toHaveLength(count);
+	}, { timeout: 2000, interval: 10 });
+}
+
 async function seed() {
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiClip).createQueryBuilder().delete().execute();
@@ -65,7 +77,9 @@ async function seed() {
 async function withHttp(run: (call: (operation: string, body?: object, token?: string | null) => Promise<Response>, url: string) => Promise<void>) {
 	const app = createBackendHttpApp(resources, database.config);
 	const server = await listenHttp(app, { port: 0 });
-	const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const url = `http://127.0.0.1:${(server.address() as {
+		port: number;
+	}).port}`;
 	const call = (operation: string, body: object = {}, token: string | null = 'alicetoken123456') => fetch(`${url}/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...body }) });
 	try {
 		await run(call, url);
@@ -83,7 +97,7 @@ for (const item of corpus.cases) {
 		await seed();
 		await resources.dataSource.getRepository(MiMeta).update('singleton', { policies: { clipLimit: 'limit' in item ? item.limit : 5 } as never });
 		const expected = observations.cases.find(value => value.id === item.id)!;
-		await withHttp(async call => {
+		await withHttp(async (call) => {
 			const actorId = 'actorId' in item ? item.actorId : corpus.actorId;
 			const token = actorId === null ? null : actorId === 'bob' ? 'bobtoken12345678' : 'alicetoken123456';
 			const before = Date.now();
@@ -109,6 +123,7 @@ for (const item of corpus.cases) {
 			} else {
 				expect(response.status, JSON.stringify(body)).toBe(item.operation === 'delete' ? 204 : 200);
 				if ('result' in expected) {
+					expect(body.createdAt).toBe(new Date(createIdCodec(database.config.id).createdAtFromId(body.id)).toISOString());
 					expect(body.user.username).toBe(actorId === 'bob' || item.input.clipId === 'public' ? 'bob' : 'alice');
 					expect(normalize(body)).toEqual(expected.result);
 				}
@@ -118,12 +133,13 @@ for (const item of corpus.cases) {
 			}
 			const fields = Object.keys(corpus.rows[0]);
 			const actual = rows.map(row => Object.fromEntries(fields.map(key => [key, row[key as keyof MiClip]])));
-			const sort = (value: unknown) => (value as Array<{ id: string }>).sort((a, b) => a.id.localeCompare(b.id));
+			const sort = (value: unknown) => (value as Array<{
+				id: string;
+			}>).sort((a, b) => a.id.localeCompare(b.id));
 			expect(sort(normalize(actual))).toEqual(sort(structuredClone(expected.rows)));
 		});
 	});
 }
-
 test('token scopes, suspended/moved actor, role clipLimit', async () => {
 	await seed();
 	await withHttp(async (call, url) => {
@@ -144,10 +160,9 @@ test('token scopes, suspended/moved actor, role clipLimit', async () => {
 		expect((await (await call('create', { name: 'x' })).json()).error.code).toBe('TOO_MANY_CLIPS');
 	});
 });
-
 test('Redis payload has null body and delete notification survives rejected PG delete while cancelling trailing update', async () => {
 	await seed();
-	await withHttp(async call => {
+	await withHttp(async (call) => {
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
 		await resources.dataSource.query('CREATE FUNCTION reject_clip_delete() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION \'delete rejected\'; END; $$ LANGUAGE plpgsql');
@@ -166,44 +181,43 @@ test('Redis payload has null body and delete notification survives rejected PG d
 		}
 	});
 });
-
 test('real timer emits one trailing notification three seconds after final update and drain releases timers', async () => {
 	await seed();
-	await withHttp(async call => {
+	await withHttp(async (call) => {
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
+		await receivedUpdates(1);
 		await new Promise(resolve => setTimeout(resolve, 100));
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
 		expect(messages.filter(row => row.message.type === 'updated')).toHaveLength(1);
 		await new Promise(resolve => setTimeout(resolve, 3200));
-		expect(messages.filter(row => row.message.type === 'updated')).toHaveLength(2);
+		await receivedUpdates(2);
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
 		expect((await call('update', { clipId: 'clip' })).status).toBe(200);
+		await receivedUpdates(3);
 	});
 	const before = messages.length;
 	await new Promise(resolve => setTimeout(resolve, 3100));
 	expect(messages).toHaveLength(before);
 });
-
 test('new synchronized clip entities match historical migrations with no pending schema DDL', async () => {
 	await assertMigrationsApplied(database.config.database);
 	await assertSchemaMatches(database.config.database);
 });
-
 test('Redis failure preserves saved update/delete results, diagnoses each started publication and drains', async () => {
- await seed();
- const failed = vi.spyOn(resources.redis, 'publish').mockRejectedValue(Error('redis unavailable'));
- const error = vi.fn();
- const app = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error } }, database.config);
- const call = (operation: string) => app.request(`/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', clipId: 'clip', name: 'saved' }) });
- try {
-  expect((await call('update')).status).toBe(200);
-  expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'clip' })).name).toBe('saved');
-  expect((await call('delete')).status).toBe(204);
-  await drainHttpAppWork(app);
-  expect(await resources.dataSource.getRepository(MiClip).existsBy({ id: 'clip' })).toBe(false);
-  expect(error.mock.calls.filter(([event]) => event === 'clip.publish-failed')).toHaveLength(2);
- } finally {
-  failed.mockRestore();
-  await drainHttpAppWork(app);
- }
+	await seed();
+	const failed = vi.spyOn(resources.postingStream, 'clip').mockRejectedValue(Error('redis unavailable'));
+	const error = vi.fn();
+	const app = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error } }, database.config);
+	const call = (operation: string) => app.request(`/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', clipId: 'clip', name: 'saved' }) });
+	try {
+		expect((await call('update')).status).toBe(200);
+		expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'clip' })).name).toBe('saved');
+		expect((await call('delete')).status).toBe(204);
+		await drainHttpAppWork(app);
+		expect(await resources.dataSource.getRepository(MiClip).existsBy({ id: 'clip' })).toBe(false);
+		expect(error.mock.calls.filter(([event]) => event === 'clip.publish-failed')).toHaveLength(2);
+	} finally {
+		failed.mockRestore();
+		await drainHttpAppWork(app);
+	}
 });

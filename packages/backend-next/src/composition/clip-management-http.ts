@@ -14,12 +14,12 @@ import { createApiEndpoints } from '../http/api-endpoint.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'redis' | 'logger'>, config: RuntimeConfig) {
+export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger'>, config: RuntimeConfig) {
 	const { manager } = resources.dataSource;
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
 	const updates = createClipUpdates((id, type) => {
-		const task = resources.redis.publish(new URL(config.url).host, JSON.stringify({ channel: `clipStream:${id}`, message: { type, body: null } })).then(() => {}, error => {
+		const task = resources.postingStream.clip(id, type).then(() => {}, error => {
 			try {
 				resources.logger.error('clip.publish-failed', { error });
 			} catch { /* Diagnostics cannot change saved state. */ }

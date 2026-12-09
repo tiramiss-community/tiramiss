@@ -23,7 +23,7 @@ test('drain starts each registered feature concurrently and waits for all succes
 	const drain = drainHttpAppWork(app).then(() => {
 		drained = true;
 	});
-	await Promise.resolve();
+	await new Promise(resolve => setImmediate(resolve));
 	expect(firstStarted).toBe(true);
 	expect(secondStarted).toBe(true);
 	expect(drained).toBe(false);

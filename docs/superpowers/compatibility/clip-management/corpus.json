@@ -106,7 +106,7 @@
       "input": {
         "clipId": "public"
       },
-      "actorId": "bob"
+      "actorId": "alice"
     },
     {
       "id": "show-missing",

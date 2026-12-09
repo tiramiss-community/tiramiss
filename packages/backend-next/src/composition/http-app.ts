@@ -143,9 +143,22 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createAvatarImagesHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
-	registerHttpAppWork(app, async () => {
-		await Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
-	});
+	for (const idle of [
+		() => antennaManagement.idle(),
+		() => registry.idle(),
+		() => flash.idle(),
+		() => folders.idle(),
+		() => fileMutations.idle(),
+		() => reversi.idle(),
+		() => pages.idle(),
+		() => announcements.idle(),
+		() => avatarDecorationAdmin.idle(),
+		() => adAdmin.idle(),
+		() => adminInvites.idle(),
+		() => ipLog.close(),
+	]) {
+		registerHttpAppWork(app, idle);
+	}
 	registerNoteRoutes(app, resources, note);
 	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));
