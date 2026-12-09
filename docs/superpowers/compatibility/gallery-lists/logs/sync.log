@@ -1,0 +1,9 @@
+[WARN] Could not lock the dependency install at /tmp/tiramiss-gallery426: Read-only file system (os error 30). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "pnpm-store-operation-locks":
+      Read-only file system (os error 30)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node scripts/sync.mjs --check

@@ -1,0 +1,19 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-gallery426/packages/backend-next
+
+(node:71) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/like","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"8579863b-5814-4719-8377-8c5424a2bb81","timestamp":"2026-12-09T01:02:08.246Z","level":"error","event":"api.failed","process":"gallery-lists","pid":71}
+{"endpoint":"gallery/posts/unlike","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"ea848fb7-23b8-468a-b7df-bee3126065be","timestamp":"2026-12-09T01:02:08.269Z","level":"error","event":"api.failed","process":"gallery-lists","pid":71}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T01:02:08.291Z","level":"error","event":"gallery.count-failed","process":"gallery-lists","pid":71}
+{"endpoint":"gallery/posts/like","error":{"name":"Error"},"errorId":"e0013434-1407-47e4-92e2-5145ab21a24f","timestamp":"2026-12-09T01:02:08.402Z","level":"error","event":"api.failed","process":"gallery-lists","pid":71}
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  10:01:56
+   Duration  11.72s (transform 41%, tests 40%, import 19%)
+
+  Transform  transforming modules took 4.74s · 41% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

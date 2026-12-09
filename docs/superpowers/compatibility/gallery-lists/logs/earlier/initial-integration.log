@@ -1,0 +1,27 @@
+
+ RUN  v5.0.3 /tmp/tiramiss-gallery426/packages/backend-next
+
+(node:70) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"82fc0f9e-1530-4001-9382-771df7f83d8a","timestamp":"2026-12-09T00:51:30.239Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"33769b90-083b-43df-91b5-f5fdad259def","timestamp":"2026-12-09T00:51:30.301Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"8ff51f71-d56c-4e10-b162-c1ee6db9061b","timestamp":"2026-12-09T00:51:30.313Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"66096005-38d7-4cbe-b46c-a231d071a565","timestamp":"2026-12-09T00:51:30.464Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"d9391ec8-45d1-4a5f-a1db-4850f4f2e3cc","timestamp":"2026-12-09T00:51:30.479Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"3f83bff1-7822-458b-b001-75c9c4e4c86c","timestamp":"2026-12-09T00:51:30.494Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"1dd436a3-d04c-4514-8677-ec0c4a7738bc","timestamp":"2026-12-09T00:51:33.619Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:51:33.635Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"310b86cf-8b4a-41dd-9479-0273520d176f","timestamp":"2026-12-09T00:51:33.703Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"62b9b360-46bc-4dc0-a7d6-19fbda7a59bf","timestamp":"2026-12-09T00:51:33.720Z","level":"error","event":"api.failed","process":"gallery","pid":70}
+(node:110) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/like","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"f2c51cb1-aa99-4d9c-ba65-0927e467f550","timestamp":"2026-12-09T00:51:39.161Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
+{"endpoint":"gallery/posts/unlike","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"db52f805-11a9-48cb-b186-268d91ee9cdc","timestamp":"2026-12-09T00:51:39.182Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-09T00:51:39.200Z","level":"error","event":"gallery.count-failed","process":"gallery-lists","pid":110}
+{"endpoint":"gallery/posts/like","error":{"name":"Error"},"errorId":"b9d83865-39af-4059-a9d4-94cddbf094aa","timestamp":"2026-12-09T00:51:39.319Z","level":"error","event":"api.failed","process":"gallery-lists","pid":110}
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  09:51:21
+   Duration  18.06s (tests 58%, transform 23%, import 19%)
+

@@ -41,6 +41,7 @@ import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createUserListsHttp } from './user-lists-http.js';
 import { createPushRegistrationHttp } from './push-registration-http.js';
+import { createGalleryListsHttp } from './gallery-lists-http.js';
 import { createGalleryHttp } from './gallery-http.js';
 import { createFlashHttp } from './flash-http.js';
 import { createPagesHttp } from './pages-http.js';
@@ -80,6 +81,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const pages = createPagesHttp(resources, config);
 	const flash = createFlashHttp(resources, config);
 	const gallery = createGalleryHttp(resources, config);
+	const galleryLists = createGalleryListsHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
@@ -124,6 +126,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', pages.app)
 		.route('/', flash.app)
 		.route('/', gallery.app)
+		.route('/', galleryLists.app)
 		.route('/', createExternalResourcesHttp(resources, config))
 		.route('/', createUserFeedsHttp(resources, config))
 		.route('/', createActorHttp(resources, config))
@@ -168,6 +171,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));
 	registerHttpAppWork(app, gallery.idle);
+	registerHttpAppWork(app, galleryLists.idle);
 	if (queueApi) {
 		app.route('/', queueApi);
 	}

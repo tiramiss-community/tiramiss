@@ -1,0 +1,87 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "implementationCommit": "6896a39a0df2d0c97b2b5ec67d32325ce50b2ccc",
+  "node": "24.17.0",
+  "pnpm": "12.9.1",
+  "upstreamFullServerMeasured": false,
+  "unitTests": 56,
+  "integrationTests": 24,
+  "inputs": {
+    "packages/backend-next/src/composition/gallery-lists-http.ts": "df833bae994a517f49a30f889ff10a50e3ae16b368073427a8fa9c72fd52228b",
+    "packages/backend-next/src/composition/http-app.ts": "7ed3531d47c0efa29d716df662a8315bbb82cc9db69e73804fd37d3742f6304e",
+    "packages/backend-next/src/modules/gallery/lists-public.ts": "32ad39ad3121bd9779afc542abcbb45414bcd6b407c1609e49ebcf829bf1060e",
+    "packages/backend-next/src/platform/database/gallery-lists.ts": "f00ddb0f2906ff0461f86d54c148288d6a4b5a454a7fccb134cac0e9701bc28e",
+    "packages/backend-next/src/platform/gallery-ranking.ts": "e852d43ea8085d9f52faedb88d5b4158189b565ac99d735dbd5b617f49d6414f",
+    "packages/backend-next/test/fixtures/gallery-lists/core_FeaturedService.ts.txt": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d",
+    "packages/backend-next/test/fixtures/gallery-lists/core_QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/gallery-lists/core_entities_GalleryLikeEntityService.ts.txt": "dac4f18c57fd1f22c474addc010482f049a98de146ede2a04d8d68283d13c67e",
+    "packages/backend-next/test/fixtures/gallery-lists/core_entities_GalleryPostEntityService.ts.txt": "5fd8a38e9d78ca602c67f23208a786bb3acf6385b952531c97137d26cfa25cf5",
+    "packages/backend-next/test/fixtures/gallery-lists/manifest.json": "75515528917b96f10e4fed67be412ea0aa18e7429771200289f2edcd9f389145",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_gallery_featured.ts.txt": "af7fe6f145b1ac29bcde2112e4f122751061f699fc7c12e505041dfdd0e1d78c",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_gallery_popular.ts.txt": "4e0d67d3f3516146a3b29f4fea12c7eb04e3d0f37c3144dee89530ccb94c79f0",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_gallery_posts.ts.txt": "1e28234da359e8f18ce20bb613e8817520728dee0d2ff2cf315f84245691ae15",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_gallery_posts_like.ts.txt": "b51ac5afa82100b633934050fec2bda6e22c2f4eb13f0653ddcfdd554dfe8e45",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_gallery_posts_unlike.ts.txt": "5284f29a9ab49c913c77c0dff6c254f6b3baa66184d5b0990cca01697b950263",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_i_gallery_likes.ts.txt": "0d3396ac3a0221db9d33e358334fe92ef298b2f657442edc44790093d4a1c7e8",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_i_gallery_posts.ts.txt": "6608422b43e2b19c3abc5c6d821f25907446c9405b7d18a4a482027cbe262257",
+    "packages/backend-next/test/fixtures/gallery-lists/server_api_endpoints_users_gallery_posts.ts.txt": "33ee3c2e12a4a697e73a5abb0e5e815d3c459c128ea914f33369afda37381b10",
+    "packages/backend-next/test/helpers/pinned-gallery-lists.ts": "8a309971bf18ded992cc595a4c25c9ec77ca033d15936a5f71fc6a7a942c0820",
+    "packages/backend-next/test/integration/gallery-lists.test.ts": "22d3cfa7f8df8684d92283817eeb121e250543bf8b9840424ffddded8741e66f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "7c18204114986473327f712800bcca96796e6cce118ffeee7154f58008522c4c",
+    "packages/backend-next/test/unit/gallery/lists-source.test.ts": "cf06faccdb6b597ecd260cd738d9f15b2244526ecc67f558a4150da275ef72b5",
+    "packages/backend-next/test/unit/gallery/lists.test.ts": "83915ad6288e2810fe1307e469b6b171b742a32b1227f59b5981791cb5f824a7",
+    "packages/backend-next/src/modules/gallery/public.ts": "ad11a925d711e328fd94aac677ce732e55bfb3d2634ba9c077f98e091e8b29a3",
+    "packages/backend-next/src/platform/database/gallery.ts": "f065641faf56023806f69265bf2a094677ba56b0bb7e8cbb19afb9c5b7f182d0",
+    "packages/backend-next/src/platform/database/note-authors.ts": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+    "packages/backend-next/src/modules/drive/files-public.ts": "64b6aa63ed58b916e11f86f66fca6ba4ee681b6e9b46c316325690209ab71636",
+    "packages/backend-next/src/composition/http-app-work.ts": "84a15972f303f1f70cc929e27500ac6a0701cbae8335397f9e6469e3fb847c29"
+  },
+  "runs": [
+    {
+      "name": "sync",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/sync.log",
+      "logSha256": "d85ebbb68ade7246b8b11f7956712ff82b32cabe00d854a92df1b6e2ebdfd041"
+    },
+    {
+      "name": "build",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/build.log",
+      "logSha256": "c40afd32d0641ca72b3de59a81f849d5eb1a32ec2dbbc748816ba08d37dea2bb"
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/typecheck.log",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/unit.log",
+      "logSha256": "9fc3fefc817f64adfe3fc0c7c9d45bd783608f5539ab1bea98356806e86109e3"
+    },
+    {
+      "name": "integration",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/integration.log",
+      "logSha256": "1531d269b244932fb666edcf15d5050d064a615bc87b5839a2154d339d46209c"
+    },
+    {
+      "name": "shipping",
+      "exitCode": 0,
+      "log": "docs/superpowers/compatibility/gallery-lists/logs/shipping.log",
+      "logSha256": "904d5d36654a71b2c7ea0e94e8680211b0d85397f65f750c0236be15ab043744"
+    }
+  ],
+  "limitations": [
+    "Oracle uses literal pinned callbacks/methods with real PG/Redis and explicit UserLite/Drive/ID doubles; not full Nest HTTP.",
+    "Parallel mutations and replica lag are not compared.",
+    "Count diagnostics and shutdown drain use the established backend-next lifecycle."
+  ],
+  "previousMeasurement": {
+    "revision": "0eea814a0041c638b9f97af6b3498600edac0628",
+    "rawReceipt": "docs/superpowers/compatibility/gallery-lists/verification-initial.json",
+    "note": "Original record preserved verbatim; its paths and product inputs are interpreted at the original immutable revision."
+  }
+}

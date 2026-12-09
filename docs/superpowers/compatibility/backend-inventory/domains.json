@@ -8969,6 +8969,226 @@
       ],
       "evidenceRevision": "07333c9257f62c5c54d1e3fb78470f8ff79c75e1",
       "note": "#425: Gallery create/update/delete/showを通常HTTPへ接続。固定本家4endpointとpackの14入力をliteral source/doublesで比較。Gallery/Flash/HTTP composition単体92、実HTTP/PG/Redis12（添付所有権・不正入力・本人/moderator・like・保存/削除/監査失敗・rate20/300・schema/migration）を確認。独立レビューでDrive nullableのfile.userId保持を修正し、actual packManyByIds→packNullable chainとcreate/update/show files全体を比較。修正前RED・修正後GREENを保存。保存直後は本家と同じ通常Repository読取。like material読取失敗時の保存保持も確認。共通複数登録helperへGallery監査drainを独立登録し全件settle後に失敗を返す。packMany・一覧/like更新は#426/#427、UserLite/Drive全体・本家full HTTP/PG・親#191/#114は未完了。"
+    },
+    "api:gallery/featured": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:gallery/popular": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:gallery/posts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:gallery/posts/like": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:gallery/posts/unlike": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:i/gallery/likes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:i/gallery/posts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "api:users/gallery/posts": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "entity:gallery_like": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "packer:GalleryLikeEntityService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/gallery/lists-public.ts",
+        "packages/backend-next/src/platform/database/gallery-lists.ts",
+        "packages/backend-next/src/platform/gallery-ranking.ts",
+        "packages/backend-next/src/composition/gallery-lists-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/gallery/lists.test.ts",
+        "packages/backend-next/test/unit/gallery/lists-source.test.ts",
+        "packages/backend-next/test/integration/gallery-lists.test.ts",
+        "packages/backend-next/test/helpers/pinned-gallery-lists.ts",
+        "packages/backend-next/test/fixtures/gallery-lists/manifest.json",
+        "docs/superpowers/compatibility/gallery-lists/README.md",
+        "docs/superpowers/compatibility/gallery-lists/verification.json",
+        "scripts/gallery-lists-contract.test.mjs"
+      ],
+      "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
+      "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
     }
   }
 }

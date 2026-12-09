@@ -1,0 +1,49 @@
+{
+  "baseline": "4deaf91d94a7ac6195e17cb5869ac1b5e3616e4c",
+  "scope": "CLI findings: truthful test name, ordered best-effort teardown, bounded real-PG parallel unlike source comparison and UF-038 index. Runtime unchanged.",
+  "files": {
+    "packages/backend-next/test/unit/gallery/lists.test.ts": {
+      "previousSha256": "83915ad6288e2810fe1307e469b6b171b742a32b1227f59b5981791cb5f824a7",
+      "currentSha256": "82a9649fbbb428e7c089f5feded0fc8d2ce19a4e59c0432121dc3dde052ee492",
+      "patches": [
+        {
+          "offset": 2685,
+          "previous": "test('my and user lists omit viewer-specific liked state, my-likes wraps the like ID', async () => {\n",
+          "insert": "test('my and user lists include viewer-specific liked state, likes wraps the like ID', async () => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/gallery-lists.test.ts": {
+      "previousSha256": "22d3cfa7f8df8684d92283817eeb121e250543bf8b9840424ffddded8741e66f",
+      "currentSha256": "66626ec0f750a5bdae7dbd6a9a765fd87b43e54110fd574f307902d5be30ff3a",
+      "patches": [
+        {
+          "offset": 2747,
+          "previous": "\tif (server) {\n\t\tawait closeHttp(server);\n",
+          "insert": "\ttry {\n\t\tif (server) {\n\t\t\tawait closeHttp(server);\n\t\t}\n\t} finally {\n\t\ttry {\n\t\t\tif (app) {\n\t\t\t\tawait drainHttpAppWork(app);\n\t\t\t}\n\t\t} finally {\n\t\t\ttry {\n\t\t\t\tawait resources?.close();\n\t\t\t} finally {\n\t\t\t\tawait database?.close();\n\t\t\t}\n\t\t}\n"
+        },
+        {
+          "offset": 2984,
+          "previous": "\tif (app) {\n\t\tawait drainHttpAppWork(app);\n\t}\n\tawait resources?.close(); await database?.close();\n",
+          "insert": ""
+        },
+        {
+          "offset": 18300,
+          "previous": "",
+          "insert": "\ntest('parallel unlike preserves pinned source deletion/count/ranking results, including zero-row deletion', async () => {\n\tfor (const mode of ['source', 'http'] as const) {\n\t\tawait reset();\n\t\tconst id = codec.newId(Date.now());\n\t\tawait posts().insert({ id, userId: 'alice', title: 'parallel', updatedAt: new Date(), fileIds: [], likedCount: 1 });\n\t\tawait likes().insert({ id: 'racinglike', postId: id, userId: 'bob' });\n\t\tconst window = Math.floor((Date.now() - Date.parse('2023-01-01T00:00:00Z')) / 259200000);\n\t\tconst key = `featuredGalleryPostsRanking:${window}`;\n\t\tawait resources.redis.zadd(key, 1, id);\n\t\tconst affected: number[] = [];\n\t\tconst original = likes().delete.bind(likes());\n\t\tconst deletion = vi.spyOn(likes(), 'delete').mockImplementation(async (...args) => {\n\t\t\tconst result = await original(...args); affected.push(result.affected ?? 0); return result;\n\t\t});\n\t\tconst blocker = resources.dataSource.createQueryRunner();\n\t\tawait blocker.connect(); await blocker.startTransaction(); await blocker.query('LOCK TABLE gallery_like IN SHARE MODE');\n\t\tconst calls = Array.from({ length: 2 }, () => mode === 'source' ? source('unlike', { postId: id }, 'bob') : request('unlike', { postId: id }));\n\t\ttry {\n\t\t\ttry {\n\t\t\t\tlet waiting = 0; const deadline = Date.now() + 5000;\n\t\t\t\twhile (waiting < 2 && Date.now() < deadline) {\n\t\t\t\t\tconst [row] = await resources.dataSource.query('SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type=\\'Lock\\' AND query LIKE \\'DELETE %gallery_like%\\'');\n\t\t\t\t\twaiting = row.waiting;\n\t\t\t\t\tif (waiting < 2) {\n\t\t\t\t\t\tawait new Promise(resolve => setTimeout(resolve, 10));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\texpect(waiting).toBe(2);\n\t\t\t} finally {\n\t\t\t\tawait blocker.commitTransaction(); await blocker.release();\n\t\t\t}\n\t\t\tconst result = await Promise.all(calls);\n\t\t\tif (mode === 'http') {\n\t\t\t\texpect(result.map(value => (value as Response).status)).toEqual([204, 204]);\n\t\t\t} else {\n\t\t\t\texpect(result).toEqual([{ result: null }, { result: null }]);\n\t\t\t}\n\t\t\tawait drainHttpAppWork(app);\n\t\t\texpect(affected.sort()).toEqual([0, 1]);\n\t\t\texpect(await likes().existsBy({ postId: id, userId: 'bob' })).toBe(false);\n\t\t\texpect((await posts().findOneByOrFail({ id })).likedCount).toBe(-1);\n\t\t\texpect(await resources.redis.zscore(key, id)).toBe('-1');\n\t\t\texpect((await (await request('unlike', { postId: id })).json()).error.code).toBe('NOT_LIKED');\n\t\t} finally {\n\t\t\tawait Promise.allSettled(calls);\n\t\t\tdeletion.mockRestore();\n\t\t}\n\t}\n}, 20000);\n"
+        }
+      ]
+    },
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "0a9c03d14773930047eff14f61f0652655d4f5ff9f0980b5505554273940320e",
+      "currentSha256": "e244f27fc54c28f266652d0b2154c90440388926ffb4e722ccc7e45171c6e9e0",
+      "patches": [
+        {
+          "offset": 13784,
+          "previous": "",
+          "insert": "| [UF-038](packages/backend/src/server/api/endpoints/gallery/posts/unlike.md) | `server/api/endpoints/gallery/posts/unlike.ts` | 同じ like の並行 unlike は削除0件でも ranking と count を減らす | 引き継いだ（#426、実PG/HTTP/Redis比較） | 未報告 |\n"
+        }
+      ]
+    }
+  }
+}
