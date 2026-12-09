@@ -233,8 +233,9 @@ cases.push(['renote-muted-author', facts({ renoteMuting: ['author'] }), note({ r
 for (const [id, f, n, params = { channelId: 'channel' }] of cases)
 	await runChannel('channel', id, f, n, params);
 const clips = [];
-for (const [id, user, row, params] of [
+for (const [id, user, row, params, afterInit] of [
 	['public-guest', null, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }],
+	['public-to-private', null, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }, { isPublic: false }],
 	['public-other', { id: 'viewer' }, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }],
 	['private-owner', { id: 'owner' }, { isPublic: false, userId: 'owner' }, { clipId: 'clip' }],
 	['private-other', { id: 'viewer' }, { isPublic: false, userId: 'owner' }, { clipId: 'clip' }],
@@ -245,13 +246,32 @@ for (const [id, user, row, params] of [
 ]) {
 	const { c, sent } = connection(facts({ user }));
 	const ch = new Clip({ findOneBy: async () => row }, { id: 'channel-id', connection: c });
+	const initialRow = copy(row);
 	const accepted = await ch.init(params);
+	if (afterInit)
+		Object.assign(row, afterInit);
 	for (const type of ['updated', 'other', 'deleted'])
 		c.subscriber.emit('clipStream:clip', { type, body: { ignored: true } });
 	ch.dispose();
 	c.subscriber.emit('clipStream:clip', { type: 'updated' });
-	clips.push({ id, userId: user?.id ?? null, row, params, accepted, sent });
+	clips.push({ id, userId: user?.id ?? null, row: initialRow, params, ...(afterInit ? { afterInit } : {}), accepted, sent });
 }
-const output = { upstream: sha, blobs: Object.fromEntries([...blobs].map(([file, { blob }]) => [file, blob])), observations: observed, clips };
+const pendingSource = connection(facts());
+let finishReaction;
+let markReactionStarted;
+const reactionStarted = new Promise(resolve => { markReactionStarted = resolve; });
+pendingSource.entity.populateMyReaction = () => {
+	markReactionStarted();
+	return new Promise(resolve => { finishReaction = resolve; });
+};
+const pendingChannel = new Collection({ id: 'channel-id', connection: pendingSource.c }, pendingSource.entity, pendingSource.hiding);
+await pendingChannel.init({ channelId: 'channel' });
+const publishing = pendingChannel.onNote(note({ text: null, renoteId: 'r', renote: note({ id: 'r', reactions: { like: 1 } }) }));
+await reactionStarted;
+pendingChannel.dispose();
+finishReaction(':own:');
+await publishing;
+const lifecycle = { pendingReactionAfterDispose: pendingSource.sent };
+const output = { upstream: sha, blobs: Object.fromEntries([...blobs].map(([file, { blob }]) => [file, blob])), observations: observed, clips, lifecycle };
 writeFileSync(process.env.OUTPUT_FILE ?? new URL('source-cases.json', import.meta.url), JSON.stringify(output, null, 2) + '\n');
 console.log(`Observed ${observed.length} channel and ${clips.length} clip cases`);

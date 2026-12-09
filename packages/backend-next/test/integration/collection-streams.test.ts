@@ -120,9 +120,12 @@ test('real clip management publishes null bodies with immediate/trailing updates
 	for (const observer of [viewer, guest]) {
 		expect(observer.events('denied')).toEqual([]);
 	}
-	await call('clips/update', { clipId: 'public' });
+	await call('clips/update', { clipId: 'public', isPublic: false });
 	await wait(() => expect(guest.events('public')).toHaveLength(1));
 	await wait(() => expect(viewer.events('public')).toHaveLength(1));
+	guest.send('connect', { id: 'new-private', channel: 'clip', params: { clipId: 'public' }, pong: true });
+	await guest.fence();
+	expect(guest.messages).not.toContainEqual({ type: 'connected', body: { id: 'new-private' } });
 	viewer.send('disconnect', { id: 'public' });
 	await viewer.fence();
 	await call('clips/delete', { clipId: 'public' });
@@ -163,3 +166,22 @@ test('real channel posts target their ID, filter muted authors, populate renote 
 	expect(viewer.events('ch')).toHaveLength(2);
 	expect(muted.events('muted')).toEqual([]);
 }, 15000);
+
+test('the initial clip privacy gate selects the primary after a public-to-private update', async () => {
+	await resources.dataSource.getRepository(MiClip).insert({ id: 'privacy-gate', name: 'gate', userId: 'owner', isPublic: true });
+	const viewer = await client('viewer');
+	await resources.dataSource.getRepository(MiClip).update('privacy-gate', { isPublic: false });
+	const driver = resources.dataSource.driver;
+	const replicated = driver.isReplicated;
+	const runners = vi.spyOn(resources.dataSource, 'createQueryRunner');
+	try {
+		driver.isReplicated = true;
+		viewer.send('connect', { id: 'gate', channel: 'clip', params: { clipId: 'privacy-gate' }, pong: true });
+		await viewer.fence();
+		expect(runners).toHaveBeenCalledWith('master');
+		expect(viewer.messages).not.toContainEqual({ type: 'connected', body: { id: 'gate' } });
+	} finally {
+		driver.isReplicated = replicated;
+		runners.mockRestore();
+	}
+});

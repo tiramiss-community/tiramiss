@@ -46,16 +46,18 @@ for (const record of corpus.observations) {
 for (const record of corpus.clips) {
 	test(`fixed upstream clip: ${record.id}`, async () => {
 		const sent: unknown[] = [];
+		let row = record.row;
 		const stream = createStreamConnection({
 			facts: () => emptyStreamFacts(record.userId),
 			now: () => 0,
 			send: value => sent.push(value),
 			repack: async () => null,
 			reaction: async () => undefined,
-			clip: async (id: string) => id === 'clip' ? record.row : null,
+			clip: async (id: string) => id === 'clip' ? row : null,
 		});
 		await stream.receive({ type: 'connect', body: { id: 'channel-id', channel: 'clip', params: record.params, pong: true } });
 		expect(sent).toEqual(record.accepted ? [{ type: 'connected', body: { id: 'channel-id' } }] : []);
+		row = record.afterInit ? { ...row, ...record.afterInit } : row;
 		sent.length = 0;
 		for (const type of ['updated', 'other', 'deleted']) {
 			await stream.publish({ channel: 'clipStream:clip', message: { type, body: { ignored: true } } });
@@ -82,6 +84,35 @@ test('disconnect suppresses a pending clip initialization', async () => {
 	finish({ userId: 'owner', isPublic: true });
 	await pending;
 	await stream.publish({ channel: 'clipStream:clip', message: { type: 'updated' } });
+	expect(sent).toEqual([]);
+	stream.dispose();
+});
+
+test('a processed channel disconnect suppresses an already-started reaction lookup', async () => {
+	expect(corpus.lifecycle.pendingReactionAfterDispose).toHaveLength(1);
+	const sent: unknown[] = [];
+	let started!: () => void;
+	let finish!: (reaction: string) => void;
+	const waiting = new Promise<void>(resolve => {
+		started = resolve;
+	});
+	const stream = createStreamConnection({
+		facts: () => emptyStreamFacts('viewer'), now: () => 0, send: value => sent.push(value), repack: async () => null,
+		reaction: () => {
+			started();
+			return new Promise(resolve => {
+				finish = resolve;
+			});
+		},
+	});
+	await stream.receive({ type: 'connect', body: { id: 'x', channel: 'channel', params: { channelId: 'channel' } } });
+	const payload = corpus.lifecycle.pendingReactionAfterDispose[0].body.body;
+	const publishing = stream.publish({ channel: 'notesStream', message: payload });
+	await waiting;
+	await stream.receive({ type: 'disconnect', body: { id: 'x' } });
+	finish(':own:');
+	await publishing;
+	await stream.publish({ channel: 'notesStream', message: payload });
 	expect(sent).toEqual([]);
 	stream.dispose();
 });

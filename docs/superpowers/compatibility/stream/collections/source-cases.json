@@ -3252,6 +3252,39 @@
       ]
     },
     {
+      "id": "public-to-private",
+      "userId": null,
+      "row": {
+        "isPublic": true,
+        "userId": "owner"
+      },
+      "params": {
+        "clipId": "clip"
+      },
+      "afterInit": {
+        "isPublic": false
+      },
+      "accepted": true,
+      "sent": [
+        {
+          "type": "channel",
+          "body": {
+            "id": "channel-id",
+            "type": "updated",
+            "body": null
+          }
+        },
+        {
+          "type": "channel",
+          "body": {
+            "id": "channel-id",
+            "type": "deleted",
+            "body": null
+          }
+        }
+      ]
+    },
+    {
       "id": "public-other",
       "userId": "viewer",
       "row": {
@@ -3371,5 +3404,64 @@
       "accepted": false,
       "sent": []
     }
-  ]
+  ],
+  "lifecycle": {
+    "pendingReactionAfterDispose": [
+      {
+        "type": "channel",
+        "body": {
+          "id": "channel-id",
+          "type": "note",
+          "body": {
+            "id": "note",
+            "userId": "author",
+            "user": {
+              "id": "author",
+              "host": null,
+              "requireSigninToViewContents": false,
+              "makeNotesHiddenBefore": null
+            },
+            "createdAt": "2026-11-06T23:59:00.000Z",
+            "text": null,
+            "cw": null,
+            "visibility": "public",
+            "channelId": "channel",
+            "replyId": null,
+            "reply": null,
+            "renoteId": "r",
+            "renote": {
+              "id": "r",
+              "userId": "author",
+              "user": {
+                "id": "author",
+                "host": null,
+                "requireSigninToViewContents": false,
+                "makeNotesHiddenBefore": null
+              },
+              "createdAt": "2026-11-06T23:59:00.000Z",
+              "text": "text",
+              "cw": null,
+              "visibility": "public",
+              "channelId": "channel",
+              "replyId": null,
+              "reply": null,
+              "renoteId": null,
+              "renote": null,
+              "poll": null,
+              "fileIds": [],
+              "files": [],
+              "reactions": {
+                "like": 1
+              },
+              "myReaction": ":own:"
+            },
+            "poll": null,
+            "fileIds": [],
+            "files": [],
+            "reactions": {}
+          }
+        }
+      }
+    ]
+  }
 }
