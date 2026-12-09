@@ -9189,6 +9189,94 @@
       ],
       "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
       "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
+    },
+    "job:packages/backend/src/queue/QueueProcessorService.ts:174": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/expired-mutings-job.ts",
+        "packages/backend-next/src/platform/job-queue/expired-mutings.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/composition/channel-mute.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/expired-mutings.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "packages/backend-next/test/processes/expired-mutings.test.ts",
+        "packages/backend-next/test/helpers/expired-mutings-source.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
+      ],
+      "evidenceRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
+      "note": "#513: pinned literal processor/services/scheduler versus real PG/Redis; strict past-only expiry and cache refresh; ordinary system worker DB failure/manual retry, cache Redis loss, legacy payload, scheduler retention/deduplication/obsolete cleanup and SIGTERM/restart. Detached cache failure is diagnostic and no-row rerun does not repair stale cache. Other system jobs, queue handoff, #199/#114 remain incomplete."
+    },
+    "processor:CheckExpiredMutings": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/expired-mutings-job.ts",
+        "packages/backend-next/src/platform/job-queue/expired-mutings.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/composition/channel-mute.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/expired-mutings.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "packages/backend-next/test/processes/expired-mutings.test.ts",
+        "packages/backend-next/test/helpers/expired-mutings-source.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
+      ],
+      "evidenceRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
+      "note": "#513: pinned literal processor/services/scheduler versus real PG/Redis; strict past-only expiry and cache refresh; ordinary system worker DB failure/manual retry, cache Redis loss, legacy payload, scheduler retention/deduplication/obsolete cleanup and SIGTERM/restart. Detached cache failure is diagnostic and no-row rerun does not repair stale cache. Other system jobs, queue handoff, #199/#114 remain incomplete."
+    },
+    "responsibility:job-processors:16": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/expired-mutings-job.ts",
+        "packages/backend-next/src/platform/job-queue/expired-mutings.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/composition/channel-mute.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/expired-mutings.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "packages/backend-next/test/processes/expired-mutings.test.ts",
+        "packages/backend-next/test/helpers/expired-mutings-source.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
+      ],
+      "evidenceRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
+      "note": "#513: pinned literal processor/services/scheduler versus real PG/Redis; strict past-only expiry and cache refresh; ordinary system worker DB failure/manual retry, cache Redis loss, legacy payload, scheduler retention/deduplication/obsolete cleanup and SIGTERM/restart. Detached cache failure is diagnostic and no-row rerun does not repair stale cache. Other system jobs, queue handoff, #199/#114 remain incomplete."
+    },
+    "schedule:checkExpiredMutings": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/expired-mutings-job.ts",
+        "packages/backend-next/src/platform/job-queue/expired-mutings.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/composition/user-mute.ts",
+        "packages/backend-next/src/composition/channel-mute.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/expired-mutings.test.ts",
+        "packages/backend-next/test/unit/composition/queue-workers.test.ts",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "packages/backend-next/test/processes/expired-mutings.test.ts",
+        "packages/backend-next/test/helpers/expired-mutings-source.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
+      ],
+      "evidenceRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
+      "note": "#513: pinned literal processor/services/scheduler versus real PG/Redis; strict past-only expiry and cache refresh; ordinary system worker DB failure/manual retry, cache Redis loss, legacy payload, scheduler retention/deduplication/obsolete cleanup and SIGTERM/restart. Detached cache failure is diagnostic and no-row rerun does not repair stale cache. Other system jobs, queue handoff, #199/#114 remain incomplete."
     }
   }
 }

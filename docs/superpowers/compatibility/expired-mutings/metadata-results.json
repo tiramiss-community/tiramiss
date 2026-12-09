@@ -1,0 +1,27 @@
+{
+  "implementationRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
+  "scope": "Only #513 four contract rows / one audit row; historical fixture and runtime measurements remain immutable.",
+  "inputs": {
+    "docs/superpowers/compatibility/backend-inventory/domains.json": "1ce956febbf54a73df7892bc5abde1dc446858758f78bf6627254d989bc806a5",
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": "740d945aa06112328624fc12a13cdf91f6edb5ed03c1f225afd92a41250ea05b",
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": "a0f430001ed080513b517d067337432c55936ae225ddac3dd770cf07ca91e2ce",
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": "451873db550f556acefa38c37972b583d3959a95dd0593e38069eedf31b94aa9",
+    "docs/superpowers/compatibility/expired-mutings/wiring-predecessor.json": "6ccc3b8bd95daa9204fa22daf2ee04e030753d25bcffe35952d1968b37fca714",
+    "scripts/compatibility-inputs/expired-mutings-wiring.json": "fd2037b163cf96a544f5a2dabe0a78dd4ce9fdb7bcbd5d38348a1cd45ad1f185"
+  },
+  "runs": [
+    {
+      "name": "metadata-contracts",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/metadata-contracts.log",
+      "sha256": "0ce5f1e26eced884167cfc4ea756210053bdec38bc3c6b09dcb507877d720257",
+      "exitCode": 0,
+      "passed": 42
+    },
+    {
+      "name": "inventory",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/inventory.log",
+      "sha256": "e78e3d2cd6697d42aeb13b482b07c86add0f8c2af477f45b25c72f902162f8c3",
+      "exitCode": 0
+    }
+  ]
+}

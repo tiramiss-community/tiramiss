@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/composition/queue-workers.test.ts test/unit/job-queue/expired-mutings.test.ts test/unit/user-mute.test.ts test/unit/channel-mute.test.ts test/unit/user-mute-cache.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-513-dec9-work/packages/backend-next
+
+
+ Test Files  5 passed (5)
+      Tests  83 passed (83)
+   Start at  12:23:42
+   Duration  4.29s (import 46%, transform 28%, tests 25%, worker 1%)
+
+    Isolate  5 workers spawned · ~91ms startup each (spawn + environment, per file)
+             at least ~364ms faster with isolate: false — reuses workers across files instead of one per file
+
