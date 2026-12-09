@@ -15,8 +15,8 @@ for (const sample of corpus.cases) {
 		let favorites = item.favorited ? [{ userId: 'alice', channelId: 'channel' }] : [];
 		const fail = (operation: string) => {
 			if (item.fail === operation) {
-				throw Error(`${operation} unavailable`); 
-			} 
+				throw Error(`${operation} unavailable`);
+			}
 		};
 		const application = createChannelManagement({
 			readActor: async () => ({ isSuspended: false, isModerator: !!item.moderator, isAdministrator: false, movedToUri: null, rateLimitFactor: 1, canCreateChannel: true }),
@@ -27,15 +27,15 @@ for (const sample of corpus.cases) {
 				rows.push(saved); return saved;
 			},
 			async update(id, change) {
-				fail('update'); rows = rows.map(row => row.id === id ? { ...row, ...change } : row); 
+				fail('update'); rows = rows.map(row => row.id === id ? { ...row, ...change } : row);
 			},
 			async favorite(_id, userId, channelId) {
 				if (favorites.some(row => row.userId === userId && row.channelId === channelId)) {
-					throw Error('duplicate'); 
-				} favorites.push({ userId, channelId }); 
+					throw Error('duplicate');
+				} favorites.push({ userId, channelId });
 			},
 			async unfavorite(userId, channelId) {
-				favorites = favorites.filter(row => row.userId !== userId || row.channelId !== channelId); 
+				favorites = favorites.filter(row => row.userId !== userId || row.channelId !== channelId);
 			},
 			async load(row, viewerId, detailed) {
 				return { bannerUrl: row.bannerId === 'banner' ? 'https://files.test/banner' : row.bannerId === 'otherbanner' ? 'https://files.test/other' : null,
@@ -49,7 +49,7 @@ for (const sample of corpus.cases) {
 		const access = createAccessRequest({ requireCredential: operation !== 'show', ...(operation === 'show' ? {} : { kind: 'write:channels' }) }, actorId ? { userId: actorId, native: true } : null);
 		let result: unknown, error: unknown;
 		try {
-			result = await application.execute(operation, access, structuredClone(item.input), corpus.now); 
+			result = await application.execute(operation, access, structuredClone(item.input), corpus.now);
 		} catch (caught) {
 			const e = caught as Error & { code?: string; id?: string };
 			error = e.code ? { code: e.code, ...(e.id ? { id: e.id } : {}) } : caught instanceof InputInvalid ? { code: 'INVALID_PARAM' } : { message: e.message };

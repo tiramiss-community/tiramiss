@@ -3,6 +3,27 @@
   "baseRevision": "e90b6455e470f1dcbc750f9f6e5df8ca1d377752",
   "purpose": "Exact predecessor projection for #502 shared inputs; historical measurements remain historical, current channel behavior is measured separately.",
   "files": {
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "d2719fd18287e9c224c9e0d3391225581adeefcf94e40b6af503f7d91faa43d1",
+      "currentSha256": "41113c323b871e0c8c5abf67ccb1ac9b34b086e39d52d98f9d0113effdf9a889",
+      "patches": [
+        {
+          "offset": 4032,
+          "previous": "",
+          "insert": "\t\t'/api/channels/create', '/api/channels/update', '/api/channels/show', '/api/channels/favorite', '/api/channels/unfavorite',\n"
+        },
+        {
+          "offset": 7664,
+          "previous": "",
+          "insert": "\t\t'channels/create', 'channels/update', 'channels/favorite', 'channels/unfavorite',\n"
+        },
+        {
+          "offset": 8377,
+          "previous": "",
+          "insert": "\tconst channel = await app.request('/api/channels/show', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });\n\texpect(channel.status).toBe(400);\n\texpect(await channel.json()).toHaveProperty('error.code', 'INVALID_PARAM');\n"
+        }
+      ]
+    },
     "packages/backend-next/src/composition/http-app.ts": {
       "previousSha256": "7ed3531d47c0efa29d716df662a8315bbb82cc9db69e73804fd37d3742f6304e",
       "currentSha256": "9eb9dfd4ee963adfa41ad60832bb614da211adaf0bc9c491df9186ba0fe02b4b",

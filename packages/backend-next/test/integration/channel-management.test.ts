@@ -45,10 +45,10 @@ beforeAll(async () => {
 });
 afterAll(async () => {
 	if (server) {
-		await closeHttp(server); 
+		await closeHttp(server);
 	}
 	if (app) {
-		await drainHttpAppWork(app); 
+		await drainHttpAppWork(app);
 	}
 	await resources?.close(); await database?.close();
 });
@@ -63,7 +63,7 @@ async function reset(moderator = false) {
 	await manager.getRepository(MiRoleAssignment).createQueryBuilder().delete().execute();
 	await manager.getRepository(MiUser).update('alice', { isSuspended: false, movedToUri: null });
 	if (moderator) {
-		await manager.getRepository(MiRoleAssignment).insert({ id: 'modassignment', userId: 'bob', roleId: 'modrole' }); 
+		await manager.getRepository(MiRoleAssignment).insert({ id: 'modassignment', userId: 'bob', roleId: 'modrole' });
 	}
 	await manager.getRepository(MiChannel).insert({ ...corpus.row, lastNotedAt: new Date(corpus.row.lastNotedAt) });
 }
@@ -71,12 +71,12 @@ async function reset(moderator = false) {
 for (const sample of corpus.cases) {
 	const item = sample as typeof sample & { actorId?: string | null; moderator?: boolean; favorited?: boolean; fail?: string };
 	if (item.fail) {
-		continue; 
+		continue;
 	}
 	test(`listening HTTP and PostgreSQL match source: ${item.id}`, async () => {
 		await reset(item.moderator);
 		if (item.favorited) {
-			await resources.dataSource.getRepository(MiChannelFavorite).insert({ id: 'fav', userId: 'alice', channelId: 'channel' }); 
+			await resources.dataSource.getRepository(MiChannelFavorite).insert({ id: 'fav', userId: 'alice', channelId: 'channel' });
 		}
 		const actorId = 'actorId' in item ? item.actorId : 'alice';
 		const response = await request(item.operation, item.input, actorId ? tokens[actorId as keyof typeof tokens] : null);
@@ -93,10 +93,10 @@ for (const sample of corpus.cases) {
 			expect(rest).toEqual(wanted);
 			expect(createdAt).toBe(new Date(createIdCodec('aidx').createdAtFromId(id)).toISOString());
 			if (wantedPins) {
-				expect(pinnedNotes.map((note: { id: string }) => ({ id: note.id }))).toEqual(wantedPins); 
+				expect(pinnedNotes.map((note: { id: string }) => ({ id: note.id }))).toEqual(wantedPins);
 			}
 		} else {
-			expect(response.status).toBe(204); expect(await response.text()).toBe(''); 
+			expect(response.status).toBe(204); expect(await response.text()).toBe('');
 		}
 		const rows = await resources.dataSource.getRepository(MiChannel).find({ order: { id: 'ASC' } });
 		const actualRows = rows.map(({ user: _user, banner: _banner, ...row }) => ({ ...row, id: row.id === 'channel' ? row.id : corpus.newId }));
@@ -194,14 +194,14 @@ test('production Redis charges the source create ten-per-hour user and guest quo
 	url = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
 	try {
 		for (let i = 0; i < 10; i++) {
-			expect((await request('create', {}, tokens.bob)).status).toBe(400); 
+			expect((await request('create', {}, tokens.bob)).status).toBe(400);
 		}
 		const exceeded = await request('create', {}, tokens.bob);
 		expect(exceeded.status).toBe(429);
 		expect((await exceeded.json()).error.code).toBe('RATE_LIMIT_EXCEEDED');
 		expect(exceeded.headers.get('Retry-After')).not.toBeNull();
 		for (let i = 0; i < 10; i++) {
-			expect((await request('create', {}, null)).status).toBe(401); 
+			expect((await request('create', {}, null)).status).toBe(401);
 		}
 		expect((await request('create', {}, null)).status).toBe(429);
 		expect((await request('create', {}, tokens.alice)).status).toBe(400);
@@ -210,9 +210,9 @@ test('production Redis charges the source create ten-per-hour user and guest quo
 		await drainHttpAppWork(limited);
 		url = originalUrl;
 		if (previous === undefined) {
-			delete process.env.NODE_ENV; 
+			delete process.env.NODE_ENV;
 		} else {
-			process.env.NODE_ENV = previous; 
+			process.env.NODE_ENV = previous;
 		}
 	}
 });

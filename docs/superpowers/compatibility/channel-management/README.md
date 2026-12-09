@@ -16,12 +16,12 @@
 
 Node.js 24.17.0、pnpm 12.9.1、専用 Compose `backend-next-502`（PG `55202` / Redis `56202`）を使用。依存は同じ lockfile を持つ分離済み clone から実体コピーし、共有 `node_modules` への symlink は使用しない。最初の system Node 26 実行はコピーした re2 の ABI 不一致で suite 起動に失敗したため、Node 24 へ固定して再実行した。fixture の token 長・Drive 必須列・正規化順の修正前の失敗は成功件数へ含めない。
 
-- `pnpm --filter backend-next test test/unit/channel/management.test.ts`: **36 PASS**。本家の36入力について結果・保存を照合。
+- `pnpm --filter backend-next test test/unit/channel/management.test.ts`: **36 PASS**。本家の36入力について結果・保存を照合。通常 composition の route 一覧・ゲスト拒否・公開 show を更新後、同じ unit36 と composition27 を合わせて **63 PASS**。
 - `pnpm --filter backend-next test:integration test/integration/channel-management.test.ts`: **42 PASS**。通常 composition と listening HTTP、実 token、PG、Redis を使い、34 corpus ケースと認証/scope・停止/移行・閲覧者分離・既存 follow/mute・cascade・migration/schema・保存後失敗・更新中削除・Role・本番 quota を検証。失敗注入の2 corpus ケースは単体で検証し、HTTP の件数には含めない。
-- `node --test scripts/channel-management-contract.test.mjs`: **9 PASS**。本家 literal source 観測の再現と、今回変更した8共有入力の厳密な predecessor 復元・未知改変拒否。
-- `pnpm --filter backend-upstream sync:check` / `test`（**5 PASS**）、`pnpm --filter backend-next... build` / `typecheck`、shipping の変更6ファイル lint・SPDX・locale safety は **PASS**。旧 backend の API 定義を変更しないため misskey-js 再生成は対象外。
+- `node --test scripts/channel-management-contract.test.mjs`: **10 PASS**。本家 literal source 観測の再現と、今回変更した9共有入力の厳密な predecessor 復元・未知改変拒否。
+- `pnpm --filter backend-upstream sync:check` / `test`（**5 PASS**）、`pnpm --filter backend-next... build` / `typecheck`、shipping の変更7ファイル lint・SPDX・locale safety は **PASS**。旧 backend の API 定義を変更しないため misskey-js 再生成は対象外。
 
-Role fixture の TypeORM JSON 型修正（insert → save）後は型検査と該当 Role テストを再実行し **1 PASS / 41 件は名前による選択対象外**。先行する全42件の実測とは分ける。`shared-predecessor.json` と `scripts/compatibility-inputs/channel-management.json` は、この変更の8共有入力を develop 基点の厳密なバイト列へ戻す既存方式の差分記録であり、過去の測定を現在の測定へ置き換えない。
+Role fixture の TypeORM JSON 型修正（insert → save）後は型検査と該当 Role テストを再実行し **1 PASS / 41 件は名前による選択対象外**。先行する全42件の実測とは分ける。`shared-predecessor.json` と `scripts/compatibility-inputs/channel-management.json` は、この変更の9共有入力を develop 基点の厳密なバイト列へ戻す既存方式の差分記録であり、過去の測定を現在の測定へ置き換えない。
 
 再現には Node と pnpm を上記版に固定し、README の専用依存起動手順に従う。並行時は `BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` を指定する。本家オブジェクトがある clone で source probe を実行し、`--check` を付けると記録済み観測と比較する。テストは通常 CI の unit / integration / `scripts/*-contract*.test.mjs` から検出される。
 
