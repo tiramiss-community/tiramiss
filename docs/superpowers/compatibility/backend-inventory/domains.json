@@ -8559,6 +8559,82 @@
       "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
       "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Only seven list management/read/favorite APIs complete #309; membership/public cloning and antennas remain outside this slice."
     },
+    "api:clips/add-note": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/clip/membership.ts",
+        "packages/backend-next/src/modules/clip/updates.ts",
+        "packages/backend-next/src/platform/database/clip-membership.ts",
+        "packages/backend-next/src/composition/clip-management-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/clip/membership.test.ts",
+        "packages/backend-next/test/integration/clip-membership.test.ts",
+        "docs/superpowers/compatibility/clip-membership/source-probe.mjs",
+        "docs/superpowers/compatibility/clip-membership/observations.json",
+        "docs/superpowers/compatibility/clip-membership/README.md",
+        "scripts/clip-membership-contract.test.mjs"
+      ],
+      "evidenceRevision": "a307ad606d1fdf61f2acf205d20e458b5daf629d",
+      "note": "#500 bounded clip membership/favorite: normal HTTP add/remove/favorite/unfavorite, ownership/public rules, duplicate/Role-limit/missing Note precedence, independent non-awaited lastClippedAt/count writes and shared updated timer, favorite repeats/private unfavorite, ordinary DB failure states. Fixed literal source30, unit31 plus existing near regression57 (88 total), real listening HTTP/PG/main Redis/separate pubsub35 plus management24 (59 total), production quota including guest and gate precedence, auxiliary PG lock/drain and Redis failure PASS. Source repositories/Role/event/clock/ID are explicit doubles, not upstream full HTTP/PG. Entity/DDL unchanged; lists/Note reads #501, WS #462/#463, Note deletion and parents #187/#114 remain outside this receipt."
+    },
+    "api:clips/remove-note": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/clip/membership.ts",
+        "packages/backend-next/src/modules/clip/updates.ts",
+        "packages/backend-next/src/platform/database/clip-membership.ts",
+        "packages/backend-next/src/composition/clip-management-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/clip/membership.test.ts",
+        "packages/backend-next/test/integration/clip-membership.test.ts",
+        "docs/superpowers/compatibility/clip-membership/source-probe.mjs",
+        "docs/superpowers/compatibility/clip-membership/observations.json",
+        "docs/superpowers/compatibility/clip-membership/README.md",
+        "scripts/clip-membership-contract.test.mjs"
+      ],
+      "evidenceRevision": "a307ad606d1fdf61f2acf205d20e458b5daf629d",
+      "note": "#500 bounded clip membership/favorite: normal HTTP add/remove/favorite/unfavorite, ownership/public rules, duplicate/Role-limit/missing Note precedence, independent non-awaited lastClippedAt/count writes and shared updated timer, favorite repeats/private unfavorite, ordinary DB failure states. Fixed literal source30, unit31 plus existing near regression57 (88 total), real listening HTTP/PG/main Redis/separate pubsub35 plus management24 (59 total), production quota including guest and gate precedence, auxiliary PG lock/drain and Redis failure PASS. Source repositories/Role/event/clock/ID are explicit doubles, not upstream full HTTP/PG. Entity/DDL unchanged; lists/Note reads #501, WS #462/#463, Note deletion and parents #187/#114 remain outside this receipt."
+    },
+    "api:clips/favorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/clip/membership.ts",
+        "packages/backend-next/src/modules/clip/updates.ts",
+        "packages/backend-next/src/platform/database/clip-membership.ts",
+        "packages/backend-next/src/composition/clip-management-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/clip/membership.test.ts",
+        "packages/backend-next/test/integration/clip-membership.test.ts",
+        "docs/superpowers/compatibility/clip-membership/source-probe.mjs",
+        "docs/superpowers/compatibility/clip-membership/observations.json",
+        "docs/superpowers/compatibility/clip-membership/README.md",
+        "scripts/clip-membership-contract.test.mjs"
+      ],
+      "evidenceRevision": "a307ad606d1fdf61f2acf205d20e458b5daf629d",
+      "note": "#500 bounded clip membership/favorite: normal HTTP add/remove/favorite/unfavorite, ownership/public rules, duplicate/Role-limit/missing Note precedence, independent non-awaited lastClippedAt/count writes and shared updated timer, favorite repeats/private unfavorite, ordinary DB failure states. Fixed literal source30, unit31 plus existing near regression57 (88 total), real listening HTTP/PG/main Redis/separate pubsub35 plus management24 (59 total), production quota including guest and gate precedence, auxiliary PG lock/drain and Redis failure PASS. Source repositories/Role/event/clock/ID are explicit doubles, not upstream full HTTP/PG. Entity/DDL unchanged; lists/Note reads #501, WS #462/#463, Note deletion and parents #187/#114 remain outside this receipt."
+    },
+    "api:clips/unfavorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/clip/membership.ts",
+        "packages/backend-next/src/modules/clip/updates.ts",
+        "packages/backend-next/src/platform/database/clip-membership.ts",
+        "packages/backend-next/src/composition/clip-management-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/clip/membership.test.ts",
+        "packages/backend-next/test/integration/clip-membership.test.ts",
+        "docs/superpowers/compatibility/clip-membership/source-probe.mjs",
+        "docs/superpowers/compatibility/clip-membership/observations.json",
+        "docs/superpowers/compatibility/clip-membership/README.md",
+        "scripts/clip-membership-contract.test.mjs"
+      ],
+      "evidenceRevision": "a307ad606d1fdf61f2acf205d20e458b5daf629d",
+      "note": "#500 bounded clip membership/favorite: normal HTTP add/remove/favorite/unfavorite, ownership/public rules, duplicate/Role-limit/missing Note precedence, independent non-awaited lastClippedAt/count writes and shared updated timer, favorite repeats/private unfavorite, ordinary DB failure states. Fixed literal source30, unit31 plus existing near regression57 (88 total), real listening HTTP/PG/main Redis/separate pubsub35 plus management24 (59 total), production quota including guest and gate precedence, auxiliary PG lock/drain and Redis failure PASS. Source repositories/Role/event/clock/ID are explicit doubles, not upstream full HTTP/PG. Entity/DDL unchanged; lists/Note reads #501, WS #462/#463, Note deletion and parents #187/#114 remain outside this receipt."
+    },
     "api:clips/create": {
       "status": "verified",
       "implementation": [

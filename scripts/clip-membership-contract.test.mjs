@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,9 +17,6 @@ test('membership source30 reproduces from fixed upstream source and frozen corpu
 test('membership additions restore exact historical shared inputs and reject unknown drift', () => {
 	for (const name of ['predecessor', 'inventory-predecessor']) {
 		const path = `docs/superpowers/compatibility/clip-membership/${name}.json`;
-		if (!existsSync(new URL(path, root))) {
-			continue;
-		}
 		const predecessor = JSON.parse(read(path));
 		for (const [file, binding] of Object.entries(predecessor.files)) {
 			const actual = read(file);
