@@ -1,0 +1,49 @@
+{
+  "upstream": "8e07cf085adf7009583d234a208e30436f020e26",
+  "runtimeRevision": "e90b6455e470f1dcbc750f9f6e5df8ca1d377752",
+  "measuredAt": "2026-12-09",
+  "scope": "#463 collection consumers; existing product code and fixed #462 source fixture; no full upstream HTTP/PG server claim",
+  "environment": {
+    "node": "24.17.0",
+    "pnpm": "12.9.1",
+    "composeProject": "tiramiss-463",
+    "postgres": 55463,
+    "redis": 57463,
+    "pubsubRedis": 58463
+  },
+  "results": {
+    "sourceReproduction": "37 channel + 9 clip + pending reaction lifecycle; byte-identical",
+    "unit": 48,
+    "integration": {
+      "sourceWire": 1,
+      "normalHttpAdditional": 3,
+      "normalHttpInherited": 3
+    },
+    "build": "PASS",
+    "typecheck": "PASS",
+    "mutation": {
+      "change": "remove directlyViewedChannel argument from noteMuted",
+      "expectedFailures": [
+        "source wire: own-muted-channel",
+        "normal HTTP: direct-channel mute override"
+      ],
+      "restored": true
+    }
+  },
+  "inputSha256": {
+    "packages/backend-next/test/integration/collection-source-websocket.test.ts": "d4fb48382d80b913127ee1a6d33205853265dc349ca161cd9604bca19098f9ad",
+    "packages/backend-next/test/integration/collection-comparison.test.ts": "82ad976ad4682f2039a7367e92a39fe76cecc9e79e5b66d803ce694a7d179709",
+    "packages/backend-next/test/integration/collection-streams.test.ts": "7c468de63e38f1566678b8d6a4df94063e087d0d956e90af93f5536e222e7959",
+    "packages/backend-next/test/unit/stream/collections.test.ts": "97fb2d402ece0403afe4aa2d6010248b9d685e095554268199c0184f6ec1d180",
+    "packages/backend-next/src/modules/stream/collections.ts": "59510c0829cd84a88d70868194c440d9b5a74860f2c40520bc2b62b763dda7d2",
+    "packages/backend-next/src/modules/stream/policy.ts": "162600604dc909c5e2effc914631eeaf6c5e81dd6f48dcdc0e766faaa959248c",
+    "packages/backend-next/src/modules/stream/connection.ts": "3c97f8b12787110fd950f69ec2e30c988cffd9814af7de16b1cea250b8135445",
+    "packages/backend-next/src/modules/stream/registry.ts": "943141e1c9b05bee965bcff9ab59f33ceb3f7f48d43ae808cd836b36ae4ab2bf",
+    "packages/backend-next/src/platform/streaming-server.ts": "40e3b59624efda250174da4b49001d73ce63857db572b81bc440badb8a13194f",
+    "packages/backend-next/src/platform/database/streaming.ts": "c88b349174fad9074aefc4c37c1c297d7b9fec5f19bbf0c4f74de499ec1bb66d",
+    "packages/backend-next/src/platform/posting-stream.ts": "e4b56553f512293b92d44d62c7f95f410448f07836748a5d60b1b23fefb5de62",
+    "packages/backend-next/src/composition/posting-websocket.ts": "e2514f05ed2c4a65a7e952ac9733b89c17c35aa99607967a3874622d55edf72f",
+    "docs/superpowers/compatibility/stream/collections/upstream-probe.mjs": "2abd59c6606482f07073adcddc7a2cf3da1033225f36cecd6fd8c7472b8bf0de",
+    "docs/superpowers/compatibility/stream/collections/source-cases.json": "1ac1b02e42ba80c124f44d92e0375a0588a1f300e62ea1727bd004ede26e80b8"
+  }
+}
