@@ -1,0 +1,54 @@
+{
+  "baseline": "eb980186164e61f0319d87ecb913a495656f3565",
+  "scope": "Gallery CRUD #425; preserve exact predecessor inputs for shared HTTP registration and audit type.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "d603a1fb1470135d64787aab433e7060345190fda486974794a7ba08c23013de",
+      "currentSha256": "e1e4dcc7abd2b727a74f434a05e2d7f38cbbb4bcb8b570c0a7886df0a08347e9",
+      "patches": [
+        {
+          "offset": 2535,
+          "previous": "",
+          "insert": "GalleryHttp } from './gallery-http.js';\nimport { create"
+        },
+        {
+          "offset": 4823,
+          "previous": "",
+          "insert": "Http(resources, config);\n\tconst gallery = createGallery"
+        },
+        {
+          "offset": 7296,
+          "previous": "",
+          "insert": "gallery.app)\n\t\t.route('/', "
+        },
+        {
+          "offset": 8919,
+          "previous": "",
+          "insert": "registerHttpAppWork(app, gallery.idle);\n\t"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "b4928166bb8be6d5ef72e46d6ead1876466a41fcc90d936a4de53e24ff81f7ee",
+      "currentSha256": "71ce40321e1fecf12bf2b26cbed5ec271398a0769e69076f9328e964e0de0642",
+      "patches": [
+        {
+          "offset": 1140,
+          "previous": "",
+          "insert": "deleteGalleryPost' | '"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "3e6cd624834a00eae5b8917a98ca760fa74a3d8b41ca3a591b26d00630d820b0",
+      "currentSha256": "3d99c25c28602a0d8de6820ebe960bd5d6fddfa779439d07ffbf76c2070373ce",
+      "patches": [
+        {
+          "offset": 3754,
+          "previous": "",
+          "insert": "',\n\t\t'/api/gallery/posts/create', '/api/gallery/posts/update', '/api/gallery/posts/delete', '/api/gallery/posts/show"
+        }
+      ]
+    }
+  }
+}

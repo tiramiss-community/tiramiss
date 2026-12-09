@@ -1,0 +1,23 @@
+
+ RUN  v5.0.3 /tmp/tira-dec9-gallery/packages/backend-next
+
+(node:98) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"ebeb9b46-fb82-46ff-b2b7-ea3a4f8cfc1e","timestamp":"2026-12-08T23:29:45.607Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/create","error":{"name":"Error"},"errorId":"1ea15693-731f-4dc6-853a-584bec433f0a","timestamp":"2026-12-08T23:29:45.684Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/update","error":{"name":"Error"},"errorId":"de6e1596-d222-4f80-8a1d-69d2ce252264","timestamp":"2026-12-08T23:29:45.698Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/create","error":{"code":"22001","name":"QueryFailedError"},"errorId":"5c593a68-01b5-44c7-acc7-b5315be30940","timestamp":"2026-12-08T23:29:45.854Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/update","error":{"code":"22001","name":"QueryFailedError"},"errorId":"2204ab4b-c897-4288-a39e-8021cd2e7d5a","timestamp":"2026-12-08T23:29:45.868Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/create","error":{"name":"EntityNotFoundError"},"errorId":"ea900549-1934-420a-88b3-3458441da697","timestamp":"2026-12-08T23:29:45.883Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"endpoint":"gallery/posts/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"9d503900-1cb1-406c-a002-b2187dc64678","timestamp":"2026-12-08T23:29:49.605Z","level":"error","event":"api.failed","process":"gallery","pid":98}
+{"error":{"code":"P0001","name":"QueryFailedError"},"timestamp":"2026-12-08T23:29:49.628Z","level":"error","event":"gallery.audit-failed","process":"gallery","pid":98}
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  08:29:34
+   Duration  15.47s (tests 54%, transform 35%, import 11%)
+
+  Transform  transforming modules took 5.30s · 35% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

@@ -30,6 +30,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/channels/mute/create', '/api/channels/mute/delete',
 		'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',
 		'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',
+		'/api/gallery/posts/create', '/api/gallery/posts/update', '/api/gallery/posts/delete', '/api/gallery/posts/show',
 		'/api/fetch-external-resources', '/api/fetch-rss',
 		'/:user{@[^/]+\\.atom}', '/:user{@[^/]+\\.rss}', '/:user{@[^/]+\\.json}',
 		'/users/:id', '/:acct{@[^/]*}', '/users/:user{[^/]*}/publickey',

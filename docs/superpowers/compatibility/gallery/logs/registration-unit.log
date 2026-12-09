@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/gallery test/unit/flash test/unit/composition/http-app.test.ts test/unit/composition/http-app-work.test.ts
+
+ RUN  v5.0.3 /tmp/tira-dec9-gallery/packages/backend-next
+
+
+ Test Files  5 passed (5)
+      Tests  92 passed (92)
+   Start at  08:57:32
+   Duration  5.55s (import 36%, transform 36%, tests 28%)
+
+    Isolate  5 workers spawned · ~88ms startup each (spawn + environment, per file)
+             at least ~351ms faster with isolate: false — reuses workers across files instead of one per file
+

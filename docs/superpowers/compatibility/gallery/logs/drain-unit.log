@@ -1,0 +1,14 @@
+$ vitest run --config vitest.config.ts test/unit/composition/http-app.test.ts test/unit/gallery test/unit/flash
+
+ RUN  v5.0.3 /tmp/tira-dec9-gallery/packages/backend-next
+
+
+ Test Files  5 passed (5)
+      Tests  92 passed (92)
+   Start at  08:33:48
+   Duration  6.60s (transform 41%, import 34%, tests 25%)
+
+     Import  449 modules were evaluated 617 times · 2.06s total, 34% of tracked time
+             ~561ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

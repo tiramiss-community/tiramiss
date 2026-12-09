@@ -1,0 +1,17 @@
+{
+  "baseline": "252de171a9",
+  "scope": "Package import regression for the gallery and clip entities added for #425 and #461.",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "165884126abb39a5bf59e60a11fd6bbb2d9596334705804d8be25dca6f8f7f66",
+      "currentSha256": "9bec599135b67d4dde5f0823ab1916e205e71ff524de785134655ff1597e6b23",
+      "patches": [
+        {
+          "offset": 9152,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(56);\n",
+          "insert": "\tfor (const [model, table, relatedTables] of [\n\t\t['MiClip', 'clip', ['user']],\n\t\t['MiClipNote', 'clip_note', ['note', 'clip']],\n\t\t['MiClipFavorite', 'clip_favorite', ['user', 'clip']],\n\t\t['MiGalleryPost', 'gallery_post', ['user']],\n\t\t['MiGalleryLike', 'gallery_like', ['user', 'gallery_post']],\n\t] as const) {\n\t\tconst metadata = source.getMetadata(model);\n\t\texpect(metadata.tableName).toBe(table);\n\t\texpect(metadata.relations.map(relation => relation.inverseEntityMetadata.tableName)).toEqual(relatedTables);\n\t\texpect(metadata.relations.every(relation => relation.onDelete === 'CASCADE')).toBe(true);\n\t}\n\texpect(source.entityMetadatas).toHaveLength(61);\n"
+        }
+      ]
+    }
+  }
+}

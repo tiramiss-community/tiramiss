@@ -58,7 +58,12 @@
 		"src/models/RegistryItem.ts",
 		"src/models/BubbleGameRecord.ts",
 		"src/models/RetentionAggregation.ts",
-		"src/models/UserListFavorite.ts"
+		"src/models/UserListFavorite.ts",
+		"src/models/GalleryPost.ts",
+		"src/models/GalleryLike.ts",
+		"src/models/Clip.ts",
+		"src/models/ClipNote.ts",
+		"src/models/ClipFavorite.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [
