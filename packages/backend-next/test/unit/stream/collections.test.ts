@@ -42,11 +42,18 @@ for (const record of corpus.observations) {
 		expect(payload).toEqual(snapshot);
 	});
 }
+
 for (const record of corpus.clips) {
 	test(`fixed upstream clip: ${record.id}`, async () => {
 		const sent: unknown[] = [];
-		const stream = createStreamConnection({ facts: () => emptyStreamFacts(record.userId), now: () => 0, send: value => sent.push(value), repack: async () => null, reaction: async () => undefined,
-																																										clip: async (id: string) => id === 'clip' ? record.row : null });
+		const stream = createStreamConnection({
+			facts: () => emptyStreamFacts(record.userId),
+			now: () => 0,
+			send: value => sent.push(value),
+			repack: async () => null,
+			reaction: async () => undefined,
+			clip: async (id: string) => id === 'clip' ? record.row : null,
+		});
 		await stream.receive({ type: 'connect', body: { id: 'channel-id', channel: 'clip', params: record.params, pong: true } });
 		expect(sent).toEqual(record.accepted ? [{ type: 'connected', body: { id: 'channel-id' } }] : []);
 		sent.length = 0;
@@ -60,14 +67,14 @@ for (const record of corpus.clips) {
 	});
 }
 
-test('disconnect and replacement suppress a pending clip initialization', async () => {
+test('disconnect suppresses a pending clip initialization', async () => {
 	const sent: unknown[] = [];
 	let finish!: (value: { userId: string; isPublic: boolean }) => void;
 	const stream = createStreamConnection({
 		facts: () => emptyStreamFacts(null), now: () => 0, send: value => sent.push(value),
 		repack: async () => null, reaction: async () => undefined,
 		clip: () => new Promise(resolve => {
-			finish = resolve; 
+			finish = resolve;
 		}),
 	});
 	const pending = stream.receive({ type: 'connect', body: { id: 'x', channel: 'clip', params: { clipId: 'clip' }, pong: true } });

@@ -16,6 +16,6 @@ pnpm --filter backend-next test:integration test/integration/collection-streams.
 
 実依存の2 test は専用 PostgreSQL 18・main Redis 8・別 pubsub Redis 8 と listening HTTP/WebSocket を使用する。通常 clips/update/delete を private 所有者/他者/匿名と public 購読で観測し、先頭即時・3秒静穏後末尾通知と削除時取消、null body、切断後非配信を確認する。通常 notes/create から別 ID への非配信、guest/認証済み配信、保存済み反応の myReaction、保存済み author mute と切断を確認する。本家 source の null event と channel note の選択した公開フィールドも照合する。反応 row はテスト準備で保存し、reaction API の完了を主張しない。正確な timer 境界は既存 #461 の source timer4/unit test を併用する。
 
-2026-12-09 の検証: source45・stream近傍110・実 HTTP/PG/Redis/WS 2 件、package build/typecheck が PASS。最初の実依存実行は helper が mute/create の HTTP204 を200と誤って期待したため1失敗し、期待を修正して再実行した。pg の既存並列 query deprecation warning を観測した。広域テスト、本家 full server、process の再計測は今回の範囲に含めない。
+2026-12-09 の検証: source45入力とpending初期化の計46件・stream/clip近傍468・実 HTTP/PG/Redis/WS 2 件、package build/typecheck が PASS。最初の実依存実行は helper が mute/create の HTTP204 を200と誤って期待したため1失敗し、期待を修正して再実行した。pg の既存並列 query deprecation warning を観測した。広域テスト、本家 full server、process の再計測は今回の範囲に含めない。
 
 clip 所属/favorite #500・clip 閲覧 #501、channel管理/一覧、他 channel と親 #187/#189/#114 の完了は別に判断する。schema/API 型定義・manifest の変更はない。既存の stream payload 上限/Redis 障害時停止などの意図的差異は維持する。

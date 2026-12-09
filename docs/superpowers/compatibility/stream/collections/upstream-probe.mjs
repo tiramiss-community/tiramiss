@@ -1,14 +1,13 @@
 /*
- * SPDX-FileCopyrightText: syuilo and misskey-project
- * SPDX-License-Identifier: AGPL-3.0-only
- */
+* SPDX-FileCopyrightText: syuilo and misskey-project
+* SPDX-License-Identifier: AGPL-3.0-only
+*/
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-
 const repository = process.env.UPSTREAM_ROOT;
 if (!repository) {
 	throw new Error('Set UPSTREAM_ROOT to a checkout containing the pinned Git objects');
@@ -21,19 +20,16 @@ const observed = [];
 const blobs = new Map();
 const modules = new Map();
 const fixedNow = Date.parse('2026-11-07T00:00:00.000Z');
-
 class FixedDate extends Date {
 	constructor(...args) {
 		super(...(args.length ? args : [fixedNow]));
 	}
-
 	static now() {
 		return fixedNow;
 	}
 }
-
-class EmptyService {}
-
+class EmptyService {
+}
 function source(relative) {
 	const full = sourceRoot + relative;
 	if (!blobs.has(full)) {
@@ -43,7 +39,6 @@ function source(relative) {
 	}
 	return blobs.get(full).text;
 }
-
 const actualFiles = new Set([
 	'decorators.ts',
 	'misc/normalize-for-search.ts',
@@ -58,7 +53,6 @@ const actualFiles = new Set([
 	'server/api/stream/channels/channel.ts',
 	'server/api/stream/channels/clip.ts',
 ]);
-
 function load(relative, customSource) {
 	if (!customSource && modules.has(relative)) {
 		return modules.get(relative).exports;
@@ -77,7 +71,7 @@ function load(relative, customSource) {
 	}).outputText;
 	const localRequire = (specifier) => {
 		if (specifier === '@nestjs/common') {
-			return { Inject: () => () => {}, Injectable: () => () => {}, Scope: { TRANSIENT: 'transient' } };
+			return { Inject: () => () => { }, Injectable: () => () => { }, Scope: { TRANSIENT: 'transient' } };
 		}
 		if (specifier === '@nestjs/core') {
 			return { ContextIdFactory: { create: () => ({}) }, ModuleRef: EmptyService, REQUEST: Symbol('request') };
@@ -124,12 +118,11 @@ function load(relative, customSource) {
 		URL,
 		Buffer,
 		setInterval: () => ({ fake: true }),
-		clearInterval: () => {},
+		clearInterval: () => { },
 	};
 	vm.runInNewContext(compiled, context, { filename: relative });
 	return module.exports;
 }
-
 // Extract only literal methods from the pinned source, retaining their original bodies.
 const entityFile = 'core/entities/NoteEntityService.ts';
 const entityAst = ts.createSourceFile(entityFile, source(entityFile), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -138,15 +131,11 @@ const entityMembers = entityClass.members
 	.filter((m) => ['shouldHideNote', 'hideNote'].includes(m.name?.getText(entityAst)))
 	.map((m) => m.getText(entityAst))
 	.join('\n');
-const EntityOracle = load(
-	'entity-oracle.ts',
-	`import {bindThis} from '@/decorators.js';\nimport {shouldHideNoteByTime} from '@/misc/should-hide-note-by-time.js';\nexport class EntityOracle { ${entityMembers} }`,
-).EntityOracle;
+const EntityOracle = load('entity-oracle.ts', `import {bindThis} from '@/decorators.js';\nimport {shouldHideNoteByTime} from '@/misc/should-hide-note-by-time.js';\nexport class EntityOracle { ${entityMembers} }`).EntityOracle;
 const Hiding = load('server/api/stream/NoteStreamingHidingService.ts').NoteStreamingHidingService;
 const Collection = load('server/api/stream/channels/channel.ts').ChannelChannel;
 const Clip = load('server/api/stream/channels/clip.ts').ClipChannel;
 const copy = (x) => JSON.parse(JSON.stringify(x));
-
 function facts(overrides = {}) {
 	return {
 		user: { id: 'viewer', isHibernated: false },
@@ -162,7 +151,6 @@ function facts(overrides = {}) {
 		...overrides,
 	};
 }
-
 function note(overrides = {}) {
 	return {
 		id: 'note',
@@ -184,7 +172,6 @@ function note(overrides = {}) {
 		...overrides,
 	};
 }
-
 function connection(data) {
 	const sent = [];
 	const c = {
@@ -206,7 +193,6 @@ function connection(data) {
 	entity.populateMyReaction = async () => ':own:';
 	return { c, sent, entity, hiding: new Hiding(entity.meta, entity) };
 }
-
 async function runChannel(name, id, data, n, params = {}) {
 	const { c, sent, entity, hiding } = connection(data);
 	const ch = new Collection({ id: 'channel-id', connection: c }, entity, hiding);
@@ -218,62 +204,54 @@ async function runChannel(name, id, data, n, params = {}) {
 	ch.dispose();
 	return sent;
 }
-
 const cases = [
- ['match', facts(), note()],
- ['anonymous', facts({ user: null }), note()],
- ['other-channel', facts(), note({ channelId: 'other' })],
- ['own-muted-channel', facts({ mutingChannels: ['channel'] }), note()],
- ['missing-id', facts(), note(), {}],
- ['invalid-id', facts(), note(), { channelId: 0 }],
- ['nonexistent-channel', facts(), note({channelId: 'absent'}), {channelId: 'absent'}],
- ['guest-signin', facts({user:null}), note({user:{id:'author',requireSigninToViewContents:true}})],
- ['guest-ugc-none', facts({user:null,ugc:'none'}), note()],
- ['guest-ugc-local', facts({user:null,ugc:'local'}), note({user:{id:'author',host:'remote.example'}})],
- ['muted-author', facts({muting:['author']}), note()],
- ['blocked-author', facts({blockingMe:['author']}), note()],
- ['muted-instance', facts({mutedInstances:['remote.example']}), note({user:{id:'author',host:'remote.example'}})],
- ['private-other', facts(), note({visibility:'specified',visibleUserIds:['other']})],
- ['private-viewer', facts(), note({visibility:'specified',visibleUserIds:['viewer']})],
- ['followers-unfollowed', facts({following:{}}), note({visibility:'followers'})],
- ['followers-stale', facts({hidingFollowing:{}}), note({visibility:'followers'})],
- ['historical-hidden', facts(), note({user:{id:'author',makeNotesHiddenBefore:0}})],
+	['match', facts(), note()],
+	['anonymous', facts({ user: null }), note()],
+	['other-channel', facts(), note({ channelId: 'other' })],
+	['own-muted-channel', facts({ mutingChannels: ['channel'] }), note()],
+	['missing-id', facts(), note(), {}],
+	['invalid-id', facts(), note(), { channelId: 0 }],
+	['nonexistent-channel', facts(), note({ channelId: 'absent' }), { channelId: 'absent' }],
+	['guest-signin', facts({ user: null }), note({ user: { id: 'author', requireSigninToViewContents: true } })],
+	['guest-ugc-none', facts({ user: null, ugc: 'none' }), note()],
+	['guest-ugc-local', facts({ user: null, ugc: 'local' }), note({ user: { id: 'author', host: 'remote.example' } })],
+	['muted-author', facts({ muting: ['author'] }), note()],
+	['blocked-author', facts({ blockingMe: ['author'] }), note()],
+	['muted-instance', facts({ mutedInstances: ['remote.example'] }), note({ user: { id: 'author', host: 'remote.example' } })],
+	['private-other', facts(), note({ visibility: 'specified', visibleUserIds: ['other'] })],
+	['private-viewer', facts(), note({ visibility: 'specified', visibleUserIds: ['viewer'] })],
+	['followers-unfollowed', facts({ following: {} }), note({ visibility: 'followers' })],
+	['followers-stale', facts({ hidingFollowing: {} }), note({ visibility: 'followers' })],
+	['historical-hidden', facts(), note({ user: { id: 'author', makeNotesHiddenBefore: 0 } })],
 ];
-for (const relation of ['reply','renote']) {
- const related=note({id:relation,userId:'other',user:{id:'other',host:null},reactions:{like:1}});
- const outer={ [relation+'Id']:relation,[relation]:related,text:relation==='renote'?null:'reply' };
- cases.push(
-  [relation+'-ordinary',facts(),note(outer)],
-  [relation+'-guest',facts({user:null}),note(outer)],
-  [relation+'-quote',facts(),note({...outer,text:'quote'})],
-  [relation+'-muted',facts({muting:['other']}),note(outer)],
-  [relation+'-blocked',facts({blockingMe:['other']}),note(outer)],
-  [relation+'-guest-signin',facts({user:null}),note({...outer,[relation]:{...related,user:{id:'other',requireSigninToViewContents:true}}})],
-  [relation+'-private',facts(),note({...outer,[relation]:{...related,visibility:'specified',visibleUserIds:['other']}})],
-  [relation+'-own-muted-channel',facts({mutingChannels:['channel']}),note(outer)],
-  [relation+'-other-muted-channel',facts({mutingChannels:['other-channel']}),note({...outer,[relation]:{...related,channelId:'other-channel'}})],
- );
+for (const relation of ['reply', 'renote']) {
+	const related = note({ id: relation, userId: 'other', user: { id: 'other', host: null }, reactions: { like: 1 } });
+	const outer = { [relation + 'Id']: relation, [relation]: related, text: relation === 'renote' ? null : 'reply' };
+	cases.push([relation + '-ordinary', facts(), note(outer)], [relation + '-guest', facts({ user: null }), note(outer)], [relation + '-quote', facts(), note({ ...outer, text: 'quote' })], [relation + '-muted', facts({ muting: ['other'] }), note(outer)], [relation + '-blocked', facts({ blockingMe: ['other'] }), note(outer)], [relation + '-guest-signin', facts({ user: null }), note({ ...outer, [relation]: { ...related, user: { id: 'other', requireSigninToViewContents: true } } })], [relation + '-private', facts(), note({ ...outer, [relation]: { ...related, visibility: 'specified', visibleUserIds: ['other'] } })], [relation + '-own-muted-channel', facts({ mutingChannels: ['channel'] }), note(outer)], [relation + '-other-muted-channel', facts({ mutingChannels: ['other-channel'] }), note({ ...outer, [relation]: { ...related, channelId: 'other-channel' } })]);
 }
-cases.push(['renote-muted-author',facts({renoteMuting:['author']}),note({renoteId:'renote',renote:note({id:'renote'}),text:null})]);
-for(const [id,f,n,params={channelId:'channel'}] of cases) await runChannel('channel',id,f,n,params);
-const clips=[];
-for (const [id,user,row,params] of [
- ['public-guest',null,{isPublic:true,userId:'owner'},{clipId:'clip'}],
- ['public-other',{id:'viewer'},{isPublic:true,userId:'owner'},{clipId:'clip'}],
- ['private-owner',{id:'owner'},{isPublic:false,userId:'owner'},{clipId:'clip'}],
- ['private-other',{id:'viewer'},{isPublic:false,userId:'owner'},{clipId:'clip'}],
- ['private-guest',null,{isPublic:false,userId:'owner'},{clipId:'clip'}],
- ['missing',null,null,{clipId:'clip'}],
- ['invalid',null,{isPublic:true,userId:'owner'},{clipId:0}],
- ['missing-id',null,{isPublic:true,userId:'owner'},{}],
+cases.push(['renote-muted-author', facts({ renoteMuting: ['author'] }), note({ renoteId: 'renote', renote: note({ id: 'renote' }), text: null })]);
+for (const [id, f, n, params = { channelId: 'channel' }] of cases)
+	await runChannel('channel', id, f, n, params);
+const clips = [];
+for (const [id, user, row, params] of [
+	['public-guest', null, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }],
+	['public-other', { id: 'viewer' }, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }],
+	['private-owner', { id: 'owner' }, { isPublic: false, userId: 'owner' }, { clipId: 'clip' }],
+	['private-other', { id: 'viewer' }, { isPublic: false, userId: 'owner' }, { clipId: 'clip' }],
+	['private-guest', null, { isPublic: false, userId: 'owner' }, { clipId: 'clip' }],
+	['missing', null, null, { clipId: 'clip' }],
+	['invalid', null, { isPublic: true, userId: 'owner' }, { clipId: 0 }],
+	['missing-id', null, { isPublic: true, userId: 'owner' }, {}],
 ]) {
- const {c,sent}=connection(facts({user}));
- const ch=new Clip({findOneBy:async()=>row},{id:'channel-id',connection:c});
- const accepted=await ch.init(params);
- for (const type of ['updated','other','deleted']) c.subscriber.emit('clipStream:clip',{type,body:{ignored:true}});
- ch.dispose();c.subscriber.emit('clipStream:clip',{type:'updated'});
- clips.push({id,userId:user?.id??null,row,params,accepted,sent});
+	const { c, sent } = connection(facts({ user }));
+	const ch = new Clip({ findOneBy: async () => row }, { id: 'channel-id', connection: c });
+	const accepted = await ch.init(params);
+	for (const type of ['updated', 'other', 'deleted'])
+		c.subscriber.emit('clipStream:clip', { type, body: { ignored: true } });
+	ch.dispose();
+	c.subscriber.emit('clipStream:clip', { type: 'updated' });
+	clips.push({ id, userId: user?.id ?? null, row, params, accepted, sent });
 }
-const output = {upstream:sha,blobs:Object.fromEntries([...blobs].map(([file,{blob}])=>[file,blob])),observations:observed,clips};
-writeFileSync(process.env.OUTPUT_FILE ?? new URL('source-cases.json',import.meta.url),JSON.stringify(output,null,2)+'\n');
+const output = { upstream: sha, blobs: Object.fromEntries([...blobs].map(([file, { blob }]) => [file, blob])), observations: observed, clips };
+writeFileSync(process.env.OUTPUT_FILE ?? new URL('source-cases.json', import.meta.url), JSON.stringify(output, null, 2) + '\n');
 console.log(`Observed ${observed.length} channel and ${clips.length} clip cases`);
