@@ -1526,6 +1526,101 @@
     }
   ],
   "overrides": {
+    "api:channels/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
+    },
+    "api:channels/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
+    },
+    "api:channels/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
+    },
+    "api:channels/favorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
+    },
+    "api:channels/unfavorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
+    },
     "api:channels/mute/create": {
       "status": "verified",
       "implementation": [
@@ -9189,101 +9284,6 @@
       ],
       "evidenceRevision": "4720a618df32ca148f3683d6635db5405a92dcea",
       "note": "#426: Gallery like/unlikeと6一覧を通常HTTPへ接続。固定本家12ファイルのliteral endpoint/packer/query/rankingを実PG/Redisへ接続し、一覧・期間・ページ・viewer isLiked・Like/count・保存/ランキング障害・30分cacheを比較。単体56・実HTTP/PG/Redis24 PASS。UserLite oracleは明示doubleで全UserLite、本家full Nest HTTP、並行操作・replica遅延は未測定。#427/親#191/#114は未完了。"
-    },
-    "api:channels/create": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/channel/public.ts",
-        "packages/backend-next/src/platform/database/channel-management.ts",
-        "packages/backend-next/src/composition/channel-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/channel/management.test.ts",
-        "packages/backend-next/test/integration/channel-management.test.ts",
-        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
-        "docs/superpowers/compatibility/channel-management/observations.json",
-        "docs/superpowers/compatibility/channel-management/README.md",
-        "scripts/channel-management-contract.test.mjs"
-      ],
-      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
-      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
-    },
-    "api:channels/update": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/channel/public.ts",
-        "packages/backend-next/src/platform/database/channel-management.ts",
-        "packages/backend-next/src/composition/channel-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/channel/management.test.ts",
-        "packages/backend-next/test/integration/channel-management.test.ts",
-        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
-        "docs/superpowers/compatibility/channel-management/observations.json",
-        "docs/superpowers/compatibility/channel-management/README.md",
-        "scripts/channel-management-contract.test.mjs"
-      ],
-      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
-      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
-    },
-    "api:channels/show": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/channel/public.ts",
-        "packages/backend-next/src/platform/database/channel-management.ts",
-        "packages/backend-next/src/composition/channel-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/channel/management.test.ts",
-        "packages/backend-next/test/integration/channel-management.test.ts",
-        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
-        "docs/superpowers/compatibility/channel-management/observations.json",
-        "docs/superpowers/compatibility/channel-management/README.md",
-        "scripts/channel-management-contract.test.mjs"
-      ],
-      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
-      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
-    },
-    "api:channels/favorite": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/channel/public.ts",
-        "packages/backend-next/src/platform/database/channel-management.ts",
-        "packages/backend-next/src/composition/channel-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/channel/management.test.ts",
-        "packages/backend-next/test/integration/channel-management.test.ts",
-        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
-        "docs/superpowers/compatibility/channel-management/observations.json",
-        "docs/superpowers/compatibility/channel-management/README.md",
-        "scripts/channel-management-contract.test.mjs"
-      ],
-      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
-      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
-    },
-    "api:channels/unfavorite": {
-      "status": "verified",
-      "implementation": [
-        "packages/backend-next/src/modules/channel/public.ts",
-        "packages/backend-next/src/platform/database/channel-management.ts",
-        "packages/backend-next/src/composition/channel-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
-      ],
-      "verification": [
-        "packages/backend-next/test/unit/channel/management.test.ts",
-        "packages/backend-next/test/integration/channel-management.test.ts",
-        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
-        "docs/superpowers/compatibility/channel-management/observations.json",
-        "docs/superpowers/compatibility/channel-management/README.md",
-        "scripts/channel-management-contract.test.mjs"
-      ],
-      "evidenceRevision": "42fe4f736e85902198787ef553db0ddb02f5aee8",
-      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit36 and listening HTTP/PG/Redis42 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Follow/mute mutations #503/#504, lists/packMany #505, TL/featured #506 and streams #462 remain; parents #187/#114 incomplete."
     }
   }
 }
