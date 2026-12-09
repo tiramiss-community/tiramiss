@@ -1,0 +1,35 @@
+✔ daily cleanup literal source fixtures retain pinned byte hashes (0.955599ms)
+✔ daily cleanup measurements bind exact runtime inputs and successful real dependency logs (4.573829ms)
+✔ daily cleanup preserves exact historical inputs without accepting later drift (182.345024ms)
+✔ daily cleanup worker composition followup binds test-only corrections and drain checks (0.654024ms)
+✔ daily cleanup startup process followup observes all opened workers closing (0.941436ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/domains.json (8.502437ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/audit-items.json (8.84947ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.json (13.088189ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.md (12.148043ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/test/unit/composition/queue-workers.test.ts (0.372428ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/connect-resources.ts (0.366694ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/composition/queue-workers.ts (0.225931ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/job-queue/business-jobs.ts (0.200391ms)
+✔ expiry source is the complete pinned upstream processor (0.266321ms)
+✔ expiry receipt binds real test inputs and shipped successful logs (4.229637ms)
+✔ startup resource-double followup preserves exact history and rejects further drift (0.477106ms)
+✔ scheduler roster followup preserves the exact measured cleanup test and rejects further drift (0.414329ms)
+✔ remote cleanup observations bind fixed source and all finite fixture cases (19.389208ms)
+✔ remote cleanup preserves only exact shared predecessors and rejects further input drift (3.968334ms)
+✔ remote cleanup measured inputs and successful logs remain tied to the immutable product revision (54.343044ms)
+✔ cleanup CI mock updates preserve exactly three historical test inputs (1.698641ms)
+✔ cleanup CI validation keeps the runtime receipt and full isolated unit result distinct (1.442443ms)
+✔ cleanup payload metadata preserves exact runtime and affected test predecessors (0.684015ms)
+✔ cleanup payload version validation keeps pinned source observations unchanged and binds fresh runs (1.173345ms)
+✔ retention source fixture hashes retain the pinned processor, endpoint and scheduler bytes (1.188832ms)
+✔ retention finite evidence binds the tested runtime inputs and their exact predecessors (169.404461ms)
+✔ shutdown observation followup preserves exact earlier tests and rejects further drift (0.810467ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 535.942538

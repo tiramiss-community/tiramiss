@@ -1,0 +1,17 @@
+{
+  "baseline": "e9dae478d6dbb75ab4a6f3f7a703751f647e532d",
+  "scope": "Existing remote-note cleanup scheduler roster adds the implemented checkExpiredMutings name; no production change",
+  "files": {
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": {
+      "previousSha256": "b8da00366c598e5ffe0a7eb68e660e86fad68f72cbe30229b26ea8e5be5129ba",
+      "currentSha256": "8ef5c79065fe30351b20f06d36f37355f8bb5107808fa882f89850cbe246fd58",
+      "patches": [
+        {
+          "offset": 8437,
+          "previous": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'resyncCharts']);\n",
+          "insert": "\t\texpect((await queue.getJobSchedulers()).map(row => row.name).sort()).toEqual(['aggregateRetention', 'checkExpiredMutings', 'clean', 'cleanCharts', 'cleanRemoteNotes', 'resyncCharts']);\n"
+        }
+      ]
+    }
+  }
+}

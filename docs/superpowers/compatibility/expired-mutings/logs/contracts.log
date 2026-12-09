@@ -1,0 +1,45 @@
+✔ API registry uses exported names and ignores nearby tests and comments (5.927978ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (0.499348ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (5.705355ms)
+✔ switch inventory includes stream command aliases and relationship actions (1.033626ms)
+✔ HTTP route constants resolve only explicit string declarations (1.092357ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (1.545753ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.369653ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.477304ms)
+✔ verified or partial status requires existing implementation and test evidence (0.396539ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.420976ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.528335ms)
+✔ daily cleanup literal source fixtures retain pinned byte hashes (0.989428ms)
+✔ daily cleanup measurements bind exact runtime inputs and successful real dependency logs (4.634458ms)
+✔ daily cleanup preserves exact historical inputs without accepting later drift (175.475264ms)
+✔ daily cleanup worker composition followup binds test-only corrections and drain checks (1.750847ms)
+✔ daily cleanup startup process followup observes all opened workers closing (0.556973ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/test/unit/composition/queue-workers.test.ts (1.532577ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/connect-resources.ts (0.621387ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/composition/queue-workers.ts (0.315828ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/job-queue/business-jobs.ts (0.433174ms)
+✔ expiry source is the complete pinned upstream processor (0.210752ms)
+✔ retention source fixture hashes retain the pinned processor, endpoint and scheduler bytes (1.341872ms)
+✔ retention finite evidence binds the tested runtime inputs and their exact predecessors (156.398465ms)
+✔ shutdown observation followup preserves exact earlier tests and rejects further drift (0.926672ms)
+✔ user mute finite predecessor and unknown drift: docs/backend-next/upstream-findings/README.md (4.216117ms)
+✔ user mute finite predecessor and unknown drift: docs/superpowers/compatibility/backend-inventory/audit-items.json (18.805212ms)
+✔ user mute finite predecessor and unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.json (35.33495ms)
+✔ user mute finite predecessor and unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.md (31.284395ms)
+✔ user mute finite predecessor and unknown drift: docs/superpowers/compatibility/backend-inventory/domains.json (14.564577ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/src/composition/http-app.ts (0.773245ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/src/composition/posting-websocket.ts (0.415747ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/src/platform/connect-resources.ts (0.949443ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/src/platform/database/streaming.ts (0.557031ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/test/helpers/backend-http-fixture.ts (0.668953ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/test/integration/posting-websocket.test.ts (0.327998ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/test/integration/timeline-websocket.test.ts (0.391892ms)
+✔ user mute finite predecessor and unknown drift: packages/backend-next/test/unit/composition/http-app.test.ts (1.526399ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.391379

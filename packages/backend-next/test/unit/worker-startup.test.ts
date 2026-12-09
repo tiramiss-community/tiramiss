@@ -19,6 +19,8 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('../../src/composition/create-runtime.js', () => ({ createRuntime: async () => ({
 	announcementArchives: { archive: async () => false, restore: async () => {} },
+	userMuting: { eraseExpired: async () => {}, idle: async () => {} },
+	channelMuting: { eraseExpired: async () => {}, idle: async () => {} },
 	federationKeys: { readUserKeypair: async () => {
 		throw new Error('key unavailable');
 	} }, outboundHttp: { send: vi.fn(async () => {
