@@ -6067,10 +6067,15 @@
         "packages/backend-next/test/integration/collection-streams.test.ts",
         "docs/superpowers/compatibility/stream/collections/upstream-probe.mjs",
         "docs/superpowers/compatibility/stream/collections/source-cases.json",
-        "docs/superpowers/compatibility/stream/collections/README.md"
+        "docs/superpowers/compatibility/stream/collections/README.md",
+        "packages/backend-next/test/integration/collection-source-websocket.test.ts",
+        "packages/backend-next/test/integration/collection-comparison.test.ts",
+        "docs/superpowers/compatibility/stream/collections/comparison.md",
+        "docs/superpowers/compatibility/stream/collections/comparison-evidence.json",
+        "scripts/collection-comparison-contract.test.mjs"
       ],
-      "note": "#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.",
-      "evidenceRevision": "b815f894b0d7e14ab6c395f1fe44a9135007c2d6"
+      "note": "#463 comparison on develop e90b6455e470f1dcbc750f9f6e5df8ca1d377752, after #354/#462 merged: pinned #462 37 channel + 9 clip fixture reproduced byte-identically and all 46 inputs matched over real Redis/WebSocket; source DI/auth/relations/clip/reaction are explicit doubles, not full upstream HTTP/PG. Existing source/unit48 and actual HTTP/PG/main Redis/separate pubsub/WS7 PASS, including 3 additional HTTP cases for 2-channel mute override vs external renote/quote suppression, clip deletion/re-subscription denial, note deletion and replacement/disconnect. Source wire and actual HTTP tests both detect removing the direct-channel mute exception; restored tests pass. Existing initial-primary clip read, public-to-private null-only subscriptions, processed-disconnect guard and queued frame ordering retain #462 boundaries. Product behavior unchanged. Channel-management #502, other collection APIs/channels and parents #187/#189/#114 are not completed by this receipt.",
+      "evidenceRevision": "408db43860ed94229ae94ea80f3b266b92a7402f"
     },
     "stream-channel:packages/backend/src/server/api/stream/Connection.ts:361": {
       "status": "verified",
@@ -6087,10 +6092,15 @@
         "packages/backend-next/test/integration/collection-streams.test.ts",
         "docs/superpowers/compatibility/stream/collections/upstream-probe.mjs",
         "docs/superpowers/compatibility/stream/collections/source-cases.json",
-        "docs/superpowers/compatibility/stream/collections/README.md"
+        "docs/superpowers/compatibility/stream/collections/README.md",
+        "packages/backend-next/test/integration/collection-source-websocket.test.ts",
+        "packages/backend-next/test/integration/collection-comparison.test.ts",
+        "docs/superpowers/compatibility/stream/collections/comparison.md",
+        "docs/superpowers/compatibility/stream/collections/comparison-evidence.json",
+        "scripts/collection-comparison-contract.test.mjs"
       ],
-      "note": "#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.",
-      "evidenceRevision": "b815f894b0d7e14ab6c395f1fe44a9135007c2d6"
+      "note": "#463 comparison on develop e90b6455e470f1dcbc750f9f6e5df8ca1d377752, after #354/#462 merged: pinned #462 37 channel + 9 clip fixture reproduced byte-identically and all 46 inputs matched over real Redis/WebSocket; source DI/auth/relations/clip/reaction are explicit doubles, not full upstream HTTP/PG. Existing source/unit48 and actual HTTP/PG/main Redis/separate pubsub/WS7 PASS, including 3 additional HTTP cases for 2-channel mute override vs external renote/quote suppression, clip deletion/re-subscription denial, note deletion and replacement/disconnect. Source wire and actual HTTP tests both detect removing the direct-channel mute exception; restored tests pass. Existing initial-primary clip read, public-to-private null-only subscriptions, processed-disconnect guard and queued frame ordering retain #462 boundaries. Product behavior unchanged. Channel-management #502, other collection APIs/channels and parents #187/#189/#114 are not completed by this receipt.",
+      "evidenceRevision": "408db43860ed94229ae94ea80f3b266b92a7402f"
     },
     "stream-channel:packages/backend/src/server/api/stream/Connection.ts:358": {
       "status": "verified",
