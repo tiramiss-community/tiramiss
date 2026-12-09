@@ -1,0 +1,78 @@
+{
+  "baseRevision": "c3e5797b6d",
+  "purpose": "Exact #500 scoped changes; historical evidence remains historical, unknown drift passes through.",
+  "files": {
+    "packages/backend-next/src/composition/clip-management-http.ts": {
+      "currentSha256": "ed77fe1c2f27aaa09977540a57f2657ee606e30e38d0245bd2d4750723c4a7de",
+      "previousSha256": "99c543b9bc51671675e2cbcaccabb622459c7fac9566fc8122d0fec44751e097",
+      "patches": [
+        {
+          "offset": 155,
+          "previous": "",
+          "insert": "import { createApiRateLimiter } from '../platform/api-rate-limit.js';\nimport { createClipMembershipStore } from '../platform/database/clip-membership.js';\nimport { ClipMembershipError, createClipMembership } from '../modules/clip/membership.js';\n"
+        },
+        {
+          "offset": 1007,
+          "previous": "",
+          "insert": "import { ipRateActor } from './flash-http.js';\n"
+        },
+        {
+          "offset": 1173,
+          "previous": "export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger'>, config: RuntimeConfig) {\n",
+          "insert": "export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger' | 'redis'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 1452,
+          "previous": "\tconst updates = createClipUpdates((id, type) => {\n\t\tconst task = resources.postingStream.clip(id, type).then(() => {}, error => {\n",
+          "insert": "\n\tfunction start(task: Promise<void>, event: string) {\n\t\tconst settled = task.catch(error => {\n"
+        },
+        {
+          "offset": 1556,
+          "previous": "\t\t\t\tresources.logger.error('clip.publish-failed', { error });\n",
+          "insert": "\t\t\t\tresources.logger.error(event, { error });\n"
+        },
+        {
+          "offset": 1668,
+          "previous": "\t\tpending.add(task);\n\t\tvoid task.then(() => pending.delete(task));\n",
+          "insert": "\t\tpending.add(settled);\n\t\tvoid settled.then(() => pending.delete(settled));\n\t}\n\n\tconst updates = createClipUpdates((id, type) => {\n\t\tstart(resources.postingStream.clip(id, type), 'clip.publish-failed');\n\t});\n\n\tasync function readActor(id: string) {\n\t\tconst user = await manager.getRepository(MiUser).findOneByOrFail({ id });\n\t\treturn { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false, movedToUri: user.movedToUri };\n\t}\n\n\tasync function readPolicies(userId: string) {\n\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\treturn evaluatePolicies({ userId, roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now()), basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity });\n\t}\n\n\tconst store = createClipManagementStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });\n\tconst membershipStore = createClipMembershipStore(manager);\n\tconst consume = createApiRateLimiter(resources.redis);\n\n\tasync function limit(userId: string, factor: number) {\n\t\tconst info = await consume({ key: 'clips/add-note', duration: 3600000, max: 20 }, userId, factor);\n\t\tif (info) {\n\t\t\tthrow new ClipMembershipError('RATE_LIMIT_EXCEEDED', 'd5826d14-3982-4d2e-8011-b9e9f02499ef', 'Rate limit exceeded. Please try again later.', info);\n\t\t}\n\t}\n\n\tconst membership = createClipMembership({\n\t\t...membershipStore, ...ids, now: Date.now, find: store.find, readActor, updated: updates.updated,\n\t\treadLimit: async userId => (await readPolicies(userId)).noteEachClipsLimit,\n\t\tlimit: async userId => limit(userId, (await readPolicies(userId)).rateLimitFactor),\n\t\ttouch(id, now) {\n\t\t\tstart(membershipStore.touch(id, now), 'clip.last-clipped-failed');\n\t\t},\n\t\tadjustCount(id, delta) {\n\t\t\tstart(membershipStore.adjustCount(id, delta), 'clip.count-failed');\n\t\t},\n"
+        },
+        {
+          "offset": 3594,
+          "previous": "\t\t...createClipManagementStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId }), ...ids, now: Date.now,\n",
+          "insert": "\t\t...store, ...ids, now: Date.now,\n"
+        },
+        {
+          "offset": 3683,
+          "previous": "\t\tasync readActor(id) {\n\t\t\tconst user = await manager.getRepository(MiUser).findOneByOrFail({ id });\n\t\t\treturn { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false, movedToUri: user.movedToUri };\n\t\t},\n\t\tasync readLimit(userId) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\t\treturn evaluatePolicies({ userId, roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now()), basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).clipLimit;\n\t\t},\n",
+          "insert": "\t\treadActor,\n\t\treadLimit: async userId => (await readPolicies(userId)).clipLimit,\n"
+        },
+        {
+          "offset": 3904,
+          "previous": "\t\t\tendpoints: (['create', 'update', 'delete', 'show'] as const).map(operation => ({\n",
+          "insert": "\t\t\tendpoints: [...(['create', 'update', 'delete', 'show'] as const).map(operation => ({\n"
+        },
+        {
+          "offset": 4140,
+          "previous": "\t\t\t\thandle: (access, input) => application.execute(operation, access, input),\n\t\t\t\terrors: error => error instanceof ClipError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' : 'client' } : undefined,\n\t\t\t})),\n",
+          "insert": "\t\t\t\thandle: (access: Parameters<typeof application.execute>[1], input: unknown) => application.execute(operation, access, input),\n\t\t\t\terrors: (error: unknown) => error instanceof ClipError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' as const : 'client' as const } : undefined,\n\t\t\t})), ...(['add-note', 'remove-note', 'favorite', 'unfavorite'] as const).map(operation => ({\n\t\t\t\tname: `clips/${operation}`,\n\t\t\t\tlimitGuest: operation === 'add-note' ? async (ip: string | undefined) => {\n\t\t\t\t\tif (ip !== undefined && config.enableIpRateLimit !== false) {\n\t\t\t\t\t\tawait limit(ipRateActor(ip), 1);\n\t\t\t\t\t}\n\t\t\t\t} : undefined,\n\t\t\t\taccess: { requireCredential: true, kind: operation === 'favorite' || operation === 'unfavorite' ? 'write:clip-favorite' : 'write:account' },\n\t\t\t\thandle: (access: Parameters<typeof membership.execute>[1], input: unknown) => membership.execute(operation, access, input),\n\t\t\t\terrors: (error: unknown) => error instanceof ClipMembershipError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' as const : 'client' as const, ...(error.info ? { info: error.info } : {}), ...(error.code === 'RATE_LIMIT_EXCEEDED' ? { status: 429 } : {}) } : undefined,\n\t\t\t}))],\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "currentSha256": "14eb368f59ddd2c1dc607e972ab2c9c2cfa263175a07452495bef9f98df26b6c",
+      "previousSha256": "a4dc640d8c3ee45040f3993a14d6f7b657338ecdc06f9a73ffc089bb8a65ccd9",
+      "patches": [
+        {
+          "offset": 1794,
+          "previous": "\t\t'/api/users/update-memo', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n",
+          "insert": "\t\t'/api/users/update-memo', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n"
+        },
+        {
+          "offset": 6184,
+          "previous": "\t\t'clips/create', 'clips/update', 'clips/delete', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',\n",
+          "insert": "\t\t'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',\n"
+        }
+      ]
+    }
+  }
+}

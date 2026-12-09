@@ -1,0 +1,614 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/core/ClipService.ts",
+      "sha256": "d43e850e8d1675b4555aa08d17cc75bd0addc1801ea8dac7b68f2eda4e96627e",
+      "gitBlob": "3b9cc9e32062f98059b8652ef2c94885ec496a48"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/clips/add-note.ts",
+      "sha256": "35a16ffa9f1c827a00c290c9ec1fc09be6300ac7e142c0603cc7e6ee24b0b407",
+      "gitBlob": "d7c9ea3964bcc92ccff25266a81899fc66736285"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/clips/remove-note.ts",
+      "sha256": "c06b2dc8cc7cff2074e017ae54c59f53abfe0a7e3633e10d69203491ea650915",
+      "gitBlob": "33f9ecd25bf5b8a7252f98c66d0ff86581736947"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/clips/favorite.ts",
+      "sha256": "a7434d12420c5a94a58b301f605f2077085b6f088f04d39f01bb67ee74654b5f",
+      "gitBlob": "11f8ec3e927bd4a920837bfe71079311fb85c1bf"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/clips/unfavorite.ts",
+      "sha256": "db7cb7005d08a3556cf18e51ba6de6df1a593f308a9b10d915ed3524697b6faf",
+      "gitBlob": "a458fda4a08c97ff8d4f2c42af2ed04f402ba01b"
+    }
+  ],
+  "corpusSha256": "e2be68e545d3fad4a522fc04115dc4c6a5b7b2bdac3606ab1b741cbb85cce65a",
+  "doubles": "Literal add/remove service and four endpoint callbacks/meta/schema; repository, role, ID, clock and publication doubles. Detached rejections observed by harness, without changing source awaiting. No upstream full HTTP/PG.",
+  "meta": {
+    "add-note": {
+      "tags": [
+        "account",
+        "notes",
+        "clips"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:account",
+      "limit": {
+        "duration": 3600000,
+        "max": 20
+      },
+      "errors": {
+        "noSuchClip": {
+          "message": "No such clip.",
+          "code": "NO_SUCH_CLIP",
+          "id": "d6e76cc0-a1b5-4c7c-a287-73fa9c716dcf"
+        },
+        "noSuchNote": {
+          "message": "No such note.",
+          "code": "NO_SUCH_NOTE",
+          "id": "fc8c0b49-c7a3-4664-a0a6-b418d386bb8b"
+        },
+        "alreadyClipped": {
+          "message": "The note has already been clipped.",
+          "code": "ALREADY_CLIPPED",
+          "id": "734806c4-542c-463a-9311-15c512803965"
+        },
+        "tooManyClipNotes": {
+          "message": "You cannot add notes to the clip any more.",
+          "code": "TOO_MANY_CLIP_NOTES",
+          "id": "f0dba960-ff73-4615-8df4-d6ac5d9dc118"
+        }
+      }
+    },
+    "remove-note": {
+      "tags": [
+        "account",
+        "notes",
+        "clips"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:account",
+      "errors": {
+        "noSuchClip": {
+          "message": "No such clip.",
+          "code": "NO_SUCH_CLIP",
+          "id": "b80525c6-97f7-49d7-a42d-ebccd49cfd52"
+        },
+        "noSuchNote": {
+          "message": "No such note.",
+          "code": "NO_SUCH_NOTE",
+          "id": "aff017de-190e-434b-893e-33a9ff5049d8"
+        }
+      }
+    },
+    "favorite": {
+      "tags": [
+        "clip"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:clip-favorite",
+      "errors": {
+        "noSuchClip": {
+          "message": "No such clip.",
+          "code": "NO_SUCH_CLIP",
+          "id": "4c2aaeae-80d8-4250-9606-26cb1fdb77a5"
+        },
+        "alreadyFavorited": {
+          "message": "The clip has already been favorited.",
+          "code": "ALREADY_FAVORITED",
+          "id": "92658936-c625-4273-8326-2d790129256e"
+        }
+      }
+    },
+    "unfavorite": {
+      "tags": [
+        "clip"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:clip-favorite",
+      "errors": {
+        "noSuchClip": {
+          "message": "No such clip.",
+          "code": "NO_SUCH_CLIP",
+          "id": "2603966e-b865-426c-94a7-af4a01241dc1"
+        },
+        "notFavorited": {
+          "message": "You have not favorited the clip.",
+          "code": "NOT_FAVORITED",
+          "id": "90c3a9e8-b321-4dae-bf57-2bf79bbcc187"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "add-own-private",
+      "memberships": [
+        {
+          "id": "generated",
+          "noteId": "note",
+          "clipId": "own"
+        }
+      ],
+      "favorites": [],
+      "effects": [
+        "touch",
+        "increment"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": "2024-10-27T03:33:20.000Z",
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "add-foreign-public",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "d6e76cc0-a1b5-4c7c-a287-73fa9c716dcf"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "add-missing-clip",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "d6e76cc0-a1b5-4c7c-a287-73fa9c716dcf"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "add-missing-note",
+      "error": {
+        "code": "NO_SUCH_NOTE",
+        "id": "fc8c0b49-c7a3-4664-a0a6-b418d386bb8b"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "add-hidden-note-without-visibility-check",
+      "memberships": [
+        {
+          "id": "generated",
+          "noteId": "hidden",
+          "clipId": "own"
+        }
+      ],
+      "favorites": [],
+      "effects": [
+        "touch",
+        "increment"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": "2024-10-27T03:33:20.000Z",
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "add-duplicate",
+      "error": {
+        "code": "ALREADY_CLIPPED",
+        "id": "734806c4-542c-463a-9311-15c512803965"
+      },
+      "memberships": [
+        {
+          "id": "existing",
+          "clipId": "own",
+          "noteId": "note"
+        }
+      ],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "add-limit-before-duplicate",
+      "error": {
+        "code": "TOO_MANY_CLIP_NOTES",
+        "id": "f0dba960-ff73-4615-8df4-d6ac5d9dc118"
+      },
+      "memberships": [
+        {
+          "id": "existing",
+          "clipId": "own",
+          "noteId": "note"
+        }
+      ],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "add-zero-limit-before-missing-note",
+      "error": {
+        "code": "TOO_MANY_CLIP_NOTES",
+        "id": "f0dba960-ff73-4615-8df4-d6ac5d9dc118"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "add-insert-failure",
+      "error": {
+        "message": "insertMembership unavailable"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "add-last-clipped-failure",
+      "memberships": [
+        {
+          "id": "generated",
+          "noteId": "note",
+          "clipId": "own"
+        }
+      ],
+      "favorites": [],
+      "effects": [
+        "touch",
+        "increment"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": [
+        "touch unavailable"
+      ]
+    },
+    {
+      "id": "add-increment-failure",
+      "memberships": [
+        {
+          "id": "generated",
+          "noteId": "note",
+          "clipId": "own"
+        }
+      ],
+      "favorites": [],
+      "effects": [
+        "touch",
+        "increment"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": "2024-10-27T03:33:20.000Z",
+      "clippedCount": 0,
+      "failures": [
+        "increment unavailable"
+      ]
+    },
+    {
+      "id": "remove-own",
+      "memberships": [],
+      "favorites": [],
+      "effects": [
+        "decrement"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "remove-foreign",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "b80525c6-97f7-49d7-a42d-ebccd49cfd52"
+      },
+      "memberships": [
+        {
+          "id": "existing",
+          "clipId": "public",
+          "noteId": "note"
+        }
+      ],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "remove-missing-clip",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "b80525c6-97f7-49d7-a42d-ebccd49cfd52"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "remove-missing-membership",
+      "error": {
+        "code": "NO_SUCH_NOTE",
+        "id": "aff017de-190e-434b-893e-33a9ff5049d8"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "remove-delete-failure",
+      "error": {
+        "message": "removeMembership unavailable"
+      },
+      "memberships": [
+        {
+          "id": "existing",
+          "clipId": "own",
+          "noteId": "note"
+        }
+      ],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": []
+    },
+    {
+      "id": "remove-decrement-failure",
+      "memberships": [],
+      "favorites": [],
+      "effects": [
+        "decrement"
+      ],
+      "events": [
+        "own"
+      ],
+      "lastClippedAt": null,
+      "clippedCount": 1,
+      "failures": [
+        "decrement unavailable"
+      ]
+    },
+    {
+      "id": "favorite-own-private",
+      "memberships": [],
+      "favorites": [
+        {
+          "id": "generated",
+          "clipId": "own",
+          "userId": "alice"
+        }
+      ],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "favorite-foreign-public",
+      "memberships": [],
+      "favorites": [
+        {
+          "id": "generated",
+          "clipId": "public",
+          "userId": "alice"
+        }
+      ],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "favorite-foreign-private",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "4c2aaeae-80d8-4250-9606-26cb1fdb77a5"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "favorite-missing",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "4c2aaeae-80d8-4250-9606-26cb1fdb77a5"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "favorite-repeat",
+      "error": {
+        "code": "ALREADY_FAVORITED",
+        "id": "92658936-c625-4273-8326-2d790129256e"
+      },
+      "memberships": [],
+      "favorites": [
+        {
+          "id": "existing",
+          "clipId": "own",
+          "userId": "alice"
+        }
+      ],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "favorite-insert-failure",
+      "error": {
+        "message": "insertFavorite unavailable"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "unfavorite-own",
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "unfavorite-foreign-private",
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "unfavorite-missing",
+      "error": {
+        "code": "NO_SUCH_CLIP",
+        "id": "2603966e-b865-426c-94a7-af4a01241dc1"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "unfavorite-repeat",
+      "error": {
+        "code": "NOT_FAVORITED",
+        "id": "90c3a9e8-b321-4dae-bf57-2bf79bbcc187"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "unfavorite-delete-failure",
+      "error": {
+        "message": "removeFavorite unavailable"
+      },
+      "memberships": [],
+      "favorites": [
+        {
+          "id": "existing",
+          "clipId": "own",
+          "userId": "alice"
+        }
+      ],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "invalid-id",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    },
+    {
+      "id": "missing-parameter",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "memberships": [],
+      "favorites": [],
+      "effects": [],
+      "events": [],
+      "lastClippedAt": null,
+      "clippedCount": 0,
+      "failures": []
+    }
+  ]
+}

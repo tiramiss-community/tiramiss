@@ -1,0 +1,272 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "forkBase": "c3e5797b6d",
+  "now": 1730000000000,
+  "actorId": "alice",
+  "rows": [
+    {
+      "id": "own",
+      "userId": "alice",
+      "isPublic": false
+    },
+    {
+      "id": "public",
+      "userId": "bob",
+      "isPublic": true
+    },
+    {
+      "id": "private",
+      "userId": "bob",
+      "isPublic": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "add-own-private",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "add-foreign-public",
+      "operation": "add-note",
+      "input": {
+        "clipId": "public",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "add-missing-clip",
+      "operation": "add-note",
+      "input": {
+        "clipId": "missing",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "add-missing-note",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "missing"
+      }
+    },
+    {
+      "id": "add-hidden-note-without-visibility-check",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "hidden"
+      }
+    },
+    {
+      "id": "add-duplicate",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "membership": true
+    },
+    {
+      "id": "add-limit-before-duplicate",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "membership": true,
+      "limit": 1
+    },
+    {
+      "id": "add-zero-limit-before-missing-note",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "missing"
+      },
+      "limit": 0
+    },
+    {
+      "id": "add-insert-failure",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "fail": "insertMembership"
+    },
+    {
+      "id": "add-last-clipped-failure",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "fail": "touch"
+    },
+    {
+      "id": "add-increment-failure",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "fail": "increment"
+    },
+    {
+      "id": "remove-own",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "membership": true
+    },
+    {
+      "id": "remove-foreign",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "public",
+        "noteId": "note"
+      },
+      "membership": true
+    },
+    {
+      "id": "remove-missing-clip",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "missing",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "remove-missing-membership",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "remove-delete-failure",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "membership": true,
+      "fail": "removeMembership"
+    },
+    {
+      "id": "remove-decrement-failure",
+      "operation": "remove-note",
+      "input": {
+        "clipId": "own",
+        "noteId": "note"
+      },
+      "membership": true,
+      "fail": "decrement"
+    },
+    {
+      "id": "favorite-own-private",
+      "operation": "favorite",
+      "input": {
+        "clipId": "own"
+      }
+    },
+    {
+      "id": "favorite-foreign-public",
+      "operation": "favorite",
+      "input": {
+        "clipId": "public"
+      }
+    },
+    {
+      "id": "favorite-foreign-private",
+      "operation": "favorite",
+      "input": {
+        "clipId": "private"
+      }
+    },
+    {
+      "id": "favorite-missing",
+      "operation": "favorite",
+      "input": {
+        "clipId": "missing"
+      }
+    },
+    {
+      "id": "favorite-repeat",
+      "operation": "favorite",
+      "input": {
+        "clipId": "own"
+      },
+      "favorite": true
+    },
+    {
+      "id": "favorite-insert-failure",
+      "operation": "favorite",
+      "input": {
+        "clipId": "own"
+      },
+      "fail": "insertFavorite"
+    },
+    {
+      "id": "unfavorite-own",
+      "operation": "unfavorite",
+      "input": {
+        "clipId": "own"
+      },
+      "favorite": true
+    },
+    {
+      "id": "unfavorite-foreign-private",
+      "operation": "unfavorite",
+      "input": {
+        "clipId": "private"
+      },
+      "favorite": true
+    },
+    {
+      "id": "unfavorite-missing",
+      "operation": "unfavorite",
+      "input": {
+        "clipId": "missing"
+      }
+    },
+    {
+      "id": "unfavorite-repeat",
+      "operation": "unfavorite",
+      "input": {
+        "clipId": "own"
+      }
+    },
+    {
+      "id": "unfavorite-delete-failure",
+      "operation": "unfavorite",
+      "input": {
+        "clipId": "own"
+      },
+      "favorite": true,
+      "fail": "removeFavorite"
+    },
+    {
+      "id": "invalid-id",
+      "operation": "add-note",
+      "input": {
+        "clipId": "bad-id",
+        "noteId": "note"
+      }
+    },
+    {
+      "id": "missing-parameter",
+      "operation": "add-note",
+      "input": {
+        "clipId": "own"
+      }
+    }
+  ]
+}
