@@ -57,3 +57,108 @@ for (const sample of corpus.cases) {
 		expect(JSON.parse(JSON.stringify({ id: item.id, result, error, rows, favorites }))).toEqual(observations.cases.find(row => row.id === item.id));
 	});
 }
+
+function gatedPorts(
+	actor: Awaited<ReturnType<import('../../../src/modules/channel/public.js').ChannelPorts['readActor']>>,
+) {
+	return {
+		readActor: async () => actor,
+		limit: async () => {},
+		find: async (id: string) =>
+			id === 'channel' ? { ...corpus.row, lastNotedAt: new Date(corpus.row.lastNotedAt) } : null,
+		ownsFile: async () => true,
+		insert: async () => {
+			throw Error('unused insert');
+		},
+		update: async () => {},
+		favorite: async () => {},
+		unfavorite: async () => {},
+		load: async () => ({ bannerUrl: null }),
+		newId: () => corpus.newId,
+		createdAtFromId: () => corpus.now,
+	};
+}
+
+test('favorite writes skip moderator and create-policy evaluation; invalid or missing update skips moderator evaluation', async () => {
+	const unused = () => {
+		throw Error('unrelated role evaluation');
+	};
+	const application = createChannelManagement(
+		gatedPorts({
+			isSuspended: false,
+			movedToUri: null,
+			get isModerator(): boolean {
+				return unused();
+			},
+			get isAdministrator(): boolean {
+				return unused();
+			},
+			get rateLimitFactor() {
+				return unused();
+			},
+			get canCreateChannel(): boolean {
+				return unused();
+			},
+		}),
+	);
+	const access = () =>
+		createAccessRequest(
+			{ requireCredential: true, kind: 'write:channels' },
+			{ userId: 'alice', native: true },
+		);
+	for (const operation of ['favorite', 'unfavorite'] as const) {
+		await expect(
+			application.execute(operation, access(), { channelId: 'channel' }, corpus.now),
+		).resolves.toBeUndefined();
+	}
+	await expect(application.execute('update', access(), {}, corpus.now)).rejects.toBeInstanceOf(InputInvalid);
+	await expect(
+		application.execute('update', access(), { channelId: 'missing' }, corpus.now),
+	).rejects.toMatchObject({ code: 'NO_SUCH_CHANNEL' });
+});
+test('suspended writes reject before moderator evaluation and create quota remains before suspension', async () => {
+	const events: string[] = [];
+	const actor = {
+		get isSuspended() {
+			events.push('suspended');
+			return true;
+		},
+		movedToUri: null,
+		get isModerator(): boolean {
+			throw Error('moderator evaluated');
+		},
+		get isAdministrator(): boolean {
+			throw Error('admin evaluated');
+		},
+		get rateLimitFactor() {
+			events.push('factor');
+			return 1;
+		},
+		get canCreateChannel(): boolean {
+			throw Error('creation policy evaluated');
+		},
+	};
+	const application = createChannelManagement({
+		...gatedPorts(actor),
+		limit: async () => {
+			events.push('limit');
+		},
+	});
+	const access = () =>
+		createAccessRequest(
+			{ requireCredential: true, kind: 'write:channels' },
+			{ userId: 'alice', native: true },
+		);
+	for (const operation of ['update', 'favorite', 'unfavorite'] as const) {
+		events.length = 0;
+		await expect(
+			application.execute(operation, access(), { channelId: 'channel' }, corpus.now),
+		).rejects.toMatchObject({ reason: 'YOUR_ACCOUNT_SUSPENDED' });
+		expect(events).toEqual(['suspended']);
+	}
+	events.length = 0;
+	await expect(application.execute('create', access(), { name: 'new' }, corpus.now)).rejects.toMatchObject({
+		reason: 'YOUR_ACCOUNT_SUSPENDED',
+	});
+	expect(events).toEqual(['factor', 'limit', 'suspended']);
+});

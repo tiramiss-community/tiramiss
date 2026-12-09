@@ -158,7 +158,7 @@ export function createChannelManagement(ports: ChannelPorts) {
 	return {
 		async execute(operation: ChannelOperation, access: AccessRequest, input: unknown, now: number) {
 			const userId = access.credential?.userId ?? null;
-			let moderator = false;
+			let isModerator = () => false;
 			if (operation !== 'show') {
 				const credential = requireCredential(access.credential);
 				const facts = await ports.readActor(credential.userId, now);
@@ -183,7 +183,7 @@ export function createChannelManagement(ports: ChannelPorts) {
 					);
 				}
 				access.authorize(facts);
-				moderator = facts.isModerator;
+				isModerator = () => facts.isModerator;
 			}
 			const ps =
 				operation === 'create'
@@ -221,6 +221,7 @@ export function createChannelManagement(ports: ChannelPorts) {
 					return;
 				}
 				if (operation === 'update') {
+					const moderator = isModerator();
 					if (row.userId !== userId && !moderator) {
 						throw new ChannelError(
 							'ACCESS_DENIED',

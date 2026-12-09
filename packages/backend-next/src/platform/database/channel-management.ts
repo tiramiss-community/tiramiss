@@ -31,7 +31,8 @@ export function createChannelManagementStore(
 			const facts = await readRoleAuthorizationFacts(manager, id, media.createdAtFromId);
 			const access = roleAccessFacts(id, facts, now);
 			const user = await manager.getRepository(MiUser).findOneByOrFail({ id });
-			const policies = evaluatePolicies({
+			let policies: ReturnType<typeof evaluatePolicies> | undefined;
+			const createPolicies = () => policies ??= evaluatePolicies({
 				userId: id,
 				roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, now),
 				basePolicies: facts.instance.basePolicies,
@@ -39,11 +40,20 @@ export function createChannelManagementStore(
 			});
 			return {
 				isSuspended: access.isSuspended,
-				isModerator: access.isModerator,
-				isAdministrator: access.isAdministrator,
+				get isModerator() {
+					return access.isModerator;
+				},
+				get isAdministrator() {
+					return access.isAdministrator;
+				},
 				movedToUri: user.movedToUri,
-				rateLimitFactor: policies.rateLimitFactor,
-				canCreateChannel: access.isAdministrator || policies.canCreateChannel,
+				// Other channel writes do not evaluate unrelated persisted policies.
+				get rateLimitFactor() {
+					return createPolicies().rateLimitFactor;
+				},
+				get canCreateChannel() {
+					return access.isAdministrator || createPolicies().canCreateChannel;
+				},
 			};
 		},
 		find: (id) => channels.findOneBy({ id }),

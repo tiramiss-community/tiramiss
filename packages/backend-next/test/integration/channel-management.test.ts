@@ -216,3 +216,34 @@ test('production Redis charges the source create ten-per-hour user and guest quo
 		}
 	}
 });
+
+test('unrelated malformed upload policies do not fail channel update or favorite writes', async () => {
+	await reset();
+	const roles = resources.dataSource.getRepository(MiRole);
+	await roles.save({
+		id: 'uploadpolicy',
+		name: 'malformed upload policy',
+		description: '',
+		updatedAt: new Date(),
+		lastUsedAt: new Date(),
+		policies: { uploadableFileTypes: { useDefault: false, priority: 1, value: null } },
+	});
+	await resources.dataSource
+		.getRepository(MiRoleAssignment)
+		.insert({ id: 'uploadassign', userId: 'alice', roleId: 'uploadpolicy' });
+	try {
+		expect((await request('update', { channelId: 'channel', name: 'unrelated-policy' })).status).toBe(200);
+		expect((await request('favorite', { channelId: 'channel' })).status).toBe(204);
+		expect(await resources.dataSource.getRepository(MiChannelFavorite).count()).toBe(1);
+		expect((await request('unfavorite', { channelId: 'channel' })).status).toBe(204);
+		expect(await resources.dataSource.getRepository(MiChannelFavorite).count()).toBe(0);
+		expect((await request('create', { name: 'still-evaluates-create-policy' })).status).toBe(500);
+		await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: true });
+		for (const operation of ['update', 'favorite', 'unfavorite']) {
+			expect((await request(operation, { channelId: 'channel', name: 'suspended' })).status).toBe(403);
+		}
+	} finally {
+		await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: false });
+		await roles.delete('uploadpolicy');
+	}
+});
