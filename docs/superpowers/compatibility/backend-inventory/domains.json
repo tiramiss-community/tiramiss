@@ -8470,7 +8470,8 @@
         "packages/backend-next/src/modules/clip/updates.ts",
         "packages/backend-next/src/platform/database/clip-management.ts",
         "packages/backend-next/src/composition/clip-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/clip/management.test.ts",
@@ -8480,8 +8481,8 @@
         "docs/superpowers/compatibility/clip-management/README.md",
         "scripts/clip-management-contract.test.mjs"
       ],
-      "evidenceRevision": "43944d6bc8228907596b5aa5a7b99a6f2b7afa0d",
-      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit57 including shared-drain/composition, real HTTP/PG/Redis24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
+      "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
+      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
     "api:clips/update": {
       "status": "verified",
@@ -8490,7 +8491,8 @@
         "packages/backend-next/src/modules/clip/updates.ts",
         "packages/backend-next/src/platform/database/clip-management.ts",
         "packages/backend-next/src/composition/clip-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/clip/management.test.ts",
@@ -8500,8 +8502,8 @@
         "docs/superpowers/compatibility/clip-management/README.md",
         "scripts/clip-management-contract.test.mjs"
       ],
-      "evidenceRevision": "43944d6bc8228907596b5aa5a7b99a6f2b7afa0d",
-      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit57 including shared-drain/composition, real HTTP/PG/Redis24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
+      "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
+      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
     "api:clips/delete": {
       "status": "verified",
@@ -8510,7 +8512,8 @@
         "packages/backend-next/src/modules/clip/updates.ts",
         "packages/backend-next/src/platform/database/clip-management.ts",
         "packages/backend-next/src/composition/clip-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/clip/management.test.ts",
@@ -8520,8 +8523,8 @@
         "docs/superpowers/compatibility/clip-management/README.md",
         "scripts/clip-management-contract.test.mjs"
       ],
-      "evidenceRevision": "43944d6bc8228907596b5aa5a7b99a6f2b7afa0d",
-      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit57 including shared-drain/composition, real HTTP/PG/Redis24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
+      "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
+      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
     "api:clips/show": {
       "status": "verified",
@@ -8530,7 +8533,8 @@
         "packages/backend-next/src/modules/clip/updates.ts",
         "packages/backend-next/src/platform/database/clip-management.ts",
         "packages/backend-next/src/composition/clip-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/clip/management.test.ts",
@@ -8540,8 +8544,8 @@
         "docs/superpowers/compatibility/clip-management/README.md",
         "scripts/clip-management-contract.test.mjs"
       ],
-      "evidenceRevision": "43944d6bc8228907596b5aa5a7b99a6f2b7afa0d",
-      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit57 including shared-drain/composition, real HTTP/PG/Redis24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
+      "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
+      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
     "capability:clip-updated-timer": {
       "status": "verified",
@@ -8550,7 +8554,8 @@
         "packages/backend-next/src/modules/clip/updates.ts",
         "packages/backend-next/src/platform/database/clip-management.ts",
         "packages/backend-next/src/composition/clip-management-http.ts",
-        "packages/backend-next/src/composition/http-app.ts"
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/clip/management.test.ts",
@@ -8560,8 +8565,8 @@
         "docs/superpowers/compatibility/clip-management/README.md",
         "scripts/clip-management-contract.test.mjs"
       ],
-      "evidenceRevision": "43944d6bc8228907596b5aa5a7b99a6f2b7afa0d",
-      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit57 including shared-drain/composition, real HTTP/PG/Redis24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
+      "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
+      "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
     "api:antennas/create": {
       "status": "verified",

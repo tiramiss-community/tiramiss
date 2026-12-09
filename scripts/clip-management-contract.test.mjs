@@ -15,7 +15,7 @@ test('clip source observations reproduce from pinned source methods and input by
 	execFileSync(process.execPath, ['docs/superpowers/compatibility/clip-management/source-probe.mjs', '--check'], { cwd: root, stdio: 'pipe' });
 });
 test('clip shared-input predecessor restores historical bytes and rejects unknown drift', () => {
-	for (const name of ['predecessor', 'review-predecessor', 'inventory-predecessor', 'web-predecessor']) {
+	for (const name of ['predecessor', 'review-predecessor', 'inventory-predecessor', 'web-predecessor', 'web-inventory-predecessor']) {
 		const predecessor = JSON.parse(read(`docs/superpowers/compatibility/clip-management/${name}.json`));
 		for (const [path, binding] of Object.entries(predecessor.files)) {
 			const bytes = read(path);
