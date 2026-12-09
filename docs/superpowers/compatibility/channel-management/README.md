@@ -28,3 +28,11 @@ Role fixture の TypeORM JSON 型修正（insert → save）後は型検査と�
 ## 後続の責任
 
 channel / clip stream #462 は既に実装・マージ済みで、この PR は既存の投稿・stream 経路を変更しない。#504 の mute create/delete・共有 cache writer・期限解除の狭い保存操作は PR #715 でマージ済み。残る mute 一覧は #504、5分 scheduler / 通常 worker からの期限解除は #513 が所有する。follow の変更・購読一覧 #503、検索・所有・favorite・注目の一覧と `packMany` #505、TL・利用者 featured #506 は別作業として残る。ChannelEntityService 全体や Note pack 全体、本家 full HTTP/PG、replica 遅延環境、親 #187 / #114 の完成はこの比較から主張しない。既存の Note 描画上限などの承認済み差異も変更しない。
+
+## Hosted review: create 専用ポリシーの評価
+
+[CodeRabbit の指摘](https://github.com/tiramiss-community/tiramiss/pull/725#discussion_r4851351757)を、保存済み Role の `uploadableFileTypes.value: null` を使う実 PG / HTTP テストで再現した。修正前は update が500になり、指摘の対象3操作には不要な全ポリシーの評価が行われていた。固定本家の ApiCallService は channels/create の quota / requiredRolePolicy だけで全ポリシーを取得し、update は入力・Channel 取得後の `isModerator`、favorite / unfavorite はロールの全ポリシーを必要としない。
+
+実装 `b3be3aafe5f4a48ac929c00a49c601d7b319f4ed` は作成ポリシーと権限を getter で遅延し、同一要求の作成ポリシーだけ memoize する。update の moderator 判定は存在確認後、favorite / unfavorite はその判定を行わない。停止は moderator / 作成権限評価より前に拒否し、create の quota は本家の production と同じく停止判定より前に保つ。修正後は単体 channel38 + composition27 + package import1 の **66 PASS**、全 channel 実 HTTP / PG / Redis **43 PASS**、build / typecheck / shipping が **PASS**。新しい実 DB 回帰では対象3操作が成功し、create は全ポリシーを引き続き評価し、停止済みの対象3操作は403になる。
+
+修正前の `4f6a1e4d5b3e8b452df144c706d043a7aae52721` を固定したコピーの全 unit **7821 PASS / 1 optional skip**、全 package lint、影響する過去証跡の契約 **50 PASS** は、その snapshot の測定として保持する。今回の修正後の全体成功へ付け替えない。修正差分は独立レビュー済み。
