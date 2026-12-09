@@ -1526,6 +1526,101 @@
     }
   ],
   "overrides": {
+    "api:channels/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
+    },
+    "api:channels/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
+    },
+    "api:channels/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
+    },
+    "api:channels/favorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
+    },
+    "api:channels/unfavorite": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/platform/database/channel-management.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/management.test.ts",
+        "packages/backend-next/test/integration/channel-management.test.ts",
+        "docs/superpowers/compatibility/channel-management/source-probe.mjs",
+        "docs/superpowers/compatibility/channel-management/observations.json",
+        "docs/superpowers/compatibility/channel-management/README.md",
+        "scripts/channel-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
+      "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
+    },
     "api:channels/mute/create": {
       "status": "verified",
       "implementation": [

@@ -43,6 +43,7 @@ import { createUserListsHttp } from './user-lists-http.js';
 import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createGalleryListsHttp } from './gallery-lists-http.js';
 import { createGalleryHttp } from './gallery-http.js';
+import { createChannelManagementHttp } from './channel-management-http.js';
 import { createFlashHttp } from './flash-http.js';
 import { createPagesHttp } from './pages-http.js';
 import { createDriveFileMutationsHttp } from './drive-file-update-http.js';
@@ -125,6 +126,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', fileMutations.app)
 		.route('/', pages.app)
 		.route('/', flash.app)
+		.route('/', createChannelManagementHttp(resources, config))
 		.route('/', gallery.app)
 		.route('/', galleryLists.app)
 		.route('/', createExternalResourcesHttp(resources, config))
