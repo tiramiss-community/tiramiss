@@ -36,6 +36,6 @@ node scripts/check-shipping.mjs --base e90b6455e470f1dcbc750f9f6e5df8ca1d377752
 docker compose -p backend-next-expiry513 -f packages/backend-next/compose.test.yml down
 ```
 
-共有配線・既存workerテストの変更は [有限predecessor](wiring-predecessor.json) で元の測定入力へ対応させる。過去の実測値・receiptを書き換えたり、今回の部分試験を全本家server・全worker・全バックエンドの互換性に読み替えたりしない。#199/#526/#139/#114、他system handler・正式な移植順は未完了のまま。
+共有配線・既存workerテストの変更は [有限predecessor](wiring-predecessor.json) で元の測定入力へ対応させる。receiptの入力照合でも既存の有限projectionを使い、並行PRの同期済Entity入力を記録済みの測定hashへ復元する。未知の変更は拒否し、生ログは元のhashと直接照合する。過去の実測値・receiptを書き換えたり、今回の部分試験を全本家server・全worker・全バックエンドの互換性に読み替えたりしない。#199/#526/#139/#114、他system handler・正式な移植順は未完了のまま。
 
 Changelog候補: ユーザー・チャンネルの期限ミュートを5分ごとの通常workerで解除する。

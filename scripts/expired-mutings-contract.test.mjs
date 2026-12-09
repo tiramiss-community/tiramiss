@@ -27,7 +27,12 @@ test('expiry source is the complete pinned upstream processor', () => {
 test('expiry receipt binds real test inputs and shipped successful logs', () => {
 	const receipt = JSON.parse(read('docs/superpowers/compatibility/expired-mutings/results.json'));
 	assert.equal(receipt.fullUpstreamServerCompared, false);
-	for (const [path, hash] of Object.entries(receipt.inputs)) assert.equal(sha(read(path)), hash, path);
+	for (const [path, hash] of Object.entries(receipt.inputs)) {
+		const bytes = read(path);
+		assert.equal(sha(projectParallelInput(path, bytes, hash)), hash, path);
+		const drift = Buffer.concat([bytes, Buffer.from('\nunknown expiry receipt drift\n')]);
+		assert.notEqual(sha(projectParallelInput(path, drift, hash)), hash, path);
+	}
 	for (const run of receipt.runs) {
 		assert.equal(run.exitCode, 0);
 		assert.equal(sha(read(run.log)), run.sha256, run.name);
