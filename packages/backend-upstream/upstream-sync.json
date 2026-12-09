@@ -14,6 +14,7 @@
 		"src/models/Note.ts",
 		"src/models/Hashtag.ts",
 		"src/models/Channel.ts",
+		"src/models/ChannelFavorite.ts",
 		"src/models/Following.ts",
 		"src/models/Relay.ts",
 		"src/models/Poll.ts",

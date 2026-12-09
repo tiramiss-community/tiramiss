@@ -1,0 +1,329 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "now": 1700000000000,
+  "newId": "created",
+  "actorId": "alice",
+  "row": {
+    "id": "channel",
+    "userId": "alice",
+    "name": "before",
+    "description": "description",
+    "bannerId": "banner",
+    "lastNotedAt": "2023-01-01T00:00:00.000Z",
+    "pinnedNoteIds": [
+      "note2",
+      "missing",
+      "note1",
+      "note2"
+    ],
+    "color": "#abcdef",
+    "isArchived": false,
+    "notesCount": 8,
+    "usersCount": 3,
+    "isSensitive": false,
+    "allowRenoteToExternal": true
+  },
+  "cases": [
+    {
+      "id": "create-defaults",
+      "operation": "create",
+      "input": {
+        "name": "new"
+      }
+    },
+    {
+      "id": "create-fields",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "description": "text",
+        "bannerId": "banner",
+        "color": "red",
+        "isSensitive": true,
+        "allowRenoteToExternal": false
+      }
+    },
+    {
+      "id": "create-nulls",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "description": null,
+        "bannerId": null,
+        "isSensitive": null,
+        "allowRenoteToExternal": null
+      }
+    },
+    {
+      "id": "create-missing",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "bannerId": "missing"
+      }
+    },
+    {
+      "id": "create-otherbanner",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "bannerId": "otherbanner"
+      }
+    },
+    {
+      "id": "create-name-0",
+      "operation": "create",
+      "input": {
+        "name": ""
+      }
+    },
+    {
+      "id": "create-name-129",
+      "operation": "create",
+      "input": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "id": "create-description-long",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "id": "create-color-long",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "color": "xxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "id": "create-banner-format",
+      "operation": "create",
+      "input": {
+        "name": "new",
+        "bannerId": "invalid-id"
+      }
+    },
+    {
+      "id": "create-insert-failure",
+      "operation": "create",
+      "input": {
+        "name": "new"
+      },
+      "fail": "insert"
+    },
+    {
+      "id": "show-None",
+      "operation": "show",
+      "input": {
+        "channelId": "channel"
+      },
+      "actorId": null
+    },
+    {
+      "id": "show-alice",
+      "operation": "show",
+      "input": {
+        "channelId": "channel"
+      },
+      "actorId": "alice"
+    },
+    {
+      "id": "show-bob",
+      "operation": "show",
+      "input": {
+        "channelId": "channel"
+      },
+      "actorId": "bob"
+    },
+    {
+      "id": "show-missing",
+      "operation": "show",
+      "input": {
+        "channelId": "missing"
+      }
+    },
+    {
+      "id": "update-missing",
+      "operation": "update",
+      "input": {
+        "channelId": "missing"
+      }
+    },
+    {
+      "id": "favorite-missing",
+      "operation": "favorite",
+      "input": {
+        "channelId": "missing"
+      }
+    },
+    {
+      "id": "unfavorite-missing",
+      "operation": "unfavorite",
+      "input": {
+        "channelId": "missing"
+      }
+    },
+    {
+      "id": "update-fields",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "updated",
+        "description": null,
+        "bannerId": "otherbanner",
+        "isArchived": true,
+        "pinnedNoteIds": [
+          "note1"
+        ],
+        "color": "blue",
+        "isSensitive": true,
+        "allowRenoteToExternal": false
+      },
+      "actorId": "bob",
+      "moderator": true
+    },
+    {
+      "id": "update-owner",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "changed"
+      }
+    },
+    {
+      "id": "update-denied",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "changed"
+      },
+      "actorId": "bob"
+    },
+    {
+      "id": "update-moderator",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "changed"
+      },
+      "actorId": "bob",
+      "moderator": true
+    },
+    {
+      "id": "update-banner-null",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "bannerId": null,
+        "name": "changed"
+      }
+    },
+    {
+      "id": "update-null-booleans",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "changed",
+        "isArchived": null,
+        "isSensitive": null,
+        "allowRenoteToExternal": null
+      }
+    },
+    {
+      "id": "update-missing-banner",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "bannerId": "missing"
+      }
+    },
+    {
+      "id": "update-other-banner",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "bannerId": "otherbanner"
+      }
+    },
+    {
+      "id": "update-moderator-owner-banner",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "bannerId": "banner"
+      },
+      "actorId": "bob",
+      "moderator": true
+    },
+    {
+      "id": "update-failure",
+      "operation": "update",
+      "input": {
+        "channelId": "channel",
+        "name": "changed"
+      },
+      "fail": "update"
+    },
+    {
+      "id": "favorite",
+      "operation": "favorite",
+      "input": {
+        "channelId": "channel"
+      }
+    },
+    {
+      "id": "favorite-duplicate",
+      "operation": "favorite",
+      "input": {
+        "channelId": "channel"
+      },
+      "favorited": true
+    },
+    {
+      "id": "unfavorite",
+      "operation": "unfavorite",
+      "input": {
+        "channelId": "channel"
+      },
+      "favorited": true
+    },
+    {
+      "id": "unfavorite-absent",
+      "operation": "unfavorite",
+      "input": {
+        "channelId": "channel"
+      }
+    },
+    {
+      "id": "create-invalid",
+      "operation": "create",
+      "input": {}
+    },
+    {
+      "id": "update-invalid",
+      "operation": "update",
+      "input": {
+        "channelId": "bad-id"
+      }
+    },
+    {
+      "id": "favorite-invalid",
+      "operation": "favorite",
+      "input": {
+        "channelId": "bad-id"
+      }
+    },
+    {
+      "id": "unfavorite-invalid",
+      "operation": "unfavorite",
+      "input": {
+        "channelId": "bad-id"
+      }
+    }
+  ]
+}

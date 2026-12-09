@@ -1,0 +1,1358 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "87d90780f6425147975e245a39f3e2ebc06fd4500622dc0a6906509b9eca4e18",
+  "cases": [
+    {
+      "id": "create-defaults",
+      "result": {
+        "id": "created",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": null,
+        "name": "new",
+        "description": null,
+        "userId": "alice",
+        "bannerUrl": null,
+        "bannerId": null,
+        "pinnedNoteIds": [],
+        "color": "#86b300",
+        "isArchived": false,
+        "usersCount": 0,
+        "notesCount": 0,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        },
+        {
+          "lastNotedAt": null,
+          "pinnedNoteIds": [],
+          "color": "#86b300",
+          "isArchived": false,
+          "notesCount": 0,
+          "usersCount": 0,
+          "id": "created",
+          "userId": "alice",
+          "name": "new",
+          "description": null,
+          "bannerId": null,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-fields",
+      "result": {
+        "id": "created",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": null,
+        "name": "new",
+        "description": "text",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [],
+        "color": "red",
+        "isArchived": false,
+        "usersCount": 0,
+        "notesCount": 0,
+        "isSensitive": true,
+        "allowRenoteToExternal": false,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        },
+        {
+          "lastNotedAt": null,
+          "pinnedNoteIds": [],
+          "color": "red",
+          "isArchived": false,
+          "notesCount": 0,
+          "usersCount": 0,
+          "id": "created",
+          "userId": "alice",
+          "name": "new",
+          "description": "text",
+          "bannerId": "banner",
+          "isSensitive": true,
+          "allowRenoteToExternal": false
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-nulls",
+      "result": {
+        "id": "created",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": null,
+        "name": "new",
+        "description": null,
+        "userId": "alice",
+        "bannerUrl": null,
+        "bannerId": null,
+        "pinnedNoteIds": [],
+        "color": "#86b300",
+        "isArchived": false,
+        "usersCount": 0,
+        "notesCount": 0,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        },
+        {
+          "lastNotedAt": null,
+          "pinnedNoteIds": [],
+          "color": "#86b300",
+          "isArchived": false,
+          "notesCount": 0,
+          "usersCount": 0,
+          "id": "created",
+          "userId": "alice",
+          "name": "new",
+          "description": null,
+          "bannerId": null,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-missing",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "cd1e9f3e-5a12-4ab4-96f6-5d0a2cc32050"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-otherbanner",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "cd1e9f3e-5a12-4ab4-96f6-5d0a2cc32050"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-name-0",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-name-129",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-description-long",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-color-long",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-banner-format",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-insert-failure",
+      "error": {
+        "message": "insert unavailable"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "show-None",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "before",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "pinnedNotes": [
+          {
+            "id": "note2"
+          },
+          {
+            "id": "note1"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "show-alice",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "before",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false,
+        "pinnedNotes": [
+          {
+            "id": "note2"
+          },
+          {
+            "id": "note1"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "show-bob",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "before",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false,
+        "pinnedNotes": [
+          {
+            "id": "note2"
+          },
+          {
+            "id": "note1"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "show-missing",
+      "error": {
+        "code": "NO_SUCH_CHANNEL",
+        "id": "6f6c314b-7486-4897-8966-c04a66a02923"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-missing",
+      "error": {
+        "code": "NO_SUCH_CHANNEL",
+        "id": "f9c5467f-d492-4c3c-9a8d-a70dacc86512"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "favorite-missing",
+      "error": {
+        "code": "NO_SUCH_CHANNEL",
+        "id": "4938f5f3-6167-4c04-9149-6607b7542861"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "unfavorite-missing",
+      "error": {
+        "code": "NO_SUCH_CHANNEL",
+        "id": "353c68dd-131a-476c-aa99-88a345e83668"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-fields",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "updated",
+        "description": null,
+        "userId": "alice",
+        "bannerUrl": "https://files.test/other",
+        "bannerId": "otherbanner",
+        "pinnedNoteIds": [
+          "note1"
+        ],
+        "color": "blue",
+        "isArchived": true,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": true,
+        "allowRenoteToExternal": false,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "updated",
+          "description": null,
+          "bannerId": "otherbanner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note1"
+          ],
+          "color": "blue",
+          "isArchived": true,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": true,
+          "allowRenoteToExternal": false
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-owner",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "changed",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "changed",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-denied",
+      "error": {
+        "code": "ACCESS_DENIED",
+        "id": "1fb7cb09-d46a-4fdf-b8df-057788cce513"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-moderator",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "changed",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "changed",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-banner-null",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "changed",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "changed",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-null-booleans",
+      "result": {
+        "id": "channel",
+        "createdAt": "2023-11-14T22:13:20.000Z",
+        "lastNotedAt": "2023-01-01T00:00:00.000Z",
+        "name": "changed",
+        "description": "description",
+        "userId": "alice",
+        "bannerUrl": "https://files.test/banner",
+        "bannerId": "banner",
+        "pinnedNoteIds": [
+          "note2",
+          "missing",
+          "note1",
+          "note2"
+        ],
+        "color": "#abcdef",
+        "isArchived": false,
+        "usersCount": 3,
+        "notesCount": 8,
+        "isSensitive": false,
+        "allowRenoteToExternal": true,
+        "isFollowing": false,
+        "isFavorited": false,
+        "isMuting": false,
+        "hasUnreadNote": false
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "changed",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-missing-banner",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "e86c14a4-0da2-4032-8df3-e737a04c7f3b"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-other-banner",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "e86c14a4-0da2-4032-8df3-e737a04c7f3b"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-moderator-owner-banner",
+      "error": {
+        "code": "NO_SUCH_FILE",
+        "id": "e86c14a4-0da2-4032-8df3-e737a04c7f3b"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-failure",
+      "error": {
+        "message": "update unavailable"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "favorite",
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": [
+        {
+          "userId": "alice",
+          "channelId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "favorite-duplicate",
+      "error": {
+        "message": "duplicate"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": [
+        {
+          "userId": "alice",
+          "channelId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "unfavorite",
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "unfavorite-absent",
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "create-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "update-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "favorite-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    },
+    {
+      "id": "unfavorite-invalid",
+      "error": {
+        "code": "INVALID_PARAM"
+      },
+      "rows": [
+        {
+          "id": "channel",
+          "userId": "alice",
+          "name": "before",
+          "description": "description",
+          "bannerId": "banner",
+          "lastNotedAt": "2023-01-01T00:00:00.000Z",
+          "pinnedNoteIds": [
+            "note2",
+            "missing",
+            "note1",
+            "note2"
+          ],
+          "color": "#abcdef",
+          "isArchived": false,
+          "notesCount": 8,
+          "usersCount": 3,
+          "isSensitive": false,
+          "allowRenoteToExternal": true
+        }
+      ],
+      "favorites": []
+    }
+  ]
+}

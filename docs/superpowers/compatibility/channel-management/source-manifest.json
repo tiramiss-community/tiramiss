@@ -1,0 +1,35 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": [
+    {
+      "path": "packages/backend/src/core/entities/ChannelEntityService.ts",
+      "sha256": "ca5caeb2c097e452bde13db460cfcdc32cd35e340a72e0978cbf6a78b0a39e81",
+      "gitBlob": "e26cddd281ff069c9b1301d7324ecab4b48f05a6"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/channels/create.ts",
+      "sha256": "a90d1dd4698176a1585c9d50887e60b33487d87ae795209c64c26a040f911d74",
+      "gitBlob": "0536f7a77552ca5db8590b77468beb23fceac6fa"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/channels/update.ts",
+      "sha256": "b31b7206d268020a9b9fb339a6af3a16eb9864ca363ca70a87848b8919e3c4bc",
+      "gitBlob": "5ec55896e4981776be42a309064165d8a224649a"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/channels/show.ts",
+      "sha256": "c2f6b3c52cdddfe1696dd08630a34adc72cacca081e14de023ea71f0569cc4f2",
+      "gitBlob": "332ce2c9dcc022f42b8069ad1ae7d7bce280a495"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/channels/favorite.ts",
+      "sha256": "c8c68246f84ccd91577cdc8c72a8fa6eeaf2aca9476e47018fb7cd51685dd2c1",
+      "gitBlob": "a1ae9b80a76a7e4fa8222409de9b2c907024be22"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/channels/unfavorite.ts",
+      "sha256": "e4130425a127c412004fbf1354af9a334ecb4fab8028059ee9258b7169adca52",
+      "gitBlob": "fc6b75e29537342d254fbc1be65d1f3d0d7f9875"
+    }
+  ]
+}

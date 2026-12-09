@@ -360,6 +360,7 @@
 	"src/models/Blocking.ts",
 	"src/models/BubbleGameRecord.ts",
 	"src/models/Channel.ts",
+	"src/models/ChannelFavorite.ts",
 	"src/models/ChannelFollowing.ts",
 	"src/models/ChannelMuting.ts",
 	"src/models/Clip.ts",

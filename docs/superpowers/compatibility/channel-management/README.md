@@ -1,0 +1,28 @@
+# Channel 管理・詳細・favorite（#502）
+
+固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26` と、develop 基点 `e90b6455e470f1dcbc750f9f6e5df8ca1d377752` から実装した限定範囲を比較する。対象は通常 HTTP の `channels/create`、`update`、`show`、`favorite`、`unfavorite` と、ChannelFavorite の機械同期・保存・削除、単一 Channel の描画である。親 #187 / #114 全体は未完了。
+
+## 契約と比較の範囲
+
+- 作成は `write:channels`、停止・移行済み拒否、`canCreateChannel` と administrator/root の例外、本番の一時間10回制限を使う。名前・説明・banner・color・sensitive・Renote 設定と DB の既定値を保存する。
+- 更新は作成者または現在の moderator に許可し、移行済みでも許可する。banner の所有者は更新する本人で確認するため、moderator でも他人の banner は指定できない。省略を保持し、nullable boolean は boolean のときだけ変更する。本家の `bannerId: null` は banner を消さない挙動も保持する。
+- show はゲスト公開。閲覧者がいる場合だけ following/favorite/muting と互換用 `hasUnreadNote: false` を含める。期限切れ mute も保存行があれば true。詳細の pinned Notes は存在する行を重複排除して指定順に並べ、既存 Note の読取・可視性・描画契約へ接続する。
+- favorite の再操作は本家と同じ一意制約違反による内部エラー。unfavorite の再操作は成功する。各操作の不存在エラー ID を保持する。counter・通知・stream は本家の当該5 endpoint にないため追加しない。
+- 本家の pack は詳細を返さない場合も pinned Note 行を読む。更新後の読取失敗で HTTP が失敗しても保存は残り、更新中の channel 削除は内部エラーになる。DB 操作をまとめ直したり自動再試行したりしない。
+
+`source-probe.mjs` は Git オブジェクトから本家5 endpoint の literal handler / paramDef / meta と `ChannelEntityService.pack` を抽出・実行する。入力は `corpus.json`、観測は `observations.json`、ソース blob と SHA-256 は `source-manifest.json`。36 入力で結果・業務エラー・保存行・favorite 行を比較する。repository、Role、Drive URL、Note pack、ID は明示した doubles であり、本家 full server / PostgreSQL の実行ではない。Note pack double は ID のみを返すので、ここで Note 全フィールドの新旧一致を再証明したとは扱わない。
+
+## 実測
+
+Node.js 24.17.0、pnpm 12.9.1、専用 Compose `backend-next-502`（PG `55202` / Redis `56202`）を使用。依存は同じ lockfile を持つ分離済み clone から実体コピーし、共有 `node_modules` への symlink は使用しない。最初の system Node 26 実行はコピーした re2 の ABI 不一致で suite 起動に失敗したため、Node 24 へ固定して再実行した。fixture の token 長・Drive 必須列・正規化順の修正前の失敗は成功件数へ含めない。
+
+- `pnpm --filter backend-next test test/unit/channel/management.test.ts`: **36 PASS**。本家の36入力について結果・保存を照合。
+- `pnpm --filter backend-next test:integration test/integration/channel-management.test.ts`: **42 PASS**。通常 composition と listening HTTP、実 token、PG、Redis を使い、34 corpus ケースと認証/scope・停止/移行・閲覧者分離・既存 follow/mute・cascade・migration/schema・保存後失敗・更新中削除・Role・本番 quota を検証。失敗注入の2 corpus ケースは単体で検証し、HTTP の件数には含めない。
+- `node --test scripts/channel-management-contract.test.mjs`: 本家 literal source 観測の再現。
+- `pnpm --filter backend-upstream sync:check` / `test`、`pnpm --filter backend-next... build` / `typecheck` と shipping は提出時に実行する。
+
+再現には Node と pnpm を上記版に固定し、README の専用依存起動手順に従う。並行時は `BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` を指定する。本家オブジェクトがある clone で source probe を実行し、`--check` を付けると記録済み観測と比較する。テストは通常 CI の unit / integration / `scripts/*-contract*.test.mjs` から検出される。
+
+## 後続の責任
+
+follow の変更・購読一覧 #503、期限付き mute の変更・掃除 #504、検索・所有・favorite・注目の一覧と `packMany` #505、TL・利用者 featured #506、stream #462 は残る。ChannelEntityService 全体や Note pack 全体、本家 full HTTP/PG、replica 遅延環境、親 #187 / #114 の完成はこの比較から主張しない。既存の Note 描画上限などの承認済み差異も変更しない。
