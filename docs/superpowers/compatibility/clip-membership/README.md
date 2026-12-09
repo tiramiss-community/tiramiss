@@ -30,3 +30,5 @@ BACKEND_NEXT_TEST_DB_PORT=56500 BACKEND_NEXT_TEST_REDIS_PORT=57500 BACKEND_NEXT_
 最初の実依存33件がPASSした後、quota/timerを追加し35件をPASSした。quotaの外部独立レビューでgate前の課金とguest枠の不足を発見し、bad-scopeの429期待が403になる失敗を確認して修正した。管理timer試験の1失敗は別のquota試行を同時実行した際に同じhost topicへ通知が入ったためであり、同じ専用依存で並行実行しない再実行は59件PASS。source30/単体31の期待値をこの原因で変更していない。
 
 対応表は四API・二Entity・counter責任の有限範囲を更新する。`predecessor.json` は変更した共有入力だけを固定基準へ戻すexact byte patchで、古いreceiptを書き換えず未知driftを受け入れない。#501 の一覧・所属Note閲覧、#462/#463 のWS、Note削除の再実装は範囲外。#187/#114全体や本番切替の完了を示さない。
+
+CLIレビュー後の補正: ロック保持中に検証が失敗しても、HTTP終了待機へ入る前に内側finallyでrollbackする。注入した `injected cleanup failure` が元の例外として伝播し、hook timeoutなしで終了することを観測し、注入を除いた通常35件も再検証した。quotaと所属上限の二つのRole評価は本家ApiCallService/ClipServiceの別呼び出しを維持し、同時刻へ固定する提案は採らない。製品処理・source期待値・過去の59件のreceiptは変更しない。

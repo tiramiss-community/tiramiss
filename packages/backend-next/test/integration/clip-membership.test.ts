@@ -169,18 +169,24 @@ test('HTTP succeeds while auxiliary writes remain blocked, and drain waits for s
 	await runner.manager.getRepository(MiClip).createQueryBuilder('clip').setLock('for_no_key_update').where('clip.id = :id', { id: 'own' }).getOne();
 	try {
 		await withHttp(async (call, idle) => {
-			expect((await call('add-note', { clipId: 'own', noteId: 'note' })).status).toBe(204);
-			expect(await resources.dataSource.getRepository(MiClipNote).countBy({ clipId: 'own' })).toBe(1);
-			expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'own' })).lastClippedAt).toBeNull();
-			let done = false;
-			const draining = idle().then(() => {
-				done = true;
-			});
-			await new Promise(resolve => setTimeout(resolve, 50));
-			expect(done).toBe(false);
-			await runner.commitTransaction();
-			await draining;
-			expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'own' })).lastClippedAt).not.toBeNull();
+			try {
+				expect((await call('add-note', { clipId: 'own', noteId: 'note' })).status).toBe(204);
+				expect(await resources.dataSource.getRepository(MiClipNote).countBy({ clipId: 'own' })).toBe(1);
+				expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'own' })).lastClippedAt).toBeNull();
+				let done = false;
+				const draining = idle().then(() => {
+					done = true;
+				});
+				await new Promise(resolve => setTimeout(resolve, 50));
+				expect(done).toBe(false);
+				await runner.commitTransaction();
+				await draining;
+				expect((await resources.dataSource.getRepository(MiClip).findOneByOrFail({ id: 'own' })).lastClippedAt).not.toBeNull();
+			} finally {
+				if (runner.isTransactionActive) {
+					await runner.rollbackTransaction();
+				}
+			}
 		});
 	} finally {
 		if (runner.isTransactionActive) {
