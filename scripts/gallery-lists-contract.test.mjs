@@ -18,13 +18,15 @@ test('Gallery list executable oracle binds all twelve fixed source fixtures', ()
  assert.equal(Object.keys(manifest.files).length,12);
  for (const entry of Object.values(manifest.files)) assert.equal(hash(read(base+entry.fixture)),entry.sha256);
 });
-test('Gallery composition preserves historical measured inputs and refuses unknown edits', () => {
- const component = JSON.parse(read(directory+'shared-component.json'));
+test('Gallery shared changes preserve historical measured inputs and refuse unknown edits', () => {
+ for (const name of ['shared-component', 'inventory-component']) {
+ const component = JSON.parse(read(directory+name+'.json'));
  for (const [path,binding] of Object.entries(component.files)) {
   assert.equal(hash(projectParallelInput(path,read(path),binding.previousSha256)),binding.previousSha256,path);
   assert.equal(hash(projectParallelInput(path,read(path),binding.currentSha256)),binding.currentSha256,path);
   const drift=Buffer.concat([read(path),Buffer.from('\nunknown drift\n')]);
   assert.equal(projectParallelInput(path,drift,binding.previousSha256),drift);
+ }
  }
 });
 test('Gallery list receipt binds successful executions and exact product inputs', () => {
