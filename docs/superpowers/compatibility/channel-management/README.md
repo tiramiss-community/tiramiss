@@ -27,4 +27,4 @@ Role fixture の TypeORM JSON 型修正（insert → save）後は型検査と�
 
 ## 後続の責任
 
-follow の変更・購読一覧 #503、期限付き mute の変更・掃除 #504、検索・所有・favorite・注目の一覧と `packMany` #505、TL・利用者 featured #506、stream #462 は残る。ChannelEntityService 全体や Note pack 全体、本家 full HTTP/PG、replica 遅延環境、親 #187 / #114 の完成はこの比較から主張しない。既存の Note 描画上限などの承認済み差異も変更しない。
+channel / clip stream #462 は既に実装・マージ済みで、この PR は既存の投稿・stream 経路を変更しない。#504 の mute create/delete・共有 cache writer・期限解除の狭い保存操作は PR #715 でマージ済み。残る mute 一覧は #504、5分 scheduler / 通常 worker からの期限解除は #513 が所有する。follow の変更・購読一覧 #503、検索・所有・favorite・注目の一覧と `packMany` #505、TL・利用者 featured #506 は別作業として残る。ChannelEntityService 全体や Note pack 全体、本家 full HTTP/PG、replica 遅延環境、親 #187 / #114 の完成はこの比較から主張しない。既存の Note 描画上限などの承認済み差異も変更しない。
