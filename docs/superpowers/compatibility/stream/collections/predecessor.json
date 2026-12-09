@@ -1,0 +1,149 @@
+{
+  "baseRevision": "c3e5797b6db251ffaefe60a6ae39bf39e5a88a68",
+  "scope": "#462 clip/channel stream and inventory changes against shared develop base. Exact historical projection only; no product compatibility claim.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "8bd5fbdbc29f4520089e4cc0f0e70bee43bce266100596b1dc96a5901b46bccf",
+      "currentSha256": "b3ecf23cf7881e0d2bf6c9da6f6b8a9cedca5742548678806f9bef50c37e840b",
+      "patches": [
+        {
+          "offset": 1475816,
+          "previous": "    {\"name\":\"clip\",\"scope\":\"getChannelConstructor\",\"line\":357,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:357\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/clip.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"clip\",\"scope\":\"getChannelConstructor\",\"line\":357,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:357\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/clip.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"},\n"
+        },
+        {
+          "offset": 1482681,
+          "previous": "    {\"name\":\"channel\",\"scope\":\"getChannelConstructor\",\"line\":361,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:361\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/channel.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"name\":\"channel\",\"scope\":\"getChannelConstructor\",\"line\":361,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:361\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/channel.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "4be1a03018248b1893d4dace73e95987c40b550c214a59d82f236ed4c8d56e89",
+      "currentSha256": "65213d7a1cfb49b85e80091ff614cac6290fc425d5132944cb5c4d8a11563453",
+      "patches": [
+        {
+          "offset": 1529729,
+          "previous": "| clip | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L357) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/clip.ts) | — |\n",
+          "insert": "| clip | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L357) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/clip.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `e1dfd799a8010511d13b6c5ad1f92c55c3c5a775` |\n"
+        },
+        {
+          "offset": 1536166,
+          "previous": "| channel | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L361) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/channel.ts) | — |\n",
+          "insert": "| channel | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L361) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/channel.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `e1dfd799a8010511d13b6c5ad1f92c55c3c5a775` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "ddb2e61d8497bc2198ff3bc0c65c0e4daf91469a4d58f15992369e5ee5293fb7",
+      "currentSha256": "c9a1380644e6084d655e1036daedc11abbf0ef097f5934bb0c57c97efbf0e3ee",
+      "patches": [
+        {
+          "offset": 401466,
+          "previous": "",
+          "insert": "    \"stream-channel:packages/backend/src/server/api/stream/Connection.ts:357\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/stream/collections.ts\",\n        \"packages/backend-next/src/modules/stream/registry.ts\",\n        \"packages/backend-next/src/modules/stream/channel.ts\",\n        \"packages/backend-next/src/modules/stream/policy.ts\",\n        \"packages/backend-next/src/platform/database/streaming.ts\",\n        \"packages/backend-next/src/platform/streaming-server.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/stream/collections.test.ts\",\n        \"packages/backend-next/test/integration/collection-streams.test.ts\",\n        \"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\n        \"docs/superpowers/compatibility/stream/collections/source-cases.json\",\n        \"docs/superpowers/compatibility/stream/collections/README.md\"\n      ],\n      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"\n    },\n    \"stream-channel:packages/backend/src/server/api/stream/Connection.ts:361\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/stream/collections.ts\",\n        \"packages/backend-next/src/modules/stream/registry.ts\",\n        \"packages/backend-next/src/modules/stream/channel.ts\",\n        \"packages/backend-next/src/modules/stream/policy.ts\",\n        \"packages/backend-next/src/platform/database/streaming.ts\",\n        \"packages/backend-next/src/platform/streaming-server.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/stream/collections.test.ts\",\n        \"packages/backend-next/test/integration/collection-streams.test.ts\",\n        \"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\n        \"docs/superpowers/compatibility/stream/collections/source-cases.json\",\n        \"docs/superpowers/compatibility/stream/collections/README.md\"\n      ],\n      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/channel.ts": {
+      "previousSha256": "7dc47af4ccd14e17581a52c3579c4dd5c298c97eca9ac8f81d1ab2825fd9c02d",
+      "currentSha256": "99e70ea1014c5c816e715164aebbf5117e6fe0cf5286bd1b6cfc1338004c7057",
+      "patches": [
+        {
+          "offset": 784,
+          "previous": "",
+          "insert": "\tclip?(id: string): Promise<{ userId: string; isPublic: boolean } | null>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/policy.ts": {
+      "previousSha256": "ac37ad9d102546d39a4dfdbaea593dd2d6837488d8ec4dd2a965289195284162",
+      "currentSha256": "162600604dc909c5e2effc914631eeaf6c5e81dd6f48dcdc0e766faaa959248c",
+      "patches": [
+        {
+          "offset": 2168,
+          "previous": "export function noteMuted(note: StreamNote, facts: StreamFacts): boolean {\n",
+          "insert": "export function noteMuted(note: StreamNote, facts: StreamFacts, directlyViewedChannel?: string): boolean {\n"
+        },
+        {
+          "offset": 2601,
+          "previous": "\t\t|| [note.channelId, note.renote?.channelId].some(id => id != null && facts.mutedChannels.has(id));\n",
+          "insert": "\t\t|| [note.channelId, note.renote?.channelId].some(id => id != null && id !== directlyViewedChannel && facts.mutedChannels.has(id));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/stream/registry.ts": {
+      "previousSha256": "fd45aec2d4eea790edaf6b4de19e598d37339a360536dcf68dbaa10af2297676",
+      "currentSha256": "943141e1c9b05bee965bcff9ab59f33ceb3f7f48d43ae808cd836b36ae4ab2bf",
+      "patches": [
+        {
+          "offset": 182,
+          "previous": "",
+          "insert": "import { createClipChannel, createChannelChannel } from './collections.js';\n"
+        },
+        {
+          "offset": 1051,
+          "previous": "",
+          "insert": "\t\t['clip', createClipChannel(ports)],\n\t\t['channel', createChannelChannel(ports)],\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/streaming.ts": {
+      "previousSha256": "cfb27ad228ca9cac983161ca359042eba0de62289a8694089d01c3f471852392",
+      "currentSha256": "fadbf5e14cf9c4a9ac321d06b304ad6b2f6ada5ae812eb7dbfb447ce4a914926",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAntenna, MiClip, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 2137,
+          "previous": "",
+          "insert": "\t\tclip: (id: string) => manager.getRepository(MiClip).findOne({ where: { id }, select: { userId: true, isPublic: true } }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/streaming-server.ts": {
+      "previousSha256": "b12ed2d84017d22fe7bb9ec9792b74a56381d2333e125f4f0aeba79ce38020a8",
+      "currentSha256": "40e3b59624efda250174da4b49001d73ce63857db572b81bc440badb8a13194f",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { DiagnosticError } from './diagnostic-error.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 323,
+          "previous": "",
+          "insert": "import { DiagnosticError } from './diagnostic-error.js';\n"
+        },
+        {
+          "offset": 913,
+          "previous": "",
+          "insert": "\tclip?: StreamPorts['clip'];\n"
+        },
+        {
+          "offset": 3136,
+          "previous": " socket.off('error', onSocketError); socket.off('close', releaseSocket); \n};\n",
+          "insert": "\t\t\tsocket.off('error', onSocketError); socket.off('close', releaseSocket);\n\t\t};\n"
+        },
+        {
+          "offset": 5016,
+          "previous": "\t\t\t\t\tselection: options.ports.selection, reversiGame: options.ports.reversiGame,\n",
+          "insert": "\t\t\t\t\tclip: options.ports.clip, selection: options.ports.selection, reversiGame: options.ports.reversiGame,\n"
+        },
+        {
+          "offset": 6151,
+          "previous": " facts = value; \n}).finally(() => {\n refreshing = false; \n}));\n",
+          "insert": "\t\t\t\t\t\t\tfacts = value;\n\t\t\t\t\t\t}).finally(() => {\n\t\t\t\t\t\t\trefreshing = false;\n\t\t\t\t\t\t}));\n"
+        },
+        {
+          "offset": 7018,
+          "previous": " session.lastPong = Date.now(); \n});\n",
+          "insert": "\t\t\t\t\tsession.lastPong = Date.now();\n\t\t\t\t});\n"
+        }
+      ]
+    }
+  }
+}

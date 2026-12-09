@@ -1,0 +1,17 @@
+{
+  "baseRevision": "9319f2437060f8dca8e4eff2984785e3a79eb4be",
+  "scope": "Preserve pre-review streaming reader bytes while retaining the existing selection import prefix.",
+  "files": {
+    "packages/backend-next/src/platform/database/streaming.ts": {
+      "previousSha256": "fadbf5e14cf9c4a9ac321d06b304ad6b2f6ada5ae812eb7dbfb447ce4a914926",
+      "currentSha256": "1006eae6f5a43212f329b561a1e8dc24f1857593a42a2fe9e07ed391d5bb4427",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { MiAntenna, MiClip, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiClip, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';\n"
+        }
+      ]
+    }
+  }
+}

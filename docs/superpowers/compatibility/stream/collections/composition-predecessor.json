@@ -1,0 +1,22 @@
+{
+  "baseRevision": "ff77dc39b335b54f057b5bd4c47381ee9a000f38",
+  "scope": "Preserve the pre-composition contract assertions while first selecting this PR component from independently merged inventory inputs. Unknown drift still fails the unchanged raw-input assertions.",
+  "files": {
+    "scripts/collection-streams-contract.test.mjs": {
+      "previousSha256": "7ec8b04e4fe7e96d2512655756efe8c61bddea6367f8bcd1ff00778641f01a31",
+      "currentSha256": "c07b430e2e50a18a1f5cae0ed7e97fc0633447e7dc925c51a51f1550883dd11f",
+      "patches": [
+        {
+          "offset": 569,
+          "previous": "",
+          "insert": "\tconst cumulative = JSON.parse(read('docs/superpowers/compatibility/stream/collections/cumulative-predecessor.json'));\n"
+        },
+        {
+          "offset": 985,
+          "previous": "\t\t\tassert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);\n",
+          "insert": "\t\t\tconst component = cumulative.files[path];\n\t\t\tconst measured = component ? projectParallelInput(path, bytes, component.currentSha256) : bytes;\n\t\t\tif (component) {\n\t\t\t\tassert.equal(sha(measured), component.currentSha256, path);\n\t\t\t}\n\t\t\tassert.equal(sha(projectParallelInput(path, measured, binding.previousSha256)), binding.previousSha256, path);\n"
+        }
+      ]
+    }
+  }
+}

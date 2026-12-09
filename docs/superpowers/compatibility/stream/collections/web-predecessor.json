@@ -1,0 +1,211 @@
+{
+  "baseRevision": "7bc3c2dded4af3c4556a5b597af9678e8ba829ab",
+  "scope": "Preserve pre-Web-review source, product, measured test and inventory inputs. Initial clip lookup is primary-only; queue ordering and null-only existing clip subscriptions retain their documented boundaries.",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "b3ecf23cf7881e0d2bf6c9da6f6b8a9cedca5742548678806f9bef50c37e840b",
+      "currentSha256": "35f2039ece7dfd36315099462a165febbe75d075f8b59f2cd8bd9431a5769112",
+      "patches": [
+        {
+          "offset": 1475816,
+          "previous": "    {\"name\":\"clip\",\"scope\":\"getChannelConstructor\",\"line\":357,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:357\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/clip.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"},\n",
+          "insert": "    {\"name\":\"clip\",\"scope\":\"getChannelConstructor\",\"line\":357,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:357\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/clip.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"b815f894b0d7e14ab6c395f1fe44a9135007c2d6\"},\n"
+        },
+        {
+          "offset": 1483103,
+          "previous": "    {\"name\":\"channel\",\"scope\":\"getChannelConstructor\",\"line\":361,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:361\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/channel.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"},\n",
+          "insert": "    {\"name\":\"channel\",\"scope\":\"getChannelConstructor\",\"line\":361,\"id\":\"stream-channel:packages/backend/src/server/api/stream/Connection.ts:361\",\"source\":\"packages/backend/src/server/api/stream/Connection.ts\",\"references\":[\"packages/backend/src/server/api/stream/channels/channel.ts\"],\"kind\":\"stream-channel\",\"domain\":\"stream\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/stream/collections.ts\",\"packages/backend-next/src/modules/stream/registry.ts\",\"packages/backend-next/src/modules/stream/channel.ts\",\"packages/backend-next/src/modules/stream/policy.ts\",\"packages/backend-next/src/platform/database/streaming.ts\",\"packages/backend-next/src/platform/streaming-server.ts\"],\"verification\":[\"packages/backend-next/test/unit/stream/collections.test.ts\",\"packages/backend-next/test/integration/collection-streams.test.ts\",\"docs/superpowers/compatibility/stream/collections/upstream-probe.mjs\",\"docs/superpowers/compatibility/stream/collections/source-cases.json\",\"docs/superpowers/compatibility/stream/collections/README.md\"],\"note\":\"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\"evidenceRevision\":\"b815f894b0d7e14ab6c395f1fe44a9135007c2d6\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "65213d7a1cfb49b85e80091ff614cac6290fc425d5132944cb5c4d8a11563453",
+      "currentSha256": "3f6806c45d800258dbc3b616ba42e18c3732e00aac18e60289d8aab18e484eb7",
+      "patches": [
+        {
+          "offset": 1529729,
+          "previous": "| clip | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L357) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/clip.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `e1dfd799a8010511d13b6c5ad1f92c55c3c5a775` |\n",
+          "insert": "| clip | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L357) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/clip.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `b815f894b0d7e14ab6c395f1fe44a9135007c2d6` |\n"
+        },
+        {
+          "offset": 1536166,
+          "previous": "| channel | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L361) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/channel.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `e1dfd799a8010511d13b6c5ad1f92c55c3c5a775` |\n",
+          "insert": "| channel | [WebSocket接続・購読・状態変更](README.md#domain-stream) / [#189](https://github.com/tiramiss-community/tiramiss/issues/189) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/Connection.ts#L361) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/channel.ts) | [collections.ts](../../../../packages/backend-next/src/modules/stream/collections.ts) / [registry.ts](../../../../packages/backend-next/src/modules/stream/registry.ts) / [channel.ts](../../../../packages/backend-next/src/modules/stream/channel.ts) / [policy.ts](../../../../packages/backend-next/src/modules/stream/policy.ts) / [streaming.ts](../../../../packages/backend-next/src/platform/database/streaming.ts) / [streaming-server.ts](../../../../packages/backend-next/src/platform/streaming-server.ts) / [collections.test.ts](../../../../packages/backend-next/test/unit/stream/collections.test.ts) / [collection-streams.test.ts](../../../../packages/backend-next/test/integration/collection-streams.test.ts) / [upstream-probe.mjs](../../../../docs/superpowers/compatibility/stream/collections/upstream-probe.mjs) / [source-cases.json](../../../../docs/superpowers/compatibility/stream/collections/source-cases.json) / [README.md](../../../../docs/superpowers/compatibility/stream/collections/README.md) / 証跡参照revision: `b815f894b0d7e14ab6c395f1fe44a9135007c2d6` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "c9a1380644e6084d655e1036daedc11abbf0ef097f5934bb0c57c97efbf0e3ee",
+      "currentSha256": "e370a56d1e28d0d3a7c3ac4153c9b5cee3f728af32db35f90a82307f7e006faa",
+      "patches": [
+        {
+          "offset": 402408,
+          "previous": "      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"\n",
+          "insert": "      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"b815f894b0d7e14ab6c395f1fe44a9135007c2d6\"\n"
+        },
+        {
+          "offset": 404524,
+          "previous": "      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 8 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"e1dfd799a8010511d13b6c5ad1f92c55c3c5a775\"\n",
+          "insert": "      \"note\": \"#462: clip/channel consumers are connected to the normal WebSocket registry. Fixed upstream 8e07cf085adf7009583d234a208e30436f020e26: 9 clip and 37 channel source-method cases cover init/ownership/null events, channel ID, mute/block/visibility/hiding/myReaction. Actual HTTP clip updates/deletion and note creation run through PG, separate pubsub Redis and WebSocket; leading/3-second trailing notifications, deletion cancellation and disconnect are verified. An additional fixed-source lifecycle traces in-flight reaction completion after dispose. Initial clip access reads primary; the PG test injects replication routing and verifies master selection plus post-update denial, not physical standby lag. Existing public-to-private subscriptions retain null-only events as pinned upstream, and processed disconnect suppresses later sends; receive-time cancellation is not promised. Source DI/repository/reaction/clock/transport are explicit doubles; this is not full upstream HTTP/PG. clip membership/favorites/read APIs, other channels and parents #187/#189/#114 remain separate.\",\n      \"evidenceRevision\": \"b815f894b0d7e14ab6c395f1fe44a9135007c2d6\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/stream/collections/README.md": {
+      "previousSha256": "bba570f27e3755d548c76136ca2d5e7dc11ce2a4aea58cc61dd7f971c55518d1",
+      "currentSha256": "a630698813dc9bebe72d0d007e5138437c75988ba029f398e468aa086d89b299",
+      "patches": [
+        {
+          "offset": 221,
+          "previous": "`clip` は購読開始時に存在・公開・所有者を確認し、`clipStream:<id>` の updated/deleted だけを null body で送る。公開から非公開への更新後に既存購読を取り消す再判定は、本家同様に追加しない。channel は文字列 channelId を購読し、存在確認や follow は要求しない。非文字列・欠落 channelId は本家の void init と同じく connected を返すが配信しない。clip の不正入力・不存在・非所有 private は接続応答を返さない。\n",
+          "insert": "`clip` は購読開始時に存在・公開・所有者を確認し、`clipStream:<id>` の updated/deleted だけを null body で送る。private 状態での新規購読は非所有者・匿名を拒否する。公開中に購読済みの接続には、非公開化後も更新・削除の null 通知だけが購読解除まで届く。この初期判定の契約は固定本家 [ClipChannel.init/onEvent](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/clip.ts#L30) に従い、公開状態のイベントごとの再判定を追加しない。channel は文字列 channelId を購読し、存在確認や follow は要求しない。非文字列・欠落 channelId は本家の void init と同じく connected を返すが配信しない。clip の不正入力・不存在・非所有 private は接続応答を返さない。\n"
+        },
+        {
+          "offset": 1141,
+          "previous": "channel の note は ID、可視性、mute/block、ログイン要求と本文 hiding を確認し、pure renote の myReaction を受信者ごとに付ける。直接閲覧している channel 自体の mute は無視し、renote 先の別 channel mute は維持する。snapshot を複製し、切断・同 ID 置換・socket close 後の開始済み非同期処理は送信しない。既存の10秒関係更新と本文 hiding 用 following 読取を利用する。\n",
+          "insert": "channel の note は ID、可視性、mute/block、ログイン要求と本文 hiding を確認し、pure renote の myReaction を受信者ごとに付ける。直接閲覧している channel 自体の mute は無視し、renote 先の別 channel mute は維持する。snapshot を複製し、処理済みの購読解除・同 ID 置換または socket close 後は送信しない。通常 adapter は frame と publication を同じキューで処理するため、反応取得の待機中に届いた解除 frame は先行 publication の完了後に処理され、その前の note は届き得る。受信時の即時取消は保証しない。本家 [ChannelChannel.dispose](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channels/channel.ts#L108) は listener を外すだけで、[Channel.send](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/stream/channel.ts#L134) も購読状態を再確認しない。固定 source では処理中の reaction が dispose 後に完了して1 noteを送ることを追加観測し、既存の新実装の送信 guard は処理済み解除後の送信を防ぐことを unit test で確認する。既存の10秒関係更新と本文 hiding 用 following 読取を利用する。\n"
+        },
+        {
+          "offset": 2514,
+          "previous": "`upstream-probe.mjs` は指定 repository の固定 Git blob を取得して channel/clip、本家の共通可視性・mute・hiding メソッドを実行する。`source-cases.json` の37 channel / 8 clip 入出力を unit test に渡す。Nest/Repository、clock、reaction lookup、transport は明示 double。channel の connected 可否は本家 Connection の `initResult !== false` に従い、listener の有無とは区別する。本家 full HTTP/PG/Redis server の起動比較ではない。\n",
+          "insert": "`upstream-probe.mjs` は指定 repository の固定 Git blob を取得して channel/clip、本家の共通可視性・mute・hiding メソッドを実行する。`source-cases.json` の37 channel / 9 clip 入出力と pending reaction の1 lifecycle 観測を unit test に渡す。Nest/Repository、clock、reaction lookup、transport は明示 double。channel の connected 可否は本家 Connection の `initResult !== false` に従い、listener の有無とは区別する。本家 full HTTP/PG/Redis server の起動比較ではない。\n"
+        },
+        {
+          "offset": 3348,
+          "previous": "実依存の2 test は専用 PostgreSQL 18・main Redis 8・別 pubsub Redis 8 と listening HTTP/WebSocket を使用する。通常 clips/update/delete を private 所有者/他者/匿名と public 購読で観測し、先頭即時・3秒静穏後末尾通知と削除時取消、null body、切断後非配信を確認する。通常 notes/create から別 ID への非配信、guest/認証済み配信、保存済み反応の myReaction、保存済み author mute と切断を確認する。本家 source の null event と channel note の選択した公開フィールドも照合する。反応 row はテスト準備で保存し、reaction API の完了を主張しない。正確な timer 境界は既存 #461 の source timer4/unit test を併用する。\n",
+          "insert": "実依存の3 test は専用 PostgreSQL 18・main Redis 8・別 pubsub Redis 8 と listening HTTP/WebSocket を使用する。通常 clips/update/delete を private 所有者/他者/匿名と public 購読で観測し、先頭即時・3秒静穏後末尾通知と削除時取消、null body、切断後非配信を確認する。通常 notes/create から別 ID への非配信、guest/認証済み配信、保存済み反応の myReaction、保存済み author mute と切断を確認する。本家 source の null event と channel note の選択した公開フィールドも照合する。反応 row はテスト準備で保存し、reaction API の完了を主張しない。公開から非公開への更新後、既存購読には null の updated/deleted が届き、新規匿名購読は拒否されることも確認する。正確な timer 境界は既存 #461 の source timer4/unit test を併用する。\n\n初期 clip 判定だけは既存 `readFromPrimary` を使い、replica の古い公開状態から新規購読を許可しない。本家の既定 repository SELECT と比較した読取鮮度の限定した強化であり、接続後の再判定や他の streaming read のルーティングは変えない。実 PG test では public→private を保存してから replication flag を明示注入し、primary query runner を選択して新規購読を拒否することを確認する。実 standby 遅延の再測定ではない。\n"
+        },
+        {
+          "offset": 5563,
+          "previous": "",
+          "insert": "\nWeb レビュー追補: 初回 source45/近傍468/実依存2の記録は上記の実行時点の履歴。追加 source は public→private と dispose 中 reaction、追加 unit を含む collection48、実依存3 が PASS。primary test は修正前に slave runner を選ぶ RED を確認し、初期 clip 読取だけ変更して GREEN とした。既存選択streamの import prefix を壊した初回 CI shard3 は、並びを保持する修正後に PASS。CodeRabbit の3指摘を本家の契約・キュー境界と照合し、共通 adapter の順序は維持した。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/stream/collections/source-cases.json": {
+      "previousSha256": "643947d275171dcc872d784c84abc11a562dfaf03172a1345dc6e11fbc085f60",
+      "currentSha256": "1ac1b02e42ba80c124f44d92e0375a0588a1f300e62ea1727bd004ede26e80b8",
+      "patches": [
+        {
+          "offset": 84979,
+          "previous": "",
+          "insert": "      \"id\": \"public-to-private\",\n      \"userId\": null,\n      \"row\": {\n        \"isPublic\": true,\n        \"userId\": \"owner\"\n      },\n      \"params\": {\n        \"clipId\": \"clip\"\n      },\n      \"afterInit\": {\n        \"isPublic\": false\n      },\n      \"accepted\": true,\n      \"sent\": [\n        {\n          \"type\": \"channel\",\n          \"body\": {\n            \"id\": \"channel-id\",\n            \"type\": \"updated\",\n            \"body\": null\n          }\n        },\n        {\n          \"type\": \"channel\",\n          \"body\": {\n            \"id\": \"channel-id\",\n            \"type\": \"deleted\",\n            \"body\": null\n          }\n        }\n      ]\n    },\n    {\n"
+        },
+        {
+          "offset": 87843,
+          "previous": "  ]\n",
+          "insert": "  ],\n  \"lifecycle\": {\n    \"pendingReactionAfterDispose\": [\n      {\n        \"type\": \"channel\",\n        \"body\": {\n          \"id\": \"channel-id\",\n          \"type\": \"note\",\n          \"body\": {\n            \"id\": \"note\",\n            \"userId\": \"author\",\n            \"user\": {\n              \"id\": \"author\",\n              \"host\": null,\n              \"requireSigninToViewContents\": false,\n              \"makeNotesHiddenBefore\": null\n            },\n            \"createdAt\": \"2026-11-06T23:59:00.000Z\",\n            \"text\": null,\n            \"cw\": null,\n            \"visibility\": \"public\",\n            \"channelId\": \"channel\",\n            \"replyId\": null,\n            \"reply\": null,\n            \"renoteId\": \"r\",\n            \"renote\": {\n              \"id\": \"r\",\n              \"userId\": \"author\",\n              \"user\": {\n                \"id\": \"author\",\n                \"host\": null,\n                \"requireSigninToViewContents\": false,\n                \"makeNotesHiddenBefore\": null\n              },\n              \"createdAt\": \"2026-11-06T23:59:00.000Z\",\n              \"text\": \"text\",\n              \"cw\": null,\n              \"visibility\": \"public\",\n              \"channelId\": \"channel\",\n              \"replyId\": null,\n              \"reply\": null,\n              \"renoteId\": null,\n              \"renote\": null,\n              \"poll\": null,\n              \"fileIds\": [],\n              \"files\": [],\n              \"reactions\": {\n                \"like\": 1\n              },\n              \"myReaction\": \":own:\"\n            },\n            \"poll\": null,\n            \"fileIds\": [],\n            \"files\": [],\n            \"reactions\": {}\n          }\n        }\n      }\n    ]\n  }\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/stream/collections/upstream-probe.mjs": {
+      "previousSha256": "1e825319ff49e20207648f99015cefc9d3156fc5fb7ba6e97b39226333fb6ca4",
+      "currentSha256": "2abd59c6606482f07073adcddc7a2cf3da1033225f36cecd6fd8c7472b8bf0de",
+      "patches": [
+        {
+          "offset": 9986,
+          "previous": "for (const [id, user, row, params] of [\n",
+          "insert": "for (const [id, user, row, params, afterInit] of [\n"
+        },
+        {
+          "offset": 10119,
+          "previous": "",
+          "insert": "\t['public-to-private', null, { isPublic: true, userId: 'owner' }, { clipId: 'clip' }, { isPublic: false }],\n"
+        },
+        {
+          "offset": 10924,
+          "previous": "",
+          "insert": "\tconst initialRow = copy(row);\n"
+        },
+        {
+          "offset": 10996,
+          "previous": "",
+          "insert": "\tif (afterInit)\n\t\tObject.assign(row, afterInit);\n"
+        },
+        {
+          "offset": 11248,
+          "previous": "\tclips.push({ id, userId: user?.id ?? null, row, params, accepted, sent });\n",
+          "insert": "\tclips.push({ id, userId: user?.id ?? null, row: initialRow, params, ...(afterInit ? { afterInit } : {}), accepted, sent });\n"
+        },
+        {
+          "offset": 11375,
+          "previous": "const output = { upstream: sha, blobs: Object.fromEntries([...blobs].map(([file, { blob }]) => [file, blob])), observations: observed, clips };\n",
+          "insert": "const pendingSource = connection(facts());\nlet finishReaction;\nlet markReactionStarted;\nconst reactionStarted = new Promise(resolve => { markReactionStarted = resolve; });\npendingSource.entity.populateMyReaction = () => {\n\tmarkReactionStarted();\n\treturn new Promise(resolve => { finishReaction = resolve; });\n};\nconst pendingChannel = new Collection({ id: 'channel-id', connection: pendingSource.c }, pendingSource.entity, pendingSource.hiding);\nawait pendingChannel.init({ channelId: 'channel' });\nconst publishing = pendingChannel.onNote(note({ text: null, renoteId: 'r', renote: note({ id: 'r', reactions: { like: 1 } }) }));\nawait reactionStarted;\npendingChannel.dispose();\nfinishReaction(':own:');\nawait publishing;\nconst lifecycle = { pendingReactionAfterDispose: pendingSource.sent };\nconst output = { upstream: sha, blobs: Object.fromEntries([...blobs].map(([file, { blob }]) => [file, blob])), observations: observed, clips, lifecycle };\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/streaming.ts": {
+      "previousSha256": "1006eae6f5a43212f329b561a1e8dc24f1857593a42a2fe9e07ed391d5bb4427",
+      "currentSha256": "c88b349174fad9074aefc4c37c1c297d7b9fec5f19bbf0c4f74de499ec1bb66d",
+      "patches": [
+        {
+          "offset": 410,
+          "previous": "",
+          "insert": "import { readFromPrimary } from './primary-read.js';\n"
+        },
+        {
+          "offset": 2190,
+          "previous": "\t\tclip: (id: string) => manager.getRepository(MiClip).findOne({ where: { id }, select: { userId: true, isPublic: true } }),\n",
+          "insert": "\t\tclip: (id: string) => readFromPrimary(manager.dataSource, primary => primary.getRepository(MiClip).findOne({ where: { id }, select: { userId: true, isPublic: true } })),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/collection-streams.test.ts": {
+      "previousSha256": "fa6d26c3a7d903684a48ac079b5483d2da9c689380c35b1e97c699807f146620",
+      "currentSha256": "7c468de63e38f1566678b8d6a4df94063e087d0d956e90af93f5536e222e7959",
+      "patches": [
+        {
+          "offset": 6670,
+          "previous": "\tawait call('clips/update', { clipId: 'public' });\n",
+          "insert": "\tawait call('clips/update', { clipId: 'public', isPublic: false });\n"
+        },
+        {
+          "offset": 6873,
+          "previous": "",
+          "insert": "\tguest.send('connect', { id: 'new-private', channel: 'clip', params: { clipId: 'public' }, pong: true });\n\tawait guest.fence();\n\texpect(guest.messages).not.toContainEqual({ type: 'connected', body: { id: 'new-private' } });\n"
+        },
+        {
+          "offset": 9658,
+          "previous": "",
+          "insert": "\ntest('the initial clip privacy gate selects the primary after a public-to-private update', async () => {\n\tawait resources.dataSource.getRepository(MiClip).insert({ id: 'privacy-gate', name: 'gate', userId: 'owner', isPublic: true });\n\tconst viewer = await client('viewer');\n\tawait resources.dataSource.getRepository(MiClip).update('privacy-gate', { isPublic: false });\n\tconst driver = resources.dataSource.driver;\n\tconst replicated = driver.isReplicated;\n\tconst runners = vi.spyOn(resources.dataSource, 'createQueryRunner');\n\ttry {\n\t\tdriver.isReplicated = true;\n\t\tviewer.send('connect', { id: 'gate', channel: 'clip', params: { clipId: 'privacy-gate' }, pong: true });\n\t\tawait viewer.fence();\n\t\texpect(runners).toHaveBeenCalledWith('master');\n\t\texpect(viewer.messages).not.toContainEqual({ type: 'connected', body: { id: 'gate' } });\n\t} finally {\n\t\tdriver.isReplicated = replicated;\n\t\trunners.mockRestore();\n\t}\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/stream/collections.test.ts": {
+      "previousSha256": "a79a1ebe722080020167485fc729eac23a7550b5cf82ff3f907874d6ff20a509",
+      "currentSha256": "97fb2d402ece0403afe4aa2d6010248b9d685e095554268199c0184f6ec1d180",
+      "patches": [
+        {
+          "offset": 2184,
+          "previous": "",
+          "insert": "\t\tlet row = record.row;\n"
+        },
+        {
+          "offset": 2417,
+          "previous": "\t\t\tclip: async (id: string) => id === 'clip' ? record.row : null,\n",
+          "insert": "\t\t\tclip: async (id: string) => id === 'clip' ? row : null,\n"
+        },
+        {
+          "offset": 2707,
+          "previous": "",
+          "insert": "\t\trow = record.afterInit ? { ...row, ...record.afterInit } : row;\n"
+        },
+        {
+          "offset": 4022,
+          "previous": "",
+          "insert": "\ntest('a processed channel disconnect suppresses an already-started reaction lookup', async () => {\n\texpect(corpus.lifecycle.pendingReactionAfterDispose).toHaveLength(1);\n\tconst sent: unknown[] = [];\n\tlet started!: () => void;\n\tlet finish!: (reaction: string) => void;\n\tconst waiting = new Promise<void>(resolve => {\n\t\tstarted = resolve;\n\t});\n\tconst stream = createStreamConnection({\n\t\tfacts: () => emptyStreamFacts('viewer'), now: () => 0, send: value => sent.push(value), repack: async () => null,\n\t\treaction: () => {\n\t\t\tstarted();\n\t\t\treturn new Promise(resolve => {\n\t\t\t\tfinish = resolve;\n\t\t\t});\n\t\t},\n\t});\n\tawait stream.receive({ type: 'connect', body: { id: 'x', channel: 'channel', params: { channelId: 'channel' } } });\n\tconst payload = corpus.lifecycle.pendingReactionAfterDispose[0].body.body;\n\tconst publishing = stream.publish({ channel: 'notesStream', message: payload });\n\tawait waiting;\n\tawait stream.receive({ type: 'disconnect', body: { id: 'x' } });\n\tfinish(':own:');\n\tawait publishing;\n\tawait stream.publish({ channel: 'notesStream', message: payload });\n\texpect(sent).toEqual([]);\n\tstream.dispose();\n});\n"
+        }
+      ]
+    },
+    "scripts/collection-streams-contract.test.mjs": {
+      "previousSha256": "971a2745222a19d7775deefb702e8ad165eccd6a6e7394e4eb8907ab6bbaf864",
+      "currentSha256": "7ec8b04e4fe7e96d2512655756efe8c61bddea6367f8bcd1ff00778641f01a31",
+      "patches": [
+        {
+          "offset": 569,
+          "previous": "\tconst record = JSON.parse(read('docs/superpowers/compatibility/stream/collections/predecessor.json'));\n\tfor (const [path, binding] of Object.entries(record.files)) {\n\t\tconst bytes = read(path);\n\t\tassert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);\n\t\tconst drift = Buffer.concat([bytes, Buffer.from('DRIFT')]);\n\t\tassert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift, path);\n",
+          "insert": "\tconst records = ['predecessor', 'review-predecessor', 'web-predecessor'].map(name => JSON.parse(read(`docs/superpowers/compatibility/stream/collections/${name}.json`)));\n\tfor (const record of records) {\n\t\tfor (const [path, binding] of Object.entries(record.files)) {\n\t\t\tconst bytes = read(path);\n\t\t\tassert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);\n\t\t\tconst drift = Buffer.concat([bytes, Buffer.from('DRIFT')]);\n\t\t\tassert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift, path);\n\t\t}\n"
+        }
+      ]
+    }
+  }
+}

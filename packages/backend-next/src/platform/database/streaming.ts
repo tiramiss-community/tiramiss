@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiClip, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { EntityNotFoundError, type EntityManager } from 'typeorm';
+import { readFromPrimary } from './primary-read.js';
 import { settleAll } from '../settle-all.js';
 import { emptyStreamFacts } from '../../modules/stream/public.js';
 import { readNotePlan, renderNote } from '../../modules/note/public.js';
@@ -32,6 +33,7 @@ export function createStreamingReader(manager: EntityManager, redis: Redis, logg
 				tokenPermissions: caller.credential.native ? undefined : [...caller.credential.permissions],
 			};
 		},
+		clip: (id: string) => readFromPrimary(manager.dataSource, primary => primary.getRepository(MiClip).findOne({ where: { id }, select: { userId: true, isPublic: true } })),
 		selection: {
 			ownsList: (id: string, userId: string) => manager.getRepository(MiUserList).existsBy({ id, userId }),
 			async listMemberships(id: string) {

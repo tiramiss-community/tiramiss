@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { DiagnosticError } from './diagnostic-error.js';
 import { Redis } from 'ioredis';
 import { WebSocket, WebSocketServer } from 'ws';
 import { AuthenticationFailed } from '../modules/access/public.js';
 import { createStreamConnection } from '../modules/stream/public.js';
+import { DiagnosticError } from './diagnostic-error.js';
 import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';
@@ -17,6 +17,7 @@ import type { QueueStatsReader } from '../modules/queue/public.js';
 
 export interface StreamingPorts {
 	reversiGame?: StreamPorts['reversiGame'];
+	clip?: StreamPorts['clip'];
 	selection?: StreamSelectionReader;
 	authenticate(token: string | null): Promise<{ userId: string; canReadAccount: boolean; isSuspended: boolean; tokenPermissions?: readonly string[] } | null>;
 	timelinePolicies(userId: string | null): Promise<{ ltlAvailable: boolean; gtlAvailable: boolean }>;
@@ -59,8 +60,8 @@ export async function openStreamingServer(server: Server, options: {
 		upgrading.add(socket);
 		const onSocketError = () => socket.destroy();
 		const releaseSocket = () => {
- socket.off('error', onSocketError); socket.off('close', releaseSocket); 
-};
+			socket.off('error', onSocketError); socket.off('close', releaseSocket);
+		};
 		// ws takes ownership only after asynchronous authentication and fact reads finish.
 		socket.on('error', onSocketError);
 		socket.once('close', releaseSocket);
@@ -117,7 +118,7 @@ export async function openStreamingServer(server: Server, options: {
 					}).catch(error => options.logger.error('streaming.event.failed', { error })));
 				};
 				const connection = createStreamConnection({
-					selection: options.ports.selection, reversiGame: options.ports.reversiGame,
+					clip: options.ports.clip, selection: options.ports.selection, reversiGame: options.ports.reversiGame,
 					repeat: (callback, milliseconds) => {
 						if (closed || draining) {
 							return () => {};
@@ -140,10 +141,10 @@ export async function openStreamingServer(server: Server, options: {
 					if (!closed && !draining && !refreshing) {
 						refreshing = true;
 						background(options.ports.readFacts(userId).then(value => {
- facts = value; 
-}).finally(() => {
- refreshing = false; 
-}));
+							facts = value;
+						}).finally(() => {
+							refreshing = false;
+						}));
 					}
 				}, 10000) : undefined;
 				const activity = userId ? setInterval(() => background(options.ports.touchActivity(userId)), 300000) : undefined;
@@ -171,8 +172,8 @@ export async function openStreamingServer(server: Server, options: {
 					enqueue(() => connection.receive(value));
 				});
 				ws.on('pong', () => {
- session.lastPong = Date.now(); 
-});
+					session.lastPong = Date.now();
+				});
 				ws.on('error', error => options.logger.error('streaming.socket.error', { error }));
 				ws.once('close', session.dispose);
 			});
