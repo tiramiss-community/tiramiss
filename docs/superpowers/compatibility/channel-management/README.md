@@ -18,8 +18,10 @@ Node.js 24.17.0、pnpm 12.9.1、専用 Compose `backend-next-502`（PG `55202` /
 
 - `pnpm --filter backend-next test test/unit/channel/management.test.ts`: **36 PASS**。本家の36入力について結果・保存を照合。
 - `pnpm --filter backend-next test:integration test/integration/channel-management.test.ts`: **42 PASS**。通常 composition と listening HTTP、実 token、PG、Redis を使い、34 corpus ケースと認証/scope・停止/移行・閲覧者分離・既存 follow/mute・cascade・migration/schema・保存後失敗・更新中削除・Role・本番 quota を検証。失敗注入の2 corpus ケースは単体で検証し、HTTP の件数には含めない。
-- `node --test scripts/channel-management-contract.test.mjs`: 本家 literal source 観測の再現。
-- `pnpm --filter backend-upstream sync:check` / `test`、`pnpm --filter backend-next... build` / `typecheck` と shipping は提出時に実行する。
+- `node --test scripts/channel-management-contract.test.mjs`: **9 PASS**。本家 literal source 観測の再現と、今回変更した8共有入力の厳密な predecessor 復元・未知改変拒否。
+- `pnpm --filter backend-upstream sync:check` / `test`（**5 PASS**）、`pnpm --filter backend-next... build` / `typecheck`、shipping の変更6ファイル lint・SPDX・locale safety は **PASS**。旧 backend の API 定義を変更しないため misskey-js 再生成は対象外。
+
+Role fixture の TypeORM JSON 型修正（insert → save）後は型検査と該当 Role テストを再実行し **1 PASS / 41 件は名前による選択対象外**。先行する全42件の実測とは分ける。`shared-predecessor.json` と `scripts/compatibility-inputs/channel-management.json` は、この変更の8共有入力を develop 基点の厳密なバイト列へ戻す既存方式の差分記録であり、過去の測定を現在の測定へ置き換えない。
 
 再現には Node と pnpm を上記版に固定し、README の専用依存起動手順に従う。並行時は `BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` を指定する。本家オブジェクトがある clone で source probe を実行し、`--check` を付けると記録済み観測と比較する。テストは通常 CI の unit / integration / `scripts/*-contract*.test.mjs` から検出される。
 
