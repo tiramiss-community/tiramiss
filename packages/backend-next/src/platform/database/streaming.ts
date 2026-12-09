@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { MiAntenna, MiClip, MiRole, MiUserList, MiUserListMembership, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiClip, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { EntityNotFoundError, type EntityManager } from 'typeorm';
 import { settleAll } from '../settle-all.js';
 import { emptyStreamFacts } from '../../modules/stream/public.js';
