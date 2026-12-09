@@ -1,0 +1,104 @@
+{
+  "baseRevision": "eb98018616",
+  "purpose": "Exact clip management additions; historical inputs remain historical evidence.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "currentSha256": "d1e5d21bef27c7b9563cb85338e82dd1f77ebf51db85c3bfe83c4e3504fa3caa",
+      "previousSha256": "d603a1fb1470135d64787aab433e7060345190fda486974794a7ba08c23013de",
+      "patches": [
+        {
+          "offset": 2267,
+          "previous": "",
+          "insert": "ClipManagementHttp } from './clip-management-http.js';\nimport { create"
+        },
+        {
+          "offset": 4449,
+          "previous": "",
+          "insert": "clipManagement = createClipManagementHttp(resources, config);\n\tconst "
+        },
+        {
+          "offset": 6564,
+          "previous": "",
+          "insert": ")\n\t\t.route('/', clipManagement.app"
+        },
+        {
+          "offset": 8895,
+          "previous": "",
+          "insert": "registerHttpAppWork(app, () => clipManagement.idle());\n\t"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app-work.ts": {
+      "currentSha256": "6d2fe5fe459f7f3d81d1a338854fab8bfe2b2b05ddb318d48772c2c8ee32715f",
+      "previousSha256": "9d6128f60bff705a4f97cdef2e31d50e6151edf522d8c9008902f70c17144e8e",
+      "patches": [
+        {
+          "offset": 168,
+          "previous": "",
+          "insert": "Array<"
+        },
+        {
+          "offset": 192,
+          "previous": "",
+          "insert": ">"
+        },
+        {
+          "offset": 282,
+          "previous": "",
+          "insert": "const callbacks = work.get(app) ?? [];\n\tcallbacks.push(idle);\n\t"
+        },
+        {
+          "offset": 359,
+          "previous": "id",
+          "insert": "ca"
+        },
+        {
+          "offset": 362,
+          "previous": "e",
+          "insert": "lbacks"
+        },
+        {
+          "offset": 524,
+          "previous": "",
+          "insert": "Promise.all(("
+        },
+        {
+          "offset": 550,
+          "previous": "",
+          "insert": " "
+        },
+        {
+          "offset": 552,
+          "previous": "",
+          "insert": "? [])"
+        },
+        {
+          "offset": 558,
+          "previous": "",
+          "insert": "map"
+        },
+        {
+          "offset": 562,
+          "previous": "",
+          "insert": "idle => idle())"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "currentSha256": "20a31475eb8f9a01ed3929a6c2765b7164d7db01f372e4375913c2026250e906",
+      "previousSha256": "3e6cd624834a00eae5b8917a98ca760fa74a3d8b41ca3a591b26d00630d820b0",
+      "patches": [
+        {
+          "offset": 1819,
+          "previous": "",
+          "insert": "', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show"
+        },
+        {
+          "offset": 5877,
+          "previous": "",
+          "insert": "'clips/create', 'clips/update', 'clips/delete', "
+        }
+      ]
+    }
+  }
+}

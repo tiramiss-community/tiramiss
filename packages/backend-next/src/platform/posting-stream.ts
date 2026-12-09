@@ -8,6 +8,7 @@ export function createPostingStream(redis: { publish(channel: string, value: str
 		await redis.publish(host, JSON.stringify({ channel, message }));
 	};
 	return {
+		clip: (clipId: string, type: 'updated' | 'deleted') => publish(`clipStream:${clipId}`, { type, body: null }),
 		reversiGame: (gameId: string, type: string, body: unknown) => publish(`reversiGameStream:${gameId}`, { type, body }),
 		reversi: (userId: string, type: string, body: unknown) => publish(`reversiStream:${userId}`, { type, body }),
 		antenna: (antennaId: string, note: Record<string, unknown>) => publish(`antennaStream:${antennaId}`, { type: 'note', body: note }),

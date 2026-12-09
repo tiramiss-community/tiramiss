@@ -1,0 +1,17 @@
+{
+  "baseRevision": "f71b2c9269",
+  "purpose": "Exact clip scoped changes; historical evidence stays historical.",
+  "files": {
+    "packages/backend-next/src/composition/http-app-work.ts": {
+      "currentSha256": "84a15972f303f1f70cc929e27500ac6a0701cbae8335397f9e6469e3fb847c29",
+      "previousSha256": "6d2fe5fe459f7f3d81d1a338854fab8bfe2b2b05ddb318d48772c2c8ee32715f",
+      "patches": [
+        {
+          "offset": 517,
+          "previous": "\tawait Promise.all((work.get(app) ?? []).map(idle => idle()));\n",
+          "insert": "\tconst results = await Promise.allSettled((work.get(app) ?? []).map(idle => Promise.resolve().then(idle)));\n\tconst failure = results.find(result => result.status === 'rejected');\n\tif (failure) {\n\t\tthrow failure.reason;\n\t}\n"
+        }
+      ]
+    }
+  }
+}

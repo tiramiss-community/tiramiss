@@ -1,0 +1,39 @@
+{
+  "baseRevision": "c92fb1f98d",
+  "purpose": "Exact clip scoped changes; historical evidence stays historical.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "currentSha256": "bd60dd3922a4d6f0aae61d577012124a8bbc1aa4367b506717e3b4ac3e650079",
+      "previousSha256": "d1e5d21bef27c7b9563cb85338e82dd1f77ebf51db85c3bfe83c4e3504fa3caa",
+      "patches": [
+        {
+          "offset": 8554,
+          "previous": "\tregisterHttpAppWork(app, async () => {\n\t\tawait Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);\n\t});\n",
+          "insert": "\tfor (const idle of [\n\t\t() => antennaManagement.idle(),\n\t\t() => registry.idle(),\n\t\t() => flash.idle(),\n\t\t() => folders.idle(),\n\t\t() => fileMutations.idle(),\n\t\t() => reversi.idle(),\n\t\t() => pages.idle(),\n\t\t() => announcements.idle(),\n\t\t() => avatarDecorationAdmin.idle(),\n\t\t() => adAdmin.idle(),\n\t\t() => adminInvites.idle(),\n\t\t() => ipLog.close(),\n\t]) {\n\t\tregisterHttpAppWork(app, idle);\n\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/posting-stream.ts": {
+      "currentSha256": "e4b56553f512293b92d44d62c7f95f410448f07836748a5d60b1b23fefb5de62",
+      "previousSha256": "30a832e13fd2b205cc219db9a82b1c481a017e647be2e2eeb5368d3a614ef23c",
+      "patches": [
+        {
+          "offset": 424,
+          "previous": "",
+          "insert": "\t\tclip: (clipId: string, type: 'updated' | 'deleted') => publish(`clipStream:${clipId}`, { type, body: null }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app-work.test.ts": {
+      "currentSha256": "4abffbb447184cfeb5089670d0d0a2264efccf67a5dee77128b6bc1e1312ccf6",
+      "previousSha256": "a305d07eb98a9af5813f5286816fa5a5f9379b3886ff92bd3bf0f0857cb48fc7",
+      "patches": [
+        {
+          "offset": 782,
+          "previous": "\tawait Promise.resolve();\n",
+          "insert": "\tawait new Promise(resolve => setImmediate(resolve));\n"
+        }
+      ]
+    }
+  }
+}

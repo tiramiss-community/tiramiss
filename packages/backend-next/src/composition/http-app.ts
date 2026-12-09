@@ -35,6 +35,7 @@ import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createRegistryHttp } from './registry-http.js';
+import { createClipManagementHttp } from './clip-management-http.js';
 import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createUserListsHttp } from './user-lists-http.js';
@@ -69,6 +70,7 @@ import type { HttpAccessLog } from '../http/access-log.js';
 
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {
 	const note = prepareNoteRoutes(resources, config);
+	const clipManagement = createClipManagementHttp(resources, config);
 	const antennaManagement = createAntennaManagementHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
@@ -101,6 +103,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', clipManagement.app)
 		.route('/', antennaManagement.app)
 		.route('/', createUserListsHttp(resources, config))
 		.route('/', createBubbleGameHttp(resources, config))
@@ -143,10 +146,24 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createAvatarImagesHttp(resources, config))
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
-	registerHttpAppWork(app, async () => {
-		await Promise.all([antennaManagement.idle(), registry.idle(), flash.idle(), folders.idle(), fileMutations.idle(), reversi.idle(), pages.idle(), announcements.idle(), avatarDecorationAdmin.idle(), adAdmin.idle(), adminInvites.idle(), ipLog.close()]);
-	});
+	for (const idle of [
+		() => antennaManagement.idle(),
+		() => registry.idle(),
+		() => flash.idle(),
+		() => folders.idle(),
+		() => fileMutations.idle(),
+		() => reversi.idle(),
+		() => pages.idle(),
+		() => announcements.idle(),
+		() => avatarDecorationAdmin.idle(),
+		() => adAdmin.idle(),
+		() => adminInvites.idle(),
+		() => ipLog.close(),
+	]) {
+		registerHttpAppWork(app, idle);
+	}
 	registerNoteRoutes(app, resources, note);
+	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));
 	registerHttpAppWork(app, gallery.idle);
 	if (queueApi) {

@@ -1,0 +1,276 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "now": 1700000000000,
+  "newId": "created",
+  "actorId": "alice",
+  "rows": [
+    {
+      "id": "clip",
+      "userId": "alice",
+      "name": "private",
+      "description": "before",
+      "isPublic": false,
+      "lastClippedAt": null
+    },
+    {
+      "id": "public",
+      "userId": "bob",
+      "name": "public",
+      "description": null,
+      "isPublic": true,
+      "lastClippedAt": "2023-01-01T00:00:00.000Z"
+    }
+  ],
+  "cases": [
+    {
+      "id": "create-defaults",
+      "operation": "create",
+      "input": {
+        "name": "clip"
+      }
+    },
+    {
+      "id": "create-public",
+      "operation": "create",
+      "input": {
+        "name": "clip",
+        "isPublic": true,
+        "description": "text"
+      }
+    },
+    {
+      "id": "create-empty-description",
+      "operation": "create",
+      "input": {
+        "name": "clip",
+        "description": ""
+      }
+    },
+    {
+      "id": "create-limit",
+      "operation": "create",
+      "input": {
+        "name": "clip"
+      },
+      "limit": 1
+    },
+    {
+      "id": "create-name-empty",
+      "operation": "create",
+      "input": {
+        "name": ""
+      }
+    },
+    {
+      "id": "create-description-long",
+      "operation": "create",
+      "input": {
+        "name": "clip",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "id": "show-private-owner",
+      "operation": "show",
+      "input": {
+        "clipId": "clip"
+      }
+    },
+    {
+      "id": "show-private-other",
+      "operation": "show",
+      "input": {
+        "clipId": "clip"
+      },
+      "actorId": "bob"
+    },
+    {
+      "id": "show-private-guest",
+      "operation": "show",
+      "input": {
+        "clipId": "clip"
+      },
+      "actorId": null
+    },
+    {
+      "id": "show-public-guest",
+      "operation": "show",
+      "input": {
+        "clipId": "public"
+      },
+      "actorId": null
+    },
+    {
+      "id": "show-public-other",
+      "operation": "show",
+      "input": {
+        "clipId": "public"
+      },
+      "actorId": "alice"
+    },
+    {
+      "id": "show-missing",
+      "operation": "show",
+      "input": {
+        "clipId": "missing"
+      }
+    },
+    {
+      "id": "update-empty",
+      "operation": "update",
+      "input": {
+        "clipId": "clip"
+      }
+    },
+    {
+      "id": "update-fields",
+      "operation": "update",
+      "input": {
+        "clipId": "clip",
+        "name": "new",
+        "isPublic": true,
+        "description": "new"
+      }
+    },
+    {
+      "id": "update-null",
+      "operation": "update",
+      "input": {
+        "clipId": "clip",
+        "description": null
+      }
+    },
+    {
+      "id": "update-empty-description",
+      "operation": "update",
+      "input": {
+        "clipId": "clip",
+        "description": ""
+      }
+    },
+    {
+      "id": "update-not-owner",
+      "operation": "update",
+      "input": {
+        "clipId": "public"
+      }
+    },
+    {
+      "id": "delete",
+      "operation": "delete",
+      "input": {
+        "clipId": "clip"
+      }
+    },
+    {
+      "id": "delete-not-owner",
+      "operation": "delete",
+      "input": {
+        "clipId": "public"
+      }
+    },
+    {
+      "id": "delete-failure",
+      "operation": "delete",
+      "input": {
+        "clipId": "clip"
+      },
+      "fail": "delete"
+    },
+    {
+      "id": "update-failure",
+      "operation": "update",
+      "input": {
+        "clipId": "clip"
+      },
+      "fail": "update"
+    },
+    {
+      "id": "create-insert-failure",
+      "operation": "create",
+      "input": {
+        "name": "clip"
+      },
+      "fail": "insert"
+    }
+  ],
+  "timers": [
+    {
+      "id": "single",
+      "steps": [
+        {
+          "update": "a"
+        },
+        {
+          "advance": 3000
+        }
+      ]
+    },
+    {
+      "id": "burst-quiet-window",
+      "steps": [
+        {
+          "update": "a"
+        },
+        {
+          "advance": 2000
+        },
+        {
+          "update": "a"
+        },
+        {
+          "advance": 2999
+        },
+        {
+          "advance": 1
+        },
+        {
+          "update": "a"
+        }
+      ]
+    },
+    {
+      "id": "delete-cancels-trailing",
+      "steps": [
+        {
+          "update": "a"
+        },
+        {
+          "update": "a"
+        },
+        {
+          "advance": 1000
+        },
+        {
+          "delete": "a"
+        },
+        {
+          "advance": 3000
+        }
+      ]
+    },
+    {
+      "id": "independent-clips",
+      "steps": [
+        {
+          "update": "a"
+        },
+        {
+          "update": "a"
+        },
+        {
+          "update": "b"
+        },
+        {
+          "update": "b"
+        },
+        {
+          "delete": "a"
+        },
+        {
+          "advance": 3000
+        }
+      ]
+    }
+  ]
+}
