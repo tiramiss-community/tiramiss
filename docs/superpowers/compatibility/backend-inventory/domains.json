@@ -5509,9 +5509,11 @@
         "packages/backend-next/test/unit/user-mute-cache.test.ts",
         "packages/backend-next/test/integration/user-mute.test.ts",
         "packages/backend-next/test/helpers/user-mute-source.ts",
-        "docs/superpowers/compatibility/user-mute/README.md"
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
       ],
-      "evidenceRevision": "bc06aec0eff5b12730380540e35361716abd03c9",
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
     },
     "api:mute/delete": {
@@ -5531,9 +5533,11 @@
         "packages/backend-next/test/unit/user-mute-cache.test.ts",
         "packages/backend-next/test/integration/user-mute.test.ts",
         "packages/backend-next/test/helpers/user-mute-source.ts",
-        "docs/superpowers/compatibility/user-mute/README.md"
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
       ],
-      "evidenceRevision": "bc06aec0eff5b12730380540e35361716abd03c9",
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
     },
     "api:renote-mute/create": {
@@ -5553,9 +5557,11 @@
         "packages/backend-next/test/unit/user-mute-cache.test.ts",
         "packages/backend-next/test/integration/user-mute.test.ts",
         "packages/backend-next/test/helpers/user-mute-source.ts",
-        "docs/superpowers/compatibility/user-mute/README.md"
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
       ],
-      "evidenceRevision": "bc06aec0eff5b12730380540e35361716abd03c9",
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
     },
     "api:renote-mute/delete": {
@@ -5575,9 +5581,11 @@
         "packages/backend-next/test/unit/user-mute-cache.test.ts",
         "packages/backend-next/test/integration/user-mute.test.ts",
         "packages/backend-next/test/helpers/user-mute-source.ts",
-        "docs/superpowers/compatibility/user-mute/README.md"
+        "docs/superpowers/compatibility/user-mute/README.md",
+        "packages/backend-next/test/integration/posting-websocket.test.ts",
+        "packages/backend-next/test/integration/timeline-websocket.test.ts"
       ],
-      "evidenceRevision": "bc06aec0eff5b12730380540e35361716abd03c9",
+      "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
     },
     "api:users/relation": {
