@@ -43,3 +43,7 @@ Changelog候補: ユーザー・チャンネルの期限ミュートを5分ご�
 ## CIの起動fixture修正（696f6ce後）
 
 初回CIの単体検証で `worker-startup.test.ts` の4件が失敗した。既存の `createRuntime` doubleに system終了時に必要な `userMuting` / `channelMuting` がなく、`idle` 参照で失敗することをローカルでも4 FAIL / 7 PASSで再現した。doubleへ両runtimeの狭い契約だけを追加し、製品コードは変更しない。修正後は近傍40件、全単体 **7,794 PASS / 既存1 SKIP（264 files）**、比較記録39件、型検査が成功した。[別receipt・生ログ](ci-validation.json)に失敗と成功を分けて保存する。従来の測定値を書き換えず、変更した起動fixtureは[別の有限predecessor](startup-predecessor.json)で旧入力へ対応させる。
+
+## CIのscheduler一覧期待値修正（e9dae478後）
+
+続く全結合CIは **1 FAIL / 3,985 PASS / 2 SKIP** で、唯一の失敗は既存 `remote-note-cleanup.test.ts` の一覧が追加済み `checkExpiredMutings` を含まないことだった。ローカルでも該当試験を再現し、期待する完全な一覧にこの1名だけを追加した。統合・process・acceptanceのscheduler一覧/件数検査を検索し、他の固定一覧は変更不要と確認した。修正後の清掃・期限解除・scheduler実PG/Redis試験 **35 PASS** と近傍contractが成功した。[失敗・成功・検索範囲の別receipt](scheduler-ci-validation.json)と[有限predecessor](scheduler-predecessor.json)を残し、製品コードと以前の測定値は変更しない。

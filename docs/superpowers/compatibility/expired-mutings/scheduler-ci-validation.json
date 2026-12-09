@@ -1,0 +1,43 @@
+{
+  "baseRevision": "e9dae478d6dbb75ab4a6f3f7a703751f647e532d",
+  "failedCiJob": "https://github.com/tiramiss-community/tiramiss/actions/runs/48222395000/job/148025581755",
+  "reason": "Existing remote-note cleanup integration expected the old five-name scheduler roster; actual roster correctly contains the added checkExpiredMutings.",
+  "productionChanged": false,
+  "wholeCiIntegration": {
+    "failed": 1,
+    "passed": 3985,
+    "skipped": 2
+  },
+  "inputs": {
+    "packages/backend-next/test/integration/remote-note-cleanup.test.ts": "8ef5c79065fe30351b20f06d36f37355f8bb5107808fa882f89850cbe246fd58",
+    "docs/superpowers/compatibility/expired-mutings/scheduler-predecessor.json": "5508560c4851a76bfc447875d4ddf519a6fb872c99f224225a90ae27013e031b",
+    "scripts/compatibility-inputs/expired-mutings-scheduler.json": "5aed2ac2fefaa2dc5de6fbed5a0ee7aaeb1155d28611be3cfd7e6a77ee69edb3"
+  },
+  "runs": [
+    {
+      "name": "scheduler-red",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/scheduler-red.log",
+      "sha256": "0883f1ddba998d04f89056cdd5b4ab8e215bb465f3a02e2f0c36c22f0c01113d",
+      "exitCode": 1
+    },
+    {
+      "name": "scheduler-green",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/scheduler-green.log",
+      "sha256": "ab9a0b6066505658f09ab56753cedccb5f3029302c5f750c306781e499895de3",
+      "exitCode": 0,
+      "passed": 35
+    },
+    {
+      "name": "scheduler-contracts",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/scheduler-contracts.log",
+      "sha256": "26959b7fb0d69f68cba01cbb6044534960a891c22a9faed6b47410ae65e5e567",
+      "exitCode": 0
+    },
+    {
+      "name": "scheduler-roster-audit",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/scheduler-roster-audit.log",
+      "sha256": "36617d7b1540975a2b8dfce780f2c14b25f197b1222a190dcecf2e461e8658fa",
+      "exitCode": 0
+    }
+  ]
+}

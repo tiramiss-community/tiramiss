@@ -1,0 +1,16 @@
+$ vitest run --config vitest.integration.config.ts test/integration/remote-note-cleanup.test.ts test/integration/expired-mutings.test.ts test/integration/system-schedulers.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-513-dec9-work/packages/backend-next
+
+(node:142) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:154) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:166) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  12:56:18
+   Duration  13.75s (tests 65%, import 18%, transform 17%)
+

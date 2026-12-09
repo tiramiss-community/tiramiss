@@ -50,3 +50,14 @@ test('startup resource-double followup preserves exact history and rejects furth
 		assert.notEqual(sha(projectParallelInput(path, drift, binding.previousSha256)), binding.previousSha256);
 	}
 });
+test('scheduler roster followup preserves the exact measured cleanup test and rejects further drift', () => {
+	const descriptor = JSON.parse(read('scripts/compatibility-inputs/expired-mutings-scheduler.json'));
+	const raw = read(descriptor.path);
+	assert.equal(sha(raw), descriptor.sha256);
+	for (const [path, binding] of Object.entries(JSON.parse(raw).files)) {
+		const bytes = read(path);
+		assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256);
+		const drift = Buffer.concat([bytes, Buffer.from('\nunknown scheduler fixture drift\n')]);
+		assert.notEqual(sha(projectParallelInput(path, drift, binding.previousSha256)), binding.previousSha256);
+	}
+});
