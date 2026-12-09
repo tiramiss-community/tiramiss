@@ -23,7 +23,9 @@ test('clip shared-input predecessor restores historical bytes and rejects unknow
 			// Recover this PR's measured bytes before replaying its successive review edits.
 			const component = parallel.files[path];
 			const bytes = component ? projectParallelInput(path, actual, component.currentSha256) : actual;
-			if (component) assert.equal(sha(bytes), component.currentSha256, path);
+			if (component) {
+				assert.equal(sha(bytes), component.currentSha256, path);
+			}
 			assert.equal(sha(projectParallelInput(path, bytes, binding.previousSha256)), binding.previousSha256, path);
 			const drift = Buffer.concat([actual, Buffer.from('DRIFT')]);
 			assert.deepEqual(projectParallelInput(path, drift, binding.previousSha256), drift, path);
