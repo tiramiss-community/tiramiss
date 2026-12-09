@@ -1,0 +1,47 @@
+✔ API registry uses exported names and ignores nearby tests and comments (10.328486ms)
+✔ registry coverage rejects two aliases for one handler leaving another unregistered (1.215205ms)
+✔ HTTP inventory keeps generic, dynamic, empty-token and constrained routes distinct (9.564352ms)
+✔ switch inventory includes stream command aliases and relationship actions (1.454122ms)
+✔ HTTP route constants resolve only explicit string declarations (2.030805ms)
+✔ AP and scheduled job discovery includes dispatch boundaries without executing source (2.479138ms)
+✔ domain assignment uses the most specific explicit rule and rejects gaps or ties (0.591943ms)
+✔ catalog rejects duplicate contracts, unowned domains and broken source references (0.824574ms)
+✔ verified or partial status requires existing implementation and test evidence (0.554275ms)
+✔ audit rows keep their verdict and cannot pose as enumerated contracts (0.511075ms)
+✔ explicit contract evidence uses only its immutable tree while legacy rows retain the global baseline (0.839847ms)
+✔ daily cleanup literal source fixtures retain pinned byte hashes (1.700177ms)
+✔ daily cleanup measurements bind exact runtime inputs and successful real dependency logs (4.746675ms)
+✔ daily cleanup preserves exact historical inputs without accepting later drift (196.072005ms)
+✔ daily cleanup worker composition followup binds test-only corrections and drain checks (0.667238ms)
+✔ daily cleanup startup process followup observes all opened workers closing (0.61127ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/domains.json (8.018832ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/audit-items.json (8.435053ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.json (14.074604ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: docs/superpowers/compatibility/backend-inventory/contracts.md (14.899518ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/test/unit/composition/queue-workers.test.ts (0.622442ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/connect-resources.ts (0.431616ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/composition/queue-workers.ts (0.418424ms)
+✔ expiry wiring preserves measured history and rejects unknown drift: packages/backend-next/src/platform/job-queue/business-jobs.ts (0.236484ms)
+✔ expiry source is the complete pinned upstream processor (0.303608ms)
+✔ expiry receipt binds real test inputs and shipped successful logs (7.872168ms)
+✔ startup resource-double followup preserves exact history and rejects further drift (1.064835ms)
+✔ remote cleanup observations bind fixed source and all finite fixture cases (22.89249ms)
+✔ remote cleanup preserves only exact shared predecessors and rejects further input drift (4.340315ms)
+✔ remote cleanup measured inputs and successful logs remain tied to the immutable product revision (101.832994ms)
+✔ cleanup CI mock updates preserve exactly three historical test inputs (2.805941ms)
+✔ cleanup CI validation keeps the runtime receipt and full isolated unit result distinct (4.420573ms)
+✔ cleanup payload metadata preserves exact runtime and affected test predecessors (2.523903ms)
+✔ cleanup payload version validation keeps pinned source observations unchanged and binds fresh runs (6.397782ms)
+✔ retention source fixture hashes retain the pinned processor, endpoint and scheduler bytes (1.455063ms)
+✔ retention finite evidence binds the tested runtime inputs and their exact predecessors (186.067134ms)
+✔ shutdown observation followup preserves exact earlier tests and rejects further drift (1.165202ms)
+✔ worker logging successor has actual focused and process measurements, while historical bytes remain historical (24.453279ms)
+✔ worker logging measured files, record and available raw logs reject corruption (59.844138ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 868.982229

@@ -1,0 +1,17 @@
+{
+  "baseline": "696f6ce860352687f85ce5f653495cf43d75b00e",
+  "scope": "CI worker-startup test resource double adds both required mute runtime contracts; production unchanged",
+  "files": {
+    "packages/backend-next/test/unit/worker-startup.test.ts": {
+      "previousSha256": "bfa8f1156af52e878c66f9e0d0d1d47fe8593bce1dace831c3a402fe05a760ed",
+      "currentSha256": "b994a59b99a4123e57c30b6b435ce3cf30ac0dbdd83d286821af1d6618a0fe4b",
+      "patches": [
+        {
+          "offset": 972,
+          "previous": "",
+          "insert": "\tuserMuting: { eraseExpired: async () => {}, idle: async () => {} },\n\tchannelMuting: { eraseExpired: async () => {}, idle: async () => {} },\n"
+        }
+      ]
+    }
+  }
+}

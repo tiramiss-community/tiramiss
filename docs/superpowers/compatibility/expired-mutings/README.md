@@ -39,3 +39,7 @@ docker compose -p backend-next-expiry513 -f packages/backend-next/compose.test.y
 共有配線・既存workerテストの変更は [有限predecessor](wiring-predecessor.json) で元の測定入力へ対応させる。receiptの入力照合でも既存の有限projectionを使い、並行PRの同期済Entity入力を記録済みの測定hashへ復元する。未知の変更は拒否し、生ログは元のhashと直接照合する。過去の実測値・receiptを書き換えたり、今回の部分試験を全本家server・全worker・全バックエンドの互換性に読み替えたりしない。#199/#526/#139/#114、他system handler・正式な移植順は未完了のまま。
 
 Changelog候補: ユーザー・チャンネルの期限ミュートを5分ごとの通常workerで解除する。
+
+## CIの起動fixture修正（696f6ce後）
+
+初回CIの単体検証で `worker-startup.test.ts` の4件が失敗した。既存の `createRuntime` doubleに system終了時に必要な `userMuting` / `channelMuting` がなく、`idle` 参照で失敗することをローカルでも4 FAIL / 7 PASSで再現した。doubleへ両runtimeの狭い契約だけを追加し、製品コードは変更しない。修正後は近傍40件、全単体 **7,794 PASS / 既存1 SKIP（264 files）**、比較記録39件、型検査が成功した。[別receipt・生ログ](ci-validation.json)に失敗と成功を分けて保存する。従来の測定値を書き換えず、変更した起動fixtureは[別の有限predecessor](startup-predecessor.json)で旧入力へ対応させる。

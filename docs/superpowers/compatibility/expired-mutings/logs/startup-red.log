@@ -1,0 +1,67 @@
+$ vitest run --config vitest.config.ts test/unit/worker-startup.test.ts
+
+ RUN  v5.0.3 /tmp/tiramiss-513-dec9-work/packages/backend-next
+
+ ❯ test/unit/worker-startup.test.ts (11 tests | 4 failed) 182ms
+   × waits for readiness and every parallel stop before releasing resources 61ms
+   × connection loss propagates to the process failure promise 4ms
+   × userWebhookDeliver drains background work only after a successful close 2ms
+   × deliver drains background work only after a successful close 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/worker-startup.test.ts > waits for readiness and every parallel stop before releasing resources
+AggregateError: Worker stop failed
+ ❯ src/composition/queue-workers.ts:81:11
+     79|    }
+     80|    if (errors.length) {
+     81|     throw new AggregateError(errors, 'Worker stop failed');
+       |           ^
+     82|    }
+     83|   })();
+ ❯ ResourceScope.cleanup src/platform/resource-scope.ts:26:5
+ ❯ test/unit/worker-startup.test.ts:154:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > connection loss propagates to the process failure promise
+AggregateError: Worker stop failed
+ ❯ src/composition/queue-workers.ts:81:11
+     79|    }
+     80|    if (errors.length) {
+     81|     throw new AggregateError(errors, 'Worker stop failed');
+       |           ^
+     82|    }
+     83|   })();
+ ❯ ResourceScope.cleanup src/platform/resource-scope.ts:26:5
+ ❯ test/unit/worker-startup.test.ts:212:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/unit/worker-startup.test.ts > userWebhookDeliver drains background work only after a successful close
+ FAIL  test/unit/worker-startup.test.ts > deliver drains background work only after a successful close
+AggregateError: Worker stop failed
+ ❯ src/composition/queue-workers.ts:81:11
+     79|    }
+     80|    if (errors.length) {
+     81|     throw new AggregateError(errors, 'Worker stop failed');
+       |           ^
+     82|    }
+     83|   })();
+ ❯ ResourceScope.cleanup src/platform/resource-scope.ts:26:5
+ ❯ test/unit/worker-startup.test.ts:237:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 7 passed (11)
+   Start at  12:34:03
+   Duration  2.01s (transform 61%, import 28%, tests 10%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /tmp/tiramiss-513-dec9-work/packages/
+  │ backend-next
+

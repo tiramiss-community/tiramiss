@@ -1,0 +1,49 @@
+{
+  "baseRevision": "696f6ce860352687f85ce5f653495cf43d75b00e",
+  "failedCiJob": "https://github.com/tiramiss-community/tiramiss/actions/runs/48221235138/job/148021686693",
+  "reason": "The existing createRuntime worker-startup double omitted userMuting/channelMuting idle contracts newly used by system close; production resources already provide them.",
+  "productionChanged": false,
+  "inputs": {
+    "packages/backend-next/test/unit/worker-startup.test.ts": "b994a59b99a4123e57c30b6b435ce3cf30ac0dbdd83d286821af1d6618a0fe4b",
+    "docs/superpowers/compatibility/expired-mutings/startup-predecessor.json": "af31bd9dbe3593edcc869e1233d190a3839d4d42d81c9356452e903c85bb3b8d",
+    "scripts/compatibility-inputs/expired-mutings-startup.json": "03e1e96cd89728f25fef96cf26ebc7e9b211251822441c9e70d4d21ea0f6f883"
+  },
+  "runs": [
+    {
+      "name": "startup-red",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/startup-red.log",
+      "sha256": "5f345570340b59dedff87d97ea30c27edda2b70487e894184795c03a7ca81d4b",
+      "exitCode": 1,
+      "failed": 4,
+      "passed": 7
+    },
+    {
+      "name": "startup-green",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/startup-green.log",
+      "sha256": "ad2a544462a04055eb74c4a2d85075bb65b7c741a734566ec074259ea744b8cd",
+      "exitCode": 0,
+      "passed": 40
+    },
+    {
+      "name": "all-unit",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/all-unit.log",
+      "sha256": "c447808be2c12698f1804f02368183c6e4b0a425d741f0a333eefbfae7da9ab2",
+      "exitCode": 0,
+      "passed": 7794,
+      "skipped": 1
+    },
+    {
+      "name": "startup-contracts",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/startup-contracts.log",
+      "sha256": "8a2aa0038b2f898e568331b0cfc20a5741eaa3062e19e8627b3195ce1d60fbc2",
+      "exitCode": 0,
+      "passed": 39
+    },
+    {
+      "name": "startup-typecheck",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/startup-typecheck.log",
+      "sha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4",
+      "exitCode": 0
+    }
+  ]
+}
