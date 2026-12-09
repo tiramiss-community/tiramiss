@@ -26,7 +26,7 @@ function fixture() {
 			counts.push(amount);
 		},
 		updateRanking: async (_id, amount) => {
-			rankings.push(amount); 
+			rankings.push(amount);
 		},
 		list: async () => [{ row, likeId: 'like' }],
 		loadMany: async (_rows, viewer) => new Map([[row.id, { user: { id: 'alice' }, files: [], ...(viewer ? { isLiked: true } : {}) }]]),
@@ -64,7 +64,7 @@ test('my and user lists omit viewer-specific liked state, my-likes wraps the lik
 
 test('ranking failure retains saved like and prevents count change; exact three day boundary skips ranking', async () => {
 	const f = fixture(); f.ports.updateRanking = async () => {
-		throw Error('ranking failed'); 
+		throw Error('ranking failed');
 	};
 	await expect(f.application().mutate('like', access(), { postId: 'gallery' }, 0)).rejects.toThrow('ranking failed');
 	expect(await f.ports.findLike('gallery', 'bob')).toEqual({ id: 'like' });
@@ -86,13 +86,13 @@ test('featured filters and slices descending IDs before fetching rows and skips 
 	const f = fixture(); let received: unknown;
 	f.ports.getRanking = async () => ['aaa', 'ccc', 'bbb', 'missing'];
 	f.ports.list = async (_operation, input) => {
-		received = input.postIds; return []; 
+		received = input.postIds; return [];
 	};
 	await f.application().list('featured', access(), { untilId: 'ccc', limit: 1 }, 0);
 	expect(received).toEqual(['bbb']);
 	f.ports.getRanking = async () => [];
 	f.ports.list = async () => {
-		throw Error('must not fetch'); 
+		throw Error('must not fetch');
 	};
 	expect(await f.application().list('featured', access(), {}, 0)).toEqual([]);
 });
@@ -100,14 +100,14 @@ test('unlike rank failure retains deletion and skips count; post-save clock dete
 	const f = fixture(); const app = f.application();
 	await app.mutate('like', access(), { postId: 'gallery' }, 0);
 	f.ports.updateRanking = async () => {
-		throw Error('ranking failed'); 
+		throw Error('ranking failed');
 	};
 	await expect(app.mutate('unlike', access(), { postId: 'gallery' }, 0)).rejects.toThrow('ranking failed');
 	expect(await f.ports.findLike('gallery', 'bob')).toBe(null);
 	expect(f.counts).toEqual([1]);
 	const delayed = fixture();
 	delayed.ports.insertLike = async () => {
-		delayed.ports.now = () => 259200000; 
+		delayed.ports.now = () => 259200000;
 	};
 	await delayed.application().mutate('like', access(), { postId: 'gallery' }, 0);
 	expect(delayed.rankings).toEqual([]); expect(delayed.counts).toEqual([1]);

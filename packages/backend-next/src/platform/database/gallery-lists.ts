@@ -56,10 +56,10 @@ export function createGalleryListStore(manager: EntityManager, idFromDate: (date
 			return (await query.getMany()).map(post => ({ row: toRow(post) }));
 		},
 		async loadMany(rows, viewerId, now) {
-			const liked = new Set(viewerId ? (await likes.findBy({ userId: viewerId, postId: In(rows.map(row => row.id)) })).map(like => like.postId) : []);
 			if (rows.length === 0) {
 				return new Map();
 			}
+			const liked = new Set(viewerId ? (await likes.findBy({ userId: viewerId, postId: In(rows.map(row => row.id)) })).map(like => like.postId) : []);
 			const meta = await readMeta(manager);
 			const userIds = [...new Set(rows.map(row => row.userId))];
 			const owners = await manager.getRepository(MiUser).findBy({ id: In(userIds) });
@@ -84,7 +84,7 @@ export function createGalleryListStore(manager: EntityManager, idFromDate: (date
 					throw Error('Gallery author missing');
 				}
 				return [row.id, { user: author.view, files: row.fileIds.flatMap(id => {
-					const file = fileMap.get(id); return file ? [file] : []; 
+					const file = fileMap.get(id); return file ? [file] : [];
 				}), ...(viewerId ? { isLiked: liked.has(row.id) } : {}) }];
 			}));
 		},
@@ -93,13 +93,13 @@ export function createGalleryListStore(manager: EntityManager, idFromDate: (date
 			return like ? { id: like.id } : null;
 		},
 		async insertLike(id, postId, userId) {
-			await likes.insert({ id, postId, userId }); 
+			await likes.insert({ id, postId, userId });
 		},
 		async deleteLike(id) {
-			await likes.delete(id); 
+			await likes.delete(id);
 		},
 		async changeCount(id, amount) {
-			await posts.increment({ id }, 'likedCount', amount); 
+			await posts.increment({ id }, 'likedCount', amount);
 		},
 	};
 }

@@ -42,7 +42,7 @@ export function loadPinnedGalleryLists() {
 		const callback = (call.expression as ts.CallExpression).arguments[2] as ts.ArrowFunction;
 		class ApiError extends Error {
 			constructor(readonly details: { code: string; id: string; message: string }) {
-				super(details.message); Object.assign(this, details); 
+				super(details.message); Object.assign(this, details);
 			}
 		}
 		const run = evaluate(`(async function(${callback.parameters.map(p => p.getText(file)).join(',')}) ${callback.body.getText(file)})`, { meta, ApiError, GALLERY_POSTS_RANKING_WINDOW: 259200000 });

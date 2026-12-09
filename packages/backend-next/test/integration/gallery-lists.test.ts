@@ -64,7 +64,7 @@ async function source(operation: keyof typeof paths, input: object, actorId: str
 	const galleryPostsRepository = new Proxy(repository, { get(target, name) {
 		if (name === 'increment' || name === 'decrement') {
 			return (...args: Parameters<typeof repository.increment>) => {
-				const task = target[name](...args); pending.push(task); return task; 
+				const task = target[name](...args); pending.push(task); return task;
 			};
 		}
 		const value = Reflect.get(target, name); return typeof value === 'function' ? value.bind(target) : value;
@@ -87,7 +87,7 @@ async function source(operation: keyof typeof paths, input: object, actorId: str
 	} catch (error: any) {
 		if (error.code && error.id) {
 			return { error: { code: error.code, id: error.id } };
-		} throw error; 
+		} throw error;
 	}
 }
 
@@ -109,9 +109,9 @@ for (const operation of ['posts', 'my', 'likes', 'users', 'popular'] as const) {
 			const response = await request(operation, input);
 			const actual = await response.json();
 			if (expected.error) {
-				expect(response.status).toBe(400); expect(actual.error.code).toBe(expected.error.code); 
+				expect(response.status).toBe(400); expect(actual.error.code).toBe(expected.error.code);
 			} else {
-				expect(response.status, JSON.stringify(actual)).toBe(200); expect(withoutUser(actual)).toEqual(withoutUser(expected.result)); 
+				expect(response.status, JSON.stringify(actual)).toBe(200); expect(withoutUser(actual)).toEqual(withoutUser(expected.result));
 			}
 		}
 		if (operation !== 'my' && operation !== 'likes') {
@@ -149,9 +149,9 @@ test('credential, scope, suspension and moved rules precede input; moved read re
 	expect((await request('likes', {}, 'readlikestoken')).status).toBe(200);
 	await resources.dataSource.getRepository(MiUser).update('bob', { isSuspended: true, movedToUri: 'https://moved.test/u' });
 	try {
-		expect((await (await request('like', {})).json()).error.code).toBe('YOUR_ACCOUNT_SUSPENDED'); 
+		expect((await (await request('like', {})).json()).error.code).toBe('YOUR_ACCOUNT_SUSPENDED');
 	} finally {
-		await resources.dataSource.getRepository(MiUser).update('bob', { isSuspended: false }); 
+		await resources.dataSource.getRepository(MiUser).update('bob', { isSuspended: false });
 	}
 	try {
 		for (const operation of ['like', 'unlike'] as const) {
@@ -159,7 +159,7 @@ test('credential, scope, suspension and moved rules precede input; moved read re
 		}
 		expect((await request('my')).status).toBe(200); expect((await request('likes')).status).toBe(200);
 	} finally {
-		await resources.dataSource.getRepository(MiUser).update('bob', { movedToUri: null }); 
+		await resources.dataSource.getRepository(MiUser).update('bob', { movedToUri: null });
 	}
 	for (const path of Object.values(paths)) {
 		expect((await fetch(`${url}/api/${path}`)).status).toBe(405);
@@ -176,7 +176,7 @@ test('like insert/delete failure leaves count unchanged; count failure retains s
 			expect(await likes().existsBy({ postId, userId: 'bob' })).toBe(operation === 'unlike');
 			expect((await posts().findOneByOrFail({ id: postId })).likedCount).toBe(operation === 'unlike' ? 0 : 1);
 		} finally {
-			await resources.dataSource.query('DROP TRIGGER reject_gallery_like ON gallery_like'); await resources.dataSource.query('DROP FUNCTION reject_gallery_like()'); 
+			await resources.dataSource.query('DROP TRIGGER reject_gallery_like ON gallery_like'); await resources.dataSource.query('DROP FUNCTION reject_gallery_like()');
 		}
 	}
 	await resources.dataSource.query('CREATE FUNCTION reject_gallery_count() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION \'count unavailable\'; END $$');
@@ -186,7 +186,7 @@ test('like insert/delete failure leaves count unchanged; count failure retains s
 		expect(await likes().existsBy({ postId: '00000002aa', userId: 'bob' })).toBe(true);
 		expect((await posts().findOneByOrFail({ id: '00000002aa' })).likedCount).toBe(1);
 	} finally {
-		await resources.dataSource.query('DROP TRIGGER reject_gallery_count ON gallery_post'); await resources.dataSource.query('DROP FUNCTION reject_gallery_count()'); 
+		await resources.dataSource.query('DROP TRIGGER reject_gallery_count ON gallery_post'); await resources.dataSource.query('DROP FUNCTION reject_gallery_count()');
 	}
 });
 test('featured combines current/previous Redis windows, slices IDs before missing rows, and caches 30 minutes', async () => {
@@ -222,14 +222,14 @@ test('recent likes update real ranking after save; Redis rejection retains like 
 		expect(await resources.redis.ttl(key)).toBeGreaterThan(777000);
 	}
 	const failure = vi.spyOn(resources.redis, 'multi').mockImplementationOnce(() => {
-		throw Error('Redis unavailable'); 
+		throw Error('Redis unavailable');
 	});
 	try {
 		expect((await request('like', { postId: id })).status).toBe(500);
 		expect(await likes().existsBy({ postId: id, userId: 'bob' })).toBe(true);
 		expect((await posts().findOneByOrFail({ id })).likedCount).toBe(0);
 	} finally {
-		failure.mockRestore(); 
+		failure.mockRestore();
 	}
 });
 
@@ -262,6 +262,8 @@ test('batch hydration preserves show materials and uses a constant number of SQL
 	const store = createGalleryListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, ...database.config.noteMedia, createdAtFromId: codec.createdAtFromId });
 	const rows = (await store.list('posts', { limit: 100 }, 'bob')).map(item => item.row);
 	const query = vi.spyOn(resources.dataSource.logger, 'logQuery');
+	expect(await store.loadMany([], 'bob', Date.now())).toEqual(new Map());
+	expect(query).not.toHaveBeenCalled();
 	const one = await store.loadMany(rows.slice(0, 1), 'bob', Date.now()); const count = query.mock.calls.length;
 	query.mockClear();
 	const all = await store.loadMany(rows, 'bob', Date.now());
