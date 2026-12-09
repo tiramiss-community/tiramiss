@@ -7,6 +7,7 @@ import { createChannelMuteRuntime } from '../composition/channel-mute.js';
 import { createChannelMuteCache } from './channel-mute-cache.js';
 import { createChannelMuteStore } from './database/channel-mute.js';
 import { AGGREGATE_RETENTION, retentionSchedule, retentionJob } from './job-queue/retention.js';
+import { CHECK_EXPIRED_MUTINGS, expiredMutingsSchedule, expiredMutingsJob } from './job-queue/expired-mutings.js';
 import { CLEAN, dailyCleanupSchedule, dailyCleanupJob } from './job-queue/daily-cleanup.js';
 import { createFavoriteAchievements } from '../composition/favorite-achievements.js';
 import { createPostingNoteCharts } from '../composition/posting-note-charts.js';
@@ -327,6 +328,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		}
 		try {
 			await producer.queue(definitions.aggregateRetention.options.queue!).upsertJobScheduler(AGGREGATE_RETENTION, retentionSchedule, retentionJob);
+			await producer.queue(definitions.checkExpiredMutings.options.queue!).upsertJobScheduler(CHECK_EXPIRED_MUTINGS, expiredMutingsSchedule, expiredMutingsJob);
 			await producer.queue(definitions.clean.options.queue!).upsertJobScheduler(CLEAN, dailyCleanupSchedule, dailyCleanupJob);
 			await producer.queue(definitions.cleanRemoteNotes.options.queue!).upsertJobScheduler(CLEAN_REMOTE_NOTES, remoteNoteCleanupSchedule, remoteNoteCleanupJob);
 			await producer.queue(definitions.resyncCharts.options.queue!).upsertJobScheduler(RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob);

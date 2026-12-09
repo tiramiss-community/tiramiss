@@ -1,0 +1,85 @@
+{
+  "issue": 513,
+  "base": "e90b6455e470f1dcbc750f9f6e5df8ca1d377752",
+  "upstreamRepository": "misskey-dev/misskey",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "24.17.0",
+  "fullUpstreamServerCompared": false,
+  "inputs": {
+    "packages/backend-next/src/composition/expired-mutings-job.ts": "85d6570a439471bb4ff014cb20de5b8ad0eaec70d23fc31146ca4da5a5489c12",
+    "packages/backend-next/src/platform/job-queue/expired-mutings.ts": "773650c4fed8b3e73fc65fda38fda565debcc9cd44c675da58db78264a25a85d",
+    "packages/backend-next/src/composition/queue-workers.ts": "f2f09403b112e4ca83fac9200f8876ba804181b59b2e36fc23de7d176b7956ee",
+    "packages/backend-next/src/platform/connect-resources.ts": "727c03d0c2bd56cc8a6a045cfce069c1ad074cdb9b37801d6ae9459f1137790f",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "4b975177d2843c9592b532fcb471e2470136cd3ad1f580f576a6ba193b925451",
+    "packages/backend-next/src/composition/user-mute.ts": "74fed395c860856b038cf30ff811eb6071faf5d82e6b1eb973639a77e051ac2e",
+    "packages/backend-next/src/composition/channel-mute.ts": "021cb0231e2446bf386f47f5f5baced0654d38e85b978c7647d4b14e95f30bfe",
+    "packages/backend-next/src/platform/database/user-mute.ts": "399bd381d0fc2b932647b4a45b05f386776cd5bebf57325d114dbaafd3e68945",
+    "packages/backend-next/src/platform/database/channel-mute.ts": "97183584c4a81382a42892097f5a9bf622522a06500488d6c58da84e144047ec",
+    "packages/backend-next/test/helpers/expired-mutings-source.ts": "81490417c9ae04ae279d463196072dc4201239667e3f72a4d2d1d901ca4eeb7f",
+    "packages/backend-next/test/integration/expired-mutings.test.ts": "c6c8f6a2c2a57397a019d626659ebb379a46e1f330fca64a6f6007ff3f10994c",
+    "packages/backend-next/test/processes/expired-mutings.test.ts": "d423eb2719fc7ca37da5fa5a474df3d2e67d6cdf20385229647e1be78f616275",
+    "packages/backend-next/test/unit/job-queue/expired-mutings.test.ts": "75f7d1759da7b0966db5507ed330da4f0112c75ec51d1f1624e0b9a5bc4f0533",
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": "8deec24c35c1d4490521f32230b26af30617b9dd3b224ff79d6192d2a4e9539c",
+    "packages/backend-next/test/fixtures/expired-mutings/processor.ts.txt": "639d06459fc72bd0b6831c90cda328749345d313e9fbc92166a37ae7ede47c94",
+    "packages/backend-next/test/fixtures/retention/queue.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+    "packages/backend-next/test/fixtures/user-mute/manifest.json": "44bf044855d2bf7e4254bcb20f291d88ea2163141578b888e8f20d84bf820e78",
+    "packages/backend-next/test/fixtures/channel-mute/ChannelMutingService.ts.txt": "b2dd58cabafb232a614564015f96b27c70c95b0300734c587aa58644c9a0563a",
+    "pnpm-lock.yaml": "b2102b477b5637615964b0c7b2fb4d7995ff671024385ff1e2d1fc27097ed237",
+    "packages/backend-upstream/upstream-sync.json": "ea07ffaa32743026c023f2246339141afa2bce24ebf95472d653a4a4d81d28df"
+  },
+  "runs": [
+    {
+      "name": "unit",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/unit.log",
+      "sha256": "7c79c394361475033520b4f8b1ae1e501b0fc2c8ed5abbc217d9a850598fd371",
+      "exitCode": 0,
+      "passed": 83
+    },
+    {
+      "name": "integration",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/integration.log",
+      "sha256": "444ab0c63cc2b325d1d0650aba7c8ad01242fae007cad783dc5c071db091e31e",
+      "exitCode": 0,
+      "passed": 26
+    },
+    {
+      "name": "process",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/process.log",
+      "sha256": "3844a29d7e618c3ce7d5a1c811ff5b4f40340ad4ada8e037a9f40289ff2a0594",
+      "exitCode": 0,
+      "passed": 2
+    },
+    {
+      "name": "contracts",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/contracts.log",
+      "sha256": "91bb00662e93da77d2adf604630257a2b3faa42344364b7f541f85c68a1bd646",
+      "exitCode": 0,
+      "passed": 37
+    },
+    {
+      "name": "build",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/build.log",
+      "sha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76",
+      "exitCode": 0
+    },
+    {
+      "name": "typecheck",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/typecheck.log",
+      "sha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1",
+      "exitCode": 0
+    },
+    {
+      "name": "shipping",
+      "log": "docs/superpowers/compatibility/expired-mutings/logs/shipping.log",
+      "sha256": "3c18102a24f066d4121d58b12481eed94384b9c48734bb1b69208e58a0596a35",
+      "exitCode": 0
+    }
+  ],
+  "limits": [
+    "Detached source refresh rejections are collected by harness; upstream unhandled-rejection process behavior is not asserted.",
+    "Only legacy {} and current schemaVersion1 payloads are supported.",
+    "Cache repair after no expired rows remain is not guaranteed.",
+    "Other system handlers and queue cutover readiness remain under their existing issues.",
+    "Broad root contract attempt interrupted; focused 37 checks are the successful measured scope."
+  ]
+}

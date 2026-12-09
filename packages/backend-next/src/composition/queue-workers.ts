@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { createExpiredMutingsHandler } from './expired-mutings-job.js';
+import { createExpiredMutingsProcessor } from '../platform/job-queue/expired-mutings.js';
 import { createCleanChartsHandler } from './clean-charts-job.js';
 import { createCleanChartsProcessor } from '../platform/job-queue/clean-charts.js';
 import { createRetentionHandler } from './retention-job.js';
@@ -88,12 +90,13 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 		const cleanup = createDailyCleanupHandler(resources, config);
 		const retention = createRetentionHandler(resources, config);
 		drains.set('system', async () => {
-			const results = await Promise.allSettled([cleanup.idle(), retention.idle(), chartCleanup.idle()]);
+			const results = await Promise.allSettled([cleanup.idle(), retention.idle(), chartCleanup.idle(), resources.userMuting.idle(), resources.channelMuting.idle()]);
 			const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
 			if (failures.length) {
 				throw new AggregateError(failures, 'System work drain failed');
 			}
 		});
+		owner.runtime.handle(definitions.checkExpiredMutings, createExpiredMutingsProcessor(createExpiredMutingsHandler(resources), resources.logger));
 		owner.runtime.handle(definitions.aggregateRetention, createRetentionProcessor(retention.process, resources.logger));
 		owner.runtime.handle(definitions.clean, createDailyCleanupProcessor(cleanup.process, resources.logger));
 		const poll = createPollEndedHandler(resources, config);

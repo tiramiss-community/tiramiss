@@ -11,7 +11,7 @@ import type { RuntimeResources } from '../../../src/composition/create-runtime.j
 const state = vi.hoisted(() => ({
 	onError: undefined as ((event: BullmqManagerError) => void) | undefined,
 	start: vi.fn(async () => {}), stop: vi.fn(async () => {}),
-	handle: vi.fn(), retentionIdle: vi.fn(async () => {}), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),
+	handle: vi.fn(), userMuteIdle: vi.fn(async () => {}), channelMuteIdle: vi.fn(async () => {}), retentionIdle: vi.fn(async () => {}), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),
 	closed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),
 }));
 vi.mock('../../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRuntime: (options: { onError: typeof state.onError }) => {
@@ -28,7 +28,7 @@ vi.mock('../../../src/platform/job-queue/user-webhook.js', async original => ({
 	createUserWebhookProcessor: () => ({ process: async () => 'Success', idle: state.webhookIdle }),
 }));
 const logger = { error: vi.fn() };
-const resources = { announcementArchives: { archive: async () => false }, logger, outboundHttp: { send: vi.fn() }, dataSource: {} } as unknown as RuntimeResources;
+const resources = { announcementArchives: { archive: async () => false }, userMuting: { idle: state.userMuteIdle }, channelMuting: { idle: state.channelMuteIdle }, logger, outboundHttp: { send: vi.fn() }, dataSource: {} } as unknown as RuntimeResources;
 
 function event(reason: BullmqManagerError['reason']): BullmqManagerError {
 	return { queue: 'deliver', resource: 'worker', reason, error: new Error('diagnostic'), connection: 'command' } as BullmqManagerError;
@@ -41,7 +41,7 @@ beforeEach(() => {
 	state.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']);
 });
 
-test('registers three defaults and six named system handlers before starting and waits for readiness', async () => {
+test('registers three defaults and seven named system handlers before starting and waits for readiness', async () => {
 	let release!: () => void;
 	state.start.mockImplementation(async () => {
 		await new Promise<void>(resolve => {
@@ -55,11 +55,11 @@ test('registers three defaults and six named system handlers before starting and
 	await vi.waitFor(() => expect(state.start).toHaveBeenCalledOnce());
 	expect(ready).toBe(false);
 	const handlers = new Map(state.handle.mock.calls.map(([definition, , options]) => [definition.name, { queue: definition.options.queue.name, options }]));
-	expect(handlers.size).toBe(9);
+	expect(handlers.size).toBe(10);
 	for (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {
 		expect(handlers.get(name)).toEqual({ queue: name, options: { defaultForQueue: true } });
 	}
-	for (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts']) {
+	for (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings']) {
 		expect(handlers.get(name)).toEqual({ queue: 'system', options: undefined });
 	}
 	release();
@@ -205,5 +205,21 @@ test('stop waits for retention drain after the system worker closes', async () =
 	expect(stopped).toBe(false);
 	release();
 	await pending;
+	expect(stopped).toBe(true);
+});
+
+test.each(['userMuteIdle', 'channelMuteIdle'] as const)('system worker stop drains detached %s cache refresh before releasing resources', async name => {
+	const stop = await startQueueWorkers(resources, testConfig(), () => {});
+	let release!: () => void;
+	state[name].mockImplementationOnce(() => new Promise<void>(resolve => {
+ release = resolve;
+}));
+	let stopped = false;
+	const pending = stop().then(() => {
+ stopped = true;
+});
+	await vi.waitFor(() => expect(state[name]).toHaveBeenCalledOnce());
+	expect(stopped).toBe(false);
+	release(); await pending;
 	expect(stopped).toBe(true);
 });

@@ -8,6 +8,7 @@ import { defineQueueForBullMQ } from '@mokurokujs/bullmq-adapter';
 import { AGGREGATE_RETENTION } from './retention.js';
 import { CLEAN_CHARTS } from './clean-charts.js';
 import { RESYNC_CHARTS } from './resync-charts.js';
+import { CHECK_EXPIRED_MUTINGS } from './expired-mutings.js';
 import { CLEAN } from './daily-cleanup.js';
 import { CLEAN_REMOTE_NOTES } from './clean-remote-notes.js';
 import { baseQueueOptions, baseWorkerOptions } from './connection.js';
@@ -38,6 +39,7 @@ export interface BusinessJobDefinitions {
 	readonly aggregateRetention: JobDefinition<Record<string, unknown>, void>;
 	readonly cleanCharts: JobDefinition<Record<string, unknown>, void>;
 	readonly resyncCharts: JobDefinition<Record<string, unknown>, void>;
+	readonly checkExpiredMutings: JobDefinition<Record<string, unknown>, void>;
 	readonly clean: JobDefinition<Record<string, unknown>, void>;
 	readonly cleanRemoteNotes: JobDefinition<Record<string, unknown>, CleanRemoteNotesResult>;
 	readonly announcementArchive: JobDefinition<AnnouncementArchiveJob, void>;
@@ -78,6 +80,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 	return {
 		queues: [poll, deliver, webhook, system],
 		aggregateRetention: defineJob<Record<string, unknown>, void>(AGGREGATE_RETENTION, { queue: system }),
+		checkExpiredMutings: defineJob<Record<string, unknown>, void>(CHECK_EXPIRED_MUTINGS, { queue: system }),
 		clean: defineJob<Record<string, unknown>, void>(CLEAN, { queue: system }),
 		cleanCharts: defineJob<Record<string, unknown>, void>(CLEAN_CHARTS, { queue: system }),
 		resyncCharts: defineJob<Record<string, unknown>, void>(RESYNC_CHARTS, { queue: system }),
