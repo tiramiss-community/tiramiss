@@ -1,6 +1,6 @@
 # Channel follow・購読一覧（#503）
 
-固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26`、develop 基点 `ed9823a42a`（完全SHAはブランチの merge-base） からの限定移植。対象は `channels/follow`・`unfollow`・`followed`、ChannelFollowing の保存、購読キャッシュと internal イベント、次投稿の TL 候補への反映。親 #187/#114 全体は未完了。
+固定本家 `misskey-dev/misskey@8e07cf085adf7009583d234a208e30436f020e26`、develop 基点 `ed9823a42a29f414bd42ba20a3091f52a0b298a7` からの限定移植。対象は `channels/follow`・`unfollow`・`followed`、ChannelFollowing の保存、購読キャッシュと internal イベント、次投稿の TL 候補への反映。親 #187/#114 全体は未完了。
 
 ## 契約
 
@@ -41,3 +41,5 @@ WS受信・follow通知後の既存WSの10秒 facts更新、ChannelFollowingServ
 #727 は #726 の `b5113faf8ab8ffda4d2c78dba73ab3133f777c9a` を通常 merge で取り込む。#726 を develop にマージした後、#727 の base を develop に戻す。双方の inventory 行を ID ごとに保持し、生成物を再生成した。
 
 積み重ねた結果で近傍単体91件、実 HTTP/PG/Redis79件、inventory/両 channel 比較記録/差分記録の契約41件、build/typecheck と shipping が PASS。`stack-from-follow.json`・`stack-from-mute.json` は同じ現在入力から各 PR の完全な旧入力へ戻す限定差分であり、過去の測定値・hashを変更しない。#728 のロール変更は依存に含めない。
+
+`stack-net-predecessor.json` は共通 develop 基点から #726+#727 を一つの成分として復元する差分を保持する。component identity/drift の専用契約17件を追加し、過去の個別入力と積み重ねた現在入力の両方を検査する。
