@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { openChannelFollowing } from '../composition/channel-follow.js';
 import { openUserMuting } from '../composition/user-mute.js';
 import { createChannelMuteRuntime } from '../composition/channel-mute.js';
 import { createChannelMuteCache } from './channel-mute-cache.js';
@@ -273,6 +274,10 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		if (cancelled) {
 			throw timeout;
 		}
+		const channelFollowing = openChannelFollowing({ dataSource, redis, logger }, internalEvents, async (type, body) => {
+			await rolePublisher.publish(new URL(config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
+		});
+		scope.defer(channelFollowing.close);
 		const userMuting = openUserMuting({ dataSource, redis, logger }, config);
 		scope.defer(userMuting.close);
 		const channelMuteStore = createChannelMuteStore(dataSource.manager);
@@ -520,7 +525,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		active = true;
 		return {
 			health: health.check,
-			channelMuting, userMuting,
+			channelFollowing, channelMuting, userMuting,
 			favoriteAchievements,
 			announcementArchives,
 			clearAnnouncementArchive: jobs.clearAnnouncementArchive,
