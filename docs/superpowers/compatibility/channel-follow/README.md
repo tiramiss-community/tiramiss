@@ -43,3 +43,9 @@ WS受信・follow通知後の既存WSの10秒 facts更新、ChannelFollowingServ
 積み重ねた結果で近傍単体91件、実 HTTP/PG/Redis79件、inventory/両 channel 比較記録/差分記録の契約41件、build/typecheck と shipping が PASS。`stack-from-follow.json`・`stack-from-mute.json` は同じ現在入力から各 PR の完全な旧入力へ戻す限定差分であり、過去の測定値・hashを変更しない。#728 のロール変更は依存に含めない。
 
 `stack-net-predecessor.json` は共通 develop 基点から #726+#727 を一つの成分として復元する差分を保持する。component identity/drift の専用契約17件を追加し、過去の個別入力と積み重ねた現在入力の両方を検査する。
+
+## レビュー判断
+
+固定本家の followed は `Promise.all(followings.map(x => pack(x.followeeId, me)))` であり、本 slice はその取得境界を維持する。最大100件の各 channel 材料を取得してから純粋な `renderChannel` へ渡す。共通の `packMany` 材料取得へ変更すると、空の一覧や pin のない行でも Note/関係表を照会し、本家では成功する条件で失敗し得る。取得責任は UseCase/参照処理に残し、描画中のDB取得は行わない。DB往復回数の一括化は、この選択的な取得と不存在・失敗の振る舞いを比較する変更として扱う。追加の実HTTP/PG検証では、空一覧で Channel 表が不在でも成功し、pinなしでは Note 表が不在でも成功することを確認する。
+
+本家 `RedisKVCache.refresh` も読取後に `set` し、競合する delete の後へ古い読取が完了する場合がある。今回の共通化では元の mute と固定本家の挙動を維持し、世代管理や通知の厳密順序保証を追加しない。TTL・refresh/delete の通常経路と終了時の開始済み処理待機を比較範囲とし、競合時の即時整合性を主張しない。

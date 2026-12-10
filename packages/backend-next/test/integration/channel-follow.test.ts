@@ -133,3 +133,23 @@ test('failed insert leaves cache and relation unchanged; compact pin reads retai
  await resources.dataSource.query('ALTER TABLE unavailable_note RENAME TO note'); 
 }
 });
+
+test('empty followed skips channel materials and unpinned followed skips Note reads like the source', async () => {
+	await resources.dataSource.query('ALTER TABLE channel RENAME TO unavailable_channel');
+	try {
+		const empty = await request('followed');
+		expect(empty.status).toBe(200);
+		expect(await empty.json()).toEqual([]);
+	} finally {
+		await resources.dataSource.query('ALTER TABLE unavailable_channel RENAME TO channel');
+	}
+	await follow();
+	await resources.dataSource.query('ALTER TABLE note RENAME TO unavailable_note');
+	try {
+		const response = await request('followed');
+		expect(response.status).toBe(200);
+		expect((await response.json()).map((row: { id: string }) => row.id)).toEqual(['channela']);
+	} finally {
+		await resources.dataSource.query('ALTER TABLE unavailable_note RENAME TO note');
+	}
+});
