@@ -9420,6 +9420,63 @@
       ],
       "evidenceRevision": "4081ac3ff2c69c8b7e4b79d07c1906f800def04a",
       "note": "#513: pinned literal processor/services/scheduler versus real PG/Redis; strict past-only expiry and cache refresh; ordinary system worker DB failure/manual retry, cache Redis loss, legacy payload, scheduler retention/deduplication/obsolete cleanup and SIGTERM/restart. Detached cache failure is diagnostic and no-row rerun does not repair stale cache. Other system jobs, queue handoff, #199/#114 remain incomplete."
+    },
+    "api:channels/follow": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/follow.ts",
+        "packages/backend-next/src/platform/database/channel-follow.ts",
+        "packages/backend-next/src/platform/channel-follow-cache.ts",
+        "packages/backend-next/src/platform/channel-relation-cache.ts",
+        "packages/backend-next/src/composition/channel-follow.ts",
+        "packages/backend-next/src/composition/channel-follow-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/follow.test.ts",
+        "packages/backend-next/test/integration/channel-follow.test.ts",
+        "docs/superpowers/compatibility/channel-follow/README.md"
+      ],
+      "evidenceRevision": "31daee95abf09ceb1951d7f7f33c663eb43a0856",
+      "note": "#503: follow/unfollow/followed HTTP with write/read:channels, duplicate/missing/moved errors, storage-before-internal event, idempotent unfollow, followeeId pagination and compact viewer rendering. Redis30m/memory1m follow refresh/unfollow delete and next-post TL candidate reads are connected to real writers. Fixed literal source5 mutation/error comparisons, subscriber comparison and real HTTP/PG/Redis15 (8 followed QueryService comparisons); near units89 and existing channel management/mute integrations55 PASS. No full upstream server, replica or existing WS 10-second facts claim. Service list joinUser/joinBannerFile callers and remaining relation cache stay with #300/stream; parents #187/#114 incomplete."
+    },
+    "api:channels/unfollow": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/follow.ts",
+        "packages/backend-next/src/platform/database/channel-follow.ts",
+        "packages/backend-next/src/platform/channel-follow-cache.ts",
+        "packages/backend-next/src/platform/channel-relation-cache.ts",
+        "packages/backend-next/src/composition/channel-follow.ts",
+        "packages/backend-next/src/composition/channel-follow-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/follow.test.ts",
+        "packages/backend-next/test/integration/channel-follow.test.ts",
+        "docs/superpowers/compatibility/channel-follow/README.md"
+      ],
+      "evidenceRevision": "31daee95abf09ceb1951d7f7f33c663eb43a0856",
+      "note": "#503: follow/unfollow/followed HTTP with write/read:channels, duplicate/missing/moved errors, storage-before-internal event, idempotent unfollow, followeeId pagination and compact viewer rendering. Redis30m/memory1m follow refresh/unfollow delete and next-post TL candidate reads are connected to real writers. Fixed literal source5 mutation/error comparisons, subscriber comparison and real HTTP/PG/Redis15 (8 followed QueryService comparisons); near units89 and existing channel management/mute integrations55 PASS. No full upstream server, replica or existing WS 10-second facts claim. Service list joinUser/joinBannerFile callers and remaining relation cache stay with #300/stream; parents #187/#114 incomplete."
+    },
+    "api:channels/followed": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/follow.ts",
+        "packages/backend-next/src/platform/database/channel-follow.ts",
+        "packages/backend-next/src/platform/channel-follow-cache.ts",
+        "packages/backend-next/src/platform/channel-relation-cache.ts",
+        "packages/backend-next/src/composition/channel-follow.ts",
+        "packages/backend-next/src/composition/channel-follow-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel/follow.test.ts",
+        "packages/backend-next/test/integration/channel-follow.test.ts",
+        "docs/superpowers/compatibility/channel-follow/README.md"
+      ],
+      "evidenceRevision": "31daee95abf09ceb1951d7f7f33c663eb43a0856",
+      "note": "#503: follow/unfollow/followed HTTP with write/read:channels, duplicate/missing/moved errors, storage-before-internal event, idempotent unfollow, followeeId pagination and compact viewer rendering. Redis30m/memory1m follow refresh/unfollow delete and next-post TL candidate reads are connected to real writers. Fixed literal source5 mutation/error comparisons, subscriber comparison and real HTTP/PG/Redis15 (8 followed QueryService comparisons); near units89 and existing channel management/mute integrations55 PASS. No full upstream server, replica or existing WS 10-second facts claim. Service list joinUser/joinBannerFile callers and remaining relation cache stay with #300/stream; parents #187/#114 incomplete."
     }
   }
 }
