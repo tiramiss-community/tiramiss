@@ -3,17 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { createApiEndpoints } from '../http/api-endpoint.js';
-import { createPublicRoleEndpoints, createRoleCrudEndpoints, createRoleEndpoints } from '../http/role-api.js';
+import { createRoleUnassignEndpoints, createPublicRoleEndpoints, createRoleCrudEndpoints, createRoleEndpoints } from '../http/role-api.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createRoleCrudApplication } from './role-crud.js';
+import { createRoleUnassignApplication } from './role-unassign.js';
 import { createRoleApplication } from './role.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
 export function createRoleHttpApp(
 	resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'defaultRolePolicies' | 'publishInternalEvent'> & {
-		roleMaterials: Pick<RuntimeResources['roleMaterials'], 'changes'>;
+		roleMaterials: Pick<RuntimeResources['roleMaterials'], 'changes' | 'invalidateAssignments'>;
 	},
 	config: Pick<RuntimeConfig, 'id'>,
 ) {
@@ -27,6 +28,11 @@ export function createRoleHttpApp(
 	return createApiEndpoints({
 		endpoints: [
 			...createRoleEndpoints(application),
+			...createRoleUnassignEndpoints(createRoleUnassignApplication({
+				dataSource: resources.dataSource, ids: codec,
+				invalidateAssignments: resources.roleMaterials.invalidateAssignments,
+				publishInternalEvent: (type, body) => resources.publishInternalEvent(type, body),
+			})),
 			...createRoleCrudEndpoints(createRoleCrudApplication({
 				dataSource: resources.dataSource, ids: codec, changes: resources.roleMaterials.changes,
 				publishInternalEvent: (type, body) => resources.publishInternalEvent(type, body),

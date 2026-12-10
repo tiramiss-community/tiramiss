@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { createRequestEvaluation, RoleNotFound, type RoleEvaluation, type RoleShowData } from '../modules/role/public.js';
+import { createRequestEvaluation, RoleNotFound, RoleMemberNotFound, RoleMemberEditingDenied, type RoleEvaluation, type RoleShowData } from '../modules/role/public.js';
 import { roleResponse } from './role-response.js';
 import type { AccessRequest } from '../modules/access/public.js';
 import type { ApiEndpoint } from './api-endpoint.js';
@@ -83,4 +83,26 @@ export function createRoleCrudEndpoints(dependencies: {
 			handle: (access, input) => withEvaluation(async evaluation => (await dependencies.listAdminRoles(access, input, evaluation)).map(roleResponse)),
 		},
 	];
+}
+
+export function createRoleUnassignEndpoints(dependencies: {
+	unassignRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<void>;
+}): ApiEndpoint[] {
+	return [{
+		name: 'admin/roles/unassign',
+		access: { requireCredential: true, requireModerator: true, kind: 'write:admin:roles' },
+		handle: (access, input) => withEvaluation(evaluation => dependencies.unassignRole(access, input, evaluation)),
+		errors: error => {
+			if (error instanceof RoleNotFound) {
+				return { message: 'No such role.', code: 'NO_SUCH_ROLE', id: '6e519036-a70d-4c76-b679-bc8fb18194e2' };
+			}
+			if (error instanceof RoleMemberNotFound) {
+				return { message: 'No such user.', code: 'NO_SUCH_USER', id: '2b730f78-1179-461b-88ad-d24c9af1a5ce' };
+			}
+			if (error instanceof RoleMemberEditingDenied) {
+				return { message: 'Only administrators can edit members of the role.', code: 'ACCESS_DENIED', id: '24636eee-e8c1-493e-94b2-e16ad401e262' };
+			}
+			return undefined;
+		},
+	}];
 }

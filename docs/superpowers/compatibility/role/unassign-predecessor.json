@@ -1,0 +1,182 @@
+{
+  "baseRevision": "ed9823a42a29f414bd42ba20a3091f52a0b298a7",
+  "implementationRevision": "25ffbaf4396a34fe403bc4d3952c1fa690c02cb0",
+  "scope": "role-unassign-313-and-unassign-audit-547",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "52f28479d4a325567b7e253685bab58f47e4db69cea67529c3a79b5df63f6ea9",
+      "currentSha256": "df6b27a7d631d99c29f8852b95418a3376bf3b4d437d35d446a844ae31093c2c",
+      "patches": [
+        {
+          "offset": 129345,
+          "previous": "    {\"id\": \"entity:role_assignment\", \"kind\": \"entity\", \"name\": \"role_assignment\", \"source\": \"packages/backend/src/models/RoleAssignment.ts\", \"line\": 1, \"domain\": \"roles\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"entity:role_assignment\",\"kind\":\"entity\",\"name\":\"role_assignment\",\"source\":\"packages/backend/src/models/RoleAssignment.ts\",\"line\":1,\"domain\":\"roles\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/unassign.ts\",\"packages/backend-next/src/platform/database/role-unassign.ts\",\"packages/backend-next/src/composition/role-unassign.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\",\"packages/backend-next/src/platform/role-materials.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/unassign-source.test.ts\",\"packages/backend-next/test/integration/role-unassign.test.ts\",\"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\"docs/superpowers/compatibility/role/unassign-313.md\"],\"note\":\"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\",\"evidenceRevision\":\"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\"},\n"
+        },
+        {
+          "offset": 266625,
+          "previous": "    {\"id\": \"moderation-log-type:unassignRole\", \"kind\": \"moderation-log-type\", \"name\": \"unassignRole\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"moderation-log-type:unassignRole\",\"kind\":\"moderation-log-type\",\"name\":\"unassignRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/unassign.ts\",\"packages/backend-next/src/platform/database/role-unassign.ts\",\"packages/backend-next/src/composition/role-unassign.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\",\"packages/backend-next/src/platform/role-materials.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/unassign-source.test.ts\",\"packages/backend-next/test/integration/role-unassign.test.ts\",\"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\"docs/superpowers/compatibility/role/unassign-313.md\"],\"note\":\"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\",\"evidenceRevision\":\"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "b39c529c0ff3209c1dd5352f55671f8604b6fe0156bb9135f84182473781e14f",
+      "currentSha256": "76750f6ee1dbea49e65dde1a457ebee5eb53c1e030e7ebd2d0c39f8f09af608d",
+      "patches": [
+        {
+          "offset": 117448,
+          "previous": "    {\"id\":\"api:admin/roles/unassign\",\"name\":\"admin/roles/unassign\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/unassign.ts\",\"line\":1,\"registryLine\":91,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/roles/unassign\",\"name\":\"admin/roles/unassign\",\"source\":\"packages/backend/src/server/api/endpoints/admin/roles/unassign.ts\",\"line\":1,\"registryLine\":91,\"kind\":\"api\",\"domain\":\"roles\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/role/unassign.ts\",\"packages/backend-next/src/platform/database/role-unassign.ts\",\"packages/backend-next/src/composition/role-unassign.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\",\"packages/backend-next/src/platform/role-materials.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/unassign-source.test.ts\",\"packages/backend-next/test/integration/role-unassign.test.ts\",\"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\"docs/superpowers/compatibility/role/unassign-313.md\"],\"evidenceRevision\":\"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\",\"note\":\"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\"},\n"
+        },
+        {
+          "offset": 542730,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:role_assignment\",\"kind\":\"entity\",\"name\":\"role_assignment\",\"source\":\"packages/backend/src/models/RoleAssignment.ts\",\"line\":1,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:role_assignment\",\"kind\":\"entity\",\"name\":\"role_assignment\",\"source\":\"packages/backend/src/models/RoleAssignment.ts\",\"line\":1,\"domain\":\"roles\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/unassign.ts\",\"packages/backend-next/src/platform/database/role-unassign.ts\",\"packages/backend-next/src/composition/role-unassign.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\",\"packages/backend-next/src/platform/role-materials.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/unassign-source.test.ts\",\"packages/backend-next/test/integration/role-unassign.test.ts\",\"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\"docs/superpowers/compatibility/role/unassign-313.md\"],\"note\":\"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\",\"evidenceRevision\":\"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\"},\n"
+        },
+        {
+          "offset": 786133,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:unassignRole\",\"kind\":\"moderation-log-type\",\"name\":\"unassignRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:unassignRole\",\"kind\":\"moderation-log-type\",\"name\":\"unassignRole\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/role/unassign.ts\",\"packages/backend-next/src/platform/database/role-unassign.ts\",\"packages/backend-next/src/composition/role-unassign.ts\",\"packages/backend-next/src/http/role-api.ts\",\"packages/backend-next/src/composition/role-http.ts\",\"packages/backend-next/src/platform/role-materials.ts\"],\"verification\":[\"packages/backend-next/test/unit/role/unassign-source.test.ts\",\"packages/backend-next/test/integration/role-unassign.test.ts\",\"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\"docs/superpowers/compatibility/role/unassign-313.md\"],\"note\":\"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\",\"evidenceRevision\":\"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "dfcc08fdcf578a8c32676106c3a8376abe9bd26f5e273f53b4820114feb10b35",
+      "currentSha256": "a7587ad48da0fb07a3ed349bce3d74102a3a236eab1e72e88b7eab648ba1e617",
+      "patches": [
+        {
+          "offset": 117972,
+          "previous": "| admin/roles/unassign | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/unassign.ts#L1)  | — |\n",
+          "insert": "| admin/roles/unassign | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/roles/unassign.ts#L1)  | [unassign.ts](../../../../packages/backend-next/src/modules/role/unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/platform/database/role-unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/composition/role-unassign.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [role-materials.ts](../../../../packages/backend-next/src/platform/role-materials.ts) / [unassign-source.test.ts](../../../../packages/backend-next/test/unit/role/unassign-source.test.ts) / [role-unassign.test.ts](../../../../packages/backend-next/test/integration/role-unassign.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/role-unassign/manifest.json) / [unassign-313.md](../../../../docs/superpowers/compatibility/role/unassign-313.md) / 証跡参照revision: `25ffbaf4396a34fe403bc4d3952c1fa690c02cb0` |\n"
+        },
+        {
+          "offset": 556406,
+          "previous": "| role_assignment | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/RoleAssignment.ts#L1)  | — |\n",
+          "insert": "| role_assignment | [Role全API・割り当て変更](README.md#domain-roles) / [#181](https://github.com/tiramiss-community/tiramiss/issues/181) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/RoleAssignment.ts#L1)  | [unassign.ts](../../../../packages/backend-next/src/modules/role/unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/platform/database/role-unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/composition/role-unassign.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [role-materials.ts](../../../../packages/backend-next/src/platform/role-materials.ts) / [unassign-source.test.ts](../../../../packages/backend-next/test/unit/role/unassign-source.test.ts) / [role-unassign.test.ts](../../../../packages/backend-next/test/integration/role-unassign.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/role-unassign/manifest.json) / [unassign-313.md](../../../../docs/superpowers/compatibility/role/unassign-313.md) / 証跡参照revision: `25ffbaf4396a34fe403bc4d3952c1fa690c02cb0` |\n"
+        },
+        {
+          "offset": 796651,
+          "previous": "| unassignRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| unassignRole | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [unassign.ts](../../../../packages/backend-next/src/modules/role/unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/platform/database/role-unassign.ts) / [role-unassign.ts](../../../../packages/backend-next/src/composition/role-unassign.ts) / [role-api.ts](../../../../packages/backend-next/src/http/role-api.ts) / [role-http.ts](../../../../packages/backend-next/src/composition/role-http.ts) / [role-materials.ts](../../../../packages/backend-next/src/platform/role-materials.ts) / [unassign-source.test.ts](../../../../packages/backend-next/test/unit/role/unassign-source.test.ts) / [role-unassign.test.ts](../../../../packages/backend-next/test/integration/role-unassign.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/role-unassign/manifest.json) / [unassign-313.md](../../../../docs/superpowers/compatibility/role/unassign-313.md) / 証跡参照revision: `25ffbaf4396a34fe403bc4d3952c1fa690c02cb0` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "4ddb21bdef7ac3551effc3165331935e9984c76154beedc89e311307b9d26736",
+      "currentSha256": "a3b7400fe8e129fc0d68ff95f5576d483459a69ae34e1039453f1b5b37cb4504",
+      "patches": [
+        {
+          "offset": 59410,
+          "previous": "",
+          "insert": "    \"api:admin/roles/unassign\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/role/unassign.ts\",\n        \"packages/backend-next/src/platform/database/role-unassign.ts\",\n        \"packages/backend-next/src/composition/role-unassign.ts\",\n        \"packages/backend-next/src/http/role-api.ts\",\n        \"packages/backend-next/src/composition/role-http.ts\",\n        \"packages/backend-next/src/platform/role-materials.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/role/unassign-source.test.ts\",\n        \"packages/backend-next/test/integration/role-unassign.test.ts\",\n        \"packages/backend-next/test/fixtures/role-unassign/manifest.json\",\n        \"docs/superpowers/compatibility/role/unassign-313.md\"\n      ],\n      \"evidenceRevision\": \"25ffbaf4396a34fe403bc4d3952c1fa690c02cb0\",\n      \"note\": \"#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete.\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/role-http.ts": {
+      "previousSha256": "6fd4354dbfdc7b460cdd1eab88af92492460b0a7627ef7e65f0abc31e53c70d8",
+      "currentSha256": "5a6b69fb616cad68ad19b374503d92fe6281fb8fee6405d559787d2d7a54ad0c",
+      "patches": [
+        {
+          "offset": 165,
+          "previous": "import { createPublicRoleEndpoints, createRoleCrudEndpoints, createRoleEndpoints } from '../http/role-api.js';\n",
+          "insert": "import { createRoleUnassignEndpoints, createPublicRoleEndpoints, createRoleCrudEndpoints, createRoleEndpoints } from '../http/role-api.js';\n"
+        },
+        {
+          "offset": 503,
+          "previous": "",
+          "insert": "import { createRoleUnassignApplication } from './role-unassign.js';\n"
+        },
+        {
+          "offset": 889,
+          "previous": "\t\troleMaterials: Pick<RuntimeResources['roleMaterials'], 'changes'>;\n",
+          "insert": "\t\troleMaterials: Pick<RuntimeResources['roleMaterials'], 'changes' | 'invalidateAssignments'>;\n"
+        },
+        {
+          "offset": 1378,
+          "previous": "",
+          "insert": "\t\t\t...createRoleUnassignEndpoints(createRoleUnassignApplication({\n\t\t\t\tdataSource: resources.dataSource, ids: codec,\n\t\t\t\tinvalidateAssignments: resources.roleMaterials.invalidateAssignments,\n\t\t\t\tpublishInternalEvent: (type, body) => resources.publishInternalEvent(type, body),\n\t\t\t})),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/role-api.ts": {
+      "previousSha256": "79e7360d8bf5e81b73a59eec6f27226bff5ae36429f95b1b163f30f2be107a8f",
+      "currentSha256": "f33f0192272b6763eb96dfdc3432c54e79fa17615441ba6743335520eeb71060",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { createRequestEvaluation, RoleNotFound, type RoleEvaluation, type RoleShowData } from '../modules/role/public.js';\n",
+          "insert": "import { createRequestEvaluation, RoleNotFound, RoleMemberNotFound, RoleMemberEditingDenied, type RoleEvaluation, type RoleShowData } from '../modules/role/public.js';\n"
+        },
+        {
+          "offset": 3882,
+          "previous": "",
+          "insert": "\nexport function createRoleUnassignEndpoints(dependencies: {\n\tunassignRole(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<void>;\n}): ApiEndpoint[] {\n\treturn [{\n\t\tname: 'admin/roles/unassign',\n\t\taccess: { requireCredential: true, requireModerator: true, kind: 'write:admin:roles' },\n\t\thandle: (access, input) => withEvaluation(evaluation => dependencies.unassignRole(access, input, evaluation)),\n\t\terrors: error => {\n\t\t\tif (error instanceof RoleNotFound) {\n\t\t\t\treturn { message: 'No such role.', code: 'NO_SUCH_ROLE', id: '6e519036-a70d-4c76-b679-bc8fb18194e2' };\n\t\t\t}\n\t\t\tif (error instanceof RoleMemberNotFound) {\n\t\t\t\treturn { message: 'No such user.', code: 'NO_SUCH_USER', id: '2b730f78-1179-461b-88ad-d24c9af1a5ce' };\n\t\t\t}\n\t\t\tif (error instanceof RoleMemberEditingDenied) {\n\t\t\t\treturn { message: 'Only administrators can edit members of the role.', code: 'ACCESS_DENIED', id: '24636eee-e8c1-493e-94b2-e16ad401e262' };\n\t\t\t}\n\t\t\treturn undefined;\n\t\t},\n\t}];\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "71ce40321e1fecf12bf2b26cbed5ec271398a0769e69076f9328e964e0de0642",
+      "currentSha256": "64a152593597db8b3c624cace60986c22e7acb9d249d77b63129bc5cef764698",
+      "patches": [
+        {
+          "offset": 872,
+          "previous": "export type ModerationLogType = 'createGlobalAnnouncement' | 'createUserAnnouncement' | 'updateGlobalAnnouncement' | 'updateUserAnnouncement' | 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'deleteGalleryPost' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n",
+          "insert": "export type ModerationLogType = 'unassignRole' | 'createGlobalAnnouncement' | 'createUserAnnouncement' | 'updateGlobalAnnouncement' | 'updateUserAnnouncement' | 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'deleteGalleryPost' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/role/public.ts": {
+      "previousSha256": "34294b3cdbc19465c2dfe35cfe96bd6ffdc02ef8e9df52e7d2515d40857e7eb9",
+      "currentSha256": "3b70c6820826aa9153f4f3c012acf73f26a56b548f6a86a5b9bdfca07fd2aa02",
+      "patches": [
+        {
+          "offset": 1404,
+          "previous": "",
+          "insert": "export { createUnassignRole, RoleMemberNotFound, RoleMemberEditingDenied, RoleNotAssigned, type RoleUnassignScope } from './unassign.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/role-materials.ts": {
+      "previousSha256": "98acc2fb196b28ade46a99f1e9d0ac1d8ac052ca059cf51f4887440bdc95c2ca",
+      "currentSha256": "dc53678d650487b2529bd9181a98654728738020b8fc09cb3db5d243111f62d5",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { openInternalEvents, roleMaterialTopic } from './internal-events.js';\nimport { RoleMaterialCache } from './role-material-cache.js';\n"
+        },
+        {
+          "offset": 281,
+          "previous": "import { openInternalEvents, roleMaterialTopic } from './internal-events.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 499,
+          "previous": "import { RoleMaterialCache } from './role-material-cache.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 3062,
+          "previous": "",
+          "insert": "\t\tinvalidateAssignments: (userId: string) => cache.invalidateAssignments(userId),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "41113c323b871e0c8c5abf67ccb1ac9b34b086e39d52d98f9d0113effdf9a889",
+      "currentSha256": "509b407e236ca2cdd3b605e6915c28b8c54207cd21956146989b87aeae408ada",
+      "patches": [
+        {
+          "offset": 1579,
+          "previous": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n",
+          "insert": "\t\t'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/unassign', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',\n"
+        },
+        {
+          "offset": 7019,
+          "previous": "\t\t'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update',\n",
+          "insert": "\t\t'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'admin/roles/unassign', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update',\n"
+        }
+      ]
+    }
+  }
+}

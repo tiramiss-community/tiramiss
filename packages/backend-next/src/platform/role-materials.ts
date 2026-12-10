@@ -2,12 +2,12 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { Redis } from 'ioredis';
 import { openInternalEvents, roleMaterialTopic } from './internal-events.js';
+import { RoleMaterialCache } from './role-material-cache.js';
+import type { Redis } from 'ioredis';
 import type { InternalEvents } from './internal-events.js';
 import type { RedisConfig, RoleCacheConfig } from '../config/types.js';
 import type { RoleChanges, RoleDefinitionsChanged } from '../modules/role/public.js';
-import { RoleMaterialCache } from './role-material-cache.js';
 import type { RoleMaterialReader } from './role-material-cache.js';
 
 export async function openRoleMaterials(options: {
@@ -81,6 +81,7 @@ export async function openRoleMaterials(options: {
 	return {
 		readRoles: () => read(() => cache.readRoles()),
 		readAssignments: (userId: string) => read(() => cache.readAssignments(userId)),
+		invalidateAssignments: (userId: string) => cache.invalidateAssignments(userId),
 		changes,
 		close,
 	};

@@ -19,3 +19,4 @@ export { createShowRole, type RoleShowData } from './show-role.js';
 export { createPublicRoles, userRoleMaterials } from './public-roles.js';
 export { createUpdateDefaultPolicies } from './update-default-policies.js';
 export { createRoleCrud, type RoleCrudScope } from './crud.js';
+export { createUnassignRole, RoleMemberNotFound, RoleMemberEditingDenied, RoleNotAssigned, type RoleUnassignScope } from './unassign.js';
