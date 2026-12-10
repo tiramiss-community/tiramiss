@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { projectParallelInput } from './parallel-inputs.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-for (const name of ['shared-predecessor', 'stack-from-follow', 'stack-from-mute', 'stack-net-predecessor']) {
+for (const name of ['shared-predecessor', 'stack-from-follow', 'stack-from-mute', 'stack-net-predecessor', 'formatting-predecessor']) {
 	const record = JSON.parse(readFileSync(new URL(`../docs/superpowers/compatibility/channel-follow/${name}.json`, import.meta.url)));
 	for (const [path, binding] of Object.entries(record.files)) {
 		test(`channel follow ${name} preserves both component identities and rejects drift: ${path}`, () => {

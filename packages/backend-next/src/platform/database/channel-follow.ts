@@ -7,7 +7,10 @@ import { MiChannelFollowing, MiNote } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { ChannelFollowingPorts } from '../../modules/channel/follow.js';
 
-export function createChannelFollowStore(manager: EntityManager): Pick<ChannelFollowingPorts, 'insert' | 'delete' | 'list'> & {
+export function createChannelFollowStore(manager: EntityManager): Pick<
+	ChannelFollowingPorts,
+	'insert' | 'delete' | 'list'
+> & {
 	read(userId: string): Promise<Set<string>>;
 } {
 	const repository = manager.getRepository(MiChannelFollowing);
@@ -27,7 +30,8 @@ export function createChannelFollowStore(manager: EntityManager): Pick<ChannelFo
 			await repository.delete({ followerId, followeeId });
 		},
 		async list(userId, pagination, limit) {
-			const query = repository.createQueryBuilder('following')
+			const query = repository
+				.createQueryBuilder('following')
 				.where('following.followerId = :userId', { userId })
 				.orderBy('following.followeeId', pagination.order)
 				.limit(limit);
@@ -37,10 +41,12 @@ export function createChannelFollowStore(manager: EntityManager): Pick<ChannelFo
 			if (pagination.untilId) {
 				query.andWhere('following.followeeId < :untilId', { untilId: pagination.untilId });
 			}
-			return (await query.getMany()).map(row => row.followeeId);
+			return (await query.getMany()).map((row) => row.followeeId);
 		},
 		async read(followerId) {
-			return new Set((await repository.find({ where: { followerId }, select: { followeeId: true } })).map(row => row.followeeId));
+			return new Set(
+				(await repository.find({ where: { followerId }, select: { followeeId: true } })).map((row) => row.followeeId),
+			);
 		},
 	};
 }

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "983eb7df5acc1899f3e63d7463b2109c8441da2b",
+  "purpose": "Formatting-only wrapper transition retaining historical channel cache inputs.",
+  "files": {
+    "packages/backend-next/src/platform/channel-mute-cache.ts": {
+      "previousSha256": "e08664fe08b89bfb0ed7903245e5e940dd7311e65994cfba79b5258161344116",
+      "currentSha256": "8bcaa70a1999be0c7aa729e2b51aef59b17a3127a22e7ee64404be2b30a3aad2",
+      "patches": [
+        {
+          "offset": 177,
+          "previous": "export function createChannelMuteCache(options: Omit<Parameters<typeof createChannelRelationCache>[0], 'name' | 'refreshEvent' | 'deleteEvent'>) {\n return createChannelRelationCache({ ...options, name: 'channelMutingChannels', refreshEvent: 'muteChannel', deleteEvent: 'unmuteChannel' });\n",
+          "insert": "\nexport function createChannelMuteCache(\n\toptions: Omit<Parameters<typeof createChannelRelationCache>[0], 'name' | 'refreshEvent' | 'deleteEvent'>,\n) {\n\treturn createChannelRelationCache({\n\t\t...options,\n\t\tname: 'channelMutingChannels',\n\t\trefreshEvent: 'muteChannel',\n\t\tdeleteEvent: 'unmuteChannel',\n\t});\n"
+        }
+      ]
+    }
+  }
+}

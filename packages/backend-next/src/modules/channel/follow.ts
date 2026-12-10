@@ -10,6 +10,7 @@ import type { ChannelPorts } from './public.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 
 export type ChannelFollowOperation = 'follow' | 'unfollow' | 'followed';
+
 export interface ChannelFollowingPorts extends Pick<ChannelPorts, 'find' | 'load' | 'newId' | 'createdAtFromId'> {
 	readActor(id: string, now: number): Promise<AccessFacts & { movedToUri: string | null }>;
 	insert(id: string, followerId: string, followeeId: string): Promise<boolean>;
@@ -20,7 +21,13 @@ export interface ChannelFollowingPorts extends Pick<ChannelPorts, 'find' | 'load
 }
 
 const id = { type: 'string', format: 'misskey:id' };
-const validateId = compileInput<{ channelId: string }>({ type: 'object', properties: { channelId: id }, required: ['channelId'] });
+
+const validateId = compileInput<{ channelId: string }>({
+	type: 'object',
+	properties: { channelId: id },
+	required: ['channelId'],
+});
+
 const validateList = compileInput<PaginationInput & { limit: number }>({
 	type: 'object',
 	properties: {
@@ -42,20 +49,26 @@ export function createChannelFollowing(ports: ChannelFollowingPorts) {
 				throw new AccessDenied('YOUR_ACCOUNT_SUSPENDED');
 			}
 			if (operation !== 'followed' && facts.movedToUri) {
-				throw new ChannelError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
+				throw new ChannelError(
+					'YOUR_ACCOUNT_MOVED',
+					'56f20ec9-fd06-4fa5-841b-edd6d7d4fa31',
+					'You have moved your account.',
+				);
 			}
 			access.authorize(facts);
 
 			if (operation === 'followed') {
 				const input = validateList(raw);
 				const ids = await ports.list(userId, planPagination(input, ports.idFromDate), input.limit);
-				return Promise.all(ids.map(async channelId => {
-					const row = await ports.find(channelId);
-					if (!row) {
-						throw new Error('FOLLOWED_CHANNEL_DISAPPEARED');
-					}
-					return renderChannel(row, await ports.load(row, userId, false, now), ports.createdAtFromId);
-				}));
+				return Promise.all(
+					ids.map(async (channelId) => {
+						const row = await ports.find(channelId);
+						if (!row) {
+							throw new Error('FOLLOWED_CHANNEL_DISAPPEARED');
+						}
+						return renderChannel(row, await ports.load(row, userId, false, now), ports.createdAtFromId);
+					}),
+				);
 			}
 
 			const { channelId } = validateId(raw);
@@ -68,7 +81,11 @@ export function createChannelFollowing(ports: ChannelFollowingPorts) {
 			}
 			if (operation === 'follow') {
 				if (!(await ports.insert(ports.newId(), userId, channelId))) {
-					throw new ChannelError('ALREADY_FOLLOWING', '7db31665-651e-40c1-8e6e-28e9ad829a2d', 'You are already following that channel.');
+					throw new ChannelError(
+						'ALREADY_FOLLOWING',
+						'7db31665-651e-40c1-8e6e-28e9ad829a2d',
+						'You are already following that channel.',
+					);
 				}
 			} else {
 				await ports.delete(userId, channelId);
