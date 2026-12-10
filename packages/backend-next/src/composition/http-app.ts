@@ -4,6 +4,7 @@
  */
 import { createUserMuteHttp } from './user-mute.js';
 import { createChannelMuteHttp } from './channel-mute.js';
+import { createChannelMuteListHttp } from './channel-mute-list-http.js';
 import { Hono } from 'hono';
 import { createBrowserControlApi } from '../http/browser-control-api.js';
 import { serverHeaders } from '../http/server-headers.js';
@@ -121,6 +122,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', announcements.app)
 		.route('/', createUserRelationHttp(resources))
 		.route('/', createChannelMuteHttp(resources))
+		.route('/', createChannelMuteListHttp(resources, config))
 		.route('/', createUserMuteHttp(resources))
 		.route('/', createDriveFilesHttp(resources, config))
 		.route('/', fileMutations.app)
