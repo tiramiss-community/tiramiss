@@ -39,3 +39,5 @@ node scripts/check-shipping.mjs --base ed9823a42a29f414bd42ba20a3091f52a0b298a7
 この環境のグローバルpnpmは実行前のstore lockがread-onlyで失敗したため、同版の `/tmp/463-pnpm-cli/package/pnpm --config.verifyDepsBeforeRun=false` を使用した。最初のテスト収集は未ビルドmisskey-reversiで失敗し、workspaceのbuildで解消。未登録状態は19件がHTTP404で失敗し、接続後は成功した。既存の本家migrationでpg並行queryのdeprecation warningが出る。
 
 検証結果（2026-12-10）: build/typecheck PASS、近傍単体51件 PASS（新規unassign17件）、実依存49件 PASS（新規unassign20件＋既存CRUD22件＋材料7件）。変更ファイルlint・SPDX・locale safetyはPASS。旧backendのAPI型再生成と追加migration/schema検査は、旧API定義・Entity・migrationを変更していないため対象外。
+
+独立レビューで、割当読取が期限を跨ぐ場合の時刻取得位置と、全HTTP route一覧の更新漏れを修正した。修正前の2失敗を確認し、修正後はRole近傍＋通常HTTP compositionの単体79件 PASS（新規unassign18件）。解除の時刻は本家service入口と同じく割当読取前に取得し、読取中に期限を跨いでも判定を変えない。

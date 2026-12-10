@@ -26,9 +26,10 @@ const roleRow: RoleDefinition = {
 const facts = { user: user({ userId: 'actor' }), instance: { rootUserId: 'actor', basePolicies: {} }, roles: [], assignments: [] };
 const access = () => createAccessRequest({ requireCredential: true, requireModerator: true, kind: 'write:admin:roles' }, { userId: 'actor', native: true });
 
-function setup(expiresAtMs: number | null, failure?: 'delete' | 'audit' | 'commit' | 'publish') {
+function setup(expiresAtMs: number | null, failure?: 'delete' | 'audit' | 'commit' | 'publish', readFinishedAtMs = atMs) {
 	const assignment = { id: 'assignment', userId: 'target', roleId: 'manual', expiresAtMs };
 	let present = true;
+	let now = atMs;
 	const audits: unknown[] = [];
 	const events: unknown[] = [];
 	const invalidated: string[] = [];
@@ -39,7 +40,10 @@ function setup(expiresAtMs: number | null, failure?: 'delete' | 'audit' | 'commi
 			lastUsedAtMs = at;
 		} },
 		users: { read: async id => id === 'target' ? { username: 'target', host: null } : null },
-		assignments: { read: async () => present ? assignment : null, delete: async () => {
+		assignments: { read: async () => {
+			now = readFinishedAtMs;
+			return present ? assignment : null;
+		}, delete: async () => {
 			if (failure === 'delete') {
 				throw new Error('storage failure');
 			}
@@ -65,7 +69,7 @@ function setup(expiresAtMs: number | null, failure?: 'delete' | 'audit' | 'commi
 			throw new Error('offline');
 		}
 		events.push(['userRoleUnassigned', { ...value, expiresAt: value.expiresAtMs === null ? null : new Date(value.expiresAtMs).toISOString(), expiresAtMs: undefined }]);
-	}, clock: () => atMs });
+	}, clock: () => now });
 	return { unassign, audits, events, invalidated, state: () => ({ present, lastUsedAtMs }), absent: () => {
 		present = false;
 	} };
@@ -213,4 +217,11 @@ test.each([{}, { roleId: 'manual' }, { userId: 'target' }, { roleId: '!', userId
 	await expect(actual.unassign(access(), input, createAttemptEvaluation(atMs))).rejects.toMatchObject({ param: validate.errors![0].schemaPath, reason: validate.errors![0].message });
 	expect(actual.audits).toEqual([]);
 	expect(actual.events).toEqual([]);
+});
+
+test('expiry uses the service entry clock before an assignment read crosses its deadline', async () => {
+	const actual = setup(atMs + 1, undefined, atMs + 2);
+	await actual.unassign(access(), { roleId: 'manual', userId: 'target' }, createAttemptEvaluation(atMs));
+	expect(actual.audits).toHaveLength(1);
+	expect(actual.state()).toEqual({ present: false, lastUsedAtMs: atMs });
 });

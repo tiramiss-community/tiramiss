@@ -71,11 +71,11 @@ export function createUnassignRole(dependencies: {
 			if (user === null) {
 				throw new RoleMemberNotFound();
 			}
+			const now = dependencies.clock();
 			const assignment = await tx.assignments.read(roleId, userId);
 			if (assignment === null) {
 				throw new RoleNotAssigned();
 			}
-			const now = dependencies.clock();
 			await tx.assignments.delete(assignment.id);
 			const expired = assignment.expiresAtMs !== null && assignment.expiresAtMs < now;
 			// 本家は期限切れ行を削除してから通常Errorを投げ、HTTP 500を返す。削除のcommit後に同じエラーを返す。
