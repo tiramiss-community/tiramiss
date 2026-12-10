@@ -1622,7 +1622,7 @@
       "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
     },
     "api:channels/mute/list": {
-      "evidenceRevision": "a76d8f3fd2f03a1eb800abb0cda7830af40b26fb",
+      "evidenceRevision": "07f2c06efddf6abe4b7ef9415fd613d3b88b900b",
       "status": "verified",
       "implementation": [
         "packages/backend-next/src/modules/channel-mute/list.ts",
@@ -1635,9 +1635,11 @@
         "packages/backend-next/test/unit/channel-mute-list.test.ts",
         "packages/backend-next/test/integration/channel-mute-list.test.ts",
         "packages/backend-next/test/helpers/channel-mute-list-source.ts",
-        "docs/superpowers/compatibility/channel-mute-list/README.md"
+        "docs/superpowers/compatibility/channel-mute-list/README.md",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
       ],
-      "note": "#504 finite active packed mute list: normal HTTP read:channels gate, moved/suspended precedence, strict expiry/null query, duplicate coalescing, localeCompare Channel order and nondetailed viewer/banner material. Literal fixed endpoint/service/pack/packMany run against real PG; normal listening HTTP/PG/Redis includes cache separation and empty-list read failures. Drive URL collaborator is a stored-internal-file URL boundary, not all Drive conversion; not full upstream HTTP/Nest or replica measurement. Existing create/delete/cache/expiry storage evidence is retained. HTTP timeline consumer audit, actual expiry worker/scheduler #513 and parent domains remain incomplete."
+      "note": "#504 accepted create/delete/list and effective expiry/null query, channel cache refresh/invalidation, expiry storage/cache failures and rerun, and ordinary homeTimeline WebSocket reflection are verified across PR #715 and the new list/expiry-flow tests. Actual expiry worker/scheduler is already merged in PR #724 (#513 CLOSED). Source-method comparisons use explicit collaborators; not full upstream HTTP/Nest, all Drive URL conversion or replica-lag measurement. Channel follow/lists/timeline-featured remain #503/#505/#506; #187/#114 remain incomplete. See docs/superpowers/compatibility/channel-mute-list/README.md for the combined accepted-contract proof."
     },
     "api:channels/mute/create": {
       "status": "verified",
@@ -1649,16 +1651,25 @@
         "packages/backend-next/src/platform/connect-resources.ts",
         "packages/backend-next/src/composition/http-app.ts",
         "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/modules/channel-mute/list.ts",
+        "packages/backend-next/src/platform/database/channel-mute-list.ts",
+        "packages/backend-next/src/composition/channel-mute-list-http.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/channel-mute.test.ts",
         "packages/backend-next/test/integration/channel-mute.test.ts",
         "packages/backend-next/test/helpers/channel-mute-source.ts",
-        "docs/superpowers/compatibility/channel-mute/README.md"
+        "docs/superpowers/compatibility/channel-mute/README.md",
+        "packages/backend-next/test/unit/channel-mute-list.test.ts",
+        "packages/backend-next/test/integration/channel-mute-list.test.ts",
+        "packages/backend-next/test/helpers/channel-mute-list-source.ts",
+        "docs/superpowers/compatibility/channel-mute-list/README.md",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
       ],
-      "evidenceRevision": "5ee2600d44ecbc259e2afe4aa85e933617a6bfc4",
-      "note": "#504 finite create/delete + channel-only cache/normal WS + narrow strict-expiry storage slice; fixed-source endpoint/cache/expiry comparisons and real HTTP/PG/Redis including failures. Packed mute list (#502/#504), user relation caches (#300), actual system worker/scheduler (#513), and parent domains remain unfinished. See docs/superpowers/compatibility/channel-mute/README.md."
+      "evidenceRevision": "07f2c06efddf6abe4b7ef9415fd613d3b88b900b",
+      "note": "#504 accepted create/delete/list and effective expiry/null query, channel cache refresh/invalidation, expiry storage/cache failures and rerun, and ordinary homeTimeline WebSocket reflection are verified across PR #715 and the new list/expiry-flow tests. Actual expiry worker/scheduler is already merged in PR #724 (#513 CLOSED). Source-method comparisons use explicit collaborators; not full upstream HTTP/Nest, all Drive URL conversion or replica-lag measurement. Channel follow/lists/timeline-featured remain #503/#505/#506; #187/#114 remain incomplete. See docs/superpowers/compatibility/channel-mute-list/README.md for the combined accepted-contract proof."
     },
     "api:channels/mute/delete": {
       "status": "verified",
@@ -1670,16 +1681,25 @@
         "packages/backend-next/src/platform/connect-resources.ts",
         "packages/backend-next/src/composition/http-app.ts",
         "packages/backend-next/src/composition/posting-websocket.ts",
-        "packages/backend-next/src/platform/database/streaming.ts"
+        "packages/backend-next/src/platform/database/streaming.ts",
+        "packages/backend-next/src/modules/channel-mute/list.ts",
+        "packages/backend-next/src/platform/database/channel-mute-list.ts",
+        "packages/backend-next/src/composition/channel-mute-list-http.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/channel-mute.test.ts",
         "packages/backend-next/test/integration/channel-mute.test.ts",
         "packages/backend-next/test/helpers/channel-mute-source.ts",
-        "docs/superpowers/compatibility/channel-mute/README.md"
+        "docs/superpowers/compatibility/channel-mute/README.md",
+        "packages/backend-next/test/unit/channel-mute-list.test.ts",
+        "packages/backend-next/test/integration/channel-mute-list.test.ts",
+        "packages/backend-next/test/helpers/channel-mute-list-source.ts",
+        "docs/superpowers/compatibility/channel-mute-list/README.md",
+        "packages/backend-next/test/integration/expired-mutings.test.ts",
+        "docs/superpowers/compatibility/expired-mutings/README.md"
       ],
-      "evidenceRevision": "5ee2600d44ecbc259e2afe4aa85e933617a6bfc4",
-      "note": "#504 finite create/delete + channel-only cache/normal WS + narrow strict-expiry storage slice; fixed-source endpoint/cache/expiry comparisons and real HTTP/PG/Redis including failures. Packed mute list (#502/#504), user relation caches (#300), actual system worker/scheduler (#513), and parent domains remain unfinished. See docs/superpowers/compatibility/channel-mute/README.md."
+      "evidenceRevision": "07f2c06efddf6abe4b7ef9415fd613d3b88b900b",
+      "note": "#504 accepted create/delete/list and effective expiry/null query, channel cache refresh/invalidation, expiry storage/cache failures and rerun, and ordinary homeTimeline WebSocket reflection are verified across PR #715 and the new list/expiry-flow tests. Actual expiry worker/scheduler is already merged in PR #724 (#513 CLOSED). Source-method comparisons use explicit collaborators; not full upstream HTTP/Nest, all Drive URL conversion or replica-lag measurement. Channel follow/lists/timeline-featured remain #503/#505/#506; #187/#114 remain incomplete. See docs/superpowers/compatibility/channel-mute-list/README.md for the combined accepted-contract proof."
     },
     "http:packages/backend/src/server/api/ApiServerService.ts:179": {
       "status": "partial",
