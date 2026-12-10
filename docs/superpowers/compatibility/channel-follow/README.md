@@ -35,3 +35,9 @@ node scripts/check-shipping.mjs --base origin/develop
 ## 残る範囲
 
 WS受信・follow通知後の既存WSの10秒 facts更新、ChannelFollowingService.list の joinUser/joinBannerFile 全 caller、全関係 cache は #300 と各 stream 所有者へ残す。購読一覧のバナー描画は既存 #502 の材料読取を使い、本比較で Drive URL 全条件の本家差分を再測定していない。replica 遅延・跨る同時更新・厳密な通知順序保証は追加しない。mute/list #504、一覧/packMany #505、TL/featured #506、投稿全体の完了を意味しない。
+
+## #726 との積み重ね
+
+#727 は #726 の `b5113faf8ab8ffda4d2c78dba73ab3133f777c9a` を通常 merge で取り込む。#726 を develop にマージした後、#727 の base を develop に戻す。双方の inventory 行を ID ごとに保持し、生成物を再生成した。
+
+積み重ねた結果で近傍単体91件、実 HTTP/PG/Redis79件、inventory/両 channel 比較記録/差分記録の契約41件、build/typecheck と shipping が PASS。`stack-from-follow.json`・`stack-from-mute.json` は同じ現在入力から各 PR の完全な旧入力へ戻す限定差分であり、過去の測定値・hashを変更しない。#728 のロール変更は依存に含めない。

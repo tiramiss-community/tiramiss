@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "ed9823a42a29f414bd42ba20a3091f52a0b298a7",
+  "purpose": "Exact predecessor projection for the finite #504 active Channel mute list; historical measurements remain historical.",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "9eb9dfd4ee963adfa41ad60832bb614da211adaf0bc9c491df9186ba0fe02b4b",
+      "currentSha256": "8cc908395eec7e5705bd5fa1e0999e2dcf7f397f754533de21496f61c0ef8f33",
+      "patches": [
+        {
+          "offset": 215,
+          "previous": "",
+          "insert": "import { createChannelMuteListHttp } from './channel-mute-list-http.js';\n"
+        },
+        {
+          "offset": 7650,
+          "previous": "",
+          "insert": "\t\t.route('/', createChannelMuteListHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "41113c323b871e0c8c5abf67ccb1ac9b34b086e39d52d98f9d0113effdf9a889",
+      "currentSha256": "ab11395e2983ef0b3af261a28afa2b79c00e97c1c5cbce06b766d5e17676a471",
+      "patches": [
+        {
+          "offset": 3162,
+          "previous": "\t\t'/api/channels/mute/create', '/api/channels/mute/delete',\n",
+          "insert": "\t\t'/api/channels/mute/create', '/api/channels/mute/delete', '/api/channels/mute/list',\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "4ddb21bdef7ac3551effc3165331935e9984c76154beedc89e311307b9d26736",
+      "currentSha256": "bdf330749a0364072dd5dd6802ebc6bc9752fafd43838689d402cf40c2286532",
+      "patches": [
+        {
+          "offset": 69647,
+          "previous": "",
+          "insert": "    },\n    \"api:channels/mute/list\": {\n      \"evidenceRevision\": \"a76d8f3fd2f03a1eb800abb0cda7830af40b26fb\",\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/channel-mute/list.ts\",\n        \"packages/backend-next/src/platform/database/channel-mute-list.ts\",\n        \"packages/backend-next/src/composition/channel-mute-list-http.ts\",\n        \"packages/backend-next/src/modules/channel/public.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/channel-mute-list.test.ts\",\n        \"packages/backend-next/test/integration/channel-mute-list.test.ts\",\n        \"packages/backend-next/test/helpers/channel-mute-list-source.ts\",\n        \"docs/superpowers/compatibility/channel-mute-list/README.md\"\n      ],\n      \"note\": \"#504 finite active packed mute list: normal HTTP read:channels gate, moved/suspended precedence, strict expiry/null query, duplicate coalescing, localeCompare Channel order and nondetailed viewer/banner material. Literal fixed endpoint/service/pack/packMany run against real PG; normal listening HTTP/PG/Redis includes cache separation and empty-list read failures. Drive URL collaborator is a stored-internal-file URL boundary, not all Drive conversion; not full upstream HTTP/Nest or replica measurement. Existing create/delete/cache/expiry storage evidence is retained. HTTP timeline consumer audit, actual expiry worker/scheduler #513 and parent domains remain incomplete.\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "b39c529c0ff3209c1dd5352f55671f8604b6fe0156bb9135f84182473781e14f",
+      "currentSha256": "f1a3989645c6a2ef6561d0584f8ca9b64fdf38d767871eef91e6142ba14ded4b",
+      "patches": [
+        {
+          "offset": 150836,
+          "previous": "    {\"id\":\"api:channels/mute/list\",\"name\":\"channels/mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/channels/mute/list.ts\",\"line\":1,\"registryLine\":152,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:channels/mute/list\",\"name\":\"channels/mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/channels/mute/list.ts\",\"line\":1,\"registryLine\":152,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"evidenceRevision\":\"a76d8f3fd2f03a1eb800abb0cda7830af40b26fb\",\"implementation\":[\"packages/backend-next/src/modules/channel-mute/list.ts\",\"packages/backend-next/src/platform/database/channel-mute-list.ts\",\"packages/backend-next/src/composition/channel-mute-list-http.ts\",\"packages/backend-next/src/modules/channel/public.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/unit/channel-mute-list.test.ts\",\"packages/backend-next/test/integration/channel-mute-list.test.ts\",\"packages/backend-next/test/helpers/channel-mute-list-source.ts\",\"docs/superpowers/compatibility/channel-mute-list/README.md\"],\"note\":\"#504 finite active packed mute list: normal HTTP read:channels gate, moved/suspended precedence, strict expiry/null query, duplicate coalescing, localeCompare Channel order and nondetailed viewer/banner material. Literal fixed endpoint/service/pack/packMany run against real PG; normal listening HTTP/PG/Redis includes cache separation and empty-list read failures. Drive URL collaborator is a stored-internal-file URL boundary, not all Drive conversion; not full upstream HTTP/Nest or replica measurement. Existing create/delete/cache/expiry storage evidence is retained. HTTP timeline consumer audit, actual expiry worker/scheduler #513 and parent domains remain incomplete.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "dfcc08fdcf578a8c32676106c3a8376abe9bd26f5e273f53b4820114feb10b35",
+      "currentSha256": "af0c432fcce869912d01f83931dd80f0ee5a6af244e11fb08e65d8a1464f99fc",
+      "patches": [
+        {
+          "offset": 152791,
+          "previous": "| channels/mute/list | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/channels/mute/list.ts#L1)  | — |\n",
+          "insert": "| channels/mute/list | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/channels/mute/list.ts#L1)  | [list.ts](../../../../packages/backend-next/src/modules/channel-mute/list.ts) / [channel-mute-list.ts](../../../../packages/backend-next/src/platform/database/channel-mute-list.ts) / [channel-mute-list-http.ts](../../../../packages/backend-next/src/composition/channel-mute-list-http.ts) / [public.ts](../../../../packages/backend-next/src/modules/channel/public.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [channel-mute-list.test.ts](../../../../packages/backend-next/test/unit/channel-mute-list.test.ts) / [channel-mute-list.test.ts](../../../../packages/backend-next/test/integration/channel-mute-list.test.ts) / [channel-mute-list-source.ts](../../../../packages/backend-next/test/helpers/channel-mute-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/channel-mute-list/README.md) / 証跡参照revision: `a76d8f3fd2f03a1eb800abb0cda7830af40b26fb` |\n"
+        }
+      ]
+    }
+  }
+}

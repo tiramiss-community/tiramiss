@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "baseRevision": "c0a67a5cc3d27f9b1166e04c27e241d86306c6d7",
+  "runtimeRevision": "07f2c06efddf6abe4b7ef9415fd613d3b88b900b",
+  "inputs": {
+    "packages/backend-next/test/integration/channel-mute-list.test.ts": "d203e33bcb49e8860dbc1c7745885a5f36071590f6b23ba4c6c52fa7b5ca64f3",
+    "packages/backend-next/test/integration/channel-mute.test.ts": "f725425f3663cca23386c638cab8cdf396a8713a4d049463ab6adc1c3378f592",
+    "packages/backend-next/test/integration/expired-mutings.test.ts": "c6c8f6a2c2a57397a019d626659ebb379a46e1f330fca64a6f6007ff3f10994c",
+    "packages/backend-next/src/composition/channel-mute-list-http.ts": "870e69e3351cf433571d7645f6aacd020744e5b2d15fc83bb42ccf5e8dc9a4c9",
+    "packages/backend-next/src/modules/channel-mute/list.ts": "10cad878bcce96874bbc5a2d9833e864df084c6dd98589f64d255bd24a73ff41",
+    "packages/backend-next/src/platform/database/channel-mute-list.ts": "ca3c68d73a7818a7ea2f79c3bae33fd97d5b12933ac5200b7d4505b850d87afa"
+  },
+  "results": [
+    {
+      "command": "vitest run --config vitest.integration.config.ts test/integration/channel-mute-list.test.ts test/integration/channel-mute.test.ts test/integration/expired-mutings.test.ts",
+      "result": "PASS",
+      "tests": 26,
+      "files": 3,
+      "newListTests": 9,
+      "existingMuteTests": 12,
+      "existingWorkerTests": 5
+    },
+    {
+      "command": "typescript lib/tsc.js -p tsconfig.test.json --noEmit",
+      "result": "PASS"
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base ed9823a42a",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/expired-mutings-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "result": "PASS",
+      "tests": 48
+    }
+  ],
+  "acceptedContracts": {
+    "createDeleteAndExpiryStorage": "PR #715, existing channel-mute source/HTTP/PG/Redis and normal WebSocket evidence retained; reexecuted 12 tests here.",
+    "activeList": "New 9-test suite including literal endpoint/list/pack/packMany against real PG and ordinary listening HTTP.",
+    "expiryTimelineReflection": "Warm expired saved mute suppresses channel note on normal homeTimeline; active list excludes it; eraseExpired+idle removes row and refreshes cache; a subsequent socket receives channel note.",
+    "schedulerWorker": "#513 CLOSED by merged PR #724 (2788b507f80ea1a2b757895783a133d37a04cfd1), already present in this base; existing real-worker5 reexecuted here.",
+    "parents": "#187/#114 remain incomplete; follow/general lists/timeline-featured retain #503/#505/#506 scope."
+  },
+  "reviews": [
+    {
+      "kind": "independent-runtime",
+      "revision": "a76d8f3fd2f03a1eb800abb0cda7830af40b26fb",
+      "result": "PASS"
+    },
+    {
+      "kind": "coderabbit-cli",
+      "scope": "Initial 12 staged code/test/README/domain files before expiry regression",
+      "findings": 0,
+      "persistence": "EROFS after completed review"
+    },
+    {
+      "kind": "hosted-codex",
+      "revision": "c0a67a5cc3d27f9b1166e04c27e241d86306c6d7",
+      "result": "completed",
+      "findings": false
+    }
+  ],
+  "productReleaseApproved": false
+}

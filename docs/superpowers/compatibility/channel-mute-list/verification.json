@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "baseRevision": "ed9823a42a29f414bd42ba20a3091f52a0b298a7",
+  "runtimeRevision": "a76d8f3fd2f03a1eb800abb0cda7830af40b26fb",
+  "inputs": {
+    "packages/backend-next/src/composition/channel-mute-list-http.ts": "870e69e3351cf433571d7645f6aacd020744e5b2d15fc83bb42ccf5e8dc9a4c9",
+    "packages/backend-next/src/modules/channel-mute/list.ts": "10cad878bcce96874bbc5a2d9833e864df084c6dd98589f64d255bd24a73ff41",
+    "packages/backend-next/src/platform/database/channel-mute-list.ts": "ca3c68d73a7818a7ea2f79c3bae33fd97d5b12933ac5200b7d4505b850d87afa",
+    "packages/backend-next/src/modules/channel/public.ts": "2bffcfb376458248de4ff4621ea0d78b80af00a7123186726fcfb4eaf52a9688",
+    "packages/backend-next/src/platform/database/channel-mute.ts": "97183584c4a81382a42892097f5a9bf622522a06500488d6c58da84e144047ec",
+    "packages/backend-next/test/helpers/channel-mute-list-source.ts": "a068cf6ca74a7830bca2aa30d16d14eb489704caf01769f5760ba8d9c2a52a45",
+    "packages/backend-next/test/helpers/channel-mute-source.ts": "9c6ec7860def8075bf5b7ba908f903ca4e1c0b00ec84f0763d53f655e15d0a2d",
+    "packages/backend-next/test/integration/channel-mute-list.test.ts": "9159275764bfd794e49882a27c1877a3618b7d157e03d52773814e61436a42a6",
+    "packages/backend-next/test/unit/channel-mute-list.test.ts": "704b560d642026265e8370a31875ef10fc664c8cb1597eaf8855a41ba186cc0e",
+    "packages/backend-next/test/fixtures/channel-mute/list.ts.txt": "cfe8c63d95c94c5aa9a69cb9667c6224a99ae3325a36e06b859215bd0eafb008",
+    "packages/backend-next/test/fixtures/channel-mute/ChannelEntityService.ts.txt": "ca5caeb2c097e452bde13db460cfcdc32cd35e340a72e0978cbf6a78b0a39e81",
+    "packages/backend-next/test/fixtures/channel-mute/ChannelMutingService.ts.txt": "b2dd58cabafb232a614564015f96b27c70c95b0300734c587aa58644c9a0563a",
+    "packages/backend-upstream/upstream-sync.json": "31480affd49c6dcc2b138c5c852c5c86aca428bc1303fdc9df87244fd468e6c1"
+  },
+  "environment": {
+    "node": "24.17.0",
+    "pnpm": "12.9.1",
+    "postgres": "18",
+    "redis": "8",
+    "dbPort": 55504,
+    "redisPort": 56504
+  },
+  "results": [
+    {
+      "kind": "red",
+      "command": "normal listening HTTP channel-mute-list integration test",
+      "result": "FAIL",
+      "reason": "Expected 200 empty array, received 404 before implementation"
+    },
+    {
+      "kind": "typecheck",
+      "command": "installed typescript lib/tsc.js -p tsconfig.json --noEmit and -p tsconfig.test.json --noEmit",
+      "result": "PASS"
+    },
+    {
+      "kind": "unit",
+      "command": "installed vitest run --config vitest.config.ts test/unit/channel-mute-list.test.ts test/unit/channel-mute.test.ts test/unit/composition/http-app.test.ts",
+      "result": "PASS",
+      "tests": 43,
+      "files": 3
+    },
+    {
+      "kind": "integration",
+      "command": "installed vitest run --config vitest.integration.config.ts test/integration/channel-mute-list.test.ts test/integration/channel-mute.test.ts test/integration/channel-management.test.ts",
+      "result": "PASS",
+      "tests": 63,
+      "files": 3
+    },
+    {
+      "kind": "shipping",
+      "command": "node scripts/check-shipping.mjs --base ed9823a42a (Node24 and pnpm12.9.1 PATH)",
+      "result": "PASS",
+      "checks": [
+        "changed-file lint",
+        "SPDX",
+        "locale safety"
+      ]
+    },
+    {
+      "kind": "sync",
+      "command": "node packages/backend-upstream/scripts/sync.mjs --check",
+      "result": "PASS"
+    },
+    {
+      "kind": "contracts",
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "result": "PASS",
+      "tests": 30
+    },
+    {
+      "kind": "independent-review",
+      "runtimeRevision": "a76d8f3fd2f03a1eb800abb0cda7830af40b26fb",
+      "result": "PASS",
+      "scope": "Parent reviewed runtime and fixed source; no outstanding code findings."
+    }
+  ],
+  "limitations": [
+    "Literal source methods with real PG repositories, explicit clock/ID/public-file-URL collaborators; not a full upstream HTTP/Nest comparison.",
+    "Only stored internal banner URL is compared; all Drive URL variants and replica lag are outside the measured boundary.",
+    "No full #504/parent completion or product-release approval.",
+    "Expected injected database failures are logged; existing pg client.query concurrency deprecation remains."
+  ],
+  "productReleaseApproved": false
+}
