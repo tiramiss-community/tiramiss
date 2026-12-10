@@ -1,0 +1,23 @@
+{
+  "repository": "misskey-dev/misskey",
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "originalFiles": {
+    "unassign.ts.txt": {
+      "path": "packages/backend/src/server/api/endpoints/admin/roles/unassign.ts",
+      "sha256": "5ce1435b44dbcb7a5dc6deecbd915756e53d42360e023f2c01d4093bc0804243"
+    },
+    "RoleService.ts.txt": {
+      "path": "packages/backend/src/core/RoleService.ts",
+      "sha256": "d92aab8651aa6682176998e34cbf95552e9863a98e240373ef518f7eecff93b3"
+    },
+    "ApiCallService.ts.txt": {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    }
+  },
+  "files": {
+    "ApiCallService.methods.ts.txt": "a298caf66747ec4d1274e04cc9838437db33977029e28bead8f652cd20e6a8bb",
+    "RoleService.methods.ts.txt": "aa91e55e011f5bd1627cafc70142084b0b2696448d72314ddb534cee5c9eb2ac",
+    "unassign.ts.txt": "5ce1435b44dbcb7a5dc6deecbd915756e53d42360e023f2c01d4093bc0804243"
+  }
+}
