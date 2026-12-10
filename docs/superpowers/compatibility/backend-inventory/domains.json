@@ -1621,6 +1621,24 @@
       "evidenceRevision": "b3be3aafe5f4a48ac929c00a49c601d7b319f4ed",
       "note": "#502: five normal HTTP channel management/favorite APIs; owner/current moderator, Role/admin creation policy, caller-owned banner, defaults/null/omission, public show and viewer relations, ordered existing pinned Note reads through the existing Note renderer. Literal fixed-source36/unit38 and listening HTTP/PG/Redis43 include duplicate favorite, absent unfavorite, save-before-pack failure, update disappearance, production user/guest quota and migrated schema/cascade. Source repository/Role/Drive URL/Note/ID collaborators are explicit doubles; not full upstream HTTP/PG, full Note-field comparison or replica measurement. Existing stream #462 and channel mute create/delete/cache writers and expiry storage (PR #715, #504) are retained; remaining mute list is #504 and scheduler/worker expiry is #513. Follow #503, lists/packMany #505 and TL/featured #506 remain; parents #187/#114 incomplete. Hosted review regression: full policies are lazy and consumed only by create; update-only moderator evaluation follows input/channel lookup, suspended mutations do not evaluate it, and create quota remains before suspension."
     },
+    "api:channels/mute/list": {
+      "evidenceRevision": "a76d8f3fd2f03a1eb800abb0cda7830af40b26fb",
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel-mute/list.ts",
+        "packages/backend-next/src/platform/database/channel-mute-list.ts",
+        "packages/backend-next/src/composition/channel-mute-list-http.ts",
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/channel-mute-list.test.ts",
+        "packages/backend-next/test/integration/channel-mute-list.test.ts",
+        "packages/backend-next/test/helpers/channel-mute-list-source.ts",
+        "docs/superpowers/compatibility/channel-mute-list/README.md"
+      ],
+      "note": "#504 finite active packed mute list: normal HTTP read:channels gate, moved/suspended precedence, strict expiry/null query, duplicate coalescing, localeCompare Channel order and nondetailed viewer/banner material. Literal fixed endpoint/service/pack/packMany run against real PG; normal listening HTTP/PG/Redis includes cache separation and empty-list read failures. Drive URL collaborator is a stored-internal-file URL boundary, not all Drive conversion; not full upstream HTTP/Nest or replica measurement. Existing create/delete/cache/expiry storage evidence is retained. HTTP timeline consumer audit, actual expiry worker/scheduler #513 and parent domains remain incomplete."
+    },
     "api:channels/mute/create": {
       "status": "verified",
       "implementation": [
