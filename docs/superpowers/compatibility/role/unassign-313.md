@@ -41,3 +41,5 @@ node scripts/check-shipping.mjs --base ed9823a42a29f414bd42ba20a3091f52a0b298a7
 検証結果（2026-12-10）: build/typecheck PASS、近傍単体51件 PASS（新規unassign17件）、実依存49件 PASS（新規unassign20件＋既存CRUD22件＋材料7件）。変更ファイルlint・SPDX・locale safetyはPASS。旧backendのAPI型再生成と追加migration/schema検査は、旧API定義・Entity・migrationを変更していないため対象外。
 
 独立レビューで、割当読取が期限を跨ぐ場合の時刻取得位置と、全HTTP route一覧の更新漏れを修正した。修正前の2失敗を確認し、修正後はRole近傍＋通常HTTP compositionの単体79件 PASS（新規unassign18件）。解除の時刻は本家service入口と同じく割当読取前に取得し、読取中に期限を跨いでも判定を変えない。
+
+対応表は修正後の実装 `25ffbaf4396a34fe403bc4d3952c1fa690c02cb0` を参照する。[有限の旧入力差分](unassign-predecessor.json)を既存projectorへ登録し、以前のcreate/delete監査などの証拠を再測定へ読み替えず復元する。旧入力・監査・CRUD・parallel検証47件、Role関連契約46件、inventory --checkはPASS。修正後build/typecheckと新規実依存20件も再実行PASS。独立レビューの実装上の未解消指摘は0件。ローカルCodeRabbitは初回に追跡済み7ファイルだけを検査して指摘0件であり、新規ファイル全体のレビューと区別する。

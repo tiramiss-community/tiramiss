@@ -1526,6 +1526,25 @@
     }
   ],
   "overrides": {
+    "api:admin/roles/unassign": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/role/unassign.ts",
+        "packages/backend-next/src/platform/database/role-unassign.ts",
+        "packages/backend-next/src/composition/role-unassign.ts",
+        "packages/backend-next/src/http/role-api.ts",
+        "packages/backend-next/src/composition/role-http.ts",
+        "packages/backend-next/src/platform/role-materials.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/role/unassign-source.test.ts",
+        "packages/backend-next/test/integration/role-unassign.test.ts",
+        "packages/backend-next/test/fixtures/role-unassign/manifest.json",
+        "docs/superpowers/compatibility/role/unassign-313.md"
+      ],
+      "evidenceRevision": "25ffbaf4396a34fe403bc4d3952c1fa690c02cb0",
+      "note": "#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete."
+    },
     "api:channels/create": {
       "status": "verified",
       "implementation": [

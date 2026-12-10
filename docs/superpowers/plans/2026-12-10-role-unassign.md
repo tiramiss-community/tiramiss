@@ -11,7 +11,8 @@
 - [x] Add real HTTP/PG/Redis tests for success, access, target errors, expiry, storage/audit failure, concurrency and notification failure. Observe the absent route fail with 404.
 - [x] Add Role UseCase, primary transaction adapter, composition and ordinary HTTP registration; preserve expired-row cleanup with the source's HTTP 500.
 - [x] Execute pinned source methods to compare row effects, last-use, actor/info and event payload, including expiry equality. Verify the generic source API catch for plain errors.
-- [ ] Verify same-operation evaluation invalidation, next-request authorization, build/typecheck, related tests and shipping.
-- [ ] Update finite evidence and contract rows, request independent review and open a PR referencing the partial Issues.
+- [x] Verify same-operation evaluation invalidation, next-request authorization, build/typecheck, related tests and shipping.
+- [x] Update finite evidence and contract rows; independent review accepted the corrected implementation.
+- [ ] Open a PR referencing the partial Issues and monitor its checks.
 
 The source has nontransactional last-use/event/audit calls. The existing Role design intentionally commits required storage and audit together, waits for last-use, then treats notification failure as post-commit success. Do not silently call this a complete upstream server comparison. Unassign has no roleAssigned notification; #298 does not block this slice. #313 / #547 remain open for assign.
