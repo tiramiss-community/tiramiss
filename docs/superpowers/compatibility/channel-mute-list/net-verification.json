@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "scope": "Net #726 inventory projection for independent same-parent PR composition. No runtime, inventory bytes, projector implementation or projection limit changes.",
+  "inputs": {
+    "scripts/channel-mute-list-contract.test.mjs": "bb07cf6090d06643e70891d4a0d2ee97a77af36c84a615b77e7ba43f6244ceac",
+    "docs/superpowers/compatibility/channel-mute-list/net-predecessor.json": "77ebce0f179611b5d86d4e4bf6b57c385f8185bb11e0f71dcde68dd0015825b5",
+    "scripts/compatibility-inputs/channel-mute-list-net.json": "cc25cde9df1dafb7e987ccb30eb33051a41ef192505e42b4bc05e2b58da9085d"
+  },
+  "observations": [
+    "Before the net record, combined historical projections failed for domains.json/contracts.json/contracts.md.",
+    "The exact net record allows parallel peers to reconstruct the common parent and the final #726 component.",
+    "The original initial/closure records remain unchanged. Own tests project through the exact final component before checking intermediate history; unknown byte drift is rejected at both steps."
+  ],
+  "results": [
+    {
+      "tree": "#726 b5113faf8ab8ffda4d2c78dba73ab3133f777c9a plus net fix",
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/expired-mutings-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "result": "PASS",
+      "tests": 52
+    },
+    {
+      "tree": "3f35c1be537970b84077fb9bdf2328f7244afe11",
+      "components": [
+        "#726 b5113faf8a",
+        "#728 5a0399d967"
+      ],
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/role-unassign-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/expired-mutings-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "result": "PASS",
+      "tests": 63
+    },
+    {
+      "tree": "68cf087089162eb0ba4d1555424dc16209ab9754 plus net fix",
+      "components": [
+        "#726 b5113faf8a",
+        "#727 6ef4058ee9",
+        "#728 5a0399d967"
+      ],
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/role-unassign-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/expired-mutings-contract.test.mjs scripts/backend-contract-inventory.test.mjs",
+      "result": "PASS",
+      "tests": 63
+    },
+    {
+      "tree": "68cf087089162eb0ba4d1555424dc16209ab9754 plus net fix",
+      "command": "node --test scripts/channel-mute-list-contract.test.mjs scripts/channel-management-contract.test.mjs scripts/expired-mutings-contract.test.mjs scripts/role-unassign-contract.test.mjs scripts/parallel-inputs-contract.test.mjs",
+      "result": "PASS",
+      "tests": 57
+    }
+  ],
+  "productReleaseApproved": false
+}

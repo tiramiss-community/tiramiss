@@ -16,6 +16,7 @@ const verification = JSON.parse(read(directory + 'verification.json'));
 const predecessor = JSON.parse(read(directory + 'shared-predecessor.json'));
 const closure = JSON.parse(read(directory + 'closure-verification.json'));
 const closurePredecessor = JSON.parse(read(directory + 'closure-predecessor.json'));
+const netPredecessor = JSON.parse(read(directory + 'net-predecessor.json'));
 
 test('active Channel mute list measured inputs remain exact', () => {
 	for (const [path, expected] of Object.entries(verification.inputs)) {
@@ -33,15 +34,24 @@ test('new endpoint and Channel packer fixtures retain fixed upstream source byte
 	}
 });
 
-for (const [path, binding] of [...Object.entries(predecessor.files), ...Object.entries(closurePredecessor.files)]) {
+for (const [path, binding] of [...Object.entries(predecessor.files), ...Object.entries(closurePredecessor.files), ...Object.entries(netPredecessor.files)]) {
 	test(`Channel mute list shared input retains exact history and rejects drift: ${path}`, () => {
 		const current = read(path);
-		assert.equal(hash(projectParallelInput(path, current, binding.currentSha256)), binding.currentSha256);
-		assert.equal(hash(projectParallelInput(path, current, binding.previousSha256)), binding.previousSha256);
+		const own = netPredecessor.files[path] ? projectParallelInput(path, current, netPredecessor.files[path].currentSha256) : current;
+		assert.equal(hash(projectParallelInput(path, own, binding.currentSha256)), binding.currentSha256);
+		assert.equal(hash(projectParallelInput(path, own, binding.previousSha256)), binding.previousSha256);
 		const changed = Buffer.concat([current, Buffer.from('DRIFT')]);
-		assert.deepEqual(projectParallelInput(path, changed, binding.previousSha256), changed);
+		const driftedOwn = netPredecessor.files[path] ? projectParallelInput(path, changed, netPredecessor.files[path].currentSha256) : changed;
+		assert.deepEqual(projectParallelInput(path, driftedOwn, binding.previousSha256), changed);
 	});
 }
+
+test('net inventory predecessor is exactly the two immutable #726 trees', () => {
+	for (const [path, binding] of Object.entries(netPredecessor.files)) {
+		assert.equal(hash(execFileSync('git', ['show', `${netPredecessor.baseRevision}:${path}`], { maxBuffer: 8 * 1024 * 1024 })), binding.previousSha256);
+		assert.equal(hash(execFileSync('git', ['show', `${netPredecessor.headRevision}:${path}`], { maxBuffer: 8 * 1024 * 1024 })), binding.currentSha256);
+	}
+});
 
 test('combined accepted mute contracts retain measured inputs and leave parent domains incomplete', () => {
 	for (const [path, expected] of Object.entries(closure.inputs)) {
