@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiUser } from 'backend-upstream/entities';
+import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { WebSocket } from 'ws';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
@@ -13,12 +14,15 @@ import { createTestDatabase } from '../helpers/database.js';
 import { createPinnedMutedChannelList } from '../helpers/channel-mute-list-source.js';
 import { createChannelMuteListStore } from '../../src/platform/database/channel-mute-list.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
+import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
+import { createPostingStream } from '../../src/platform/posting-stream.js';
 import type { Server } from 'node:http';
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let resources: Awaited<ReturnType<typeof connectResources>>;
 let server: Server;
 let url: string;
+let websocketServer: Awaited<ReturnType<typeof openPostingWebSocket>>;
 const token = 'mutelistalice123';
 
 beforeAll(async () => {
@@ -33,11 +37,16 @@ beforeAll(async () => {
 		{ id: 'readchannel', userId: 'alice', token: 'mute-list-read-token', hash: 'mute-list-read-token', permission: ['read:channels'] },
 		{ id: 'writechannel', userId: 'alice', token: 'mute-list-write-token', hash: 'mute-list-write-token', permission: ['write:channels'] },
 	]);
+	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: 'alice' });
 	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
 	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	websocketServer = await openPostingWebSocket(server, resources, database.config, error => {
+		throw error;
+	});
 });
 
 afterAll(async () => {
+	await websocketServer?.close();
 	if (server) {
 		await closeHttp(server);
 	}
@@ -143,6 +152,47 @@ test('active list ignores warm cache material and leaves expired saved rows and 
 	expect(await resources.redis.get(key)).toBe(cached);
 	expect(await resources.channelMuting.cache.get('alice')).toEqual(new Set(['expired']));
 	expect(await manager.getRepository(MiChannelMuting).count()).toBe(1);
+});
+
+test('expiry refresh releases channel notes through the normal timeline socket while the active list stays empty', async () => {
+	await reset();
+	const manager = resources.dataSource.manager;
+	await manager.getRepository(MiChannel).insert({ id: 'expiryflow', userId: 'alice', name: 'expiryflow' });
+	await manager.getRepository(MiChannelFollowing).insert({ id: 'expiryfollow', followerId: 'alice', followeeId: 'expiryflow' });
+	await manager.getRepository(MiChannelMuting).insert({ id: 'expiryflowmute', userId: 'alice', channelId: 'expiryflow', expiresAt: new Date(0) });
+	await resources.channelMuting.cache.refresh('alice');
+	const publisher = createPostingStream(resources.redis, database.config.url);
+
+	async function observe(visible: boolean) {
+		const socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=${token}`);
+		const messages: Array<{ type: string; body?: { body?: { id: string } } }> = [];
+		socket.on('message', message => messages.push(JSON.parse(message.toString())));
+		try {
+			await new Promise<void>((resolve, reject) => {
+				socket.once('open', resolve);
+				socket.once('error', reject);
+			});
+			socket.send(JSON.stringify({ type: 'connect', body: { channel: 'homeTimeline', id: 'home', pong: true } }));
+			socket.send(JSON.stringify({ type: 'connect', body: { channel: 'main', id: 'main', pong: true } }));
+			await expect.poll(() => messages.filter(message => message.type === 'connected').length).toBe(2);
+			const id = visible ? 'after-expiry' : 'before-expiry';
+			await publisher.notes({ id, createdAt: new Date().toISOString(), userId: 'alice', user: { id: 'alice', host: null }, channelId: 'expiryflow', visibility: 'public', text: 'expiry', cw: null, fileIds: [], reactions: {} });
+			await publisher.main('alice', 'reply', { id: 'expiry-barrier' });
+			await expect.poll(() => messages.some(message => message.body?.body?.id === 'expiry-barrier')).toBe(true);
+			expect(messages.some(message => message.body?.body?.id === id)).toBe(visible);
+		} finally {
+			socket.terminate();
+		}
+	}
+
+	expect(await (await request()).json()).toEqual([]);
+	await observe(false);
+	await resources.channelMuting.eraseExpired(Date.now());
+	await resources.channelMuting.idle();
+	expect(await manager.getRepository(MiChannelMuting).count()).toBe(0);
+	expect(await resources.channelMuting.cache.get('alice')).toEqual(new Set());
+	await observe(true);
+	expect(await (await request()).json()).toEqual([]);
 });
 
 test.each(['channel_muting', 'drive_file', 'note'])('source and HTTP expose %s read failure without mutating rows, including an empty list', async table => {
