@@ -1537,7 +1537,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Native moderator gate, fixed endpoint callback and ordinary HTTP/PG/Redis comparison. Worker delivery remains #353."
     },
     "api:admin/system-webhook/delete": {
@@ -1551,7 +1551,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Native moderator gate, fixed endpoint callback and ordinary HTTP/PG/Redis comparison. Worker delivery remains #353."
     },
     "api:admin/system-webhook/list": {
@@ -1565,7 +1565,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Native moderator gate, fixed endpoint callback and ordinary HTTP/PG/Redis comparison. Worker delivery remains #353."
     },
     "api:admin/system-webhook/show": {
@@ -1579,7 +1579,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Native moderator gate, fixed endpoint callback and ordinary HTTP/PG/Redis comparison. Worker delivery remains #353."
     },
     "api:admin/system-webhook/update": {
@@ -1591,9 +1591,10 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
+        "packages/backend-next/test/unit/system-webhook/management.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Native moderator gate, fixed endpoint callback and ordinary HTTP/PG/Redis comparison. Worker delivery remains #353."
     },
     "entity:system_webhook": {
@@ -1604,11 +1605,12 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/migrations.test.ts",
+        "packages/backend-next/test/package-imports.test.ts",
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
-      "note": "#350. Pinned entity and inherited migrations; TypeORM schema and management CRUD verified."
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
+      "note": "#350. Pinned entity and inherited migrations; TypeORM package-import metadata, schema and management CRUD verified."
     },
     "packer:SystemWebhookEntityService": {
       "status": "partial",
@@ -1619,7 +1621,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Settings API row packing is compared against fixed pack and packMany. The upstream service’s internal ID-array lookup has no current consumer."
     },
     "responsibility:instance-moderation:27": {
@@ -1634,7 +1636,7 @@
         "packages/backend-next/test/unit/platform/system-webhook-cache.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Active reader and invalidation from Redis. A generation check prevents in-flight reads from refilling a stale cache as the fixed source can."
     },
     "responsibility:instance-moderation:29": {
@@ -1648,8 +1650,8 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
-      "note": "#350. Committed settings changes then non-waiting internal publication and audit via shared appender; post-commit publisher rejection is verified."
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
+      "note": "#350. Committed settings changes then non-waiting internal publication and audit via shared appender. Post-commit publication/audit rejections and rollback without effects are verified."
     },
     "stream-event:InternalEvent.systemWebhookCreated": {
       "status": "verified",
@@ -1662,7 +1664,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Exact internal envelope and saved row payload; Redis-backed cross-reader invalidation verified."
     },
     "stream-event:InternalEvent.systemWebhookDeleted": {
@@ -1676,7 +1678,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Exact internal envelope and saved row payload; Redis-backed cross-reader invalidation verified."
     },
     "stream-event:InternalEvent.systemWebhookUpdated": {
@@ -1690,7 +1692,7 @@
         "packages/backend-next/test/integration/system-webhook-admin.test.ts",
         "docs/superpowers/compatibility/system-webhook/README.md"
       ],
-      "evidenceRevision": "be402ac9346874706be891173abf09fd516a6919",
+      "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Exact internal envelope and saved row payload; Redis-backed cross-reader invalidation verified."
     },
     "api:chat/rooms/create": {
