@@ -1,0 +1,2659 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "5b5ec0654ac9c678140c502085420a312a8d9e19e332b1bace0a1b6e3bae1666",
+  "manifest": [
+    {
+      "path": "packages/backend/src/core/ModerationLogService.ts",
+      "sha256": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678"
+    },
+    {
+      "path": "packages/backend/src/core/PageService.ts",
+      "sha256": "9ce48619b43fa78e5eff62da274710527011256859cbcbb7b9b1effdb798f641"
+    },
+    {
+      "path": "packages/backend/src/misc/identifiable-error.ts",
+      "sha256": "9631a93b94e9a522164fc08c7a68556414802af9a59414f5353ef5d4b744c1ee"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/pages/create.ts",
+      "sha256": "fa156fe01a4dd3650a94ee690752e53f20b895fd79427d997d5c88ccc374fc8c"
+    },
+    {
+      "path": "packages/backend/src/models/Page.ts",
+      "sha256": "5950e60730beaaea630f53b1b8276c42727465a78c1c852c9237860585363aa2"
+    },
+    {
+      "path": "packages/backend/src/models/util/id.ts",
+      "sha256": "9700330b93195e8242fcc364c38bf98aa0c2a3995ac81ced8cefa5e5e4bc49d8"
+    },
+    {
+      "path": "packages/backend/src/server/api/error.ts",
+      "sha256": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/pages/update.ts",
+      "sha256": "8cea5cb627a1e6ad8612f7244b9a9edd712887c1185f947b580bd5459ebb45a9"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/pages/delete.ts",
+      "sha256": "92410dd482a0abcb91e227c2958bd8524f1ec1bb98adb772d7af8621e4f5e0ca"
+    }
+  ],
+  "metadata": {
+    "create": {
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:pages",
+      "limit": {
+        "duration": 3600000,
+        "max": 10
+      }
+    },
+    "update": {
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:pages",
+      "limit": {
+        "duration": 3600000,
+        "max": 300
+      }
+    },
+    "delete": {
+      "requireCredential": true,
+      "kind": "write:pages"
+    }
+  },
+  "cases": [
+    {
+      "id": "create-nested-counts",
+      "result": {
+        "status": 200,
+        "body": {
+          "title": "New Page",
+          "name": "new",
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "eyeCatchingImageId": null,
+          "summary": null,
+          "font": "sans-serif",
+          "alignCenter": false,
+          "hideTitleWhenPinned": false
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "New Page",
+          "name": "new",
+          "summary": null,
+          "alignCenter": false,
+          "hideTitleWhenPinned": false,
+          "font": "sans-serif",
+          "userId": "alice",
+          "eyeCatchingImageId": null,
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "visibility": "public",
+          "visibleUserIds": [],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 2,
+        "notec": 1
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-owned-eye-image",
+      "result": {
+        "status": 200,
+        "body": {
+          "title": "New Page",
+          "name": "new",
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "eyeCatchingImageId": "cover",
+          "summary": "new summary",
+          "font": "serif",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "New Page",
+          "name": "new",
+          "summary": "new summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "visibility": "public",
+          "visibleUserIds": [],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 2,
+        "notec": 1
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-other-owner-name",
+      "result": {
+        "status": 200,
+        "body": {
+          "title": "New Page",
+          "name": "first",
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "eyeCatchingImageId": null,
+          "summary": null,
+          "font": "sans-serif",
+          "alignCenter": false,
+          "hideTitleWhenPinned": false
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "New Page",
+          "name": "first",
+          "summary": null,
+          "alignCenter": false,
+          "hideTitleWhenPinned": false,
+          "font": "sans-serif",
+          "userId": "bob",
+          "eyeCatchingImageId": null,
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "visibility": "public",
+          "visibleUserIds": [],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 2,
+        "notec": 1
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-duplicate-name",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NAME_ALREADY_EXISTS",
+          "id": "4650348e-301c-499a-83c9-6aa988c66bc1",
+          "message": "Specified name already exists."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-file-before-name",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NO_SUCH_FILE",
+          "id": "b7b97489-0f66-4b12-a5ff-b21bd63f6e1c",
+          "message": "No such file."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-invalid-name",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "INVALID_PARAM",
+          "info": {
+            "param": "#/properties/name/pattern",
+            "reason": "must match pattern \"^[^\\s:\\/?#\\[\\]@!$&'()*+,;=\\\\%\\x00-\\x20]{1,256}$\""
+          }
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-row-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "create-count-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "New Page",
+          "name": "new",
+          "summary": null,
+          "alignCenter": false,
+          "hideTitleWhenPinned": false,
+          "font": "sans-serif",
+          "userId": "alice",
+          "eyeCatchingImageId": null,
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "value": {
+                "array": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "script": "<: 1",
+          "visibility": "public",
+          "visibleUserIds": [],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-nested-delta",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": null,
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": null,
+          "content": [
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "noteb",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "notec",
+                      "type": "note"
+                    },
+                    {
+                      "note": "unknownnote",
+                      "type": "note"
+                    },
+                    {},
+                    {
+                      "note": 5,
+                      "type": "note"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "unrelated",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 1,
+        "notec": 1
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-omitted-fields",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Changed",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-empty-content",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 0,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-unknown",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NO_SUCH_PAGE",
+          "id": "21149b9e-3616-4778-9592-c4ce89f5a864",
+          "message": "No such page."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-other-owner",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "ACCESS_DENIED",
+          "id": "3c15cd52-3b4b-4274-967d-6456fc4f792b",
+          "message": "Access denied."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-moderator-is-not-owner",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "ACCESS_DENIED",
+          "id": "3c15cd52-3b4b-4274-967d-6456fc4f792b",
+          "message": "Access denied."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-duplicate-name",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NAME_ALREADY_EXISTS",
+          "id": "2298a392-d4a1-44c5-9ebb-ac1aeaa5a9ab",
+          "message": "Specified name already exists."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-file-before-lookup",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NO_SUCH_FILE",
+          "id": "cfc23c7c-3887-490e-af30-0ed576703c82",
+          "message": "No such file."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-row-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "update-count-failure-after-decrement",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-unknown",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "NO_SUCH_PAGE",
+          "id": "eb0c6e1d-d519-4764-9486-52a7e1c6392a",
+          "message": "No such page."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-other-owner",
+      "result": {
+        "status": 400,
+        "error": {
+          "code": "ACCESS_DENIED",
+          "id": "8b741b3e-2c22-44b3-a15f-29949aa1601e",
+          "message": "Access denied."
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-owner",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 0,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-moderator-audit",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 0,
+        "notec": 0
+      },
+      "audits": [
+        {
+          "userId": "moderator",
+          "type": "deletePage",
+          "info": {
+            "page": {
+              "id": "pagea",
+              "font": "serif",
+              "name": "first",
+              "title": "Original",
+              "script": "print",
+              "userId": "alice",
+              "content": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notea",
+                      "type": "note"
+                    },
+                    {
+                      "note": "noteb",
+                      "type": "note"
+                    }
+                  ]
+                }
+              ],
+              "summary": "original summary",
+              "updatedAt": "2026-01-01T00:00:00.000Z",
+              "variables": [
+                {
+                  "id": "existing"
+                }
+              ],
+              "likedCount": 0,
+              "visibility": "specified",
+              "alignCenter": true,
+              "visibleUserIds": [
+                "bob"
+              ],
+              "eyeCatchingImageId": "cover",
+              "hideTitleWhenPinned": true
+            },
+            "pageId": "pagea",
+            "pageUserId": "alice",
+            "pageUserUsername": "alice"
+          }
+        }
+      ],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-owner-count-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-moderator-row-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-moderator-count-failure",
+      "result": {
+        "status": 500,
+        "error": {
+          "code": "INTERNAL_ERROR"
+        }
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "first",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [
+            {
+              "note": "notea",
+              "type": "note"
+            },
+            {
+              "type": "section",
+              "children": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "note": "noteb",
+                  "type": "note"
+                }
+              ]
+            }
+          ],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        },
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 1,
+        "notec": 0
+      },
+      "audits": [
+        {
+          "userId": "moderator",
+          "type": "deletePage",
+          "info": {
+            "page": {
+              "id": "pagea",
+              "font": "serif",
+              "name": "first",
+              "title": "Original",
+              "script": "print",
+              "userId": "alice",
+              "content": [
+                {
+                  "note": "notea",
+                  "type": "note"
+                },
+                {
+                  "type": "section",
+                  "children": [
+                    {
+                      "note": "notea",
+                      "type": "note"
+                    },
+                    {
+                      "note": "noteb",
+                      "type": "note"
+                    }
+                  ]
+                }
+              ],
+              "summary": "original summary",
+              "updatedAt": "2026-01-01T00:00:00.000Z",
+              "variables": [
+                {
+                  "id": "existing"
+                }
+              ],
+              "likedCount": 0,
+              "visibility": "specified",
+              "alignCenter": true,
+              "visibleUserIds": [
+                "bob"
+              ],
+              "eyeCatchingImageId": "cover",
+              "hideTitleWhenPinned": true
+            },
+            "pageId": "pagea",
+            "pageUserId": "alice",
+            "pageUserUsername": "alice"
+          }
+        }
+      ],
+      "auditErrors": []
+    },
+    {
+      "id": "delete-moderator-audit-failure",
+      "result": {
+        "status": 204
+      },
+      "pages": [
+        {
+          "title": "Original",
+          "name": "taken",
+          "summary": "original summary",
+          "alignCenter": true,
+          "hideTitleWhenPinned": true,
+          "font": "serif",
+          "userId": "alice",
+          "eyeCatchingImageId": "cover",
+          "content": [],
+          "variables": [
+            {
+              "id": "existing"
+            }
+          ],
+          "script": "print",
+          "visibility": "specified",
+          "visibleUserIds": [
+            "bob"
+          ],
+          "likedCount": 0
+        }
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 0,
+        "notec": 0
+      },
+      "audits": [],
+      "auditErrors": [
+        "P0001"
+      ]
+    }
+  ],
+  "concurrency": [
+    {
+      "id": "update-update",
+      "statuses": [
+        204,
+        204
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 1,
+        "notec": 0
+      },
+      "auditCount": 0
+    },
+    {
+      "id": "update-delete",
+      "statuses": [
+        204,
+        204
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 0,
+        "notec": 0
+      },
+      "auditCount": 1,
+      "auditContent": [
+        {
+          "note": "notec",
+          "type": "note"
+        }
+      ]
+    },
+    {
+      "id": "same-name-create",
+      "statuses": [
+        200,
+        500
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 2,
+        "notec": 1
+      },
+      "auditCount": 0
+    }
+  ]
+}

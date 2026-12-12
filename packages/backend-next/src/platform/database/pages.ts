@@ -11,6 +11,14 @@ import { readNoteAuthors } from './note-authors.js';
 import type { EntityManager } from 'typeorm';
 import type { PageRow, PagePorts, PageListPorts, PageInteractionPorts } from '../../modules/page/public.js';
 import type { DriveFileFacts, DriveFileMediaOptions } from '../../modules/drive/files-public.js';
+export function toPageRow(page: MiPage): PageRow {
+	return {
+		id: page.id, userId: page.userId, updatedAt: page.updatedAt, content: structuredClone(page.content), variables: structuredClone(page.variables),
+		title: page.title, name: page.name, summary: page.summary, hideTitleWhenPinned: page.hideTitleWhenPinned,
+		alignCenter: page.alignCenter, font: page.font, script: page.script, eyeCatchingImageId: page.eyeCatchingImageId, likedCount: page.likedCount,
+	};
+}
+
 export function createPageStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<PagePorts, 'writeFailed'> & Omit<PageInteractionPorts, 'newId' | 'countFailed'> & Omit<PageListPorts, 'packMany' | 'idFromDate'> {
 	const pages = manager.getRepository(MiPage);
 	const files = createDriveFileStore(manager, media);
@@ -19,11 +27,6 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 		isSensitive: file.isSensitive, blurhash: file.blurhash, properties: structuredClone(file.properties), thumbnailUrl: file.thumbnailUrl,
 		comment: file.comment, uri: file.uri, userHost: file.userHost, isLink: file.isLink,
 		webpublicAccessKey: file.webpublicAccessKey, webpublicUrl: file.webpublicUrl, url: file.url,
-	});
-	const row = (page: MiPage): PageRow => ({
-		id: page.id, userId: page.userId, updatedAt: page.updatedAt, content: structuredClone(page.content), variables: structuredClone(page.variables),
-		title: page.title, name: page.name, summary: page.summary, hideTitleWhenPinned: page.hideTitleWhenPinned,
-		alignCenter: page.alignCenter, font: page.font, script: page.script, eyeCatchingImageId: page.eyeCatchingImageId, likedCount: page.likedCount,
 	});
 	return {
 		createdAtFromId: media.createdAtFromId,
@@ -60,7 +63,7 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 				}
 				builder.orderBy('page.id', query.pagination.order);
 			}
-			return (await builder.limit(query.limit).getMany()).map(row);
+			return (await builder.limit(query.limit).getMany()).map(toPageRow);
 		},
 		async listLikes(userId, limit, pagination) {
 			const builder = manager.getRepository(MiPageLike).createQueryBuilder('like')
@@ -71,7 +74,7 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 			if (pagination.untilId) {
 				builder.andWhere('like.id < :untilId', { untilId: pagination.untilId });
 			}
-			return (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: row(like.page!) }));
+			return (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: toPageRow(like.page!) }));
 		},
 		async findPage(query) {
 			let page: MiPage | null;
@@ -82,7 +85,7 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 				const user = await manager.getRepository(MiUser).findOneBy({ host: IsNull(), usernameLower: query.username.toLowerCase() });
 				page = user ? await pages.findOneBy({ userId: user.id, name: query.name }) : null;
 			}
-			return page ? row(page) : null;
+			return page ? toPageRow(page) : null;
 		},
 		async writeContent(id, content) {
 			// TypeORM's deep partial type cannot represent arbitrary JSONB block values.
