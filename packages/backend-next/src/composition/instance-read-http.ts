@@ -34,6 +34,14 @@ export function createInstanceReadHttp(resources: Pick<RuntimeResources, 'dataSo
 		logger: resources.logger,
 	});
 	const path = '/api/v1/instance/peers';
+	const headers = { 'Cache-Control': 'private, max-age=0, must-revalidate' };
 	return app.use(path, cors({ origin: '*', allowMethods: ['GET', 'HEAD', 'POST'] }))
-		.get(path, async c => c.json(await application.peers(), 200, { 'Cache-Control': 'private, max-age=0, must-revalidate' }));
+		.get(path, async c => {
+			try {
+				return c.json(await application.peers(), 200, headers);
+			} catch (error) {
+				resources.logger.error('instance-peers.read-failed', { error });
+				return c.text('Internal Server Error', 500, headers);
+			}
+		});
 }

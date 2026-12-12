@@ -4,7 +4,7 @@
 
 [#361](https://github.com/tiramiss-community/tiramiss/issues/361) は **waiting / OPEN** とする。固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の3入口は UserLite ではなく UserDetailedNotMe を返す。`federation/following` は閲覧者本人であるローカル followee も返せるため、共通詳細表示 [#297](https://github.com/tiramiss-community/tiramiss/issues/297) と本人分岐 [#338](https://github.com/tiramiss-community/tiramiss/issues/338) の材料が必要である。2026-11-14 の「既存UserLite材料を再利用できる」だけを根拠とする ready 判定を訂正する。
 
-これは作業選定の訂正であり、APIの実装・互換性検証・Issueの閉鎖ではない。調査時の実装基準は PR #590 の merge `fa57cedcd7923e02144eedc4fbec50bbda8b333d`。`backlog.json` の元の棚卸し・provenance・counts・parents・nativeDependencies は履歴として保持し、末尾の `currentCorrections` を現在の選定へ重ねる。GitHub本文・Relationshipsはこの変更では更新していない。
+2026-11-15 に作業選定を訂正した際の実装基準は PR #590 の merge `fa57cedcd7923e02144eedc4fbec50bbda8b333d`。`backlog.json` の元の棚卸し・provenance・counts・parents・nativeDependencies は履歴として保持し、末尾の `currentCorrections` を現在の選定へ重ねる。GitHub本文・Relationshipsはこの変更では更新していない。
 
 ## 入口ごとの依存
 
@@ -21,7 +21,7 @@
 
 根拠は固定本家の [instances](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/instances.ts#L79)、[show-instance](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/show-instance.ts#L42)、[stats](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/stats.ts#L82)、[peers](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/ApiServerService.ts#L146)、[users](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/users.ts#L52)、[followers](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/followers.ts#L54)、[following](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/following.ts#L54)、[Instance pack](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/InstanceEntityService.ts#L32)。
 
-4つのInstanceだけの入口と純粋packは独立して準備・実装できる。しかし、それだけでは現在の #361 の全対象を閉じられない。今回、新Issueへの分割や部分実装の登録は行わない。
+2026-11-15 の調査では Instance の4入口と pack を先行実装できると判断した。この時点では先行条件のみを訂正した。2026-12-13 に4入口と pack を実装し、残り3入口の実装・比較後に #361 を閉じる。
 
 ## UserLiteで代用できない理由
 

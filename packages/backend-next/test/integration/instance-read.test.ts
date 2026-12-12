@@ -205,6 +205,25 @@ test('peers ignores tokens and federation setting and leaves stored hosts and su
 	expect((await fetch(url, { method: 'POST' })).status).toBe(404);
 });
 
+test('peers PostgreSQL read failure returns a private HTTP 500', async () => {
+	await resources.dataSource.query('ALTER TABLE instance RENAME TO instance_read_fault');
+	try {
+		const response = await fetch(`${origin}/api/v1/instance/peers`, { headers: { Origin: 'https://visitor.test' } });
+		expect(response.status).toBe(500);
+		expect(response.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
+		expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+	} finally {
+		await resources.dataSource.query('ALTER TABLE instance_read_fault RENAME TO instance');
+	}
+});
+
+test('peers uses the shared CORS preflight handling when the request method header is absent', async () => {
+	const response = await fetch(`${origin}/api/v1/instance/peers`, {
+		method: 'OPTIONS', headers: { Origin: 'https://visitor.test' },
+	});
+	expect(response.status).toBe(204);
+});
+
 test('empty database returns empty lists, zero totals and no peers', async () => {
 	await resources.dataSource.getRepository(MiFollowing).clear();
 	await resources.dataSource.getRepository(MiInstance).clear();
