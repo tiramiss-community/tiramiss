@@ -1,17 +1,6 @@
 {
   "baseline": "138ed5323da15f124ea50ca5fad39d10ebd8d377",
   "files": {
-    "packages/backend-next/test/unit/composition/http-app.test.ts": {
-      "previousSha256": "47bec761c6801ce1040c7e95603f30b8a7bf914f3c0f0733f7add3c6c7c86ebb",
-      "currentSha256": "501278c27b90a02feaf031c16ee66e68c075571e039a0e1247ec26de1678fd91",
-      "patches": [
-        {
-          "offset": 6034,
-          "previous": "\t\t'/api/admin/emoji/add', '/api/admin/emoji/update', '/api/admin/emoji/delete', '/api/admin/emoji/delete-bulk', '/api/get-avatar-decorations',\n",
-          "insert": "\t\t'/api/admin/emoji/add', '/api/admin/emoji/update', '/api/admin/emoji/delete', '/api/admin/emoji/delete-bulk',\n\t\t'/api/admin/emoji/add-aliases-bulk', '/api/admin/emoji/remove-aliases-bulk', '/api/admin/emoji/set-aliases-bulk',\n\t\t'/api/admin/emoji/set-category-bulk', '/api/admin/emoji/set-license-bulk', '/api/get-avatar-decorations',\n"
-        }
-      ]
-    },
     "docs/backend-next/upstream-findings/README.md": {
       "previousSha256": "944f7d970e91ccde27697695419bc9b3d97cd69fe0b2272c997c1e8d2a7412f9",
       "currentSha256": "8d36cd17c42ebe752758bc360a31a3b5b626bab03857239c3f072d685399c190",
@@ -73,6 +62,128 @@
           "offset": 349727,
           "previous": "",
           "insert": "    \"api:admin/emoji/add-aliases-bulk\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: alias追加の順序・重複排除と、逐次保存中の後続行エラーを比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n    \"api:admin/emoji/remove-aliases-bulk\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: 指定aliasの全除去と残存順・重複、逐次保存中の後続行エラーを比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n    \"api:admin/emoji/set-aliases-bulk\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: 順序と重複を保持する置換と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n    \"api:admin/emoji/set-category-bulk\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: 設定・省略・null・空文字と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n    \"api:admin/emoji/set-license-bulk\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: 設定・省略・null・空文字と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n    \"responsibility:instance-moderation:44\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/emoji/admin-mutations.ts\",\n        \"packages/backend-next/src/composition/admin-emojis-http.ts\",\n        \"packages/backend-next/src/platform/database/admin-emoji-mutations.ts\",\n        \"packages/backend-next/src/platform/actor-emoji-cache.ts\",\n        \"packages/backend-next/src/platform/posting-stream.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-emoji-mutations.test.ts\",\n        \"packages/backend-next/test/helpers/admin-emoji-mutation-source.ts\",\n        \"docs/superpowers/compatibility/admin-emoji-bulk/README.md\"\n      ],\n      \"note\": \"#538: 属性一括変更5種の保存と失敗境界、入力順・重複を含むイベント、キャッシュ更新、監査ログが作られないことを実PGと通常HTTP・Redis・WSで比較。\",\n      \"evidenceRevision\": \"f6a312600e095723d3a332326f63184dc0f62705\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/admin-emojis-http.ts": {
+      "previousSha256": "c083c3fea805c833cbce202982c2e23d164f963bc1094c631758de7279d9ea14",
+      "currentSha256": "13123e3e459c33504db98e42cd322bb796915e5c2dc4e15789325be570b5c25d",
+      "patches": [
+        {
+          "offset": 1250,
+          "previous": "type EmojiMutation = 'add' | 'update' | 'delete' | 'delete-bulk';\n",
+          "insert": "const mutationOperations = [\n\t'add', 'update', 'delete', 'delete-bulk', 'add-aliases-bulk', 'remove-aliases-bulk', 'set-aliases-bulk', 'set-category-bulk', 'set-license-bulk',\n] as const satisfies (keyof ReturnType<typeof createEmojiMutations>)[];\ntype EmojiMutation = typeof mutationOperations[number];\n"
+        },
+        {
+          "offset": 5000,
+          "previous": "\t\t\t...(['add', 'update', 'delete', 'delete-bulk'] as const).map(operation => ({\n",
+          "insert": "\t\t\t...mutationOperations.map(operation => ({\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/emoji/admin-mutations.ts": {
+      "previousSha256": "60c96936e29f60e8a6c051c61e5939569fa81be9ebf1975a13deb119c0c4b95e",
+      "currentSha256": "cabf0ed0a29a7fb328d968321963e7736262d72650554cffd237688128cff4a9",
+      "patches": [
+        {
+          "offset": 1009,
+          "previous": "",
+          "insert": "type BulkEmojiChange = Partial<Pick<EmojiAttributes, 'aliases' | 'category' | 'license'>> & { updatedAt: Date };\n"
+        },
+        {
+          "offset": 1360,
+          "previous": "",
+          "insert": "const ids = { type: 'array', items: id };\n"
+        },
+        {
+          "offset": 2304,
+          "previous": "const deleteBulkInput = compileInput<{ ids: string[] }>({ type: 'object', properties: { ids: { type: 'array', items: id } }, required: ['ids'] });\n",
+          "insert": "const deleteBulkInput = compileInput<{ ids: string[] }>({ type: 'object', properties: { ids }, required: ['ids'] });\nconst aliasesBulkInput = compileInput<{ ids: string[]; aliases: string[] }>({\n\ttype: 'object', properties: { ids, aliases: textArray }, required: ['ids', 'aliases'],\n});\nconst categoryBulkInput = compileInput<{ ids: string[]; category?: string | null }>({\n\ttype: 'object', properties: { ids, category: nullableText }, required: ['ids'],\n});\nconst licenseBulkInput = compileInput<{ ids: string[]; license?: string | null }>({\n\ttype: 'object', properties: { ids, license: nullableText }, required: ['ids'],\n});\n"
+        },
+        {
+          "offset": 3790,
+          "previous": "",
+          "insert": "\tupdateMany(ids: string[], patch: BulkEmojiChange): Promise<void>;\n"
+        },
+        {
+          "offset": 4768,
+          "previous": "",
+          "insert": "\t}\n\n\tasync function publishBulkUpdate(ids: string[]) {\n\t\tports.refreshLocal();\n\t\t// Re-read the requested IDs so the event keeps their order and duplicates.\n\t\t// A missing row fails packing after the writes and refresh, as in upstream.\n\t\tconst emojis = await Promise.all(ids.map(id => ports.require(id)));\n\t\tports.publish('emojiUpdated', { emojis: emojis.map(packDetailedEmoji) });\n\t}\n\n\tasync function changeAliases(ids: string[], transform: (aliases: string[]) => string[]) {\n\t\tconst emojis = await ports.findMany(ids);\n\t\tfor (const emoji of emojis) {\n\t\t\tawait ports.update(emoji.id, { updatedAt: new Date(ports.now()), aliases: transform(emoji.aliases) });\n\t\t}\n\t\tawait publishBulkUpdate(ids);\n"
+        },
+        {
+          "offset": 8951,
+          "previous": "",
+          "insert": "\n\t\tasync 'add-aliases-bulk'(access: AccessRequest, raw: unknown) {\n\t\t\tawait authorizeEmojiAdmin(access, ports.now(), ports.readActor);\n\t\t\tconst { ids, aliases } = aliasesBulkInput(raw);\n\t\t\tawait changeAliases(ids, current => [...new Set(current.concat(aliases))]);\n\t\t},\n\n\t\tasync 'remove-aliases-bulk'(access: AccessRequest, raw: unknown) {\n\t\t\tawait authorizeEmojiAdmin(access, ports.now(), ports.readActor);\n\t\t\tconst { ids, aliases } = aliasesBulkInput(raw);\n\t\t\tconst removed = new Set(aliases);\n\t\t\tawait changeAliases(ids, current => current.filter(alias => !removed.has(alias)));\n\t\t},\n\n\t\tasync 'set-aliases-bulk'(access: AccessRequest, raw: unknown) {\n\t\t\tawait authorizeEmojiAdmin(access, ports.now(), ports.readActor);\n\t\t\tconst { ids, aliases } = aliasesBulkInput(raw);\n\t\t\tawait ports.updateMany(ids, { updatedAt: new Date(ports.now()), aliases });\n\t\t\tawait publishBulkUpdate(ids);\n\t\t},\n\n\t\tasync 'set-category-bulk'(access: AccessRequest, raw: unknown) {\n\t\t\tawait authorizeEmojiAdmin(access, ports.now(), ports.readActor);\n\t\t\tconst { ids, category } = categoryBulkInput(raw);\n\t\t\tawait ports.updateMany(ids, { updatedAt: new Date(ports.now()), category: category ?? null });\n\t\t\tawait publishBulkUpdate(ids);\n\t\t},\n\n\t\tasync 'set-license-bulk'(access: AccessRequest, raw: unknown) {\n\t\t\tawait authorizeEmojiAdmin(access, ports.now(), ports.readActor);\n\t\t\tconst { ids, license } = licenseBulkInput(raw);\n\t\t\tawait ports.updateMany(ids, { updatedAt: new Date(ports.now()), license: license ?? null });\n\t\t\tawait publishBulkUpdate(ids);\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/admin-emoji-mutations.ts": {
+      "previousSha256": "a2b3b5f5a863814cda8de0a55877f47e207495dd36b5048e603b02127f3bc4e4",
+      "currentSha256": "4efb03730bb0f01fc76f16d539b96511450f5679d0ddf2929bb1c248e1614213",
+      "patches": [
+        {
+          "offset": 1077,
+          "previous": "",
+          "insert": "\t\tasync updateMany(ids, patch) {\n\t\t\tawait emojis.update({ id: In(ids) }, patch);\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/fixtures/admin-emoji-mutations/manifest.json": {
+      "previousSha256": "77c970549b24960468cb9f48696846c6ee91435acab2c5a1c95be34b7fc456a9",
+      "currentSha256": "cef5f3e7efc6db5a3e2e1fc41a6ea425aeaccd06f87c0d63863331d18db96328",
+      "patches": [
+        {
+          "offset": 976,
+          "previous": "",
+          "insert": "    },\n    \"add-aliases-bulk\": {\n      \"path\": \"packages/backend/src/server/api/endpoints/admin/emoji/add-aliases-bulk.ts\",\n      \"sha256\": \"96a4dd91d2b95ebe1e2b531bfe7b16f997d4a6f616db998e49823755bfa642d7\"\n    },\n    \"remove-aliases-bulk\": {\n      \"path\": \"packages/backend/src/server/api/endpoints/admin/emoji/remove-aliases-bulk.ts\",\n      \"sha256\": \"6897748ff704a9cba0323a64957f7264bcf822768c4fb4dde27b6aa077c0d7bc\"\n    },\n    \"set-aliases-bulk\": {\n      \"path\": \"packages/backend/src/server/api/endpoints/admin/emoji/set-aliases-bulk.ts\",\n      \"sha256\": \"46a3319619e4c4135a8b3efe1fd40e0d5f461c186cc628d24f60164797a2484d\"\n    },\n    \"set-category-bulk\": {\n      \"path\": \"packages/backend/src/server/api/endpoints/admin/emoji/set-category-bulk.ts\",\n      \"sha256\": \"92dba357ad3839aa34bafac24b7c26e5cff22a490cb2621a8a69719b7e37a2e1\"\n    },\n    \"set-license-bulk\": {\n      \"path\": \"packages/backend/src/server/api/endpoints/admin/emoji/set-license-bulk.ts\",\n      \"sha256\": \"cf0943d8b9d5e4e01e69f98f4cbd9ee48cf6a7341787e3b824f98518d4d13fe1\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts": {
+      "previousSha256": "a680ece38bb901024e904fde29a07ac751a0038dc1a44596a6b90a7ed777f8d3",
+      "currentSha256": "d6bb6e60d2f0194924c0a6215b37e7e22203d04ca41a431c1d59cb66e95b3a88",
+      "patches": [
+        {
+          "offset": 570,
+          "previous": "type Operation = 'add' | 'update' | 'delete' | 'delete-bulk';\n",
+          "insert": "type Operation = Exclude<keyof typeof manifest.files, 'image-types'>;\n"
+        },
+        {
+          "offset": 3535,
+          "previous": "const endpoints = { add: endpoint('add'), update: endpoint('update'), delete: endpoint('delete'), 'delete-bulk': endpoint('delete-bulk') };\n",
+          "insert": "const endpoints = new Map(Object.keys(manifest.files)\n\t.filter(name => name !== 'image-types')\n\t.map(name => [name, endpoint(name as Operation)]));\n"
+        },
+        {
+          "offset": 5033,
+          "previous": "\t\t['add', 'update', 'delete', 'deleteBulk', 'checkDuplicate', 'getEmojiById', 'getEmojiByName'], customEmojiService));\n",
+          "insert": "\t\t[\n\t\t\t'add', 'update', 'delete', 'deleteBulk', 'checkDuplicate', 'getEmojiById', 'getEmojiByName',\n\t\t\t'addAliasesBulk', 'removeAliasesBulk', 'setAliasesBulk', 'setCategoryBulk', 'setLicenseBulk',\n\t\t], customEmojiService));\n"
+        },
+        {
+          "offset": 5402,
+          "previous": "\t\t\tconst { meta, run, validate } = endpoints[operation];\n",
+          "insert": "\t\t\tconst { meta, run, validate } = endpoints.get(operation)!;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/admin-emoji-mutations.test.ts": {
+      "previousSha256": "5466830b44b4cba129b0662c7faa3ef4e38eb6d813145d93273ba18553592348",
+      "currentSha256": "dabff918ba4cf60ea8ab646ffe6b452d9f8194e99ad97585b3f250789d8ed3a3",
+      "patches": [
+        {
+          "offset": 13997,
+          "previous": "",
+          "insert": "\nconst bulkEdits = [\n\t{ operation: 'add-aliases-bulk', input: { aliases: ['before', 'new', 'new'] }, field: 'aliases', value: ['before', 'new'] },\n\t{ operation: 'remove-aliases-bulk', input: { aliases: ['before', 'before'] }, field: 'aliases', value: ['keep', 'keep'] },\n\t{ operation: 'set-aliases-bulk', input: { aliases: ['new', 'new', 'before'] }, field: 'aliases', value: ['new', 'new', 'before'] },\n\t{ operation: 'set-category-bulk', input: { category: 'next' }, field: 'category', value: 'next' },\n\t{ operation: 'set-license-bulk', input: { license: 'next' }, field: 'license', value: 'next' },\n] as const;\n\nasync function cachedEmoji(id: string) {\n\tconst value = await resources.redis.get('singlecache:localEmojis');\n\tconst rows = JSON.parse(value!) as (Omit<MiEmoji, 'updatedAt'> & { updatedAt: string | null })[];\n\treturn rows.find(emoji => emoji.id === id);\n}\n\nasync function expectRefreshedLocalEmoji() {\n\tconst cached = await cachedEmoji('local1');\n\texpect(cached).toMatchObject({ updatedAt: expect.any(String) });\n\texpect(await resources.actorEmojis.local(['existing'])).toMatchObject([{\n\t\tupdatedAtMs: Date.parse(cached!.updatedAt!), license: cached!.license,\n\t}]);\n\treturn cached;\n}\n\ntest.each(bulkEdits)('$operation saves distinct rows and broadcasts duplicates in input order', async ({ operation, input, field, value }) => {\n\tif (operation === 'remove-aliases-bulk') {\n\t\tfor (const db of [resources.dataSource, sourceDb]) {\n\t\t\tawait db.getRepository(MiEmoji).update('local1', { aliases: ['keep', 'before', 'keep', 'before'] });\n\t\t}\n\t}\n\texpect((await compare(operation, { ids: ['remote1', 'local1', 'remote1'], ...input })).status).toBe(204);\n\texpect(source.events).toEqual([{ type: 'emojiUpdated', body: { emojis: [\n\t\texpect.objectContaining({ id: 'remote1', host: 'remote.test' }),\n\t\texpect.objectContaining({ id: 'local1', [field]: value }),\n\t\texpect.objectContaining({ id: 'remote1', host: 'remote.test' }),\n\t] } }]);\n\texpect(source.refreshes).toBe(1);\n\texpect(source.audits).toEqual([]);\n\tawait compareEffects();\n\n\texpect(await expectRefreshedLocalEmoji()).toMatchObject({ [field]: value });\n\texpect(await cachedEmoji('remote1')).toBeUndefined();\n\texpect(await resources.dataSource.getRepository(MiEmoji).findOneByOrFail({ id: 'local1' })).toMatchObject({\n\t\tupdatedAt: expect.any(Date), localOnly: true, isSensitive: true, roleIdsThatCanBeUsedThisEmojiAsReaction: ['role1'],\n\t});\n\texpect(await resources.dataSource.getRepository(MiEmoji).findOneByOrFail({ id: 'local2' })).toMatchObject({ updatedAt: null });\n});\n\ntest.each(bulkEdits)('$operation returns 500 for a missing ID after saving existing rows and refreshing', async ({ operation, input, field }) => {\n\tconst before = await cachedEmoji('local1');\n\texpect((await compare(operation, { ids: ['local1', 'missing', 'remote1'], ...input })).status).toBe(500);\n\texpect(source.refreshes).toBe(1);\n\texpect(source.events).toEqual([]);\n\texpect(source.audits).toEqual([]);\n\tawait compareEffects();\n\n\tconst after = await expectRefreshedLocalEmoji();\n\texpect(after?.[field]).not.toEqual(before?.[field]);\n});\n\ntest.each(bulkEdits)('$operation with empty IDs refreshes and emits an empty event', async ({ operation, input }) => {\n\tfor (const db of [resources.dataSource, sourceDb]) {\n\t\tawait db.getRepository(MiEmoji).update('local1', { category: 'fresh' });\n\t}\n\texpect(await cachedEmoji('local1')).toMatchObject({ category: 'saved' });\n\n\texpect((await compare(operation, { ids: [], ...input })).status).toBe(204);\n\texpect(source.events).toEqual([{ type: 'emojiUpdated', body: { emojis: [] } }]);\n\texpect(source.refreshes).toBe(1);\n\texpect(source.audits).toEqual([]);\n\tawait compareEffects();\n\texpect(await cachedEmoji('local1')).toMatchObject({ category: 'fresh', updatedAt: null });\n});\n\ntest.each([\n\t['set-category-bulk', 'category', {}],\n\t['set-category-bulk', 'category', { category: null }],\n\t['set-category-bulk', 'category', { category: '' }],\n\t['set-license-bulk', 'license', {}],\n\t['set-license-bulk', 'license', { license: null }],\n\t['set-license-bulk', 'license', { license: '' }],\n] as const)('%s handles %j with %j', async (operation, field, input) => {\n\texpect((await compare(operation, { ids: ['local1', 'remote1'], ...input })).status).toBe(204);\n\tawait compareEffects();\n\texpect(await cachedEmoji('local1')).toMatchObject({ [field]: Object.values(input)[0] ?? null });\n});\n\ntest.each(bulkEdits)('$operation preserves its write boundary on the second row failure and can retry', async ({ operation, input, field }) => {\n\tconst databases = [resources.dataSource, sourceDb];\n\tconst before = await cachedEmoji('local1');\n\tfor (const db of databases) {\n\t\tawait db.query('CREATE SEQUENCE emoji_update_attempt');\n\t\tawait db.query(`CREATE FUNCTION block_second_emoji_update() RETURNS trigger LANGUAGE plpgsql AS $$\n\t\t\tBEGIN\n\t\t\t\tIF nextval('emoji_update_attempt') = 2 THEN RAISE EXCEPTION 'second emoji update rejected'; END IF;\n\t\t\t\tRETURN NEW;\n\t\t\tEND $$`);\n\t\tawait db.query('CREATE TRIGGER reject_second_emoji_update BEFORE UPDATE ON emoji FOR EACH ROW EXECUTE FUNCTION block_second_emoji_update()');\n\t}\n\ttry {\n\t\texpect((await compare(operation, { ids: ['local1', 'local2'], ...input })).status).toBe(500);\n\t\texpect(source.refreshes).toBe(0);\n\t\texpect(source.events).toEqual([]);\n\t\texpect(source.audits).toEqual([]);\n\t\tawait compareEffects();\n\t\texpect(await cachedEmoji('local1')).toEqual(before);\n\t\tconst rows = await resources.dataSource.getRepository(MiEmoji).find();\n\t\tconst updated = rows.filter(row => row.updatedAt !== null);\n\t\texpect(updated).toHaveLength(operation === 'add-aliases-bulk' || operation === 'remove-aliases-bulk' ? 1 : 0);\n\t} finally {\n\t\tfor (const db of databases) {\n\t\t\tawait db.query('DROP TRIGGER reject_second_emoji_update ON emoji');\n\t\t\tawait db.query('DROP FUNCTION block_second_emoji_update()');\n\t\t\tawait db.query('DROP SEQUENCE emoji_update_attempt');\n\t\t}\n\t}\n\n\texpect((await compare(operation, { ids: ['local1', 'local2'], ...input })).status).toBe(204);\n\texpect(source.refreshes).toBe(1);\n\tawait compareEffects();\n\texpect((await cachedEmoji('local1'))?.[field]).not.toEqual(before?.[field]);\n});\n\ntest.each(bulkEdits)('$operation uses the credential gate and validates the pinned schema', async ({ operation, input, field }) => {\n\tfor (const [actor, token] of [\n\t\t[null, null],\n\t\t[{ id: seed.actors.moderator.id }, seed.actors.moderator.token],\n\t\t[{ id: seed.actors.suspended.id, isSuspended: true, administrator: true }, seed.actors.suspended.token],\n\t\t[{ id: seed.actors.root.id, root: true, permission: ['read:admin:roles'] }, seed.actors.readScope.token],\n\t] satisfies [SourceActor, string | null][]) {\n\t\texpect((await compare(operation, {}, actor, token)).status).toBe(actor ? 403 : 401);\n\t}\n\tfor (const invalid of [input, { ids: ['_'], ...input }, { ids: ['local1'], [field]: true }]) {\n\t\texpect((await compare(operation, invalid)).status).toBe(400);\n\t}\n\tif (field === 'aliases') {\n\t\texpect((await compare(operation, { ids: ['local1'] })).status).toBe(400);\n\t}\n\texpect(source.refreshes).toBe(0);\n\tawait compareEffects();\n\n\texpect((await compare(operation, { ids: ['local1', 'local2'], ...input }, { id: seed.actors.ordinary.id, policy: true, permission: ['write:admin:emoji'] }, 'emoji-write-permitted-token')).status).toBe(204);\n\tawait compareEffects();\n});\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "47bec761c6801ce1040c7e95603f30b8a7bf914f3c0f0733f7add3c6c7c86ebb",
+      "currentSha256": "501278c27b90a02feaf031c16ee66e68c075571e039a0e1247ec26de1678fd91",
+      "patches": [
+        {
+          "offset": 6034,
+          "previous": "\t\t'/api/admin/emoji/add', '/api/admin/emoji/update', '/api/admin/emoji/delete', '/api/admin/emoji/delete-bulk', '/api/get-avatar-decorations',\n",
+          "insert": "\t\t'/api/admin/emoji/add', '/api/admin/emoji/update', '/api/admin/emoji/delete', '/api/admin/emoji/delete-bulk',\n\t\t'/api/admin/emoji/add-aliases-bulk', '/api/admin/emoji/remove-aliases-bulk', '/api/admin/emoji/set-aliases-bulk',\n\t\t'/api/admin/emoji/set-category-bulk', '/api/admin/emoji/set-license-bulk', '/api/get-avatar-decorations',\n"
         }
       ]
     }

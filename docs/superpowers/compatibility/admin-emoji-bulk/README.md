@@ -36,3 +36,5 @@ docker compose -p backend-next-wave-538 -f packages/backend-next/compose.test.ym
 ```
 
 Node.js 26.4.0、pnpm 12.9.1 で単体44件、追加比較31件を含む結合207件が PASS。初回の比較は、キャッシュの公開 reader が提供する項目を誤って期待した8件が失敗した。Redis の保存内容と公開 reader が返すライセンス・更新時刻をそれぞれ検証するようテストを修正し、最終結果を採用した。
+
+upstream 同期、build、型検査、比較台帳の生成確認、近傍の比較・台帳58件、shipping は PASS。既存 #537 の厳密な入力ハッシュを再現するため、変更前のバイト列を `compatibility-predecessor.json` に記録した。
