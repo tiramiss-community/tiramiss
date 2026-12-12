@@ -9266,6 +9266,101 @@
       "evidenceRevision": "fa790b1ee54b62aa345d35a88788775aadc3a230",
       "note": "#461 bounded clip management: four normal HTTP APIs, ownership/private access, Role clipLimit, defaults and omitted-description reset, single-clip rendering, leading/quiet-window trailing updated and cancellation/deleted-before-delete including rejected DB deletion. Fixed literal source22 and timer4, unit58 including import/shared-drain/composition, real HTTP/PG/main-Redis/separate-pubsub24 and migration/schema PASS. UserLite/repository/role/event/ID collaborators are explicit source doubles; not full upstream server/PG or replica measurement. Membership/favorite writes #500, lists/Note reads #501 and WS consumers #462/#463 remain; ClipService/ClipEntityService and parents #187/#114 are incomplete."
     },
+    "api:i/webhooks/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/public.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-management.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "docs/superpowers/compatibility/user-webhook/management/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/management/observations.json",
+        "docs/superpowers/compatibility/user-webhook/management/README.md",
+        "scripts/user-webhook-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
+      "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
+    },
+    "api:i/webhooks/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/public.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-management.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "docs/superpowers/compatibility/user-webhook/management/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/management/observations.json",
+        "docs/superpowers/compatibility/user-webhook/management/README.md",
+        "scripts/user-webhook-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
+      "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
+    },
+    "api:i/webhooks/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/public.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-management.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "docs/superpowers/compatibility/user-webhook/management/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/management/observations.json",
+        "docs/superpowers/compatibility/user-webhook/management/README.md",
+        "scripts/user-webhook-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
+      "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
+    },
+    "api:i/webhooks/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/public.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-management.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "docs/superpowers/compatibility/user-webhook/management/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/management/observations.json",
+        "docs/superpowers/compatibility/user-webhook/management/README.md",
+        "scripts/user-webhook-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
+      "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
+    },
+    "api:i/webhooks/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/public.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-management.test.ts",
+        "packages/backend-next/test/integration/user-webhook.test.ts",
+        "docs/superpowers/compatibility/user-webhook/management/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/management/observations.json",
+        "docs/superpowers/compatibility/user-webhook/management/README.md",
+        "scripts/user-webhook-management-contract.test.mjs"
+      ],
+      "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
+      "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
+    },
     "api:antennas/create": {
       "status": "verified",
       "implementation": [

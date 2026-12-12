@@ -5,7 +5,6 @@
 import { EventEmitter } from 'node:events';
 import { expect, test, vi } from 'vitest';
 import { testConfig } from '../helpers/database.js';
-import type { EntityManager } from 'typeorm';
 
 const state = vi.hoisted(() => ({ disconnected: false, release: undefined as (() => void) | undefined }));
 vi.mock('ioredis', () => ({ Redis: class extends EventEmitter {
@@ -26,7 +25,7 @@ vi.mock('ioredis', () => ({ Redis: class extends EventEmitter {
 test('subscriber cleanup is registered before the pending subscribe completes', async () => {
 	const { openUserWebhooks } = await import('../../src/platform/user-webhooks.js');
 	let cleanup: (() => Promise<void>) | undefined;
-	const pending = openUserWebhooks({ manager: {} as EntityManager, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 10, enqueue: async () => {}, registerCleanup: value => {
+	const pending = openUserWebhooks({ readActive: async () => [], redis: testConfig().redis, url: 'https://example.test', timeoutMs: 10, enqueue: async () => {}, registerCleanup: value => {
 		cleanup = value;
 	} });
 	await vi.waitFor(() => expect(state.release).toBeDefined());

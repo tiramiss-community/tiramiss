@@ -24,7 +24,7 @@ import { createUserChartCounts } from './database/user-chart-counts.js';
 import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes } from 'node:crypto';
 import { createHealthCheck } from './health.js';
-import { MiInstance } from 'backend-upstream/entities';
+import { MiInstance, MiWebhook } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { createPushSubscriptionCache } from './push-subscription-cache.js';
 import { createPushRegistrationStore } from './database/push-registration.js';
@@ -353,7 +353,11 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		const announcementArchives = createAnnouncementArchives({
 			...createAnnouncementArchiveStore(dataSource.manager), schedule: jobs.scheduleAnnouncementArchive, now: () => new Date(),
 		});
-		const webhooks = await openUserWebhooks({ events: internalEvents, manager: dataSource.manager, redis: config.redisForPubsub, url: config.url, timeoutMs: config.processes.startupTimeoutMs, enqueue: jobs.enqueueWebhook, registerCleanup: cleanup => scope.defer(cleanup) });
+		const webhooks = await openUserWebhooks({
+			events: internalEvents, redis: config.redisForPubsub, url: config.url,
+			readActive: () => readFromPrimary(dataSource, manager => manager.getRepository(MiWebhook).findBy({ active: true })),
+			timeoutMs: config.processes.startupTimeoutMs, enqueue: jobs.enqueueWebhook, registerCleanup: cleanup => scope.defer(cleanup),
+		});
 		if (cancelled) {
 			await webhooks.close();
 			throw timeout;

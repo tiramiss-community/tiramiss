@@ -42,6 +42,7 @@ import { createChatRoomsHttp } from './chat-rooms-http.js';
 import { createClipManagementHttp } from './clip-management-http.js';
 import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
+import { createUserWebhookHttp } from './user-webhook-http.js';
 import { createUserListsHttp } from './user-lists-http.js';
 import { createPushRegistrationHttp } from './push-registration-http.js';
 import { createGalleryListsHttp } from './gallery-lists-http.js';
@@ -80,6 +81,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const chatRooms = createChatRoomsHttp(resources, config);
 	const clipManagement = createClipManagementHttp(resources, config);
 	const antennaManagement = createAntennaManagementHttp(resources, config);
+	const userWebhooks = createUserWebhookHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
 	const fileMutations = createDriveFileMutationsHttp(resources, config);
@@ -113,6 +115,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', userWebhooks.app)
 		.route('/', chatRooms.app)
 		.route('/', clipManagement.app)
 		.route('/', antennaManagement.app)
@@ -166,6 +169,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	for (const idle of [
 		() => chatRooms.idle(),
 		() => antennaManagement.idle(),
+		userWebhooks.idle,
 		() => registry.idle(),
 		() => flash.idle(),
 		() => folders.idle(),

@@ -5,7 +5,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { openUserWebhooks } from '../../src/platform/user-webhooks.js';
 import { testConfig } from '../helpers/database.js';
-import type { EntityManager } from 'typeorm';
 
 const state = vi.hoisted(() => ({ listeners: new Map<string, (...args: unknown[]) => void>() }));
 vi.mock('ioredis', () => ({ Redis: class {
@@ -36,10 +35,9 @@ beforeEach(() => {
 
 const hook = { id: 'hook', userId: 'owner', url: 'https://example.test/hook', secret: '', active: true, on: ['note'] };
 
-async function open(findBy: ReturnType<typeof vi.fn>) {
+async function open(findBy: () => Promise<typeof hook[]>) {
 	const enqueue = vi.fn(async () => {});
-	const manager = { getRepository: () => ({ findBy }) } as unknown as EntityManager;
-	const hooks = await openUserWebhooks({ manager, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 100, enqueue });
+	const hooks = await openUserWebhooks({ readActive: findBy, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 100, enqueue });
 	return { hooks, enqueue };
 }
 

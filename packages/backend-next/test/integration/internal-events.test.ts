@@ -11,7 +11,6 @@ import { openUserWebhooks } from '../../src/platform/user-webhooks.js';
 import { openNoteAntennas } from '../../src/platform/note-antennas.js';
 import { testConfig } from '../helpers/database.js';
 import { role, assignment, deferred } from '../unit/role/fixtures.js';
-import type { EntityManager } from 'typeorm';
 import type { AntennaDefinition } from '../../src/modules/note/public.js';
 const cleanup: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
@@ -45,7 +44,8 @@ test('one real Redis connection fans out to three consumers, survives unregister
 	const reads = { readRoles: vi.fn(async () => [role()]), readAssignments: vi.fn(async (userId: string) => [assignment({ userId })]) };
 	const roles = await openRoleMaterials({ events: f.events, source: reads, publisher: f.publisher, subscriberConfig: f.config.redis, config: f.config.roleCache }); cleanup.push(roles.close);
 	const delivered: string[] = [];
-	const hooks = await openUserWebhooks({ events: f.events, manager: { getRepository: () => ({ findBy: async () => [hook] }) } as unknown as EntityManager, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {
+	let rows = [hook];
+	const hooks = await openUserWebhooks({ events: f.events, readActive: async () => rows, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {
 		delivered.push(value.secret);
 	} }); cleanup.push(hooks.close);
 	const antennas = await openNoteAntennas({ events: f.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: f.publisher, subscriberConfig: f.config.redis, url: f.config.url, timeoutMs: 1000, currentTime: Date.now, onError: error => {
@@ -59,7 +59,8 @@ test('one real Redis connection fans out to three consumers, survives unregister
 		await f.publisher.publish('example.test', payload);
 	}
 	await f.publisher.publish('different-host', JSON.stringify({ channel: 'internal', message: { type: 'antennaDeleted', body: { id: 'a' } } }));
-	await f.publish('webhookUpdated', { ...hook, secret: 'second' });
+	rows = [{ ...hook, secret: 'second' }];
+	await f.publish('webhookUpdated', { id: hook.id });
 	await vi.waitFor(async () => {
 		delivered.length = 0; await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); expect(delivered).toEqual(['second']);
 	});
@@ -83,7 +84,7 @@ test('real reconnect raw ready clears webhook before held ACK; Role stays unavai
 	const f = await setup(); const loaded = vi.fn(async () => [role()]);
 	const roles = await openRoleMaterials({ events: f.events, source: { readRoles: loaded, readAssignments: async () => [] }, publisher: f.publisher, subscriberConfig: f.config.redis, config: f.config.roleCache }); cleanup.push(roles.close);
 	let rows = [hook]; const delivered: string[] = [];
-	const hooks = await openUserWebhooks({ events: f.events, manager: { getRepository: () => ({ findBy: async () => rows }) } as unknown as EntityManager, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {
+	const hooks = await openUserWebhooks({ events: f.events, readActive: async () => rows, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {
 		delivered.push(value.id);
 	} }); cleanup.push(hooks.close);
 	const antennas = await openNoteAntennas({ events: f.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: f.publisher, subscriberConfig: f.config.redis, url: f.config.url, timeoutMs: 1000, currentTime: Date.now, onError: () => {} }); cleanup.push(antennas.close);
