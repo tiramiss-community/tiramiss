@@ -1,6 +1,17 @@
 {
   "baseline": "e74afa2daabc68beea65eee0ba36adf69b654560",
   "files": {
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "e244f27fc54c28f266652d0b2154c90440388926ffb4e722ccc7e45171c6e9e0",
+      "currentSha256": "944f7d970e91ccde27697695419bc9b3d97cd69fe0b2272c997c1e8d2a7412f9",
+      "patches": [
+        {
+          "offset": 14060,
+          "previous": "",
+          "insert": "| [UF-039](packages/backend/src/core/NoteDraftService.md) | `core/NoteDraftService.ts`・`notes/drafts/update.ts` | 下書き更新で投票・予約の有無と保存値がずれる | 引き継いだ（#438、実PG/HTTP/Redis比較） | 未報告 |\n"
+        }
+      ]
+    },
     "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
       "previousSha256": "d1fc1e3c2386a81e8df7b731d6b748acd95f39d67a265b2736f3fdb109dda7f1",
       "currentSha256": "9ec61951ed95f4069fab39e7d9a384e4c5aeea2851d2aae126ea287a03a54d18",
@@ -276,6 +287,17 @@
           "offset": 1874,
           "previous": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler' | 'getJobSchedulers' | 'removeJobScheduler'>;\n",
           "insert": "\tqueue(definition: QueueDefinition): Pick<Queue, 'add' | 'getJobs' | 'getJob' | 'remove' | 'upsertJobScheduler' | 'getJobSchedulers' | 'removeJobScheduler'>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "6931277ef5dd5776bdcdda0a5c1febde4b6c0716c9fe9b79eed026bfbc90dc2c",
+      "currentSha256": "22f1edf4589052afbeb37d916ebb1f430494e1cd6efc834e5349c0605228dd4f",
+      "patches": [
+        {
+          "offset": 11704,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(68);\n",
+          "insert": "\texpect(source.getMetadata('MiNoteDraft').tableName).toBe('note_draft');\n\texpect(source.entityMetadatas).toHaveLength(69);\n"
         }
       ]
     },

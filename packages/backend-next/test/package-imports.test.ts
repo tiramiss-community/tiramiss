@@ -170,7 +170,8 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		const unique = source.getMetadata(model).indices.filter(index => index.isUnique);
 		expect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);
 	}
-	expect(source.entityMetadatas).toHaveLength(68);
+	expect(source.getMetadata('MiNoteDraft').tableName).toBe('note_draft');
+	expect(source.entityMetadatas).toHaveLength(69);
 	const systemWebhook = source.getMetadata(MiSystemWebhook);
 	expect(systemWebhook.tableName).toBe('system_webhook');
 	expect(systemWebhook.columns.find(column => column.propertyName === 'on')).toMatchObject({ isArray: true, length: '128' });
