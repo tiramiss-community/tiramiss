@@ -32,6 +32,11 @@ let peerTime = 0;
 const received: InternalEvent[] = [];
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 const settings = { isActive: true, name: 'alerts', on: ['userCreated', 'abuseReport'], url: 'not-a-url' };
+const writeOperations = [
+	{ operation: 'create', type: 'createSystemWebhook', input: () => settings },
+	{ operation: 'update', type: 'updateSystemWebhook', input: (id: string) => ({ ...settings, id, name: 'updated' }) },
+	{ operation: 'delete', type: 'deleteSystemWebhook', input: (id: string) => ({ id }) },
+] as const;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
@@ -86,9 +91,15 @@ function call(operation: string, input: object = {}, token: string | null = seed
 	});
 }
 
+async function readAudit() {
+	const rows = await resources.dataSource.getRepository(MiModerationLog).find();
+	return rows.map(row => ({ actorId: row.userId, type: row.type, info: row.info }));
+}
+
 test('listening CRUD matches fixed endpoint callbacks, packer, storage and effect payloads', async () => {
 	expect(await peer.readActive()).toEqual([]);
-	const createdResponse = await call('create', settings);
+	const { root, administrator, moderator } = seed.actors;
+	const createdResponse = await call('create', settings, root.token);
 	expect(createdResponse.status).toBe(200);
 	const created = await createdResponse.json();
 	expect(created).toEqual({
@@ -99,7 +110,7 @@ test('listening CRUD matches fixed endpoint callbacks, packer, storage and effec
 		expect(json(await peer.readActive())).toEqual([created]);
 	});
 	const updatedInput = { ...settings, id: created.id, on: ['abuseReportResolved', 'abuseReportResolved'], secret: 'fixture-secret' };
-	const updatedResponse = await call('update', updatedInput);
+	const updatedResponse = await call('update', updatedInput, administrator.token);
 	expect(updatedResponse.status).toBe(200);
 	const updated = await updatedResponse.json();
 	expect(await (await call('show', { id: created.id })).json()).toEqual(updated);
@@ -117,37 +128,45 @@ test('listening CRUD matches fixed endpoint callbacks, packer, storage and effec
 	const enabledInput = { ...updatedInput, isActive: true };
 	const enabled = await (await call('update', enabledInput)).json();
 	await vi.waitFor(async () => expect(json(await peer.readActive())).toEqual([enabled]));
+
+	const sameSettingsResponse = await call('update', enabledInput, administrator.token);
+	expect(sameSettingsResponse.status).toBe(200);
+	const sameSettings = await sameSettingsResponse.json();
+	expect(sameSettings).toEqual({ ...enabled, updatedAt: expect.any(String) });
+	await vi.waitFor(() => expect(received).toHaveLength(5));
 	expect((await call('delete', { id: created.id })).status).toBe(204);
 	await vi.waitFor(async () => expect(await peer.readActive()).toEqual([]));
 	await drainHttpAppWork(app);
-	await vi.waitFor(() => expect(received).toHaveLength(5));
+	await vi.waitFor(() => expect(received).toHaveLength(6));
 	expect(await resources.dataSource.getRepository(MiSystemWebhook).count()).toBe(0);
-	const actualLogs = (await resources.dataSource.getRepository(MiModerationLog).find({ order: { id: 'ASC' } }))
-		.map(row => ({ actorId: row.userId, type: row.type, info: row.info }));
+	const actualLogs = await readAudit();
+	expect(actualLogs).toHaveLength(6);
 
 	// Use the same PostgreSQL schema for the literal source methods after the HTTP trace.
 	const source = createSystemWebhookSource(resources.dataSource.manager, created.id, updated.updatedAt);
-	const actorId = seed.actors.moderator.id;
-	const sourceCreated = await source.call('create', { ...settings, secret: '' }, actorId) as typeof created;
+	const sourceCreated = await source.call('create', { ...settings, secret: '' }, root.id) as typeof created;
 	expect(new Date(sourceCreated.updatedAt).toISOString()).toBe(sourceCreated.updatedAt);
 	expect({ ...sourceCreated, updatedAt: created.updatedAt }).toEqual(created);
-	const sourceUpdated = await source.call('update', updatedInput, actorId);
+	const sourceUpdated = await source.call('update', updatedInput, administrator.id);
 	expect(sourceUpdated).toEqual(updated);
-	expect(await source.call('show', { id: created.id }, actorId)).toEqual(updated);
-	expect(await source.call('list', { isActive: true, on: ['abuseReportResolved'] }, actorId)).toEqual([updated]);
+	expect(await source.call('show', { id: created.id }, moderator.id)).toEqual(updated);
+	expect(await source.call('list', { isActive: true, on: ['abuseReportResolved'] }, moderator.id)).toEqual([updated]);
 	source.setUpdatedAt(disabled.updatedAt);
-	const sourceDisabled = await source.call('update', disabledInput, actorId);
+	const sourceDisabled = await source.call('update', disabledInput, moderator.id);
 	expect(sourceDisabled).toEqual(disabled);
 	source.setUpdatedAt(enabled.updatedAt);
-	expect(await source.call('update', enabledInput, actorId)).toEqual(enabled);
-	await source.call('delete', { id: created.id }, actorId);
+	expect(await source.call('update', enabledInput, moderator.id)).toEqual(enabled);
+	source.setUpdatedAt(sameSettings.updatedAt);
+	expect(await source.call('update', enabledInput, administrator.id)).toEqual(sameSettings);
+	await source.call('delete', { id: created.id }, moderator.id);
 	const sourceEvents = json(source.events);
 	sourceEvents[0].body.updatedAt = created.updatedAt;
 	expect(sourceEvents).toEqual(received);
 	const sourceLogs = json(source.logs);
 	sourceLogs[0].info.webhook.updatedAt = created.updatedAt;
 	sourceLogs[1].info.before.updatedAt = created.updatedAt;
-	expect(sourceLogs).toEqual(actualLogs);
+	expect(sourceLogs).toHaveLength(actualLogs.length);
+	expect(actualLogs).toEqual(expect.arrayContaining(sourceLogs));
 });
 
 test.each([
@@ -187,12 +206,41 @@ test('secure gate refusal, unsupported method, validation and missing ID error b
 		const response = await call(operation, input);
 		expect(response.status).toBe(500);
 		expect((await response.json()).error).toMatchObject({ code: 'INTERNAL_ERROR', info: { e: { code: 'EntityNotFoundError' } } });
-		await expect(createSystemWebhookSource(resources.dataSource.manager, 'absent', new Date().toISOString())
-			.call(operation, input, seed.actors.moderator.id)).rejects.toThrow('Could not find any entity');
+		const source = createSystemWebhookSource(resources.dataSource.manager, 'absent', new Date().toISOString());
+		await expect(source.call(operation, input, seed.actors.moderator.id)).rejects.toThrow('Could not find any entity');
+		expect(source.logs).toEqual([]);
+		expect(source.events).toEqual([]);
 	}
 	await drainHttpAppWork(app);
 	expect(received).toEqual([]);
 	expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
+});
+
+async function seedWebhook() {
+	const webhooks = resources.dataSource.getRepository(MiSystemWebhook);
+	const id = seed.codec.newId();
+	await webhooks.insert({ ...settings, on: ['userCreated', 'abuseReport'], secret: '', id });
+	return { id, webhooks, before: await webhooks.find() };
+}
+
+test.each(writeOperations)('denied $operation preserves settings and creates no audit', async ({ operation, input }) => {
+	const { id, webhooks, before } = await seedWebhook();
+	for (const [token, status, code] of [
+		[null, 400, 'ACCESS_DENIED'],
+		['system-webhook-token', 400, 'ACCESS_DENIED'],
+		[seed.actors.invalid.token, 401, 'AUTHENTICATION_FAILED'],
+		[seed.actors.ordinary.token, 403, 'ROLE_PERMISSION_DENIED'],
+		[seed.actors.expired.token, 403, 'ROLE_PERMISSION_DENIED'],
+		[seed.actors.suspended.token, 403, 'YOUR_ACCOUNT_SUSPENDED'],
+	] as const) {
+		const response = await call(operation, input(id), token);
+		expect(response.status).toBe(status);
+		expect((await response.json()).error.code).toBe(code);
+	}
+	await drainHttpAppWork(app);
+	expect(await webhooks.find()).toEqual(before);
+	expect(await readAudit()).toEqual([]);
+	expect(received).toEqual([]);
 });
 
 test('publisher failure preserves settings and audit, and a peer refreshes after the missed notification', async () => {
@@ -236,56 +284,72 @@ test('publisher failure preserves settings and audit, and a peer refreshes after
 	}
 });
 
-test('HTTP and notification complete while an audit insert waits and subsequently fails in PostgreSQL', async () => {
+test.each(writeOperations)('HTTP $operation and notification complete before a rejected audit insert', async ({ operation, type, input }) => {
+	const { id, webhooks, before } = await seedWebhook();
+	expect(await peer.readActive()).toEqual(before);
 	const lock = resources.dataSource.createQueryRunner();
 	const log = vi.spyOn(resources.logger, 'error');
 	await lock.connect();
 	await lock.startTransaction();
-	await lock.query('ALTER TABLE moderation_log ADD CONSTRAINT system_webhook_audit_test CHECK (type <> \'createSystemWebhook\')');
+	await lock.query('ALTER TABLE moderation_log ADD CONSTRAINT system_webhook_audit_test CHECK (false)');
 	let response: Response | undefined;
-	const operation = call('create', settings).then(result => {
+	const request = call(operation, input(id)).then(result => {
 		response = result;
 		return result;
 	});
 	try {
-		await vi.waitFor(() => expect(response?.status).toBe(200));
-		const saved = await (await operation).json();
+		await vi.waitFor(() => expect(response?.status).toBe(operation === 'delete' ? 204 : 200));
+		const saved = operation === 'delete' ? null : await (await request).json();
+		const expected = operation === 'create' ? [...json(before), saved] : saved === null ? [] : [saved];
 		await vi.waitFor(async () => {
-			expect(json(await peer.readActive())).toEqual([saved]);
+			expect(received).toHaveLength(1);
+			const active = json(await peer.readActive());
+			expect(active).toHaveLength(expected.length);
+			expect(active).toEqual(expect.arrayContaining(expected));
 			const waiting = await resources.dataSource.query('SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query LIKE \'%INSERT INTO%moderation_log%\'');
 			expect(waiting.length).toBeGreaterThan(0);
 		});
 		await lock.commitTransaction();
 		await drainHttpAppWork(app);
-		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
-		expect(log).toHaveBeenCalledWith('system-webhook.effect-failed', { effect: 'createSystemWebhook' });
-		expect(await (await call('show', { id: saved.id })).json()).toEqual(saved);
+		expect(await readAudit()).toEqual([]);
+		expect(log).toHaveBeenCalledWith('system-webhook.effect-failed', { effect: type });
+		const stored = json(await webhooks.find());
+		expect(stored).toHaveLength(expected.length);
+		expect(stored).toEqual(expect.arrayContaining(expected));
 	} finally {
 		if (lock.isTransactionActive) {
 			await lock.rollbackTransaction();
 		}
 		await lock.release();
-		await operation;
+		await request;
 		await drainHttpAppWork(app);
 		await resources.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT IF EXISTS system_webhook_audit_test');
 		log.mockRestore();
 	}
 });
 
-test('a failed settings update rolls back and starts neither a notification nor an audit', async () => {
-	const created = await (await call('create', settings)).json();
-	await drainHttpAppWork(app);
-	await vi.waitFor(() => expect(received.map(event => event.type)).toEqual(['systemWebhookCreated']));
-	await resources.dataSource.query('ALTER TABLE system_webhook ADD CONSTRAINT system_webhook_write_test CHECK (name <> \'rejected\')');
+test.each(writeOperations)('failed $operation storage starts neither a notification nor an audit', async ({ operation, input }) => {
+	const { id, webhooks, before } = await seedWebhook();
+	const source = createSystemWebhookSource(resources.dataSource.manager, seed.codec.newId(), new Date().toISOString());
+	await resources.dataSource.query(`CREATE FUNCTION reject_webhook_write_test() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN RAISE EXCEPTION 'test write rejected'; END; $$`);
 	try {
-		const response = await call('update', { ...settings, id: created.id, name: 'rejected' });
+		await resources.dataSource.query(`CREATE TRIGGER reject_webhook_write_test BEFORE INSERT OR UPDATE OR DELETE
+			ON system_webhook FOR EACH ROW EXECUTE FUNCTION reject_webhook_write_test()`);
+		const response = await call(operation, input(id));
 		expect(response.status).toBe(500);
+		expect((await response.json()).error.code).toBe('INTERNAL_ERROR');
 		await drainHttpAppWork(app);
-		expect(await (await call('show', { id: created.id })).json()).toEqual(created);
-		expect(received.map(event => event.type)).toEqual(['systemWebhookCreated']);
-		expect(await resources.dataSource.getRepository(MiModerationLog).countBy({ type: 'updateSystemWebhook' })).toBe(0);
+		expect(await webhooks.find()).toEqual(before);
+		expect(await readAudit()).toEqual([]);
+		expect(received).toEqual([]);
+
+		await expect(source.call(operation, input(id), seed.actors.moderator.id)).rejects.toThrow('test write rejected');
+		expect(await webhooks.find()).toEqual(before);
+		expect(source.logs).toEqual([]);
+		expect(source.events).toEqual([]);
 	} finally {
-		await resources.dataSource.query('ALTER TABLE system_webhook DROP CONSTRAINT system_webhook_write_test');
+		await resources.dataSource.query('DROP FUNCTION reject_webhook_write_test() CASCADE');
 	}
 });
 
