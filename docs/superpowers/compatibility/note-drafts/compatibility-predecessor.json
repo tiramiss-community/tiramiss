@@ -290,6 +290,37 @@
         }
       ]
     },
+    "packages/backend-next/test/integration/business-job-runtime.test.ts": {
+      "previousSha256": "471e3cecb69023eb18d4d3fd0933a7381344d9543714036b7670487a4daa344b",
+      "currentSha256": "3f87ba3108abaefb54ec6dfdd0b2ddc8a3a407b5966fe131cb53e7b94fc5733b",
+      "patches": [
+        {
+          "offset": 662,
+          "previous": "function fixture() {\n",
+          "insert": "function fixture(extraQueues: string[] = []) {\n"
+        },
+        {
+          "offset": 1377,
+          "previous": "\tconst queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver'].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));\n",
+          "insert": "\tconst queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver', ...extraQueues].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));\n"
+        },
+        {
+          "offset": 1853,
+          "previous": "test('producer-only readiness prepares four queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture();\n",
+          "insert": "test('producer-only readiness prepares five queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture(['system', 'postScheduledNote']);\n"
+        },
+        {
+          "offset": 2362,
+          "previous": "\t\texpect(await namedClients()).toBe(baseline + 4);\n",
+          "insert": "\t\texpect(await namedClients()).toBe(baseline + f.queues.length);\n"
+        },
+        {
+          "offset": 2940,
+          "previous": "\tconst f = fixture();\n",
+          "insert": "\tconst f = fixture(['system', 'postScheduledNote']);\n"
+        }
+      ]
+    },
     "packages/backend-next/test/package-imports.test.ts": {
       "previousSha256": "6931277ef5dd5776bdcdda0a5c1febde4b6c0716c9fe9b79eed026bfbc90dc2c",
       "currentSha256": "22f1edf4589052afbeb37d916ebb1f430494e1cd6efc834e5349c0605228dd4f",
