@@ -46,7 +46,7 @@ async function openFixture(name: Connected) {
 			} else if (name === 'endedPollNotification') {
 				await producer.schedulePollEnded({ noteId: marker, delayMs: 0 });
 			} else {
-				await producer.enqueueWebhook({ id: marker, userId: 'retention-user', url: 'https://hook.example', secret: 'test-only' }, 'note', { id: marker });
+				await producer.enqueueWebhook({ id: marker, userId: 'retention-user', url: 'https://hook.example', secret: 'test-only' }, { type: 'note', content: { note: { id: marker } } });
 			}
 			const id = await (await queue.getBackend().client).get(queue.toKey('id'));
 			return (await queue.getJob(id!))!;

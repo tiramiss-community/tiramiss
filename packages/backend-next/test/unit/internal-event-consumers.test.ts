@@ -94,9 +94,9 @@ test('late webhook registration clears on its first raw ready before ACK, while 
 	const webhooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	const antennas = await openNoteAntennas({ events: t.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {}, subscriberConfig: redis, url: 'https://host.test', timeoutMs: 100 });
 	try {
-		await webhooks.enqueue('owner', 'note', {}); await antennas.definitions();
+		await webhooks.enqueue('owner', { type: 'note', content: { note: {} } }); await antennas.definitions();
 		t.lost(); t.ready();
-		await webhooks.enqueue('owner', 'note', {});
+		await webhooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(enqueue).toHaveBeenCalledTimes(1); expect(await antennas.definitions()).toEqual([antenna]);
 		await webhooks.close(); expect(t.handlers.size).toBe(1);
 		t.send('antennaDeleted', { id: 'a' }); expect(await antennas.definitions()).toEqual([]);
@@ -113,14 +113,14 @@ test('webhook update during fetch discards old snapshot; antenna retains its int
 	const oldAntennas = deferred<AntennaDefinition[]>();
 	const antennas = await openNoteAntennas({ events: t.events, reader: { active: () => oldAntennas.promise, followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {}, subscriberConfig: redis, url: 'https://host.test', timeoutMs: 100 });
 	try {
-		const h = hooks.enqueue('owner', 'note', {}); const a = antennas.definitions();
+		const h = hooks.enqueue('owner', { type: 'note', content: { note: {} } }); const a = antennas.definitions();
 		t.send('webhookUpdated', { ...hook, active: false }); t.send('antennaCreated', { ...antenna, id: 'new' });
 		oldHooks.resolve([hook]); oldAntennas.resolve([{ ...antenna, id: 'snapshot' }]); await h; await a;
 		expect(enqueue).not.toHaveBeenCalled(); expect((await antennas.definitions()).map(value => value.id)).toEqual(['snapshot']);
 		for (const body of [{}, { id: 'x', active: true, on: null }]) {
 			t.send('webhookCreated', body); t.send('antennaCreated', body);
 		}
-		await hooks.enqueue('owner', 'note', {}); expect(enqueue).not.toHaveBeenCalled();
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); expect(enqueue).not.toHaveBeenCalled();
 	} finally {
 		await hooks.close(); await antennas.close();
 	}
@@ -145,10 +145,10 @@ test('a webhook consumer registered during an outage clears its fetched hooks on
 	const enqueue = vi.fn(async () => {});
 	const hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy: async () => rows }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	try {
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		rows = [];
 		t.ready();
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(enqueue).toHaveBeenCalledTimes(1);
 	} finally {
 		await hooks.close();
@@ -163,7 +163,7 @@ test('the first raw ready also discards a fetch started by a consumer registered
 	const enqueue = vi.fn(async () => {});
 	const hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	try {
-		const pending = hooks.enqueue('owner', 'note', {});
+		const pending = hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		await vi.waitFor(() => expect(findBy).toHaveBeenCalledTimes(1));
 		t.ready();
 		old.resolve([hook]);

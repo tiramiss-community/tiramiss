@@ -35,5 +35,5 @@ test('subscriber cleanup is registered before the pending subscribe completes', 
 	expect(state.disconnected).toBe(true);
 	state.release!();
 	const hooks = await pending;
-	await expect(hooks.enqueue('owner', 'note', {})).rejects.toThrow('closed');
+	await expect(hooks.enqueue('owner', { type: 'note', content: { note: {} } })).rejects.toThrow('closed');
 });

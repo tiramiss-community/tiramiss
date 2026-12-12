@@ -15,13 +15,13 @@ import type { EntityManager, DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
 import type { RuntimeConfig } from '../config/types.js';
 import type { PostNotification } from '../modules/notification/public.js';
-import type { UserWebhookEvent } from '../platform/job-queue/user-webhook.js';
+import type { NoteWebhookEvent } from '../platform/job-queue/user-webhook.js';
 import type { createPostingStream } from '../platform/posting-stream.js';
 
 export function createPostingNotifications(resources: {
 	actorEmojis?: ActorEmojiCache;
 	roleTimelines?(noteId: string, userId: string, note: Record<string, unknown>): Promise<void>;
-	dataSource: DataSource; reactionsRedis: Redis; postingStream: ReturnType<typeof createPostingStream>; webhook?(userId: string, type: UserWebhookEvent, note: Record<string, unknown>): Promise<void>;
+	dataSource: DataSource; reactionsRedis: Redis; postingStream: ReturnType<typeof createPostingStream>; webhook?(userId: string, type: NoteWebhookEvent, note: Record<string, unknown>): Promise<void>;
 }, config: RuntimeConfig) {
 	const codec = createIdCodec(config.id);
 	const manager: EntityManager = resources.dataSource.manager;

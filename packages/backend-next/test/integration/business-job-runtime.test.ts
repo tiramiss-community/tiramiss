@@ -66,7 +66,7 @@ test('published runtime stores dynamic producer names, snapshots, retention and 
 		const batch = { user: { id: 'author' }, activity: { type: 'Create', id: 'activity' }, inboxes: new Map([['https://peer.example/inboxes', true]]) };
 		await f.jobs.deliverMany(batch);
 		const before = Date.now();
-		await f.jobs.enqueueWebhook({ id: 'saved-hook', userId: 'author', url: 'https://hook.example', secret: 'captured' }, 'note', { id: 'snapshot' });
+		await f.jobs.enqueueWebhook({ id: 'saved-hook', userId: 'author', url: 'https://hook.example', secret: 'captured' }, { type: 'note', content: { note: { id: 'snapshot' } } });
 		const after = Date.now();
 		const polls = await f.queues[0].getJobs(['waiting']);
 		expect(polls).toHaveLength(2);

@@ -383,7 +383,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		const actorEmojis = createActorEmojiCache(dataSource.manager, redis);
 		scope.defer(actorEmojis.close);
 		const postingNotifications = createPostingNotifications({
-			dataSource, reactionsRedis, postingStream, actorEmojis, webhook: webhooks.enqueue,
+			dataSource, reactionsRedis, postingStream, actorEmojis,
+			webhook: (userId, type, note) => webhooks.enqueue(userId, { type, content: { note } }),
 			roleTimelines: createPostingRoleTimelines({
 				readRoleIds: createRoleTimelineReader(dataSource.manager, roleMaterials, createIdCodec(config.id).createdAtFromId).roleIds,
 				cache: timelineCache, publish: postingStream.role, currentTime: Date.now,

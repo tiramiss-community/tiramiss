@@ -10,18 +10,23 @@ import type { OutboundSend } from '../../application/outbound-http.js';
 import type { Logger } from '../logger.js';
 
 export const USER_WEBHOOK_DELIVER = 'userWebhookDeliver';
-export type UserWebhookEvent = 'note' | 'reply' | 'renote' | 'mention';
-export interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }
-export interface UserWebhookJob { webhookId: string; userId: string; to: string; secret: string; type: UserWebhookEvent; content: { note: Record<string, unknown> }; createdAt: number; eventId: string }
-export type StoredUserWebhookJob = Omit<UserWebhookJob, 'type' | 'content'> & (
-	| { type: UserWebhookEvent; content: { note: Record<string, unknown> } }
-	| { type: 'follow' | 'unfollow' | 'followed'; content: { user: Record<string, unknown> } }
-);
+export const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;
+export const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;
 
-export function userWebhookJob(hook: UserWebhookTarget, type: UserWebhookEvent, content: UserWebhookJob['content'], createdAt: number, eventId: string) {
+export type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];
+export type UserWebhookEvent =
+	| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }
+	| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };
+export interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }
+export type StoredUserWebhookJob = UserWebhookEvent & {
+	webhookId: string; userId: string; to: string; secret: string; createdAt: number; eventId: string;
+};
+
+export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string) {
+	const data: StoredUserWebhookJob = { ...event, webhookId: hook.id, userId: hook.userId, to: hook.url, secret: hook.secret, createdAt, eventId };
 	return {
 		name: hook.id,
-		data: { webhookId: hook.id, userId: hook.userId, to: hook.url, secret: hook.secret, type, content, createdAt, eventId },
+		data,
 		opts: { attempts: 4, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },
 	};
 }

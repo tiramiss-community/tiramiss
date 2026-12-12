@@ -72,7 +72,7 @@ test.each([
 	vi.unstubAllEnvs();
 	try {
 		await child.ready;
-		const job = userWebhookJob({ id: 'missing', userId: 'missing', url: destination, secret: 'private-secret' }, 'note', { note: {} }, Date.now(), 'log-environment');
+		const job = userWebhookJob({ id: 'missing', userId: 'missing', url: destination, secret: 'private-secret' }, { type: 'note', content: { note: {} } }, Date.now(), 'log-environment');
 		const stored = await queue.add(job.name, job.data, job.opts);
 		await vi.waitFor(async () => expect(await stored.getState()).toBe('completed'));
 		if (visible) {

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { projectPromoInput } from './promo-predecessor.mjs';
+import { projectFollowWebhookInput } from './follow-webhook-predecessor.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -132,7 +133,7 @@ const userMemoEntityProjection = {
   }
 };
 export function projectUserMemoEntityInput(path, actual, driftLabel = 'package import measured input') {
- actual = projectPageLikeEntityInput(path, actual, driftLabel);
+ actual = projectPageLikeEntityInput(path, projectFollowWebhookInput(path, actual), driftLabel);
  const binding = Object.hasOwn(userMemoEntityProjection, path) ? userMemoEntityProjection[path] : undefined;
  if (!binding) return actual;
  if (sha(actual) === binding.previousSha256) return actual;

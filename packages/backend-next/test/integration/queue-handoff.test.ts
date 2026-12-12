@@ -81,17 +81,18 @@ test('fixed source fixture arguments create real BullMQ jobs; the full census pr
 	const directory = await mkdtemp(join(tmpdir(), 'old-queue-handoff-'));
 	try {
 		const input = join(directory, 'input.json'); const output = join(directory, 'receipt.json');
-		await writeFile(input, JSON.stringify({ redis: f.redis, fixtureIds: ['deliver-single', 'deliver-bulk', 'poll-future', 'webhook-note', 'webhook-follow', 'webhook-followed'] }));
+		const webhookFixtures = ['note', 'reply', 'renote', 'mention', 'follow', 'unfollow', 'followed'].map(type => `webhook-${type}`);
+		await writeFile(input, JSON.stringify({ redis: f.redis, fixtureIds: ['deliver-single', 'deliver-bulk', 'poll-future', ...webhookFixtures] }));
 		await execute(process.execPath, [resolve('../../docs/superpowers/compatibility/queue-handoff/generate-bullmq.cjs'), upstream, input, output]);
 		const receipt = JSON.parse(await readFile(output, 'utf8'));
 		expect(receipt.sourceCommit).toBe('8e07cf085adf7009583d234a208e30436f020e26');
 		expect(receipt.bullmqVersion).toBe('6.3.11');
 		expect(receipt.mode).toBe(upstream === '--recorded' ? 'recorded-arguments' : 'pinned-source');
-		expect(receipt.fixtures).toHaveLength(6);
+		expect(receipt.fixtures).toHaveLength(10);
 		const report = await unchanged(f, true);
 		expect(report.queues.find(q => q.queue === 'deliver')!.counts.wait).toBe(3);
 		expect(report.queues.find(q => q.queue === 'endedPollNotification')!.counts.delayed).toBe(1);
-		expect(report.queues.find(q => q.queue === 'userWebhookDeliver')!.counts.wait).toBe(3);
+		expect(report.queues.find(q => q.queue === 'userWebhookDeliver')!.counts.wait).toBe(webhookFixtures.length);
 		expect(JSON.stringify(report)).not.toMatch(/fixture-secret|hook\.example|remote\.example/);
 	} finally {
 		await rm(directory, { recursive: true, force: true }); await f.close(); 

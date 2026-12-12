@@ -70,7 +70,7 @@ test.each([5000, -5000])('poll-ended jobs retain the source policy with delay %s
 });
 
 test('user webhook jobs carry their own source retention policy', () => {
-	const job = userWebhookJob({ id: 'hook', userId: 'user', url: 'https://hook.example/path', secret: 'secret' }, 'note', { note: { id: 'note' } }, 1800000000000, 'event');
+	const job = userWebhookJob({ id: 'hook', userId: 'user', url: 'https://hook.example/path', secret: 'secret' }, { type: 'note', content: { note: { id: 'note' } } }, 1800000000000, 'event');
 
 	expect(retention(job.opts)).toEqual(retention(producerOptions('userWebhookDeliver')));
 });

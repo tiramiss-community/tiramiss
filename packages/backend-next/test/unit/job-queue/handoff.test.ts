@@ -42,6 +42,8 @@ test.each(['note', 'reply', 'renote', 'mention', 'follow', 'unfollow', 'followed
 	const raw = { name: 'hook', data: JSON.stringify({ type, content, webhookId: 'hook', userId: 'user', to: 'https://hook.example', secret: '', createdAt: 1, eventId: 'event' }), opts: '{"attempts":4,"backoff":{"type":"custom"}}' };
 	expect(classifyHandoffJob('userWebhookDeliver', 'wait', raw)).toBeNull();
 	expect(classifyHandoffJob('userWebhookDeliver', 'wait', { ...raw, data: JSON.stringify({ ...JSON.parse(raw.data), type: 'reaction' }) })).toBe('INVALID_PAYLOAD');
+	const mismatchedContent = 'user' in content ? { note: {} } : { user: {} };
+	expect(classifyHandoffJob('userWebhookDeliver', 'wait', { ...raw, data: JSON.stringify({ ...JSON.parse(raw.data), content: mismatchedContent }) })).toBe('INVALID_PAYLOAD');
 });
 
 test.each([{ type: ['note'] }, { type: ['follow'] }, { type: [['followed']] }])('a malformed webhook event discriminator is not coerced to a supported event (%j)', ({ type }) => {

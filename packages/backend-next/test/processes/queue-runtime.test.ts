@@ -252,7 +252,7 @@ test.each([
 		await child.ready;
 		const job = queueName === 'deliver'
 			? deliverJobs({ user: { id: userId }, activity: { type: 'Create', id: 'drain-activity' }, inboxes: new Map([[`${inbox.origin}/inbox`, false]]) }, {})[0]
-			: userWebhookJob({ id, userId, url: `${inbox.origin}/hook`, secret: 'captured' }, 'note', { note: { id: 'drain-note' } }, Date.now(), randomUUID());
+			: userWebhookJob({ id, userId, url: `${inbox.origin}/hook`, secret: 'captured' }, { type: 'note', content: { note: { id: 'drain-note' } } }, Date.now(), randomUUID());
 		const original = await queue.add(job.name, job.data, job.opts);
 		await vi.waitFor(async () => expect(await original.getState()).toBe('completed'), { timeout: 10000 });
 		expect((await queue.getJob(original.id!))!.returnvalue).toBe('Success');
