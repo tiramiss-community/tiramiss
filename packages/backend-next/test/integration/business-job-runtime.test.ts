@@ -12,7 +12,7 @@ import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { testConfig } from '../helpers/database.js';
 import type { BullmqManagerError } from '@mokurokujs/bullmq-adapter';
 
-function fixture() {
+function fixture(extraQueues: string[] = []) {
 	const prefix = `business-runtime-${randomUUID()}`;
 	const config = { redis: { ...testConfig().redisForJobQueue, prefix, connectionName: prefix }, connectTimeoutMs: 5000, deliverJobMaxAttempts: 3 };
 	const definitions = createBusinessJobDefinitions(config);
@@ -21,7 +21,7 @@ function fixture() {
 	const producer = createBusinessJobRuntime({ ...config, onError: event => events.push(event) });
 	const worker = createBusinessJobRuntime({ ...config, onError: event => events.push(event) });
 	const jobs = createBusinessJobProducers(producer, definitions, config);
-	const queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver'].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));
+	const queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver', ...extraQueues].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));
 	return {
 		definitions, producer, worker, jobs, queues, events, control, connectionName: prefix,
 		async close() {
@@ -36,14 +36,14 @@ function fixture() {
 	};
 }
 
-test('producer-only readiness prepares four queues, creates no workers and releases its clients', async () => {
-	const f = fixture();
+test('producer-only readiness prepares five queues, creates no workers and releases its clients', async () => {
+	const f = fixture(['system', 'postScheduledNote']);
 	try {
 		await Promise.all(f.queues.map(queue => queue.waitUntilReady()));
 		const namedClients = async () => String(await f.control.client('LIST')).split('\n').filter(line => line.includes(`name=${f.connectionName} `)).length;
 		const baseline = await namedClients();
 		await f.producer.runtime.ready(f.definitions.queues, { timeout: 5000 });
-		expect(await namedClients()).toBe(baseline + 4);
+		expect(await namedClients()).toBe(baseline + f.queues.length);
 		for (const queue of f.queues) {
 			expect(await queue.getWorkers()).toEqual([]);
 		}
@@ -58,7 +58,7 @@ test('producer-only readiness prepares four queues, creates no workers and relea
 });
 
 test('published runtime stores dynamic producer names, snapshots, retention and generated distinct IDs', async () => {
-	const f = fixture();
+	const f = fixture(['system', 'postScheduledNote']);
 	try {
 		await f.producer.runtime.ready(f.definitions.queues, { timeout: 5000 });
 		await f.jobs.schedulePollEnded({ noteId: 'same-note', delayMs: -1 });

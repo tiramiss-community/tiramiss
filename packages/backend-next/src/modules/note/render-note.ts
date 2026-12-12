@@ -43,19 +43,8 @@ export function renderNote(id: string, materials: NoteViewMaterials, viewerId: s
 			? pairs.find(pair => pair.startsWith(viewerId))?.split('/')[1]
 			: note.createdAtMs + 2000 > now ? undefined : materials.myReactions.get(id)
 		: undefined;
-	const nested = (target: string, targetDetail: boolean) => {
-		try {
-			return renderNote(target, materials, viewerId, now, targetDetail, options);
-		} catch (error) {
-			// 本家のnullIfEntityNotFoundは、参照先自身だけでなくPoll/作者の欠落もnullにする。
-			if (error instanceof NoteMaterialMissing) {
-				return null;
-			}
-			throw error;
-		}
-	};
-	const reply = detail && note.replyId ? nested(note.replyId, false) : undefined;
-	const renote = detail && note.renoteId ? nested(note.renoteId, true) : undefined;
+	const reply = detail && note.replyId ? renderNoteOrNull(note.replyId, materials, viewerId, now, false, options) : undefined;
+	const renote = detail && note.renoteId ? renderNoteOrNull(note.renoteId, materials, viewerId, now, true, options) : undefined;
 	const channel = note.channelId ? materials.channels.get(note.channelId) : undefined;
 	const visibility = noteVisibility(note, author, now);
 	const result: JsonObject = {
@@ -92,4 +81,16 @@ export function renderNote(id: string, materials: NoteViewMaterials, viewerId: s
 		Object.assign(result, { fileIds: [], files: [], text: null, cw: null, isHidden: true });
 	}
 	return result;
+}
+
+export function renderNoteOrNull(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail: boolean, options?: Parameters<typeof renderNote>[5]): JsonObject | null {
+	try {
+		return renderNote(id, materials, viewerId, now, detail, options);
+	} catch (error) {
+		// The upstream packer also returns null when the referenced note's poll or author is missing.
+		if (error instanceof NoteMaterialMissing) {
+			return null;
+		}
+		throw error;
+	}
 }

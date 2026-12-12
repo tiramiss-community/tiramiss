@@ -15,6 +15,7 @@ import { baseQueueOptions, baseWorkerOptions } from './connection.js';
 import { DELIVER, deliverJobs, deliverWorkerOptions, httpRelatedBackoff } from './deliver.js';
 import { ENDED_POLL_NOTIFICATION, pollEndedJobOptions } from './ended-poll-notification.js';
 import { USER_WEBHOOK_DELIVER, userWebhookJob } from './user-webhook.js';
+import { POST_SCHEDULED_NOTE, createScheduledNoteProducer } from './scheduled-note.js';
 import { SYSTEM, ARCHIVE_ANNOUNCEMENT, announcementArchiveJob } from './announcement-archive.js';
 import type { CleanRemoteNotesResult } from '../../modules/maintenance/public.js';
 import type { AnnouncementArchiveJob } from './announcement-archive.js';
@@ -35,7 +36,8 @@ export interface BusinessJobConfig {
 	deliverJobPerSec?: number;
 }
 export interface BusinessJobDefinitions {
-	readonly queues: readonly [BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition];
+	readonly queues: readonly BullMQQueueDefinition[];
+	readonly scheduledNoteQueue: BullMQQueueDefinition;
 	readonly aggregateRetention: JobDefinition<Record<string, unknown>, void>;
 	readonly cleanCharts: JobDefinition<Record<string, unknown>, void>;
 	readonly resyncCharts: JobDefinition<Record<string, unknown>, void>;
@@ -48,6 +50,7 @@ export interface BusinessJobDefinitions {
 	readonly userWebhook: JobDefinition<StoredUserWebhookJob, string>;
 }
 export interface BusinessJobProducers {
+	readonly scheduledNotes: ReturnType<typeof createScheduledNoteProducer>;
 	clearAnnouncementArchive(announcementId: string, autoArchiveAt: Date): Promise<void>;
 	scheduleAnnouncementArchive(announcementId: string, autoArchiveAt: Date): Promise<void>;
 	schedulePollEnded(input: { noteId: string; delayMs: number }): Promise<void>;
@@ -77,8 +80,12 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 		queueOptions: baseQueueOptions(redis, SYSTEM, connectTimeoutMs),
 		workerOptions: { ...baseWorkerOptions(redis, SYSTEM, connectTimeoutMs), autorun: false },
 	}).build();
+	const scheduledNoteQueue = defineQueueForBullMQ(POST_SCHEDULED_NOTE, {
+		queueOptions: baseQueueOptions(redis, POST_SCHEDULED_NOTE, connectTimeoutMs),
+	}).build();
 	return {
-		queues: [poll, deliver, webhook, system],
+		queues: [poll, deliver, webhook, system, scheduledNoteQueue],
+		scheduledNoteQueue,
 		aggregateRetention: defineJob<Record<string, unknown>, void>(AGGREGATE_RETENTION, { queue: system }),
 		checkExpiredMutings: defineJob<Record<string, unknown>, void>(CHECK_EXPIRED_MUTINGS, { queue: system }),
 		clean: defineJob<Record<string, unknown>, void>(CLEAN, { queue: system }),
@@ -94,6 +101,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 
 export function createBusinessJobProducers(owner: OwnedBusinessJobRuntime, definitions: BusinessJobDefinitions, config: Pick<BusinessJobConfig, 'deliverJobMaxAttempts'>): BusinessJobProducers {
 	return {
+		scheduledNotes: createScheduledNoteProducer(() => owner.queue(definitions.scheduledNoteQueue), Date.now),
 		async clearAnnouncementArchive(announcementId, autoArchiveAt) {
 			owner.assertOpen();
 			const { opts } = announcementArchiveJob(announcementId, autoArchiveAt, Date.now());

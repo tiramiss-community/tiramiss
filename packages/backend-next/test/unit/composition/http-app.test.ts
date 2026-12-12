@@ -21,6 +21,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/*', '/api/clear-browser-cache', '/flush', '/streaming', '/bios', '/cli', '/healthz', '/healthz/', '/api/*',
 		'/api/stats',
 		'/api/retention', '/api/charts/drive', '/api/charts/user/drive', '/api/charts/users', '/api/notes/state', '/api/notes/show-partial-bulk',
+		'/api/notes/drafts/create', '/api/notes/drafts/update', '/api/notes/drafts/delete', '/api/notes/drafts/count',
 		'/api/charts/notes', '/api/charts/user/notes',
 		'/api/i/registry/get', '/api/i/registry/get-all', '/api/i/registry/get-detail', '/api/i/registry/keys', '/api/i/registry/keys-with-type', '/api/i/registry/remove', '/api/i/registry/scopes-with-domain', '/api/i/registry/set',
 		'/api/admin/roles/show', '/api/admin/roles/update', '/api/admin/roles/unassign', '/api/admin/roles/create', '/api/admin/roles/delete', '/api/admin/roles/list', '/api/admin/roles/update-default-policies', '/api/roles/list', '/api/roles/show',
@@ -57,6 +58,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/notes/polls/recommendation', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',
 	]);
 	for (const path of [
+		'notes/drafts/create', 'notes/drafts/update', 'notes/drafts/delete', 'notes/drafts/count',
 		'i/webhooks/create', 'i/webhooks/delete', 'i/webhooks/list', 'i/webhooks/show', 'i/webhooks/update',
 		'chat/rooms/create', 'chat/rooms/update', 'chat/rooms/delete', 'chat/rooms/show', 'chat/rooms/owned',
 		'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',

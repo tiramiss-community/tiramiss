@@ -537,6 +537,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			channelFollowing, channelMuting, userMuting,
 			favoriteAchievements,
 			announcementArchives,
+			scheduledNotes: jobs.scheduledNotes,
 			clearAnnouncementArchive: jobs.clearAnnouncementArchive,
 			scheduleAnnouncementArchive: jobs.scheduleAnnouncementArchive,
 			noteCharts,

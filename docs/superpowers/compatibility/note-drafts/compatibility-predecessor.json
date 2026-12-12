@@ -1,0 +1,406 @@
+{
+  "baseline": "e74afa2daabc68beea65eee0ba36adf69b654560",
+  "files": {
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "e244f27fc54c28f266652d0b2154c90440388926ffb4e722ccc7e45171c6e9e0",
+      "currentSha256": "944f7d970e91ccde27697695419bc9b3d97cd69fe0b2272c997c1e8d2a7412f9",
+      "patches": [
+        {
+          "offset": 14060,
+          "previous": "",
+          "insert": "| [UF-039](packages/backend/src/core/NoteDraftService.md) | `core/NoteDraftService.ts`・`notes/drafts/update.ts` | 下書き更新で投票・予約の有無と保存値がずれる | 引き継いだ（#438、実PG/HTTP/Redis比較） | 未報告 |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "d1fc1e3c2386a81e8df7b731d6b748acd95f39d67a265b2736f3fdb109dda7f1",
+      "currentSha256": "9ec61951ed95f4069fab39e7d9a384e4c5aeea2851d2aae126ea287a03a54d18",
+      "patches": [
+        {
+          "offset": 117828,
+          "previous": "    {\"id\": \"entity:note_draft\", \"kind\": \"entity\", \"name\": \"note_draft\", \"source\": \"packages/backend/src/models/NoteDraft.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"entity:note_draft\", \"kind\": \"entity\", \"name\": \"note_draft\", \"source\": \"packages/backend/src/models/NoteDraft.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-upstream/src/models/NoteDraft.ts\", \"packages/backend-upstream/exports/entities.ts\", \"packages/backend-next/src/platform/database/note-drafts.ts\"], \"verification\": [\"packages/backend-next/test/integration/note-drafts.test.ts\", \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\", \"docs/superpowers/compatibility/note-drafts/corpus.json\", \"docs/superpowers/compatibility/note-drafts/observations.json\", \"docs/superpowers/compatibility/note-drafts/README.md\"], \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\", \"note\": \"#438: 固定本家の Entity・公開入口を同期し、既存 migration と schema 一致、個別の保存行を照合。\"},\n"
+        },
+        {
+          "offset": 318373,
+          "previous": "    {\"id\": \"packer:NoteDraftEntityService\", \"kind\": \"packer\", \"name\": \"NoteDraftEntityService\", \"source\": \"packages/backend/src/core/entities/NoteDraftEntityService.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"packer:NoteDraftEntityService\", \"kind\": \"packer\", \"name\": \"NoteDraftEntityService\", \"source\": \"packages/backend/src/core/entities/NoteDraftEntityService.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/note-draft/render.ts\", \"packages/backend-next/src/platform/database/note-reader.ts\"], \"verification\": [\"packages/backend-next/test/integration/note-drafts.test.ts\", \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\", \"docs/superpowers/compatibility/note-drafts/corpus.json\", \"docs/superpowers/compatibility/note-drafts/observations.json\", \"docs/superpowers/compatibility/note-drafts/README.md\"], \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\", \"note\": \"#438: 作成・更新の単件を描画。UserLite と添付プレビューは共通 reader を利用。複数件の描画は #485。\"},\n"
+        },
+        {
+          "offset": 609275,
+          "previous": "    {\"id\": \"responsibility:notes-core:31\", \"kind\": \"responsibility\", \"name\": \"ノートドラフト: 件数制限・予約投稿の検証とジョブ管理\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 59, \"domain\": \"notes-extra\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n    {\"id\": \"responsibility:notes-core:32\", \"kind\": \"responsibility\", \"name\": \"ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 90, \"domain\": \"notes-extra\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:notes-core:31\", \"kind\": \"responsibility\", \"name\": \"ノートドラフト: 件数制限・予約投稿の検証とジョブ管理\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 59, \"domain\": \"notes-extra\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/note-draft/public.ts\", \"packages/backend-next/src/modules/note-draft/input.ts\", \"packages/backend-next/src/modules/note-draft/validate.ts\", \"packages/backend-next/src/platform/database/note-drafts.ts\", \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/note-drafts.test.ts\", \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\", \"docs/superpowers/compatibility/note-drafts/corpus.json\", \"docs/superpowers/compatibility/note-drafts/observations.json\", \"docs/superpowers/compatibility/note-drafts/README.md\"], \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\", \"note\": \"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\", \"differences\": [\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n    {\"id\": \"responsibility:notes-core:32\", \"kind\": \"responsibility\", \"name\": \"ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 90, \"domain\": \"notes-extra\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/note-drafts.test.ts\", \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\", \"docs/superpowers/compatibility/note-drafts/corpus.json\", \"docs/superpowers/compatibility/note-drafts/observations.json\", \"docs/superpowers/compatibility/note-drafts/README.md\", \"packages/backend-next/test/unit/job-queue/runtime.test.ts\"], \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\", \"note\": \"#438: 遅延追加・再登録・取消の name / 自動 ID / payload / delay / retention と DB 確定後の非待機順を照合。 一覧は #485、通常 worker の実行と通知は #439。\", \"differences\": [\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n"
+        },
+        {
+          "offset": 927752,
+          "previous": "    {\"id\": \"service:NoteDraftService\", \"kind\": \"service\", \"name\": \"NoteDraftService\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"service:NoteDraftService\", \"kind\": \"service\", \"name\": \"NoteDraftService\", \"source\": \"packages/backend/src/core/NoteDraftService.ts\", \"line\": 1, \"domain\": \"notes-extra\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/note-draft/public.ts\", \"packages/backend-next/src/modules/note-draft/input.ts\", \"packages/backend-next/src/modules/note-draft/validate.ts\", \"packages/backend-next/src/platform/database/note-drafts.ts\", \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/note-drafts.test.ts\", \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\", \"docs/superpowers/compatibility/note-drafts/corpus.json\", \"docs/superpowers/compatibility/note-drafts/observations.json\", \"docs/superpowers/compatibility/note-drafts/README.md\", \"packages/backend-next/test/unit/job-queue/runtime.test.ts\"], \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\", \"note\": \"#438: 本人の取得・保存・更新・削除・件数と予約 producer を通常 HTTP へ接続。 一覧は #485、通常 worker の実行と通知は #439。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "037fa9079f1592bd7ffd0ec9dcbdc2a574889edb6dd3bce013853206fd1a8c39",
+      "currentSha256": "064dbe78251d94651b940923d082285aa43782791851a35cfaf46e6929ef7dfb",
+      "patches": [
+        {
+          "offset": 344776,
+          "previous": "    {\"id\":\"api:notes/drafts/count\",\"name\":\"notes/drafts/count\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/count.ts\",\"line\":1,\"registryLine\":325,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:notes/drafts/create\",\"name\":\"notes/drafts/create\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/create.ts\",\"line\":1,\"registryLine\":322,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:notes/drafts/delete\",\"name\":\"notes/drafts/delete\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/delete.ts\",\"line\":1,\"registryLine\":323,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/drafts/count\",\"name\":\"notes/drafts/count\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/count.ts\",\"line\":1,\"registryLine\":325,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/note-draft-http.ts\",\"packages/backend-next/src/http/note-draft-api.ts\",\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/composition/http-app.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n    {\"id\":\"api:notes/drafts/create\",\"name\":\"notes/drafts/create\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/create.ts\",\"line\":1,\"registryLine\":322,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/note-draft-http.ts\",\"packages/backend-next/src/http/note-draft-api.ts\",\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/modules/note-draft/render.ts\",\"packages/backend-next/src/platform/database/note-reader.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/composition/http-app.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n    {\"id\":\"api:notes/drafts/delete\",\"name\":\"notes/drafts/delete\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/delete.ts\",\"line\":1,\"registryLine\":323,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/note-draft-http.ts\",\"packages/backend-next/src/http/note-draft-api.ts\",\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/composition/http-app.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n"
+        },
+        {
+          "offset": 350392,
+          "previous": "    {\"id\":\"api:notes/drafts/update\",\"name\":\"notes/drafts/update\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/update.ts\",\"line\":1,\"registryLine\":324,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/drafts/update\",\"name\":\"notes/drafts/update\",\"source\":\"packages/backend/src/server/api/endpoints/notes/drafts/update.ts\",\"line\":1,\"registryLine\":324,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/note-draft-http.ts\",\"packages/backend-next/src/http/note-draft-api.ts\",\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/modules/note-draft/render.ts\",\"packages/backend-next/src/platform/database/note-reader.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/composition/http-app.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n"
+        },
+        {
+          "offset": 459694,
+          "previous": "    {\"id\":\"capability:notes-extra\",\"name\":\"投稿周辺参照・下書き・予約（保存・副作用・共通能力）\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"kind\":\"capability\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"capability:notes-extra\",\"name\":\"投稿周辺参照・下書き・予約（保存・副作用・共通能力）\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"kind\":\"capability\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/note-draft-http.ts\",\"packages/backend-next/src/http/note-draft-api.ts\",\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/modules/note-draft/render.ts\",\"packages/backend-next/src/platform/database/note-reader.ts\",\"packages/backend-upstream/src/models/NoteDraft.ts\",\"packages/backend-upstream/exports/entities.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/composition/http-app.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 下書き保存と予約の登録・再登録・取消を追加。 一覧は #485、通常 worker の実行と通知は #439。 親 #183 は継続。\"},\n"
+        },
+        {
+          "offset": 559049,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:note_draft\",\"kind\":\"entity\",\"name\":\"note_draft\",\"source\":\"packages/backend/src/models/NoteDraft.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"entity:note_draft\",\"kind\":\"entity\",\"name\":\"note_draft\",\"source\":\"packages/backend/src/models/NoteDraft.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-upstream/src/models/NoteDraft.ts\",\"packages/backend-upstream/exports/entities.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 固定本家の Entity・公開入口を同期し、既存 migration と schema 一致、個別の保存行を照合。\"},\n"
+        },
+        {
+          "offset": 876282,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:NoteDraftEntityService\",\"kind\":\"packer\",\"name\":\"NoteDraftEntityService\",\"source\":\"packages/backend/src/core/entities/NoteDraftEntityService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"packer:NoteDraftEntityService\",\"kind\":\"packer\",\"name\":\"NoteDraftEntityService\",\"source\":\"packages/backend/src/core/entities/NoteDraftEntityService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/note-draft/render.ts\",\"packages/backend-next/src/platform/database/note-reader.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 作成・更新の単件を描画。UserLite と添付プレビューは共通 reader を利用。複数件の描画は #485。\"},\n"
+        },
+        {
+          "offset": 1191839,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:notes-core:31\",\"kind\":\"responsibility\",\"name\":\"ノートドラフト: 件数制限・予約投稿の検証とジョブ管理\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":59,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:notes-core:32\",\"kind\":\"responsibility\",\"name\":\"ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":90,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:notes-core:31\",\"kind\":\"responsibility\",\"name\":\"ノートドラフト: 件数制限・予約投稿の検証とジョブ管理\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":59,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n    {\"status\":\"verified\",\"id\":\"responsibility:notes-core:32\",\"kind\":\"responsibility\",\"name\":\"ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":90,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/job-queue/runtime.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 遅延追加・再登録・取消の name / 自動 ID / payload / delay / retention と DB 確定後の非待機順を照合。 一覧は #485、通常 worker の実行と通知は #439。\",\"differences\":[\"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"]},\n"
+        },
+        {
+          "offset": 1519786,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:NoteDraftService\",\"kind\":\"service\",\"name\":\"NoteDraftService\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"service:NoteDraftService\",\"kind\":\"service\",\"name\":\"NoteDraftService\",\"source\":\"packages/backend/src/core/NoteDraftService.ts\",\"line\":1,\"domain\":\"notes-extra\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/note-draft/public.ts\",\"packages/backend-next/src/modules/note-draft/input.ts\",\"packages/backend-next/src/modules/note-draft/validate.ts\",\"packages/backend-next/src/platform/database/note-drafts.ts\",\"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/note-drafts.test.ts\",\"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\"docs/superpowers/compatibility/note-drafts/corpus.json\",\"docs/superpowers/compatibility/note-drafts/observations.json\",\"docs/superpowers/compatibility/note-drafts/README.md\",\"packages/backend-next/test/unit/job-queue/runtime.test.ts\"],\"evidenceRevision\":\"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\"note\":\"#438: 本人の取得・保存・更新・削除・件数と予約 producer を通常 HTTP へ接続。 一覧は #485、通常 worker の実行と通知は #439。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "784e1fe185233bfcfd4fbf77a95efef908fa9be3c4cecfb25f5983f21244a60e",
+      "currentSha256": "f98b723d80f8266ee99cfdba38a2b9d704cbb9dcf97eb9d3f856e506ab352b5f",
+      "patches": [
+        {
+          "offset": 346408,
+          "previous": "| notes/drafts/count | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/count.ts#L1)  | — |\n| notes/drafts/create | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/create.ts#L1)  | — |\n| notes/drafts/delete | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/delete.ts#L1)  | — |\n",
+          "insert": "| notes/drafts/count | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/count.ts#L1)  | [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [note-draft-http.ts](../../../../packages/backend-next/src/composition/note-draft-http.ts) / [note-draft-api.ts](../../../../packages/backend-next/src/http/note-draft-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n| notes/drafts/create | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/create.ts#L1)  | [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [note-draft-http.ts](../../../../packages/backend-next/src/composition/note-draft-http.ts) / [note-draft-api.ts](../../../../packages/backend-next/src/http/note-draft-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [render.ts](../../../../packages/backend-next/src/modules/note-draft/render.ts) / [note-reader.ts](../../../../packages/backend-next/src/platform/database/note-reader.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n| notes/drafts/delete | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/delete.ts#L1)  | [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [note-draft-http.ts](../../../../packages/backend-next/src/composition/note-draft-http.ts) / [note-draft-api.ts](../../../../packages/backend-next/src/http/note-draft-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 352181,
+          "previous": "| notes/drafts/update | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/update.ts#L1)  | — |\n",
+          "insert": "| notes/drafts/update | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/drafts/update.ts#L1)  | [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [note-draft-http.ts](../../../../packages/backend-next/src/composition/note-draft-http.ts) / [note-draft-api.ts](../../../../packages/backend-next/src/http/note-draft-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [render.ts](../../../../packages/backend-next/src/modules/note-draft/render.ts) / [note-reader.ts](../../../../packages/backend-next/src/platform/database/note-reader.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 462579,
+          "previous": "| 投稿周辺参照・下書き・予約（保存・副作用・共通能力） | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L1)  | — |\n",
+          "insert": "| 投稿周辺参照・下書き・予約（保存・副作用・共通能力） | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L1)  | [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [note-draft-http.ts](../../../../packages/backend-next/src/composition/note-draft-http.ts) / [note-draft-api.ts](../../../../packages/backend-next/src/http/note-draft-api.ts) / [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [render.ts](../../../../packages/backend-next/src/modules/note-draft/render.ts) / [note-reader.ts](../../../../packages/backend-next/src/platform/database/note-reader.ts) / [NoteDraft.ts](../../../../packages/backend-upstream/src/models/NoteDraft.ts) / [entities.ts](../../../../packages/backend-upstream/exports/entities.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [http-app.test.ts](../../../../packages/backend-next/test/unit/composition/http-app.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 568254,
+          "previous": "| note_draft | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/NoteDraft.ts#L1)  | — |\n",
+          "insert": "| note_draft | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/NoteDraft.ts#L1)  | [NoteDraft.ts](../../../../packages/backend-upstream/src/models/NoteDraft.ts) / [entities.ts](../../../../packages/backend-upstream/exports/entities.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 882480,
+          "previous": "| NoteDraftEntityService | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/NoteDraftEntityService.ts#L1)  | — |\n",
+          "insert": "| NoteDraftEntityService | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/NoteDraftEntityService.ts#L1)  | [render.ts](../../../../packages/backend-next/src/modules/note-draft/render.ts) / [note-reader.ts](../../../../packages/backend-next/src/platform/database/note-reader.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 1224029,
+          "previous": "| ノートドラフト: 件数制限・予約投稿の検証とジョブ管理 | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L59)  | — |\n| ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除 | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L90)  | — |\n",
+          "insert": "| ノートドラフト: 件数制限・予約投稿の検証とジョブ管理 | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L59)  | [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n| ノートドラフト: 予約投稿の BullMQ 遅延ジョブの登録・再登録・削除 | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L90)  | [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [runtime.test.ts](../../../../packages/backend-next/test/unit/job-queue/runtime.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        },
+        {
+          "offset": 1558320,
+          "previous": "| NoteDraftService | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L1)  | — |\n",
+          "insert": "| NoteDraftService | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/note-draft/public.ts) / [input.ts](../../../../packages/backend-next/src/modules/note-draft/input.ts) / [validate.ts](../../../../packages/backend-next/src/modules/note-draft/validate.ts) / [note-drafts.ts](../../../../packages/backend-next/src/platform/database/note-drafts.ts) / [scheduled-note.ts](../../../../packages/backend-next/src/platform/job-queue/scheduled-note.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [note-drafts.test.ts](../../../../packages/backend-next/test/integration/note-drafts.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/note-drafts/source-probe.mjs) / [corpus.json](../../../../docs/superpowers/compatibility/note-drafts/corpus.json) / [observations.json](../../../../docs/superpowers/compatibility/note-drafts/observations.json) / [README.md](../../../../docs/superpowers/compatibility/note-drafts/README.md) / [runtime.test.ts](../../../../packages/backend-next/test/unit/job-queue/runtime.test.ts) / 証跡参照revision: `66edf60a245b12b1ddcb2f060448b73aa89860bc` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "f1347f72512524275a696aa0db8443ceb8b60f741e2cb82e548a2002ea157b41",
+      "currentSha256": "f674951792a31eb79738474f50fd1481652468426ced349c6f91b8da72ce5f0a",
+      "patches": [
+        {
+          "offset": 520060,
+          "previous": "",
+          "insert": "    \"api:notes/drafts/create\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/note-draft-http.ts\",\n        \"packages/backend-next/src/http/note-draft-api.ts\",\n        \"packages/backend-next/src/modules/note-draft/public.ts\",\n        \"packages/backend-next/src/modules/note-draft/input.ts\",\n        \"packages/backend-next/src/modules/note-draft/validate.ts\",\n        \"packages/backend-next/src/platform/database/note-drafts.ts\",\n        \"packages/backend-next/src/modules/note-draft/render.ts\",\n        \"packages/backend-next/src/platform/database/note-reader.ts\",\n        \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/note-drafts.test.ts\",\n        \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\n        \"docs/superpowers/compatibility/note-drafts/corpus.json\",\n        \"docs/superpowers/compatibility/note-drafts/observations.json\",\n        \"docs/superpowers/compatibility/note-drafts/README.md\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\"\n      ],\n      \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\n      \"note\": \"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\n      \"differences\": [\n        \"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"\n      ]\n    },\n    \"api:notes/drafts/update\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/note-draft-http.ts\",\n        \"packages/backend-next/src/http/note-draft-api.ts\",\n        \"packages/backend-next/src/modules/note-draft/public.ts\",\n        \"packages/backend-next/src/modules/note-draft/input.ts\",\n        \"packages/backend-next/src/modules/note-draft/validate.ts\",\n        \"packages/backend-next/src/platform/database/note-drafts.ts\",\n        \"packages/backend-next/src/modules/note-draft/render.ts\",\n        \"packages/backend-next/src/platform/database/note-reader.ts\",\n        \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/note-drafts.test.ts\",\n        \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\n        \"docs/superpowers/compatibility/note-drafts/corpus.json\",\n        \"docs/superpowers/compatibility/note-drafts/observations.json\",\n        \"docs/superpowers/compatibility/note-drafts/README.md\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\"\n      ],\n      \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\n      \"note\": \"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\n      \"differences\": [\n        \"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"\n      ]\n    },\n    \"api:notes/drafts/delete\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/note-draft-http.ts\",\n        \"packages/backend-next/src/http/note-draft-api.ts\",\n        \"packages/backend-next/src/modules/note-draft/public.ts\",\n        \"packages/backend-next/src/modules/note-draft/input.ts\",\n        \"packages/backend-next/src/modules/note-draft/validate.ts\",\n        \"packages/backend-next/src/platform/database/note-drafts.ts\",\n        \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/note-drafts.test.ts\",\n        \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\n        \"docs/superpowers/compatibility/note-drafts/corpus.json\",\n        \"docs/superpowers/compatibility/note-drafts/observations.json\",\n        \"docs/superpowers/compatibility/note-drafts/README.md\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\"\n      ],\n      \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\n      \"note\": \"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\n      \"differences\": [\n        \"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"\n      ]\n    },\n    \"api:notes/drafts/count\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/note-draft-http.ts\",\n        \"packages/backend-next/src/http/note-draft-api.ts\",\n        \"packages/backend-next/src/modules/note-draft/public.ts\",\n        \"packages/backend-next/src/modules/note-draft/input.ts\",\n        \"packages/backend-next/src/modules/note-draft/validate.ts\",\n        \"packages/backend-next/src/platform/database/note-drafts.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/note-drafts.test.ts\",\n        \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\n        \"docs/superpowers/compatibility/note-drafts/corpus.json\",\n        \"docs/superpowers/compatibility/note-drafts/observations.json\",\n        \"docs/superpowers/compatibility/note-drafts/README.md\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\"\n      ],\n      \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\n      \"note\": \"#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。\",\n      \"differences\": [\n        \"固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。\"\n      ]\n    },\n    \"capability:notes-extra\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/note-draft-http.ts\",\n        \"packages/backend-next/src/http/note-draft-api.ts\",\n        \"packages/backend-next/src/modules/note-draft/public.ts\",\n        \"packages/backend-next/src/modules/note-draft/input.ts\",\n        \"packages/backend-next/src/modules/note-draft/validate.ts\",\n        \"packages/backend-next/src/platform/database/note-drafts.ts\",\n        \"packages/backend-next/src/platform/job-queue/scheduled-note.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\",\n        \"packages/backend-next/src/modules/note-draft/render.ts\",\n        \"packages/backend-next/src/platform/database/note-reader.ts\",\n        \"packages/backend-upstream/src/models/NoteDraft.ts\",\n        \"packages/backend-upstream/exports/entities.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/note-drafts.test.ts\",\n        \"docs/superpowers/compatibility/note-drafts/source-probe.mjs\",\n        \"docs/superpowers/compatibility/note-drafts/corpus.json\",\n        \"docs/superpowers/compatibility/note-drafts/observations.json\",\n        \"docs/superpowers/compatibility/note-drafts/README.md\",\n        \"packages/backend-next/test/unit/composition/http-app.test.ts\"\n      ],\n      \"evidenceRevision\": \"66edf60a245b12b1ddcb2f060448b73aa89860bc\",\n      \"note\": \"#438: 下書き保存と予約の登録・再登録・取消を追加。 一覧は #485、通常 worker の実行と通知は #439。 親 #183 は継続。\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "7de852b81e36f15718b67ef5718a3e69708b7eba4b7508369c683226f1ef0a5d",
+      "currentSha256": "1c6b81460370c19e8de79d5c6f332c4907ddac5af19ba1c8309e0d51a92d3995",
+      "patches": [
+        {
+          "offset": 2065,
+          "previous": "",
+          "insert": "import { createNoteDraftHttp } from './note-draft-http.js';\n"
+        },
+        {
+          "offset": 5096,
+          "previous": "",
+          "insert": "\tconst drafts = createNoteDraftHttp(resources, config, note.reader);\n"
+        },
+        {
+          "offset": 7301,
+          "previous": "",
+          "insert": "\t\t.route('/', drafts.app)\n"
+        },
+        {
+          "offset": 10478,
+          "previous": "",
+          "insert": "\tregisterHttpAppWork(app, drafts.idle);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/model.ts": {
+      "previousSha256": "743fab5382b2abed70633e059c0da664a3e1255cb0695047b17d7a5718b62327",
+      "currentSha256": "2499589b39e10735425ca6e5cfed5d7ed55fc3ed1dd697d6585a22292abc12a4",
+      "patches": [
+        {
+          "offset": 2005,
+          "previous": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number): Promise<NoteViewMaterials>;\n",
+          "insert": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelId: string | null }): Promise<NoteViewMaterials>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "878b0f8e714d686824dd89009e33b21f91ecb9200ab795128528eb1fbbfc2323",
+      "currentSha256": "344670d75b2b077053b1cbf7d328bca967d26d226f77ae16efea5be65cedcca8",
+      "patches": [
+        {
+          "offset": 337,
+          "previous": "export { renderNote, populateEmojis } from './render-note.js';\n",
+          "insert": "export { renderNote, renderNoteOrNull, populateEmojis } from './render-note.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/read-plan.ts": {
+      "previousSha256": "a56d578a1053731378df865dc895a1ad8d1fb243935c968d6b96fe4ce461f71c",
+      "currentSha256": "4b759d8fa9591df0a4213bc9a86d656f443a9bb67907ba52401bf6d931224e11",
+      "patches": [
+        {
+          "offset": 185,
+          "previous": "\trootIds: readonly string[],\n",
+          "insert": "\troots: readonly (string | { id: string; detail: boolean })[],\n"
+        },
+        {
+          "offset": 503,
+          "previous": "\tlet frontier = [...new Set(rootIds)].map(id => ({ id, detail: true }));\n",
+          "insert": "\tconst normalizedRoots = roots.map(root => typeof root === 'string' ? { id: root, detail: true } : root);\n\tlet frontier = normalizedRoots;\n"
+        },
+        {
+          "offset": 2144,
+          "previous": "\tfor (const id of rootIds) {\n\t\theight(id);\n",
+          "insert": "\tfor (const { id, detail } of normalizedRoots) {\n\t\tif (detail) {\n\t\t\theight(id);\n\t\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/render-note.ts": {
+      "previousSha256": "d35488e853520da9f815311d899922c87a08d28a1f18985940d749394a67e199",
+      "currentSha256": "8b5895281bbfbffef4a9e7d24c098804734f216a0dca976ad65b12e35a5f6be8",
+      "patches": [
+        {
+          "offset": 1989,
+          "previous": "\tconst nested = (target: string, targetDetail: boolean) => {\n\t\ttry {\n\t\t\treturn renderNote(target, materials, viewerId, now, targetDetail, options);\n\t\t} catch (error) {\n\t\t\t// 本家のnullIfEntityNotFoundは、参照先自身だけでなくPoll/作者の欠落もnullにする。\n\t\t\tif (error instanceof NoteMaterialMissing) {\n\t\t\t\treturn null;\n\t\t\t}\n\t\t\tthrow error;\n\t\t}\n\t};\n\tconst reply = detail && note.replyId ? nested(note.replyId, false) : undefined;\n\tconst renote = detail && note.renoteId ? nested(note.renoteId, true) : undefined;\n",
+          "insert": "\tconst reply = detail && note.replyId ? renderNoteOrNull(note.replyId, materials, viewerId, now, false, options) : undefined;\n\tconst renote = detail && note.renoteId ? renderNoteOrNull(note.renoteId, materials, viewerId, now, true, options) : undefined;\n"
+        },
+        {
+          "offset": 4981,
+          "previous": "",
+          "insert": "\nexport function renderNoteOrNull(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail: boolean, options?: Parameters<typeof renderNote>[5]): JsonObject | null {\n\ttry {\n\t\treturn renderNote(id, materials, viewerId, now, detail, options);\n\t} catch (error) {\n\t\t// The upstream packer also returns null when the referenced note's poll or author is missing.\n\t\tif (error instanceof NoteMaterialMissing) {\n\t\t\treturn null;\n\t\t}\n\t\tthrow error;\n\t}\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "fe205e24fdd05dd0b087cb75f981b951f82f74a5f9796ed6318121ca3b11a05f",
+      "currentSha256": "f711a35b390337bee3b3443db9acc0d6d3b82e8112b5bee1cfe72e60828f6bad",
+      "patches": [
+        {
+          "offset": 27519,
+          "previous": "",
+          "insert": "\t\t\tscheduledNotes: jobs.scheduledNotes,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-reader.ts": {
+      "previousSha256": "989af51a138f31ea6b5075bb18abb4ce9221ad92d33cf7a8b1de88b8de8fce9e",
+      "currentSha256": "28cf20b0d66abb978fde9b346bc81f0ffa5d1480233e535c067d233825c57b9a",
+      "patches": [
+        {
+          "offset": 1590,
+          "previous": "\t\tasync readMaterials(notes, viewerId, now): Promise<NoteViewMaterials> {\n",
+          "insert": "\t\tasync readMaterials(notes, viewerId, now, extra): Promise<NoteViewMaterials> {\n"
+        },
+        {
+          "offset": 1742,
+          "previous": "\t\t\tconst userIds = [...new Set(rows.map(n => n.userId))];\n\t\t\tconst fileIds = [...new Set(rows.flatMap(n => n.fileIds))];\n\t\t\tconst channelIds = [...new Set(rows.flatMap(n => n.channelId ? [n.channelId] : []))];\n",
+          "insert": "\t\t\tconst userIds = [...new Set([...rows.map(n => n.userId), ...(extra ? [extra.userId] : [])])];\n\t\t\tconst fileIds = [...new Set([...rows.flatMap(n => n.fileIds), ...(extra?.fileIds ?? [])])];\n\t\t\tconst channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelId ? [extra.channelId] : [])])];\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "d38b0082ef045c6165555013db6f9f35335626d1068bd04c97d3ee01ad69500e",
+      "currentSha256": "c2a10db2cfafc418aab9d3fc0a743fcfdd5b8587273aa198215fe379cdeb28d5",
+      "patches": [
+        {
+          "offset": 915,
+          "previous": "",
+          "insert": "import { POST_SCHEDULED_NOTE, createScheduledNoteProducer } from './scheduled-note.js';\n"
+        },
+        {
+          "offset": 2093,
+          "previous": "\treadonly queues: readonly [BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition, BullMQQueueDefinition];\n",
+          "insert": "\treadonly queues: readonly BullMQQueueDefinition[];\n\treadonly scheduledNoteQueue: BullMQQueueDefinition;\n"
+        },
+        {
+          "offset": 2941,
+          "previous": "",
+          "insert": "\treadonly scheduledNotes: ReturnType<typeof createScheduledNoteProducer>;\n"
+        },
+        {
+          "offset": 4684,
+          "previous": "",
+          "insert": "\tconst scheduledNoteQueue = defineQueueForBullMQ(POST_SCHEDULED_NOTE, {\n\t\tqueueOptions: baseQueueOptions(redis, POST_SCHEDULED_NOTE, connectTimeoutMs),\n\t}).build();\n"
+        },
+        {
+          "offset": 4859,
+          "previous": "\t\tqueues: [poll, deliver, webhook, system],\n",
+          "insert": "\t\tqueues: [poll, deliver, webhook, system, scheduledNoteQueue],\n\t\tscheduledNoteQueue,\n"
+        },
+        {
+          "offset": 6105,
+          "previous": "",
+          "insert": "\t\tscheduledNotes: createScheduledNoteProducer(() => owner.queue(definitions.scheduledNoteQueue), Date.now),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/runtime.ts": {
+      "previousSha256": "c09d9f4fdd98143cbfb38b9e183b7e13b86a9b34c83d32dd34cd49ec17f16bb9",
+      "currentSha256": "9b272a9e59ac07761dd8eaf8072a5673326acbeab26625ad2a55ce058ccab1ec",
+      "patches": [
+        {
+          "offset": 1874,
+          "previous": "\tqueue(definition: QueueDefinition): Pick<Queue, 'getJob' | 'remove' | 'upsertJobScheduler' | 'getJobSchedulers' | 'removeJobScheduler'>;\n",
+          "insert": "\tqueue(definition: QueueDefinition): Pick<Queue, 'add' | 'getJobs' | 'getJob' | 'remove' | 'upsertJobScheduler' | 'getJobSchedulers' | 'removeJobScheduler'>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/business-job-runtime.test.ts": {
+      "previousSha256": "471e3cecb69023eb18d4d3fd0933a7381344d9543714036b7670487a4daa344b",
+      "currentSha256": "3f87ba3108abaefb54ec6dfdd0b2ddc8a3a407b5966fe131cb53e7b94fc5733b",
+      "patches": [
+        {
+          "offset": 662,
+          "previous": "function fixture() {\n",
+          "insert": "function fixture(extraQueues: string[] = []) {\n"
+        },
+        {
+          "offset": 1377,
+          "previous": "\tconst queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver'].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));\n",
+          "insert": "\tconst queues = ['endedPollNotification', 'deliver', 'userWebhookDeliver', ...extraQueues].map(name => new Queue(name, baseQueueOptions(config.redis, name, 5000)));\n"
+        },
+        {
+          "offset": 1853,
+          "previous": "test('producer-only readiness prepares four queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture();\n",
+          "insert": "test('producer-only readiness prepares five queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture(['system', 'postScheduledNote']);\n"
+        },
+        {
+          "offset": 2362,
+          "previous": "\t\texpect(await namedClients()).toBe(baseline + 4);\n",
+          "insert": "\t\texpect(await namedClients()).toBe(baseline + f.queues.length);\n"
+        },
+        {
+          "offset": 2940,
+          "previous": "\tconst f = fixture();\n",
+          "insert": "\tconst f = fixture(['system', 'postScheduledNote']);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "6931277ef5dd5776bdcdda0a5c1febde4b6c0716c9fe9b79eed026bfbc90dc2c",
+      "currentSha256": "22f1edf4589052afbeb37d916ebb1f430494e1cd6efc834e5349c0605228dd4f",
+      "patches": [
+        {
+          "offset": 11704,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(68);\n",
+          "insert": "\texpect(source.getMetadata('MiNoteDraft').tableName).toBe('note_draft');\n\texpect(source.entityMetadatas).toHaveLength(69);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "c78fb3a42ab9fe9efc5304dc5ff3667c93592b5e10b0c9477a70b9bfa31b5cf5",
+      "currentSha256": "61a073a5c77905dd64fe3edbf56f354252b831ed03284fabfdf641be052f5dff",
+      "patches": [
+        {
+          "offset": 1303,
+          "previous": "",
+          "insert": "\t\t'/api/notes/drafts/create', '/api/notes/drafts/update', '/api/notes/drafts/delete', '/api/notes/drafts/count',\n"
+        },
+        {
+          "offset": 7300,
+          "previous": "",
+          "insert": "\t\t'notes/drafts/create', 'notes/drafts/update', 'notes/drafts/delete', 'notes/drafts/count',\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/runtime.test.ts": {
+      "previousSha256": "0644868097d4512bfa874b8451d1ae33a1d273ff70790f7ba5d495ab87a176a3",
+      "currentSha256": "8930a42eb5d079950f5b08914add78a779f8c535ef87802aa7b472f1b7bd270f",
+      "patches": [
+        {
+          "offset": 2718,
+          "previous": "test('prepares exactly four queues without creating workers', async () => {\n",
+          "insert": "test('prepares producer queues, including scheduled notes, without creating workers', async () => {\n"
+        },
+        {
+          "offset": 3392,
+          "previous": "\texpect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system']);\n",
+          "insert": "\texpect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system', 'postScheduledNote']);\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "ff9dcfe411fcce7f9137f7a852819c578fd0b95539b2079c060ead4df2afbb6d",
+      "currentSha256": "a5b3c33f17bb61dfa54643b0b03e4fbe0e4289d9440e34c3c9ffb6f4854b2d01",
+      "patches": [
+        {
+          "offset": 17831,
+          "previous": "",
+          "insert": "\t\"src/models/NoteDraft.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "a58e7305d1e89524763575760e15ef6b132c893d448a5d4368374d9a13996f00",
+      "currentSha256": "3d15374a81e0dc7409eb4571c8e09fdef6d251fcf2ff4490ebf1017d073c7c74",
+      "patches": [
+        {
+          "offset": 777,
+          "previous": "",
+          "insert": "import { MiNoteDraft } from '../src/models/NoteDraft.js';\n"
+        },
+        {
+          "offset": 4289,
+          "previous": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval];\n",
+          "insert": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "84d555563c562fc3808ee3cce5e06975e0dab8007e1c487f144b3824317cd1d7",
+      "currentSha256": "4adce10e63913693fa68db3add25de2eaf74def3cc267ae4234752f0874e8046",
+      "patches": [
+        {
+          "offset": 406,
+          "previous": "",
+          "insert": "\t\t\"src/models/NoteDraft.ts\",\n"
+        }
+      ]
+    }
+  }
+}

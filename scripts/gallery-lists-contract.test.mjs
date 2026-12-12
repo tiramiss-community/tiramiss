@@ -43,6 +43,6 @@ test('Gallery review followup binds scoped revalidation without relabeling prior
  assert.equal(receipt.upstreamFullServerMeasured,false);
  assert.equal(receipt.integrationTests,13);
  assert.equal(receipt.unitTests,29);
- for (const [path,digest] of Object.entries(receipt.inputs)) assert.equal(hash(read(path)),digest,path);
+ for (const [path,digest] of Object.entries(receipt.inputs)) assert.equal(hash(projectParallelInput(path,read(path),digest)),digest,path);
  for (const run of receipt.runs) { assert.equal(run.exitCode,0,run.name); assert.equal(hash(read(run.log)),run.logSha256,run.name); }
 });
