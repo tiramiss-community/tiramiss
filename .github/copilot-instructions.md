@@ -1,8 +1,11 @@
 # Copilot Instructions for Misskey
 
-このファイルは GitHub Copilot の repository-wide instructions として使われる。Copilot code review では `AGENTS.md` が読まれない環境があるため、レビューや軽微な実装判断に必要な規約はこのファイル単体で満たすこと。
+AI エージェント向けの指示は、リポジトリルートの `AGENTS.md` と、各ディレクトリの `AGENTS.md` (`packages/backend/`、`packages/backend-next/`、`packages/backend-upstream/`、`packages/frontend/`、`locales/`) にある。レビュー観点は `docs/review/` (入口は `docs/review/README.md`)、人間向けの規約は `CONTRIBUTING.md` と `docs/contributing/` にある。
 
-リポジトリは Misskey の pnpm workspace モノレポ。主要な実装は `packages/backend` (NestJS / TypeORM) と `packages/frontend` (Vue 3) にある。より詳しいガイドはリポジトリルートの `AGENTS.md` を参照してよいが、このファイルの要件を省略してそちらへの参照だけで済ませないこと。
+`AGENTS.md` を読まない環境でも、次の規約を守る。
+
+- 翻訳 YAML を手で編集するのは `locales/ja-JP.yml` だけ。他の言語ファイルは Crowdin から同期され、手で直しても次の同期で消える。
+- `develop` / `master` にマージ済みの migration (`packages/backend/migration/`) は変更しない。適用済みの環境では再実行されず、スキーマがずれる。変更が要るときは新しい migration を足す。
 
 ## 新バックエンドの調査・変更
 
@@ -19,82 +22,9 @@
 - 独自コードでは意味のあるまとまりごとに空行を置き、条件分岐・ループの本文を中括弧で囲んで別行に置く。Howはコード、Whatはテスト、Whyはコミット、Why notはコメントへ残す。
 - 子Issueの追加・分割では親の対応順も更新する。引き継ぎにはIssue・ブランチ・実装済み範囲・残作業・検証結果・次の着手点を示す。外部送信は下記の許可ルールに従う。
 
-## 絶対にやってはいけない事
+## 共通の安全策と検証
 
-違反すると CI 失敗 / 本番事故 になる。
-
-### コード・データ関連
-
-- **SPDX ヘッダー必須**: AGPL-3.0-only 管轄かつ SPDX CI 対象ディレクトリに新規 `.ts` / `.js` / `.cjs` / `.mjs` / `.scss` / `.vue` / `.html` ファイルを追加する場合は冒頭に必ず付ける。
-  対象判定は `scripts/check-spdx.mjs` を参照。
-
-  ```text
-  /*
-   * SPDX-FileCopyrightText: syuilo and misskey-project
-   * SPDX-License-Identifier: AGPL-3.0-only
-   */
-  ```
-
-  新規 `.vue` / `.html` ファイルは HTML コメント形式で:
-
-  ```text
-  <!--
-  SPDX-FileCopyrightText: syuilo and misskey-project
-  SPDX-License-Identifier: AGPL-3.0-only
-  -->
-  ```
-
-  `packages/misskey-js` は MIT ライセンスのサブパッケージなので、この AGPL ヘッダーを一律に付けない (サブパッケージ固有の `package.json` / `LICENSE` / 既存ファイルのヘッダーに従う)。
-  SPDX の合否は CI と skill が同じ `scripts/check-spdx.mjs` で判定するため、code review で目視チェックを重ねない。
-  CI は `--ci` で SPDX 行の有無を検査し、既定モードは加えて `.vue` / `.html` のコメント形式を検査する。
-
-- **`locales/ja-JP.yml` 以外の locale YAML を編集しない**。他言語ファイル (`en-US.yml` など `ja-JP.yml` 以外すべて) は Crowdin の自動配信先で、手動編集すると次の同期で上書き喪失する。
-- **マージ済 migration を編集しない**。`packages/backend/migration/{timestamp}-*.js` のうち既に `develop` / `master` に入ったものは絶対に変更しない。スキーマ変更が必要なら新しい timestamp で新規ファイルを追加し、`up()` と `down()` の両方を実装する。
-- **secrets / 認証情報をリポジトリにコミットしない** (`.config/*.yml` の本番値、`.env` ファイル、API token、private key 等)。
-
-### Git / リポジトリ操作
-
-- `git push --force` / `--force-with-lease` を `main` / `develop` / `master` にしない
-- `git commit --no-verify` で hook をスキップしない
-- マージ済 / プッシュ済コミットを `git commit --amend` で書き換えない
-- 他人のブランチを `git reset --hard` / `git branch -D` で破壊しない
-- `git config` をユーザーに無断で書き換えない (特に `user.name` / `user.email` / `commit.gpgsign`)
-
-### Issue / PR / 外部送信
-
-- ユーザーの明示指示なしに PR を merge / close / force-push しない
-- ユーザーの明示指示なしに external service (GitHub comments / Slack / メール 等) へ送信しない
-
-## 変更を出す前の最低チェック
-
-1. ESLint 対象の変更ファイルへ package root から `eslint --quiet` を最後に 1 回実行し、実装変更には最も近い test を選んで実行する。
-   package / repo 全体 lint と広域 test は任意
-2. backend で `meta` / `paramDef` / `res` を変更した → `pnpm build-misskey-js-with-types` を実行し `packages/misskey-js/src/autogen/` の差分も commit に含めた
-3. entity / migration を変更した → `pnpm --filter backend check-migrations` が pending DDL 0 件で通る / 新規 migration は `up()` と `down()` 両方実装済
-4. `node scripts/check-spdx.mjs` が `SPDX: OK` を返した
-5. ユーザーが明示しない限り `CHANGELOG.md` を編集しない。
-   ユーザー影響がある変更では引き継ぎに候補を 1 行だけ示す
-6. commit 済み・未commit・untracked の変更集合に `locales/ja-JP.yml` 以外の locale YAML が無いことを確認する
-
-## Validation コマンド
-
-- 全体ビルド: `pnpm build`
-- 全体 lint / typecheck (任意): `pnpm lint`
-- Backend unit test: `pnpm --filter backend test`
-- Backend e2e test: `pnpm --filter backend test:e2e`
-- Backend federation test: `pnpm --filter backend test:fed`
-- Frontend test: `pnpm --filter frontend test`
-- Migration 差分検査: `pnpm --filter backend check-migrations`
-- `misskey-js` 再生成 (API 変更後必須): `pnpm build-misskey-js-with-types`
-
-**注意:** backend テスト (`test` / `test:e2e` / `test:fed`) 実行前に `.config/test.yml` が必要。未作成の場合は `ncp .github/misskey/test.yml .config/test.yml` (または `cp .github/misskey/test.yml .config/test.yml`) を実行してから走らせる。各テストスクリプトが内部で `cross-env NODE_ENV=test pnpm compile-config` を呼ぶため、コピー済みであれば追加の compile-config は不要。
-
-変更範囲に応じて最も近いコマンドから優先して検証し、必要なら全体コマンドに広げること。
-
-## Editing hints
-
-- Backend の API / migration / TypeORM 変更は `packages/backend` を見る
-- Frontend の Vue コンポーネントやページ変更は `packages/frontend` を見る
-- `AGENTS.md` 内の相対リンクはリポジトリルート起点で解決する想定
-
-**補足:** `AGENTS.md` はより詳細な正典 (Codex / Claude Code が読み込む)。Copilot code review ではこのファイルが主な入口になる。両方が読まれる環境では `AGENTS.md` を補助情報として使ってよい。
+- main / develop / master への強制 push、hook の回避、公開済み commit の amend、他人のブランチの破壊は禁止。Git 設定の変更、作業ブランチの強制 push、PR の merge / close、外部送信にはユーザーの明示指示が必要。秘密情報を commit しない。
+- Issue / PR の起票前に `.claude/skills/creating-issues-and-prs/SKILL.md` を読む。脆弱性は通常の Issue / PR で報告せず、AI から送信しない。fork 固有の問題はユーザーに非公開で伝える。本家の対象なら SECURITY.md の窓口を案内する。
+- 旧 backend の公開 API・スキーマ変更では `pnpm build-misskey-js-with-types` を実行し生成差分を含める。entity / migration 変更では専用 DB への接続を確認し、up / down と `pnpm --filter backend check-migrations` を検証する。テストの専用 DB・Redis・ポートの確認手順は [Testing](../docs/contributing/testing.md) にある。
+- 変更の引き継ぎ・commit・PR 作成前に `node scripts/check-shipping.mjs` で変更ファイルの ESLint、SPDX、翻訳 YAML を検査する。型変更には型検査、挙動変更には最も近いテストを実行する。CHANGELOG は依頼時だけ編集し、ユーザー影響があれば候補を 1 行添える。

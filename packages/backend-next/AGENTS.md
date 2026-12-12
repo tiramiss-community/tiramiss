@@ -63,7 +63,7 @@ pnpm --filter backend-next... typecheck
 | 起動・停止・Supervisor・HTTP接続の寿命 | ビルド後に `pnpm --filter backend-next test:process` |
 | 同期・生成処理 | `pnpm --filter backend-upstream test` と `sync:check` |
 | schema・migration | 専用の検証用DBで `migrate` → `check-migrations` → `check-schema` と、該当の結合テスト |
-| 出す前の共通チェック | [shipping-misskey-change](../../.claude/skills/shipping-misskey-change/SKILL.md) に従い、変更ファイルのlint・SPDX・localeを確認する |
+| 出す前の共通チェック | [ルートの共通チェック](../../AGENTS.md#共通チェック) に従い、変更ファイルのlint・SPDX・localeを確認する |
 
 DB・Redisの起動・停止・ポートと設定は [READMEの検証手順](README.md#検証) に従う。Dockerの `misskey-infra` プロジェクトはユーザー用なので使わず、停止・削除もしない。別の専用プロジェクトを使い、本番・既存の開発DBへmigrationやテストを実行しない。
 並行セッションではComposeプロジェクト名と公開ポートも分け、片付けるのは自分が起動したプロジェクトだけにする。ポート変更にはREADMEの `BACKEND_NEXT_TEST_DB_PORT`・`BACKEND_NEXT_TEST_REDIS_PORT` を使う。

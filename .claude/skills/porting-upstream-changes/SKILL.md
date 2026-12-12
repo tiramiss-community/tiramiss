@@ -50,7 +50,7 @@ description: Use when analyzing or porting a fixed misskey-dev/misskey commit ra
 抽出のPASS、個別契約のPASS、差分のDELTA_PASS、製品リリース承認を分ける。
 未評価・要対応はリリース不可。全行完了でも `productReleaseApproved: false` を維持する。
 
-引継ぎ前は `shipping-misskey-change` を使い、残行・次の作業・固定SHA調整事項を示す。
+引継ぎ前は [ルートの共通チェック](../../../AGENTS.md#共通チェック) を実行し、残行・次の作業・固定SHA調整事項を示す。
 スキル呼出しはmerge・公開・外部送信の許可を増やさない。実行は既存のユーザー承認範囲に従う。
 
 [実差分の一巡と固定判断例](../../../docs/backend-next/upstream-ledger/porting-136/verification.md) は手順検証用。現在の全体機能台帳を置き換えない。
