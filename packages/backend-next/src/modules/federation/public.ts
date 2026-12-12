@@ -28,6 +28,7 @@ export type { DeliverOne, DeliverBatch, DeliverJob, DeliverJobOutcome, DeliverJo
 export { createDeliverToRelays } from './relay-delivery.js';
 export type { AttachLdSignature } from './relay-delivery.js';
 export { renderDeletedNoteActivity, createDeliverDeletedNote } from './note-deletion.js';
+export { renderPinnedChange, createDeliverPinnedChange } from './pin-delivery.js';
 export { normalizeAccount, classifyRemoteUser, webfingerUrl, selectWebfingerSelf } from './remote-user.js';
 export type { Account, ResolvedUser, RemoteUserFacts, RemoteUserPorts } from './remote-user.js';
 export { validateActor, prepareActor, collectionVisibility, validateActorProfileUrl, insertActor, createActorRefresher, apType, truncate } from './remote-actor.js';
