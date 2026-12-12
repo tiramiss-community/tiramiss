@@ -259,3 +259,147 @@ test('current custom emoji policy and a write-scoped credential permit mutation'
 	expect((await compare('delete-bulk', { ids: ['local1'] }, { id: seed.actors.ordinary.id, policy: true, permission: ['write:admin:emoji'] }, 'emoji-write-permitted-token')).status).toBe(204);
 	await compareEffects();
 });
+
+const bulkEdits = [
+	{ operation: 'add-aliases-bulk', input: { aliases: ['before', 'new', 'new'] }, field: 'aliases', value: ['before', 'new'] },
+	{ operation: 'remove-aliases-bulk', input: { aliases: ['before', 'before'] }, field: 'aliases', value: ['keep', 'keep'] },
+	{ operation: 'set-aliases-bulk', input: { aliases: ['new', 'new', 'before'] }, field: 'aliases', value: ['new', 'new', 'before'] },
+	{ operation: 'set-category-bulk', input: { category: 'next' }, field: 'category', value: 'next' },
+	{ operation: 'set-license-bulk', input: { license: 'next' }, field: 'license', value: 'next' },
+] as const;
+
+async function cachedEmoji(id: string) {
+	const value = await resources.redis.get('singlecache:localEmojis');
+	const rows = JSON.parse(value!) as (Omit<MiEmoji, 'updatedAt'> & { updatedAt: string | null })[];
+	return rows.find(emoji => emoji.id === id);
+}
+
+async function expectRefreshedLocalEmoji() {
+	const cached = await cachedEmoji('local1');
+	expect(cached).toMatchObject({ updatedAt: expect.any(String) });
+	expect(await resources.actorEmojis.local(['existing'])).toMatchObject([{
+		updatedAtMs: Date.parse(cached!.updatedAt!), license: cached!.license,
+	}]);
+	return cached;
+}
+
+test.each(bulkEdits)('$operation saves distinct rows and broadcasts duplicates in input order', async ({ operation, input, field, value }) => {
+	if (operation === 'remove-aliases-bulk') {
+		for (const db of [resources.dataSource, sourceDb]) {
+			await db.getRepository(MiEmoji).update('local1', { aliases: ['keep', 'before', 'keep', 'before'] });
+		}
+	}
+	expect((await compare(operation, { ids: ['remote1', 'local1', 'remote1'], ...input })).status).toBe(204);
+	expect(source.events).toEqual([{ type: 'emojiUpdated', body: { emojis: [
+		expect.objectContaining({ id: 'remote1', host: 'remote.test' }),
+		expect.objectContaining({ id: 'local1', [field]: value }),
+		expect.objectContaining({ id: 'remote1', host: 'remote.test' }),
+	] } }]);
+	expect(source.refreshes).toBe(1);
+	expect(source.audits).toEqual([]);
+	await compareEffects();
+
+	expect(await expectRefreshedLocalEmoji()).toMatchObject({ [field]: value });
+	expect(await cachedEmoji('remote1')).toBeUndefined();
+	expect(await resources.dataSource.getRepository(MiEmoji).findOneByOrFail({ id: 'local1' })).toMatchObject({
+		updatedAt: expect.any(Date), localOnly: true, isSensitive: true, roleIdsThatCanBeUsedThisEmojiAsReaction: ['role1'],
+	});
+	expect(await resources.dataSource.getRepository(MiEmoji).findOneByOrFail({ id: 'local2' })).toMatchObject({ updatedAt: null });
+});
+
+test.each(bulkEdits)('$operation returns 500 for a missing ID after saving existing rows and refreshing', async ({ operation, input, field }) => {
+	const before = await cachedEmoji('local1');
+	expect((await compare(operation, { ids: ['local1', 'missing', 'remote1'], ...input })).status).toBe(500);
+	expect(source.refreshes).toBe(1);
+	expect(source.events).toEqual([]);
+	expect(source.audits).toEqual([]);
+	await compareEffects();
+
+	const after = await expectRefreshedLocalEmoji();
+	expect(after?.[field]).not.toEqual(before?.[field]);
+});
+
+test.each(bulkEdits)('$operation with empty IDs refreshes and emits an empty event', async ({ operation, input }) => {
+	for (const db of [resources.dataSource, sourceDb]) {
+		await db.getRepository(MiEmoji).update('local1', { category: 'fresh' });
+	}
+	expect(await cachedEmoji('local1')).toMatchObject({ category: 'saved' });
+
+	expect((await compare(operation, { ids: [], ...input })).status).toBe(204);
+	expect(source.events).toEqual([{ type: 'emojiUpdated', body: { emojis: [] } }]);
+	expect(source.refreshes).toBe(1);
+	expect(source.audits).toEqual([]);
+	await compareEffects();
+	expect(await cachedEmoji('local1')).toMatchObject({ category: 'fresh', updatedAt: null });
+});
+
+test.each([
+	['set-category-bulk', 'category', {}],
+	['set-category-bulk', 'category', { category: null }],
+	['set-category-bulk', 'category', { category: '' }],
+	['set-license-bulk', 'license', {}],
+	['set-license-bulk', 'license', { license: null }],
+	['set-license-bulk', 'license', { license: '' }],
+] as const)('%s handles %j with %j', async (operation, field, input) => {
+	expect((await compare(operation, { ids: ['local1', 'remote1'], ...input })).status).toBe(204);
+	await compareEffects();
+	expect(await cachedEmoji('local1')).toMatchObject({ [field]: Object.values(input)[0] ?? null });
+});
+
+test.each(bulkEdits)('$operation preserves its write boundary on the second row failure and can retry', async ({ operation, input, field }) => {
+	const databases = [resources.dataSource, sourceDb];
+	const before = await cachedEmoji('local1');
+	for (const db of databases) {
+		await db.query('CREATE SEQUENCE emoji_update_attempt');
+		await db.query(`CREATE FUNCTION block_second_emoji_update() RETURNS trigger LANGUAGE plpgsql AS $$
+			BEGIN
+				IF nextval('emoji_update_attempt') = 2 THEN RAISE EXCEPTION 'second emoji update rejected'; END IF;
+				RETURN NEW;
+			END $$`);
+		await db.query('CREATE TRIGGER reject_second_emoji_update BEFORE UPDATE ON emoji FOR EACH ROW EXECUTE FUNCTION block_second_emoji_update()');
+	}
+	try {
+		expect((await compare(operation, { ids: ['local1', 'local2'], ...input })).status).toBe(500);
+		expect(source.refreshes).toBe(0);
+		expect(source.events).toEqual([]);
+		expect(source.audits).toEqual([]);
+		await compareEffects();
+		expect(await cachedEmoji('local1')).toEqual(before);
+		const rows = await resources.dataSource.getRepository(MiEmoji).find();
+		const updated = rows.filter(row => row.updatedAt !== null);
+		expect(updated).toHaveLength(operation === 'add-aliases-bulk' || operation === 'remove-aliases-bulk' ? 1 : 0);
+	} finally {
+		for (const db of databases) {
+			await db.query('DROP TRIGGER reject_second_emoji_update ON emoji');
+			await db.query('DROP FUNCTION block_second_emoji_update()');
+			await db.query('DROP SEQUENCE emoji_update_attempt');
+		}
+	}
+
+	expect((await compare(operation, { ids: ['local1', 'local2'], ...input })).status).toBe(204);
+	expect(source.refreshes).toBe(1);
+	await compareEffects();
+	expect((await cachedEmoji('local1'))?.[field]).not.toEqual(before?.[field]);
+});
+
+test.each(bulkEdits)('$operation uses the credential gate and validates the pinned schema', async ({ operation, input, field }) => {
+	for (const [actor, token] of [
+		[null, null],
+		[{ id: seed.actors.moderator.id }, seed.actors.moderator.token],
+		[{ id: seed.actors.suspended.id, isSuspended: true, administrator: true }, seed.actors.suspended.token],
+		[{ id: seed.actors.root.id, root: true, permission: ['read:admin:roles'] }, seed.actors.readScope.token],
+	] satisfies [SourceActor, string | null][]) {
+		expect((await compare(operation, {}, actor, token)).status).toBe(actor ? 403 : 401);
+	}
+	for (const invalid of [input, { ids: ['_'], ...input }, { ids: ['local1'], [field]: true }]) {
+		expect((await compare(operation, invalid)).status).toBe(400);
+	}
+	if (field === 'aliases') {
+		expect((await compare(operation, { ids: ['local1'] })).status).toBe(400);
+	}
+	expect(source.refreshes).toBe(0);
+	await compareEffects();
+
+	expect((await compare(operation, { ids: ['local1', 'local2'], ...input }, { id: seed.actors.ordinary.id, policy: true, permission: ['write:admin:emoji'] }, 'emoji-write-permitted-token')).status).toBe(204);
+	await compareEffects();
+});

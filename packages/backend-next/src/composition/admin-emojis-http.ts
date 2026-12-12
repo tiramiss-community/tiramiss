@@ -18,7 +18,10 @@ import type { ApiErrorBody } from '../http/api-error.js';
 import type { EmojiMutationErrorCode } from '../modules/emoji/admin-mutations.js';
 import type { AccessRequest } from '../modules/access/public.js';
 
-type EmojiMutation = 'add' | 'update' | 'delete' | 'delete-bulk';
+const mutationOperations = [
+	'add', 'update', 'delete', 'delete-bulk', 'add-aliases-bulk', 'remove-aliases-bulk', 'set-aliases-bulk', 'set-category-bulk', 'set-license-bulk',
+] as const satisfies (keyof ReturnType<typeof createEmojiMutations>)[];
+type EmojiMutation = typeof mutationOperations[number];
 type MutationErrorDetails = Partial<Record<EmojiMutationErrorCode, Omit<ApiErrorBody, 'code'>>>;
 const mutationErrors: Partial<Record<EmojiMutation, MutationErrorDetails>> = {
 	add: {
@@ -86,7 +89,7 @@ export function createAdminEmojisHttp(resources: Pick<RuntimeResources, 'dataSou
 				handle: (access: AccessRequest, input: unknown) => name.startsWith('v2/') ? application.listV2(access, input, Date.now()) : application.list(access, input, Date.now(), name.endsWith('list-remote')),
 				errors: policyError,
 			})),
-			...(['add', 'update', 'delete', 'delete-bulk'] as const).map(operation => ({
+			...mutationOperations.map(operation => ({
 				name: `admin/emoji/${operation}`, access: { requireCredential: true, kind: 'write:admin:emoji' },
 				handle: mutate[operation],
 				errors(error: unknown) {

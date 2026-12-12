@@ -13,7 +13,7 @@ import manifest from '../fixtures/admin-emoji-mutations/manifest.json' with { ty
 import shared from '../fixtures/admin-emojis/manifest.json' with { type: 'json' };
 import type { EntityManager } from 'typeorm';
 
-type Operation = 'add' | 'update' | 'delete' | 'delete-bulk';
+type Operation = Exclude<keyof typeof manifest.files, 'image-types'>;
 interface SourceError { message: string; code: string; id: string; kind?: string; httpStatusCode?: number }
 interface Actor { id: string; root?: boolean; administrator?: boolean; policy?: boolean; isSuspended?: boolean; permission?: string[] }
 
@@ -66,7 +66,9 @@ function endpoint(operation: Operation) {
 	return { meta, run, validate };
 }
 
-const endpoints = { add: endpoint('add'), update: endpoint('update'), delete: endpoint('delete'), 'delete-bulk': endpoint('delete-bulk') };
+const endpoints = new Map(Object.keys(manifest.files)
+	.filter(name => name !== 'image-types')
+	.map(name => [name, endpoint(name as Operation)]));
 const authorize = compile(`async function(ep, user, token) { ${tree('admin-emojis', 'access', shared.files.access.sha256).getFullText()} }`, { ApiError });
 
 /** Runs the fixed endpoint and service methods with a separate real PostgreSQL database. */
@@ -88,14 +90,17 @@ export function createEmojiMutationSource(manager: EntityManager, nextId: () => 
 		moderationLogService: { log: (actor: Actor, type: string, info: object) => audits.push({ userId: actor.id, type, info }) },
 	};
 	Object.assign(customEmojiService, methods(tree('admin-emojis', 'CustomEmojiService', shared.files.CustomEmojiService.sha256),
-		['add', 'update', 'delete', 'deleteBulk', 'checkDuplicate', 'getEmojiById', 'getEmojiByName'], customEmojiService));
+		[
+			'add', 'update', 'delete', 'deleteBulk', 'checkDuplicate', 'getEmojiById', 'getEmojiByName',
+			'addAliasesBulk', 'removeAliasesBulk', 'setAliasesBulk', 'setCategoryBulk', 'setLicenseBulk',
+		], customEmojiService));
 
 	return {
 		events, audits, get refreshes() {
 			return refreshes;
 		},
 		async run(operation: Operation, input: object, actor: Actor | null) {
-			const { meta, run, validate } = endpoints[operation];
+			const { meta, run, validate } = endpoints.get(operation)!;
 			const params = structuredClone(input);
 			try {
 				await authorize.call({
