@@ -15,11 +15,13 @@
 
 更新・削除で使うロールは backend-next の現在のロール材料を評価する。Rate limit は既存の共通 Redis limiter へ接続する。
 
+作成が Page を保存した後、その再取得より先に更新が別接続で確定すると、固定本家と現行実装は更新後の参照集合を作成分として加算する。競合試験では Note A=3、B=1 から A=2、B=3 となり、作成応答と保存後の Page はどちらも B を参照した。 [UF-043](../../../backend-next/upstream-findings/packages/backend/src/core/PageService.md#uf-043-作成と更新が競合するとノート参照件数がずれる)
+
 ## 検証範囲
 
-[corpus.json](corpus.json) の26ケース、実ロック競合3件、実照会間の競合1件を固定本家の [PageService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts)、ModerationLogService と3 endpoint で実行した。[source probe](source-probe.mjs) は専用 PostgreSQL の実データを使い、同じ固定版から同期された Entity を使用する。Endpoint 登録、ロール・ID・作成 pack は明示的に代入し、監査の非待機 Promise は状態採取前に観測する。固定本家の通常 Nest HTTP 全体・cache 鮮度は比較範囲外。固定本家の参照元 hash・各ケースの応答と PG 状態は [observations.json](observations.json) を参照。
+[corpus.json](corpus.json) の26ケース、実ロック競合3件、実照会間の競合1件、INSERT と再取得の間に起きる競合1件を固定本家の [PageService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts)、ModerationLogService と3 endpoint で実行した。[source probe](source-probe.mjs) は専用 PostgreSQL の実データを使い、同じ固定版から同期された Entity を使用する。Endpoint 登録、ロール・ID・作成 pack は明示的に代入し、監査の非待機 Promise は状態採取前に観測する。固定本家の通常 Nest HTTP 全体・cache 鮮度は比較範囲外。固定本家の参照元 hash・各ケースの応答と PG 状態は [observations.json](observations.json) を参照。
 
-実ロックで更新→更新、更新→削除、同一所有者の同名 INSERT を競合させる。照会間の競合では、一方の最初の照会が実 DB で空を返した直後に処理を一時停止し、もう一方の作成を完了させてから次の照会を再開する。新実装では count 更新が待機中の Page の可視性、作成・閲覧・更新・削除、API 権限、凍結・移行済み、Redis の作成枠と `Retry-After`、既存 migration と schema も通常のリスニング HTTP と実 DB で検査する。監査の成功・失敗観測は #550 の照合に利用できる。比較対象は Page CRUD 範囲で、親 #191 の残作業は #422・#427 など各担当の Issue を参照。
+実ロックで更新→更新、更新→削除、同一所有者の同名 INSERT を競合させる。照会間の競合では、一方の最初の照会が実 DB で空を返した直後に処理を一時停止し、もう一方の作成を完了させてから次の照会を再開する。新実装では count 更新が待機中の Page の可視性、作成・閲覧・更新・削除、API 権限、凍結・移行済み、Redis の作成枠・更新枠の上限と `Retry-After`、既存 migration と schema も通常のリスニング HTTP と実 DB で検査する。監査の成功・失敗観測は #550 の照合に利用できる。比較対象は Page CRUD 範囲で、親 #191 の残作業は #422・#427 など各担当の Issue を参照。
 
 専用 PostgreSQL / Redis で、ビルド済みの backend-next と固定 Git オブジェクトを含む checkout を使う。
 
@@ -28,4 +30,4 @@ pnpm --filter backend-next... build
 BACKEND_NEXT_UPSTREAM_PATH="$PWD" pnpm --filter backend-next test:integration test/integration/page-write.test.ts
 ```
 
-[検証記録](verification.json) に比較入力の SHA-256 と最終ログを収録した。初回の実 HTTP 試験は Drive file fixture の必須列不足で開始できず、次の実行では fixture の read token が16文字で native token として扱われた。fixture を修正し、3競合・Redis 枠を追加した初回の Page 3 suite 119件と近傍単体44件が通過した。初回の入力と結果は `890a78c2f0` と [初回の検証記録](verification-r1.json) を参照。レビュー修正で照会間の競合を追加し、固定本家30件、Page 3 suite 120件、近傍単体44件を確認した。
+[検証記録](verification.json) に比較入力の SHA-256 と最終ログを収録した。初回の実 HTTP 試験は Drive file fixture の必須列不足で開始できず、次の実行では fixture の read token が16文字で native token として扱われた。fixture を修正し、3競合・Redis 枠を追加した初回の Page 3 suite 119件と近傍単体44件が通過した。初回の入力と結果は `890a78c2f0` と [初回の検証記録](verification-r1.json) を参照。初回レビュー修正では照会間の競合を追加し、固定本家30件、Page 3 suite 120件、近傍単体44件を確認した。 [初回レビュー後の検証記録](verification-r2.json)

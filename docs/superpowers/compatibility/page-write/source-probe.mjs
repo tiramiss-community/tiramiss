@@ -110,9 +110,11 @@ try {
 			auditErrors.push(error.code);
 		}));
 	} };
+	let afterPageInsert;
 	const sourcePages = Object.assign(Object.create(pages), {
 		async insertOne(row) {
 			await pages.insert(row);
+			await afterPageInsert?.(row.id);
 			return pages.findOneByOrFail({ id: row.id });
 		},
 	});
@@ -290,6 +292,42 @@ try {
 		id: 'same-name-between-lookups', statuses: [200, rejected.status], counts,
 		pageCount: await pages.countBy({ name: corpus.cases[0].input.name, userId: 'alice' }),
 		auditCount: await audits.count(), error: rejected.error,
+	});
+
+	await reset();
+	const inserted = Promise.withResolvers();
+	const resumeInsert = Promise.withResolvers();
+	afterPageInsert = async id => {
+		inserted.resolve(id);
+		await resumeInsert.promise;
+	};
+	const initialContent = [{ type: 'note', note: 'notea' }];
+	const updatedContent = [{ type: 'note', note: 'noteb' }];
+	const input = { ...structuredClone(corpus.cases[0].input), content: initialContent };
+	assert(endpoints.create.validate(input));
+	const creating = endpoints.create.handler(input, { id: 'alice' });
+	let pageId;
+	try {
+		pageId = await Promise.race([
+			inserted.promise,
+			creating.then(() => {
+				throw new Error('Create finished before the insert checkpoint');
+			}),
+		]);
+		const updated = await endpoints.update.handler({ pageId, content: updatedContent }, { id: 'alice' });
+		assert.equal(updated, undefined);
+	} finally {
+		resumeInsert.resolve();
+		await Promise.allSettled([creating]);
+		afterPageInsert = undefined;
+	}
+	concurrency.push({
+		id: 'create-update-after-insert',
+		statuses: [200, 204],
+		counts: Object.fromEntries((await notes.find({ order: { id: 'ASC' } })).map(({ id, pageCount }) => [id, pageCount])),
+		auditCount: await audits.count(),
+		responseContent: (await creating).content,
+		storedContent: (await pages.findOneByOrFail({ id: pageId })).content,
 	});
 
 	const metadata = Object.fromEntries(Object.entries(endpoints).map(([name, endpoint]) => [name, endpoint.metadata]));

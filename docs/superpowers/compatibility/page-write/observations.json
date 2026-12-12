@@ -2673,6 +2673,31 @@
         "id": "4650348e-301c-499a-83c9-6aa988c66bc1",
         "message": "Specified name already exists."
       }
+    },
+    {
+      "id": "create-update-after-insert",
+      "statuses": [
+        200,
+        204
+      ],
+      "counts": {
+        "notea": 2,
+        "noteb": 3,
+        "notec": 0
+      },
+      "auditCount": 0,
+      "responseContent": [
+        {
+          "note": "noteb",
+          "type": "note"
+        }
+      ],
+      "storedContent": [
+        {
+          "note": "noteb",
+          "type": "note"
+        }
+      ]
     }
   ]
 }

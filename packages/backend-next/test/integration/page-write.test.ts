@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiMeta, MiModerationLog, MiNote, MiPage, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
@@ -19,6 +20,7 @@ import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { createTestLogger } from '../helpers/logger.js';
 import type { Server } from 'node:http';
+import type { InsertEvent } from 'typeorm';
 
 const tokens: Record<string, string> = {
 	alice: 'alicetoken123456', bob: 'bobtoken12345678', moderator: 'moderatortoken12', moved: 'movedtoken123456', frozen: 'frozentoken12345',
@@ -55,7 +57,7 @@ interface Source {
 	metadata: Record<string, { requireCredential: boolean; kind: string; prohibitMoved?: boolean; limit?: { duration: number; max: number } }>;
 	manifest: { path: string; sha256: string }[];
 	cases: Observation[];
-	concurrency: { id: string; statuses: number[]; counts: Record<string, number>; auditContent?: unknown; auditCount: number; pageCount?: number; error?: Record<string, unknown> }[];
+	concurrency: { id: string; statuses: number[]; counts: Record<string, number>; auditContent?: unknown; auditCount: number; pageCount?: number; error?: Record<string, unknown>; responseContent?: unknown; storedContent?: unknown }[];
 }
 let expected: Source;
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -89,7 +91,7 @@ beforeAll(async () => {
 
 	const upstream = process.env.BACKEND_NEXT_UPSTREAM_PATH;
 	if (upstream) {
-		const sourceResult = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname], {
+		const sourceResult = execFileSync(process.execPath, [fileURLToPath(new URL('source-probe.mjs', directory))], {
 			input: JSON.stringify({ database: database.config.database }),
 			encoding: 'utf8', env: { ...process.env, UPSTREAM_ROOT: upstream }, timeout: 60000,
 		});
@@ -387,7 +389,52 @@ test('a real concurrent create committed between the pinned name checks returns 
 	expect((await state()).counts).toEqual(pinned.counts);
 });
 
-test('production create quota uses the pinned user limit before validation and keeps update and delete separate', async () => {
+test('a real update committed after the create insert changes the pinned reread and Note counts', async () => {
+	const source = resources.dataSource;
+	const initialContent = [{ type: 'note', note: 'notea' }];
+	const updatedContent = [{ type: 'note', note: 'noteb' }];
+	let notifyInsert!: (id: string) => void;
+	let resumeInsert!: () => void;
+	const inserted = new Promise<string>(resolve => {
+		notifyInsert = resolve;
+	});
+	const resume = new Promise<void>(resolve => {
+		resumeInsert = resolve;
+	});
+	const pause = {
+		listenTo: () => MiPage,
+		async afterInsert(event: InsertEvent<MiPage>) {
+			notifyInsert(event.entity.id);
+			await resume;
+		},
+	};
+	source.subscribers.push(pause);
+
+	const creating = request('create', { ...createPayload, content: initialContent });
+	let pageId: string;
+	let updated: Response;
+	try {
+		pageId = await Promise.race([
+			inserted,
+			creating.then(response => {
+				throw new Error(`Create finished before the insert checkpoint with ${response.status}`);
+			}),
+		]);
+		updated = await request('update', { pageId, content: updatedContent });
+	} finally {
+		resumeInsert();
+		await Promise.allSettled([creating]);
+		source.subscribers.splice(source.subscribers.indexOf(pause), 1);
+	}
+	const created = await creating;
+	const pinned = expected.concurrency.find(row => row.id === 'create-update-after-insert')!;
+	expect([created.status, updated.status]).toEqual(pinned.statuses);
+	expect((await created.json()).content).toEqual(pinned.responseContent);
+	expect((await source.getRepository(MiPage).findOneByOrFail({ id: pageId })).content).toEqual(pinned.storedContent);
+	expect((await state()).counts).toEqual(pinned.counts);
+});
+
+test('production quotas enforce the pinned create and update limits and keep deletion separate', async () => {
 	const originalOrigin = origin;
 	vi.stubEnv('NODE_ENV', 'production');
 	const quotaApp = createBackendHttpApp(resources, database.config);
@@ -401,7 +448,13 @@ test('production create quota uses the pinned user limit before validation and k
 		const limited = await request('create', createPayload);
 		await error(limited, 429, 'RATE_LIMIT_EXCEEDED');
 		expect(Number(limited.headers.get('Retry-After'))).toBeGreaterThan(0);
-		expect((await request('update', { pageId: 'pagea' })).status).toBe(204);
+		for (let i = 0; i < expected.metadata.update.limit!.max; i++) {
+			expect((await request('update', { pageId: 'pagea' })).status).toBe(204);
+		}
+		const updateLimited = await request('update', { pageId: 'pagea', title: 'Rate limited' });
+		await error(updateLimited, 429, 'RATE_LIMIT_EXCEEDED');
+		expect(Number(updateLimited.headers.get('Retry-After'))).toBeGreaterThan(0);
+		expect((await resources.dataSource.getRepository(MiPage).findOneByOrFail({ id: 'pagea' })).title).toBe(corpus.page.title);
 		expect((await request('delete', { pageId: 'pagea' })).status).toBe(204);
 	} finally {
 		origin = originalOrigin;

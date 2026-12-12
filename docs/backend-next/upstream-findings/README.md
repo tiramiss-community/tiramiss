@@ -46,6 +46,7 @@
 | [UF-034](packages/backend/src/models/_.md) | `models/_.ts`・`antennas/create.ts`・`antennas/update.ts` | 保存直後の再読込がreplica遅延の影響を受ける（source読解） | 引き継いだ（#314） | 未報告 |
 | [UF-001](packages/backend/src/core/ModerationLogService.md#uf-001-モデレーションログの書き込み失敗が検出されない) | `core/ModerationLogService.ts` ほか全57の呼び出し元 | モデレーションログの書き込み失敗が検出されない | 変えた | 未報告 |
 | [UF-002](packages/backend/src/core/PageService.md#uf-002-ページ削除がロールバックしても削除ログが残る) | `core/PageService.ts` | ページ削除がロールバックしても削除ログが残る | 同じトランザクションで監査を確定（#340） | 未報告 |
+| [UF-043](packages/backend/src/core/PageService.md#uf-043-作成と更新が競合するとノート参照件数がずれる) | `core/PageService.ts`・`models/_.ts` | 作成後の再取得前に更新が確定すると旧参照を減算し、新参照を二重加算する | 固定本家と新実装で実 PG 比較（#340） | 未報告 |
 | [UF-003](packages/backend/src/core/DeleteAccountService.md#uf-003-アカウント削除の前に削除ログを書く) | `core/DeleteAccountService.ts` | アカウント削除の前に削除ログを書く | 未移植（#199） | 未報告 |
 | [UF-004](packages/backend/src/server/api/endpoints/admin/queue/clear.md#uf-004-queueの消去を待たずに成功を返しログを書く) | `server/api/endpoints/admin/queue/clear.ts` | queueの消去を待たずに成功を返し、ログを書く | 引き継いだ（失敗は診断） | 未報告 |
 | [UF-005](packages/backend/src/server/api/endpoints/admin/queue/promote-jobs.md#uf-005-遅延ジョブの前倒しを待たずに成功を返しログを書く) | `server/api/endpoints/admin/queue/promote-jobs.ts` | 遅延ジョブの前倒しを待たずに成功を返し、ログを書く | 引き継いだ（失敗は診断） | 未報告 |

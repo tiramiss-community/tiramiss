@@ -7,12 +7,13 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { projectParallelInput } from './parallel-inputs.mjs';
 
 const directory = 'docs/superpowers/compatibility/page-write/';
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceRoot = process.env.BACKEND_NEXT_UPSTREAM_PATH ?? new URL('../', import.meta.url).pathname;
+const sourceRoot = process.env.BACKEND_NEXT_UPSTREAM_PATH ?? fileURLToPath(new URL('../', import.meta.url));
 const json = path => JSON.parse(read(path));
 const verification = json(directory + 'verification.json');
 
@@ -25,7 +26,7 @@ test('the Page write observations pair the fixed source, fixture, fault and lock
 	assert.deepEqual(observations.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
 	assert.equal(observations.cases.length + observations.concurrency.length, verification.sourceCases);
-	assert.deepEqual(observations.concurrency.map(row => row.id), ['update-update', 'update-delete', 'same-name-create', 'same-name-between-lookups']);
+	assert.deepEqual(observations.concurrency.map(row => row.id), ['update-update', 'update-delete', 'same-name-create', 'same-name-between-lookups', 'create-update-after-insert']);
 	const inserted = observations.concurrency.find(row => row.id === 'same-name-create');
 	const secondLookup = observations.concurrency.find(row => row.id === 'same-name-between-lookups');
 	assert.deepEqual(inserted.statuses, [200, 500]);
@@ -33,6 +34,11 @@ test('the Page write observations pair the fixed source, fixture, fault and lock
 	assert.equal(secondLookup.error.code, 'NAME_ALREADY_EXISTS');
 	assert.equal(secondLookup.pageCount, 1);
 	assert.deepEqual(secondLookup.counts, inserted.counts);
+	const createThenUpdate = observations.concurrency.find(row => row.id === 'create-update-after-insert');
+	assert.deepEqual(createThenUpdate.statuses, [200, 204]);
+	assert.deepEqual(createThenUpdate.counts, { notea: 2, noteb: 3, notec: 0 });
+	assert.deepEqual(createThenUpdate.responseContent, [{ type: 'note', note: 'noteb' }]);
+	assert.deepEqual(createThenUpdate.storedContent, createThenUpdate.responseContent);
 	for (const file of ['core/PageService.ts', 'core/ModerationLogService.ts', ...['create', 'update', 'delete'].map(name => `server/api/endpoints/pages/${name}.ts`)]) {
 		assert.ok(observations.manifest.some(row => row.path === 'packages/backend/src/' + file), file);
 	}
