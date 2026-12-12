@@ -478,6 +478,32 @@
         }
       ]
     },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "8deec24c35c1d4490521f32230b26af30617b9dd3b224ff79d6192d2a4e9539c",
+      "currentSha256": "9e9c923050f69be412cb73b4f180df87ac985aa33ac8cb8877240cff58827379",
+      "patches": [
+        {
+          "offset": 3117,
+          "previous": "test('registers three defaults and seven named system handlers before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers queue defaults and named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3611,
+          "previous": "",
+          "insert": "\tconst defaults = ['endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver', 'deliver'];\n\tconst systemJobs = ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings'];\n"
+        },
+        {
+          "offset": 4018,
+          "previous": "\texpect(handlers.size).toBe(10);\n\tfor (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {\n",
+          "insert": "\texpect(state.handle).toHaveBeenCalledTimes(defaults.length + systemJobs.length);\n\tfor (const name of defaults) {\n"
+        },
+        {
+          "offset": 4226,
+          "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings']) {\n",
+          "insert": "\tfor (const name of systemJobs) {\n"
+        }
+      ]
+    },
     "packages/backend-next/test/unit/job-queue/handoff.test.ts": {
       "previousSha256": "af457127a5ca59bef4cbf09c32f430597983ef532741626c4fe515c09d2ef151",
       "currentSha256": "95a895e575e608eb6a028f022dfff400ab57ccc53c77e54d812a6d112836a23c",

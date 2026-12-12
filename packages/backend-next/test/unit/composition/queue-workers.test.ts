@@ -41,7 +41,7 @@ beforeEach(() => {
 	state.closed = new Set(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']);
 });
 
-test('registers three defaults and seven named system handlers before starting and waits for readiness', async () => {
+test('registers queue defaults and named system handlers before starting and waits for readiness', async () => {
 	let release!: () => void;
 	state.start.mockImplementation(async () => {
 		await new Promise<void>(resolve => {
@@ -54,12 +54,14 @@ test('registers three defaults and seven named system handlers before starting a
 	});
 	await vi.waitFor(() => expect(state.start).toHaveBeenCalledOnce());
 	expect(ready).toBe(false);
+	const defaults = ['endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver', 'deliver'];
+	const systemJobs = ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings'];
 	const handlers = new Map(state.handle.mock.calls.map(([definition, , options]) => [definition.name, { queue: definition.options.queue.name, options }]));
-	expect(handlers.size).toBe(10);
-	for (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {
+	expect(state.handle).toHaveBeenCalledTimes(defaults.length + systemJobs.length);
+	for (const name of defaults) {
 		expect(handlers.get(name)).toEqual({ queue: name, options: { defaultForQueue: true } });
 	}
-	for (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings']) {
+	for (const name of systemJobs) {
 		expect(handlers.get(name)).toEqual({ queue: 'system', options: undefined });
 	}
 	release();
