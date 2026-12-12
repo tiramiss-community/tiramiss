@@ -60,3 +60,9 @@ pnpm --filter backend-next... build
 BACKEND_NEXT_COMPARE_DRAFT_LIST=1 pnpm --filter backend-next test:integration test/integration/note-drafts.test.ts
 node docs/superpowers/compatibility/note-drafts/list-source-probe.mjs --manifest
 ```
+
+### ページ内の添付・絵文字参照が多い場合
+
+100 件の下書きがそれぞれ 41 段の Renote を持つとき、各 Note に 16 件ずつ参照があると添付 ID と絵文字の名前・ホストはそれぞれ 65,600 件になる。添付 ID、絵文字の名前とホストは、TypeORM の `Any` で各集合を PostgreSQL の配列パラメータ 1 個として渡す。
+
+専用 PostgreSQL と通常 HTTP を使った回帰ケースでは、修正前の HTTP 500 を再現し、修正後は 100 行と全 Renote の順序、末端の実在する添付・絵文字を確認した。固定本家との直接比較 29 ケースを再実行し、下書き・`notes/show`・`notes` の結合 71 件、近傍単体 682 件、typecheck、shipping が PASS。初回の台帳には初回比較時点の SHA を記録している。

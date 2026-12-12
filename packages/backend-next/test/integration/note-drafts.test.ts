@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
-import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';
+import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiEmoji, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
@@ -482,4 +482,58 @@ test('listing saved drafts uses the pinned page selection, credential checks and
 
 	expect(await drafts.find({ order: { id: 'ASC' } })).toEqual(inherited);
 	expect(await queue.getDelayed()).toEqual([]);
+});
+
+test('returns 100 drafts whose Renote chains reference more than 65,535 distinct attachments and emojis', async () => {
+	const db = resources.dataSource;
+	const drafts = db.getRepository(MiNoteDraft);
+	await drafts.clear();
+
+	const pageSize = 100;
+	const depth = 41;
+	const attachmentCount = 16;
+	const host = 'wide.test';
+	const remoteAuthor = 'wideauthor';
+	await db.getRepository(MiUser).insert({ id: remoteAuthor, username: 'wide', usernameLower: 'wide', host });
+	await db.getRepository(MiEmoji).insert({ id: 'wideemoji', name: 'wave0', host: 'emoji0.test', originalUrl: 'https://emoji0.test/wave0.png' });
+
+	const noteIds = Array.from({ length: pageSize * depth }, (_, index) => `widenote${index}`);
+	const draftRows = [];
+	for (const start of Array.from({ length: pageSize }, (_, row) => row * depth)) {
+		const chain = noteIds.slice(start, start + depth);
+		await db.getRepository(MiNote).insert(chain.map((id, index) => {
+			const references = Array.from({ length: attachmentCount }, (_, offset) => (start + index) * attachmentCount + offset);
+			return {
+				id, userId: remoteAuthor, userHost: host, visibility: 'public', text: 'quote',
+				renoteId: index > 0 ? chain[index - 1] : null,
+				renoteUserId: index > 0 ? remoteAuthor : null,
+				fileIds: references.map(ref => ref === 0 ? 'filea' : `widefile${ref}`),
+				emojis: references.map(ref => `wave${ref}@emoji${ref}.test`),
+			};
+		}));
+		draftRows.push({
+			id: codec.newId(1700000000000 + start), userId: 'viewer', visibility: 'public' as const,
+			pollMultiple: false, renoteId: chain[depth - 1],
+		});
+	}
+	await drafts.insert(draftRows);
+
+	const response = await request('list', { limit: pageSize });
+	expect(response.status).toBe(200);
+	const page = await response.json();
+	expect(page.map((row: { id: string }) => row.id)).toEqual(draftRows.map(row => row.id).reverse());
+
+	for (const [index, row] of page.entries()) {
+		const start = (pageSize - 1 - index) * depth;
+		let note = row.renote;
+		for (let level = depth - 1; level >= 0; level--) {
+			expect(note.id).toBe(noteIds[start + level]);
+			expect(note.fileIds).toHaveLength(attachmentCount);
+			if (start + level === 0) {
+				expect(note.files).toMatchObject([{ id: 'filea' }]);
+				expect(note.emojis).toEqual({ 'wave0@emoji0.test': 'https://emoji0.test/wave0.png' });
+			}
+			note = note.renote;
+		}
+	}
 });
