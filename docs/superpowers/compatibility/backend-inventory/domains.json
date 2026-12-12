@@ -1536,11 +1536,12 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/replication/chat-rooms.test.ts",
         "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
         "docs/superpowers/compatibility/chat-rooms/README.md"
       ],
-      "evidenceRevision": "4bda68fc9368abc5dc14a0069b7eb938099d344a",
-      "note": "#429. write:chat, moved and user/guest quota gates, default-enabled guest IP quota, saved room and default description. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+      "evidenceRevision": "a91cebea064d967ede2cb9770f4558bfebc4be80",
+      "note": "#429. write:chat, moved and user/guest quota gates, default-enabled guest IP quota, saved room and default description. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis. With WAL replay paused, new HTTP composes its create response from the values it saved; fixed insertOne re-reads the row."
     },
     "api:chat/rooms/update": {
       "status": "verified",
@@ -1552,11 +1553,12 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/replication/chat-rooms.test.ts",
         "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
         "docs/superpowers/compatibility/chat-rooms/README.md"
       ],
-      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
-      "note": "#429. Named-field updates and saved read-back, owner-only access, empty patch and unknown room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+      "evidenceRevision": "a91cebea064d967ede2cb9770f4558bfebc4be80",
+      "note": "#429. Named-field updates and saved read-back, owner-only access, empty patch and unknown room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis. Independent database writes and physical standby visibility were compared."
     },
     "api:chat/rooms/delete": {
       "status": "verified",
@@ -1571,8 +1573,8 @@
         "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
         "docs/superpowers/compatibility/chat-rooms/README.md"
       ],
-      "evidenceRevision": "4bda68fc9368abc5dc14a0069b7eb938099d344a",
-      "note": "#429. Owner and moderator access, room and related row deletion, Redis unread cleanup, and post-delete moderation audit under stable Role assignment. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+      "evidenceRevision": "a91cebea064d967ede2cb9770f4558bfebc4be80",
+      "note": "#429. Owner and moderator access, room and related row deletion, Redis unread cleanup, and post-delete moderation audit under stable Role assignment. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis. The audit captures the pre-delete read. A normally completed zero-row DELETE follows the fixed behavior; a Redis command reply error stops before PostgreSQL deletion under the required Redis policy."
     },
     "api:chat/rooms/show": {
       "status": "verified",
@@ -1584,11 +1586,12 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/replication/chat-rooms.test.ts",
         "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
         "docs/superpowers/compatibility/chat-rooms/README.md"
       ],
-      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
-      "note": "#429. Owner, moderator, member and invited views, viewer mute and invitation flags, and hidden room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+      "evidenceRevision": "a91cebea064d967ede2cb9770f4558bfebc4be80",
+      "note": "#429. Owner, moderator, member and invited views, viewer mute and invitation flags, and hidden room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis. Physical standby replay controls visibility after create."
     },
     "api:chat/rooms/owned": {
       "status": "verified",
@@ -1600,11 +1603,12 @@
       ],
       "verification": [
         "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/replication/chat-rooms.test.ts",
         "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
         "docs/superpowers/compatibility/chat-rooms/README.md"
       ],
-      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
-      "note": "#429. Owner filtering, exclusive mixed date/ID cursors, ordering and default limit. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+      "evidenceRevision": "a91cebea064d967ede2cb9770f4558bfebc4be80",
+      "note": "#429. Owner filtering, exclusive mixed date/ID cursors, ordering and default limit. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis. Physical standby replay controls visibility after create."
     },
     "api:admin/roles/unassign": {
       "status": "verified",
