@@ -243,7 +243,7 @@ channelのnotesCount/lastNotedAt/usersCountはpack/mention等の準備成功後�
 | [投稿AP送信・宛先](#domain-ap-outbound) | 未実装 | [#124](https://github.com/tiramiss-community/tiramiss/issues/124) / #159, #160, #161, #162, #171, #172 |
 | [HTML・feed・preview・公開配布経路](#domain-web) | 未実装 | [#196](https://github.com/tiramiss-community/tiramiss/issues/196) |
 | [user webhook設定・全イベント配送](#domain-user-webhook) | 投稿部分のみ | [#197](https://github.com/tiramiss-community/tiramiss/issues/197) / #163, #175 |
-| [system webhook設定・配送](#domain-system-webhook) | 未実装 | [#198](https://github.com/tiramiss-community/tiramiss/issues/198) |
+| [system webhook設定・配送](#domain-system-webhook) | 設定管理・通常配送・テスト送信を検証、実業務トリガー比較は #453 | [#198](https://github.com/tiramiss-community/tiramiss/issues/198) |
 | [import/export・移動/削除・保守ジョブ](#domain-maintenance) | 未実装 | [#199](https://github.com/tiramiss-community/tiramiss/issues/199) / #130, #139 |
 | [charts・retention・統計](#domain-analytics) | 未実装 | [#200](https://github.com/tiramiss-community/tiramiss/issues/200) / #132, #133 |
 | [ジョブ管理・照会・制御](#domain-queue) | 管理14 API/QueueStats・現在3業務queueの保持/実payload引継ぎ・全10名の停止専用検査を検証。7業務handlerと最終切替は未完了 | [#163](https://github.com/tiramiss-community/tiramiss/issues/163) / #124, #162, #164, #165 |
@@ -604,15 +604,11 @@ AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/
 
 ### system webhook設定・配送
 
-system hook管理・test・対象業務eventと固定依頼/署名配送をuser hookと区別する。
+設定管理は [#350](../system-webhook/README.md)、通常配送とテスト送信は [#353](../system-webhook/delivery.md) の実装・比較を参照する。領域の親は [#198](https://github.com/tiramiss-community/tiramiss/issues/198)。
 
-- 担当: [#198](https://github.com/tiramiss-community/tiramiss/issues/198).
-- 正本/保存: SystemWebhook/対象関連 / 固定依頼・結果。
-- 副作用: systemWebhookDeliver HTTP・署名・retry/unknown。
-- 本家: [SystemWebhookService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts)。
-- 新実装: 未実装。
-- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。
-- 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。
+- 設定と試行結果は SystemWebhook 行、配送依頼は通常 BullMQ に保存する。URL と secret は投入時の値を使う。
+- 固定本家の選定・投入・配送を比較し、通常 HTTP、実 PostgreSQL/Redis、外部 fake、ワーカー再開を検証した。
+- 5 種の実業務入口からのイベントと配送は [#453](https://github.com/tiramiss-community/tiramiss/issues/453) で照合する。完全停止での全体切替は [#139](https://github.com/tiramiss-community/tiramiss/issues/139) が扱う。
 
 <a id="domain-maintenance"></a>
 

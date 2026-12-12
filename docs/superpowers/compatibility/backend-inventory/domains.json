@@ -1695,6 +1695,97 @@
       "evidenceRevision": "d67eaf3f5b74d3a1ddb3701228531efe0f57d97a",
       "note": "#350. Exact internal envelope and saved row payload; Redis-backed cross-reader invalidation verified."
     },
+    "api:admin/system-webhook/test": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/system-webhook/delivery.ts",
+        "packages/backend-next/src/composition/system-webhook-admin-http.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. Native moderator, quota, five fixed sample payloads, override and one attempt observed through ordinary HTTP and BullMQ."
+    },
+    "processor:SystemWebhookDeliver": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/job-queue/system-webhook.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/database/system-webhooks.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/system-webhook.test.ts",
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "packages/backend-next/test/processes/queue-handoff.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. POST and result write compared with pinned processor. Real worker consumes unchanged pending and delayed jobs and naturally retries after restart."
+    },
+    "responsibility:instance-moderation:28": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/system-webhook/delivery.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. Active shared settings, event and exclusion selection compared with pinned service. The five business event callers are tracked by #453."
+    },
+    "responsibility:job-processors:15": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/job-queue/system-webhook.ts",
+        "packages/backend-next/src/composition/queue-workers.ts",
+        "packages/backend-next/src/platform/database/system-webhooks.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/system-webhook.test.ts",
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "packages/backend-next/test/processes/queue-handoff.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. Secret header and body, per-attempt status, retry classification, rejected status write and in-flight result drain verified."
+    },
+    "responsibility:queue-daemons-charts:12": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/job-queue/system-webhook.ts",
+        "packages/backend-next/src/platform/job-queue/handoff-policy.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/job-queue/system-webhook.test.ts",
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "packages/backend-next/test/processes/queue-handoff.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. Pinned enqueue names, snapshots and options with normal handler and stopped adoption."
+    },
+    "service:SystemWebhookService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/system-webhook/delivery.ts",
+        "packages/backend-next/src/modules/system-webhook/public.ts",
+        "packages/backend-next/src/platform/system-webhook-cache.ts",
+        "packages/backend-next/src/platform/database/system-webhooks.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/system-webhook-admin.test.ts",
+        "packages/backend-next/test/integration/system-webhook-delivery.test.ts",
+        "docs/superpowers/compatibility/system-webhook/delivery.md"
+      ],
+      "evidenceRevision": "c7d5d4e21998dcf4577103285f2c42884cfea9a1",
+      "note": "#353. #350 settings and #353 shared selection and enqueue verified. The domain-wide comparison from real business callers remains #453."
+    },
     "api:chat/rooms/create": {
       "status": "verified",
       "implementation": [
