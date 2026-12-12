@@ -7576,6 +7576,148 @@
         "Reset requires explicit operator binding of disposable PG/Redis host/port/database/db. Primary Redis flush remains first; atomic schema-qualified TRUNCATE ONLY in public/backend_internal preserves migrations/typeorm_metadata instead of upstream unqualified DELETE/retry over all schemas. See compatibility/test-controls/README.md; does not guarantee distributed atomicity or reset other memory caches. Post-commit publication failure emits a fixed diagnostic and retains204; unknown COMMIT outcomes require state inspection before retry."
       ]
     },
+    "api:notes/drafts/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/validate.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts",
+        "packages/backend-next/src/modules/note-draft/render.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts",
+        "packages/backend-next/src/platform/job-queue/scheduled-note.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "docs/superpowers/compatibility/note-drafts/source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/corpus.json",
+        "docs/superpowers/compatibility/note-drafts/observations.json",
+        "docs/superpowers/compatibility/note-drafts/README.md",
+        "packages/backend-next/test/unit/composition/http-app.test.ts"
+      ],
+      "evidenceRevision": "66edf60a245b12b1ddcb2f060448b73aa89860bc",
+      "note": "#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。",
+      "differences": [
+        "固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。"
+      ]
+    },
+    "api:notes/drafts/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/validate.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts",
+        "packages/backend-next/src/modules/note-draft/render.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts",
+        "packages/backend-next/src/platform/job-queue/scheduled-note.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "docs/superpowers/compatibility/note-drafts/source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/corpus.json",
+        "docs/superpowers/compatibility/note-drafts/observations.json",
+        "docs/superpowers/compatibility/note-drafts/README.md",
+        "packages/backend-next/test/unit/composition/http-app.test.ts"
+      ],
+      "evidenceRevision": "66edf60a245b12b1ddcb2f060448b73aa89860bc",
+      "note": "#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。",
+      "differences": [
+        "固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。"
+      ]
+    },
+    "api:notes/drafts/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/validate.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts",
+        "packages/backend-next/src/platform/job-queue/scheduled-note.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "docs/superpowers/compatibility/note-drafts/source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/corpus.json",
+        "docs/superpowers/compatibility/note-drafts/observations.json",
+        "docs/superpowers/compatibility/note-drafts/README.md",
+        "packages/backend-next/test/unit/composition/http-app.test.ts"
+      ],
+      "evidenceRevision": "66edf60a245b12b1ddcb2f060448b73aa89860bc",
+      "note": "#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。",
+      "differences": [
+        "固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。"
+      ]
+    },
+    "api:notes/drafts/count": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/validate.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "docs/superpowers/compatibility/note-drafts/source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/corpus.json",
+        "docs/superpowers/compatibility/note-drafts/observations.json",
+        "docs/superpowers/compatibility/note-drafts/README.md",
+        "packages/backend-next/test/unit/composition/http-app.test.ts"
+      ],
+      "evidenceRevision": "66edf60a245b12b1ddcb2f060448b73aa89860bc",
+      "note": "#438: 本人別認証・認可、件数上限、添付所有・参照可視性、poll/予約時刻、HTTP エラー、保存行、予約 job の順序と失敗状態を 21 ケース 68 ステップで比較。 一覧は #485、通常 worker の実行と通知は #439。",
+      "differences": [
+        "固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。"
+      ]
+    },
+    "capability:notes-extra": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/validate.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts",
+        "packages/backend-next/src/platform/job-queue/scheduled-note.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts",
+        "packages/backend-next/src/platform/connect-resources.ts",
+        "packages/backend-next/src/modules/note-draft/render.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts",
+        "packages/backend-upstream/src/models/NoteDraft.ts",
+        "packages/backend-upstream/exports/entities.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "docs/superpowers/compatibility/note-drafts/source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/corpus.json",
+        "docs/superpowers/compatibility/note-drafts/observations.json",
+        "docs/superpowers/compatibility/note-drafts/README.md",
+        "packages/backend-next/test/unit/composition/http-app.test.ts"
+      ],
+      "evidenceRevision": "66edf60a245b12b1ddcb2f060448b73aa89860bc",
+      "note": "#438: 下書き保存と予約の登録・再登録・取消を追加。 一覧は #485、通常 worker の実行と通知は #439。 親 #183 は継続。"
+    },
     "api:notes/favorites/create": {
       "status": "verified",
       "implementation": [
