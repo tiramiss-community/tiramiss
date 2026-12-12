@@ -159,22 +159,26 @@ for (const [index, item] of (corpus.cases as Scenario[]).entries()) {
 				}
 				await clear(id);
 			});
-			if (step.fail === 'insert') {
-				await db.query('ALTER TABLE note_draft ADD CONSTRAINT reject_draft_insert CHECK (false) NOT VALID');
-			}
 			let result: Response;
+			let queueFailed: boolean;
+			let rejectInsert = false;
 			try {
+				if (step.fail === 'insert') {
+					await db.query('ALTER TABLE note_draft ADD CONSTRAINT reject_draft_insert CHECK (false) NOT VALID');
+					rejectInsert = true;
+				}
 				result = await request(step.op, input, step.user === 'other' ? otherToken : viewerToken);
 				await drainHttpAppWork(app);
+				queueFailed = errorSpy.mock.calls.some(([event]) => event === 'note-draft.schedule-failed');
 			} finally {
-				expect(errorSpy.mock.calls.some(([event]) => event === 'note-draft.schedule-failed')).toBe(outcome.queueFailed);
 				errorSpy.mockRestore();
 				addSpy.mockRestore();
 				clearSpy.mockRestore();
-				if (step.fail === 'insert') {
+				if (rejectInsert) {
 					await db.query('ALTER TABLE note_draft DROP CONSTRAINT reject_draft_insert');
 				}
 			}
+			expect(queueFailed).toBe(outcome.queueFailed);
 			if (outcome.error) {
 				expect(result.status).toBe(outcome.error.code === 'INTERNAL_ERROR' ? 500 : 400);
 				expect((await result.json()).error).toMatchObject(outcome.error);
