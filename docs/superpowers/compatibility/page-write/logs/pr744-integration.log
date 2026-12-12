@@ -1,0 +1,24 @@
+$ vitest run --config vitest.integration.config.ts test/integration/page-write.test.ts test/integration/page-likes.test.ts test/integration/page-read.test.ts
+
+ RUN  v5.0.3 /tmp/b742-340/packages/backend-next
+
+(node:134) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:237) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"b8a5e43f-857e-4d6b-a7ba-11f481ac717c","timestamp":"2026-12-12T23:56:21.482Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"2d1a57be-2e96-4366-b0a9-2b90274b40a0","timestamp":"2026-12-12T23:56:21.511Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"54871989-784a-4382-b044-6b86d91c51b8","timestamp":"2026-12-12T23:56:21.723Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"89afbc73-7ccf-4621-b1d4-8f651e3e1832","timestamp":"2026-12-12T23:56:21.749Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"52814cdc-6b4b-40fe-ae2b-5a04515df3c0","timestamp":"2026-12-12T23:56:21.856Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"56c7e9a9-ce76-4c1a-81f1-25ee14708b49","timestamp":"2026-12-12T23:56:21.881Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"e7c92b3b-012e-4e3e-ad60-357682f8815f","timestamp":"2026-12-12T23:56:21.909Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"57eeecd0-45ee-41b6-9bd5-f8a3f040fe3f","timestamp":"2026-12-12T23:56:21.935Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+{"endpoint":"pages/create","error":{"code":"23505","name":"QueryFailedError"},"errorId":"1fdd1dc7-cab5-49d4-9ec7-b1f3a7646cc0","timestamp":"2026-12-12T23:56:22.288Z","level":"error","event":"api.failed","process":"page-write","pid":237}
+(node:297) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  3 passed (3)
+      Tests  121 passed (121)
+   Start at  08:55:59
+   Duration  33.10s (tests 69%, transform 18%, import 13%)

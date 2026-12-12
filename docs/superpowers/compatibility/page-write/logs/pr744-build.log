@@ -1,0 +1,9 @@
+packages/misskey-reversi build$ node ./build.js
+packages/backend-upstream build$ tsc -p tsconfig.json && tsc-alias -p tsconfig.json
+packages/misskey-reversi build: [misskey-reversi] start building...
+packages/misskey-reversi build: [misskey-reversi] build succeeded.
+packages/misskey-reversi build: [misskey-reversi] finish building.
+packages/misskey-reversi build: Done
+packages/backend-upstream build: Done
+packages/backend-next build$ tsc -p tsconfig.json
+packages/backend-next build: Done
