@@ -2146,8 +2146,8 @@
         "docs/superpowers/compatibility/instance-read/observations.json",
         "docs/superpowers/compatibility/instance-read/README.md"
       ],
-      "evidenceRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
-      "note": "#361 Instance 限定。14 sort・7 filter、host LIKE、limit・offset、匿名と実トークンの公開応答。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
+      "note": "#361 Instance 限定。14 sort・7 filter、host LIKE、limit・offset、匿名と実トークンの公開応答。同率グループ内だけを正規化して順位を比較。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
     },
     "api:federation/show-instance": {
       "status": "verified",
@@ -2163,7 +2163,7 @@
         "docs/superpowers/compatibility/instance-read/observations.json",
         "docs/superpowers/compatibility/instance-read/README.md"
       ],
-      "evidenceRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
       "note": "#361 Instance 限定。toPuny lookup、欠損、入力検証、閲覧者別の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
     },
     "api:federation/stats": {
@@ -2180,7 +2180,7 @@
         "docs/superpowers/compatibility/instance-read/observations.json",
         "docs/superpowers/compatibility/instance-read/README.md"
       ],
-      "evidenceRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
       "note": "#361 Instance 限定。上下の関連上位と保存済み Following の remote 件数差、負値からの clamp。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
     },
     "http:packages/backend/src/server/api/ApiServerService.ts:146": {
@@ -2197,7 +2197,7 @@
         "docs/superpowers/compatibility/instance-read/observations.json",
         "docs/superpowers/compatibility/instance-read/README.md"
       ],
-      "evidenceRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
       "note": "#361 Instance 限定。保存済み停止状態のみの peers 一覧、Instance の保存不変、DB 読取失敗時の private cache header。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
     },
     "http:packages/backend/src/server/api/ApiServerService.ts:179": {

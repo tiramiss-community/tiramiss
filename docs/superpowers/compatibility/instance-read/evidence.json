@@ -1,10 +1,11 @@
 {
   "issue": 361,
-  "implementationRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
+  "implementationRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
   "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "sourceObservations": 69,
-  "integrationTests": 75,
+  "integrationTests": 76,
   "neighborIntegrationTests": 26,
+  "compositionUnitTests": 27,
   "neighborUnitTests": 2502,
   "neighborUnitRevision": "a3d95573bf783510f7940db1a26d2f82bf0c4e9a",
   "inputs": {
@@ -16,7 +17,8 @@
     "packages/backend-next/src/modules/federation/public.ts": "373306fbe0e9152fe2d3047fef691344410f015a412832403b2ebdd68c546063",
     "packages/backend-next/src/platform/database/instance-read.ts": "0ed4c0375bf752251e8003fbf4902edefe4ac0675c98470c8c6723cd812ce5a2",
     "packages/backend-next/test/helpers/instance-read-source.ts": "c26491e150cbe58f832ff99489d5dbbc187b50aa812d4b2f42815093f47c7438",
-    "packages/backend-next/test/integration/instance-read.test.ts": "e25c30315da44f60d585864b17c46f35db5381f18a31e7d4378192e225e3301b"
+    "packages/backend-next/test/integration/instance-read.test.ts": "48599f4dac0842d1e7ff9adbe1f1582ed9825825bdbdf1fdcb35c5f580f57bad",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "73301743c6b3f5336bf9455a645a3e0a7f82a88d99e7c1c7443b80b6021a69e5"
   },
   "verifiedIds": [
     "api:federation/instances",
