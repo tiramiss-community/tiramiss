@@ -80,3 +80,4 @@
 | [UF-037](packages/backend/src/core/UserMutingService.md#uf-037-replica-lag-can-populate-the-userrenote-mute-cache) | `core/CacheService.ts` / `models/RepositoryModule.ts` / `postgres.ts` | replicaの古い集合がuser/renote mute cacheに残る可能性（runner観測・効果は推論） | 引き継いだ（#417） | 未報告 |
 | [UF-038](packages/backend/src/server/api/endpoints/gallery/posts/unlike.md) | `server/api/endpoints/gallery/posts/unlike.ts` | 同じ like の並行 unlike は削除0件でも ranking と count を減らす | 引き継いだ（#426、実PG/HTTP/Redis比較） | 未報告 |
 | [UF-039](packages/backend/src/core/NoteDraftService.md) | `core/NoteDraftService.ts`・`notes/drafts/update.ts` | 下書き更新で投票・予約の有無と保存値がずれる | 引き継いだ（#438、実PG/HTTP/Redis比較） | 未報告 |
+| [UF-040](packages/backend/src/core/CustomEmojiService.md) | `core/CustomEmojiService.ts`・`core/entities/EmojiEntityService.ts` | 不存在 ID を含む絵文字の一括編集は保存後に内部エラーを返す | 引き継いだ（#538、実PG/HTTP/Redis/WS比較） | 未報告 |

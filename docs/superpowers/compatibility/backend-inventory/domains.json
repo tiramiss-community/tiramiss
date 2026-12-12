@@ -5403,6 +5403,98 @@
       "note": "#519: 重複・不存在・空配列、途中失敗時の削除/監査、再試行、認可を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
       "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
     },
+    "api:admin/emoji/add-aliases-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: alias追加の順序・重複排除と、逐次保存中の後続行エラーを比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
+    "api:admin/emoji/remove-aliases-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: 指定aliasの全除去と残存順・重複、逐次保存中の後続行エラーを比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
+    "api:admin/emoji/set-aliases-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: 順序と重複を保持する置換と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
+    "api:admin/emoji/set-category-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: 設定・省略・null・空文字と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
+    "api:admin/emoji/set-license-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: 設定・省略・null・空文字と、単一UPDATE文の失敗を比較。 固定本家の該当処理を実PGで実行し、新実装の通常HTTPと照合。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
+    "responsibility:instance-moderation:44": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts",
+        "packages/backend-next/src/platform/actor-emoji-cache.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-bulk/README.md"
+      ],
+      "note": "#538: 属性一括変更5種の保存と失敗境界、入力順・重複を含むイベント、キャッシュ更新、監査ログが作られないことを実PGと通常HTTP・Redis・WSで比較。",
+      "evidenceRevision": "f6a312600e095723d3a332326f63184dc0f62705"
+    },
     "api:admin/emoji/list": {
       "status": "verified",
       "implementation": [

@@ -25,6 +25,9 @@ export function createEmojiMutationStore(manager: EntityManager): EmojiMutationS
 		async update(id, patch) {
 			await emojis.update(id, patch);
 		},
+		async updateMany(ids, patch) {
+			await emojis.update({ id: In(ids) }, patch);
+		},
 		async remove(id) {
 			await emojis.delete(id);
 		},
