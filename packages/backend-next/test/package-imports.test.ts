@@ -6,7 +6,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { expect, expectTypeOf, test } from 'vitest';
 import { DataSource } from 'typeorm';
-import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite } from 'backend-upstream/entities';
+import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
 import type { MiNote } from 'backend-upstream/entities';
 
 test('loads copied entities without eagerly loading migration dependencies', async () => {
@@ -149,7 +149,28 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		expect(metadata.relations.map(relation => relation.inverseEntityMetadata.tableName)).toEqual(relatedTables);
 		expect(metadata.relations.every(relation => relation.onDelete === 'CASCADE')).toBe(true);
 	}
-	expect(source.entityMetadatas).toHaveLength(62);
+	for (const [model, table, relations] of [
+		[MiChatApproval, 'chat_approval', [['user', 'user', 'CASCADE'], ['other', 'user', 'CASCADE']]],
+		[MiChatMessage, 'chat_message', [['fromUser', 'user', 'CASCADE'], ['toUser', 'user', 'CASCADE'], ['toRoom', 'chat_room', 'CASCADE'], ['file', 'drive_file', 'SET NULL']]],
+		[MiChatRoom, 'chat_room', [['owner', 'user', 'CASCADE']]],
+		[MiChatRoomInvitation, 'chat_room_invitation', [['user', 'user', 'CASCADE'], ['room', 'chat_room', 'CASCADE']]],
+		[MiChatRoomMembership, 'chat_room_membership', [['user', 'user', 'CASCADE'], ['room', 'chat_room', 'CASCADE']]],
+	] as const) {
+		const metadata = source.getMetadata(model);
+		expect(metadata.tableName).toBe(table);
+		expect(metadata.relations.map(relation => [
+			relation.propertyName, relation.inverseEntityMetadata.tableName, relation.onDelete,
+		])).toEqual(relations);
+	}
+	for (const [model, columns] of [
+		[MiChatApproval, ['userId', 'otherId']],
+		[MiChatRoomInvitation, ['userId', 'roomId']],
+		[MiChatRoomMembership, ['userId', 'roomId']],
+	] as const) {
+		const unique = source.getMetadata(model).indices.filter(index => index.isUnique);
+		expect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);
+	}
+	expect(source.entityMetadatas).toHaveLength(67);
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {
