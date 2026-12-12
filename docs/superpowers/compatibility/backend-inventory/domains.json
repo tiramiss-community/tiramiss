@@ -7749,6 +7749,31 @@
         "固定本家の method・endpoint・packer を明示的 double で実行し、通常 HTTP / PostgreSQL / Redis で保存と副作用を照合。非待機の queue 失敗はログに残して停止時に drain する。本家の full HTTP は比較外。"
       ]
     },
+    "api:notes/drafts/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-draft-http.ts",
+        "packages/backend-next/src/http/note-draft-api.ts",
+        "packages/backend-next/src/modules/note-draft/public.ts",
+        "packages/backend-next/src/modules/note-draft/input.ts",
+        "packages/backend-next/src/modules/note-draft/render.ts",
+        "packages/backend-next/src/modules/shared/pagination.ts",
+        "packages/backend-next/src/platform/database/note-drafts.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-drafts.test.ts",
+        "packages/backend-next/test/unit/composition/http-app.test.ts",
+        "docs/superpowers/compatibility/note-drafts/list-source-probe.mjs",
+        "docs/superpowers/compatibility/note-drafts/README.md"
+      ],
+      "evidenceRevision": "7571989c8f103b00ae68d4532dc560224fa13a1e",
+      "note": "#485: 本人行の予約フィルター、ID・日付ページング、空一覧と関連行欠落、添付・返信・Renote 描画、認可と入力順を 29 ケースで比較。予約実行は #439。",
+      "differences": [
+        "固定本家の endpoint・認可・NoteDraft packer を抽出し、同じ実 PostgreSQL 上で通常 HTTP と比較。UserLite・添付・入れ子 Note の描画は test double による投影を照合する。共有 Note reader の深さ 64 の上限を適用する。"
+      ]
+    },
     "capability:notes-extra": {
       "status": "partial",
       "implementation": [
