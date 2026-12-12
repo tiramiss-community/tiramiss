@@ -4,16 +4,19 @@
  */
 import { In } from 'typeorm';
 import { MiNote } from 'backend-upstream/entities';
+import { channelCatalogOperations, channelCatalogRequiresCredential, createChannelCatalog } from '../modules/channel/catalog.js';
 import { createChannelManagement, ChannelError } from '../modules/channel/public.js';
 import { readNotePlan, renderNote } from '../modules/note/public.js';
 import { noteFactsFromRow } from '../platform/database/note-reader.js';
 import { createNoteReader } from '../platform/database/note-reader.js';
+import { createChannelCatalogStore } from '../platform/database/channel-catalog.js';
 import { createChannelManagementStore } from '../platform/database/channel-management.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createApiRateLimiter } from '../platform/api-rate-limit.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { ipRateActor } from './flash-http.js';
+import type { ApiEndpoint } from '../http/api-endpoint.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createChannelManagementHttp(resources: RuntimeResources, config: RuntimeConfig) {
@@ -87,10 +90,23 @@ export function createChannelManagementHttp(resources: RuntimeResources, config:
 			};
 		},
 	});
+	const catalog = createChannelCatalog({
+		...createChannelCatalogStore(resources.dataSource.manager, media),
+		createdAtFromId: ids.createdAtFromId,
+		idFromDate: ids.newId,
+	});
+	const catalogEndpoints = channelCatalogOperations.map<ApiEndpoint>(operation => {
+		const requireCredential = channelCatalogRequiresCredential(operation);
+		return {
+			name: `channels/${operation}`,
+			access: { requireCredential, ...(requireCredential ? { kind: 'read:channels' } : {}) },
+			handle: (access, input) => catalog.execute(operation, access, input),
+		};
+	});
 	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),
 		logger: resources.logger,
-		endpoints: (['create', 'update', 'show', 'favorite', 'unfavorite'] as const).map((operation) => ({
+		endpoints: (['create', 'update', 'show', 'favorite', 'unfavorite'] as const).map<ApiEndpoint>((operation) => ({
 			name: `channels/${operation}`,
 			access: {
 				requireCredential: operation !== 'show',
@@ -118,6 +134,6 @@ export function createChannelManagementHttp(resources: RuntimeResources, config:
 						...(error.code === 'RATE_LIMIT_EXCEEDED' ? { status: 429 } : {}),
 					}
 					: undefined,
-		})),
+		})).concat(catalogEndpoints),
 	});
 }
