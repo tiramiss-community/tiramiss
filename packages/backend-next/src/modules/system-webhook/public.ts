@@ -59,6 +59,7 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 	list(filter: SystemWebhookFilter<Event>): Promise<SystemWebhook<Event>[]>;
 	writes: TransactionRunner<SystemWebhookWrites<Event>>;
 	newId(atMs: number): string;
+	clock(): number;
 	publish(type: SystemWebhookChange, row: SystemWebhook<Event>): void;
 	audit(entry: ModerationLogEntry): void;
 }) {
@@ -91,9 +92,9 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 		async create(access: AccessRequest, input: unknown, atMs: number) {
 			const actorId = await authorize(access, atMs);
 			const values = settings(settingsInput(input));
-			const row = await ports.writes.run(store => store.insert(ports.newId(atMs), values));
+			const row = await ports.writes.run(store => store.insert(ports.newId(ports.clock()), values));
 			ports.publish(systemWebhookEvents.created, row);
-			ports.audit({ actorId, type: 'createSystemWebhook', occurredAtMs: atMs, info: { systemWebhookId: row.id, webhook: row } });
+			ports.audit({ actorId, type: 'createSystemWebhook', occurredAtMs: ports.clock(), info: { systemWebhookId: row.id, webhook: row } });
 			return pack(row);
 		},
 		async update(access: AccessRequest, input: unknown, atMs: number) {
@@ -101,11 +102,12 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 			const params = updateInput(input);
 			const { before, after } = await ports.writes.run(async store => {
 				const before = await store.lock(params.id);
-				const after = await store.update(before.id, settings(params), new Date(atMs));
+				const updatedAtMs = ports.clock();
+				const after = await store.update(before.id, settings(params), new Date(updatedAtMs));
 				return { before, after };
 			});
 			ports.publish(systemWebhookEvents.updated, after);
-			ports.audit({ actorId, type: 'updateSystemWebhook', occurredAtMs: atMs, info: { systemWebhookId: after.id, before, after } });
+			ports.audit({ actorId, type: 'updateSystemWebhook', occurredAtMs: ports.clock(), info: { systemWebhookId: after.id, before, after } });
 			return pack(after);
 		},
 		async delete(access: AccessRequest, input: unknown, atMs: number) {
@@ -117,7 +119,7 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 				return row;
 			});
 			ports.publish(systemWebhookEvents.deleted, row);
-			ports.audit({ actorId, type: 'deleteSystemWebhook', occurredAtMs: atMs, info: { systemWebhookId: row.id, webhook: row } });
+			ports.audit({ actorId, type: 'deleteSystemWebhook', occurredAtMs: ports.clock(), info: { systemWebhookId: row.id, webhook: row } });
 		},
 		async show(access: AccessRequest, input: unknown, atMs: number) {
 			await authorize(access, atMs);

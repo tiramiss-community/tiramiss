@@ -198,11 +198,11 @@ test('publisher observes committed settings and can fail after the response whil
 	const publisher = vi.spyOn(resources, 'publishInternalEvent');
 	let release!: () => void;
 	const blocked = new Promise<void>(resolve => {
-		release = resolve; 
+		release = resolve;
 	});
 	let readCommitted!: (found: boolean) => void;
 	const committed = new Promise<boolean>(resolve => {
-		readCommitted = resolve; 
+		readCommitted = resolve;
 	});
 	publisher.mockImplementationOnce(async (_type, body) => {
 		const { id } = body as MiSystemWebhook;
@@ -226,5 +226,58 @@ test('publisher observes committed settings and can fail after the response whil
 	} finally {
 		release();
 		publisher.mockRestore();
+	}
+});
+
+test('HTTP and notification complete while an audit insert waits and subsequently fails in PostgreSQL', async () => {
+	const lock = resources.dataSource.createQueryRunner();
+	const log = vi.spyOn(resources.logger, 'error');
+	await lock.connect();
+	await lock.startTransaction();
+	await lock.query('ALTER TABLE moderation_log ADD CONSTRAINT system_webhook_audit_test CHECK (type <> \'createSystemWebhook\')');
+	let response: Response | undefined;
+	const operation = call('create', settings).then(result => {
+		response = result;
+		return result;
+	});
+	try {
+		await vi.waitFor(() => expect(response?.status).toBe(200));
+		const saved = await (await operation).json();
+		await vi.waitFor(async () => {
+			expect(json(await peer.readActive())).toEqual([saved]);
+			const waiting = await resources.dataSource.query('SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query LIKE \'%INSERT INTO%moderation_log%\'');
+			expect(waiting.length).toBeGreaterThan(0);
+		});
+		await lock.commitTransaction();
+		await drainHttpAppWork(app);
+		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
+		expect(log).toHaveBeenCalledWith('system-webhook.effect-failed', { effect: 'createSystemWebhook' });
+		expect(await (await call('show', { id: saved.id })).json()).toEqual(saved);
+	} finally {
+		if (lock.isTransactionActive) {
+			await lock.rollbackTransaction();
+		}
+		await lock.release();
+		await operation;
+		await drainHttpAppWork(app);
+		await resources.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT IF EXISTS system_webhook_audit_test');
+		log.mockRestore();
+	}
+});
+
+test('a failed settings update rolls back and starts neither a notification nor an audit', async () => {
+	const created = await (await call('create', settings)).json();
+	await drainHttpAppWork(app);
+	await vi.waitFor(() => expect(received.map(event => event.type)).toEqual(['systemWebhookCreated']));
+	await resources.dataSource.query('ALTER TABLE system_webhook ADD CONSTRAINT system_webhook_write_test CHECK (name <> \'rejected\')');
+	try {
+		const response = await call('update', { ...settings, id: created.id, name: 'rejected' });
+		expect(response.status).toBe(500);
+		await drainHttpAppWork(app);
+		expect(await (await call('show', { id: created.id })).json()).toEqual(created);
+		expect(received.map(event => event.type)).toEqual(['systemWebhookCreated']);
+		expect(await resources.dataSource.getRepository(MiModerationLog).countBy({ type: 'updateSystemWebhook' })).toBe(0);
+	} finally {
+		await resources.dataSource.query('ALTER TABLE system_webhook DROP CONSTRAINT system_webhook_write_test');
 	}
 });

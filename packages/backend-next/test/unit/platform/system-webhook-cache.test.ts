@@ -17,7 +17,7 @@ test('an in-flight cache miss retries after a disable event where the pinned cac
 	let listener: (event: InternalEvent) => void = () => {};
 	let complete!: (rows: MiSystemWebhook[]) => void;
 	const oldRead = new Promise<MiSystemWebhook[]>(resolve => {
-		complete = resolve; 
+		complete = resolve;
 	});
 	const readActive = vi.fn<() => Promise<MiSystemWebhook[]>>().mockReturnValueOnce(oldRead).mockResolvedValue([]);
 	const pinned = createPinnedSystemWebhookCache(() => oldRead);
@@ -26,7 +26,7 @@ test('an in-flight cache miss retries after a disable event where the pinned cac
 			available: () => true,
 			register(handlers) {
 				listener = event => {
-					void handlers.onInternal?.(event); 
+					void handlers.onInternal?.(event);
 				};
 				return () => {};
 			},

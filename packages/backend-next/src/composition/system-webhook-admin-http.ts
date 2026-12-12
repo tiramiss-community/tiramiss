@@ -32,6 +32,7 @@ export function createSystemWebhookAdminHttp(resources: Pick<RuntimeResources, '
 	const application = createSystemWebhookManagement({
 		...createSystemWebhookStore(resources.dataSource),
 		newId: ids.newId,
+		clock: Date.now,
 		async readActor(userId, atMs) {
 			return roleAccessFacts(userId, await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId), atMs);
 		},
