@@ -187,3 +187,60 @@ test('rejected INSERT, UPDATE and DELETE keep the rows and publish no settings e
 		await resources.dataSource.query('DROP FUNCTION reject_webhook_change()');
 	}
 });
+
+test('concurrent creates serialize the last slot for one owner without blocking another owner', async () => {
+	const repository = await resetRows();
+	await resources.dataSource.getRepository(MiMeta).update('singleton', { policies: { webhookLimit: 2 } as never });
+	const runner = resources.dataSource.createQueryRunner();
+	await runner.connect();
+	await runner.startTransaction();
+	const pending: Promise<Response>[] = [];
+	try {
+		await runner.query('SELECT id FROM "user" WHERE id = $1 FOR NO KEY UPDATE', ['alice']);
+		pending.push(request('create', { ...settings, name: 'first' }), request('create', { ...settings, name: 'second' }));
+		await vi.waitFor(async () => {
+			const [waiting] = await resources.dataSource.query(`SELECT count(*) AS count FROM pg_stat_activity
+				WHERE datname = current_database() AND wait_event_type = 'Lock'
+				AND query LIKE '%FOR NO KEY UPDATE%'`);
+			expect(waiting.count).toBe(2);
+		});
+		expect(await repository.countBy({ userId: 'alice' })).toBe(1);
+		expect((await request('create', settings, tokens.bob)).status).toBe(200);
+		await runner.rollbackTransaction();
+
+		const responses = await Promise.all(pending);
+		expect(responses.map(response => response.status).sort()).toEqual([200, 400]);
+		const winner = await responses.find(response => response.ok)!.json();
+		const denied = await responses.find(response => !response.ok)!.json();
+		expect(denied.error.code).toBe('TOO_MANY_WEBHOOKS');
+		expect(await repository.countBy({ userId: 'alice' })).toBe(2);
+		const events = await observePublications('serializedCreate');
+		expect(events.filter(event => 'userId' in event.body && event.body.userId === 'alice')).toEqual([{ type: 'webhookCreated', body: winner }]);
+	} finally {
+		if (runner.isTransactionActive) {
+			await runner.rollbackTransaction();
+		}
+		await Promise.allSettled(pending);
+		await runner.release();
+	}
+});
+
+test('rejected COMMIT rolls back creation before publishing a settings event', async () => {
+	const repository = await resetRows();
+	await resources.dataSource.getRepository(MiMeta).update('singleton', { policies: {} });
+	await resources.dataSource.query(`CREATE FUNCTION reject_webhook_commit() RETURNS trigger AS $$
+		BEGIN RAISE EXCEPTION 'webhook fixture rejected at commit'; END;
+	$$ LANGUAGE plpgsql`);
+	await resources.dataSource.query(`CREATE CONSTRAINT TRIGGER reject_webhook_commit AFTER INSERT ON webhook
+		DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_webhook_commit()`);
+	try {
+		const response = await request('create', settings);
+		expect(response.status).toBe(500);
+		expect((await response.json()).error.code).toBe('INTERNAL_ERROR');
+		expect(await repository.countBy({ userId: 'alice' })).toBe(1);
+		expect(await observePublications('failedCommit')).toEqual([]);
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER reject_webhook_commit ON webhook');
+		await resources.dataSource.query('DROP FUNCTION reject_webhook_commit()');
+	}
+});

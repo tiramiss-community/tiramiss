@@ -1,0 +1,437 @@
+{
+  "baseRevision": "685ba7e934268160007763e263598950e1e22217",
+  "purpose": "Preserve the measured user webhook settings and internal event inputs across the cache and quota review fixes.",
+  "files": {
+    "docs/superpowers/compatibility/user-webhook/README.md": {
+      "currentSha256": "623e30670d072ee0b73677506ab8a9a619f0289bcc3888e4839f45b9ba0a50e1",
+      "previousSha256": "396eaf693700ae3f9525f1a9a0f784fe8913d22a33e13f3b6497548a1832de91",
+      "patches": [
+        {
+          "offset": 1169,
+          "insert": "固定本家のフック設定は初回取得時に active 行を読み、その後は host channel の `internal` envelope にある `webhookCreated` / `webhookUpdated` / `webhookDeleted` の全行で更新する。接続が続いている間のDBだけの変更は反映されない。新実装の設定通知と再取得の条件は [#735 のレビュー対応](management/README.md#735-のレビュー対応) を参照。queue は URL・secret・payload・eventId・時刻を投入時に保持し、後の無効化や削除は既存ジョブを取り消さない。secret は JSON body ではなく `X-Misskey-Hook-Secret` ヘッダーで送信し HMAC は使わない。attempts 4、HTTP backoff、成功7日/30件・失敗7日/100件、worker 64並行・毎秒64件、標準HTTP timeout 5秒。4xx（429除く）は停止、それ以外と通信失敗は通常再試行する。\n",
+          "previous": "フック設定は初回取得時に active 行を読み、その後は host channel の `internal` envelope にある `webhookCreated` / `webhookUpdated` / `webhookDeleted` の全行で更新する。接続が続いている間のDBだけの変更は反映されない。#197 は保存後に同じ通知を発行し、この契約を再利用する。queue は URL・secret・payload・eventId・時刻を投入時に保持し、後の無効化や削除は既存ジョブを取り消さない。secret は JSON body ではなく `X-Misskey-Hook-Secret` ヘッダーで送信し HMAC は使わない。attempts 4、HTTP backoff、成功7日/30件・失敗7日/100件、worker 64並行・毎秒64件、標準HTTP timeout 5秒。4xx（429除く）は停止、それ以外と通信失敗は通常再試行する。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/user-webhook/management/README.md": {
+      "currentSha256": "55e307373153659f1f2891578744513904b5043af6b5d2e57c940d63a4f395db",
+      "previousSha256": "773f7351162ba686679b38b16a6c53a3322841d99e9188dd1add252fe1228667",
+      "patches": [
+        {
+          "offset": 43,
+          "insert": "通常の HTTP 入口で `i/webhooks/create`・`delete`・`list`・`show`・`update` を提供する。read/write の `account` scope と本人所有を判定し、作成時は有効な Role の `webhookLimit` と無効な設定を含む本人の全行を比較する。設定は従来の `webhook` に保存する。\n",
+          "previous": "通常の HTTP 入口で `i/webhooks/create`・`delete`・`list`・`show`・`update` を提供する。read/write の `account` scope と本人所有を判定し、作成時は有効な Role の `webhookLimit` と無効な設定を含む本人の全行を比較する。件数確認と作成は固定本家と同様に独立している。設定は従来の `webhook` に保存する。\n"
+        },
+        {
+          "offset": 1204,
+          "insert": "",
+          "previous": "- 初回キャッシュ取得が作成通知に先行した場合、キャッシュ内の同一 ID を作成通知で置き換える。固定本家の追加動作では、この順序になると設定が重複する。\n"
+        },
+        {
+          "offset": 1439,
+          "insert": "\n## #735 のレビュー対応\n\n- 件数確認から作成までを利用者行の `FOR NO KEY UPDATE` と `READ COMMITTED` トランザクションで直列化する。待機後の件数取得は先の作成のコミットを参照し、公開通知はコミット成功後に開始する。固定本家は件数確認と作成を独立して行う。\n- 設定通知で active 一覧を無効化し、次の投入時にプライマリから再取得する。固定本家は通知の行をキャッシュに直接適用する。無効化後に到着した以前の読み取り結果は破棄する。新実装のキャッシュは取得開始から最大30秒間再利用し、購読が未確立の間は取得結果を保持しない。通知を受け取れなかった場合も TTL 到達後の投入で再取得する。\n- 実 PostgreSQL の行ロックで同時作成を待たせ、同じ利用者の最後の枠を一方だけが確保し、別の利用者が作成できることを確認する。遅延制約のコミット拒否で保存と通知が残らないことも確認する。実 PostgreSQL・Redis で通知逆順、TTL、削除後の遅着通知を検証し、旧ジョブの実配送を回帰確認する。\n",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/user-webhook-http.ts": {
+      "currentSha256": "823340c22f8b4e109023ec82e9041e9cce7fed8af738f9f02a0ef2ea8b0570d9",
+      "previousSha256": "2457999bf26e077bdab27c78b09f98faff76ec3cf65a0e7e6d6219ff7e16bb27",
+      "patches": [
+        {
+          "offset": 1077,
+          "insert": "\tconst store = createUserWebhookStore(resources.dataSource, async (transaction, userId) => {\n\t\tconst facts = await readRoleAuthorizationFacts(transaction, userId, ids.createdAtFromId);\n\t\tconst roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());\n\t\treturn evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).webhookLimit;\n\t});\n",
+          "previous": ""
+        },
+        {
+          "offset": 1543,
+          "insert": "\t\t...store,\n",
+          "previous": "\t\t...createUserWebhookStore(manager),\n"
+        },
+        {
+          "offset": 1593,
+          "insert": "",
+          "previous": "\t\tasync readLimit(userId) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\t\tconst roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());\n\t\t\treturn evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).webhookLimit;\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-webhook/public.ts": {
+      "currentSha256": "0a076aa491a72bd0cbd823241793df5134c42c94b0de95fc0aaaeb4e831a3a73",
+      "previousSha256": "49b11ba4a3297a5a36a9ab1d41719b2a76ce3cc71ca0c1f0b4183166be1874ef",
+      "patches": [
+        {
+          "offset": 175,
+          "insert": "import type { TransactionRunner } from '../../application/transaction.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 876,
+          "insert": "export interface UserWebhookCreation {\n\tlockOwner(userId: string): Promise<void>;\n\tcount(userId: string): Promise<number>;\n\treadLimit(userId: string): Promise<number>;\n\tinsert(row: CreatedWebhook): Promise<UserWebhook>;\n}\n\n",
+          "previous": ""
+        },
+        {
+          "offset": 1181,
+          "insert": "\tcreate: TransactionRunner<UserWebhookCreation>;\n",
+          "previous": "\tcount(userId: string): Promise<number>;\n"
+        },
+        {
+          "offset": 1341,
+          "insert": "",
+          "previous": "\tinsert(row: CreatedWebhook): Promise<UserWebhook>;\n"
+        },
+        {
+          "offset": 3283,
+          "insert": "",
+          "previous": "\treadLimit(userId: string): Promise<number>;\n"
+        },
+        {
+          "offset": 3768,
+          "insert": "\t\t\t\t\tconst row = await ports.create.run(async store => {\n\t\t\t\t\t\tawait store.lockOwner(userId);\n\t\t\t\t\t\tif (await store.count(userId) >= await store.readLimit(userId)) {\n\t\t\t\t\t\t\tthrow new UserWebhookError('TOO_MANY_WEBHOOKS', '87a9bb19-111e-4e37-81d3-a3e7426453b0', 'You cannot create webhook any more.');\n\t\t\t\t\t\t}\n\t\t\t\t\t\treturn store.insert({ id: ports.newId(), userId, name, url, secret, on });\n\t\t\t\t\t});\n",
+          "previous": "\t\t\t\t\tif (await ports.count(userId) >= await ports.readLimit(userId)) {\n\t\t\t\t\t\tthrow new UserWebhookError('TOO_MANY_WEBHOOKS', '87a9bb19-111e-4e37-81d3-a3e7426453b0', 'You cannot create webhook any more.');\n\t\t\t\t\t}\n\t\t\t\t\tconst row = await ports.insert({ id: ports.newId(), userId, name, url, secret, on });\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "currentSha256": "fe205e24fdd05dd0b087cb75f981b951f82f74a5f9796ed6318121ca3b11a05f",
+      "previousSha256": "aba074eaa83df3e207b4cfb550bb9832064d87a995ef273deb0f8aba86c64ce8",
+      "patches": [
+        {
+          "offset": 1831,
+          "insert": "import { MiInstance, MiWebhook } from 'backend-upstream/entities';\n",
+          "previous": "import { MiInstance } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 16880,
+          "insert": "\t\tconst webhooks = await openUserWebhooks({\n\t\t\tevents: internalEvents, redis: config.redisForPubsub, url: config.url,\n\t\t\treadActive: () => readFromPrimary(dataSource, manager => manager.getRepository(MiWebhook).findBy({ active: true })),\n\t\t\ttimeoutMs: config.processes.startupTimeoutMs, enqueue: jobs.enqueueWebhook, registerCleanup: cleanup => scope.defer(cleanup),\n\t\t});\n",
+          "previous": "\t\tconst webhooks = await openUserWebhooks({ events: internalEvents, manager: dataSource.manager, redis: config.redisForPubsub, url: config.url, timeoutMs: config.processes.startupTimeoutMs, enqueue: jobs.enqueueWebhook, registerCleanup: cleanup => scope.defer(cleanup) });\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/transaction-runner.ts": {
+      "currentSha256": "24bb674adcb5c7bdd48e35ba1e412c25be45ef6a40348be2ac19668224a0922d",
+      "previousSha256": "c04c5bfd4ac47e5ee8f87fe0f5d812a6c753be36cca11af55ef5eb9f30579050",
+      "patches": [
+        {
+          "offset": 444,
+          "insert": "\tisolation?: Parameters<DataSource['transaction']>[0],\n",
+          "previous": ""
+        },
+        {
+          "offset": 637,
+          "insert": "\treturn { run<T>(work: (scope: Scope) => Promise<T>) {\n\t\tconst invoke = async (manager: EntityManager) => {\n\t\t\tlet active = true;\n\t\t\tconst lifetime: TransactionLifetime = {\n\t\t\t\tassertActive: () => {\n\t\t\t\t\tif (!active) {\n\t\t\t\t\t\tthrow new Error('The transaction has ended');\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t};\n\t\t\ttry {\n\t\t\t\treturn await work(bind(manager, lifetime));\n\t\t\t} finally {\n\t\t\t\tactive = false;\n\t\t\t}\n",
+          "previous": "\treturn { run: (work) => source.transaction(async (manager) => {\n\t\tlet active = true;\n\t\tconst lifetime: TransactionLifetime = {\n\t\t\tassertActive: () => {\n\t\t\t\tif (!active) {\n\t\t\t\t\tthrow new Error('The transaction has ended');\n\t\t\t\t}\n\t\t\t},\n"
+        },
+        {
+          "offset": 1030,
+          "insert": "\t\treturn isolation === undefined ? source.transaction(invoke) : source.transaction(isolation, invoke);\n\t} };\n",
+          "previous": "\t\ttry {\n\t\t\treturn await work(bind(manager, lifetime));\n\t\t} finally {\n\t\t\tactive = false;\n\t\t}\n\t}) };\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/user-webhook-management.ts": {
+      "currentSha256": "1a46d78161803caf49864530caecb5b63058b7ea8016b150ee05fa7e3a305d3b",
+      "previousSha256": "2ef2687fdb44ca092503d83abf8203903c5fd299cb306b8daf5532cd3e13999e",
+      "patches": [
+        {
+          "offset": 167,
+          "insert": "import { createTransactionRunner } from './transaction-runner.js';\nimport type { DataSource, EntityManager } from 'typeorm';\nimport type { UserWebhook, UserWebhookCreation, UserWebhookStore } from '../../modules/user-webhook/public.js';\n",
+          "previous": "import type { EntityManager } from 'typeorm';\nimport type { UserWebhook, UserWebhookStore } from '../../modules/user-webhook/public.js';\n"
+        },
+        {
+          "offset": 405,
+          "insert": "export function createUserWebhookStore(source: DataSource, readLimit: (manager: EntityManager, userId: string) => Promise<number>): UserWebhookStore {\n\tconst { manager } = source;\n",
+          "previous": "export function createUserWebhookStore(manager: EntityManager): UserWebhookStore {\n"
+        },
+        {
+          "offset": 835,
+          "insert": "\t\tcreate: createTransactionRunner<UserWebhookCreation>(source, (transaction, { assertActive }) => {\n\t\t\tconst rows = transaction.getRepository(MiWebhook);\n\t\t\treturn {\n\t\t\t\tasync lockOwner(userId) {\n\t\t\t\t\tassertActive();\n\t\t\t\t\t// This lock serializes creators and remains compatible with FK checks on the owner.\n\t\t\t\t\tawait transaction.getRepository(MiUser).createQueryBuilder('owner').select('owner.id')\n\t\t\t\t\t\t.where({ id: userId }).setLock('for_no_key_update').getOneOrFail();\n\t\t\t\t},\n\t\t\t\tcount(userId) {\n\t\t\t\t\tassertActive();\n\t\t\t\t\treturn rows.countBy({ userId });\n\t\t\t\t},\n\t\t\t\treadLimit(userId) {\n\t\t\t\t\tassertActive();\n\t\t\t\t\treturn readLimit(transaction, userId);\n\t\t\t\t},\n\t\t\t\tasync insert(row) {\n\t\t\t\t\tassertActive();\n\t\t\t\t\tconst inserted = await rows.createQueryBuilder().insert().values(row).returning('*').execute();\n\t\t\t\t\treturn (inserted.raw as UserWebhook[])[0];\n\t\t\t\t},\n\t\t\t};\n\t\t// A waiter must see the previous creator's committed insert after acquiring the owner lock.\n\t\t}, 'READ COMMITTED'),\n",
+          "previous": "\t\tcount: userId => webhooks.countBy({ userId }),\n"
+        },
+        {
+          "offset": 1930,
+          "insert": "",
+          "previous": "\t\tasync insert(row) {\n\t\t\tconst inserted = await webhooks.createQueryBuilder().insert().values(row).returning('*').execute();\n\t\t\treturn (inserted.raw as UserWebhook[])[0];\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/user-webhooks.ts": {
+      "currentSha256": "18887bf7fdb5be926465ef2c9f8810e9c82af9681f7419730b90e6ba0d477f38",
+      "previousSha256": "85edcd84e33f0b820e7345d5e6434700cdc6d21792e193a605aaf8c6facfd538",
+      "patches": [
+        {
+          "offset": 222,
+          "insert": "",
+          "previous": "import { MiWebhook } from 'backend-upstream/entities';\nimport type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 366,
+          "insert": "type Hook = UserWebhookTarget & { on: string[] };\nconst activeListTtlMs = 30_000;\nconst changes = new Set(['webhookCreated', 'webhookUpdated', 'webhookDeleted']);\n",
+          "previous": "type Hook = UserWebhookTarget & { active: boolean; on: string[] };\n"
+        },
+        {
+          "offset": 530,
+          "insert": "",
+          "previous": "/** 本家 UserWebhookService の遅延取得キャッシュと internal イベント。 */\n"
+        },
+        {
+          "offset": 606,
+          "insert": "\treadActive(): Promise<Hook[]>;\n\tredis: RedisConfig; url: string; timeoutMs: number;\n",
+          "previous": "\tmanager: EntityManager; redis: RedisConfig; url: string; timeoutMs: number;\n"
+        },
+        {
+          "offset": 766,
+          "insert": "\tclock?: () => number;\n",
+          "previous": ""
+        },
+        {
+          "offset": 849,
+          "insert": "\tconst clock = options.clock ?? (() => performance.now());\n",
+          "previous": ""
+        },
+        {
+          "offset": 929,
+          "insert": "\tlet cached: { rows: Hook[]; expiresAt: number } | undefined;\n",
+          "previous": "\tlet hooks: Hook[] = [];\n\tlet fetched = false;\n"
+        },
+        {
+          "offset": 1137,
+          "insert": "\n\tfunction invalidate() {\n\t\tgeneration++;\n\t\tcached = undefined;\n\t}\n\n",
+          "previous": ""
+        },
+        {
+          "offset": 1245,
+          "insert": "",
+          "previous": "\t\tgeneration++;\n"
+        },
+        {
+          "offset": 1261,
+          "insert": "\t\tinvalidate();\n",
+          "previous": "\t\thooks = [];\n\t\tfetched = false;\n"
+        },
+        {
+          "offset": 1666,
+          "insert": "\t\tunregister = receiver.register({\n\t\t\tonReady: invalidate,\n\t\t\tonLost: invalidate,\n\t\t\tonInternal(event) {\n\t\t\t\tif (changes.has(event.type) && typeof event.body.id === 'string') {\n\t\t\t\t\tinvalidate();\n\t\t\t\t}\n\t\t\t},\n\t\t});\n\t}\n\n\tfunction fresh(at: number) {\n\t\treturn receiver.available() && cached && at < cached.expiresAt ? cached.rows : undefined;\n\t}\n\n\tasync function enqueue(userId: string, event: UserWebhookEvent): Promise<void> {\n\t\tconst dispatch = (rows: Hook[]) => Promise.all(rows.filter(hook => hook.userId === userId && hook.on.includes(event.type)).map(hook => options.enqueue(hook, event)));\n\t\twhile (!closed) {\n\t\t\tconst startedAt = clock();\n\t\t\tconst hit = fresh(startedAt);\n\t\t\tif (hit) {\n\t\t\t\tawait dispatch(hit);\n",
+          "previous": "\t\tunregister = receiver.register({ onReady: () => {\n\t\t\t// 切断中に登録した場合、初回readyまでに取得した一覧も古くなり得る。\n\t\t\tgeneration++;\n\t\t\thooks = [];\n\t\t\tfetched = false;\n\t\t}, onInternal: event => {\n\t\t\tconst { body } = event;\n\t\t\tif (typeof body.id !== 'string') {\n"
+        },
+        {
+          "offset": 2400,
+          "insert": "\t\t\tcached = undefined;\n\t\t\tconst readGeneration = generation;\n\t\t\t// Measure the TTL from query start so a slow read cannot extend the stale window.\n\t\t\tconst expiresAt = startedAt + activeListTtlMs;\n\t\t\tconst rows = await options.readActive();\n\t\t\tif (closed || readGeneration !== generation) {\n\t\t\t\tcontinue;\n",
+          "previous": "\t\t\tif (event.type !== 'webhookDeleted' && (typeof body.active !== 'boolean'\n\t\t\t|| typeof body.userId !== 'string' || typeof body.url !== 'string' || typeof body.secret !== 'string'\n\t\t\t|| !Array.isArray(body.on) || !body.on.every(value => typeof value === 'string'))) {\n\t\t\t\treturn;\n"
+        },
+        {
+          "offset": 2710,
+          "insert": "\t\t\tconst completedAt = clock();\n\t\t\tconst current = fresh(completedAt);\n\t\t\tif (!current && receiver.available() && completedAt < expiresAt) {\n\t\t\t\tcached = { rows, expiresAt };\n",
+          "previous": "\t\t\tconst hook = body as unknown as Hook;\n\t\t\tswitch (event.type) {\n\t\t\t\t// A lazy DB read can already include the row when its creation event arrives.\n\t\t\t\tcase 'webhookCreated':\n\t\t\t\tcase 'webhookUpdated': {\n\t\t\t\t\tgeneration++;\n\t\t\t\t\tconst index = hooks.findIndex(hook => hook.id === body.id);\n\t\t\t\t\tif (!hook.active) {\n\t\t\t\t\t\thooks = hooks.filter(hook => hook.id !== body.id);\n\t\t\t\t\t} else if (index < 0) {\n\t\t\t\t\t\thooks.push(hook);\n\t\t\t\t\t} else {\n\t\t\t\t\t\thooks[index] = hook;\n\t\t\t\t\t}\n\t\t\t\t\tbreak;\n\t\t\t\t}\n\t\t\t\tcase 'webhookDeleted':\n\t\t\t\t\tgeneration++;\n\t\t\t\t\thooks = hooks.filter(hook => hook.id !== body.id);\n\t\t\t\t\tbreak;\n"
+        },
+        {
+          "offset": 2890,
+          "insert": "\t\t\tawait dispatch(current ?? rows);\n\t\t\treturn;\n\t\t}\n\t\tthrow new Error('User webhook cache is closed');\n",
+          "previous": "\t\t} });\n"
+        },
+        {
+          "offset": 2996,
+          "insert": "\treturn { enqueue, close };\n",
+          "previous": "\treturn {\n\t\tasync enqueue(userId: string, event: UserWebhookEvent) {\n\t\t\tif (closed) {\n\t\t\t\tthrow new Error('User webhook cache is closed');\n\t\t\t}\n\t\t\twhile (!fetched) {\n\t\t\t\tconst readGeneration = generation;\n\t\t\t\tconst active = await options.manager.getRepository(MiWebhook).findBy({ active: true });\n\t\t\t\tif (closed) {\n\t\t\t\t\tthrow new Error('User webhook cache is closed');\n\t\t\t\t}\n\t\t\t\tif (readGeneration !== generation) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\thooks = active;\n\t\t\t\tfetched = true;\n\t\t\t}\n\t\t\tawait Promise.all(hooks.filter(hook => hook.userId === userId && hook.on.includes(event.type)).map(hook => options.enqueue(hook, event)));\n\t\t},\n\t\tclose,\n\t};\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/internal-events.test.ts": {
+      "currentSha256": "55026def1c450533e2bb91f414743718a699440655e3cd02ea9f9c6de3daa046",
+      "previousSha256": "d90eba709eae8acea474474a2ff2bfb6b7daa7aa545ee82729428a39ac8e9eda",
+      "patches": [
+        {
+          "offset": 669,
+          "insert": "",
+          "previous": "import type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 2692,
+          "insert": "\tlet rows = [hook];\n\tconst hooks = await openUserWebhooks({ events: f.events, readActive: async () => rows, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events: f.events, manager: { getRepository: () => ({ findBy: async () => [hook] }) } as unknown as EntityManager, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {\n"
+        },
+        {
+          "offset": 3870,
+          "insert": "\trows = [{ ...hook, secret: 'second' }];\n\tawait f.publish('webhookUpdated', { id: hook.id });\n",
+          "previous": "\tawait f.publish('webhookUpdated', { ...hook, secret: 'second' });\n"
+        },
+        {
+          "offset": 5612,
+          "insert": "\tconst hooks = await openUserWebhooks({ events: f.events, readActive: async () => rows, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events: f.events, manager: { getRepository: () => ({ findBy: async () => rows }) } as unknown as EntityManager, redis: f.config.redis, url: f.config.url, timeoutMs: 1000, enqueue: async value => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-webhook-management.test.ts": {
+      "currentSha256": "c746af27b74ef56b2fbcdf89044a655d85829d06d6536302b3360181896bb990",
+      "previousSha256": "6cfdbe17bfa8c70950718bbbe3cc08281a5891740f02f89f6b49fd8432bc143f",
+      "patches": [
+        {
+          "offset": 9887,
+          "insert": "\ntest('concurrent creates serialize the last slot for one owner without blocking another owner', async () => {\n\tconst repository = await resetRows();\n\tawait resources.dataSource.getRepository(MiMeta).update('singleton', { policies: { webhookLimit: 2 } as never });\n\tconst runner = resources.dataSource.createQueryRunner();\n\tawait runner.connect();\n\tawait runner.startTransaction();\n\tconst pending: Promise<Response>[] = [];\n\ttry {\n\t\tawait runner.query('SELECT id FROM \"user\" WHERE id = $1 FOR NO KEY UPDATE', ['alice']);\n\t\tpending.push(request('create', { ...settings, name: 'first' }), request('create', { ...settings, name: 'second' }));\n\t\tawait vi.waitFor(async () => {\n\t\t\tconst [waiting] = await resources.dataSource.query(`SELECT count(*) AS count FROM pg_stat_activity\n\t\t\t\tWHERE datname = current_database() AND wait_event_type = 'Lock'\n\t\t\t\tAND query LIKE '%FOR NO KEY UPDATE%'`);\n\t\t\texpect(waiting.count).toBe(2);\n\t\t});\n\t\texpect(await repository.countBy({ userId: 'alice' })).toBe(1);\n\t\texpect((await request('create', settings, tokens.bob)).status).toBe(200);\n\t\tawait runner.rollbackTransaction();\n\n\t\tconst responses = await Promise.all(pending);\n\t\texpect(responses.map(response => response.status).sort()).toEqual([200, 400]);\n\t\tconst winner = await responses.find(response => response.ok)!.json();\n\t\tconst denied = await responses.find(response => !response.ok)!.json();\n\t\texpect(denied.error.code).toBe('TOO_MANY_WEBHOOKS');\n\t\texpect(await repository.countBy({ userId: 'alice' })).toBe(2);\n\t\tconst events = await observePublications('serializedCreate');\n\t\texpect(events.filter(event => 'userId' in event.body && event.body.userId === 'alice')).toEqual([{ type: 'webhookCreated', body: winner }]);\n\t} finally {\n\t\tif (runner.isTransactionActive) {\n\t\t\tawait runner.rollbackTransaction();\n\t\t}\n\t\tawait Promise.allSettled(pending);\n\t\tawait runner.release();\n\t}\n});\n\ntest('rejected COMMIT rolls back creation before publishing a settings event', async () => {\n\tconst repository = await resetRows();\n\tawait resources.dataSource.getRepository(MiMeta).update('singleton', { policies: {} });\n\tawait resources.dataSource.query(`CREATE FUNCTION reject_webhook_commit() RETURNS trigger AS $$\n\t\tBEGIN RAISE EXCEPTION 'webhook fixture rejected at commit'; END;\n\t$$ LANGUAGE plpgsql`);\n\tawait resources.dataSource.query(`CREATE CONSTRAINT TRIGGER reject_webhook_commit AFTER INSERT ON webhook\n\t\tDEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_webhook_commit()`);\n\ttry {\n\t\tconst response = await request('create', settings);\n\t\texpect(response.status).toBe(500);\n\t\texpect((await response.json()).error.code).toBe('INTERNAL_ERROR');\n\t\texpect(await repository.countBy({ userId: 'alice' })).toBe(1);\n\t\texpect(await observePublications('failedCommit')).toEqual([]);\n\t} finally {\n\t\tawait resources.dataSource.query('DROP TRIGGER reject_webhook_commit ON webhook');\n\t\tawait resources.dataSource.query('DROP FUNCTION reject_webhook_commit()');\n\t}\n});\n",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-webhook.test.ts": {
+      "currentSha256": "1dba66dc21f2477814ee57ef046c7bd96c44c8ce08045161d30daf1c86f01703",
+      "previousSha256": "95f5ba00f76bb65a4db78b54356358ac86eaf8beee6e795cb2a505743260f7e6",
+      "patches": [
+        {
+          "offset": 956,
+          "insert": "import { readFromPrimary } from '../../src/platform/database/primary-read.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 1867,
+          "insert": "const readActive = () => readFromPrimary(source, manager => manager.getRepository(MiWebhook).findBy({ active: true }));\n",
+          "previous": ""
+        },
+        {
+          "offset": 3542,
+          "insert": "\tconst hooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });\n"
+        },
+        {
+          "offset": 7435,
+          "insert": "\t\thooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });\n",
+          "previous": "\t\thooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });\n"
+        },
+        {
+          "offset": 11686,
+          "insert": "test('reverse settings notifications reload PostgreSQL and missed notifications expire after 30 seconds', async () => {\n\tconst repo = source.getRepository(MiWebhook);\n\tconst id = 'cache-hook';\n\tawait repo.insert({ id, userId: 'owner', name: 'cache', active: true, on: ['note'], url, secret: 'old' });\n",
+          "previous": "test('while connected, the lazy hook cache changes only after internal update and delete messages', async () => {\n\tawait source.getRepository(MiWebhook).insert({ id: 'cache-hook', userId: 'owner', name: 'cache', active: true, on: ['note'], url, secret: 'old' });\n"
+        },
+        {
+          "offset": 12019,
+          "insert": "\tconst read = vi.fn(readActive);\n\tlet now = 0;\n\tconst hooks = await openUserWebhooks({ readActive: read, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, clock: () => now, enqueue: async hook => {\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {\n"
+        },
+        {
+          "offset": 12518,
+          "insert": "\tconst next = async () => {\n\t\tobserved.length = 0;\n\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\treturn observed;\n\t};\n\tconst afterNotification = async (secret: string[]) => {\n\t\tconst calls = read.mock.calls.length;\n\t\tawait vi.waitFor(async () => {\n\t\t\texpect(await next()).toEqual(secret);\n\t\t\texpect(read.mock.calls.length).toBeGreaterThan(calls);\n\t\t});\n\t};\n\n",
+          "previous": ""
+        },
+        {
+          "offset": 12912,
+          "insert": "\t\texpect(await next()).toEqual(['old']);\n\t\tawait repo.update({ id }, { url: `${url}/a`, secret: 'a' });\n\t\tconst first = await repo.findOneByOrFail({ id });\n\t\tawait repo.update({ id }, { url: `${url}/b`, secret: 'b' });\n\t\tconst second = await repo.findOneByOrFail({ id });\n\t\tawait publish('webhookUpdated', second);\n\t\tawait afterNotification(['b']);\n\t\tawait publish('webhookUpdated', first);\n\t\tawait afterNotification(['b']);\n\n\t\tawait repo.update({ id }, { active: false });\n\t\tnow = 29_999;\n\t\texpect(await next()).toEqual(['b']);\n\t\tnow = 30_000;\n\t\texpect(await next()).toEqual([]);\n\n\t\tawait repo.delete({ id });\n\t\tawait publish('webhookDeleted', second);\n\t\tawait afterNotification([]);\n\t\tawait publish('webhookCreated', first);\n\t\tawait afterNotification([]);\n",
+          "previous": "\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\tconst before = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });\n\t\tawait publish('webhookCreated', { ...before, secret: 'created-after-read' });\n\t\tawait vi.waitFor(async () => {\n\t\t\tobserved.length = 0;\n\t\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\t\texpect(observed).toEqual(['created-after-read']);\n\t\t});\n\t\tawait hooks.enqueue('other', { type: 'note', content: { note: {} } });\n\t\tawait hooks.enqueue('owner', { type: 'reply', content: { note: {} } });\n\t\tawait source.getRepository(MiWebhook).update({ id: 'cache-hook' }, { active: false, secret: 'new' });\n\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\texpect(observed).toEqual(['created-after-read', 'created-after-read']);\n\t\tconst row = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });\n\t\tawait publish('webhookUpdated', row);\n\t\tawait vi.waitFor(async () => {\n\t\t\tobserved.length = 0;\n\t\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\t\texpect(observed).toEqual([]);\n\t\t});\n\t\tawait publish('webhookUpdated', { ...row, active: true });\n\t\tawait vi.waitFor(async () => {\n\t\t\tobserved.length = 0;\n\t\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\t\texpect(observed).toEqual(['new']);\n\t\t});\n\t\tawait publish('webhookDeleted', row);\n\t\tawait vi.waitFor(async () => {\n\t\t\tobserved.length = 0;\n\t\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\t\texpect(observed).toEqual([]);\n\t\t});\n\t\tawait publish('webhookCreated', { ...row, active: true, secret: 'created' });\n\t\tawait vi.waitFor(async () => {\n\t\t\tobserved.length = 0;\n\t\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } });\n\t\t\texpect(observed).toEqual(['created']);\n\t\t});\n"
+        },
+        {
+          "offset": 13683,
+          "insert": "\t\tawait hooks.close();\n\t\tpublisher.disconnect();\n",
+          "previous": "\t\tawait hooks.close(); publisher.disconnect();\n"
+        },
+        {
+          "offset": 14329,
+          "insert": "\tconst hooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/internal-event-consumers.test.ts": {
+      "currentSha256": "11f10e9bba75f8309fdf24494110e1561ec95d5d5df3084b9eb0e768fadfd215",
+      "previousSha256": "29773da6aa82b376803e9b59cd068a549967b4277f6f04ca06a831a4f2f5c315",
+      "patches": [
+        {
+          "offset": 619,
+          "insert": "",
+          "previous": "import type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 4071,
+          "insert": "\tconst webhooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n",
+          "previous": "\tconst webhooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n"
+        },
+        {
+          "offset": 5465,
+          "insert": "\tconst hooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n"
+        },
+        {
+          "offset": 7726,
+          "insert": "\tconst hooks = await openUserWebhooks({ events: t.events, readActive: async () => rows, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy: async () => rows }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n"
+        },
+        {
+          "offset": 8451,
+          "insert": "\tconst hooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/internal-event-source.test.ts": {
+      "currentSha256": "515f7dbda75602d5b2cde71635104d12f4fe67e933e9ebd28818cebeca4176b7",
+      "previousSha256": "8227a153937d6835faa7e338915b0ab60a7e77bbe001cb5213a252ea09fa9bb7",
+      "patches": [
+        {
+          "offset": 538,
+          "insert": "",
+          "previous": "import type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 1705,
+          "insert": "\tlet activeRows: Awaited<ReturnType<Parameters<typeof openUserWebhooks>[0]['readActive']>> = [];\n\tconst hooks = await openUserWebhooks({ events, readActive: async () => activeRows, redis, url: 'https://source.test:444', timeoutMs: 1000, enqueue: async hook => {\n",
+          "previous": "\tconst hooks = await openUserWebhooks({ events, manager: { getRepository: () => ({ findBy: async () => [] }) } as unknown as EntityManager, redis, url: 'https://source.test:444', timeoutMs: 1000, enqueue: async hook => {\n"
+        },
+        {
+          "offset": 2794,
+          "insert": "\t\t\tconst { type, body } = row.envelope.payload.message;\n\t\t\t// The publishing side has already made this change in PostgreSQL.\n\t\t\tif (type === 'webhookCreated' || type === 'webhookUpdated') {\n\t\t\t\tactiveRows = body.active ? [body] : [];\n\t\t\t} else if (type === 'webhookDeleted') {\n\t\t\t\tactiveRows = [];\n\t\t\t}\n",
+          "previous": ""
+        },
+        {
+          "offset": 3135,
+          "insert": "\t\t\t\tawait handler.onInternal?.({ type, body });\n",
+          "previous": "\t\t\t\tawait handler.onInternal?.(row.envelope.payload.message);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/user-webhooks-reconnect.test.ts": {
+      "currentSha256": "7037c707130b056a5a384079cedc10793fbf25f95436f43e7d7455f8f19185fc",
+      "previousSha256": "07e60a4536dd08af50d2ec72b21124a6bd71f1676575810292fcec17c3491edc",
+      "patches": [
+        {
+          "offset": 283,
+          "insert": "",
+          "previous": "import type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 1093,
+          "insert": "async function open(findBy: () => Promise<typeof hook[]>) {\n",
+          "previous": "async function open(findBy: ReturnType<typeof vi.fn>) {\n"
+        },
+        {
+          "offset": 1193,
+          "insert": "\tconst hooks = await openUserWebhooks({ readActive: findBy, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 100, enqueue });\n",
+          "previous": "\tconst manager = { getRepository: () => ({ findBy }) } as unknown as EntityManager;\n\tconst hooks = await openUserWebhooks({ manager, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 100, enqueue });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/user-webhooks-startup.test.ts": {
+      "currentSha256": "09c038b72aa719be49c6d75618165461565a543d8e9f1710665a3ba9c5c13b14",
+      "previousSha256": "14620b2f0b2d750335b91102e766fd0c98f9638ba3e29aa707aa66f3e7158872",
+      "patches": [
+        {
+          "offset": 243,
+          "insert": "",
+          "previous": "import type { EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 918,
+          "insert": "\tconst pending = openUserWebhooks({ readActive: async () => [], redis: testConfig().redis, url: 'https://example.test', timeoutMs: 10, enqueue: async () => {}, registerCleanup: value => {\n",
+          "previous": "\tconst pending = openUserWebhooks({ manager: {} as EntityManager, redis: testConfig().redis, url: 'https://example.test', timeoutMs: 10, enqueue: async () => {}, registerCleanup: value => {\n"
+        }
+      ]
+    },
+    "scripts/user-webhook-management-contract.test.mjs": {
+      "currentSha256": "b2863f08b543d7ddf6473d2974a4ebf4555330a7f93a36d4d0891cb6a2f61500",
+      "previousSha256": "c833c9a22720b43473dc24eaa91dfbaea106c507c4a055cd0accf783326401b6",
+      "patches": [
+        {
+          "offset": 2133,
+          "insert": "\tfor (const record of ['user-webhook-management', 'user-webhook-management-review']) {\n\t\tconst { path } = JSON.parse(read(`scripts/compatibility-inputs/${record}.json`));\n\t\tconst { files } = JSON.parse(read(path));\n\t\tfor (const [input, binding] of Object.entries(files)) {\n\t\t\tconst current = read(input);\n\t\t\tassert.equal(hash(projectParallelInput(input, current, binding.currentSha256)), binding.currentSha256, input);\n\t\t\tassert.equal(hash(projectParallelInput(input, current, binding.previousSha256)), binding.previousSha256, input);\n\t\t}\n",
+          "previous": "\tconst { path } = JSON.parse(read('scripts/compatibility-inputs/user-webhook-management.json'));\n\tconst { files } = JSON.parse(read(path));\n\tfor (const [input, binding] of Object.entries(files)) {\n\t\tconst current = read(input);\n\t\tassert.equal(hash(projectParallelInput(input, current, binding.currentSha256)), binding.currentSha256, input);\n\t\tassert.equal(hash(projectParallelInput(input, current, binding.previousSha256)), binding.previousSha256, input);\n"
+        }
+      ]
+    }
+  }
+}

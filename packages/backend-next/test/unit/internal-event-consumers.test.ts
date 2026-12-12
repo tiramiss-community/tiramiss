@@ -10,7 +10,6 @@ import { deferred, role, assignment } from './role/fixtures.js';
 import type { AntennaDefinition } from '../../src/modules/note/public.js';
 import type { InternalEvents } from '../../src/platform/internal-events.js';
 import type { Redis } from 'ioredis';
-import type { EntityManager } from 'typeorm';
 
 function transport() {
 	const handlers = new Set<Parameters<InternalEvents['register']>[0]>();
@@ -91,7 +90,7 @@ test('all Role internal changes invalidate trusted DB materials and assignment t
 test('late webhook registration clears on its first raw ready before ACK, while antenna retains warm cache', async () => {
 	const t = transport(); const enqueue = vi.fn(async () => {});
 	const findBy = vi.fn().mockResolvedValueOnce([hook]).mockResolvedValue([]);
-	const webhooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
+	const webhooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	const antennas = await openNoteAntennas({ events: t.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {}, subscriberConfig: redis, url: 'https://host.test', timeoutMs: 100 });
 	try {
 		await webhooks.enqueue('owner', { type: 'note', content: { note: {} } }); await antennas.definitions();
@@ -109,7 +108,7 @@ test('late webhook registration clears on its first raw ready before ACK, while 
 test('webhook update during fetch discards old snapshot; antenna retains its intentional cold-fetch overwrite', async () => {
 	const t = transport(); const oldHooks = deferred<typeof hook[]>(); const enqueue = vi.fn(async () => {});
 	const findBy = vi.fn().mockReturnValueOnce(oldHooks.promise).mockResolvedValue([]);
-	const hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
+	const hooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	const oldAntennas = deferred<AntennaDefinition[]>();
 	const antennas = await openNoteAntennas({ events: t.events, reader: { active: () => oldAntennas.promise, followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {}, subscriberConfig: redis, url: 'https://host.test', timeoutMs: 100 });
 	try {
@@ -143,7 +142,7 @@ test('a webhook consumer registered during an outage clears its fetched hooks on
 	t.lost();
 	let rows = [hook];
 	const enqueue = vi.fn(async () => {});
-	const hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy: async () => rows }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
+	const hooks = await openUserWebhooks({ events: t.events, readActive: async () => rows, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	try {
 		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		rows = [];
@@ -161,7 +160,7 @@ test('the first raw ready also discards a fetch started by a consumer registered
 	const old = deferred<typeof hook[]>();
 	const findBy = vi.fn().mockReturnValueOnce(old.promise).mockResolvedValue([]);
 	const enqueue = vi.fn(async () => {});
-	const hooks = await openUserWebhooks({ events: t.events, manager: { getRepository: () => ({ findBy }) } as unknown as EntityManager, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
+	const hooks = await openUserWebhooks({ events: t.events, readActive: findBy, redis, url: 'https://host.test', timeoutMs: 100, enqueue });
 	try {
 		const pending = hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		await vi.waitFor(() => expect(findBy).toHaveBeenCalledTimes(1));

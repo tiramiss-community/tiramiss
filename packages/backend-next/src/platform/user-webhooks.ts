@@ -4,33 +4,38 @@
  */
 import { openInternalEvents } from './internal-events.js';
 import type { InternalEvents } from './internal-events.js';
-import { MiWebhook } from 'backend-upstream/entities';
-import type { EntityManager } from 'typeorm';
 import type { RedisConfig } from '../config/types.js';
 import type { UserWebhookEvent, UserWebhookTarget } from './job-queue/user-webhook.js';
 
-type Hook = UserWebhookTarget & { active: boolean; on: string[] };
+type Hook = UserWebhookTarget & { on: string[] };
+const activeListTtlMs = 30_000;
+const changes = new Set(['webhookCreated', 'webhookUpdated', 'webhookDeleted']);
 
-/** 本家 UserWebhookService の遅延取得キャッシュと internal イベント。 */
 export async function openUserWebhooks(options: {
 	events?: InternalEvents;
-	manager: EntityManager; redis: RedisConfig; url: string; timeoutMs: number;
+	readActive(): Promise<Hook[]>;
+	redis: RedisConfig; url: string; timeoutMs: number;
 	enqueue(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;
+	clock?: () => number;
 	registerCleanup?(cleanup: () => Promise<void>): void;
 }) {
+	const clock = options.clock ?? (() => performance.now());
 	let closed = false;
-	let hooks: Hook[] = [];
-	let fetched = false;
+	let cached: { rows: Hook[]; expiresAt: number } | undefined;
 	let generation = 0;
 	let closeTransport: (() => Promise<void>) | undefined;
 	let unregister = () => {};
 	let closing: Promise<void> | undefined;
+
+	function invalidate() {
+		generation++;
+		cached = undefined;
+	}
+
 	const close = () => {
 		closed = true;
-		generation++;
 		unregister();
-		hooks = [];
-		fetched = false;
+		invalidate();
 		closing ??= options.events ? Promise.resolve() : closeTransport?.() ?? Promise.resolve();
 		return closing;
 	};
@@ -39,64 +44,48 @@ export async function openUserWebhooks(options: {
 		closeTransport = close;
 	} });
 	if (!closed) {
-		unregister = receiver.register({ onReady: () => {
-			// 切断中に登録した場合、初回readyまでに取得した一覧も古くなり得る。
-			generation++;
-			hooks = [];
-			fetched = false;
-		}, onInternal: event => {
-			const { body } = event;
-			if (typeof body.id !== 'string') {
-				return;
-			}
-			if (event.type !== 'webhookDeleted' && (typeof body.active !== 'boolean'
-			|| typeof body.userId !== 'string' || typeof body.url !== 'string' || typeof body.secret !== 'string'
-			|| !Array.isArray(body.on) || !body.on.every(value => typeof value === 'string'))) {
-				return;
-			}
-			const hook = body as unknown as Hook;
-			switch (event.type) {
-				// A lazy DB read can already include the row when its creation event arrives.
-				case 'webhookCreated':
-				case 'webhookUpdated': {
-					generation++;
-					const index = hooks.findIndex(hook => hook.id === body.id);
-					if (!hook.active) {
-						hooks = hooks.filter(hook => hook.id !== body.id);
-					} else if (index < 0) {
-						hooks.push(hook);
-					} else {
-						hooks[index] = hook;
-					}
-					break;
+		unregister = receiver.register({
+			onReady: invalidate,
+			onLost: invalidate,
+			onInternal(event) {
+				if (changes.has(event.type) && typeof event.body.id === 'string') {
+					invalidate();
 				}
-				case 'webhookDeleted':
-					generation++;
-					hooks = hooks.filter(hook => hook.id !== body.id);
-					break;
-			}
-		} });
+			},
+		});
 	}
 
-	return {
-		async enqueue(userId: string, event: UserWebhookEvent) {
-			if (closed) {
-				throw new Error('User webhook cache is closed');
+	function fresh(at: number) {
+		return receiver.available() && cached && at < cached.expiresAt ? cached.rows : undefined;
+	}
+
+	async function enqueue(userId: string, event: UserWebhookEvent): Promise<void> {
+		const dispatch = (rows: Hook[]) => Promise.all(rows.filter(hook => hook.userId === userId && hook.on.includes(event.type)).map(hook => options.enqueue(hook, event)));
+		while (!closed) {
+			const startedAt = clock();
+			const hit = fresh(startedAt);
+			if (hit) {
+				await dispatch(hit);
+				return;
 			}
-			while (!fetched) {
-				const readGeneration = generation;
-				const active = await options.manager.getRepository(MiWebhook).findBy({ active: true });
-				if (closed) {
-					throw new Error('User webhook cache is closed');
-				}
-				if (readGeneration !== generation) {
-					continue;
-				}
-				hooks = active;
-				fetched = true;
+			cached = undefined;
+			const readGeneration = generation;
+			// Measure the TTL from query start so a slow read cannot extend the stale window.
+			const expiresAt = startedAt + activeListTtlMs;
+			const rows = await options.readActive();
+			if (closed || readGeneration !== generation) {
+				continue;
 			}
-			await Promise.all(hooks.filter(hook => hook.userId === userId && hook.on.includes(event.type)).map(hook => options.enqueue(hook, event)));
-		},
-		close,
-	};
+			const completedAt = clock();
+			const current = fresh(completedAt);
+			if (!current && receiver.available() && completedAt < expiresAt) {
+				cached = { rows, expiresAt };
+			}
+			await dispatch(current ?? rows);
+			return;
+		}
+		throw new Error('User webhook cache is closed');
+	}
+
+	return { enqueue, close };
 }

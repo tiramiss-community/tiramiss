@@ -12,21 +12,25 @@ export interface TransactionLifetime {
 export function createTransactionRunner<Scope>(
 	source: DataSource,
 	bind: (manager: EntityManager, lifetime: TransactionLifetime) => Scope,
+	isolation?: Parameters<DataSource['transaction']>[0],
 ): TransactionRunner<Scope> {
 	// COMMIT 時の通信断では成否を確定できないため、ここでは自動再試行しない。
-	return { run: (work) => source.transaction(async (manager) => {
-		let active = true;
-		const lifetime: TransactionLifetime = {
-			assertActive: () => {
-				if (!active) {
-					throw new Error('The transaction has ended');
-				}
-			},
+	return { run<T>(work: (scope: Scope) => Promise<T>) {
+		const invoke = async (manager: EntityManager) => {
+			let active = true;
+			const lifetime: TransactionLifetime = {
+				assertActive: () => {
+					if (!active) {
+						throw new Error('The transaction has ended');
+					}
+				},
+			};
+			try {
+				return await work(bind(manager, lifetime));
+			} finally {
+				active = false;
+			}
 		};
-		try {
-			return await work(bind(manager, lifetime));
-		} finally {
-			active = false;
-		}
-	}) };
+		return isolation === undefined ? source.transaction(invoke) : source.transaction(isolation, invoke);
+	} };
 }

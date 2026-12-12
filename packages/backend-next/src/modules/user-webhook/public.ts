@@ -4,6 +4,7 @@
  */
 
 import { compileInput, requireCredential } from '../access/public.js';
+import type { TransactionRunner } from '../../application/transaction.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 
 const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;
@@ -26,12 +27,18 @@ export interface UserWebhook extends Settings {
 type CreatedWebhook = Pick<UserWebhook, 'id' | 'userId' | 'name' | 'url' | 'secret' | 'on'>;
 type ChangedEvent = 'webhookCreated' | 'webhookUpdated' | 'webhookDeleted';
 
+export interface UserWebhookCreation {
+	lockOwner(userId: string): Promise<void>;
+	count(userId: string): Promise<number>;
+	readLimit(userId: string): Promise<number>;
+	insert(row: CreatedWebhook): Promise<UserWebhook>;
+}
+
 export interface UserWebhookStore {
 	readActor(id: string): Promise<AccessFacts>;
-	count(userId: string): Promise<number>;
+	create: TransactionRunner<UserWebhookCreation>;
 	list(userId: string): Promise<UserWebhook[]>;
 	find(id: string, userId: string): Promise<UserWebhook | null>;
-	insert(row: CreatedWebhook): Promise<UserWebhook>;
 	update(id: string, userId: string, changes: Partial<Settings>): Promise<UserWebhook | null>;
 	delete(id: string, userId: string): Promise<UserWebhook | null>;
 }
@@ -79,7 +86,6 @@ function packWebhook(row: UserWebhook) {
 }
 
 export function createUserWebhookManagement(ports: UserWebhookStore & {
-	readLimit(userId: string): Promise<number>;
 	newId(): string;
 	publish(type: ChangedEvent, row: UserWebhook): void;
 }) {
@@ -94,10 +100,13 @@ export function createUserWebhookManagement(ports: UserWebhookStore & {
 					return (await ports.list(userId)).map(packWebhook);
 				case 'create': {
 					const { name, url, secret, on } = createInput(raw);
-					if (await ports.count(userId) >= await ports.readLimit(userId)) {
-						throw new UserWebhookError('TOO_MANY_WEBHOOKS', '87a9bb19-111e-4e37-81d3-a3e7426453b0', 'You cannot create webhook any more.');
-					}
-					const row = await ports.insert({ id: ports.newId(), userId, name, url, secret, on });
+					const row = await ports.create.run(async store => {
+						await store.lockOwner(userId);
+						if (await store.count(userId) >= await store.readLimit(userId)) {
+							throw new UserWebhookError('TOO_MANY_WEBHOOKS', '87a9bb19-111e-4e37-81d3-a3e7426453b0', 'You cannot create webhook any more.');
+						}
+						return store.insert({ id: ports.newId(), userId, name, url, secret, on });
+					});
 					ports.publish('webhookCreated', row);
 					return packWebhook(row);
 				}

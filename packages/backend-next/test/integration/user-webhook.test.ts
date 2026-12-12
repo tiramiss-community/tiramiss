@@ -16,6 +16,7 @@ import { connectResources } from '../../src/platform/connect-resources.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
+import { readFromPrimary } from '../../src/platform/database/primary-read.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { createUserWebhookProcessor, USER_WEBHOOK_DELIVER } from '../../src/platform/job-queue/user-webhook.js';
@@ -28,6 +29,7 @@ import type { UserWebhookEvent } from '../../src/platform/job-queue/user-webhook
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
+const readActive = () => readFromPrimary(source, manager => manager.getRepository(MiWebhook).findBy({ active: true }));
 let server: ReturnType<typeof createServer>;
 let url: string;
 const requests: { headers: any; body: any; path: string | undefined }[] = [];
@@ -61,7 +63,7 @@ test('real queue retains a captured hook through disable/delete and retries tran
 	const connection = { redis: database.config.redisForJobQueue, connectTimeoutMs: 10000, logger };
 	const queue = openBusinessJobProducers({ ...connection, onLost: () => {} });
 	await queue.ready();
-	const hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });
+	const hooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });
 	const inspect = new Queue(USER_WEBHOOK_DELIVER, baseQueueOptions(connection.redis, USER_WEBHOOK_DELIVER, 10000));
 	const processor = createUserWebhookProcessor({
 		send: createOutboundHttpClient(database.config).send, url: database.config.url,
@@ -129,7 +131,7 @@ test('new producer matches all seven pinned queue envelopes and delivers follow 
 	const firstRequest = requests.length;
 	try {
 		await queue.ready();
-		hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });
+		hooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });
 		const earliest = Date.now();
 		for (const { data: { type, content } } of expected) {
 			// Keep the event/payload pairing from the pinned fixture as the producer input.
@@ -205,55 +207,56 @@ test('new producer matches all seven pinned queue envelopes and delivers follow 
 	}
 });
 
-test('while connected, the lazy hook cache changes only after internal update and delete messages', async () => {
-	await source.getRepository(MiWebhook).insert({ id: 'cache-hook', userId: 'owner', name: 'cache', active: true, on: ['note'], url, secret: 'old' });
+test('reverse settings notifications reload PostgreSQL and missed notifications expire after 30 seconds', async () => {
+	const repo = source.getRepository(MiWebhook);
+	const id = 'cache-hook';
+	await repo.insert({ id, userId: 'owner', name: 'cache', active: true, on: ['note'], url, secret: 'old' });
 	const observed: string[] = [];
-	const hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {
+	const read = vi.fn(readActive);
+	let now = 0;
+	const hooks = await openUserWebhooks({ readActive: read, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, clock: () => now, enqueue: async hook => {
 		observed.push(hook.secret);
 	} });
 	const publisher = new Redis(database.config.redisForPubsub);
 	const publish = (type: string, body: object) => publisher.publish(new URL(database.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
+	const next = async () => {
+		observed.length = 0;
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
+		return observed;
+	};
+	const afterNotification = async (secret: string[]) => {
+		const calls = read.mock.calls.length;
+		await vi.waitFor(async () => {
+			expect(await next()).toEqual(secret);
+			expect(read.mock.calls.length).toBeGreaterThan(calls);
+		});
+	};
+
 	try {
-		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-		const before = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });
-		await publish('webhookCreated', { ...before, secret: 'created-after-read' });
-		await vi.waitFor(async () => {
-			observed.length = 0;
-			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-			expect(observed).toEqual(['created-after-read']);
-		});
-		await hooks.enqueue('other', { type: 'note', content: { note: {} } });
-		await hooks.enqueue('owner', { type: 'reply', content: { note: {} } });
-		await source.getRepository(MiWebhook).update({ id: 'cache-hook' }, { active: false, secret: 'new' });
-		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-		expect(observed).toEqual(['created-after-read', 'created-after-read']);
-		const row = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });
-		await publish('webhookUpdated', row);
-		await vi.waitFor(async () => {
-			observed.length = 0;
-			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-			expect(observed).toEqual([]);
-		});
-		await publish('webhookUpdated', { ...row, active: true });
-		await vi.waitFor(async () => {
-			observed.length = 0;
-			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-			expect(observed).toEqual(['new']);
-		});
-		await publish('webhookDeleted', row);
-		await vi.waitFor(async () => {
-			observed.length = 0;
-			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-			expect(observed).toEqual([]);
-		});
-		await publish('webhookCreated', { ...row, active: true, secret: 'created' });
-		await vi.waitFor(async () => {
-			observed.length = 0;
-			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-			expect(observed).toEqual(['created']);
-		});
+		expect(await next()).toEqual(['old']);
+		await repo.update({ id }, { url: `${url}/a`, secret: 'a' });
+		const first = await repo.findOneByOrFail({ id });
+		await repo.update({ id }, { url: `${url}/b`, secret: 'b' });
+		const second = await repo.findOneByOrFail({ id });
+		await publish('webhookUpdated', second);
+		await afterNotification(['b']);
+		await publish('webhookUpdated', first);
+		await afterNotification(['b']);
+
+		await repo.update({ id }, { active: false });
+		now = 29_999;
+		expect(await next()).toEqual(['b']);
+		now = 30_000;
+		expect(await next()).toEqual([]);
+
+		await repo.delete({ id });
+		await publish('webhookDeleted', second);
+		await afterNotification([]);
+		await publish('webhookCreated', first);
+		await afterNotification([]);
 	} finally {
-		await hooks.close(); publisher.disconnect();
+		await hooks.close();
+		publisher.disconnect();
 	}
 });
 
@@ -266,7 +269,7 @@ test('reconnecting the subscriber reloads disabled, deleted and changed hooks wi
 		{ ...row, id: 'reconnect-changed' },
 	]);
 	const observed: { id: string; secret: string }[] = [];
-	const hooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {
+	const hooks = await openUserWebhooks({ readActive, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: async hook => {
 		observed.push({ id: hook.id, secret: hook.secret });
 	} });
 	const control = new Redis(database.config.redisForPubsub);

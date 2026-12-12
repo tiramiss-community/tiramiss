@@ -17,14 +17,14 @@ export function createUserWebhookHttp(resources: Pick<RuntimeResources, 'dataSou
 	const { manager } = resources.dataSource;
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
+	const store = createUserWebhookStore(resources.dataSource, async (transaction, userId) => {
+		const facts = await readRoleAuthorizationFacts(transaction, userId, ids.createdAtFromId);
+		const roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());
+		return evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).webhookLimit;
+	});
 	const application = createUserWebhookManagement({
-		...createUserWebhookStore(manager),
+		...store,
 		newId: () => ids.newId(Date.now()),
-		async readLimit(userId) {
-			const facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);
-			const roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());
-			return evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity }).webhookLimit;
-		},
 		publish(type, row) {
 			const work = Promise.resolve().then(() => resources.publishInternalEvent(type, row)).catch(() => {
 				// Redis errors can include the command arguments and the webhook secret.

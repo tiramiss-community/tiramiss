@@ -40,11 +40,13 @@ test('user webhook settings comparison preserves the executable corpus and sourc
 });
 
 test('user webhook settings keep the historical inputs reversible', () => {
-	const { path } = JSON.parse(read('scripts/compatibility-inputs/user-webhook-management.json'));
-	const { files } = JSON.parse(read(path));
-	for (const [input, binding] of Object.entries(files)) {
-		const current = read(input);
-		assert.equal(hash(projectParallelInput(input, current, binding.currentSha256)), binding.currentSha256, input);
-		assert.equal(hash(projectParallelInput(input, current, binding.previousSha256)), binding.previousSha256, input);
+	for (const record of ['user-webhook-management', 'user-webhook-management-review']) {
+		const { path } = JSON.parse(read(`scripts/compatibility-inputs/${record}.json`));
+		const { files } = JSON.parse(read(path));
+		for (const [input, binding] of Object.entries(files)) {
+			const current = read(input);
+			assert.equal(hash(projectParallelInput(input, current, binding.currentSha256)), binding.currentSha256, input);
+			assert.equal(hash(projectParallelInput(input, current, binding.previousSha256)), binding.previousSha256, input);
+		}
 	}
 });

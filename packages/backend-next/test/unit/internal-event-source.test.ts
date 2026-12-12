@@ -9,7 +9,6 @@ import { openUserWebhooks } from '../../src/platform/user-webhooks.js';
 import { openRoleMaterials } from '../../src/platform/role-materials.js';
 import { role, assignment } from './role/fixtures.js';
 import type { InternalEvents } from '../../src/platform/internal-events.js';
-import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 const fixture = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/internal-events/source-observations.json', import.meta.url), 'utf8'));
 
@@ -24,7 +23,8 @@ test('15 pinned-source warm-cache projections match consumer effects on the next
 	let roleRows: ReturnType<typeof role>[] = []; let assignmentRows: ReturnType<typeof assignment>[] = [];
 	const roles = await openRoleMaterials({ events, source: { readRoles: async () => roleRows, readAssignments: async () => assignmentRows }, publisher: { status: 'ready' } as Redis, subscriberConfig: redis, config: { rolesTtlMs: 10000, assignmentsTtlMs: 10000, assignmentsMaxEntries: 10 } });
 	const delivered: { id: string; secret: string; on: string[] }[] = [];
-	const hooks = await openUserWebhooks({ events, manager: { getRepository: () => ({ findBy: async () => [] }) } as unknown as EntityManager, redis, url: 'https://source.test:444', timeoutMs: 1000, enqueue: async hook => {
+	let activeRows: Awaited<ReturnType<Parameters<typeof openUserWebhooks>[0]['readActive']>> = [];
+	const hooks = await openUserWebhooks({ events, readActive: async () => activeRows, redis, url: 'https://source.test:444', timeoutMs: 1000, enqueue: async hook => {
 		delivered.push({ id: hook.id, secret: hook.secret, on: ['note'] });
 	} });
 	const antennas = createNoteAntennaCache({ reader: { active: async () => [], followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {} });
@@ -34,8 +34,15 @@ test('15 pinned-source warm-cache projections match consumer effects on the next
 		for (const row of fixture.observations) {
 			roleRows = row.expected.roles.map((value: { id: string; isAdministrator: boolean }) => role(value));
 			assignmentRows = row.expected.assignments.map((value: { id: string; userId: string; roleId: string }) => assignment(value));
+			const { type, body } = row.envelope.payload.message;
+			// The publishing side has already made this change in PostgreSQL.
+			if (type === 'webhookCreated' || type === 'webhookUpdated') {
+				activeRows = body.active ? [body] : [];
+			} else if (type === 'webhookDeleted') {
+				activeRows = [];
+			}
 			for (const handler of handlers) {
-				await handler.onInternal?.(row.envelope.payload.message);
+				await handler.onInternal?.({ type, body });
 			}
 			delivered.length = 0; await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 			expect(delivered, row.type).toEqual(row.expected.hooks);
