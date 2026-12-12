@@ -1,0 +1,234 @@
+{
+  "baseline": "69e77a8fa39effb20274ce29b680841fa4ad3f6d",
+  "files": {
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "8d36cd17c42ebe752758bc360a31a3b5b626bab03857239c3f072d685399c190",
+      "currentSha256": "310b39be2dc50f0ecb7616b60b951720af64470144876f71c8a571ec7bebaecf",
+      "patches": [
+        {
+          "offset": 14599,
+          "previous": "",
+          "insert": "| [UF-041](packages/backend/src/core/NotePiningService.md) | `core/NotePiningService.ts` | 同時追加が pin 上限を超え、解除配送が削除の完了より先に進む | ユーザー承認により変更（#410） | 未報告 |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "6692112c06bc8038d0f681abfeae617b913f98613d23886d5e0a1694e34f513d",
+      "currentSha256": "6e967be55331260e770c6b432bbc894acc8d72c5dc78b7327cf0fe7f59f008dc",
+      "patches": [
+        {
+          "offset": 14919,
+          "previous": "    {\"id\": \"ap-render:renderAdd\", \"kind\": \"ap-render\", \"name\": \"renderAdd\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 83, \"domain\": \"accounts\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"ap-render:renderAdd\", \"kind\": \"ap-render\", \"name\": \"renderAdd\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 83, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/federation/pin-delivery.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/processes/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/source-probe.mjs\", \"docs/superpowers/compatibility/user-pins/observations.json\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\", \"note\": \"#410: fixed renderAdd/addContext と通常 worker の本文・actor/target/object/ID/署名を照合。\"},\n"
+        },
+        {
+          "offset": 34196,
+          "previous": "    {\"id\": \"ap-render:renderRemove\", \"kind\": \"ap-render\", \"name\": \"renderRemove\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 621, \"domain\": \"accounts\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"ap-render:renderRemove\", \"kind\": \"ap-render\", \"name\": \"renderRemove\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 621, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/federation/pin-delivery.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/processes/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/source-probe.mjs\", \"docs/superpowers/compatibility/user-pins/observations.json\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\", \"note\": \"#410: fixed renderRemove/addContext と通常 worker の本文・actor/target/object/ID/署名を照合。\"},\n"
+        },
+        {
+          "offset": 41461,
+          "previous": "    {\"id\": \"ap-send-site:NotePiningService.deliverPinnedChange -> deliverToFollowers\", \"kind\": \"ap-send-site\", \"name\": \"NotePiningService.deliverPinnedChange -> deliverToFollowers\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 124, \"domain\": \"accounts\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"ap-send-site:NotePiningService.deliverPinnedChange -> deliverToFollowers\", \"kind\": \"ap-send-site\", \"name\": \"NotePiningService.deliverPinnedChange -> deliverToFollowers\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 124, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/federation/pin-delivery.ts\", \"packages/backend-next/src/platform/connect-resources.ts\", \"packages/backend-next/src/http/user-pins-api.ts\", \"packages/backend-next/src/composition/user-pins-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-pins.test.ts\", \"packages/backend-next/test/processes/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/source-probe.mjs\", \"docs/superpowers/compatibility/user-pins/observations.json\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\", \"note\": \"#410: local public/home で shared/個別 follower inbox と accepted relay を通常 job へ接続。relay の Public・LD 署名、通常 retry と DB を実測。\"},\n"
+        },
+        {
+          "offset": 142933,
+          "previous": "    {\"id\": \"entity:user_note_pining\", \"kind\": \"entity\", \"name\": \"user_note_pining\", \"source\": \"packages/backend/src/models/UserNotePining.ts\", \"line\": 1, \"domain\": \"accounts\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-upstream/upstream-sync.json\", \"packages/backend-upstream/src/models/UserNotePining.ts\", \"packages/backend-upstream/exports/entities.ts\", \"packages/backend-next/src/platform/database/local-featured.ts\"], \"verification\": [\"packages/backend-next/test/unit/federation/local-featured.test.ts\", \"packages/backend-next/test/integration/local-featured-http.test.ts\", \"docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs\", \"docs/superpowers/compatibility/remote-user/local-featured-observations.json\", \"packages/backend-next/test/integration/migrations.test.ts\"], \"note\": \"#195のlocal featured読取用に固定本家UserNotePiningをmanifest経由で機械同期。通常entities配列、既存migration/schema/FK/cascadeと実PG読取を検証。所有者accounts/#180は維持。Entity可用性と読取だけでありpin作成/削除API・AP Add/Removeは未実装。 R3: bcb828e878c5d14cb5be7b9ebf743fd452cca648、1084凍結入力。literal method＋Fastify inject/doubles 100件、本家full HTTP/PGではない。build/typecheck・単体257・別composition6・実DB/listening HTTP203・migration/schema6は0失敗/0skip。詳細: docs/superpowers/compatibility/remote-user/local-featured-results.md。notes/create:partial、postingComplete:false、#176/#127/#195/#215 OPENと五gap/正式順を維持。\"},\n",
+          "insert": "    {\"id\": \"entity:user_note_pining\", \"kind\": \"entity\", \"name\": \"user_note_pining\", \"source\": \"packages/backend/src/models/UserNotePining.ts\", \"line\": 1, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-upstream/upstream-sync.json\", \"packages/backend-upstream/src/models/UserNotePining.ts\", \"packages/backend-upstream/exports/entities.ts\", \"packages/backend-next/src/platform/database/local-featured.ts\", \"packages/backend-next/src/platform/database/user-pins.ts\"], \"verification\": [\"packages/backend-next/test/unit/federation/local-featured.test.ts\", \"packages/backend-next/test/integration/local-featured-http.test.ts\", \"docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs\", \"docs/superpowers/compatibility/remote-user/local-featured-observations.json\", \"packages/backend-next/test/integration/migrations.test.ts\", \"packages/backend-next/test/integration/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"note\": \"#410: 同期済み Entity で pin 行の作成・削除と既存 featured 読取を実 HTTP/PG で確認。既存同期・schema の根拠は次の #195 記録を参照。 #195のlocal featured読取用に固定本家UserNotePiningをmanifest経由で機械同期。通常entities配列、既存migration/schema/FK/cascadeと実PG読取を検証。所有者accounts/#180は維持。当時は Entity 可用性と読取まで。 R3: bcb828e878c5d14cb5be7b9ebf743fd452cca648、1084凍結入力。literal method＋Fastify inject/doubles 100件、本家full HTTP/PGではない。build/typecheck・単体257・別composition6・実DB/listening HTTP203・migration/schema6は0失敗/0skip。詳細: docs/superpowers/compatibility/remote-user/local-featured-results.md。notes/create:partial、postingComplete:false、#176/#127/#195/#215 OPENと五gap/正式順を維持。\", \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\"},\n"
+        },
+        {
+          "offset": 619576,
+          "previous": "    {\"id\": \"responsibility:notes-core:33\", \"kind\": \"responsibility\", \"name\": \"ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 52, \"domain\": \"accounts\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:notes-core:33\", \"kind\": \"responsibility\", \"name\": \"ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 52, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/http/user-pins-api.ts\", \"packages/backend-next/src/composition/user-pins-http.ts\", \"packages/backend-next/src/composition/http-app.ts\", \"packages/backend-next/src/modules/user-pins/public.ts\", \"packages/backend-next/src/platform/database/user-pins.ts\", \"packages/backend-next/src/modules/federation/pin-delivery.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-pins.test.ts\", \"packages/backend-next/test/processes/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/source-probe.mjs\", \"docs/superpowers/compatibility/user-pins/observations.json\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\", \"note\": \"#410: 固定本家 NotePiningService の所有・上限・重複・解除・Add/Remove を比較。UF-041 の承認済み差異と MeDetailed の残責任を記録。\"},\n"
+        },
+        {
+          "offset": 937620,
+          "previous": "    {\"id\": \"service:NotePiningService\", \"kind\": \"service\", \"name\": \"NotePiningService\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 1, \"domain\": \"accounts\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"service:NotePiningService\", \"kind\": \"service\", \"name\": \"NotePiningService\", \"source\": \"packages/backend/src/core/NotePiningService.ts\", \"line\": 1, \"domain\": \"accounts\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/http/user-pins-api.ts\", \"packages/backend-next/src/composition/user-pins-http.ts\", \"packages/backend-next/src/composition/http-app.ts\", \"packages/backend-next/src/modules/user-pins/public.ts\", \"packages/backend-next/src/platform/database/user-pins.ts\", \"packages/backend-next/src/modules/federation/pin-delivery.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-pins.test.ts\", \"packages/backend-next/test/processes/user-pins.test.ts\", \"docs/superpowers/compatibility/user-pins/source-probe.mjs\", \"docs/superpowers/compatibility/user-pins/observations.json\", \"docs/superpowers/compatibility/user-pins/README.md\"], \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\", \"note\": \"#410: 本人 Note の保存・削除、local public/home の Add/Remove と follower/relay 配送を通常経路で検証。UF-041 の承認済み差異を含む。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "fc04dc9225b969652e522d6d0d6ebcd6a19066bd53e10b34d3d24fe24e79cd3d",
+      "currentSha256": "c5e255d2f020bef0984a6c7313b5610f54e2fc09bc1acbd59f7487c47543e661",
+      "patches": [
+        {
+          "offset": 17081,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"ap-render:renderAdd\",\"kind\":\"ap-render\",\"name\":\"renderAdd\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":83,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"ap-render:renderAdd\",\"kind\":\"ap-render\",\"name\":\"renderAdd\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":83,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: fixed renderAdd/addContext と通常 worker の本文・actor/target/object/ID/署名を照合。\"},\n"
+        },
+        {
+          "offset": 35859,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"ap-render:renderRemove\",\"kind\":\"ap-render\",\"name\":\"renderRemove\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":621,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"ap-render:renderRemove\",\"kind\":\"ap-render\",\"name\":\"renderRemove\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":621,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: fixed renderRemove/addContext と通常 worker の本文・actor/target/object/ID/署名を照合。\"},\n"
+        },
+        {
+          "offset": 42809,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"ap-send-site:NotePiningService.deliverPinnedChange -> deliverToFollowers\",\"kind\":\"ap-send-site\",\"name\":\"NotePiningService.deliverPinnedChange -> deliverToFollowers\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":124,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"ap-send-site:NotePiningService.deliverPinnedChange -> deliverToFollowers\",\"kind\":\"ap-send-site\",\"name\":\"NotePiningService.deliverPinnedChange -> deliverToFollowers\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":124,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/http/user-pins-api.ts\",\"packages/backend-next/src/composition/user-pins-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-pins.test.ts\",\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: local public/home で shared/個別 follower inbox と accepted relay を通常 job へ接続。relay の Public・LD 署名、通常 retry と DB を実測。\"},\n"
+        },
+        {
+          "offset": 308575,
+          "previous": "    {\"id\":\"api:i/pin\",\"name\":\"i/pin\",\"source\":\"packages/backend/src/server/api/endpoints/i/pin.ts\",\"line\":1,\"registryLine\":283,\"kind\":\"api\",\"domain\":\"accounts\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:i/pin\",\"name\":\"i/pin\",\"source\":\"packages/backend/src/server/api/endpoints/i/pin.ts\",\"line\":1,\"registryLine\":283,\"kind\":\"api\",\"domain\":\"accounts\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/http/user-pins-api.ts\",\"packages/backend-next/src/composition/user-pins-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/modules/user-pins/public.ts\",\"packages/backend-next/src/platform/database/user-pins.ts\",\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-pins.test.ts\",\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: 通常 HTTP・実 PostgreSQL で保存、認証、所有、Role 上限、固定エラーと配送を比較。本人の id・pin ID・pin Note を返し、MeDetailed の残項目は #297/#338。承認済みの直列化・削除完了待ちは docs/superpowers/compatibility/user-pins/README.md（UF-041）。\"},\n"
+        },
+        {
+          "offset": 325072,
+          "previous": "    {\"id\":\"api:i/unpin\",\"name\":\"i/unpin\",\"source\":\"packages/backend/src/server/api/endpoints/i/unpin.ts\",\"line\":1,\"registryLine\":296,\"kind\":\"api\",\"domain\":\"accounts\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:i/unpin\",\"name\":\"i/unpin\",\"source\":\"packages/backend/src/server/api/endpoints/i/unpin.ts\",\"line\":1,\"registryLine\":296,\"kind\":\"api\",\"domain\":\"accounts\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/http/user-pins-api.ts\",\"packages/backend-next/src/composition/user-pins-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/modules/user-pins/public.ts\",\"packages/backend-next/src/platform/database/user-pins.ts\",\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-pins.test.ts\",\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: 通常 HTTP・実 PostgreSQL で保存、認証、所有、Role 上限、固定エラーと配送を比較。本人の id・pin ID・pin Note を返し、MeDetailed の残項目は #297/#338。承認済みの直列化・削除完了待ちは docs/superpowers/compatibility/user-pins/README.md（UF-041）。\"},\n"
+        },
+        {
+          "offset": 601690,
+          "previous": "    {\"status\":\"partial\",\"id\":\"entity:user_note_pining\",\"kind\":\"entity\",\"name\":\"user_note_pining\",\"source\":\"packages/backend/src/models/UserNotePining.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-upstream/upstream-sync.json\",\"packages/backend-upstream/src/models/UserNotePining.ts\",\"packages/backend-upstream/exports/entities.ts\",\"packages/backend-next/src/platform/database/local-featured.ts\"],\"verification\":[\"packages/backend-next/test/unit/federation/local-featured.test.ts\",\"packages/backend-next/test/integration/local-featured-http.test.ts\",\"docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs\",\"docs/superpowers/compatibility/remote-user/local-featured-observations.json\",\"packages/backend-next/test/integration/migrations.test.ts\"],\"note\":\"#195のlocal featured読取用に固定本家UserNotePiningをmanifest経由で機械同期。通常entities配列、既存migration/schema/FK/cascadeと実PG読取を検証。所有者accounts/#180は維持。Entity可用性と読取だけでありpin作成/削除API・AP Add/Removeは未実装。 R3: bcb828e878c5d14cb5be7b9ebf743fd452cca648、1084凍結入力。literal method＋Fastify inject/doubles 100件、本家full HTTP/PGではない。build/typecheck・単体257・別composition6・実DB/listening HTTP203・migration/schema6は0失敗/0skip。詳細: docs/superpowers/compatibility/remote-user/local-featured-results.md。notes/create:partial、postingComplete:false、#176/#127/#195/#215 OPENと五gap/正式順を維持。\"},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"entity:user_note_pining\",\"kind\":\"entity\",\"name\":\"user_note_pining\",\"source\":\"packages/backend/src/models/UserNotePining.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-upstream/upstream-sync.json\",\"packages/backend-upstream/src/models/UserNotePining.ts\",\"packages/backend-upstream/exports/entities.ts\",\"packages/backend-next/src/platform/database/local-featured.ts\",\"packages/backend-next/src/platform/database/user-pins.ts\"],\"verification\":[\"packages/backend-next/test/unit/federation/local-featured.test.ts\",\"packages/backend-next/test/integration/local-featured-http.test.ts\",\"docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs\",\"docs/superpowers/compatibility/remote-user/local-featured-observations.json\",\"packages/backend-next/test/integration/migrations.test.ts\",\"packages/backend-next/test/integration/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"note\":\"#410: 同期済み Entity で pin 行の作成・削除と既存 featured 読取を実 HTTP/PG で確認。既存同期・schema の根拠は次の #195 記録を参照。 #195のlocal featured読取用に固定本家UserNotePiningをmanifest経由で機械同期。通常entities配列、既存migration/schema/FK/cascadeと実PG読取を検証。所有者accounts/#180は維持。当時は Entity 可用性と読取まで。 R3: bcb828e878c5d14cb5be7b9ebf743fd452cca648、1084凍結入力。literal method＋Fastify inject/doubles 100件、本家full HTTP/PGではない。build/typecheck・単体257・別composition6・実DB/listening HTTP203・migration/schema6は0失敗/0skip。詳細: docs/superpowers/compatibility/remote-user/local-featured-results.md。notes/create:partial、postingComplete:false、#176/#127/#195/#215 OPENと五gap/正式順を維持。\",\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\"},\n"
+        },
+        {
+          "offset": 1214782,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:notes-core:33\",\"kind\":\"responsibility\",\"name\":\"ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":52,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:notes-core:33\",\"kind\":\"responsibility\",\"name\":\"ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":52,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/user-pins-api.ts\",\"packages/backend-next/src/composition/user-pins-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/modules/user-pins/public.ts\",\"packages/backend-next/src/platform/database/user-pins.ts\",\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-pins.test.ts\",\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: 固定本家 NotePiningService の所有・上限・重複・解除・Add/Remove を比較。UF-041 の承認済み差異と MeDetailed の残責任を記録。\"},\n"
+        },
+        {
+          "offset": 1542956,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:NotePiningService\",\"kind\":\"service\",\"name\":\"NotePiningService\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"service:NotePiningService\",\"kind\":\"service\",\"name\":\"NotePiningService\",\"source\":\"packages/backend/src/core/NotePiningService.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/http/user-pins-api.ts\",\"packages/backend-next/src/composition/user-pins-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/modules/user-pins/public.ts\",\"packages/backend-next/src/platform/database/user-pins.ts\",\"packages/backend-next/src/modules/federation/pin-delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-pins.test.ts\",\"packages/backend-next/test/processes/user-pins.test.ts\",\"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\"docs/superpowers/compatibility/user-pins/observations.json\",\"docs/superpowers/compatibility/user-pins/README.md\"],\"evidenceRevision\":\"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\"note\":\"#410: 本人 Note の保存・削除、local public/home の Add/Remove と follower/relay 配送を通常経路で検証。UF-041 の承認済み差異を含む。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "6b4f61decf9ce5d38c5a14ebe23742cdf55d63307e00ac130b7ace7b09e7f72c",
+      "currentSha256": "fdf6d167361f4293a439029869afdc792c2c5817d52f0bfe000e62d0e1daebda",
+      "patches": [
+        {
+          "offset": 19676,
+          "previous": "| renderAdd | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L83)  | — |\n",
+          "insert": "| renderAdd | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L83)  | [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 38666,
+          "previous": "| renderRemove | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L621)  | — |\n",
+          "insert": "| renderRemove | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L621)  | [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 46288,
+          "previous": "| NotePiningService.deliverPinnedChange -> deliverToFollowers | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L124)  | — |\n",
+          "insert": "| NotePiningService.deliverPinnedChange -> deliverToFollowers | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L124)  | [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins-api.ts](../../../../packages/backend-next/src/http/user-pins-api.ts) / [user-pins-http.ts](../../../../packages/backend-next/src/composition/user-pins-http.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 308309,
+          "previous": "| i/pin | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/pin.ts#L1)  | — |\n",
+          "insert": "| i/pin | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/pin.ts#L1)  | [user-pins-api.ts](../../../../packages/backend-next/src/http/user-pins-api.ts) / [user-pins-http.ts](../../../../packages/backend-next/src/composition/user-pins-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-pins/public.ts) / [user-pins.ts](../../../../packages/backend-next/src/platform/database/user-pins.ts) / [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 324628,
+          "previous": "| i/unpin | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/unpin.ts#L1)  | — |\n",
+          "insert": "| i/unpin | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/unpin.ts#L1)  | [user-pins-api.ts](../../../../packages/backend-next/src/http/user-pins-api.ts) / [user-pins-http.ts](../../../../packages/backend-next/src/composition/user-pins-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-pins/public.ts) / [user-pins.ts](../../../../packages/backend-next/src/platform/database/user-pins.ts) / [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 612585,
+          "previous": "| user_note_pining | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserNotePining.ts#L1)  | [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [UserNotePining.ts](../../../../packages/backend-upstream/src/models/UserNotePining.ts) / [entities.ts](../../../../packages/backend-upstream/exports/entities.ts) / [local-featured.ts](../../../../packages/backend-next/src/platform/database/local-featured.ts) / [local-featured.test.ts](../../../../packages/backend-next/test/unit/federation/local-featured.test.ts) / [local-featured-http.test.ts](../../../../packages/backend-next/test/integration/local-featured-http.test.ts) / [local-featured-source-probe.mjs](../../../../docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs) / [local-featured-observations.json](../../../../docs/superpowers/compatibility/remote-user/local-featured-observations.json) / [migrations.test.ts](../../../../packages/backend-next/test/integration/migrations.test.ts) |\n",
+          "insert": "| user_note_pining | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserNotePining.ts#L1)  | [upstream-sync.json](../../../../packages/backend-upstream/upstream-sync.json) / [UserNotePining.ts](../../../../packages/backend-upstream/src/models/UserNotePining.ts) / [entities.ts](../../../../packages/backend-upstream/exports/entities.ts) / [local-featured.ts](../../../../packages/backend-next/src/platform/database/local-featured.ts) / [user-pins.ts](../../../../packages/backend-next/src/platform/database/user-pins.ts) / [local-featured.test.ts](../../../../packages/backend-next/test/unit/federation/local-featured.test.ts) / [local-featured-http.test.ts](../../../../packages/backend-next/test/integration/local-featured-http.test.ts) / [local-featured-source-probe.mjs](../../../../docs/superpowers/compatibility/remote-user/local-featured-source-probe.mjs) / [local-featured-observations.json](../../../../docs/superpowers/compatibility/remote-user/local-featured-observations.json) / [migrations.test.ts](../../../../packages/backend-next/test/integration/migrations.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 1247344,
+          "previous": "| ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送 | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L52)  | — |\n",
+          "insert": "| ノートピン留め: 上限チェックと featured コレクションの Add/Remove 配送 | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L52)  | [user-pins-api.ts](../../../../packages/backend-next/src/http/user-pins-api.ts) / [user-pins-http.ts](../../../../packages/backend-next/src/composition/user-pins-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-pins/public.ts) / [user-pins.ts](../../../../packages/backend-next/src/platform/database/user-pins.ts) / [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        },
+        {
+          "offset": 1582777,
+          "previous": "| NotePiningService | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L1)  | — |\n",
+          "insert": "| NotePiningService | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NotePiningService.ts#L1)  | [user-pins-api.ts](../../../../packages/backend-next/src/http/user-pins-api.ts) / [user-pins-http.ts](../../../../packages/backend-next/src/composition/user-pins-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-pins/public.ts) / [user-pins.ts](../../../../packages/backend-next/src/platform/database/user-pins.ts) / [pin-delivery.ts](../../../../packages/backend-next/src/modules/federation/pin-delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/integration/user-pins.test.ts) / [user-pins.test.ts](../../../../packages/backend-next/test/processes/user-pins.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-pins/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-pins/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-pins/README.md) / 証跡参照revision: `fda8f36001eff92e781d1c25c5acd8380ccea2a6` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "eeae6da4f502ffaa35cbac2b5f6352034b4450b540dd659077378301c4434bec",
+      "currentSha256": "f4d8a1beb2b4c7af8e25d778d6fb1fc0b422ba0b528f436f1053d8dae2b4a1d6",
+      "patches": [
+        {
+          "offset": 404685,
+          "previous": "",
+          "insert": "  \"api:i/pin\": {\n    \"status\": \"partial\",\n    \"implementation\": [\n      \"packages/backend-next/src/http/user-pins-api.ts\",\n      \"packages/backend-next/src/composition/user-pins-http.ts\",\n      \"packages/backend-next/src/composition/http-app.ts\",\n      \"packages/backend-next/src/modules/user-pins/public.ts\",\n      \"packages/backend-next/src/platform/database/user-pins.ts\",\n      \"packages/backend-next/src/modules/federation/pin-delivery.ts\",\n      \"packages/backend-next/src/platform/connect-resources.ts\"\n    ],\n    \"verification\": [\n      \"packages/backend-next/test/integration/user-pins.test.ts\",\n      \"packages/backend-next/test/processes/user-pins.test.ts\",\n      \"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\n      \"docs/superpowers/compatibility/user-pins/observations.json\",\n      \"docs/superpowers/compatibility/user-pins/README.md\"\n    ],\n    \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\n    \"note\": \"#410: 通常 HTTP・実 PostgreSQL で保存、認証、所有、Role 上限、固定エラーと配送を比較。本人の id・pin ID・pin Note を返し、MeDetailed の残項目は #297/#338。承認済みの直列化・削除完了待ちは docs/superpowers/compatibility/user-pins/README.md（UF-041）。\"\n  },\n  \"api:i/unpin\": {\n    \"status\": \"partial\",\n    \"implementation\": [\n      \"packages/backend-next/src/http/user-pins-api.ts\",\n      \"packages/backend-next/src/composition/user-pins-http.ts\",\n      \"packages/backend-next/src/composition/http-app.ts\",\n      \"packages/backend-next/src/modules/user-pins/public.ts\",\n      \"packages/backend-next/src/platform/database/user-pins.ts\",\n      \"packages/backend-next/src/modules/federation/pin-delivery.ts\",\n      \"packages/backend-next/src/platform/connect-resources.ts\"\n    ],\n    \"verification\": [\n      \"packages/backend-next/test/integration/user-pins.test.ts\",\n      \"packages/backend-next/test/processes/user-pins.test.ts\",\n      \"docs/superpowers/compatibility/user-pins/source-probe.mjs\",\n      \"docs/superpowers/compatibility/user-pins/observations.json\",\n      \"docs/superpowers/compatibility/user-pins/README.md\"\n    ],\n    \"evidenceRevision\": \"fda8f36001eff92e781d1c25c5acd8380ccea2a6\",\n    \"note\": \"#410: 通常 HTTP・実 PostgreSQL で保存、認証、所有、Role 上限、固定エラーと配送を比較。本人の id・pin ID・pin Note を返し、MeDetailed の残項目は #297/#338。承認済みの直列化・削除完了待ちは docs/superpowers/compatibility/user-pins/README.md（UF-041）。\"\n  },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "d05c724cdd3b13a790290112f320ab900ff482ac9effe6d8e7927183cc729007",
+      "currentSha256": "b427ea28f442d75c41b88cf16fb2b1e59309dfd78c34e9e81e309b99685949f1",
+      "patches": [
+        {
+          "offset": 2781,
+          "previous": "",
+          "insert": "import { createUserPinsHttp } from './user-pins-http.js';\n"
+        },
+        {
+          "offset": 5547,
+          "previous": "",
+          "insert": "\tconst userPins = createUserPinsHttp(resources, config);\n"
+        },
+        {
+          "offset": 7813,
+          "previous": "",
+          "insert": "\t\t.route('/', userPins.app)\n"
+        },
+        {
+          "offset": 10290,
+          "previous": "",
+          "insert": "\t\tuserPins.idle,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/federation/public.ts": {
+      "previousSha256": "0743a174df8020cccab5c4ceaafdbbd416c148f02195895fe4a8597580c394af",
+      "currentSha256": "1ba8e244a107be391394979aebf1cbd3c41156dfe403b7296b5dbb90945f2279",
+      "patches": [
+        {
+          "offset": 2119,
+          "previous": "",
+          "insert": "export { renderPinnedChange, createDeliverPinnedChange } from './pin-delivery.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "93b32bcd467946ed69a8ac5981498e72ecbb6b2227008d2c24de77fb52d53d30",
+      "currentSha256": "95bfb8b1344eb94ea9f4406f6facb2a3c013b3b6daea85a7df503e590e3bae72",
+      "patches": [
+        {
+          "offset": 1739,
+          "previous": "import { randomBytes } from 'node:crypto';\n",
+          "insert": "import { randomBytes, randomUUID } from 'node:crypto';\n"
+        },
+        {
+          "offset": 1843,
+          "previous": "import { MiInstance, MiWebhook } from 'backend-upstream/entities';\n",
+          "insert": "import { MiInstance, MiUser, MiWebhook } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 3468,
+          "previous": "import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote } from '../modules/federation/public.js';\n",
+          "insert": "import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote, createDeliverPinnedChange } from '../modules/federation/public.js';\n"
+        },
+        {
+          "offset": 18545,
+          "previous": "",
+          "insert": "\t\tconst deliverPinnedChange = createDeliverPinnedChange({\n\t\t\treadActor: id => dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { id: true, host: true } }),\n\t\t\treadFollowerInboxes: recipients.readFollowerInboxes,\n\t\t\tdeliverToRelays, enqueue: jobs.deliverMany,\n\t\t\tselfUrl: config.url, newActivityId: randomUUID,\n\t\t});\n"
+        },
+        {
+          "offset": 28901,
+          "previous": "",
+          "insert": "\t\t\tdeliverPinnedChange,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "be2d8e8ae427e8bdaca8311eab3c475949bbfc5b28ca6c42141bb03897b44b6c",
+      "currentSha256": "d21491cfc1e6fbe88952a0ca2a2f877a9e8b1ba52573e2de64c37598d6bdbf64",
+      "patches": [
+        {
+          "offset": 1962,
+          "previous": "\t\t'/api/users/update-memo', '/api/i/webhooks/create', '/api/i/webhooks/delete', '/api/i/webhooks/list', '/api/i/webhooks/show', '/api/i/webhooks/update',\n",
+          "insert": "\t\t'/api/users/update-memo',\n\t\t'/api/i/pin', '/api/i/unpin', '/api/i/webhooks/create', '/api/i/webhooks/delete', '/api/i/webhooks/list', '/api/i/webhooks/show', '/api/i/webhooks/update',\n"
+        }
+      ]
+    }
+  }
+}

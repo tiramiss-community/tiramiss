@@ -28,11 +28,13 @@ pnpm --filter backend-upstream sync:check
 pnpm --filter backend-next... build
 pnpm --filter backend-next... typecheck
 node docs/superpowers/compatibility/user-pins/source-probe.mjs --check
-pnpm --filter backend-next test test/unit/federation/local-featured.test.ts
+pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/federation/local-featured.test.ts
 pnpm --filter backend-next test:integration test/integration/user-pins.test.ts test/integration/local-featured-http.test.ts
 pnpm --filter backend-next test:process test/processes/user-pins.test.ts
 node scripts/backend-contract-inventory.mjs --check
 node scripts/check-shipping.mjs --base 69e77a8fa3
 ```
+
+実測は固定本家 25 観測、近傍単体 128 件、実 HTTP/PG/Redis 40 件、Supervisor 1 件が PASS。実行入力とコマンドは [検証記録](current-evidence.json) を参照。共有ファイルは 9 入力を SHA-256 で照合し、指定した過去のバイト列を復元できることを確認した。root 全契約の先行実行では projection 登録前と、実行中のルート登録テスト更新で不一致が出た。最終入力での全契約実行は統合側で確認する。
 
 CHANGELOG 候補は「backend-next でプロフィールの投稿ピン留めと解除をサポートし、連合先へ更新を配信する。」

@@ -1,0 +1,125 @@
+{
+  "scope": "user-pins-410",
+  "baseRevision": "69e77a8fa39effb20274ce29b680841fa4ad3f6d",
+  "runtimeSourceRevision": "fda8f36001eff92e781d1c25c5acd8380ccea2a6",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "nodeVersion": "26.4.0",
+  "pnpmVersion": "12.9.1",
+  "upstreamFullServerMeasured": false,
+  "meDetailedComplete": false,
+  "testDependencies": {
+    "postgresPort": 55410,
+    "redisPort": 56410
+  },
+  "inputSha256": {
+    "docs/superpowers/compatibility/user-pins/observations.json": "e75b457000908e658b4772fe514372722c96effa6f0bc51803b9eb46410755bf",
+    "docs/superpowers/compatibility/user-pins/source-probe.mjs": "ed57ffc8be5202a9723549da67f5e897e1da79c84aa63b2edf01abd48777467f",
+    "packages/backend-next/src/composition/http-app.ts": "b427ea28f442d75c41b88cf16fb2b1e59309dfd78c34e9e81e309b99685949f1",
+    "packages/backend-next/src/composition/user-pins-http.ts": "137ce0d53b70c5b2fb6e9006cf077f2693111cec139ec609b8edba5dcc7e9f95",
+    "packages/backend-next/src/http/user-pins-api.ts": "f0fd63e5844d4ddfeee3651718ea4b3b6a5f6625a08dafd2a86fec015fa1cf45",
+    "packages/backend-next/src/modules/federation/pin-delivery.ts": "ff0c94102e4ec017dfe0c135b6aceaad89418fef07d7c2d73f67c4cd240ce220",
+    "packages/backend-next/src/modules/federation/public.ts": "1ba8e244a107be391394979aebf1cbd3c41156dfe403b7296b5dbb90945f2279",
+    "packages/backend-next/src/modules/user-pins/public.ts": "08cff92c251802a98ff532f0841b30cc7f204bf1deded6ee370ce1e4da6f0503",
+    "packages/backend-next/src/platform/connect-resources.ts": "95bfb8b1344eb94ea9f4406f6facb2a3c013b3b6daea85a7df503e590e3bae72",
+    "packages/backend-next/src/platform/database/user-pins.ts": "9f6c8f00f72aecd253c2316b56dd26040c8e972e5dbe124dec7234954eea3021",
+    "packages/backend-next/test/integration/user-pins.test.ts": "c0b98f7581c1a63633f433bc2033256ab288fd5dd564c03bb540709d6d03324b",
+    "packages/backend-next/test/processes/user-pins.test.ts": "c69620ff6f8c41ba6ee0c7dfbb49840845c69ecd082b01e08afa66cf09528a02",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "d21491cfc1e6fbe88952a0ca2a2f877a9e8b1ba52573e2de64c37598d6bdbf64"
+  },
+  "runs": [
+    {
+      "name": "fixed method observations",
+      "command": "node docs/superpowers/compatibility/user-pins/source-probe.mjs --check",
+      "status": "PASS",
+      "passed": 25,
+      "log": "/tmp/b742-410-final-source.log",
+      "logSha256": "0c39259c3b88b7b8c319e8eca52d7e1cfd075b5d843d336b616b858e0b677dad"
+    },
+    {
+      "name": "synchronized definitions",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "status": "PASS",
+      "log": "/tmp/b742-410-final-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "log": "/tmp/b742-410-final-build.log",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "log": "/tmp/b742-410-final-type.log",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "composition and featured unit",
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/federation/local-featured.test.ts",
+      "status": "PASS",
+      "passed": 128,
+      "log": "/tmp/b742-410-final-unit-composition2.log",
+      "logSha256": "c9ece10e6cf0c862903f434524f13b55c2f9059e080dade2642cfe522c0faf2f"
+    },
+    {
+      "name": "HTTP/PG/Redis and featured",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-pins.test.ts test/integration/local-featured-http.test.ts",
+      "status": "PASS",
+      "passed": 40,
+      "log": "/tmp/b742-410-final-integration.log",
+      "logSha256": "013ad36958040efab10c8d5ce6e1dcd9cc830d1d4546c8b7b05d6a30c108b6a8"
+    },
+    {
+      "name": "Supervisor, peer/relay and natural retry",
+      "command": "pnpm --filter backend-next test:process test/processes/user-pins.test.ts",
+      "status": "PASS",
+      "passed": 1,
+      "log": "/tmp/b742-410-final-process.log",
+      "logSha256": "dc09c4a091cb4694c0fe0c0856bddf582e0d9e854e6152abe9222a5814a6eb23"
+    },
+    {
+      "name": "inventory",
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "status": "PASS",
+      "log": "/tmp/b742-410-inventory.log",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 69e77a8fa3",
+      "status": "PASS",
+      "log": "/tmp/b742-410-final-ledger-shipping.log",
+      "logSha256": "61f0ec16efe0299cd8c00249b1853780548160c35e86411dfa5abd5d98e93efc"
+    }
+  ],
+  "predecessorProjection": {
+    "exactInputs": 9,
+    "path": "docs/superpowers/compatibility/user-pins/compatibility-predecessor.json",
+    "sha256": "20fc645cac749d80246ec6e863297ea015ea874568097527f8b3208201d8a035",
+    "log": "/tmp/b742-410-final-projection.log"
+  },
+  "earlierRuns": [
+    {
+      "log": "/tmp/b742-410-root-before.log",
+      "scope": "Before predecessor projection",
+      "passed": 960,
+      "failed": 307,
+      "skipped": 1
+    },
+    {
+      "log": "/tmp/b742-410-root-after.log",
+      "scope": "Started before the route-test change and its projection update. Most failures report the route-test digest read while the run was in progress.",
+      "passed": 1102,
+      "failed": 165,
+      "skipped": 1
+    }
+  ],
+  "unmeasured": [
+    "Full root suite on the final frozen inputs and integration with the parallel deliveries",
+    "Upstream full HTTP/PG server",
+    "Complete MeDetailed response"
+  ]
+}
