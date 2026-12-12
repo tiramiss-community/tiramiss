@@ -1,21 +1,22 @@
 {
   "issue": 361,
-  "implementationRevision": "a3d95573bf783510f7940db1a26d2f82bf0c4e9a",
+  "implementationRevision": "fbe053f8def820abed20af344a67db200c1aaab6",
   "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "sourceObservations": 69,
-  "integrationTests": 73,
+  "integrationTests": 75,
   "neighborIntegrationTests": 26,
   "neighborUnitTests": 2502,
+  "neighborUnitRevision": "a3d95573bf783510f7940db1a26d2f82bf0c4e9a",
   "inputs": {
     "docs/superpowers/compatibility/instance-read/observations.json": "7d5e30c99b01d793d7d75046493214c9e55a5c8db3930e54e3fa76c6336a4da7",
     "packages/backend-next/src/composition/http-app.ts": "b6b7fe3557f2a61f12abf2eb21c7f27365c500af46ea63d1d42e31418ca18661",
-    "packages/backend-next/src/composition/instance-read-http.ts": "ed145f9e624fef62b41ca3639c34ea853bbc173e9d16a902168f40349bba1d26",
+    "packages/backend-next/src/composition/instance-read-http.ts": "b0beed6a62066f67bf9e977fd01a8b0b0db1aaeca45fb719187ae1e13958c62b",
     "packages/backend-next/src/http/api-endpoint.ts": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
     "packages/backend-next/src/modules/federation/instance-read.ts": "bc62dffdd42e12167cd84bbf1bf99208b9eecba51eb3b6c91c889ba22f935583",
     "packages/backend-next/src/modules/federation/public.ts": "373306fbe0e9152fe2d3047fef691344410f015a412832403b2ebdd68c546063",
     "packages/backend-next/src/platform/database/instance-read.ts": "0ed4c0375bf752251e8003fbf4902edefe4ac0675c98470c8c6723cd812ce5a2",
     "packages/backend-next/test/helpers/instance-read-source.ts": "c26491e150cbe58f832ff99489d5dbbc187b50aa812d4b2f42815093f47c7438",
-    "packages/backend-next/test/integration/instance-read.test.ts": "74fa30fd9f9d9f0c96184c171763b4a8c3b876f84c7d0db77d2f6d97c7c0a95c"
+    "packages/backend-next/test/integration/instance-read.test.ts": "e25c30315da44f60d585864b17c46f35db5381f18a31e7d4378192e225e3301b"
   },
   "verifiedIds": [
     "api:federation/instances",
