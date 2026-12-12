@@ -1,0 +1,25 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "add": {
+      "path": "packages/backend/src/server/api/endpoints/admin/emoji/add.ts",
+      "sha256": "93c61422826ab7c2540c926d9bb924574493c5df12f64e2e937790577a624ae9"
+    },
+    "update": {
+      "path": "packages/backend/src/server/api/endpoints/admin/emoji/update.ts",
+      "sha256": "d301928d468a982ffe290b5ab47891b03f6080258cc03f4ee71b41b0183ecce4"
+    },
+    "delete": {
+      "path": "packages/backend/src/server/api/endpoints/admin/emoji/delete.ts",
+      "sha256": "8cfac5728868991f004200c257743097898a74f0bbec554bd0a12183b5723e6a"
+    },
+    "delete-bulk": {
+      "path": "packages/backend/src/server/api/endpoints/admin/emoji/delete-bulk.ts",
+      "sha256": "f8dd6698518d632df8228fca7cb7c02d28edfc1be0c7a6404c96686134d3ff7c"
+    },
+    "image-types": {
+      "path": "packages/backend/src/const.ts",
+      "sha256": "190938807a87eadda62a0cfd822a98efa049dc523808fa8acf94effa6122a42d"
+    }
+  }
+}

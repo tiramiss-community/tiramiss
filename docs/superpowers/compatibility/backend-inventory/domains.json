@@ -5343,6 +5343,66 @@
       "note": "#304: 固定本家のliteral endpoint/packer/handleRequest＋実PG/listening Fastifyの16caseを通常compositionの実HTTP/PGと比較。local DB直読・category/name順・localOnly/sensitive/role制限行公開・後方互換URL・省略項目・GET/POST/HEAD/PUT・private/public cache・実tokenを確認。認証とerror serializerはsource側明示wrapper、full本家serverではない。管理更新と他の公開情報は対象外。",
       "evidenceRevision": "830cdcce059e6e6471a441f92b6f563c75a3ef66"
     },
+    "api:admin/emoji/add": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: Drive参照、元MIME、ローカル重複、属性既定値、EmojiDetailedの応答を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 名前/ID選択、属性とファイル変更、名前重複、改名イベント順を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 削除前snapshot配信と不存在の500を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/delete-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 重複・不存在・空配列、途中失敗時の削除/監査、再試行、認可を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
     "api:admin/emoji/list": {
       "status": "verified",
       "implementation": [

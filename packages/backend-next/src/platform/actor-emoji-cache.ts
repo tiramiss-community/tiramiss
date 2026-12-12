@@ -36,29 +36,53 @@ export function createActorEmojiCache(manager: EntityManager, redis: Redis, now:
 		}
 	}
 
-	async function localMap() {
-		if (local && now() - local.at <= 180000) {
-			return local.value;
+	type LocalMapResult = { value: Map<string, MiEmoji>; writing?: Promise<unknown> };
+	let localWork = Promise.resolve();
+
+	// Keep database reads, memory updates, and Redis command submission in order. A slow
+	// Redis reply must not postpone later database reads or updates to local memory.
+	async function enqueueLocal(work: () => Promise<LocalMapResult>) {
+		const operation = localWork.then(work);
+		localWork = operation.then(() => {}, () => {});
+		const { value, writing } = await operation;
+		await writing;
+		return value;
+	}
+
+	async function refreshLocalMap(): Promise<LocalMapResult> {
+		const value = new Map((await repository.findBy({ host: IsNull() })).map(row => [row.name, row]));
+		// Source populates memory before waiting for the Redis write, including failed writes.
+		local = { at: now(), value };
+		const writing = redis.set('singlecache:localEmojis', JSON.stringify([...value.values()]), 'EX', 1800);
+		return { value, writing };
+	}
+
+	function warmLocalMap() {
+		return local && now() - local.at <= 180000 ? local.value : undefined;
+	}
+
+	async function localMap(): Promise<LocalMapResult> {
+		const warm = warmLocalMap();
+		if (warm) {
+			return { value: warm };
 		}
 		const serialized = await redis.get('singlecache:localEmojis');
 		if (serialized !== null) {
 			const rows = JSON.parse(serialized) as MiEmoji[];
 			const value = new Map(rows.map(row => [row.name, { ...row, updatedAt: row.updatedAt ? new Date(row.updatedAt) : null }]));
-			local = { at: now(), value }; return value;
+			local = { at: now(), value };
+			return { value };
 		}
-		const value = new Map((await repository.findBy({ host: IsNull() })).map(row => [row.name, row]));
-		// Source populates memory before waiting for the Redis write, including failed writes.
-		local = { at: now(), value };
-		await redis.set('singlecache:localEmojis', JSON.stringify([...value.values()]), 'EX', 1800);
-		return value;
+		return refreshLocalMap();
 	}
 
 	return {
+		refreshLocal: () => tracked(() => enqueueLocal(refreshLocalMap)),
 		local: (names: readonly string[]): Promise<ApEmojiFacts[]> => tracked(async () => {
 			if (names.length === 0) {
 				return [];
 			}
-			const map = await localMap();
+			const map = warmLocalMap() ?? await enqueueLocal(localMap);
 			return names.flatMap(name => {
 				const row = map.get(name);
 				return row ? [{ name: row.name, type: row.type, publicUrl: row.publicUrl, originalUrl: row.originalUrl, license: row.license, localOnly: row.localOnly, updatedAtMs: row.updatedAt?.getTime() ?? null }] : [];

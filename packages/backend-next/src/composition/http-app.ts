@@ -95,6 +95,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const adAdmin = createAdAdminHttp(resources, config);
 	const systemWebhookAdmin = createSystemWebhookAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
+	const adminEmojis = createAdminEmojisHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
 		app.use('*', accessLog.middleware);
@@ -155,7 +156,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createEmojiHttp(resources, config))
 		.route('/', createPublicStatusHttp(resources))
 		.route('/', createPublicEmojisHttp(resources))
-		.route('/', createAdminEmojisHttp(resources, config))
+		.route('/', adminEmojis.app)
 		.route('/', createAvatarDecorationsHttp(resources))
 		.route('/', systemWebhookAdmin.app)
 		.route('/', avatarDecorationAdmin.app)
@@ -179,6 +180,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => announcements.idle(),
 		() => systemWebhookAdmin.idle(),
 		() => avatarDecorationAdmin.idle(),
+		adminEmojis.idle,
 		() => adAdmin.idle(),
 		() => adminInvites.idle(),
 		() => ipLog.close(),
