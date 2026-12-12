@@ -35,7 +35,11 @@ const sample = [
 	{ id: 'instance5', host: 'underXscore.test', usersCount: 0, notesCount: 0, followingCount: 2, followersCount: 3,
 		suspensionState: 'autoSuspendedForNotResponding' as const, isNotResponding: true },
 ];
-const sorts = ['pubSub', 'notes', 'users', 'following', 'followers', 'firstRetrievedAt', 'latestRequestReceivedAt'];
+const sortFields = new Map([
+	['pubSub', 'followersCount'], ['notes', 'notesCount'], ['users', 'usersCount'],
+	['following', 'followingCount'], ['followers', 'followersCount'],
+	['firstRetrievedAt', 'firstRetrievedAt'], ['latestRequestReceivedAt', 'latestRequestReceivedAt'],
+]);
 const filters = ['blocked', 'notResponding', 'suspended', 'silenced', 'federating', 'subscribing', 'publishing'];
 const observations: SourceObservation[] = [
 	{ name: 'default list', operation: 'instances', input: {} },
@@ -43,7 +47,7 @@ const observations: SourceObservation[] = [
 	{ name: 'offset next page', operation: 'instances', input: { offset: 2, limit: 2 } },
 	{ name: 'offset end', operation: 'instances', input: { offset: 5, limit: 2 } },
 	{ name: 'null filters', operation: 'instances', input: { sort: null, ...Object.fromEntries(filters.map(name => [name, null])) } },
-	...sorts.flatMap(sort => ['+', '-'].map(sign => ({ name: `sort ${sign}${sort}`, operation: 'instances' as const, input: { sort: sign + sort } }))),
+	...[...sortFields.keys()].flatMap(sort => ['+', '-'].map(sign => ({ name: `sort ${sign}${sort}`, operation: 'instances' as const, input: { sort: sign + sort } }))),
 	...filters.flatMap(filter => [true, false].map(value => ({ name: `filter ${filter} ${value}`, operation: 'instances' as const, input: { [filter]: value } }))),
 	...['blocked', 'silenced'].flatMap(filter => [true, false].map(value => ({ name: `empty ${filter} ${value}`, operation: 'instances' as const, noHostRules: true, input: { [filter]: value } }))),
 	...['REMOTE.TEST', 'under_', '%', '\\', '例え.TEST', 'xn--r8jz45g.test', '', 'missing'].map(host => ({ name: `list host ${host}`, operation: 'instances' as const, input: { host } })),
@@ -65,6 +69,34 @@ const observations: SourceObservation[] = [
 type Result = { body?: unknown; error?: { param: string; reason: string }; databaseError?: string };
 type RecordedObservation = SourceObservation & { expected: Result };
 let cases: RecordedObservation[] = sourceMode === 'write' ? [] : (JSON.parse(readFileSync(receipt, 'utf8')) as { cases: RecordedObservation[] }).cases;
+
+function normalizeObservedOrder({ operation, input }: SourceObservation, body: unknown): unknown {
+	if (operation === 'peers') {
+		return [...body as string[]].sort();
+	}
+	if (operation !== 'instances' || typeof input.sort !== 'string') {
+		return body;
+	}
+	const field = sortFields.get(input.sort.slice(1));
+	if (field === undefined) {
+		return body;
+	}
+
+	const rows = body as (Record<string, unknown> & { id: string })[];
+	const normalized = [];
+	// A tie is unordered within its contiguous group. A group appearing in the
+	// wrong position must still fail the comparison.
+	for (let start = 0; start < rows.length;) {
+		let end = start + 1;
+		while (end < rows.length && rows[end][field] === rows[start][field]) {
+			end++;
+		}
+		normalized.push(...rows.slice(start, end).sort((a, b) => a.id.localeCompare(b.id, 'en')));
+		start = end;
+	}
+	return normalized;
+}
+
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let resources: Awaited<ReturnType<typeof connectResources>>;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
@@ -92,7 +124,9 @@ beforeAll(async () => {
 		const oracle = createInstanceSource(resources.dataSource.manager, async empty => empty ? noHostRules : meta);
 		const observed: RecordedObservation[] = [];
 		for (const observation of observations) {
-			observed.push({ ...observation, expected: await oracle.observe(observation) });
+			const result = await oracle.observe(observation);
+			const expected = 'body' in result ? { body: normalizeObservedOrder(observation, result.body) } : result;
+			observed.push({ ...observation, expected });
 		}
 		const envelope = JSON.stringify({ source: oracle.source, manifest: oracle.manifest }, null, 2);
 		const output = envelope.slice(0, -2) + ',\n  "cases": [\n' + observed.map(item => '    ' + JSON.stringify(item)).join(',\n') + '\n  ]\n}\n';
@@ -146,12 +180,7 @@ for (const [index, testCase] of observations.entries()) {
 				expect(await response.text()).toBe('');
 			} else {
 				expect(response.status, await response.clone().text()).toBe(200);
-				const body = await response.json();
-				if (testCase.operation === 'peers') {
-					expect(body.sort()).toEqual([...result.body as string[]].sort());
-				} else {
-					expect(body).toEqual(result.body);
-				}
+				expect(normalizeObservedOrder(testCase, await response.json())).toEqual(result.body);
 			}
 		} finally {
 			if (testCase.noHostRules) {
@@ -161,6 +190,15 @@ for (const [index, testCase] of observations.entries()) {
 		}
 	});
 }
+
+test('sort comparison ignores permutations within a tie and detects interleaved ranks', () => {
+	const observation: SourceObservation = { name: 'followers', operation: 'instances', input: { sort: '-followers' } };
+	const first = { id: 'instance3', followersCount: 0 };
+	const tied = { id: 'instance4', followersCount: 0 };
+	const next = { id: 'instance1', followersCount: 1 };
+	expect(normalizeObservedOrder(observation, [tied, first, next])).toEqual([first, tied, next]);
+	expect(normalizeObservedOrder(observation, [tied, next, first])).not.toEqual([first, tied, next]);
+});
 
 test('public endpoint accepts authentic tokens and returns notes according to current role', async () => {
 	for (const [actor, allowed] of [

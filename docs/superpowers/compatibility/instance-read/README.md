@@ -14,7 +14,7 @@
 
 [固定本家の観測](observations.json) は `8e07cf085adf7009583d234a208e30436f020e26` の3入口の callback、パラメータ定義、peers の callback、Instance pack とそこで使う UtilityService のメソッドを抽出して生成した。比較用 PostgreSQL に本家 migration を適用して同じ fixture を入れ、両者が実際に SQL を発行する。TypeORM と Entity は backend-next の検証環境を使い、source 側の Meta と Role 判定はテストの固定値を渡す。69件の source 観測を保存し、通常 CI の実 HTTP テストが観測結果と照合する。実 HTTP の追加6件で実トークン、GET の query 変換と cache header、peers のメソッド・保存不変・DB 読取失敗時の private cache header、CORS preflight、空のテーブルを確認する。
 
-本家全体の HTTP サーバー・認証・Redis と、同率の並び順は比較していない。本家 pack は DI Meta と Role の cache を参照する。新実装は既存 MetaCache と実行時の Role 認可材料を使うため、設定の直接変更から通知までの区間や Role キャッシュの失効時点で値が異なり得る。Role の評価と Meta 取得は返す行の集合につき一度行う。エラーの共通診断文字列は既存 HTTP 基盤に従う。
+本家全体の HTTP サーバー・認証・Redis は比較していない。一覧の同率行は隣接する同率グループ内だけを ID 順に正規化し、グループ間の順位と全行の応答を比較する。比較用の正規化が同率内の順序だけを無視することも確認した。本家 pack は DI Meta と Role の cache を参照する。新実装は既存 MetaCache と実行時の Role 認可材料を使うため、設定の直接変更から通知までの区間や Role キャッシュの失効時点で値が異なり得る。Role の評価と Meta 取得は返す行の集合につき一度行う。エラーの共通診断文字列は既存 HTTP 基盤に従う。
 
 `Access-Control-Request-Method` を省いた不正な preflight は、本家 Fastify の strict preflight で 400、新実装の共通 Hono CORS で 204 になる。共通ヘッダの互換性は [#383](https://github.com/tiramiss-community/tiramiss/issues/383) で追う。
 
