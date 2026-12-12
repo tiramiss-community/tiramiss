@@ -1,0 +1,13 @@
+$ vitest run --config vitest.config.ts test/unit/page test/unit/composition/http-app.test.ts
+
+ RUN  v5.0.3 /tmp/b742-340/packages/backend-next
+
+
+ Test Files  6 passed (6)
+      Tests  44 passed (44)
+   Start at  08:28:13
+   Duration  10.76s (transform 70%, tests 15%, import 14%)
+
+  Transform  transforming modules took 7.05s · 70% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns

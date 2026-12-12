@@ -1,0 +1,28 @@
+$ vitest run --config vitest.integration.config.ts test/integration/page-write.test.ts test/integration/page-likes.test.ts test/integration/page-read.test.ts
+
+ RUN  v5.0.3 /tmp/b742-340/packages/backend-next
+
+(node:134) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"4528a561-6dbc-405b-9c0c-849779309b47","timestamp":"2026-12-12T23:28:05.447Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"00beaaea-e0f3-452a-8816-0e10e8233445","timestamp":"2026-12-12T23:28:05.479Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"5375f5cb-eece-465b-9dcb-825267d32632","timestamp":"2026-12-12T23:28:05.708Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"512d71b9-028c-4430-91b3-f22879b1161a","timestamp":"2026-12-12T23:28:05.738Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"33772616-f762-4bb8-a748-b67431e20eba","timestamp":"2026-12-12T23:28:05.860Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"541609b0-133d-4f22-bd45-fe0e182d2163","timestamp":"2026-12-12T23:28:05.883Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"977ad89a-5fdc-43c0-93f5-09a005788011","timestamp":"2026-12-12T23:28:05.910Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"45a2837e-2c25-4526-91fd-f7f4f2977197","timestamp":"2026-12-12T23:28:05.937Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+{"endpoint":"pages/create","error":{"code":"23505","name":"QueryFailedError"},"errorId":"ea215041-e8a5-422e-824c-14992d0db146","timestamp":"2026-12-12T23:28:06.361Z","level":"error","event":"api.failed","process":"page-write","pid":134}
+(node:194) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:297) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  3 passed (3)
+      Tests  119 passed (119)
+   Start at  08:27:38
+   Duration  46.60s (tests 57%, transform 26%, import 17%)
+
+  Transform  transforming modules took 12.06s · 26% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns

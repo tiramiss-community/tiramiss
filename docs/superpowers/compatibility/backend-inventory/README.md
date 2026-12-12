@@ -47,6 +47,10 @@ main/homeTimelineとnote購読は下記の#173受信sliceで`partial`とした�
 
 Like行保存後の非待機件数更新、保存失敗、重複・並行操作、一覧順位とID／日時境界、一覧別の `isLiked` 省略を維持する。件数失敗は診断し通常HTTP終了時に開始済み処理を待つ。凍結→移行済み→scopeの順と403をnative/実Appで確認した。本家 full Nest HTTP や全UserLiteの独立比較は行っていない。Page CRUD・page-push・Play・Gallery・#427 と親 #191/#114 は未完了。過去の比較receiptと他の契約は変更しない。
 
+## #340 Page の作成・更新・削除（2026-12-13）
+
+通常 HTTP の3 API、PageService と排他・参照件数の責務を `verified` とする。固定本家コードと実 PostgreSQL で通常26件・ロック競合3件、通常 HTTP/PG/Redis34件と近傍129件を比較した。モデレーター削除の監査は UF-002 に従い、削除・件数と同じトランザクションで確定する。 [実測と監査の差異](../page-write/README.md)
+
 ## #473 Reversi の参照（2026-11-29）
 
 通常 HTTP の `reversi/games`・`show-game`・`verify` と ReversiGame の表示を、限定した4契約の `verified` とする。固定source の callback/schema/pagination/get/checkCrc/packer を実 PG/Redis で33ケースとCustomEmojiの実PG1ケースを観測し、新実装の通常 listening HTTP/PG/Redis42件・近傍単体51件と比較した。[入力hash・実測・限界](../reversi-read/README.md)を参照。

@@ -1,0 +1,207 @@
+{
+  "baseline": "69e77a8fa39effb20274ce29b680841fa4ad3f6d",
+  "files": {
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "8d36cd17c42ebe752758bc360a31a3b5b626bab03857239c3f072d685399c190",
+      "currentSha256": "2fea197f8123c78dd7fced86aca3966419ecbab8202b3e3ad1d277259a95aaeb",
+      "patches": [
+        {
+          "offset": 4683,
+          "previous": "| [UF-002](packages/backend/src/core/PageService.md#uf-002-ページ削除がロールバックしても削除ログが残る) | `core/PageService.ts` | ページ削除がロールバックしても削除ログが残る | 未移植（#191） | 未報告 |\n",
+          "insert": "| [UF-002](packages/backend/src/core/PageService.md#uf-002-ページ削除がロールバックしても削除ログが残る) | `core/PageService.ts` | ページ削除がロールバックしても削除ログが残る | 同じトランザクションで監査を確定（#340） | 未報告 |\n"
+        }
+      ]
+    },
+    "docs/backend-next/upstream-findings/packages/backend/src/core/PageService.md": {
+      "previousSha256": "1798c3dcb6968458b90fe50390318da4f75ff1d045fad29a7aba5555e2fec07a",
+      "currentSha256": "b9a35f8641f257c160ae077ab7ac57b3eb73e43681918740a702992b4a79a73b",
+      "patches": [
+        {
+          "offset": 1326,
+          "previous": "- 新実装での扱い: 未移植（[#191](https://github.com/tiramiss-community/tiramiss/issues/191)）。移植するときは、共通の書き込み口へトランザクションの manager を渡すか、コミットの後に書くかを選び、比較資料に差異として残す。\n",
+          "insert": "- 新実装での扱い: [#340](https://github.com/tiramiss-community/tiramiss/issues/340) で監査に削除トランザクションの manager を渡した。件数更新または監査挿入の失敗で Page・件数・削除ログをまとめて取り消す。[固定本家と実 PostgreSQL の比較](../../../../../../superpowers/compatibility/page-write/README.md)。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "previousSha256": "b2b4ccaed5a33df1198ba43ef00ff03a6063d0a49cd15f314af88c5c47519e4f",
+      "currentSha256": "7b95ead6bce6f3c2558cdd98c9ac7cb5059a31587e516db5aca16689ef4532d0",
+      "patches": [
+        {
+          "offset": 10906,
+          "previous": "",
+          "insert": "\n## #340 Page の作成・更新・削除（2026-12-13）\n\n通常 HTTP の3 API、PageService と排他・参照件数の責務を `verified` とする。固定本家コードと実 PostgreSQL で通常26件・ロック競合3件、通常 HTTP/PG/Redis34件と近傍129件を比較した。モデレーター削除の監査は UF-002 に従い、削除・件数と同じトランザクションで確定する。 [実測と監査の差異](../page-write/README.md)\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "6692112c06bc8038d0f681abfeae617b913f98613d23886d5e0a1694e34f513d",
+      "currentSha256": "219e5f4d98956cdb145d7775045058c2c90d1f29467d446a07ac5c07715fc74e",
+      "patches": [
+        {
+          "offset": 652765,
+          "previous": "    {\"id\": \"responsibility:notifications-events-misc-domains:25\", \"kind\": \"responsibility\", \"name\": \"Page のノート参照カウント(pageCount)維持\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 89, \"domain\": \"content\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}},\n    {\"id\": \"responsibility:notifications-events-misc-domains:26\", \"kind\": \"responsibility\", \"name\": \"Page 作成・更新・削除の排他と権限\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 63, \"domain\": \"content\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:notifications-events-misc-domains:25\", \"kind\": \"responsibility\", \"name\": \"Page のノート参照カウント(pageCount)維持\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 89, \"domain\": \"content\", \"status\": \"verified\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/page/write.ts\", \"packages/backend-next/src/platform/database/page-write.ts\", \"packages/backend-next/src/http/page-write-api.ts\", \"packages/backend-next/src/composition/pages-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/page-write.test.ts\", \"docs/superpowers/compatibility/page-write/README.md\", \"docs/superpowers/compatibility/page-write/source-probe.mjs\", \"docs/superpowers/compatibility/page-write/observations.json\"], \"note\": \"#340: 入れ子Note参照の重複除去と差分更新、実PGの失敗と並行実行、create/updateの確定境界を照合。\", \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n    {\"id\": \"responsibility:notifications-events-misc-domains:26\", \"kind\": \"responsibility\", \"name\": \"Page 作成・更新・削除の排他と権限\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 63, \"domain\": \"content\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/page/write.ts\", \"packages/backend-next/src/platform/database/page-write.ts\", \"packages/backend-next/src/http/page-write-api.ts\", \"packages/backend-next/src/composition/pages-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/page-write.test.ts\", \"docs/superpowers/compatibility/page-write/README.md\", \"docs/superpowers/compatibility/page-write/source-probe.mjs\", \"docs/superpowers/compatibility/page-write/observations.json\"], \"note\": \"#340: 所有者・moderator、同名、未知、行ロックの競合、データと監査の保存失敗を照合。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。\", \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        },
+        {
+          "offset": 938862,
+          "previous": "    {\"id\": \"service:PageService\", \"kind\": \"service\", \"name\": \"PageService\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 1, \"domain\": \"content\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"service:PageService\", \"kind\": \"service\", \"name\": \"PageService\", \"source\": \"packages/backend/src/core/PageService.ts\", \"line\": 1, \"domain\": \"content\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/page/write.ts\", \"packages/backend-next/src/platform/database/page-write.ts\", \"packages/backend-next/src/http/page-write-api.ts\", \"packages/backend-next/src/composition/pages-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/page-write.test.ts\", \"docs/superpowers/compatibility/page-write/README.md\", \"docs/superpowers/compatibility/page-write/source-probe.mjs\", \"docs/superpowers/compatibility/page-write/observations.json\"], \"note\": \"#340: 3つの書き込みUseCase・永続化を固定本家PageServiceと照合。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\", \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "fc04dc9225b969652e522d6d0d6ebcd6a19066bd53e10b34d3d24fe24e79cd3d",
+      "currentSha256": "09245cc65a6d63fb4f1f306712d816ee9fff5ba8d2677b8dfb2ad7be7708adef",
+      "patches": [
+        {
+          "offset": 380693,
+          "previous": "    {\"id\":\"api:pages/create\",\"name\":\"pages/create\",\"source\":\"packages/backend/src/server/api/endpoints/pages/create.ts\",\"line\":1,\"registryLine\":356,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:pages/delete\",\"name\":\"pages/delete\",\"source\":\"packages/backend/src/server/api/endpoints/pages/delete.ts\",\"line\":1,\"registryLine\":357,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:pages/create\",\"name\":\"pages/create\",\"source\":\"packages/backend/src/server/api/endpoints/pages/create.ts\",\"line\":1,\"registryLine\":356,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 参照countの別確定、入れ子参照集合、重複・画像所有権・guest視点のpack/show、権限と実Redis制限を確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n    {\"id\":\"api:pages/delete\",\"name\":\"pages/delete\",\"source\":\"packages/backend/src/server/api/endpoints/pages/delete.ts\",\"line\":1,\"registryLine\":357,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 本人・moderator権限、FOR UPDATE、更新競合、件数と削除監査を確認。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        },
+        {
+          "offset": 390635,
+          "previous": "    {\"id\":\"api:pages/update\",\"name\":\"pages/update\",\"source\":\"packages/backend/src/server/api/endpoints/pages/update.ts\",\"line\":1,\"registryLine\":362,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:pages/update\",\"name\":\"pages/update\",\"source\":\"packages/backend/src/server/api/endpoints/pages/update.ts\",\"line\":1,\"registryLine\":362,\"kind\":\"api\",\"domain\":\"content\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 所有者権限、FOR NO KEY UPDATE、重複・省略/null、count差分と失敗時のrollbackを確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        },
+        {
+          "offset": 1248628,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:notifications-events-misc-domains:25\",\"kind\":\"responsibility\",\"name\":\"Page のノート参照カウント(pageCount)維持\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":89,\"domain\":\"content\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:notifications-events-misc-domains:26\",\"kind\":\"responsibility\",\"name\":\"Page 作成・更新・削除の排他と権限\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":63,\"domain\":\"content\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:notifications-events-misc-domains:25\",\"kind\":\"responsibility\",\"name\":\"Page のノート参照カウント(pageCount)維持\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":89,\"domain\":\"content\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 入れ子Note参照の重複除去と差分更新、実PGの失敗と並行実行、create/updateの確定境界を照合。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n    {\"status\":\"verified\",\"id\":\"responsibility:notifications-events-misc-domains:26\",\"kind\":\"responsibility\",\"name\":\"Page 作成・更新・削除の排他と権限\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":63,\"domain\":\"content\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 所有者・moderator、同名、未知、行ロックの競合、データと監査の保存失敗を照合。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        },
+        {
+          "offset": 1544368,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:PageService\",\"kind\":\"service\",\"name\":\"PageService\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":1,\"domain\":\"content\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"service:PageService\",\"kind\":\"service\",\"name\":\"PageService\",\"source\":\"packages/backend/src/core/PageService.ts\",\"line\":1,\"domain\":\"content\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/page/write.ts\",\"packages/backend-next/src/platform/database/page-write.ts\",\"packages/backend-next/src/http/page-write-api.ts\",\"packages/backend-next/src/composition/pages-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/page-write.test.ts\",\"docs/superpowers/compatibility/page-write/README.md\",\"docs/superpowers/compatibility/page-write/source-probe.mjs\",\"docs/superpowers/compatibility/page-write/observations.json\"],\"note\":\"#340: 3つの書き込みUseCase・永続化を固定本家PageServiceと照合。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\"evidenceRevision\":\"448ba703f87d5fd641579f927625b8e7f1dd1a88\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "6b4f61decf9ce5d38c5a14ebe23742cdf55d63307e00ac130b7ace7b09e7f72c",
+      "currentSha256": "0c4b5d60fb4f63980f979100bfd2d0526110bbfdf6c785c8cdd2bf4b06d77bc2",
+      "patches": [
+        {
+          "offset": 383504,
+          "previous": "| pages/create | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/create.ts#L1)  | — |\n| pages/delete | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/delete.ts#L1)  | — |\n",
+          "insert": "| pages/create | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/create.ts#L1)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n| pages/delete | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/delete.ts#L1)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n"
+        },
+        {
+          "offset": 392736,
+          "previous": "| pages/update | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/update.ts#L1)  | — |\n",
+          "insert": "| pages/update | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pages/update.ts#L1)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n"
+        },
+        {
+          "offset": 1281008,
+          "previous": "| Page のノート参照カウント(pageCount)維持（監査: 曖昧） | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L89)  | — |\n| Page 作成・更新・削除の排他と権限 | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L63)  | — |\n",
+          "insert": "| Page のノート参照カウント(pageCount)維持（監査: 曖昧） | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L89)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n| Page 作成・更新・削除の排他と権限 | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L63)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n"
+        },
+        {
+          "offset": 1584180,
+          "previous": "| PageService | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L1)  | — |\n",
+          "insert": "| PageService | [pages・Play・gallery](README.md#domain-content) / [#191](https://github.com/tiramiss-community/tiramiss/issues/191) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/PageService.ts#L1)  | [write.ts](../../../../packages/backend-next/src/modules/page/write.ts) / [page-write.ts](../../../../packages/backend-next/src/platform/database/page-write.ts) / [page-write-api.ts](../../../../packages/backend-next/src/http/page-write-api.ts) / [pages-http.ts](../../../../packages/backend-next/src/composition/pages-http.ts) / [page-write.test.ts](../../../../packages/backend-next/test/integration/page-write.test.ts) / [README.md](../../../../docs/superpowers/compatibility/page-write/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/page-write/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/page-write/observations.json) / 証跡参照revision: `448ba703f87d5fd641579f927625b8e7f1dd1a88` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "eeae6da4f502ffaa35cbac2b5f6352034b4450b540dd659077378301c4434bec",
+      "currentSha256": "adcf73eeadf3d08893c7e449a03df3afbce9bbdf2886e4f1bd81d44f2815dca8",
+      "patches": [
+        {
+          "offset": 420297,
+          "previous": "",
+          "insert": "    \"api:pages/create\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/page/write.ts\",\n        \"packages/backend-next/src/platform/database/page-write.ts\",\n        \"packages/backend-next/src/http/page-write-api.ts\",\n        \"packages/backend-next/src/composition/pages-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/page-write.test.ts\",\n        \"docs/superpowers/compatibility/page-write/README.md\",\n        \"docs/superpowers/compatibility/page-write/source-probe.mjs\",\n        \"docs/superpowers/compatibility/page-write/observations.json\"\n      ],\n      \"note\": \"#340: 参照countの別確定、入れ子参照集合、重複・画像所有権・guest視点のpack/show、権限と実Redis制限を確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\n      \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"\n    },\n    \"api:pages/delete\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/page/write.ts\",\n        \"packages/backend-next/src/platform/database/page-write.ts\",\n        \"packages/backend-next/src/http/page-write-api.ts\",\n        \"packages/backend-next/src/composition/pages-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/page-write.test.ts\",\n        \"docs/superpowers/compatibility/page-write/README.md\",\n        \"docs/superpowers/compatibility/page-write/source-probe.mjs\",\n        \"docs/superpowers/compatibility/page-write/observations.json\"\n      ],\n      \"note\": \"#340: 本人・moderator権限、FOR UPDATE、更新競合、件数と削除監査を確認。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\n      \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"\n    },\n    \"api:pages/update\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/page/write.ts\",\n        \"packages/backend-next/src/platform/database/page-write.ts\",\n        \"packages/backend-next/src/http/page-write-api.ts\",\n        \"packages/backend-next/src/composition/pages-http.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/page-write.test.ts\",\n        \"docs/superpowers/compatibility/page-write/README.md\",\n        \"docs/superpowers/compatibility/page-write/source-probe.mjs\",\n        \"docs/superpowers/compatibility/page-write/observations.json\"\n      ],\n      \"note\": \"#340: 所有者権限、FOR NO KEY UPDATE、重複・省略/null、count差分と失敗時のrollbackを確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。\",\n      \"evidenceRevision\": \"448ba703f87d5fd641579f927625b8e7f1dd1a88\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/pages-http.ts": {
+      "previousSha256": "c4444dc75d791014ceda89cdc643f06104afb41d38e01164e51927f13040c22c",
+      "currentSha256": "c526ed015cd6d378ee8959e295e6406fc3a06d44b9686bcc37ca7fad8fd093f6",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { createPageReader, createPageInteractions, createPageLists } from '../modules/page/public.js';\n",
+          "insert": "import { createPageReader, createPageInteractions, createPageLists, createPageWriter, PageWriteError } from '../modules/page/public.js';\n"
+        },
+        {
+          "offset": 565,
+          "previous": "",
+          "insert": "import { createPageWriteStore } from '../platform/database/page-write.js';\nimport { createPageWriteEndpoints } from '../http/page-write-api.js';\nimport { createApiRateLimiter } from '../platform/api-rate-limit.js';\nimport { ipRateActor } from './flash-http.js';\nimport type { PageRateLimitedOperation } from '../modules/page/public.js';\n"
+        },
+        {
+          "offset": 1020,
+          "previous": "export function createPagesHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger'>, config: RuntimeConfig) {\n",
+          "insert": "export function createPagesHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 1781,
+          "previous": "\tconst app = createApiEndpoints({ authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), endpoints: createPageEndpoints(reader, interactions, lists), logger: resources.logger });\n",
+          "insert": "\tconst writeStore = createPageWriteStore(resources.dataSource, ids);\n\tconst consume = createApiRateLimiter(resources.redis);\n\n\tasync function limit(operation: PageRateLimitedOperation, actor: string, factor: number) {\n\t\tconst exceeded = await consume({ key: `pages/${operation}`, duration: 3600000, max: operation === 'create' ? 10 : 300 }, actor, factor);\n\t\tif (exceeded) {\n\t\t\tthrow new PageWriteError('rateLimit', exceeded);\n\t\t}\n\t}\n\n\tconst writer = createPageWriter({\n\t\t...writeStore, pack: reader.pack, newId: ids.newId, now: Date.now,\n\t\tasync limit(operation, userId, now) {\n\t\t\tawait limit(operation, userId, await writeStore.readRateLimitFactor(userId, now));\n\t\t},\n\t});\n\tconst app = createApiEndpoints({\n\t\tauthenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),\n\t\tendpoints: [\n\t\t\t...createPageEndpoints(reader, interactions, lists),\n\t\t\t...createPageWriteEndpoints(writer, async (operation, ip) => {\n\t\t\t\tif (ip !== undefined && config.enableIpRateLimit !== false) {\n\t\t\t\t\tawait limit(operation, ipRateActor(ip), 1);\n\t\t\t\t}\n\t\t\t}),\n\t\t],\n\t\tlogger: resources.logger,\n\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "23da42259358b63cf49782c06a5e25da95a4ffb34529f8401f483343dc096ee5",
+      "currentSha256": "3ff28924a700739afb7b01feb6ab0c950ba39722a1446cce5cb74271a04b55fb",
+      "patches": [
+        {
+          "offset": 872,
+          "previous": "export type ModerationLogType = 'unassignRole' | 'createGlobalAnnouncement' | 'createUserAnnouncement' | 'updateGlobalAnnouncement' | 'updateUserAnnouncement' | 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'deleteGalleryPost' | 'deleteChatRoom' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote'\n",
+          "insert": "export type ModerationLogType = 'unassignRole' | 'createGlobalAnnouncement' | 'createUserAnnouncement' | 'updateGlobalAnnouncement' | 'updateUserAnnouncement' | 'deleteGlobalAnnouncement' | 'deleteUserAnnouncement' | 'createRole' | 'deleteRole' | 'createInvitation' | 'deleteFlash' | 'deleteGalleryPost' | 'deletePage' | 'deleteChatRoom' | 'markSensitiveDriveFile' | 'unmarkSensitiveDriveFile' | 'createAd' | 'updateAd' | 'deleteAd' | 'createAvatarDecoration' | 'updateAvatarDecoration' | 'deleteAvatarDecoration' | 'updateRole' | 'updateServerSettings' | 'deleteNote' | 'clearQueue' | 'promoteQueue' | 'pauseQueue' | 'resumeQueue' | 'suspendRemoteInstance' | 'unsuspendRemoteInstance' | 'updateRemoteInstanceNote'\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/page/public.ts": {
+      "previousSha256": "1c023df4b6392afe6f88404cacd1cfb7a6a977f9ce49d4cc877dd7d35ad170aa",
+      "currentSha256": "124704c0117b558f05c98f07d439e79fefeb00ec057e913a8722d1f93fbb2964",
+      "patches": [
+        {
+          "offset": 534,
+          "previous": "",
+          "insert": "export { createPageWriter, PageWriteError } from './write.js';\nexport type { PageChanges, PageInsert, PageRateLimitedOperation, PageWriteErrorReason, PageWritePorts, PageWriteTransaction } from './write.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/pages.ts": {
+      "previousSha256": "a7b4ecb6b4646c9abae3be2922d8d6b20cada2773d224c5f83f86deba3a0ba35",
+      "currentSha256": "7834cc42ed1e20d67a6467a9ea97e14b75b1a9f7a94478de86a2dc4246c521fa",
+      "patches": [
+        {
+          "offset": 707,
+          "previous": "",
+          "insert": "export function toPageRow(page: MiPage): PageRow {\n\treturn {\n\t\tid: page.id, userId: page.userId, updatedAt: page.updatedAt, content: structuredClone(page.content), variables: structuredClone(page.variables),\n\t\ttitle: page.title, name: page.name, summary: page.summary, hideTitleWhenPinned: page.hideTitleWhenPinned,\n\t\talignCenter: page.alignCenter, font: page.font, script: page.script, eyeCatchingImageId: page.eyeCatchingImageId, likedCount: page.likedCount,\n\t};\n}\n\n"
+        },
+        {
+          "offset": 2009,
+          "previous": "\t});\n\tconst row = (page: MiPage): PageRow => ({\n\t\tid: page.id, userId: page.userId, updatedAt: page.updatedAt, content: structuredClone(page.content), variables: structuredClone(page.variables),\n\t\ttitle: page.title, name: page.name, summary: page.summary, hideTitleWhenPinned: page.hideTitleWhenPinned,\n\t\talignCenter: page.alignCenter, font: page.font, script: page.script, eyeCatchingImageId: page.eyeCatchingImageId, likedCount: page.likedCount,\n",
+          "insert": ""
+        },
+        {
+          "offset": 3378,
+          "previous": "\t\t\treturn (await builder.limit(query.limit).getMany()).map(row);\n",
+          "insert": "\t\t\treturn (await builder.limit(query.limit).getMany()).map(toPageRow);\n"
+        },
+        {
+          "offset": 3891,
+          "previous": "\t\t\treturn (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: row(like.page!) }));\n",
+          "insert": "\t\t\treturn (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: toPageRow(like.page!) }));\n"
+        },
+        {
+          "offset": 4557,
+          "previous": "\t\t\treturn page ? row(page) : null;\n",
+          "insert": "\t\t\treturn page ? toPageRow(page) : null;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "be2d8e8ae427e8bdaca8311eab3c475949bbfc5b28ca6c42141bb03897b44b6c",
+      "currentSha256": "3d6869c381cd267e4d3a8b1605ae677598defc49b841df75f488b11ca64e157a",
+      "patches": [
+        {
+          "offset": 3768,
+          "previous": "\t\t'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',\n",
+          "insert": "\t\t'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/pages/create', '/api/pages/update', '/api/pages/delete', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',\n"
+        }
+      ]
+    }
+  }
+}
