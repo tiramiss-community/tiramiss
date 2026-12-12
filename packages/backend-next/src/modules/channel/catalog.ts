@@ -8,7 +8,7 @@ import { planPagination } from '../shared/pagination.js';
 import { renderChannel } from './public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
-import type { ChannelPorts, ChannelRow } from './public.js';
+import type { ChannelMaterials, ChannelPorts, ChannelRow } from './public.js';
 
 export const channelCatalogOperations = ['search', 'owned', 'my-favorites', 'featured'] as const;
 type ChannelCatalogOperation = typeof channelCatalogOperations[number];
@@ -40,18 +40,19 @@ const validateSearch = compileInput<PageInput & SearchInput>({
 const validateOwned = compileInput<PageInput>({ type: 'object', properties: page, required: [] });
 const validateUnpaged = compileInput<object>({ type: 'object', properties: {}, required: [] });
 
-export interface ChannelCatalogPorts extends Pick<ChannelPorts, 'load' | 'createdAtFromId'> {
+export interface ChannelCatalogPorts extends Pick<ChannelPorts, 'createdAtFromId'> {
 	readActor(id: string): Promise<AccessFacts>;
 	idFromDate(date: number): string;
 	search(input: SearchInput, page: PaginationPlan, limit: number): Promise<ChannelRow[]>;
 	owned(id: string, page: PaginationPlan, limit: number): Promise<ChannelRow[]>;
 	favorites(id: string): Promise<(ChannelRow | null)[]>;
 	featured(): Promise<ChannelRow[]>;
+	loadMany(rows: readonly ChannelRow[], viewerId: string | null): Promise<{ row: ChannelRow; materials: ChannelMaterials }[]>;
 }
 
 export function createChannelCatalog(ports: ChannelCatalogPorts) {
 	return {
-		async execute(operation: ChannelCatalogOperation, access: AccessRequest, raw: unknown, now: number) {
+		async execute(operation: ChannelCatalogOperation, access: AccessRequest, raw: unknown) {
 			const viewerId = access.credential?.userId ?? null;
 			let channels: (ChannelRow | null)[];
 
@@ -74,13 +75,14 @@ export function createChannelCatalog(ports: ChannelCatalogPorts) {
 				channels = await ports.featured();
 			}
 
-			return Promise.all(channels.map(async row => {
+			const rows = channels.map(row => {
 				if (row === null) {
 					throw new Error('Favorite channel is missing');
 				}
-				const materials = await ports.load(row, viewerId, false, now);
-				return renderChannel(row, materials, ports.createdAtFromId);
-			}));
+				return row;
+			});
+			const catalog = await ports.loadMany(rows, viewerId);
+			return catalog.map(({ row, materials }) => renderChannel(row, materials, ports.createdAtFromId));
 		},
 	};
 }

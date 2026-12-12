@@ -11,6 +11,12 @@
 
 検索・所有の上限は既定5、範囲1–100。IDと日時の境界は排他的で、ID指定は日時指定に優先する。下限のみのときはID昇順、その他は降順。全APIは各チャンネルを個別に描画する。ゲストには関係フラグを出さず、認証済みの利用者には follow・favorite・mute の行の有無と互換用の `hasUnreadNote: false` を返す。固定本家の描画と同様、mute の期限は一覧からの描画時に評価しない。存在しない pinned Note のIDは応答に残り、描画済み Note は一覧に含まれない。
 
+## 一覧描画の取得回数
+
+一覧に含まれるIDを使って、follow・favorite・muteをテーブルごとに1回取得する。バナーと参照先の pinned Note もまとめて取得する。バナーのURL設定はページで共有する。ゲストは関係を読み込まず、空の一覧では描画用の取得を行わない。単一チャンネルのAPIは従来の個別描画を使う。
+
+100件のHTTP検索で、関係のSELECTは各100回から1回、バナーは75回から1回、pinned Noteは34回から1回になった。1件と100件の応答で同じ描画を確認し、ゲストと空一覧では関係のSELECTが0回になることも検証した。
+
 ## 比較方法
 
 [実 HTTP / PostgreSQL テスト](../../../../packages/backend-next/test/integration/channel-catalog.test.ts)は、migrationを適用した専用DBとRedisで通常アプリを起動する。本家の4 endpoint callback、`QueryService.makePaginationQuery`、`ChannelEntityService.pack`、`sqlLikeEscape` の固定ソースを同じPGの実Repositoryに接続し、正規のHTTP結果と比較する。[比較ハーネス](../../../../packages/backend-next/test/helpers/channel-catalog-source.ts)は固定ファイルのSHA-256を照合する。`ChannelEntityService.ts` のfixtureはファイル末尾の空行を除いている。ID codecは両側で共有し、source側のDrive URLは今回の保存URLの条件に限ったdoubleを使う。NestJSのサーバー起動、全Drive URL分岐、リードレプリカは測定範囲外。

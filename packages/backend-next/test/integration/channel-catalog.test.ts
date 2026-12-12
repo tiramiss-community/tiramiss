@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiNote, MiUser } from 'backend-upstream/entities';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
@@ -305,4 +305,70 @@ test('featured returns an empty list when all last-note timestamps are absent', 
 	await resources.dataSource.getRepository(MiChannel).createQueryBuilder().update().set({ lastNotedAt: null }).execute();
 	expect(await (await request('featured', {})).json()).toEqual([]);
 	expect(await oracle.get('featured')!.execute({}, null)).toEqual([]);
+});
+
+test('HTTP search loads compact materials once per table for a 100-channel page', async () => {
+	const manager = resources.dataSource.manager;
+	const rows = Array.from({ length: 100 }, (_, index) => ({
+		id: ids.newId(at(200 + index)),
+		name: 'Catalog batch test',
+		userId: 'alice',
+		bannerId: index % 4 === 1 ? null : index % 2 === 0 ? 'banner' : 'batchbanner',
+		pinnedNoteIds: index % 3 === 0 ? ['missingpin', 'existingpin'] : [],
+	}));
+	await manager.getRepository(MiMeta).upsert({ id: 'x' }, ['id']);
+	await manager.getRepository(MiDriveFile).insert({
+		id: 'batchbanner', userId: 'alice', isLink: true, storedInternal: false, name: 'batch.png',
+		type: 'image/png', url: 'https://files.test/batch.png', md5: 'batch', size: 10,
+	});
+	await manager.getRepository(MiChannel).insert(rows);
+	await manager.getRepository(MiChannelFollowing).insert({ id: 'batch-follow', followerId: 'alice', followeeId: rows[99].id });
+	await manager.getRepository(MiChannelFavorite).insert({ id: 'batch-favorite', userId: 'alice', channelId: rows[98].id });
+	await manager.getRepository(MiChannelMuting).insert([
+		{ id: 'batch-mute', userId: 'alice', channelId: rows[97].id, expiresAt: last(-1) },
+		{ id: 'batch-mute-other', userId: 'bob', channelId: rows[98].id },
+	]);
+
+	const queries = vi.spyOn(resources.dataSource.logger, 'logQuery');
+	const tables = ['channel_following', 'channel_favorite', 'channel_muting', 'drive_file', 'note'];
+	const count = (table: string) => queries.mock.calls.filter(([sql]) => sql.includes('FROM "' + table + '"')).length;
+	const counts = () => Object.fromEntries(tables.map(table => [table, count(table)]));
+
+	try {
+		const empty = await request('search', { query: 'absent' }, 'alice');
+		expect(empty.status).toBe(200);
+		expect(await empty.json()).toEqual([]);
+		expect(counts()).toEqual(Object.fromEntries(tables.map(table => [table, 0])));
+		const expected = Object.fromEntries(tables.map(table => [table, 1]));
+		queries.mockClear();
+
+		const query = 'Catalog batch test';
+		const single = await request('search', { query, limit: 1 }, 'alice');
+		expect(single.status).toBe(200);
+		const singleBody = await single.json();
+		expect(counts()).toEqual(expected);
+
+		queries.mockClear();
+		const hundred = await request('search', { query, limit: 100 }, 'alice');
+		expect(hundred.status).toBe(200);
+		const body = await hundred.json() as { id: string }[];
+		expect(body.map(row => row.id)).toEqual(rows.map(row => row.id).reverse());
+		expect(body.slice(0, 1)).toEqual(singleBody);
+		expect(body.slice(0, 3)).toMatchObject([
+			{ bannerUrl: 'https://files.test/batch.png', pinnedNoteIds: ['missingpin', 'existingpin'], isFollowing: true, isFavorited: false, isMuting: false },
+			{ bannerUrl: 'https://files.test/banner.png', isFollowing: false, isFavorited: true, isMuting: false },
+			{ bannerUrl: null, isFollowing: false, isFavorited: false, isMuting: true },
+		]);
+		expect(counts()).toEqual(expected);
+		// Normal application activity may also read Meta while the request is running.
+		expect(count('meta')).toBeLessThanOrEqual(3);
+
+		queries.mockClear();
+		const guest = await request('search', { query, limit: 100 });
+		expect(guest.status).toBe(200);
+		expect(await guest.json()).toHaveLength(100);
+		expect(counts()).toEqual({ ...expected, channel_following: 0, channel_favorite: 0, channel_muting: 0 });
+	} finally {
+		queries.mockRestore();
+	}
 });

@@ -17,7 +17,6 @@ import { createIdCodec } from '../platform/id-codec.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { ipRateActor } from './flash-http.js';
 import type { ApiEndpoint } from '../http/api-endpoint.js';
-import type { ChannelPorts } from '../modules/channel/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createChannelManagementHttp(resources: RuntimeResources, config: RuntimeConfig) {
@@ -56,7 +55,7 @@ export function createChannelManagementHttp(resources: RuntimeResources, config:
 		media,
 		resources.actorEmojis,
 	);
-	const managementPorts = {
+	const application = createChannelManagement({
 		...store,
 		limit,
 		newId: () => ids.newId(Date.now()),
@@ -90,11 +89,9 @@ export function createChannelManagementHttp(resources: RuntimeResources, config:
 					.map((id) => renderNote(id, noteMaterials, viewerId, now)),
 			};
 		},
-	} satisfies ChannelPorts;
-	const application = createChannelManagement(managementPorts);
+	});
 	const catalog = createChannelCatalog({
-		...createChannelCatalogStore(resources.dataSource.manager),
-		load: managementPorts.load,
+		...createChannelCatalogStore(resources.dataSource.manager, media),
 		createdAtFromId: ids.createdAtFromId,
 		idFromDate: ids.newId,
 	});
@@ -103,7 +100,7 @@ export function createChannelManagementHttp(resources: RuntimeResources, config:
 		return {
 			name: `channels/${operation}`,
 			access: { requireCredential, ...(requireCredential ? { kind: 'read:channels' } : {}) },
-			handle: (access, input) => catalog.execute(operation, access, input, Date.now()),
+			handle: (access, input) => catalog.execute(operation, access, input),
 		};
 	});
 	return createApiEndpoints({
