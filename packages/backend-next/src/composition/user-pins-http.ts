@@ -20,7 +20,7 @@ export function createUserPinsHttp(resources: RuntimeResources, config: RuntimeC
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
 	const changePin = createUserPins({
-		pinTransactions: createUserPinTransactions(dataSource, ids.createdAtFromId),
+		pinTransactions: createUserPinTransactions(dataSource, ids.createdAtFromId, () => Date.now()),
 		readActor: id => readFromPrimary(dataSource, primary => createUserPinStore(primary).readActor(id)),
 		readOwnNote: (userId, noteId) => readFromPrimary(dataSource, primary => createUserPinStore(primary).readOwnNote(userId, noteId)),
 		removePin: createUserPinStore(dataSource.manager).removePin,

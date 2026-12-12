@@ -211,6 +211,47 @@ test('a role assignment supplies pinLimit and simultaneous distinct additions ca
 	}
 });
 
+test('a role that expires while pin waits for the user lock cannot grant pinLimit', async () => {
+	await seed({ limit: 0 });
+	const source = resources.dataSource;
+	const { roleId, actors, codec } = fixtures;
+	const startedAt = Date.now();
+	const expiresAt = new Date(startedAt + 60000);
+	const assignmentId = codec.newId(startedAt);
+	await source.query('UPDATE role SET policies = $1 WHERE id = $2', [{ pinLimit: { priority: 2, useDefault: false, value: 1 } }, roleId]);
+	await source.getRepository(MiRoleAssignment).insert({ id: assignmentId, roleId, userId: actors.ordinary.id, expiresAt });
+	const lock = source.createQueryRunner();
+	await lock.startTransaction();
+	const clock = vi.spyOn(Date, 'now').mockReturnValue(startedAt);
+	let pending: Promise<Response> | undefined;
+	try {
+		await lock.query('SELECT id FROM "user" WHERE id = $1 FOR NO KEY UPDATE', [actors.ordinary.id]);
+		pending = request('pin', { noteId });
+		await vi.waitFor(async () => {
+			const blocked = await source.query("SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query ILIKE '%FOR NO KEY UPDATE%'");
+			expect(blocked).toHaveLength(1);
+		}, { timeout: 5000 });
+
+		clock.mockReturnValue(expiresAt.getTime() + 1);
+		await lock.commitTransaction();
+		const response = await pending;
+		expect(response.status).toBe(400);
+		expect(await response.json()).toEqual(observations.cases['add-zero-limit'].observation.response);
+		expect(await rowIds()).toEqual([]);
+		await drainHttpAppWork(app);
+		expect(await queue.count()).toBe(0);
+	} finally {
+		clock.mockRestore();
+		if (lock.isTransactionActive) {
+			await lock.rollbackTransaction();
+		}
+		await pending;
+		await lock.release();
+		await source.getRepository(MiRoleAssignment).delete(assignmentId);
+		await source.getRepository(MiRole).update(roleId, { policies: {} });
+	}
+});
+
 test('unpin waits for a blocked DELETE and a failed DELETE saves the existing row and enqueues nothing', async () => {
 	await seed({ initial: ['note'] });
 	const source = resources.dataSource;

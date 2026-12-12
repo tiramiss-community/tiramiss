@@ -36,7 +36,7 @@ export interface UserPinScope {
 	lockUser(userId: string): Promise<void>;
 	readOwnNote: ReadOwnNote;
 	readPinIds(userId: string): Promise<string[]>;
-	readPinLimit(id: string, now: number): Promise<number>;
+	readPinLimit(id: string): Promise<number>;
 	insertPin(id: string, userId: string, noteId: string): Promise<void>;
 }
 
@@ -73,7 +73,7 @@ export function createUserPins(ports: UserPinPorts) {
 				await scope.lockUser(userId);
 				const owned = await requireOwnNote(scope.readOwnNote, userId, noteId);
 				const pins = await scope.readPinIds(userId);
-				if (pins.length >= await scope.readPinLimit(userId, now)) {
+				if (pins.length >= await scope.readPinLimit(userId)) {
 					throw new UserPinError('limit');
 				}
 				if (pins.includes(noteId)) {

@@ -28,7 +28,7 @@ export function createUserPinStore(manager: EntityManager) {
 	};
 }
 
-export function createUserPinTransactions(source: DataSource, createdAtFromId: (id: string) => number) {
+export function createUserPinTransactions(source: DataSource, createdAtFromId: (id: string) => number, currentTime: () => number) {
 	return createTransactionRunner<UserPinScope>(source, (manager, { assertActive }) => {
 		const store = createUserPinStore(manager);
 		return {
@@ -47,10 +47,10 @@ export function createUserPinTransactions(source: DataSource, createdAtFromId: (
 				assertActive();
 				return store.readPinIds(userId);
 			},
-			async readPinLimit(userId, now) {
+			async readPinLimit(userId) {
 				assertActive();
 				const facts = await readRoleAuthorizationFacts(manager, userId, createdAtFromId);
-				const roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, now);
+				const roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, currentTime());
 				return evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: 0 }).pinLimit;
 			},
 			async insertPin(id, userId, noteId) {

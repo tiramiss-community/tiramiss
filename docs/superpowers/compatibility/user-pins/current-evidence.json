@@ -121,5 +121,71 @@
     "Full root suite on the final frozen inputs and integration with the parallel deliveries",
     "Upstream full HTTP/PG server",
     "Complete MeDetailed response"
-  ]
+  ],
+  "roleExpiryReview": {
+    "baseRevision": "5a76e7f7fa702ff66daa047f718b03b160abddad",
+    "inputSha256": {
+      "packages/backend-next/src/composition/user-pins-http.ts": "439f2be9bfd690995af4dadc283d3360472bcb23cd551ddc33fcf8f998125c07",
+      "packages/backend-next/src/modules/user-pins/public.ts": "10cccb7061843c839edb3cf43b363675acbb5a31a8fb61687d201da5fc96583f",
+      "packages/backend-next/src/platform/database/user-pins.ts": "61c56ce20481d6fad090ccc263824bad14ab3e97f05849dd70b7c0884c14134b",
+      "packages/backend-next/test/integration/user-pins.test.ts": "470da5a71c30ac731a9b6804570e4dc6b263fae841207c0a22c5d94ec1b4a35f"
+    },
+    "method": "An actual PostgreSQL row lock delays the HTTP pin transaction. The application clock advances past an active assignment expiry only after pg_stat_activity reports the blocked lock request.",
+    "beforeFix": {
+      "name": "Role expiry regression before fix",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-pins.test.ts -t 'role that expires'",
+      "status": "FAIL",
+      "log": "/tmp/b742-410-expiry-red.log",
+      "logSha256": "e745de47c2eb84e8d8914abc3b5a2d625a1581fc18da2461619448dec28f1c95"
+    },
+    "beforeFixResult": "HTTP 200 returned under stale pinLimit. The regression expects HTTP 400.",
+    "runs": [
+      {
+        "name": "fixed method observations",
+        "command": "node docs/superpowers/compatibility/user-pins/source-probe.mjs --check",
+        "status": "PASS",
+        "passed": 25,
+        "log": "/tmp/b742-410-expiry-source.log",
+        "logSha256": "0c39259c3b88b7b8c319e8eca52d7e1cfd075b5d843d336b616b858e0b677dad"
+      },
+      {
+        "name": "build",
+        "command": "pnpm --filter backend-next build",
+        "status": "PASS",
+        "log": "/tmp/b742-410-expiry-build.log",
+        "logSha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+      },
+      {
+        "name": "typecheck",
+        "command": "pnpm --filter backend-next typecheck",
+        "status": "PASS",
+        "log": "/tmp/b742-410-expiry-type.log",
+        "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+      },
+      {
+        "name": "composition and featured unit",
+        "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/federation/local-featured.test.ts",
+        "status": "PASS",
+        "passed": 128,
+        "log": "/tmp/b742-410-expiry-unit.log",
+        "logSha256": "39a7c1382851d6d7c48e7f7dde271079b5b572ddce218b13b68f1d368a9b18a2"
+      },
+      {
+        "name": "HTTP/PG/Redis and featured",
+        "command": "pnpm --filter backend-next test:integration test/integration/user-pins.test.ts test/integration/local-featured-http.test.ts",
+        "status": "PASS",
+        "passed": 41,
+        "log": "/tmp/b742-410-expiry-integration.log",
+        "logSha256": "6978373fb2962de30ae94bc51302da49203371818824f82492d898d10b464083"
+      },
+      {
+        "name": "shipping",
+        "command": "node scripts/check-shipping.mjs --base 69e77a8fa3",
+        "status": "PASS",
+        "log": "/tmp/b742-410-expiry-shipping.log",
+        "logSha256": "61f0ec16efe0299cd8c00249b1853780548160c35e86411dfa5abd5d98e93efc"
+      }
+    ],
+    "afterFixResult": "HTTP 400 PIN_LIMIT_EXCEEDED with no pin row and no queued delivery."
+  }
 }

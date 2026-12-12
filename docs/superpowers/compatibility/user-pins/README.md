@@ -37,4 +37,6 @@ node scripts/check-shipping.mjs --base 69e77a8fa3
 
 実測は固定本家 25 観測、近傍単体 128 件、実 HTTP/PG/Redis 40 件、Supervisor 1 件が PASS。実行入力とコマンドは [検証記録](current-evidence.json) を参照。共有ファイルは 9 入力を SHA-256 で照合し、指定した過去のバイト列を復元できることを確認した。root 全契約の先行実行では projection 登録前と、実行中のルート登録テスト更新で不一致が出た。最終入力での全契約実行は統合側で確認する。
 
+独立レビュー後、Role の有効期限をユーザー行ロックの取得と Role 材料の読取後に評価するよう修正した。基本上限 0・期限付き Role 上限 1 を設定し、実 PostgreSQL のロック待ちの間にテスト時計を期限後へ進めた。修正前は HTTP 200、修正後は `PIN_LIMIT_EXCEEDED` の HTTP 400 となり、pin 行も配送 job も作られなかった。修正後は固定本家 25 観測、単体 128 件、実 HTTP/PG/Redis 41 件と build・typecheck・shipping が PASS。[検証記録](current-evidence.json)
+
 CHANGELOG 候補は「backend-next でプロフィールの投稿ピン留めと解除をサポートし、連合先へ更新を配信する。」
