@@ -100,7 +100,10 @@ test('Signin and signup comparison records provider order, failure and environme
 	const wrong = find('signin-flow-wrong-password-valid-captcha');
 	assert.equal(wrong.result.status, 403);
 	assert.deepEqual(wrong.events.at(-1).history, { userId: 'fixture-user', success: false });
-	assert.equal(find('signin-flow-wrong-password-missing-captcha').result.status, 400);
+	const missing = find('signin-flow-wrong-password-missing-captcha');
+	assert.equal(missing.result.status, 400);
+	assert.deepEqual(calls(missing), []);
+	assert(!missing.events.some(event => Object.hasOwn(event, 'history')));
 });
 
 test('Settings observations distinguish read precedence and verified Turnstile update', () => {
