@@ -42,6 +42,7 @@
 
 | ID | 本家のファイル | 要約 | 新実装 | 本家への報告 |
 | --- | --- | --- | --- | --- |
+| [UF-042](packages/backend/src/server/api/endpoints/federation/instances.md) | `server/api/endpoints/federation/instances.ts` | pubSub の順序で followingCount が上書きされる | 引き継いだ（#361） | 未報告 |
 | [UF-033](packages/backend/src/server/api/endpoints/antennas/create.md) | `server/api/endpoints/antennas/create.ts` | 同時作成の件数確認と保存が直列化されない（source読解） | 引き継いだ（#314） | 未報告 |
 | [UF-034](packages/backend/src/models/_.md) | `models/_.ts`・`antennas/create.ts`・`antennas/update.ts` | 保存直後の再読込がreplica遅延の影響を受ける（source読解） | 引き継いだ（#314） | 未報告 |
 | [UF-001](packages/backend/src/core/ModerationLogService.md#uf-001-モデレーションログの書き込み失敗が検出されない) | `core/ModerationLogService.ts` ほか全57の呼び出し元 | モデレーションログの書き込み失敗が検出されない | 変えた | 未報告 |

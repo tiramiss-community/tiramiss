@@ -21,6 +21,7 @@ export interface ApiEndpoint {
 	limitGuest?(ip: string | undefined): Promise<void>;
 	readonly allowGet?: boolean;
 	readonly cacheSec?: number;
+	readonly getQueryTypes?: Readonly<Record<string, 'boolean' | 'integer'>>;
 	/**
 	 * `access.authorize`を事実の取得後に必ず呼ぶ。成功しても呼ばれていなければ内部エラーにする。
 	 * `undefined`・`null`は204、それ以外はJSONとして返す。
@@ -72,6 +73,21 @@ export function createApiEndpoints(options: ApiEndpointsOptions): Hono {
 				}
 
 				const access = createAccessRequest(endpoint.access, credential);
+				if (context.req.method === 'GET' && endpoint.getQueryTypes) {
+					const input = request.input as Record<string, unknown>;
+					for (const [key, type] of Object.entries(endpoint.getQueryTypes)) {
+						if (typeof input[key] === 'string') {
+							try {
+								input[key] = JSON.parse(input[key]);
+							} catch {
+								return apiErrorResponse({
+									message: 'Invalid param.', code: 'INVALID_PARAM', id: '0b5f1631-7c1a-41a6-b399-cce335f34d85',
+									info: { param: key, reason: `cannot cast to ${type}` },
+								});
+							}
+						}
+					}
+				}
 				const result = await endpoint.handle(access, request.input);
 				if (!access.authorized) {
 					throw new Error(`Endpoint ${endpoint.name} completed without authorization`);

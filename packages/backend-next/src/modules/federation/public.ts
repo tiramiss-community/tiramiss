@@ -23,6 +23,8 @@ export { createDeliverCreatedNote } from './note-delivery.js';
 export type { NoteDeliveryFacts, NoteDeliveryMaterials, DeliveryUser } from './note-delivery.js';
 export { deliverSuccessPatch, deliverFailurePatch } from './instance.js';
 export type { InstanceFacts, InstancePatch, InstanceSuspensionState } from './instance.js';
+export { createInstanceRead, instanceListGetTypes } from './instance-read.js';
+export type { InstanceReadRow, InstanceReadPorts } from './instance-read.js';
 export { createDeliverJobProcessor } from './deliver-job.js';
 export type { DeliverOne, DeliverBatch, DeliverJob, DeliverJobOutcome, DeliverJobSettings, InstanceLedger } from './deliver-job.js';
 export { createDeliverToRelays } from './relay-delivery.js';

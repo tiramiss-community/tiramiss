@@ -1,5 +1,7 @@
 # #361 の先行条件の訂正（2026-11-15）
 
+2026-12-13 の実装で Instance の4入口と pack を接続した。残る3入口と先行依存は下記のとおり。[固定本家・実 HTTP/PG 比較](../superpowers/compatibility/instance-read/README.md)
+
 [#361](https://github.com/tiramiss-community/tiramiss/issues/361) は **waiting / OPEN** とする。固定本家 `8e07cf085adf7009583d234a208e30436f020e26` の3入口は UserLite ではなく UserDetailedNotMe を返す。`federation/following` は閲覧者本人であるローカル followee も返せるため、共通詳細表示 [#297](https://github.com/tiramiss-community/tiramiss/issues/297) と本人分岐 [#338](https://github.com/tiramiss-community/tiramiss/issues/338) の材料が必要である。2026-11-14 の「既存UserLite材料を再利用できる」だけを根拠とする ready 判定を訂正する。
 
 これは作業選定の訂正であり、APIの実装・互換性検証・Issueの閉鎖ではない。調査時の実装基準は PR #590 の merge `fa57cedcd7923e02144eedc4fbec50bbda8b333d`。`backlog.json` の元の棚卸し・provenance・counts・parents・nativeDependencies は履歴として保持し、末尾の `currentCorrections` を現在の選定へ重ねる。GitHub本文・Relationshipsはこの変更では更新していない。
