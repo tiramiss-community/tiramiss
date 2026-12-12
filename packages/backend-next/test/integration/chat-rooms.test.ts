@@ -187,8 +187,13 @@ test('HTTP create, show, update, and owned match fixed endpoint and service outp
 	const changed = { ...input, description: 'changed' };
 	const updated = await call('update', changed);
 	expect(updated.status).toBe(200);
+	const updatedRow = await rooms().findOneByOrFail({ id: created.id });
+	expect(updatedRow).toEqual({ ...saved, description: changed.description });
+
+	await rooms().update(created.id, { description: saved.description });
+	expect(await rooms().findOneByOrFail({ id: created.id })).toEqual(saved);
 	expect(await updated.json()).toEqual(await source.call('update', changed));
-	expect(await rooms().findOneByOrFail({ id: created.id })).toMatchObject({ name: 'room', description: 'changed' });
+	expect(await rooms().findOneByOrFail({ id: created.id })).toEqual(updatedRow);
 	expect(await (await call('show', input)).json()).toEqual(await source.call('show', input));
 	expect(await (await call('owned', {})).json()).toEqual(await source.call('owned', {}));
 	expect(await (await call('owned', {}, tokens.stranger)).json()).toEqual([]);
@@ -439,5 +444,74 @@ test('production create charges the guest quota by default and skips it when exp
 	} finally {
 		await closeHttp(disabled);
 		await drainHttpAppWork(disabledApp);
+	}
+});
+
+test('a Redis command error leaves the room available to retry deletion after the key is repaired', async () => {
+	const roomId = ids.newId(time);
+	const userId = 'stranger';
+	const flag = unread(userId, roomId);
+	const unreadRooms = inbox(userId);
+	const wrongType = 'string instead of a set';
+
+	async function seed() {
+		await rooms().insert({ id: roomId, ownerId: userId, name: 'Invalid unread state' });
+		await resources.redis.set(flag, '1');
+		await resources.redis.set(unreadRooms, wrongType);
+	}
+
+	try {
+		await seed();
+		await expect(oracle(roomId).call('delete', { roomId }, userId)).resolves.toBeUndefined();
+		expect(await rooms().existsBy({ id: roomId })).toBe(false);
+		expect(await resources.redis.get(flag)).toBeNull();
+		expect(await resources.redis.get(unreadRooms)).toBe(wrongType);
+
+		await seed();
+		const failure = await call('delete', { roomId }, tokens.stranger);
+		expect(failure.status).toBe(500);
+		expect(await failure.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR', info: { e: { message: expect.stringContaining('WRONGTYPE') } } } });
+		expect(await rooms().existsBy({ id: roomId })).toBe(true);
+		expect(await resources.redis.get(flag)).toBeNull();
+		expect(await resources.redis.get(unreadRooms)).toBe(wrongType);
+
+		await resources.redis.del(unreadRooms);
+		await resources.redis.sadd(unreadRooms, `room:${roomId}`, 'room:other');
+		expect((await call('delete', { roomId }, tokens.stranger)).status).toBe(204);
+		expect(await rooms().existsBy({ id: roomId })).toBe(false);
+		expect(await resources.redis.smembers(unreadRooms)).toEqual(['room:other']);
+	} finally {
+		await resources.redis.del(flag, unreadRooms);
+	}
+});
+
+test('delete preserves upstream success and moderation audit when an authorized DELETE affects zero rows', async () => {
+	const roomId = ids.newId(time);
+	const ds = resources.dataSource;
+	await rooms().insert({ id: roomId, ownerId: 'owner', name: 'Room retained by trigger' });
+	await ds.query(`
+		CREATE FUNCTION skip_chat_room_delete() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN
+			RETURN NULL;
+		END $$;
+		CREATE TRIGGER skip_chat_room_delete BEFORE DELETE ON chat_room
+		FOR EACH ROW EXECUTE FUNCTION skip_chat_room_delete();
+	`);
+	try {
+		const source = oracle(roomId);
+		await expect(source.call('delete', { roomId }, 'mod')).resolves.toBeUndefined();
+		expect(await rooms().existsBy({ id: roomId })).toBe(true);
+		expect(source.moderationLogService.log.mock.calls).toEqual([
+			[{ id: 'mod' }, 'deleteChatRoom', expect.objectContaining({ roomId })],
+		]);
+
+		const existing = await audit().countBy({ userId: 'mod', type: 'deleteChatRoom' });
+		expect((await call('delete', { roomId }, tokens.mod)).status).toBe(204);
+		await drainHttpAppWork(app);
+		expect(await rooms().existsBy({ id: roomId })).toBe(true);
+		expect(await audit().countBy({ userId: 'mod', type: 'deleteChatRoom' })).toBe(existing + 1);
+	} finally {
+		await ds.query('DROP TRIGGER skip_chat_room_delete ON chat_room');
+		await ds.query('DROP FUNCTION skip_chat_room_delete()');
 	}
 });

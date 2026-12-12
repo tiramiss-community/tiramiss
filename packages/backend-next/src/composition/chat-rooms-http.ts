@@ -69,7 +69,15 @@ export function createChatRoomsHttp(resources: Pick<RuntimeResources, 'dataSourc
 				pipeline.del(`newRoomChatMessageExists:${userId}:${roomId}`);
 				pipeline.srem(`newChatMessagesExists:${userId}`, `room:${roomId}`);
 			}
-			await pipeline.exec();
+			const results = await pipeline.exec();
+			if (results === null) {
+				throw new Error('Unread cleanup pipeline returned no results');
+			}
+			for (const [error] of results) {
+				if (error !== null) {
+					throw error;
+				}
+			}
 		},
 		audit(entry) {
 			const task = appendModerationLog(manager, entry, ids.newId).catch(error => {
