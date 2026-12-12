@@ -165,6 +165,8 @@ export const handlers = [
 ];
 ```
 
+When you remove a component from the allowlist, delete its generated `*.stories.ts` file before regenerating stories. The generator leaves old files in place, so Storybook still loads them. If you also delete the component, the old story imports a file that no longer exists.
+
 After changing the allowlist or adding, editing, or removing the above files, run `pnpm --filter frontend build-storybook-pre` from the repository root to compile and run the generator again.
 
 ## コネクションには`markRaw`せよ

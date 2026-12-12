@@ -125,7 +125,8 @@ export * as 'foo/bar' from './endpoints/foo/bar.js';
 
 - `requireCredential`: 省略時は `false` で、未ログインでも呼べる (`me` が `null` になる)。凍結されたユーザーも拒否されない。`true` にすると、未ログインは 401 (`CREDENTIAL_REQUIRED`)、凍結されたユーザーは 403 (`YOUR_ACCOUNT_SUSPENDED`) になる。
 - `requireModerator` / `requireAdmin`: `requireModerator` はモデレーターか管理者のロールを持つユーザーだけが、`requireAdmin` は管理者のロールを持つユーザーだけが呼べる。`requireCredential` を省略していても、未ログインは 401、凍結されたユーザーは 403 になる。ロールが足りなければ 403 (`ROLE_PERMISSION_DENIED`) になる。`meta.rootUserId` のユーザーはロールに関係なく通る。
-- `requiredRolePolicy`: 指定したロールポリシーが有効なユーザーだけが呼べる。未ログインのリクエストはサーバーの基本ポリシー (既定値に `meta.policies` を重ねたもの) で判定し、無効なら 403 (`ROLE_PERMISSION_DENIED`) を返す。管理者ロールと `meta.rootUserId` のユーザーは通る。判定はポリシーの値が truthy かどうかだけなので、`chatAvailability` のような真偽値でないポリシーは `'unavailable'` でも通る。
+- `requiredRolePolicy`: ログイン済みのユーザーは、指定したロールポリシーが無効なら 403 (`ROLE_PERMISSION_DENIED`) になる。管理者ロールと `meta.rootUserId` のユーザーは通る。判定はポリシーの値が truthy かどうかだけなので、`chatAvailability` のような真偽値でないポリシーは `'unavailable'` でも通る。
+  - `requiredRolePolicy` だけを指定すると、未ログイン時は `ApiCallService.call()` がポリシー判定前に `user!.id` を参照して例外になる。ログインを必須にするには `requireCredential: true` を併用する。匿名利用を許すには、実装側で `user` が `null` の場合を処理する必要がある。
 - `kind`: アクセストークン (アプリや MiAuth で発行したもの) で呼ばれたとき、トークンの権限に `kind` の値が含まれていなければ 403 (`PERMISSION_DENIED`) になる。`kind` を指定していない API のうちログインが必須のものは、アクセストークンでは呼べない。値は misskey-js の `permissions` (`packages/misskey-js/src/consts.ts`) に定義されている。`requireCredential` / `requireModerator` / `requireAdmin` を `true` にすると、`secure: true` でない限り型の上で `kind` が必須になる (`endpoints.ts` の `IEndpointMeta`)。
 - `prohibitMoved: true`: アカウントを移行済みのユーザーは 403 になる。
 - `secure: true`: アカウント自身のトークン (Misskey の Web クライアントが使うもの) でだけ呼べる。アクセストークンと未ログインのリクエストは 400 (`ACCESS_DENIED`) になる。この判定はほかの項目より先に行うので、`requireCredential: true` を併用しても未ログインは 401 ではなく 400 になる。`secure` だけでは凍結されたユーザーを拒否しない。

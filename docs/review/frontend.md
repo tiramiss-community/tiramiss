@@ -35,7 +35,7 @@
 ## i18n
 
 - **[Major]** ユーザーに見せる文言をテンプレートにも JS/TS にも直書きせず、`i18n.ts.<key>` / `i18n.tsx.<key>(...)` を通す。`aria-label` / `title` / `placeholder` の値も同じ。直書きすると翻訳されない。 → [frontend.md](../contributing/frontend.md#i18n)
-- **[Major]** `locales/ja-JP.yml` の値に `{name}` 形式のプレースホルダがあるキーは `i18n.tsx.<key>({ name })` で呼び、引数名をプレースホルダ名と一致させる。`i18n.ts.<key>` で参照すると型エラーにならないまま `{name}` が未展開で画面に出る。 → [frontend.md](../contributing/frontend.md#i18n)
+- **[Major]** `{name}` に文字列を補間するときは `i18n.tsx.key({ name })` を使う。リンクやコンポーネントを埋め込むときは `<I18n :src="i18n.ts.key">` にプレースホルダと同名の slot を渡す。`i18n.ts.key` をそのまま表示すると `{name}` が未展開で画面に出る。 → [frontend.md](../contributing/frontend.md#i18n)
 - **[Critical]** 既存キーのリネームは、新キー追加と参照の移行だけを 1 つの PR で行い、旧キーの削除は Crowdin で新キーの翻訳が揃ってから別 PR で行う。同じ PR で旧キーを消すと全言語の翻訳が失われる。
 - **[Critical]** `locales/ja-JP.yml` の文言が未引用のせいで意図と違う値として解釈されていない (例: `[お知らせ]` は配列に、`前文 #後文` の `#後文` はコメントになり、文言が気づかないうちに変わる)。該当する値はダブルクォートで囲む。
 - **[Critical]** HTML を含む文言を `v-html` で描画する場合、パラメータにユーザー入力をそのまま渡していない (静的な文字列かエスケープ済みの値だけ)。渡すと XSS になる。 → [frontend.md](../contributing/frontend.md#i18n)
@@ -98,7 +98,7 @@
 
 ## アイコン
 
-- **[Major]** アイコンのクラスを動的に切り替える場合も、`ti-xxx` の完全なクラス名をソースに書く。`ti-${name}` のように名前だけを組み立てると、本番ビルドで未使用と判定されたアイコンが削除されて表示されない。 → [frontend.md](../contributing/frontend.md#tabler-icons)
+- **[Major]** アイコンのクラスを動的に切り替える場合も、利用するアプリごとに `packages/frontend/src` または `packages/frontend-embed/src` の `.ts` / `.vue` に完全なクラス名 `ti-xxx` を書く。`ti-${name}` のように組み立てたり、`packages/frontend-shared` にだけ書いたりすると、本番ビルドでアイコンが除外される。 → [frontend.md](../contributing/frontend.md#tabler-icons)
 - **[Minor]** アイコンは Tabler icons のクラス (`<i class="ti ti-info-circle"></i>`) を使い、インライン SVG や別のアイコンセットを持ち込まない。
 
 **指摘しないこと:**

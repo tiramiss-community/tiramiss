@@ -12,7 +12,7 @@
 - **[Major]** 新規エンドポイントでは `requireCredential` が boolean で明示されている (省略時は `false` = 未ログインでも呼べる)。 → [backend.md](../contributing/backend.md#認証権限)
 - **[Major]** `kind` の OAuth scope が操作内容に合っている (書き込み操作に `read:*` を付けていない、管理系の操作は `read:admin:*` / `write:admin:*`、操作対象の領域に合う scope)。 → [backend.md](../contributing/backend.md#認証権限)
 - **[Major]** モデレーター / 管理者だけが使うべき操作に `requireModerator` / `requireAdmin` が付いている。 → [backend.md](../contributing/backend.md#認証権限)
-- **[Major]** `requiredRolePolicy` を使うエンドポイントで、匿名で使わせない API には `requireCredential: true` も付いている。未ログイン時は `ApiCallService` が既定ポリシー (`getUserPolicies(null)`) で判定し、許可されなければ `ROLE_PERMISSION_DENIED` を返す。 → [backend.md](../contributing/backend.md#認証権限)
+- **[Major]** `requiredRolePolicy` を使うエンドポイントで、匿名で使わせない API には `requireCredential: true` も付いている。未ログインのままポリシー判定に進むと `ApiCallService.call()` が `user!.id` の参照で例外を投げる。匿名利用を許す場合は、この参照より前に `user` が `null` の場合を処理していることを確認する。 → [backend.md](../contributing/backend.md#認証権限)
 - **[Minor]** アカウント移行済みのユーザーに許すべきでない操作 (投稿・フォロー・リアクションなど、移行元アカウントとして新たに活動する操作) に `prohibitMoved: true` が付いている。
 - **[Minor]** 乱用されると負荷や迷惑につながるエンドポイント (外部へのリクエスト・重いクエリ・ファイル処理・大量作成が可能な操作など) に `limit` (レート制限) がある。`duration` と `max` はセットで指定する (`minInterval` だけでもよい)。
 - **[Major]** `allowGet` は冪等な読み取り系だけ、`secure` は Misskey 本体フロントエンド専用 (OAuth トークンで呼ばせない) の API だけに付いている。 → [backend.md](../contributing/backend.md#認証権限)
