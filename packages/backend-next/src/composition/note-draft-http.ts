@@ -11,6 +11,7 @@ import { createApiRateLimiter } from '../platform/api-rate-limit.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createNoteDraftStore } from '../platform/database/note-drafts.js';
 import { createIdCodec } from '../platform/id-codec.js';
+import { ipRateActor } from './flash-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { NoteFactsReader } from '../modules/note/public.js';
@@ -21,6 +22,12 @@ export function createNoteDraftHttp(resources: RuntimeResources, config: Runtime
 	const consume = createApiRateLimiter(resources.redis);
 	const pending = new Set<Promise<void>>();
 	const scheduling = resources.scheduledNotes;
+	const limit = async (operation: 'create' | 'update', actor: string, factor: number) => {
+		const exceeded = await consume({ key: `notes/drafts/${operation}`, duration: 3600000, max: 300 }, actor, factor);
+		if (exceeded) {
+			throw new DraftError('rateLimit', exceeded);
+		}
+	};
 	const application = createNoteDrafts({
 		...store,
 		now: Date.now,
@@ -30,10 +37,7 @@ export function createNoteDraftHttp(resources: RuntimeResources, config: Runtime
 				return;
 			}
 			const policies = await store.readPolicies(userId, Date.now());
-			const exceeded = await consume({ key: `notes/drafts/${operation}`, duration: 3600000, max: 300 }, userId, policies.rateLimitFactor);
-			if (exceeded) {
-				throw new DraftError('rateLimit', exceeded);
-			}
+			await limit(operation, userId, policies.rateLimitFactor);
 		},
 		async render(draft, now) {
 			const notes = await readNotePlan([
@@ -60,7 +64,15 @@ export function createNoteDraftHttp(resources: RuntimeResources, config: Runtime
 		},
 	});
 	return {
-		app: createApiEndpoints({ endpoints: createNoteDraftEndpoints(application), authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }),
+		app: createApiEndpoints({
+			endpoints: createNoteDraftEndpoints(application, async (operation, ip) => {
+				if (ip !== undefined && config.enableIpRateLimit !== false) {
+					await limit(operation, ipRateActor(ip), 1);
+				}
+			}),
+			authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger),
+			logger: resources.logger,
+		}),
 		async idle() {
 			while (pending.size > 0) {
 				await Promise.all(pending);

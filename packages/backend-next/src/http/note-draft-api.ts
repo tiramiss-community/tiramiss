@@ -42,10 +42,14 @@ const updateErrors: Partial<Record<DraftErrorReason, Partial<ApiErrorBody>>> = {
 
 const operations: readonly DraftOperation[] = ['create', 'update', 'delete', 'count'];
 
-export function createNoteDraftEndpoints(application: ReturnType<typeof createNoteDrafts>): ApiEndpoint[] {
+export function createNoteDraftEndpoints(
+	application: ReturnType<typeof createNoteDrafts>,
+	limitGuest: (operation: 'create' | 'update', ip: string | undefined) => Promise<void>,
+): ApiEndpoint[] {
 	return operations.map(operation => ({
 		name: `notes/drafts/${operation}`,
 		access: { requireCredential: true, kind: operation === 'count' ? 'read:account' : 'write:account' },
+		limitGuest: operation === 'create' || operation === 'update' ? ip => limitGuest(operation, ip) : undefined,
 		handle: application[operation],
 		errors: error => error instanceof DraftError ? {
 			...errors[error.reason],

@@ -91,10 +91,11 @@ afterAll(async () => {
 	await database?.close();
 });
 
-function request(op: DraftOperation | 'list', input: object = {}, token: string | null = viewerToken, signal?: AbortSignal) {
+function request(op: DraftOperation | 'list', input: object = {}, token: string | null = viewerToken, options: { signal?: AbortSignal; ip?: string } = {}) {
 	return fetch(`${url}/api/notes/drafts/${op}`, {
-		method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-		body: JSON.stringify(input), signal,
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.ip ? { 'X-Forwarded-For': options.ip } : {}) },
+		body: JSON.stringify(input), signal: options.signal,
 	});
 }
 
@@ -257,7 +258,7 @@ test('HTTP responds while a reservation write is pending and the drain waits for
 	let drained = false;
 	let idle: Promise<void> | undefined;
 	try {
-		const response = await request('create', { scheduledAt: at, isActuallyScheduled: true }, viewerToken, AbortSignal.timeout(5000));
+		const response = await request('create', { scheduledAt: at, isActuallyScheduled: true }, viewerToken, { signal: AbortSignal.timeout(5000) });
 		expect(response.status).toBe(200);
 		const { createdDraft } = await response.json();
 		expect(await resources.dataSource.getRepository(MiNoteDraft).findOneBy({ id: createdDraft.id })).toMatchObject({ scheduledAt: new Date(at) });
@@ -317,6 +318,41 @@ test('production charges independent hourly creation and update limits before sc
 			await closeHttp(limitedServer);
 		}
 		await meta.update('x', { policies: {} });
+	}
+});
+
+test('production charges anonymous create and update against independent IP quotas before credential denial', async () => {
+	const previous = url;
+	const ip = '198.51.100.12';
+	const max = observed.access.create.limit!.max;
+	expect(observed.access.update.limit!.max).toBe(max);
+	vi.stubEnv('NODE_ENV', 'production');
+	try {
+		for (const configured of [true, false]) {
+			const guestApp = createBackendHttpApp(resources, { ...database.config, trustProxy: true, enableIpRateLimit: configured });
+			const guestServer = await listenHttp(guestApp, { port: 0 });
+			url = `http://127.0.0.1:${(guestServer.address() as { port: number }).port}`;
+			try {
+				for (const operation of ['create', 'update'] as const) {
+					if (configured) {
+						for (let i = 0; i < max; i++) {
+							expect((await request(operation, {}, null, { ip })).status).toBe(401);
+						}
+					}
+					const denied = await request(operation, {}, null, { ip });
+					expect(denied.status).toBe(configured ? 429 : 401);
+					expect((await denied.json()).error.code).toBe(configured ? 'RATE_LIMIT_EXCEEDED' : 'CREDENTIAL_REQUIRED');
+				}
+				expect((await request('create', {}, null, { ip: '198.51.100.13' })).status).toBe(401);
+				expect((await request('delete', {}, null, { ip })).status).toBe(401);
+				expect((await request('count', {}, null, { ip })).status).toBe(401);
+			} finally {
+				await closeHttp(guestServer);
+			}
+		}
+	} finally {
+		vi.unstubAllEnvs();
+		url = previous;
 	}
 });
 
