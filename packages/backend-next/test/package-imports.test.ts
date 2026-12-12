@@ -6,7 +6,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { expect, expectTypeOf, test } from 'vitest';
 import { DataSource } from 'typeorm';
-import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
+import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
 import type { MiNote } from 'backend-upstream/entities';
 
 test('loads copied entities without eagerly loading migration dependencies', async () => {
@@ -170,7 +170,10 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		const unique = source.getMetadata(model).indices.filter(index => index.isUnique);
 		expect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);
 	}
-	expect(source.entityMetadatas).toHaveLength(67);
+	expect(source.entityMetadatas).toHaveLength(68);
+	const systemWebhook = source.getMetadata(MiSystemWebhook);
+	expect(systemWebhook.tableName).toBe('system_webhook');
+	expect(systemWebhook.columns.find(column => column.propertyName === 'on')).toMatchObject({ isArray: true, length: '128' });
 	expect(source.getMetadata('MiWebhook').tableName).toBe('webhook');
 	expect(source.getMetadata('MiWebhook').relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	for (const [model, table, relation] of [['MiMuting', 'muting', 'muter'], ['MiRenoteMuting', 'renote_muting', 'mutee'], ['MiNoteThreadMuting', 'note_thread_muting', 'user'], ['MiUserListMembership', 'user_list_membership', 'user']] as const) {

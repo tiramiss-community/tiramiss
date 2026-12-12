@@ -57,6 +57,8 @@ import { createHashtagRanking } from './hashtag-ranking.js';
 import { createNoteAntennaReader } from './database/note-antennas.js';
 import { readMeta } from './database/meta.js';
 import { createActorEmojiCache } from './actor-emoji-cache.js';
+import { createSystemWebhookCache } from './system-webhook-cache.js';
+import { createSystemWebhookStore } from './database/system-webhooks.js';
 import { createAvatarDecorationCache } from './avatar-decoration-cache.js';
 import { createAvatarDecorationReader } from './database/avatar-decorations.js';
 import { createMetaCache } from './meta-cache.js';
@@ -291,6 +293,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			onError: error => logger.error('channel-mute.follow-up-failed', { error }),
 		});
 		scope.defer(channelMuting.close);
+		const systemWebhooks = createSystemWebhookCache({ events: internalEvents, readActive: createSystemWebhookStore(dataSource).readActive });
+		scope.defer(systemWebhooks.close);
 		const avatarDecorations = createAvatarDecorationCache({ events: internalEvents, read: createAvatarDecorationReader(dataSource.manager) });
 		scope.defer(avatarDecorations.close);
 		const meta = createMetaCache({ events: internalEvents, read: () => readMeta(dataSource.manager), onError: error => logger.error('meta-cache.reload-failed', { error }) });
@@ -533,7 +537,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			scheduleAnnouncementArchive: jobs.scheduleAnnouncementArchive,
 			noteCharts,
 			actorEmojis,
-			avatarDecorations,
+			avatarDecorations, systemWebhooks,
 			publishInternalEvent: async (type: string, body: object): Promise<void> => {
 				await rolePublisher.publish(new URL(config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
 			},
