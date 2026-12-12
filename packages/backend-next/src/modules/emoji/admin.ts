@@ -58,33 +58,34 @@ export interface EmojiAdminPorts {
 	idFromDate(date: number): string;
 }
 
-function detailed(row: AdminEmoji) {
+export function packDetailedEmoji(row: PublicEmoji) {
 	return { id: row.id, aliases: row.aliases, name: row.name, category: row.category, host: row.host,
 		url: row.publicUrl || row.originalUrl, license: row.license, isSensitive: row.isSensitive, localOnly: row.localOnly,
 		roleIdsThatCanBeUsedThisEmojiAsReaction: row.roleIdsThatCanBeUsedThisEmojiAsReaction };
 }
 
-export function createEmojiAdmin(ports: EmojiAdminPorts) {
-	async function authorize(access: AccessRequest, atMs: number) {
-		const actor = requireCredential(access.credential);
-		const facts = await ports.readActor(actor.userId, atMs);
-		if (facts.isSuspended) {
-			access.authorize(facts);
-		}
-		if (!facts.isAdministrator && !facts.canManageCustomEmojis) {
-			throw new EmojiPolicyDenied();
-		}
+export async function authorizeEmojiAdmin(access: AccessRequest, atMs: number, readActor: EmojiAdminPorts['readActor']): Promise<string> {
+	const actor = requireCredential(access.credential);
+	const facts = await readActor(actor.userId, atMs);
+	if (facts.isSuspended) {
 		access.authorize(facts);
 	}
+	if (!facts.isAdministrator && !facts.canManageCustomEmojis) {
+		throw new EmojiPolicyDenied();
+	}
+	access.authorize(facts);
+	return actor.userId;
+}
 
+export function createEmojiAdmin(ports: EmojiAdminPorts) {
 	return {
 		async list(access: AccessRequest, raw: unknown, atMs: number, remote = false) {
-			await authorize(access, atMs);
+			await authorizeEmojiAdmin(access, atMs, ports.readActor);
 			const input = (remote ? remoteInput : localInput)(raw);
-			return (await ports.list(input, planPagination(input, ports.idFromDate), remote)).map(detailed);
+			return (await ports.list(input, planPagination(input, ports.idFromDate), remote)).map(packDetailedEmoji);
 		},
 		async listV2(access: AccessRequest, raw: unknown, atMs: number) {
-			await authorize(access, atMs);
+			await authorizeEmojiAdmin(access, atMs, ports.readActor);
 			const input = v2Input(raw);
 			// V2 resolves each date independently even when the opposite ID is present.
 			const result = await ports.listV2(input, {

@@ -122,6 +122,52 @@ test('local memory remains populated when the awaited Redis write fails, as sour
 	}
 });
 
+test('warm local reads and later refreshes proceed while Redis is still writing', async () => {
+	let rows = [row];
+	let release!: () => void, started!: () => void;
+	const waiting = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const writing = new Promise<void>(resolve => {
+		started = resolve;
+	});
+	const manager = { getRepository: () => ({ async findBy() {
+		return rows;
+	} }) } as unknown as EntityManager;
+	const redis = {
+		get: async () => null,
+		set: vi.fn().mockResolvedValueOnce('OK').mockImplementationOnce(async () => {
+			started();
+			await waiting;
+			return 'OK';
+		}).mockResolvedValueOnce('OK'),
+	} as unknown as Redis;
+	const cache = createActorEmojiCache(manager, redis, () => 0);
+	try {
+		expect(await cache.local(['wave'])).toMatchObject([{ publicUrl: row.publicUrl }]);
+		rows = [{ ...row, publicUrl: 'https://new.test/wave' }];
+		const refresh = cache.refreshLocal();
+		await writing;
+		let reading: Awaited<ReturnType<typeof cache.local>> | undefined;
+		void cache.local(['wave']).then(value => {
+			reading = value;
+		});
+		await vi.waitFor(() => expect(reading).toMatchObject([{ publicUrl: 'https://new.test/wave' }]));
+		rows = [{ ...row, publicUrl: 'https://latest.test/wave' }];
+		const laterRefresh = cache.refreshLocal();
+		reading = undefined;
+		void laterRefresh.then(() => cache.local(['wave'])).then(value => {
+			reading = value;
+		});
+		await vi.waitFor(() => expect(reading).toMatchObject([{ publicUrl: 'https://latest.test/wave' }]));
+		release();
+		await Promise.all([refresh, laterRefresh]);
+	} finally {
+		release();
+		await cache.close();
+	}
+});
+
 test('source observations pin remote positive, null, fallback and exact expiry results', async () => {
 	const { default: source } = await import('../../../../docs/superpowers/compatibility/actor-emoji-cache/observations.json', { with: { type: 'json' } });
 	const h = setup(); h.rows([{ ...row, host: 'remote.test' as never }]);
