@@ -7,8 +7,13 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
-import { MiUser, MiWebhook } from 'backend-upstream/entities';
+import { MiMeta, MiUser, MiUserProfile, MiWebhook } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { createBackendHttpApp } from '../../src/composition/http-app.js';
+import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
+import { createIdCodec } from '../../src/platform/id-codec.js';
+import { connectResources } from '../../src/platform/connect-resources.js';
+import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
@@ -210,11 +215,18 @@ test('while connected, the lazy hook cache changes only after internal update an
 	const publish = (type: string, body: object) => publisher.publish(new URL(database.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
 	try {
 		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
+		const before = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });
+		await publish('webhookCreated', { ...before, secret: 'created-after-read' });
+		await vi.waitFor(async () => {
+			observed.length = 0;
+			await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
+			expect(observed).toEqual(['created-after-read']);
+		});
 		await hooks.enqueue('other', { type: 'note', content: { note: {} } });
 		await hooks.enqueue('owner', { type: 'reply', content: { note: {} } });
 		await source.getRepository(MiWebhook).update({ id: 'cache-hook' }, { active: false, secret: 'new' });
 		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
-		expect(observed).toEqual(['old', 'old']);
+		expect(observed).toEqual(['created-after-read', 'created-after-read']);
 		const row = await source.getRepository(MiWebhook).findOneByOrFail({ id: 'cache-hook' });
 		await publish('webhookUpdated', row);
 		await vi.waitFor(async () => {
@@ -282,5 +294,102 @@ test('reconnecting the subscriber reloads disabled, deleted and changed hooks wi
 	} finally {
 		await hooks.close();
 		control.disconnect();
+	}
+});
+
+test('settings changed through HTTP affect future note delivery and leave queued snapshots intact', async () => {
+	const config = {
+		...database.config,
+		url: 'http://webhook-settings-delivery.test',
+		redisForJobQueue: { ...database.config.redisForJobQueue, prefix: `${database.config.redisForJobQueue.prefix}-settings` },
+	};
+	const logger = createLogger('webhook-settings-delivery', () => {});
+	const resources = await connectResources(config, logger);
+	const app = createBackendHttpApp(resources, config);
+	const ids = createIdCodec(config.id);
+	const userId = ids.newId(Date.now());
+	const token = 'deliverysettings';
+	const queue = new Queue(USER_WEBHOOK_DELIVER, baseQueueOptions(config.redisForJobQueue, USER_WEBHOOK_DELIVER, 10000));
+	const subscriber = new Redis(config.redisForPubsub);
+	const processor = createUserWebhookProcessor({
+		send: createOutboundHttpClient(config).send,
+		url: config.url,
+		update: async (id, status) => {
+			await source.getRepository(MiWebhook).update({ id }, { latestStatus: status, latestSentAt: new Date() });
+		},
+		report: () => {},
+	});
+	const messages: { channel: string; message: { type: string; body: { id: string } } }[] = [];
+	let listener: Awaited<ReturnType<typeof listenHttp>> | undefined;
+	let stop: (() => Promise<void>) | undefined;
+	try {
+		await source.getRepository(MiUser).insert({ id: userId, username: 'deliverysettings', usernameLower: 'deliverysettings', token });
+		await source.getRepository(MiUserProfile).insert({ userId });
+		await source.getRepository(MiMeta).insert({ id: 'singleton' });
+		subscriber.on('message', (_channel, value) => messages.push(JSON.parse(value)));
+		await subscriber.subscribe(new URL(config.url).host);
+		listener = await listenHttp(app, { port: 0 });
+		const base = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
+		const request = (path: string, body: object) => fetch(`${base}/api/${path}`, {
+			method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+			body: JSON.stringify(body),
+		});
+		const note = async (text: string, expectedJobs: number) => {
+			const response = await request('notes/create', { text, localOnly: true });
+			expect(response.status).toBe(200);
+			const { createdNote } = await response.json();
+			await resources.notePostSave.idle();
+			expect(await queue.getWaitingCount()).toBe(expectedJobs);
+			return createdNote.id;
+		};
+		const change = async (operation: string, body: object, event: string, expectedStatus: number) => {
+			const firstMessage = messages.length;
+			const response = await request(`i/webhooks/${operation}`, body);
+			expect(response.status).toBe(expectedStatus);
+			await vi.waitFor(() => expect(messages.slice(firstMessage).some(item => item.channel === 'internal' && item.message.type === event)).toBe(true));
+			return response;
+		};
+
+		await note('loads the active settings cache', 0);
+		const created = await change('create', { name: 'fixture', on: ['note'], url: `${url}/before-settings`, secret: 'original' }, 'webhookCreated', 200);
+		const { id: webhookId } = await created.json();
+		const first = await note('old configuration', 1);
+		await change('update', { webhookId, on: ['note', 'reaction'], url: `${url}/after-settings`, secret: 'changed' }, 'webhookUpdated', 204);
+		const second = await note('new configuration', 2);
+		await change('update', { webhookId, active: false }, 'webhookUpdated', 204);
+		await note('disabled', 2);
+		await change('update', { webhookId, active: true, on: ['reaction'] }, 'webhookUpdated', 204);
+		await note('reaction-only configuration', 2);
+		await change('delete', { webhookId }, 'webhookDeleted', 204);
+		await note('deleted', 2);
+
+		const waiting = await queue.getWaiting();
+		expect(waiting.map(job => job.data)).toEqual(expect.arrayContaining([
+			expect.objectContaining({ webhookId, to: `${url}/before-settings`, secret: 'original', type: 'note', content: { note: expect.objectContaining({ id: first }) } }),
+			expect.objectContaining({ webhookId, to: `${url}/after-settings`, secret: 'changed', type: 'note', content: { note: expect.objectContaining({ id: second }) } }),
+		]));
+		expect(await source.getRepository(MiWebhook).findOneBy({ id: webhookId })).toBeNull();
+
+		const firstRequest = requests.length;
+		stop = await openUserWebhookWorker({ redis: config.redisForJobQueue, connectTimeoutMs: 10000, logger, process: processor.process, reportFailure: error => {
+			throw error;
+		} });
+		await vi.waitFor(async () => expect(await queue.getCompletedCount()).toBe(2));
+		expect(requests.slice(firstRequest).map(delivery => ({
+			path: delivery.path, secret: delivery.headers['x-misskey-hook-secret'], noteId: delivery.body.body.note.id,
+		}))).toEqual(expect.arrayContaining([
+			{ path: '/hook/before-settings', secret: 'original', noteId: first },
+			{ path: '/hook/after-settings', secret: 'changed', noteId: second },
+		]));
+	} finally {
+		subscriber.disconnect();
+		await stop?.();
+		await processor.idle();
+		await queue.close();
+		if (listener) {
+			await closeHttp(listener);
+			await drainHttpAppWork(app);
+		}
+		await resources.close();
 	}
 });

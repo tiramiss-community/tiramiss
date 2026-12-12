@@ -1,0 +1,38 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "newId": "newhook",
+  "rows": [
+    {"id":"alicehook","userId":"alice","name":"own","url":"https://old.example.test","secret":"fixture-own","on":["note"],"active":false,"latestSentAt":"2026-01-02T03:04:05.000Z","latestStatus":429},
+    {"id":"bobhook","userId":"bob","name":"foreign","url":"https://other.example.test","secret":"fixture-other","on":["follow"],"active":true,"latestSentAt":null,"latestStatus":null}
+  ],
+  "cases": [
+    {"id":"create-defaults","operation":"create","input":{"name":"created","url":"not-a-validated-url","on":[],"active":false,"userId":"bob"}},
+    {"id":"create-all-events","operation":"create","input":{"name":"eight","url":"https://webhook.example.test","secret":"fixture-created","on":["mention","unfollow","follow","followed","note","reply","renote","reaction","note"]}},
+    {"id":"create-role-limit","operation":"create","limit":1,"input":{"name":"limit","url":"endpoint","on":[]}},
+    {"id":"create-zero-limit","operation":"create","actor":"bob","limit":0,"input":{"name":"limit","url":"endpoint","on":[]}},
+    {"id":"create-missing-name","operation":"create","input":{"url":"endpoint","on":[]}},
+    {"id":"create-empty-name","operation":"create","input":{"name":"","url":"endpoint","on":[]}},
+    {"id":"create-long-name","operation":"create","input":{"name":{"repeat":101},"url":"endpoint","on":[]}},
+    {"id":"create-empty-url","operation":"create","input":{"name":"invalid","url":"","on":[]}},
+    {"id":"create-long-url","operation":"create","input":{"name":"invalid","url":{"repeat":1025},"on":[]}},
+    {"id":"create-null-secret","operation":"create","input":{"name":"invalid","url":"endpoint","secret":null,"on":[]}},
+    {"id":"create-long-secret","operation":"create","input":{"name":"invalid","url":"endpoint","secret":{"repeat":1025},"on":[]}},
+    {"id":"create-invalid-event","operation":"create","input":{"name":"invalid","url":"endpoint","on":["delete"]}},
+    {"id":"list-owned","operation":"list","input":{"userId":"bob"}},
+    {"id":"list-empty","operation":"list","actor":"carol","input":{}},
+    {"id":"show-existing","operation":"show","input":{"webhookId":"alicehook"}},
+    {"id":"show-foreign","operation":"show","input":{"webhookId":"bobhook"}},
+    {"id":"show-unknown","operation":"show","input":{"webhookId":"unknown"}},
+    {"id":"show-invalid-id","operation":"show","input":{"webhookId":"not-an-id"}},
+    {"id":"update-all","operation":"update","input":{"webhookId":"alicehook","name":"updated","url":"new endpoint","secret":null,"on":["reaction"],"active":true,"userId":"bob","latestStatus":200}},
+    {"id":"update-omitted-fields","operation":"update","input":{"webhookId":"alicehook","active":true}},
+    {"id":"update-clears-events","operation":"update","input":{"webhookId":"alicehook","on":[]}},
+    {"id":"update-empty","operation":"update","input":{"webhookId":"alicehook"}},
+    {"id":"update-invalid-secret","operation":"update","input":{"webhookId":"alicehook","secret":42}},
+    {"id":"update-foreign","operation":"update","input":{"webhookId":"bobhook","active":false}},
+    {"id":"update-unknown","operation":"update","input":{"webhookId":"unknown"}},
+    {"id":"delete-owned","operation":"delete","input":{"webhookId":"alicehook"}},
+    {"id":"delete-foreign","operation":"delete","input":{"webhookId":"bobhook"}},
+    {"id":"delete-unknown","operation":"delete","input":{"webhookId":"unknown"}}
+  ]
+}

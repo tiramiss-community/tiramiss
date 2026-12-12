@@ -56,12 +56,8 @@ export async function openUserWebhooks(options: {
 			}
 			const hook = body as unknown as Hook;
 			switch (event.type) {
+				// A lazy DB read can already include the row when its creation event arrives.
 				case 'webhookCreated':
-					if (hook.active) {
-						generation++;
-						hooks.push(hook);
-					}
-					break;
 				case 'webhookUpdated': {
 					generation++;
 					const index = hooks.findIndex(hook => hook.id === body.id);
