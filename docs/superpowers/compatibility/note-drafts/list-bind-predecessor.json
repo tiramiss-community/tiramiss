@@ -1,0 +1,47 @@
+{
+  "baseline": "3f579cece8b661489516711cf38b7c746641e7d3",
+  "files": {
+    "packages/backend-next/src/platform/database/note-reader.ts": {
+      "previousSha256": "860223daef379f21b2b01feef0cc5b64d5186521ac2c1ff0f0f600f4191154f1",
+      "currentSha256": "58c997ddb0119cac90589122996a84f46956466e4ce3c6e631eae58e8916a98d",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { In } from 'typeorm';\n",
+          "insert": "import { Any, In } from 'typeorm';\n"
+        },
+        {
+          "offset": 2911,
+          "previous": "",
+          "insert": "\t\t\t// A page of nested Notes can collect more IDs than PostgreSQL accepts as separate binds.\n"
+        },
+        {
+          "offset": 3088,
+          "previous": "\t\t\t\tfileIds.length ? manager.getRepository(MiDriveFile).findBy({ id: In(fileIds) }) : [],\n",
+          "insert": "\t\t\t\tfileIds.length ? manager.getRepository(MiDriveFile).findBy({ id: Any(fileIds) }) : [],\n"
+        },
+        {
+          "offset": 4966,
+          "previous": "\t\t\tconst emojiUrls = new Map((hosts.length && emojiNames.size ? await manager.getRepository(MiEmoji).findBy({ host: In([...new Set(hosts)]), name: In([...emojiNames]) }) : []).map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));\n",
+          "insert": "\t\t\tconst emojiUrls = new Map((hosts.length && emojiNames.size ? await manager.getRepository(MiEmoji).findBy({ host: Any([...new Set(hosts)]), name: Any([...emojiNames]) }) : []).map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/note-drafts.test.ts": {
+      "previousSha256": "4a4dcdf2c4bd448cfc9cee069f1076c03e107894b6369c86d46787e29f917488",
+      "currentSha256": "3f3b29f662557d0dd830183bfd7a4de4b4c928153089f3630da948b2a1e0ed0c",
+      "patches": [
+        {
+          "offset": 293,
+          "previous": "import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiEmoji, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 23885,
+          "previous": "",
+          "insert": "\ntest('returns 100 drafts whose Renote chains reference more than 65,535 distinct attachments and emojis', async () => {\n\tconst db = resources.dataSource;\n\tconst drafts = db.getRepository(MiNoteDraft);\n\tawait drafts.clear();\n\n\tconst pageSize = 100;\n\tconst depth = 41;\n\tconst attachmentCount = 16;\n\tconst host = 'wide.test';\n\tconst remoteAuthor = 'wideauthor';\n\tawait db.getRepository(MiUser).insert({ id: remoteAuthor, username: 'wide', usernameLower: 'wide', host });\n\tawait db.getRepository(MiEmoji).insert({ id: 'wideemoji', name: 'wave0', host: 'emoji0.test', originalUrl: 'https://emoji0.test/wave0.png' });\n\n\tconst noteIds = Array.from({ length: pageSize * depth }, (_, index) => `widenote${index}`);\n\tconst draftRows = [];\n\tfor (const start of Array.from({ length: pageSize }, (_, row) => row * depth)) {\n\t\tconst chain = noteIds.slice(start, start + depth);\n\t\tawait db.getRepository(MiNote).insert(chain.map((id, index) => {\n\t\t\tconst references = Array.from({ length: attachmentCount }, (_, offset) => (start + index) * attachmentCount + offset);\n\t\t\treturn {\n\t\t\t\tid, userId: remoteAuthor, userHost: host, visibility: 'public', text: 'quote',\n\t\t\t\trenoteId: index > 0 ? chain[index - 1] : null,\n\t\t\t\trenoteUserId: index > 0 ? remoteAuthor : null,\n\t\t\t\tfileIds: references.map(ref => ref === 0 ? 'filea' : `widefile${ref}`),\n\t\t\t\temojis: references.map(ref => `wave${ref}@emoji${ref}.test`),\n\t\t\t};\n\t\t}));\n\t\tdraftRows.push({\n\t\t\tid: codec.newId(1700000000000 + start), userId: 'viewer', visibility: 'public' as const,\n\t\t\tpollMultiple: false, renoteId: chain[depth - 1],\n\t\t});\n\t}\n\tawait drafts.insert(draftRows);\n\n\tconst response = await request('list', { limit: pageSize });\n\texpect(response.status).toBe(200);\n\tconst page = await response.json();\n\texpect(page.map((row: { id: string }) => row.id)).toEqual(draftRows.map(row => row.id).reverse());\n\n\tfor (const [index, row] of page.entries()) {\n\t\tconst start = (pageSize - 1 - index) * depth;\n\t\tlet note = row.renote;\n\t\tfor (let level = depth - 1; level >= 0; level--) {\n\t\t\texpect(note.id).toBe(noteIds[start + level]);\n\t\t\texpect(note.fileIds).toHaveLength(attachmentCount);\n\t\t\tif (start + level === 0) {\n\t\t\t\texpect(note.files).toMatchObject([{ id: 'filea' }]);\n\t\t\t\texpect(note.emojis).toEqual({ 'wave0@emoji0.test': 'https://emoji0.test/wave0.png' });\n\t\t\t}\n\t\t\tnote = note.renote;\n\t\t}\n\t}\n});\n"
+        }
+      ]
+    }
+  }
+}

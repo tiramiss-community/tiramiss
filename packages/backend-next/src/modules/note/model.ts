@@ -69,5 +69,5 @@ export interface NoteViewMaterials {
 export interface NoteFactsReader {
 	readGuestAccess(note: NoteFacts): Promise<{ authorRequiresSignin: boolean; ugcVisibilityForVisitor: string }>;
 	readNotes(ids: readonly string[]): Promise<NoteFacts[]>;
-	readMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelId: string | null }): Promise<NoteViewMaterials>;
+	readMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }): Promise<NoteViewMaterials>;
 }

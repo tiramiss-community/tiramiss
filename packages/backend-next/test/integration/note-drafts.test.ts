@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
-import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';
+import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiEmoji, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
@@ -91,7 +93,7 @@ afterAll(async () => {
 	await database?.close();
 });
 
-function request(op: DraftOperation | 'list', input: object = {}, token: string | null = viewerToken, options: { signal?: AbortSignal; ip?: string } = {}) {
+function request(op: DraftOperation, input: object = {}, token: string | null = viewerToken, options: { signal?: AbortSignal; ip?: string } = {}) {
 	return fetch(`${url}/api/notes/drafts/${op}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.ip ? { 'X-Forwarded-For': options.ip } : {}) },
@@ -248,7 +250,6 @@ test('all draft operations enforce the pinned scopes, suspension and moved order
 	}
 	expect((await request('count', {}, readToken)).status).toBe(200);
 	expect((await request('create', {}, writeToken)).status).toBe(200);
-	expect((await request('list')).status).toBe(404);
 });
 
 test('HTTP responds while a reservation write is pending and the drain waits for it', async () => {
@@ -363,4 +364,176 @@ test('production charges anonymous create and update against independent IP quot
 test('upstream migration history and registered draft schema match', async () => {
 	await assertMigrationsApplied(database.config.database);
 	await assertSchemaMatches(database.config.database);
+});
+
+test('listing saved drafts uses the pinned page selection, credential checks and rendering', async () => {
+	const db = resources.dataSource;
+	const drafts = db.getRepository(MiNoteDraft);
+	await drafts.clear();
+	await queue.drain(true);
+
+	const time = 1700000000000;
+	const ids = Array.from({ length: 105 }, (_, index) => codec.newId(time + index * 100));
+	const foreignId = codec.newId(time + 10450);
+	const at = corpus.now + 120000;
+	await drafts.insert(ids.map((id, index) => ({
+		id, userId: 'viewer', text: `draft ${index}`, visibility: 'public', pollMultiple: false,
+		scheduledAt: index >= 103 ? new Date(at) : null,
+		isActuallyScheduled: index === 104,
+		...(index === 104 ? {
+			fileIds: ['fileb', 'gonefile', 'filea'], replyId: 'publicnote', renoteId: 'quoted', channelId: 'openchannel',
+			hasPoll: true, pollChoices: ['yes', 'no'], pollMultiple: true, pollExpiresAt: new Date(at),
+		} : {}),
+		...(index === 103 ? { fileIds: ['gonefile'], replyId: 'gonereply', renoteId: 'gonerenote', channelId: 'gonechannel' } : {}),
+	})));
+	await drafts.insert({ id: foreignId, userId: 'other', visibility: 'public', pollMultiple: false, isActuallyScheduled: true });
+
+	// A draft created through the public API is immediately available to the owner.
+	const saved = await request('create', { text: 'saved through HTTP' }, otherToken);
+	expect(saved.status).toBe(200);
+	const { createdDraft } = await saved.json();
+	expect(await drafts.findOneBy({ id: createdDraft.id })).toMatchObject({ userId: 'other', text: 'saved through HTTP' });
+
+	const cases = [
+		{ input: {}, ids: ids.slice(-30).reverse() },
+		{ input: { userId: 'other', limit: 1 }, ids: [ids[104]] },
+		{ input: { limit: 100 }, ids: ids.slice(-100).reverse() },
+		{ input: { scheduled: true }, ids: [ids[104]] },
+		{ input: { scheduled: false, limit: 1 }, ids: [ids[103]] },
+		{ input: { scheduled: null, limit: 2 }, ids: [ids[104], ids[103]] },
+		{ input: { sinceId: ids[102] }, ids: [ids[103], ids[104]] },
+		{ input: { untilId: ids[2] }, ids: [ids[1], ids[0]] },
+		{ input: { sinceId: ids[0], untilId: ids[3] }, ids: [ids[2], ids[1]] },
+		{ input: { sinceId: ids[3], untilId: ids[0] }, ids: [] },
+		{ input: { sinceId: foreignId }, ids: [] },
+		{ input: { sinceDate: time + 10250 }, ids: [ids[103], ids[104]] },
+		{ input: { untilDate: time + 150 }, ids: [ids[1], ids[0]] },
+		{ input: { sinceDate: time + 50, untilDate: time + 250 }, ids: [ids[2], ids[1]] },
+		{ input: { sinceDate: 0, untilDate: 0, limit: 1 }, ids: [ids[104]] },
+		{ input: { sinceId: ids[102], untilDate: time + 50 }, ids: [ids[103], ids[104]] },
+		{ input: { untilId: ids[2], sinceDate: time + 10250 }, ids: [ids[1], ids[0]] },
+		{ input: {}, token: otherToken, actor: { id: 'other' }, ids: [createdDraft.id, foreignId] },
+		{ input: { sinceId: createdDraft.id }, token: otherToken, actor: { id: 'other' }, ids: [] },
+		{ input: { limit: 0 }, error: 'INVALID_PARAM', status: 400 },
+		{ input: { limit: 101 }, error: 'INVALID_PARAM', status: 400 },
+		{ input: { sinceId: 'invalid-id' }, error: 'INVALID_PARAM', status: 400 },
+		{ input: { sinceDate: 0.5 }, error: 'INVALID_PARAM', status: 400 },
+		{ input: { scheduled: 'true' }, error: 'INVALID_PARAM', status: 400 },
+		{ input: { scheduled: false }, token: readToken, permission: ['read:account'], ids: ids.slice(0, -1).slice(-30).reverse() },
+		{ input: { limit: 0 }, token: null, actor: null, error: 'CREDENTIAL_REQUIRED', status: 401 },
+		{ input: { limit: 0 }, token: writeToken, permission: ['write:account'], error: 'PERMISSION_DENIED', status: 403 },
+		{ input: { limit: 0 }, token: writeToken, permission: ['write:account'],
+			actor: { id: 'viewer', movedToUri: 'https://elsewhere.test/users/moved' }, error: 'YOUR_ACCOUNT_MOVED', status: 403 },
+		{ input: { limit: 0 }, token: writeToken, permission: ['write:account'],
+			actor: { id: 'viewer', movedToUri: 'https://elsewhere.test/users/moved', isSuspended: true }, error: 'YOUR_ACCOUNT_SUSPENDED', status: 403 },
+	];
+
+	const actual = [];
+	const users = db.getRepository(MiUser);
+	const inherited = await drafts.find({ order: { id: 'ASC' } });
+	try {
+		for (const scenario of cases) {
+			const { actor, input, token } = scenario;
+			if (actor?.movedToUri) {
+				await users.update('viewer', { movedToUri: actor.movedToUri, isSuspended: actor.isSuspended ?? false });
+			}
+			const response = await request('list', input, token);
+			expect(response.status, JSON.stringify(scenario)).toBe(scenario.status ?? 200);
+			const body = await response.json();
+			if (scenario.error) {
+				expect(body.error.code).toBe(scenario.error);
+				const challenge = response.headers.get('www-authenticate');
+				actual.push({ status: response.status, headers: challenge === null ? {} : { 'www-authenticate': challenge }, body });
+			} else {
+				expect(body.map((draft: RecordedDraft) => draft.id), JSON.stringify(scenario)).toEqual(scenario.ids);
+				actual.push({ status: response.status, body: body.map(projectDraft) });
+			}
+		}
+	} finally {
+		await users.update('viewer', { isSuspended: false, movedToUri: null });
+	}
+
+	const details = actual[5].body;
+	expect(details[0]).toMatchObject({
+		id: ids[104], scheduledAt: at, isActuallyScheduled: true, user: { id: 'viewer' },
+		fileIds: ['fileb', 'gonefile', 'filea'], files: [{ id: 'fileb', userId: 'viewer' }, { id: 'filea', userId: 'viewer' }],
+		reply: { id: 'publicnote' }, renote: { id: 'quoted', clippedCount: 0 },
+		channel: { id: 'openchannel' }, poll: { choices: ['yes', 'no'], multiple: true, expiresAt: new Date(at).toISOString(), expiredAfter: null },
+	});
+	expect(details[0].reply.clippedCount).toBeUndefined();
+	expect(details[1]).toMatchObject({
+		id: ids[103], scheduledAt: at, isActuallyScheduled: false, files: [], fileIds: ['gonefile'],
+		replyId: 'gonereply', reply: null, renoteId: 'gonerenote', renote: null, channelId: 'gonechannel',
+	});
+	expect(details[1]).not.toHaveProperty('channel');
+
+	if (process.env.BACKEND_NEXT_COMPARE_DRAFT_LIST === '1') {
+		const script = fileURLToPath(new URL('../../../../docs/superpowers/compatibility/note-drafts/list-source-probe.mjs', import.meta.url));
+		const compared = JSON.parse(execFileSync(process.execPath, [script], {
+			input: JSON.stringify({
+				config: database.config.database,
+				cases: cases.map(({ input, actor = { id: 'viewer' }, permission }) => ({ input, actor, permission })),
+			}),
+			encoding: 'utf8',
+		}));
+		expect(compared.revision).toBe(observed.pin);
+		expect(compared.results).toEqual(JSON.parse(JSON.stringify(actual)));
+	}
+
+	expect(await drafts.find({ order: { id: 'ASC' } })).toEqual(inherited);
+	expect(await queue.getDelayed()).toEqual([]);
+});
+
+test('returns 100 drafts whose Renote chains reference more than 65,535 distinct attachments and emojis', async () => {
+	const db = resources.dataSource;
+	const drafts = db.getRepository(MiNoteDraft);
+	await drafts.clear();
+
+	const pageSize = 100;
+	const depth = 41;
+	const attachmentCount = 16;
+	const host = 'wide.test';
+	const remoteAuthor = 'wideauthor';
+	await db.getRepository(MiUser).insert({ id: remoteAuthor, username: 'wide', usernameLower: 'wide', host });
+	await db.getRepository(MiEmoji).insert({ id: 'wideemoji', name: 'wave0', host: 'emoji0.test', originalUrl: 'https://emoji0.test/wave0.png' });
+
+	const noteIds = Array.from({ length: pageSize * depth }, (_, index) => `widenote${index}`);
+	const draftRows = [];
+	for (const start of Array.from({ length: pageSize }, (_, row) => row * depth)) {
+		const chain = noteIds.slice(start, start + depth);
+		await db.getRepository(MiNote).insert(chain.map((id, index) => {
+			const references = Array.from({ length: attachmentCount }, (_, offset) => (start + index) * attachmentCount + offset);
+			return {
+				id, userId: remoteAuthor, userHost: host, visibility: 'public', text: 'quote',
+				renoteId: index > 0 ? chain[index - 1] : null,
+				renoteUserId: index > 0 ? remoteAuthor : null,
+				fileIds: references.map(ref => ref === 0 ? 'filea' : `widefile${ref}`),
+				emojis: references.map(ref => `wave${ref}@emoji${ref}.test`),
+			};
+		}));
+		draftRows.push({
+			id: codec.newId(1700000000000 + start), userId: 'viewer', visibility: 'public' as const,
+			pollMultiple: false, renoteId: chain[depth - 1],
+		});
+	}
+	await drafts.insert(draftRows);
+
+	const response = await request('list', { limit: pageSize });
+	expect(response.status).toBe(200);
+	const page = await response.json();
+	expect(page.map((row: { id: string }) => row.id)).toEqual(draftRows.map(row => row.id).reverse());
+
+	for (const [index, row] of page.entries()) {
+		const start = (pageSize - 1 - index) * depth;
+		let note = row.renote;
+		for (let level = depth - 1; level >= 0; level--) {
+			expect(note.id).toBe(noteIds[start + level]);
+			expect(note.fileIds).toHaveLength(attachmentCount);
+			if (start + level === 0) {
+				expect(note.files).toMatchObject([{ id: 'filea' }]);
+				expect(note.emojis).toEqual({ 'wave0@emoji0.test': 'https://emoji0.test/wave0.png' });
+			}
+			note = note.renote;
+		}
+	}
 });

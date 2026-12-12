@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { In } from 'typeorm';
+import { Any, In } from 'typeorm';
 import { MiNote, MiUser, MiPoll, MiPollVote, MiNoteReaction, MiFollowing, MiDriveFile, MiChannel, MiEmoji } from 'backend-upstream/entities';
 import { settleAll } from '../settle-all.js';
 import { toPuny } from '../../modules/federation/public.js';
@@ -33,7 +33,7 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 			const ids = [...notes.keys()];
 			const userIds = [...new Set([...rows.map(n => n.userId), ...(extra ? [extra.userId] : [])])];
 			const fileIds = [...new Set([...rows.flatMap(n => n.fileIds), ...(extra?.fileIds ?? [])])];
-			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelId ? [extra.channelId] : [])])];
+			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelIds ?? [])])];
 			const pollIds = rows.filter(n => n.hasPoll).map(n => n.id);
 			const meta = await readMeta(manager);
 			const buffered = new Map<string, { deltas: Record<string, number>; pairs: string[] }>();
@@ -50,8 +50,9 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 					buffered.set(id, { deltas: Object.fromEntries(Object.entries(result[index * 2][1] as Record<string, string>).map(([k, v]) => [k, parseInt(v, 10)])), pairs: result[index * 2 + 1][1] as string[] });
 				}
 			}
+			// A page of nested Notes can collect more IDs than PostgreSQL accepts as separate binds.
 			const [files, channels, polls, votes, reactions, followings] = await settleAll([
-				fileIds.length ? manager.getRepository(MiDriveFile).findBy({ id: In(fileIds) }) : [],
+				fileIds.length ? manager.getRepository(MiDriveFile).findBy({ id: Any(fileIds) }) : [],
 				channelIds.length ? manager.getRepository(MiChannel).findBy({ id: In(channelIds) }) : [],
 				pollIds.length ? manager.getRepository(MiPoll).findBy({ noteId: In(pollIds) }) : [],
 				viewerId && pollIds.length ? manager.getRepository(MiPollVote).findBy({ noteId: In(pollIds), userId: viewerId }) : [],
@@ -75,7 +76,7 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 					}
 				}
 			}
-			const emojiUrls = new Map((hosts.length && emojiNames.size ? await manager.getRepository(MiEmoji).findBy({ host: In([...new Set(hosts)]), name: In([...emojiNames]) }) : []).map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));
+			const emojiUrls = new Map((hosts.length && emojiNames.size ? await manager.getRepository(MiEmoji).findBy({ host: Any([...new Set(hosts)]), name: Any([...emojiNames]) }) : []).map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));
 			const authorEmojiUrls = actorEmojis ? await actorEmojis.remote(emojiUsers, new URL(options.url).host) : emojiUrls;
 			return {
 				notes, authors: await readNoteAuthors(manager, userIds, viewerId, meta, options, now, authorEmojiUrls, actorEmojis !== undefined, selectedUsers, refreshUserIds),

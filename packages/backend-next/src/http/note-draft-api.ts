@@ -40,7 +40,7 @@ const updateErrors: Partial<Record<DraftErrorReason, Partial<ApiErrorBody>>> = {
 	specifiedReply: { code: 'CANNOT_REPLY_TO_SPECIFIED_NOTE_WITH_EXTENDED_VISIBILITY' },
 };
 
-const operations: readonly DraftOperation[] = ['create', 'update', 'delete', 'count'];
+const operations: readonly DraftOperation[] = ['create', 'update', 'delete', 'count', 'list'];
 
 export function createNoteDraftEndpoints(
 	application: ReturnType<typeof createNoteDrafts>,
@@ -48,7 +48,7 @@ export function createNoteDraftEndpoints(
 ): ApiEndpoint[] {
 	return operations.map(operation => ({
 		name: `notes/drafts/${operation}`,
-		access: { requireCredential: true, kind: operation === 'count' ? 'read:account' : 'write:account' },
+		access: { requireCredential: true, kind: operation === 'count' || operation === 'list' ? 'read:account' : 'write:account' },
 		limitGuest: operation === 'create' || operation === 'update' ? ip => limitGuest(operation, ip) : undefined,
 		handle: application[operation],
 		errors: error => error instanceof DraftError ? {

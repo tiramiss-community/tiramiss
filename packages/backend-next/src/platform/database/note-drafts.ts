@@ -10,6 +10,7 @@ import { evaluatePolicies, selectApplicableRoles } from '../../modules/role/publ
 import { readMeta } from './meta.js';
 import type { EntityManager } from 'typeorm';
 import type { Draft, DraftContents } from '../../modules/note-draft/public.js';
+import type { PaginationPlan } from '../../modules/shared/pagination.js';
 import type { RoleMaterialReader } from '../role-material-cache.js';
 
 export function createNoteDraftStore(manager: EntityManager, roles: RoleMaterialReader, createdAtFromId: (id: string) => number) {
@@ -35,6 +36,22 @@ export function createNoteDraftStore(manager: EntityManager, roles: RoleMaterial
 			return evaluatePolicies({ userId: id, roles: applicable, basePolicies: meta.policies, uploadLimitBytes: 0 });
 		},
 		count: (userId: string, scheduledOnly = false) => drafts.countBy(scheduledOnly ? { userId, isActuallyScheduled: true } : { userId }),
+		readPage(userId: string, page: PaginationPlan, limit: number, scheduled?: boolean | null) {
+			const query = drafts.createQueryBuilder('draft')
+				.where('draft.userId = :userId', { userId })
+				.orderBy('draft.id', page.order)
+				.limit(limit);
+			if (page.sinceId) {
+				query.andWhere('draft.id > :sinceId', { sinceId: page.sinceId });
+			}
+			if (page.untilId) {
+				query.andWhere('draft.id < :untilId', { untilId: page.untilId });
+			}
+			if (scheduled != null) {
+				query.andWhere('draft.isActuallyScheduled = :scheduled', { scheduled });
+			}
+			return query.getMany();
+		},
 		find: (userId: string, id: string) => drafts.findOneBy({ id, userId }),
 		async insert(draft: Draft): Promise<Draft> {
 			await drafts.insert(draft);
