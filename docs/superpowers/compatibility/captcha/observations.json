@@ -1,0 +1,1810 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "corpusSha256": "b6ef9e9fb6694cee0cab3a9adc31becbdb3dde4e5e49e89f86774db413621d52",
+  "probeSha256": "9b23aebd21167c028b243d5a1b31e5dad7a7c71ffb58c6c1e681c96c78e08311",
+  "sources": [
+    {
+      "path": "packages/backend/src/decorators.ts",
+      "sha256": "207c53166f496fb50e49b765b02ca7334cf7f817343222901a9646442a225f21"
+    },
+    {
+      "path": "packages/backend/src/misc/fastify-reply-error.ts",
+      "sha256": "850d0b029855495ea27c402461637a66a2a651a7156994004e94376cd4737e87"
+    },
+    {
+      "path": "packages/backend/src/core/CaptchaService.ts",
+      "sha256": "6bdd1b426982a73ec56aef0db83ecf05a19ad832dffd0d6ac750d34d3c627479"
+    },
+    {
+      "path": "packages/backend/src/server/api/SigninApiService.ts",
+      "sha256": "31ae2c54c3177530ce889d968fa0cc8a5053cc2f74c5cb379c25e9f04973a2a3"
+    },
+    {
+      "path": "packages/backend/src/server/api/SignupApiService.ts",
+      "sha256": "0507d108aa145a2dafb76f566e4a00d70b82003184f1ade148689c43b63c1af9"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiServerService.ts",
+      "sha256": "99b599f42431a18eca5740df054804a27bb9b0b5206d3a39ae93d683410342a0"
+    }
+  ],
+  "dependencyVersions": {
+    "typescript": "6.0.2",
+    "bcryptjs": "3.0.3",
+    "fastify": "5.12.5"
+  },
+  "cases": [
+    {
+      "id": "captcha-verify-hcaptcha-ok",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-missing",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "hcaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-hcaptcha-null",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "hcaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-hcaptcha-empty-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "hcaptcha-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response="
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "hcaptcha-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-status-503",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "hcaptcha-request-failed: Error: 503"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-malformed",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "hcaptcha-request-failed: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-disconnect",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "hcaptcha-request-failed: TypeError: fetch failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-ok",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-missing",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "mcaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-mcaptcha-null",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "mcaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-mcaptcha-empty-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "mcaptcha-request-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "mcaptcha-request-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-status-503",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "mcaptcha-failed: mcaptcha didn't return 200 OK"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-malformed",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "SyntaxError"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-disconnect",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "TypeError"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-ok",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-missing",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "recaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-recaptcha-null",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "recaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-recaptcha-empty-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "recaptcha-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response="
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "recaptcha-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-status-503",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "recaptcha-request-failed: Error: 503"
+        }
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-malformed",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "recaptcha-request-failed: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+        }
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-recaptcha-disconnect",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "recaptcha-request-failed: TypeError: fetch failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-ok",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-missing",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "turnstile-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-turnstile-null",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "turnstile-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-turnstile-empty-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "turnstile-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response="
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "turnstile-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-status-503",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "turnstile-request-failed: Error: 503"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-malformed",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "turnstile-request-failed: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-turnstile-disconnect",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "turnstile-request-failed: TypeError: fetch failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-status-201",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-hcaptcha-truthy",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "hcaptcha-failed: "
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-status-201",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "requestFailed",
+          "message": "mcaptcha-failed: mcaptcha didn't return 200 OK"
+        }
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-mcaptcha-truthy",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        }
+      ]
+    },
+    {
+      "id": "captcha-verify-testcaptcha-ok",
+      "result": {
+        "success": true
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-testcaptcha-missing",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "noResponseProvided",
+          "message": "testcaptcha-failed: no response provided"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-verify-testcaptcha-invalid",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "testcaptcha-failed"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-signin-flow-all-enabled",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": true
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "call": "signin"
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-no-providers",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": true
+        }
+      },
+      "events": [
+        {
+          "call": "signin"
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-missing-hcaptcha",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: hcaptcha-failed: no response provided"
+        }
+      },
+      "events": [
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "noResponseProvided",
+              "message": "hcaptcha-failed: no response provided"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-mcaptcha-rejected",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: mcaptcha-request-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "verificationFailed",
+              "message": "mcaptcha-request-failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-recaptcha-disconnect",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: recaptcha-request-failed: TypeError: fetch failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "requestFailed",
+              "message": "recaptcha-request-failed: TypeError: fetch failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-turnstile-unavailable",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: turnstile-request-failed: Error: 503"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "requestFailed",
+              "message": "turnstile-request-failed: Error: 503"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-testcaptcha-rejected",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: testcaptcha-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "verificationFailed",
+              "message": "testcaptcha-failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-incomplete-provider-settings",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": true
+        }
+      },
+      "events": [
+        {
+          "call": "signin"
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-test-environment",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": true
+        }
+      },
+      "events": [
+        {
+          "call": "signin"
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-all-enabled",
+      "result": {
+        "status": 200,
+        "body": {
+          "id": "fixture-user",
+          "token": "fixture-token"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "call": "signup",
+          "host": null
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-no-providers",
+      "result": {
+        "status": 200,
+        "body": {
+          "id": "fixture-user",
+          "token": "fixture-token"
+        }
+      },
+      "events": [
+        {
+          "call": "signup",
+          "host": null
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-missing-hcaptcha",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: hcaptcha-failed: no response provided"
+        }
+      },
+      "events": [
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "noResponseProvided",
+              "message": "hcaptcha-failed: no response provided"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-mcaptcha-rejected",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: mcaptcha-request-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "verificationFailed",
+              "message": "mcaptcha-request-failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-recaptcha-disconnect",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: recaptcha-request-failed: TypeError: fetch failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "requestFailed",
+              "message": "recaptcha-request-failed: TypeError: fetch failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-turnstile-unavailable",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: turnstile-request-failed: Error: 503"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "requestFailed",
+              "message": "turnstile-request-failed: Error: 503"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-testcaptcha-rejected",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: testcaptcha-failed"
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "verificationFailed",
+              "message": "testcaptcha-failed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-incomplete-provider-settings",
+      "result": {
+        "status": 200,
+        "body": {
+          "id": "fixture-user",
+          "token": "fixture-token"
+        }
+      },
+      "events": [
+        {
+          "call": "signup",
+          "host": null
+        }
+      ]
+    },
+    {
+      "id": "captcha-signup-test-environment",
+      "result": {
+        "status": 200,
+        "body": {
+          "id": "fixture-user",
+          "token": "fixture-token"
+        }
+      },
+      "events": [
+        {
+          "call": "signup",
+          "host": "signup-fixture.example"
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-username-stage",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": false,
+          "next": "captcha"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-signin-flow-two-factor-stage",
+      "result": {
+        "status": 200,
+        "body": {
+          "finished": false,
+          "next": "totp"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-signin-flow-wrong-password-valid-captcha",
+      "result": {
+        "status": 403,
+        "body": {
+          "error": {
+            "id": "932c904e-9460-45b7-9ce6-7ed33be7eb2c"
+          }
+        }
+      },
+      "events": [
+        {
+          "url": "https://hcaptcha.com/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "hcaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+hcaptcha"
+        },
+        {
+          "url": "https://mcaptcha.example/api/v1/pow/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "mcaptcha",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": "{\"key\":\"fake-site\",\"secret\":\"fake + & secret\",\"token\":\"fake + & mcaptcha\"}"
+        },
+        {
+          "url": "https://www.recaptcha.net/recaptcha/api/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "recaptcha",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+recaptcha"
+        },
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "history": {
+            "userId": "fixture-user",
+            "success": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-signin-flow-wrong-password-missing-captcha",
+      "result": {
+        "status": 400,
+        "body": {
+          "statusCode": 400,
+          "error": "Bad Request",
+          "message": "CaptchaError: hcaptcha-failed: no response provided"
+        }
+      },
+      "events": [
+        {
+          "error": {
+            "statusCode": 400,
+            "cause": {
+              "name": "CaptchaError",
+              "code": "noResponseProvided",
+              "message": "hcaptcha-failed: no response provided"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-get-none",
+      "result": {
+        "provider": "none",
+        "hcaptcha": {
+          "siteKey": null,
+          "secretKey": null
+        },
+        "mcaptcha": {
+          "siteKey": null,
+          "secretKey": null,
+          "instanceUrl": null
+        },
+        "recaptcha": {
+          "siteKey": null,
+          "secretKey": null
+        },
+        "turnstile": {
+          "siteKey": null,
+          "secretKey": null
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-get-all-enabled",
+      "result": {
+        "provider": "hcaptcha",
+        "hcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "mcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret",
+          "instanceUrl": "https://mcaptcha.example/tenant/"
+        },
+        "recaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "turnstile": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-get-mcaptcha-precedes-recaptcha",
+      "result": {
+        "provider": "mcaptcha",
+        "hcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "mcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret",
+          "instanceUrl": "https://mcaptcha.example/tenant/"
+        },
+        "recaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "turnstile": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-get-recaptcha-precedes-turnstile",
+      "result": {
+        "provider": "recaptcha",
+        "hcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "mcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret",
+          "instanceUrl": "https://mcaptcha.example/tenant/"
+        },
+        "recaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "turnstile": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-get-turnstile-precedes-testcaptcha",
+      "result": {
+        "provider": "turnstile",
+        "hcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "mcaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret",
+          "instanceUrl": "https://mcaptcha.example/tenant/"
+        },
+        "recaptcha": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        },
+        "turnstile": {
+          "siteKey": "fake-site",
+          "secretKey": "fake + & secret"
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-get-testcaptcha",
+      "result": {
+        "provider": "testcaptcha",
+        "hcaptcha": {
+          "siteKey": null,
+          "secretKey": null
+        },
+        "mcaptcha": {
+          "siteKey": null,
+          "secretKey": null,
+          "instanceUrl": null
+        },
+        "recaptcha": {
+          "siteKey": null,
+          "secretKey": null
+        },
+        "turnstile": {
+          "siteKey": null,
+          "secretKey": null
+        }
+      },
+      "events": []
+    },
+    {
+      "id": "captcha-save-turnstile-ok",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "updateMeta": {
+            "enableHcaptcha": false,
+            "enableMcaptcha": false,
+            "enableRecaptcha": false,
+            "enableTurnstile": true,
+            "enableTestcaptcha": false,
+            "turnstileSiteKey": "fake-site",
+            "turnstileSecretKey": "fake + & secret"
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-save-turnstile-omit-sitekey",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        },
+        {
+          "updateMeta": {
+            "enableHcaptcha": false,
+            "enableMcaptcha": false,
+            "enableRecaptcha": false,
+            "enableTurnstile": true,
+            "enableTestcaptcha": false,
+            "turnstileSecretKey": "fake + & secret"
+          }
+        }
+      ]
+    },
+    {
+      "id": "captcha-save-turnstile-rejected",
+      "result": {
+        "success": false,
+        "error": {
+          "name": "CaptchaError",
+          "code": "verificationFailed",
+          "message": "turnstile-failed: invalid-input-response, duplicate"
+        }
+      },
+      "events": [
+        {
+          "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+          "throwErrorWhenResponseNotOk": false
+        },
+        {
+          "provider": "turnstile",
+          "method": "POST",
+          "contentType": "application/x-www-form-urlencoded",
+          "body": "secret=fake+%2B+%26+secret&response=fake+%2B+%26+turnstile"
+        }
+      ]
+    },
+    {
+      "id": "captcha-save-none",
+      "result": {
+        "success": true
+      },
+      "events": [
+        {
+          "updateMeta": {
+            "enableHcaptcha": false,
+            "enableMcaptcha": false,
+            "enableRecaptcha": false,
+            "enableTurnstile": false,
+            "enableTestcaptcha": false
+          }
+        }
+      ]
+    }
+  ]
+}

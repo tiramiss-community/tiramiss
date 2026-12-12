@@ -1,0 +1,686 @@
+{
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "credentials": {
+    "secret": "fake + & secret",
+    "siteKey": "fake-site",
+    "instanceUrl": "https://mcaptcha.example/tenant/"
+  },
+  "settings": {
+    "none": {
+      "enableHcaptcha": false,
+      "hcaptchaSiteKey": null,
+      "hcaptchaSecretKey": null,
+      "enableMcaptcha": false,
+      "mcaptchaSitekey": null,
+      "mcaptchaSecretKey": null,
+      "mcaptchaInstanceUrl": null,
+      "enableRecaptcha": false,
+      "recaptchaSiteKey": null,
+      "recaptchaSecretKey": null,
+      "enableTurnstile": false,
+      "turnstileSiteKey": null,
+      "turnstileSecretKey": null,
+      "enableTestcaptcha": false
+    },
+    "all": {
+      "enableHcaptcha": true,
+      "hcaptchaSiteKey": "fake-site",
+      "hcaptchaSecretKey": "fake + & secret",
+      "enableMcaptcha": true,
+      "mcaptchaSitekey": "fake-site",
+      "mcaptchaSecretKey": "fake + & secret",
+      "mcaptchaInstanceUrl": "https://mcaptcha.example/tenant/",
+      "enableRecaptcha": true,
+      "recaptchaSiteKey": "fake-site",
+      "recaptchaSecretKey": "fake + & secret",
+      "enableTurnstile": true,
+      "turnstileSiteKey": "fake-site",
+      "turnstileSecretKey": "fake + & secret",
+      "enableTestcaptcha": true
+    }
+  },
+  "providerReplies": {
+    "ok": {
+      "status": 200,
+      "mcaptcha": {
+        "valid": true
+      },
+      "other": {
+        "success": true
+      }
+    },
+    "rejected": {
+      "status": 200,
+      "mcaptcha": {
+        "valid": false
+      },
+      "other": {
+        "success": false,
+        "error-codes": [
+          "invalid-input-response",
+          "duplicate"
+        ]
+      }
+    },
+    "truthy": {
+      "status": 200,
+      "mcaptcha": {
+        "valid": "yes"
+      },
+      "other": {
+        "success": "yes"
+      }
+    },
+    "status-201": {
+      "status": 201,
+      "mcaptcha": {
+        "valid": true
+      },
+      "other": {
+        "success": true
+      }
+    },
+    "status-503": {
+      "status": 503,
+      "mcaptcha": {
+        "valid": true
+      },
+      "other": {
+        "success": true
+      }
+    },
+    "malformed": {
+      "status": 200,
+      "raw": "{"
+    },
+    "disconnect": {
+      "disconnect": true
+    }
+  },
+  "requestBodies": {
+    "good": {
+      "username": "fixture-user",
+      "password": "fixture-password",
+      "host": "signup-fixture.example",
+      "hcaptcha-response": "fake + & hcaptcha",
+      "m-captcha-response": "fake + & mcaptcha",
+      "g-recaptcha-response": "fake + & recaptcha",
+      "turnstile-response": "fake + & turnstile",
+      "testcaptcha-response": "testcaptcha-passed"
+    },
+    "credentialsOnly": {
+      "username": "fixture-user",
+      "password": "fixture-password",
+      "host": "signup-fixture.example"
+    },
+    "usernameOnly": {
+      "username": "fixture-user"
+    }
+  },
+  "cases": [
+    {
+      "id": "captcha-verify-hcaptcha-ok",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha"
+    },
+    {
+      "id": "captcha-verify-hcaptcha-missing",
+      "operation": "verify",
+      "provider": "hcaptcha"
+    },
+    {
+      "id": "captcha-verify-hcaptcha-null",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": null
+    },
+    {
+      "id": "captcha-verify-hcaptcha-empty-rejected",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "",
+      "replies": {
+        "hcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-rejected",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-status-503",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "status-503"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-malformed",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "malformed"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-disconnect",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-ok",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha"
+    },
+    {
+      "id": "captcha-verify-mcaptcha-missing",
+      "operation": "verify",
+      "provider": "mcaptcha"
+    },
+    {
+      "id": "captcha-verify-mcaptcha-null",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": null
+    },
+    {
+      "id": "captcha-verify-mcaptcha-empty-rejected",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "",
+      "replies": {
+        "mcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-rejected",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-status-503",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "status-503"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-malformed",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "malformed"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-disconnect",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-verify-recaptcha-ok",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "fake + & recaptcha"
+    },
+    {
+      "id": "captcha-verify-recaptcha-missing",
+      "operation": "verify",
+      "provider": "recaptcha"
+    },
+    {
+      "id": "captcha-verify-recaptcha-null",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": null
+    },
+    {
+      "id": "captcha-verify-recaptcha-empty-rejected",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "",
+      "replies": {
+        "recaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-recaptcha-rejected",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "fake + & recaptcha",
+      "replies": {
+        "recaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-recaptcha-status-503",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "fake + & recaptcha",
+      "replies": {
+        "recaptcha": "status-503"
+      }
+    },
+    {
+      "id": "captcha-verify-recaptcha-malformed",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "fake + & recaptcha",
+      "replies": {
+        "recaptcha": "malformed"
+      }
+    },
+    {
+      "id": "captcha-verify-recaptcha-disconnect",
+      "operation": "verify",
+      "provider": "recaptcha",
+      "token": "fake + & recaptcha",
+      "replies": {
+        "recaptcha": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-verify-turnstile-ok",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "fake + & turnstile"
+    },
+    {
+      "id": "captcha-verify-turnstile-missing",
+      "operation": "verify",
+      "provider": "turnstile"
+    },
+    {
+      "id": "captcha-verify-turnstile-null",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": null
+    },
+    {
+      "id": "captcha-verify-turnstile-empty-rejected",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "",
+      "replies": {
+        "turnstile": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-turnstile-rejected",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "fake + & turnstile",
+      "replies": {
+        "turnstile": "rejected"
+      }
+    },
+    {
+      "id": "captcha-verify-turnstile-status-503",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "fake + & turnstile",
+      "replies": {
+        "turnstile": "status-503"
+      }
+    },
+    {
+      "id": "captcha-verify-turnstile-malformed",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "fake + & turnstile",
+      "replies": {
+        "turnstile": "malformed"
+      }
+    },
+    {
+      "id": "captcha-verify-turnstile-disconnect",
+      "operation": "verify",
+      "provider": "turnstile",
+      "token": "fake + & turnstile",
+      "replies": {
+        "turnstile": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-status-201",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "status-201"
+      }
+    },
+    {
+      "id": "captcha-verify-hcaptcha-truthy",
+      "operation": "verify",
+      "provider": "hcaptcha",
+      "token": "fake + & hcaptcha",
+      "replies": {
+        "hcaptcha": "truthy"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-status-201",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "status-201"
+      }
+    },
+    {
+      "id": "captcha-verify-mcaptcha-truthy",
+      "operation": "verify",
+      "provider": "mcaptcha",
+      "token": "fake + & mcaptcha",
+      "replies": {
+        "mcaptcha": "truthy"
+      }
+    },
+    {
+      "id": "captcha-verify-testcaptcha-ok",
+      "operation": "verify",
+      "provider": "testcaptcha",
+      "token": "testcaptcha-passed"
+    },
+    {
+      "id": "captcha-verify-testcaptcha-missing",
+      "operation": "verify",
+      "provider": "testcaptcha"
+    },
+    {
+      "id": "captcha-verify-testcaptcha-invalid",
+      "operation": "verify",
+      "provider": "testcaptcha",
+      "token": "fake-wrong-test-response"
+    },
+    {
+      "id": "captcha-signin-flow-all-enabled",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good"
+    },
+    {
+      "id": "captcha-signin-flow-no-providers",
+      "operation": "signin-flow",
+      "settings": "none",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signin-flow-missing-hcaptcha",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signin-flow-mcaptcha-rejected",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "mcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-signin-flow-recaptcha-disconnect",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "recaptcha": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-signin-flow-turnstile-unavailable",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "turnstile": "status-503"
+      }
+    },
+    {
+      "id": "captcha-signin-flow-testcaptcha-rejected",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good",
+      "fields": {
+        "testcaptcha-response": "fake-wrong-test-response"
+      }
+    },
+    {
+      "id": "captcha-signin-flow-incomplete-provider-settings",
+      "operation": "signin-flow",
+      "settings": "all",
+      "meta": {
+        "hcaptchaSecretKey": "",
+        "mcaptchaSitekey": null,
+        "recaptchaSecretKey": null,
+        "turnstileSecretKey": ""
+      },
+      "body": "good"
+    },
+    {
+      "id": "captcha-signin-flow-test-environment",
+      "operation": "signin-flow",
+      "settings": "all",
+      "nodeEnv": "test",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signup-all-enabled",
+      "operation": "signup",
+      "settings": "all",
+      "body": "good"
+    },
+    {
+      "id": "captcha-signup-no-providers",
+      "operation": "signup",
+      "settings": "none",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signup-missing-hcaptcha",
+      "operation": "signup",
+      "settings": "all",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signup-mcaptcha-rejected",
+      "operation": "signup",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "mcaptcha": "rejected"
+      }
+    },
+    {
+      "id": "captcha-signup-recaptcha-disconnect",
+      "operation": "signup",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "recaptcha": "disconnect"
+      }
+    },
+    {
+      "id": "captcha-signup-turnstile-unavailable",
+      "operation": "signup",
+      "settings": "all",
+      "body": "good",
+      "replies": {
+        "turnstile": "status-503"
+      }
+    },
+    {
+      "id": "captcha-signup-testcaptcha-rejected",
+      "operation": "signup",
+      "settings": "all",
+      "body": "good",
+      "fields": {
+        "testcaptcha-response": "fake-wrong-test-response"
+      }
+    },
+    {
+      "id": "captcha-signup-incomplete-provider-settings",
+      "operation": "signup",
+      "settings": "all",
+      "meta": {
+        "hcaptchaSecretKey": "",
+        "mcaptchaSitekey": null,
+        "recaptchaSecretKey": null,
+        "turnstileSecretKey": ""
+      },
+      "body": "good"
+    },
+    {
+      "id": "captcha-signup-test-environment",
+      "operation": "signup",
+      "settings": "all",
+      "nodeEnv": "test",
+      "body": "credentialsOnly"
+    },
+    {
+      "id": "captcha-signin-flow-username-stage",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "usernameOnly"
+    },
+    {
+      "id": "captcha-signin-flow-two-factor-stage",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "credentialsOnly",
+      "twoFactorEnabled": true
+    },
+    {
+      "id": "captcha-signin-flow-wrong-password-valid-captcha",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "good",
+      "fields": {
+        "password": "fixture-wrong-password"
+      }
+    },
+    {
+      "id": "captcha-signin-flow-wrong-password-missing-captcha",
+      "operation": "signin-flow",
+      "settings": "all",
+      "body": "credentialsOnly",
+      "fields": {
+        "password": "fixture-wrong-password"
+      }
+    },
+    {
+      "id": "captcha-get-none",
+      "operation": "get",
+      "settings": "none"
+    },
+    {
+      "id": "captcha-get-all-enabled",
+      "operation": "get",
+      "settings": "all"
+    },
+    {
+      "id": "captcha-get-mcaptcha-precedes-recaptcha",
+      "operation": "get",
+      "settings": "all",
+      "meta": {
+        "enableHcaptcha": false
+      }
+    },
+    {
+      "id": "captcha-get-recaptcha-precedes-turnstile",
+      "operation": "get",
+      "settings": "all",
+      "meta": {
+        "enableHcaptcha": false,
+        "enableMcaptcha": false
+      }
+    },
+    {
+      "id": "captcha-get-turnstile-precedes-testcaptcha",
+      "operation": "get",
+      "settings": "all",
+      "meta": {
+        "enableHcaptcha": false,
+        "enableMcaptcha": false,
+        "enableRecaptcha": false
+      }
+    },
+    {
+      "id": "captcha-get-testcaptcha",
+      "operation": "get",
+      "settings": "none",
+      "meta": {
+        "enableTestcaptcha": true
+      }
+    },
+    {
+      "id": "captcha-save-turnstile-ok",
+      "operation": "save",
+      "provider": "turnstile",
+      "settings": "all",
+      "params": {
+        "secret": "fake + & secret",
+        "sitekey": "fake-site",
+        "captchaResult": "fake + & turnstile"
+      }
+    },
+    {
+      "id": "captcha-save-turnstile-omit-sitekey",
+      "operation": "save",
+      "provider": "turnstile",
+      "settings": "all",
+      "params": {
+        "secret": "fake + & secret",
+        "captchaResult": "fake + & turnstile"
+      }
+    },
+    {
+      "id": "captcha-save-turnstile-rejected",
+      "operation": "save",
+      "provider": "turnstile",
+      "settings": "all",
+      "params": {
+        "secret": "fake + & secret",
+        "sitekey": "fake-site",
+        "captchaResult": "fake + & turnstile"
+      },
+      "replies": {
+        "turnstile": "rejected"
+      }
+    },
+    {
+      "id": "captcha-save-none",
+      "operation": "save",
+      "provider": "none",
+      "settings": "all"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "baseline": "e7c13c7cfbb8a86e0faa7b37b7059ca8a54725e4",
+  "scope": "Restore the workflow before the two Captcha path filters for historical comparisons only.",
+  "files": {
+    ".github/workflows/test-backend-next.yml": {
+      "previousSha256": "97c4fd2fdd4ad6007d0bed49ff5c64d34409a1e443df3a714026899586a540c7",
+      "currentSha256": "0c8708debbf8c0c94ded9bcdc81c92d9370f637e73c214bedead3dbaeee2f95d",
+      "patches": [
+        {
+          "offset": 497,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/captcha/**'\n"
+        },
+        {
+          "offset": 1700,
+          "previous": "",
+          "insert": "      - 'docs/superpowers/compatibility/captcha/**'\n"
+        }
+      ]
+    }
+  }
+}
