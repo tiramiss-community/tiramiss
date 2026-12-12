@@ -102,6 +102,10 @@ test('Signin and signup comparison records provider order, failure and environme
 	assert.deepEqual(wrong.events.at(-1).history, { userId: 'fixture-user', success: false });
 	const missing = find('signin-flow-wrong-password-missing-captcha');
 	assert.equal(missing.result.status, 400);
+	assert.equal(missing.result.body.message, 'CaptchaError: hcaptcha-failed: no response provided');
+	const missingWithValidPassword = find('signin-flow-missing-hcaptcha');
+	assert.deepEqual(missing.result, missingWithValidPassword.result);
+	assert.deepEqual(missing.events, missingWithValidPassword.events);
 	assert.deepEqual(calls(missing), []);
 	assert(!missing.events.some(event => Object.hasOwn(event, 'history')));
 });
