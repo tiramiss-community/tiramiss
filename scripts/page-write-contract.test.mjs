@@ -25,7 +25,14 @@ test('the Page write observations pair the fixed source, fixture, fault and lock
 	assert.deepEqual(observations.cases.map(row => row.id), corpus.cases.map(row => row.id));
 	assert.equal(new Set(corpus.cases.map(row => row.id)).size, corpus.cases.length);
 	assert.equal(observations.cases.length + observations.concurrency.length, verification.sourceCases);
-	assert.deepEqual(observations.concurrency.map(row => row.id), ['update-update', 'update-delete', 'same-name-create']);
+	assert.deepEqual(observations.concurrency.map(row => row.id), ['update-update', 'update-delete', 'same-name-create', 'same-name-between-lookups']);
+	const inserted = observations.concurrency.find(row => row.id === 'same-name-create');
+	const secondLookup = observations.concurrency.find(row => row.id === 'same-name-between-lookups');
+	assert.deepEqual(inserted.statuses, [200, 500]);
+	assert.deepEqual(secondLookup.statuses, [200, 400]);
+	assert.equal(secondLookup.error.code, 'NAME_ALREADY_EXISTS');
+	assert.equal(secondLookup.pageCount, 1);
+	assert.deepEqual(secondLookup.counts, inserted.counts);
 	for (const file of ['core/PageService.ts', 'core/ModerationLogService.ts', ...['create', 'update', 'delete'].map(name => `server/api/endpoints/pages/${name}.ts`)]) {
 		assert.ok(observations.manifest.some(row => row.path === 'packages/backend/src/' + file), file);
 	}

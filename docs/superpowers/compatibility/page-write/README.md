@@ -28,4 +28,4 @@ pnpm --filter backend-next... build
 BACKEND_NEXT_UPSTREAM_PATH="$PWD" pnpm --filter backend-next test:integration test/integration/page-write.test.ts
 ```
 
-[検証記録](verification.json) に比較入力の SHA-256 と最終ログを収録した。初回の実 HTTP 試験は Drive file fixture の必須列不足で開始できず、次の実行では fixture の read token が16文字で native token として扱われた。fixture を修正し、3競合・Redis 枠を追加した初回の Page 3 suite 119件と近傍単体44件が通過した。初回の入力と結果は `890a78c2f0` と [初回の検証記録](verification-r1.json) を参照。レビュー修正で照会間の競合を追加した。
+[検証記録](verification.json) に比較入力の SHA-256 と最終ログを収録した。初回の実 HTTP 試験は Drive file fixture の必須列不足で開始できず、次の実行では fixture の read token が16文字で native token として扱われた。fixture を修正し、3競合・Redis 枠を追加した初回の Page 3 suite 119件と近傍単体44件が通過した。初回の入力と結果は `890a78c2f0` と [初回の検証記録](verification-r1.json) を参照。レビュー修正で照会間の競合を追加し、固定本家30件、Page 3 suite 120件、近傍単体44件を確認した。

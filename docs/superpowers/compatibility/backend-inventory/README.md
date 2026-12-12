@@ -49,7 +49,7 @@ Like行保存後の非待機件数更新、保存失敗、重複・並行操作�
 
 ## #340 Page の作成・更新・削除（2026-12-13）
 
-通常 HTTP の3 API、PageService と排他・参照件数の責務を `verified` とする。固定本家コードと実 PostgreSQL で通常26件・ロック競合3件、通常 HTTP/PG/Redis34件と近傍129件を比較した。モデレーター削除の監査は UF-002 に従い、削除・件数と同じトランザクションで確定する。 [実測と監査の差異](../page-write/README.md)
+通常 HTTP の3 API、PageService と排他・参照件数の責務を `verified` とする。固定本家コードと実 PostgreSQL で通常26件・競合4件、通常 HTTP/PG/Redis35件と近傍129件を比較した。モデレーター削除の監査は UF-002 に従い、削除・件数と同じトランザクションで確定する。 [実測と監査の差異](../page-write/README.md)
 
 ## #473 Reversi の参照（2026-11-29）
 

@@ -6420,8 +6420,8 @@
         "docs/superpowers/compatibility/page-write/source-probe.mjs",
         "docs/superpowers/compatibility/page-write/observations.json"
       ],
-      "note": "#340: 参照countの別確定、入れ子参照集合、重複・画像所有権・guest視点のpack/show、権限と実Redis制限を確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。",
-      "evidenceRevision": "448ba703f87d5fd641579f927625b8e7f1dd1a88"
+      "note": "#340: 参照countの別確定、入れ子参照集合、重複の2照会・照会間の競合400・同時INSERTの500・画像所有権・guest視点のpack/show、権限と実Redis制限を確認。再取得はprimaryを使い、本家のreplica遅延時の挙動はソースで確認。固定本家30件、通常HTTP/PG/Redis35件、Page read/likes回帰85件と近傍単体44件を確認。",
+      "evidenceRevision": "e0e513e4a66353d7178bfac0c8f0b81582302abe"
     },
     "api:pages/delete": {
       "status": "verified",
@@ -6437,8 +6437,8 @@
         "docs/superpowers/compatibility/page-write/source-probe.mjs",
         "docs/superpowers/compatibility/page-write/observations.json"
       ],
-      "note": "#340: 本人・moderator権限、FOR UPDATE、更新競合、件数と削除監査を確認。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。",
-      "evidenceRevision": "448ba703f87d5fd641579f927625b8e7f1dd1a88"
+      "note": "#340: 本人・moderator権限、FOR UPDATE、更新競合、件数と削除監査を確認。UF-002: 他人のPage削除と件数・監査を同じtransactionで確定する。countまたは監査失敗時は全てrollbackする。 固定本家30件、通常HTTP/PG/Redis35件、Page read/likes回帰85件と近傍単体44件を確認。",
+      "evidenceRevision": "e0e513e4a66353d7178bfac0c8f0b81582302abe"
     },
     "api:pages/update": {
       "status": "verified",
@@ -6454,8 +6454,8 @@
         "docs/superpowers/compatibility/page-write/source-probe.mjs",
         "docs/superpowers/compatibility/page-write/observations.json"
       ],
-      "note": "#340: 所有者権限、FOR NO KEY UPDATE、重複・省略/null、count差分と失敗時のrollbackを確認。固定本家29件、通常HTTP/PG/Redis34件、Page read/likes回帰85件と近傍単体44件を確認。",
-      "evidenceRevision": "448ba703f87d5fd641579f927625b8e7f1dd1a88"
+      "note": "#340: 所有者権限、FOR NO KEY UPDATE、重複・省略/null、count差分と失敗時のrollbackを確認。固定本家30件、通常HTTP/PG/Redis35件、Page read/likes回帰85件と近傍単体44件を確認。",
+      "evidenceRevision": "e0e513e4a66353d7178bfac0c8f0b81582302abe"
     },
     "api:pages/like": {
       "status": "verified",
