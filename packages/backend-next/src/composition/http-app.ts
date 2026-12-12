@@ -21,6 +21,7 @@ import { getStaticAssetsPath } from '../http/static-assets-api.js';
 import { createAdminStatsHttp } from './admin-stats-http.js';
 import { createStaticAssetsHttp } from './static-assets-http.js';
 import { createAdAdminHttp } from './ad-admin-http.js';
+import { createSystemWebhookAdminHttp } from './system-webhook-admin-http.js';
 import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.js';
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
@@ -90,6 +91,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const announcements = createAnnouncementsHttp(resources, config);
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
+	const systemWebhookAdmin = createSystemWebhookAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
@@ -152,6 +154,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createPublicEmojisHttp(resources))
 		.route('/', createAdminEmojisHttp(resources, config))
 		.route('/', createAvatarDecorationsHttp(resources))
+		.route('/', systemWebhookAdmin.app)
 		.route('/', avatarDecorationAdmin.app)
 		.route('/', adAdmin.app)
 		.route('/', createPublicDocumentsHttp(resources, config))
@@ -170,6 +173,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => reversi.idle(),
 		() => pages.idle(),
 		() => announcements.idle(),
+		() => systemWebhookAdmin.idle(),
 		() => avatarDecorationAdmin.idle(),
 		() => adAdmin.idle(),
 		() => adminInvites.idle(),
