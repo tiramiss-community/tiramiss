@@ -6,14 +6,17 @@
 import { systemWebhookEvents } from '../modules/system-webhook/public.js';
 import type { InternalEvents } from './internal-events.js';
 
+const activeListTtlMs = 30_000;
 const changes = new Set<string>(Object.values(systemWebhookEvents));
 
 export function createSystemWebhookCache<T>(options: {
 	readActive(): Promise<T[]>;
 	events: Pick<InternalEvents, 'register' | 'available'>;
+	clock?: () => number;
 }) {
+	const clock = options.clock ?? (() => performance.now());
 	let generation = 0;
-	let cached: readonly T[] | undefined;
+	let cached: { rows: T[]; expiresAt: number } | undefined;
 	let closed = false;
 	const pending = new Set<Promise<unknown>>();
 
@@ -31,19 +34,32 @@ export function createSystemWebhookCache<T>(options: {
 		},
 	});
 
+	function fresh(at: number): T[] | undefined {
+		return cached && at < cached.expiresAt ? cached.rows : undefined;
+	}
+
 	async function read(): Promise<readonly T[]> {
 		while (!closed) {
-			if (cached) {
-				return structuredClone(cached);
+			const startedAt = clock();
+			const hit = fresh(startedAt);
+			if (hit) {
+				return structuredClone(hit);
 			}
-			const startedAt = generation;
+			cached = undefined;
+			const startedGeneration = generation;
+			const expiresAt = startedAt + activeListTtlMs;
 			const rows = await options.readActive();
-			if (!closed && startedAt === generation) {
-				if (options.events.available()) {
-					cached ??= rows;
-					return structuredClone(cached);
+			if (!closed && startedGeneration === generation) {
+				const completedAt = clock();
+				if (!options.events.available() || completedAt >= expiresAt) {
+					return rows;
 				}
-				return rows;
+				const current = fresh(completedAt);
+				if (current) {
+					return structuredClone(current);
+				}
+				cached = { rows, expiresAt };
+				return structuredClone(rows);
 			}
 		}
 		throw new Error('System webhook cache is closed');

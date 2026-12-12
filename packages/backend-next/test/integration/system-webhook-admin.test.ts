@@ -28,6 +28,7 @@ let server: Server;
 let url: string;
 let events: Awaited<ReturnType<typeof openInternalEvents>>;
 let peer: ReturnType<typeof createSystemWebhookCache<MiSystemWebhook>>;
+let peerTime = 0;
 const received: InternalEvent[] = [];
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 const settings = { isActive: true, name: 'alerts', on: ['userCreated', 'abuseReport'], url: 'not-a-url' };
@@ -50,7 +51,7 @@ beforeAll(async () => {
 			received.push(event);
 		}
 	} });
-	peer = createSystemWebhookCache({ events, readActive: createSystemWebhookStore(resources.dataSource).readActive });
+	peer = createSystemWebhookCache({ events, readActive: createSystemWebhookStore(resources.dataSource).readActive, clock: () => peerTime });
 	app = createBackendHttpApp(resources, database.config);
 	server = await listenHttp(app, { port: 0 });
 	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -73,6 +74,7 @@ beforeEach(async () => {
 	await drainHttpAppWork(app);
 	await resources.dataSource.getRepository(MiSystemWebhook).deleteAll();
 	await resources.dataSource.getRepository(MiModerationLog).clear();
+	peerTime = 0;
 	peer.invalidate();
 	resources.systemWebhooks.invalidate();
 	received.length = 0;
@@ -193,8 +195,9 @@ test('secure gate refusal, unsupported method, validation and missing ID error b
 	expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 });
 
-test('publisher observes committed settings and can fail after the response while audit persists', async () => {
+test('publisher failure preserves settings and audit, and a peer refreshes after the missed notification', async () => {
 	expect(await resources.systemWebhooks.readActive()).toEqual([]);
+	expect(await peer.readActive()).toEqual([]);
 	const publisher = vi.spyOn(resources, 'publishInternalEvent');
 	let release!: () => void;
 	const blocked = new Promise<void>(resolve => {
@@ -223,6 +226,10 @@ test('publisher observes committed settings and can fail after the response whil
 		release();
 		await drainHttpAppWork(app);
 		expect(await (await call('show', { id: row.id })).json()).toEqual(row);
+		peerTime = 29_999;
+		expect(await peer.readActive()).toEqual([]);
+		peerTime = 30_000;
+		expect(json(await peer.readActive())).toEqual([row]);
 	} finally {
 		release();
 		publisher.mockRestore();
@@ -280,4 +287,54 @@ test('a failed settings update rolls back and starts neither a notification nor 
 	} finally {
 		await resources.dataSource.query('ALTER TABLE system_webhook DROP CONSTRAINT system_webhook_write_test');
 	}
+});
+
+test('competing HTTP updates lock the row before capturing the audit predecessor and updatedAt', async () => {
+	const created = await (await call('create', settings)).json();
+	const lock = resources.dataSource.createQueryRunner();
+	const updates: Promise<Response>[] = [];
+	let completed = 0;
+	let releasedAt: number;
+	let outcomes: Response[];
+	await lock.connect();
+	try {
+		await lock.startTransaction();
+		await lock.manager.getRepository(MiSystemWebhook).findOneOrFail({ where: { id: created.id }, lock: { mode: 'pessimistic_write' } });
+		for (const name of ['first HTTP update', 'second HTTP update']) {
+			updates.push(call('update', { ...settings, id: created.id, name }).then(response => {
+				completed++;
+				return response;
+			}));
+			await vi.waitFor(async () => {
+				const waiting = await resources.dataSource.query(
+					'SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query LIKE \'%system_webhook%FOR UPDATE%\'',
+				);
+				expect(waiting).toHaveLength(updates.length);
+			});
+			expect(completed).toBe(0);
+		}
+		releasedAt = Date.now();
+		await lock.commitTransaction();
+	} finally {
+		if (lock.isTransactionActive) {
+			await lock.rollbackTransaction();
+		}
+		await lock.release();
+		outcomes = await Promise.all(updates);
+		await drainHttpAppWork(app);
+	}
+	expect(outcomes.map(response => response.status)).toEqual([200, 200]);
+	const responses = await Promise.all(outcomes.map(response => response.json()));
+	for (const response of responses) {
+		expect(Date.parse(response.updatedAt)).toBeGreaterThanOrEqual(releasedAt);
+	}
+	const entries = await resources.dataSource.getRepository(MiModerationLog).findBy({ type: 'updateSystemWebhook' });
+	expect(entries).toHaveLength(2);
+	const snapshots = entries.map(entry => entry.info as { before: typeof created; after: typeof created });
+	const first = snapshots.find(entry => entry.before.name === created.name);
+	const second = snapshots.find(entry => entry.before.name !== created.name);
+	expect(first?.before).toEqual(created);
+	expect(second?.before).toEqual(first?.after);
+	expect(responses).toEqual(expect.arrayContaining([first?.after, second?.after]));
+	expect(await (await call('show', { id: created.id })).json()).toEqual(second?.after);
 });
