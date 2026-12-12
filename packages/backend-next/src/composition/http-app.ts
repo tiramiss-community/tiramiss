@@ -37,6 +37,7 @@ import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createRegistryHttp } from './registry-http.js';
+import { createChatRoomsHttp } from './chat-rooms-http.js';
 import { createClipManagementHttp } from './clip-management-http.js';
 import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
@@ -75,6 +76,7 @@ import type { HttpAccessLog } from '../http/access-log.js';
 
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {
 	const note = prepareNoteRoutes(resources, config);
+	const chatRooms = createChatRoomsHttp(resources, config);
 	const clipManagement = createClipManagementHttp(resources, config);
 	const antennaManagement = createAntennaManagementHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
@@ -109,6 +111,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', chatRooms.app)
 		.route('/', clipManagement.app)
 		.route('/', antennaManagement.app)
 		.route('/', createUserListsHttp(resources, config))
@@ -158,6 +161,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNotePersonalStateHttp(resources, config))
 		.route('/', folders.app);
 	for (const idle of [
+		() => chatRooms.idle(),
 		() => antennaManagement.idle(),
 		() => registry.idle(),
 		() => flash.idle(),

@@ -1,0 +1,37 @@
+{
+	"commit": "8e07cf085adf7009583d234a208e30436f020e26",
+	"files": {
+		"server/api/endpoints/chat/rooms/create.ts": {
+			"fixture": "create.ts.txt",
+			"sha256": "f2d7e520d028cdf41f048763b0036b85db49c17b066204587e64da8c3b09f212"
+		},
+		"server/api/endpoints/chat/rooms/update.ts": {
+			"fixture": "update.ts.txt",
+			"sha256": "f9aaa7d15af7a63b14ae993fdc92614dce5907c4abee3d90eeedbfc25134a1ba"
+		},
+		"server/api/endpoints/chat/rooms/delete.ts": {
+			"fixture": "delete.ts.txt",
+			"sha256": "fd1d9c98a228e6ce77fa433185df7300701aafe4da58624a1cd2994111ac63b7"
+		},
+		"server/api/endpoints/chat/rooms/show.ts": {
+			"fixture": "show.ts.txt",
+			"sha256": "0b536312a5b6290ae1cd3c49ffa764ba84a40a8af9c14c37aadc547f187db496"
+		},
+		"server/api/endpoints/chat/rooms/owned.ts": {
+			"fixture": "owned.ts.txt",
+			"sha256": "6eb681018326dfa93cdfc21c5ef5f286204f8bf0c232109e18e0365f1de5cdcc"
+		},
+		"core/ChatService.ts": {
+			"fixture": "ChatService.ts.txt",
+			"sha256": "53ac5130813d2a232634b0ca98c46abeecb851dafefda1e4134d14a933ed8901"
+		},
+		"core/entities/ChatEntityService.ts": {
+			"fixture": "ChatEntityService.ts.txt",
+			"sha256": "51a8c98f409faff4f07b6e65ea9a8f11bd0df2859ab8eb50336d4f3ce11e5e25"
+		},
+		"core/QueryService.ts": {
+			"fixture": "QueryService.ts.txt",
+			"sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+		}
+	}
+}

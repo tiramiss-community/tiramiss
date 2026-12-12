@@ -1,0 +1,22 @@
+{
+  "baseRevision": "40cac0c34f1930e5683fe8fed0bf2c447d5eb0a6",
+  "purpose": "Preserve the historical package-import input when the five Chat models are verified.",
+  "files": {
+    "packages/backend-next/test/package-imports.test.ts": {
+      "currentSha256": "3bf991c47a6f456dfd3c606468d4d046357914efcdcb3132ee9a9d1f1be26a06",
+      "previousSha256": "b3c645543584fa67ec0f5241af822ba6b9c8022a2b5524d8b07c9a886eb3f4f7",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite } from 'backend-upstream/entities';\n",
+          "insert": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 10442,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(62);\n",
+          "insert": "\tfor (const [model, table, relations] of [\n\t\t[MiChatApproval, 'chat_approval', [['user', 'user', 'CASCADE'], ['other', 'user', 'CASCADE']]],\n\t\t[MiChatMessage, 'chat_message', [['fromUser', 'user', 'CASCADE'], ['toUser', 'user', 'CASCADE'], ['toRoom', 'chat_room', 'CASCADE'], ['file', 'drive_file', 'SET NULL']]],\n\t\t[MiChatRoom, 'chat_room', [['owner', 'user', 'CASCADE']]],\n\t\t[MiChatRoomInvitation, 'chat_room_invitation', [['user', 'user', 'CASCADE'], ['room', 'chat_room', 'CASCADE']]],\n\t\t[MiChatRoomMembership, 'chat_room_membership', [['user', 'user', 'CASCADE'], ['room', 'chat_room', 'CASCADE']]],\n\t] as const) {\n\t\tconst metadata = source.getMetadata(model);\n\t\texpect(metadata.tableName).toBe(table);\n\t\texpect(metadata.relations.map(relation => [\n\t\t\trelation.propertyName, relation.inverseEntityMetadata.tableName, relation.onDelete,\n\t\t])).toEqual(relations);\n\t}\n\tfor (const [model, columns] of [\n\t\t[MiChatApproval, ['userId', 'otherId']],\n\t\t[MiChatRoomInvitation, ['userId', 'roomId']],\n\t\t[MiChatRoomMembership, ['userId', 'roomId']],\n\t] as const) {\n\t\tconst unique = source.getMetadata(model).indices.filter(index => index.isUnique);\n\t\texpect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);\n\t}\n\texpect(source.entityMetadatas).toHaveLength(67);\n"
+        }
+      ]
+    }
+  }
+}
