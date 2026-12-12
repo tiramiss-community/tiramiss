@@ -45,3 +45,48 @@ test('an in-flight cache miss retries after a disable event where the pinned cac
 	expect(readActive).toHaveBeenCalledTimes(2);
 	await cache.close();
 });
+
+test.each([{ initial: [], kind: 'empty' }, { initial: [row(true)], kind: 'populated' }])('a $kind cache expires from the start of the load without sliding on reads', async ({ initial }) => {
+	let time = 0;
+	let complete!: (rows: MiSystemWebhook[]) => void;
+	const firstRead = new Promise<MiSystemWebhook[]>(resolve => {
+		complete = resolve;
+	});
+	const latest = [row(true), { ...row(true), id: 'newhook' }];
+	const readActive = vi.fn<() => Promise<MiSystemWebhook[]>>().mockReturnValueOnce(firstRead).mockResolvedValue(latest);
+	const cache = createSystemWebhookCache({
+		clock: () => time,
+		readActive,
+		events: { available: () => true, register: () => () => {} },
+	});
+
+	const pending = cache.readActive();
+	time = 20_000;
+	complete(initial);
+	await expect(pending).resolves.toEqual(initial);
+	time = 29_999;
+	await expect(cache.readActive()).resolves.toEqual(initial);
+	expect(readActive).toHaveBeenCalledTimes(1);
+	time = 30_000;
+	await expect(cache.readActive()).resolves.toEqual(latest);
+	expect(readActive).toHaveBeenCalledTimes(2);
+	await cache.close();
+});
+
+test('a database load that outlasts the TTL can answer its request and is never reused', async () => {
+	let time = 0;
+	const refreshed = [row(true)];
+	const readActive = vi.fn<() => Promise<MiSystemWebhook[]>>().mockImplementationOnce(async () => {
+		time = 30_001;
+		return [];
+	}).mockResolvedValue(refreshed);
+	const cache = createSystemWebhookCache({
+		clock: () => time,
+		readActive,
+		events: { available: () => true, register: () => () => {} },
+	});
+	await expect(cache.readActive()).resolves.toEqual([]);
+	await expect(cache.readActive()).resolves.toEqual(refreshed);
+	expect(readActive).toHaveBeenCalledTimes(2);
+	await cache.close();
+});
