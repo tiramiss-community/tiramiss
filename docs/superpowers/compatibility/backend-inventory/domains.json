@@ -5343,6 +5343,189 @@
       "note": "#304: 固定本家のliteral endpoint/packer/handleRequest＋実PG/listening Fastifyの16caseを通常compositionの実HTTP/PGと比較。local DB直読・category/name順・localOnly/sensitive/role制限行公開・後方互換URL・省略項目・GET/POST/HEAD/PUT・private/public cache・実tokenを確認。認証とerror serializerはsource側明示wrapper、full本家serverではない。管理更新と他の公開情報は対象外。",
       "evidenceRevision": "830cdcce059e6e6471a441f92b6f563c75a3ef66"
     },
+    "api:admin/emoji/add": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: Drive参照、元MIME、ローカル重複、属性既定値、EmojiDetailedの応答を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 名前/ID選択、属性とファイル変更、名前重複、改名イベント順を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 削除前snapshot配信と不存在の500を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "api:admin/emoji/delete-bulk": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 重複・不存在・空配列、途中失敗時の削除/監査、再試行、認可を照合。 固定本家literal method・実PGと新実装の通常HTTP・PG・Redis・WSを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "moderation-log-type:addCustomEmoji": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 該当する操作で保存された監査のactor・type・infoを固定本家呼出しと実PGで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "moderation-log-type:updateCustomEmoji": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 該当する操作で保存された監査のactor・type・infoを固定本家呼出しと実PGで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "moderation-log-type:deleteCustomEmoji": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 該当する操作で保存された監査のactor・type・infoを固定本家呼出しと実PGで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "stream-event:Broadcast.emojiAdded": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 絵文字管理操作の固定本家発行内容を実Redis経由の通常WebSocketで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "stream-event:Broadcast.emojiUpdated": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 絵文字管理操作の固定本家発行内容を実Redis経由の通常WebSocketで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "stream-event:Broadcast.emojiDeleted": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/posting-stream.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 絵文字管理操作の固定本家発行内容を実Redis経由の通常WebSocketで比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "responsibility:instance-moderation:43": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/composition/admin-emojis-http.ts",
+        "packages/backend-next/src/platform/actor-emoji-cache.ts",
+        "packages/backend-next/src/platform/posting-stream.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#519: 4管理APIの公開反映、broadcast、監査を固定本家と比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
+    "service:CustomEmojiService": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/platform/actor-emoji-cache.ts",
+        "packages/backend-next/src/platform/database/note-reader.ts",
+        "packages/backend-next/src/modules/emoji/admin-mutations.ts",
+        "packages/backend-next/src/platform/database/admin-emoji-mutations.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/unit/actor-emoji-cache.test.ts",
+        "packages/backend-next/test/integration/actor-emoji-cache.test.ts",
+        "packages/backend-next/test/processes/actor-emoji-cache.test.ts",
+        "docs/superpowers/compatibility/actor-emoji-cache/observations.json",
+        "packages/backend-next/test/integration/actor-emoji-cache-batch.test.ts",
+        "docs/superpowers/compatibility/actor-emoji-cache/batch-current-evidence.json",
+        "packages/backend-next/test/integration/admin-emoji-mutations.test.ts",
+        "packages/backend-next/test/helpers/admin-emoji-mutation-source.ts",
+        "docs/superpowers/compatibility/admin-emoji-mutations/README.md"
+      ],
+      "note": "#303: existing local actor tags use Redis30m/memory3m and remote actor author URLs use memory12h including null hits, without import invalidation. Explicit-clock source10 and real PG/Redis/listening HTTP plus SIGTERM drain validate this finite slice. Other callers, emoji CRUD, general KV/LRU and user-cache completion are not claimed. docs/superpowers/compatibility/actor-emoji-cache/README.md #303 batch follow-up restores one cold author collection query (30 to 1, warm 0) while retaining positive/null cache hits, TTL and failure retry. #519で管理4 APIの絵文字更新を追加し、通常HTTP・PG・Redis・WSと固定本家の該当メソッドを比較。",
+      "evidenceRevision": "14d8b4b9978937e302cea0f13bbcc2c52b44c52b"
+    },
     "api:admin/emoji/list": {
       "status": "verified",
       "implementation": [
