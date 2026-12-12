@@ -405,6 +405,7 @@
 	"src/models/RoleAssignment.ts",
 	"src/models/SwSubscription.ts",
 	"src/models/SystemAccount.ts",
+	"src/models/SystemWebhook.ts",
 	"src/models/UsedUsername.ts",
 	"src/models/User.ts",
 	"src/models/UserIp.ts",
