@@ -57,3 +57,39 @@ test('Instance audit verifies three remote operations and retains SystemWebhook 
 		assert.equal(sha(read(path)), expected);
 	}
 });
+
+const combined = JSON.parse(read('docs/superpowers/compatibility/system-webhook/audit-551-evidence.json'));
+const combinedPredecessor = JSON.parse(read('docs/superpowers/compatibility/system-webhook/audit-551-predecessor.json'));
+
+test('The combined #551 proof resolves the six audit rows and preserves the earlier snapshot', () => {
+	assert.equal(combined.issue, 551);
+	assert.equal(combined.parent, 194);
+	assert.deepEqual(combined.verifiedIds.toSorted(), [...evidence.verifiedIds, ...Object.keys(evidence.blockedIds)].toSorted());
+	assert.equal(combined.runtimeChanged, false);
+	assert.equal(combined.upstreamFullServerMeasured, false);
+	for (const [path, expected] of Object.entries(combined.inspectedInputs)) {
+		assert.equal(sha(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+
+	for (const name of ['contracts', 'audit-items']) {
+		const path = `docs/superpowers/compatibility/backend-inventory/${name}.json`;
+		const binding = combinedPredecessor.files[path];
+		const measured = projectParallelInput(path, read(path), binding.currentSha256);
+		assert.equal(sha(measured), binding.currentSha256);
+		const catalog = JSON.parse(measured);
+		const rows = catalog.contracts ?? catalog.items;
+		for (const id of combined.verifiedIds) {
+			const row = rows.find(item => item.id === id);
+			assert.equal(row.status, 'verified', id);
+			if (Object.hasOwn(evidence.blockedIds, id)) {
+				assert.equal(row.evidenceRevision, combinedPredecessor.verificationRevision);
+				assert(row.verification.includes('packages/backend-next/test/integration/system-webhook-admin.test.ts'));
+			}
+		}
+	}
+
+	for (const [path, binding] of Object.entries(combinedPredecessor.files)) {
+		const before = execFileSync('git', ['show', `${combinedPredecessor.baseRevision}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
+		assert.deepEqual(projectParallelInput(path, read(path), binding.previousSha256), before);
+	}
+});

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "issue": 551,
+  "parent": 194,
+  "date": "2026-12-12",
+  "baseline": "e74afa2daabc68beea65eee0ba36adf69b654560",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "verifiedIds": [
+    "moderation-log-type:createSystemWebhook",
+    "moderation-log-type:deleteSystemWebhook",
+    "moderation-log-type:suspendRemoteInstance",
+    "moderation-log-type:unsuspendRemoteInstance",
+    "moderation-log-type:updateRemoteInstanceNote",
+    "moderation-log-type:updateSystemWebhook"
+  ],
+  "runtimeChanged": false,
+  "upstreamFullServerMeasured": false,
+  "measurements": {
+    "upstreamSync": "PASS",
+    "systemWebhookLiteralFixture": "unchanged after regeneration from fixed Git object",
+    "instanceSourceObservations": 59,
+    "build": "PASS",
+    "typecheck": "PASS",
+    "unitTestsPassed": 61,
+    "integrationTestsPassed": {
+      "systemWebhookAdmin": 20,
+      "instanceAudit": 92,
+      "instanceAdmin": 26
+    },
+    "integrationTestsFailed": 0,
+    "integrationTestsSkipped": 0
+  },
+  "inspectedInputs": {
+    "packages/backend-next/src/modules/system-webhook/public.ts": "2a591610f96c3abfae51d2314ecfe8a07d47986af519fbc1dcff4f78187acbf2",
+    "packages/backend-next/src/platform/database/system-webhooks.ts": "b27b2e67a5a764b79c305f3bc922d2f5364c750126e842da9b3616dfa0daacbc",
+    "packages/backend-next/src/composition/system-webhook-admin-http.ts": "da69254c831509884d87d40f619eba3dab3e60302bdf028045d7a108e3a87e63",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+    "packages/backend-next/test/integration/system-webhook-admin.test.ts": "2ac44321e8e875f3f908648445937462b2816e66c5118d2e181bc0967b7b1de8",
+    "packages/backend-next/test/helpers/system-webhook-source.ts": "b0d0cecafca5960e398384a5b87875e1040e12ee2362bf8c20cf9789578d2d06",
+    "packages/backend-next/test/fixtures/system-webhook/refresh.mjs": "d33d71734167a05848f3edd8bae8d06635a2302031170e02cda04a7c3831d33f",
+    "packages/backend-next/test/fixtures/system-webhook/source.json": "6ac78339304c55f9ffbe81fdd89cd8770efd04d10951c61ffa250e3d6417ac8c",
+    "docs/superpowers/compatibility/instance-audit/evidence.json": "5aaf3e15241bbe753de5342d65a42868a5d58941f4d19503acf0fdbe3dda3907"
+  }
+}
