@@ -1,0 +1,26 @@
+{
+  "now": 1900000000000,
+  "cases": [
+    {"name":"create defaults, unknown audience and count", "steps":[{"op":"create","input":{"visibleUserIds":["viewer","unknown"]}},{"op":"count"},{"op":"count","user":"other"}]},
+    {"name":"attachments and nested references", "steps":[{"op":"create","input":{"fileIds":["fileb","filea"],"replyId":"publicnote","renoteId":"quoted","channelId":"openchannel","text":"draft","hashtag":"tag","poll":{"choices":["a","b"],"multiple":true,"expiresAt":2000000000000,"expiredAfter":4200}}}]},
+    {"name":"existing owner and delete", "steps":[{"op":"create"},{"op":"update","user":"other","input":{"draftId":"$last","text":"changed"}},{"op":"delete","user":"other","input":{"draftId":"$last"}},{"op":"update","input":{"draftId":"$last","text":"changed","cw":"content warning"}},{"op":"delete","input":{"draftId":"$last"}},{"op":"delete","input":{"draftId":"$last"}},{"op":"count"}]},
+    {"name":"zero draft limit precedes validation", "draftLimit":0,"steps":[{"op":"create","input":{"replyId":"missing"}}]},
+    {"name":"draft limit does not stop updates", "draftLimit":1,"steps":[{"op":"create"},{"op":"create"},{"op":"update","input":{"draftId":"$last","text":"changed"}}]},
+    {"name":"foreign and missing files", "steps":[{"op":"create","input":{"fileIds":["foreign"]}},{"op":"create","input":{"fileIds":["missing"]}}]},
+    {"name":"invalid attachment and input shapes", "steps":[{"op":"create","input":{"fileIds":["filea","filea"]}},{"op":"create","input":{"poll":{}}},{"op":"update"}]},
+    {"name":"missing reply and renote have operation-specific errors", "steps":[{"op":"create"},{"op":"create","input":{"replyId":"missing"}},{"op":"create","input":{"renoteId":"missing"}},{"op":"update","input":{"draftId":"$last","replyId":"missing"}},{"op":"update","input":{"draftId":"$last","renoteId":"missing"}}]},
+    {"name":"pure renote cannot be referenced", "steps":[{"op":"create"},{"op":"create","input":{"replyId":"pure"}},{"op":"create","input":{"renoteId":"pure"}},{"op":"update","input":{"draftId":"$last","renoteId":"pure"}}]},
+    {"name":"followers and direct visibility rules", "steps":[{"op":"create","input":{"replyId":"followers"}},{"op":"create","input":{"renoteId":"followers"}},{"op":"create","input":{"renoteId":"direct"}},{"op":"create","input":{"replyId":"direct"}},{"op":"create","input":{"replyId":"direct","visibility":"specified"}}]},
+    {"name":"following permits reply to followers", "following":true,"steps":[{"op":"create","input":{"replyId":"followers"}},{"op":"create","input":{"renoteId":"followers"}}]},
+    {"name":"blocking applies to reply and renote", "blocking":true,"steps":[{"op":"create","input":{"replyId":"publicnote"}},{"op":"create","input":{"renoteId":"publicnote"}}]},
+    {"name":"archived channel and external channel renote", "steps":[{"op":"create","input":{"channelId":"archived"}},{"op":"create","input":{"renoteId":"channelnote"}},{"op":"create","input":{"renoteId":"channelnote","channelId":"closedchannel"}}]},
+    {"name":"poll expiry and omission", "steps":[{"op":"create","input":{"poll":{"choices":[],"expiresAt":1}}},{"op":"create","input":{"poll":{"choices":[],"expiresAt":2000000000000,"expiredAfter":4200}}},{"op":"update","input":{"draftId":"$last","poll":{"choices":["c"]}}},{"op":"update","input":{"draftId":"$last","poll":null}}]},
+    {"name":"update retains false poll flag", "steps":[{"op":"create"},{"op":"update","input":{"draftId":"$last","poll":{"choices":["c"],"expiredAfter":22}}}]},
+    {"name":"schedule validation and unscheduled timestamps", "steps":[{"op":"create","input":{"isActuallyScheduled":true}},{"op":"create","input":{"isActuallyScheduled":true,"scheduledAt":1}},{"op":"create","input":{"scheduledAt":1}},{"op":"update","input":{"draftId":"$last","isActuallyScheduled":true}}]},
+    {"name":"schedule limits and rescheduling", "scheduledLimit":1,"steps":[{"op":"create"},{"op":"create","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"create","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"update","input":{"draftId":"$first","scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"update","input":{"draftId":"$last","scheduledAt":2000000005000,"isActuallyScheduled":true}},{"op":"delete","input":{"draftId":"$last"}}]},
+    {"name":"omitted time cancels even while flag remains true", "steps":[{"op":"create","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"update","input":{"draftId":"$last","text":"changed"}},{"op":"update","input":{"draftId":"$last","scheduledAt":2000000005000}}]},
+    {"name":"failed queue add leaves the saved draft", "steps":[{"op":"create","fail":"schedule","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"count"}]},
+    {"name":"failed cancellation leaves old job and skips re-add", "steps":[{"op":"create","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"update","fail":"clear","input":{"draftId":"$last","scheduledAt":2000000005000,"isActuallyScheduled":true}},{"op":"delete","fail":"clear","input":{"draftId":"$last"}},{"op":"count"}]},
+    {"name":"failed insert emits no job", "steps":[{"op":"create","fail":"insert","input":{"scheduledAt":2000000000000,"isActuallyScheduled":true}},{"op":"count"}]}
+  ]
+}

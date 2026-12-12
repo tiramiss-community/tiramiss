@@ -5,14 +5,15 @@
 import type { NoteFacts } from './model.js';
 
 export async function readNotePlan(
-	rootIds: readonly string[],
+	roots: readonly (string | { id: string; detail: boolean })[],
 	read: (ids: readonly string[]) => Promise<NoteFacts[]>,
 	budget = { maxDepth: 64, maxNotes: 256 },
 ): Promise<Map<string, NoteFacts>> {
 	const notes = new Map<string, NoteFacts>();
 	const fetched = new Set<string>();
 	const expanded = new Set<string>();
-	let frontier = [...new Set(rootIds)].map(id => ({ id, detail: true }));
+	const normalizedRoots = roots.map(root => typeof root === 'string' ? { id: root, detail: true } : root);
+	let frontier = normalizedRoots;
 	while (frontier.length > 0) {
 		const missing = [...new Set(frontier.map(x => x.id))].filter(id => !fetched.has(id));
 		if (fetched.size + missing.length > budget.maxNotes) {
@@ -69,8 +70,10 @@ export async function readNotePlan(
 		heights.set(id, value);
 		return value;
 	};
-	for (const id of rootIds) {
-		height(id);
+	for (const { id, detail } of normalizedRoots) {
+		if (detail) {
+			height(id);
+		}
 	}
 	return notes;
 }

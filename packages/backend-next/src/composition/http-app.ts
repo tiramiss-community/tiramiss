@@ -32,6 +32,7 @@ import { createUserRelationHttp } from './user-relation-http.js';
 import { createExternalResourcesHttp } from './external-resources-http.js';
 import { createPromoHttp } from './promo-http.js';
 import { createReversiHttp } from './reversi-read-http.js';
+import { createNoteDraftHttp } from './note-draft-http.js';
 import { createNoteTranslateHttp } from './note-translate-http.js';
 import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
@@ -78,6 +79,7 @@ import type { HttpAccessLog } from '../http/access-log.js';
 
 export function createBackendHttpApp(resources: RuntimeResources, config: RuntimeConfig, queueApi?: Hono, isReady: () => boolean = () => true, accessLog?: Pick<HttpAccessLog, 'middleware' | 'fallback'>) {
 	const note = prepareNoteRoutes(resources, config);
+	const drafts = createNoteDraftHttp(resources, config, note.reader);
 	const chatRooms = createChatRoomsHttp(resources, config);
 	const clipManagement = createClipManagementHttp(resources, config);
 	const antennaManagement = createAntennaManagementHttp(resources, config);
@@ -111,6 +113,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createDriveChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
+		.route('/', drafts.app)
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
@@ -185,6 +188,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	]) {
 		registerHttpAppWork(app, idle);
 	}
+	registerHttpAppWork(app, drafts.idle);
 	registerNoteRoutes(app, resources, note);
 	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));
