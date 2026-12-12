@@ -89,7 +89,7 @@ export function createChatRoomsHttp(resources: Pick<RuntimeResources, 'dataSourc
 			name: `chat/rooms/${operation}`,
 			access: { requireCredential: true, kind: operation === 'show' || operation === 'owned' ? 'read:chat' : 'write:chat' },
 			limitGuest: operation === 'create' ? async ip => {
-				if (ip !== undefined && config.enableIpRateLimit) {
+				if (ip !== undefined && config.enableIpRateLimit !== false) {
 					await limitCreate(ipRateActor(ip), 1);
 				}
 			} : undefined,

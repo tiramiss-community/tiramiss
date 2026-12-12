@@ -16,6 +16,7 @@ import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { chatRoomOperations, loadPinnedChatRooms } from '../helpers/pinned-chat-rooms.js';
 import { createTestDatabase } from '../helpers/database.js';
+import type { RuntimeConfig } from '../../src/config/types.js';
 import type { Server } from 'node:http';
 
 const pinned = loadPinnedChatRooms();
@@ -61,16 +62,24 @@ beforeAll(async () => {
 		{ id: 'readchat', userId: 'owner', token: 'read-chat-test', hash: 'read-chat-test', permission: ['read:chat'] },
 		{ id: 'movedreadchat', userId: 'moved', token: 'moved-read-test', hash: 'moved-read-test', permission: ['read:chat'] },
 	]);
+	app = createProductionApp(database.config);
+	server = await listenHttp(app, { port: 0 });
+	url = serverUrl(server);
+});
+
+function createProductionApp(config: RuntimeConfig) {
 	const env = process.env.NODE_ENV;
 	try {
 		process.env.NODE_ENV = 'production';
-		app = createBackendHttpApp(resources, database.config);
+		return createBackendHttpApp(resources, config);
 	} finally {
 		process.env.NODE_ENV = env;
 	}
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-});
+}
+
+function serverUrl(listener: Server) {
+	return `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
+}
 
 afterAll(async () => {
 	if (server) {
@@ -401,5 +410,34 @@ test('a rejected database deletion leaves the room and members, while audit fail
 	} finally {
 		await ds.query('DROP TRIGGER reject_chat_room_audit ON moderation_log');
 		await ds.query('DROP FUNCTION reject_chat_room_change()');
+	}
+});
+
+test('production create charges the guest quota by default and skips it when explicitly disabled', async () => {
+	function guestCreate(base: string) {
+		return fetch(`${base}/api/chat/rooms/create`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '2001:db8:429::1' },
+			body: '{}',
+		});
+	}
+
+	for (let i = 0; i < 10; i++) {
+		expect((await guestCreate(url)).status).toBe(401);
+	}
+	const denied = await guestCreate(url);
+	expect(denied.status).toBe(429);
+	expect(Number(denied.headers.get('retry-after'))).toBeGreaterThan(0);
+	expect(await denied.json()).toHaveProperty('error.code', 'RATE_LIMIT_EXCEEDED');
+
+	const disabledApp = createProductionApp({ ...database.config, enableIpRateLimit: false });
+	const disabled = await listenHttp(disabledApp, { port: 0 });
+	try {
+		for (let i = 0; i < 11; i++) {
+			expect((await guestCreate(serverUrl(disabled))).status).toBe(401);
+		}
+	} finally {
+		await closeHttp(disabled);
+		await drainHttpAppWork(disabledApp);
 	}
 });
