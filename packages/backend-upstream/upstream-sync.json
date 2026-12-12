@@ -64,7 +64,12 @@
 		"src/models/GalleryLike.ts",
 		"src/models/Clip.ts",
 		"src/models/ClipNote.ts",
-		"src/models/ClipFavorite.ts"
+		"src/models/ClipFavorite.ts",
+		"src/models/ChatRoom.ts",
+		"src/models/ChatRoomMembership.ts",
+		"src/models/ChatRoomInvitation.ts",
+		"src/models/ChatMessage.ts",
+		"src/models/ChatApproval.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [
