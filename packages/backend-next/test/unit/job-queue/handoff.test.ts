@@ -12,7 +12,7 @@ test.each(['wait', 'paused', 'delayed', 'prioritized', 'failed'] as const)('a su
 	expect(classifyHandoffJob('endedPollNotification', state, poll)).toBeNull();
 });
 
-test.each(['system', 'postScheduledNote', 'inbox', 'db', 'relationship', 'objectStorage', 'systemWebhookDeliver'] as QueueName[])('%s has no business handler to adopt pending or failed jobs', queue => {
+test.each(['system', 'postScheduledNote', 'inbox', 'db', 'relationship', 'objectStorage'] as QueueName[])('%s has no business handler to adopt pending or failed jobs', queue => {
 	for (const state of ['wait', 'paused', 'delayed', 'prioritized', 'failed'] as const) {
 		expect(classifyHandoffJob(queue, state, poll)).toBe('UNSUPPORTED_QUEUE');
 	}

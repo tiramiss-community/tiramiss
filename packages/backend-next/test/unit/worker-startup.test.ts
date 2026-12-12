@@ -139,17 +139,17 @@ test('waits for readiness and every parallel stop before releasing resources', a
 	const ready = gate();
 	state.ready.set('endedPollNotification', () => ready.promise);
 	const pending = startWorker(testConfig());
-	await vi.waitFor(() => expect(state.workers).toHaveLength(4));
+	await vi.waitFor(() => expect(state.workers).toHaveLength(5));
 	ready.resolve();
 	const running = await pending;
-	expect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'userWebhookDeliver']);
+	expect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'systemWebhookDeliver', 'userWebhookDeliver']);
 	const closing = gate();
 	state.close.set('userWebhookDeliver', () => closing.promise);
 	let stopped = false;
 	const stop = running.stop().then(() => {
 		stopped = true;
 	});
-	await vi.waitFor(() => expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(4));
+	await vi.waitFor(() => expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(5));
 	expect(stopped).toBe(false);
 	expect(state.releaseResources).not.toHaveBeenCalled();
 	closing.resolve();
@@ -179,7 +179,7 @@ test.each(['userWebhookDeliver', 'deliver'])('retains %s startup error after wai
 	closing.resolve();
 	expect(await result).toBe(failure);
 	expect(state.logger.error).toHaveBeenCalledWith('cleanup.failed', { error: expect.any(AggregateError) });
-	expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(4);
+	expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(5);
 	expect(state.releaseResources).toHaveBeenCalledOnce();
 });
 

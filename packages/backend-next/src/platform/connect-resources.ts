@@ -57,6 +57,7 @@ import { createHashtagRanking } from './hashtag-ranking.js';
 import { createNoteAntennaReader } from './database/note-antennas.js';
 import { readMeta } from './database/meta.js';
 import { createActorEmojiCache } from './actor-emoji-cache.js';
+import { createSystemWebhookDelivery } from '../modules/system-webhook/public.js';
 import { createSystemWebhookCache } from './system-webhook-cache.js';
 import { createSystemWebhookStore } from './database/system-webhooks.js';
 import { createAvatarDecorationCache } from './avatar-decoration-cache.js';
@@ -543,6 +544,8 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			noteCharts,
 			actorEmojis,
 			avatarDecorations, systemWebhooks,
+			enqueueSystemWebhook: createSystemWebhookDelivery({ readActive: systemWebhooks.readActive, enqueue: jobs.enqueueSystemWebhook }),
+			enqueueSystemWebhookTest: jobs.enqueueSystemWebhook,
 			publishInternalEvent: async (type: string, body: object): Promise<void> => {
 				await rolePublisher.publish(new URL(config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
 			},

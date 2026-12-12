@@ -111,7 +111,7 @@ test('paging finds an incompatible job after 400 compatible paused jobs', async 
 	}
 });
 
-test.each(QUEUE_NAMES.filter(name => !['deliver', 'endedPollNotification', 'userWebhookDeliver'].includes(name)))('%s refuses unfinished and failed work but retains completed-only history', async name => {
+test.each(QUEUE_NAMES.filter(name => !['deliver', 'endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver'].includes(name)))('%s refuses unfinished and failed work but retains completed-only history', async name => {
 	const f = await fixture();
 	try {
 		const queue = f.queue(name);
@@ -176,7 +176,7 @@ test('actual source system scheduler and delayed occurrence remain a blocker wit
 	}
 });
 
-test('real old jobs for all seven missing handlers, including delayed drafts and relationships, remain blocked and intact', async () => {
+test('real old jobs preserve six unsupported queues and the supported SystemWebhook snapshot', async () => {
 	const f = await fixture();
 	const directory = await mkdtemp(join(tmpdir(), 'old-unsupported-handoff-'));
 	try {
@@ -185,7 +185,8 @@ test('real old jobs for all seven missing handlers, including delayed drafts and
 		await writeFile(input, JSON.stringify({ redis: f.redis, fixtureIds: ['inbox', 'system-archive', 'db-import', 'relationship-delayed', 'object-storage', 'system-webhook', 'scheduled-note'] }));
 		await execute(process.execPath, [resolve('../../docs/superpowers/compatibility/queue-handoff/generate-bullmq.cjs'), upstream, input, output]);
 		const report = await unchanged(f, false);
-		expect(report.queues.filter(queue => queue.blockers.some(blocker => blocker.code === 'UNSUPPORTED_QUEUE'))).toHaveLength(7);
+		expect(report.queues.filter(queue => queue.blockers.some(blocker => blocker.code === 'UNSUPPORTED_QUEUE'))).toHaveLength(6);
+		expect(report.queues.find(queue => queue.queue === 'systemWebhookDeliver')).toMatchObject({ counts: { wait: 1 }, blockers: [] });
 		for (const name of ['system', 'relationship', 'postScheduledNote']) {
 			expect(report.queues.find(queue => queue.queue === name)!.counts.delayed).toBe(1);
 		}

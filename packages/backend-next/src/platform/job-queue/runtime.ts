@@ -34,7 +34,7 @@ class ObservedQueueManager extends BullMQQueueManager {
 			}
 			try {
 				await worker.closing;
-				if (name === 'deliver' || name === 'endedPollNotification' || name === 'userWebhookDeliver' || name === 'system') {
+				if (name === 'deliver' || name === 'endedPollNotification' || name === 'userWebhookDeliver' || name === 'systemWebhookDeliver' || name === 'system') {
 					closed.add(name);
 				}
 			} catch {

@@ -39,7 +39,7 @@ probe は QueueService module、選択した完全な producer method、NoteCrea
 | db | 下記各名前と import/export/account の材料 | core/QueueService.ts:291–604 | 未実装。#199 |
 | relationship | follow/unfollow/block/unblock。`from/to` の id と optional silent/requestId/withReplies。delayed unfollow だけ delay | core/QueueService.ts:607–663 | 未実装。#182 |
 | objectStorage | deleteFile `{key}`、cleanRemoteFiles `{}` | core/QueueService.ts:666–692 | 未実装。#188/#199 |
-| systemWebhookDeliver | webhook.id、userId を除く webhook snapshot。attempts override または4、custom backoff | core/QueueService.ts:738–767 | 未実装。#198 |
+| systemWebhookDeliver | webhook.id、userId を除く webhook snapshot。attempts override または4、custom backoff | core/QueueService.ts:738–767 | [通常 worker と残ジョブ検査に接続](../system-webhook/delivery.md) |
 
 db の deleteDriveFiles/exportCustomEmojis/exportNotes/exportClips/exportFavorites/exportMuting/exportBlocking/exportUserLists/exportAntennas は `{user:{id}}`。exportFollowing は excludeMuting/excludeInactive（既定 false）を追加する。importFollowing/importMuting/importBlocking/importUserLists/importCustomEmojis は `{user:{id},fileId}`、importFollowing は optional withReplies を追加する。importFollowingToDb/importBlockingToDb は bulk の `{user,target,withReplies?}`、importAntennas は `{user:{id},antenna}`、deleteAccount は `{user:{id},soft?}`。deliverMany と import-to-db は caller の user を渡すので、未知の余分な user field を自動的に消す契約ではない。
 
@@ -84,7 +84,7 @@ recorded bulk の宛先 binding は source fixture の `Map` と同じく、同�
 
 本家 `models/Webhook.ts:10` は mention/unfollow/follow/followed/note/reply/renote/reaction の8名を列挙する。`core/UserWebhookService.ts:17–26` の content 分岐は投稿4名の `{note}` と follow/unfollow/followed の `{user}` で、reaction 分岐はない。新 sender は runtime で snapshot をそのまま送るため、TypeScript の新 producer 型だけを理由に過去の follow/followed を拒否しない。この資料は7種の source fixture を保存し、実送信の確認範囲は実装側の結果を参照する。
 
-7未実装 queue の nonterminal/failed/scheduler、active/lock、孤立/不明形式を消去・再投入・自動 retry して切替条件を満たさない。全旧 producer/worker/scheduler を完全停止したうえで同じ Redis DB/prefix を検査する。全10名を管理 API で読めることは全10業務 handler の引継ぎ完成を意味しない。最終切替・backup/rollback は #139、通知移行は #177 が所有する。外部 HTTP 成功後に完了記録前の crash があれば再送し得るため、厳密に一度だけの実行保証は追加しない。
+残ジョブ未対応の queue の nonterminal/failed/scheduler、active/lock、孤立/不明形式を消去・再投入・自動 retry して切替条件を満たさない。全旧 producer/worker/scheduler を完全停止したうえで同じ Redis DB/prefix を検査する。全10名を管理 API で読めることは全10業務 handler の引継ぎ完成を意味しない。最終切替・backup/rollback は #139、通知移行は #177 が所有する。外部 HTTP 成功後に完了記録前の crash があれば再送し得るため、厳密に一度だけの実行保証は追加しない。
 
 ## この資料の検証
 

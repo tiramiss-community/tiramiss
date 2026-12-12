@@ -13,6 +13,8 @@ import { createDailyCleanupHandler } from './daily-cleanup-job.js';
 import { createDailyCleanupProcessor } from '../platform/job-queue/daily-cleanup.js';
 import { MiWebhook } from 'backend-upstream/entities';
 import { createCleanRemoteNotesProcessor } from '../platform/job-queue/clean-remote-notes.js';
+import { createSystemWebhookProcessor } from '../platform/job-queue/system-webhook.js';
+import { createSystemWebhookStore } from '../platform/database/system-webhooks.js';
 import { createUserWebhookJobProcessor, createUserWebhookProcessor } from '../platform/job-queue/user-webhook.js';
 import { createDeliverProcessor } from '../platform/job-queue/deliver.js';
 import { createPollEndedProcessor } from '../platform/job-queue/ended-poll-notification.js';
@@ -43,7 +45,7 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 		...connection,
 		logger: resources.logger,
 		onError: event => {
-			const workerEventLogged = event.resource === 'worker' && event.reason === 'error' && (event.queue === 'deliver' || event.queue === 'userWebhookDeliver');
+			const workerEventLogged = event.resource === 'worker' && event.reason === 'error' && (event.queue === 'deliver' || event.queue === 'userWebhookDeliver' || event.queue === 'systemWebhookDeliver');
 			if (!workerEventLogged) {
 				resources.logger.error('job-queue.error', { queue: event.queue, error: event.error });
 			}
@@ -108,6 +110,12 @@ export async function startQueueWorkers(resources: RuntimeResources, config: Run
 			report: error => resources.logger.error('webhook.status-update-failed', { error }),
 		});
 		drains.set('userWebhookDeliver', webhook.idle);
+		const systemWebhook = createSystemWebhookProcessor({
+			send: resources.outboundHttp.send, url: config.url, clock: Date.now, logger: resources.logger,
+			update: createSystemWebhookStore(resources.dataSource).updateResult,
+		});
+		drains.set('systemWebhookDeliver', systemWebhook.idle);
+		owner.runtime.handle(definitions.systemWebhook, systemWebhook.process, { defaultForQueue: true });
 		const deliver = createDeliverJobHandler(resources, config);
 		drains.set('deliver', deliver.idle);
 		owner.runtime.handle(definitions.pollEnded, createPollEndedProcessor(poll, resources.logger), { defaultForQueue: true });

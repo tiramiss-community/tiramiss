@@ -47,6 +47,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/emojis/:emoji', '/emojis/', '/api/ping', '/api/server-info', '/api/get-online-users-count', '/api/emoji', '/api/emojis', '/api/admin/emoji/list', '/api/admin/emoji/list-remote', '/api/v2/admin/emoji/list',
 		'/api/admin/emoji/add', '/api/admin/emoji/update', '/api/admin/emoji/delete', '/api/admin/emoji/delete-bulk', '/api/get-avatar-decorations',
 		'/api/admin/system-webhook/create', '/api/admin/system-webhook/delete', '/api/admin/system-webhook/list', '/api/admin/system-webhook/show', '/api/admin/system-webhook/update',
+		'/api/admin/system-webhook/test',
 		'/api/admin/avatar-decorations/create', '/api/admin/avatar-decorations/update', '/api/admin/avatar-decorations/delete', '/api/admin/avatar-decorations/list',
 		'/api/admin/ad/create', '/api/admin/ad/update', '/api/admin/ad/delete', '/api/admin/ad/list',
 		'/manifest.json', '/robots.txt', '/opensearch.xml',

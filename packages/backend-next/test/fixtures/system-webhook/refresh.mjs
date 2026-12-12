@@ -35,11 +35,13 @@ function methods(path, names) {
 	}));
 }
 
-const endpoints = Object.fromEntries(['create', 'delete', 'list', 'show', 'update'].map(name => {
+function endpoint(name) {
 	const file = source(`server/api/endpoints/admin/system-webhook/${name}`);
 	const call = find(file, node => ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.SuperKeyword);
-	return [name, { meta: initializer(file, 'meta'), schema: initializer(file, 'paramDef'), handler: call.arguments[2].getText() }];
-}));
+	return { meta: initializer(file, 'meta'), schema: initializer(file, 'paramDef'), handler: call.arguments[2].getText() };
+}
+
+const endpoints = Object.fromEntries(['create', 'delete', 'list', 'show', 'update'].map(name => [name, endpoint(name)]));
 
 const fixture = {
 	commit, endpoints, types: initializer(source('models/SystemWebhook'), 'systemWebhookEventTypes'),
@@ -48,3 +50,17 @@ const fixture = {
 };
 
 writeFileSync(new URL('source.json', import.meta.url), JSON.stringify(fixture, null, '\t') + '\n');
+
+const testService = source('core/WebhookTestService');
+const makeUser = find(testService, node => ts.isFunctionDeclaration(node) && node.name?.getText() === 'generateDummyUser').getText();
+const delivery = {
+	commit, endpoint: endpoint('test'), types: fixture.types,
+	enqueuer: methods('core/SystemWebhookService', ['enqueueSystemWebhook']).enqueueSystemWebhook,
+	queue: methods('core/QueueService', ['systemWebhookDeliver']).systemWebhookDeliver,
+	processor: methods('queue/processors/SystemWebhookDeliverProcessorService', ['process']).process,
+	testService: methods('core/WebhookTestService', ['testSystemWebhook', 'generateAbuseReport', 'toPackedUserLite']),
+	makeUser, dummyUsers: ['dummyUser1', 'dummyUser2', 'dummyUser3'].map(name => initializer(testService, name)),
+	populateEmojis: methods('core/CustomEmojiService', ['populateEmojis']).populateEmojis,
+};
+
+writeFileSync(new URL('delivery-source.json', import.meta.url), JSON.stringify(delivery, null, '\t') + '\n');
