@@ -58,6 +58,7 @@ export function createPageWriteStore(source: DataSource, ids: { createdAtFromId(
 		async insert(page: PageInsert) {
 			const query = pages.createQueryBuilder().insert();
 			await query.values({ ...pageValues(query, page), visibility: 'public' }).execute();
+			// The inserted row must be visible before its Note counts can be updated.
 			return readFromPrimary(source, async primary => toPageRow(await primary.getRepository(MiPage).findOneByOrFail({ id: page.id })));
 		},
 		changeNoteCounts: (ids: readonly string[], delta: 1 | -1) => changeNoteCounts(manager, ids, delta),

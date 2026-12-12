@@ -2654,6 +2654,25 @@
         "notec": 1
       },
       "auditCount": 0
+    },
+    {
+      "id": "same-name-between-lookups",
+      "statuses": [
+        200,
+        400
+      ],
+      "counts": {
+        "notea": 3,
+        "noteb": 2,
+        "notec": 1
+      },
+      "pageCount": 1,
+      "auditCount": 0,
+      "error": {
+        "code": "NAME_ALREADY_EXISTS",
+        "id": "4650348e-301c-499a-83c9-6aa988c66bc1",
+        "message": "Specified name already exists."
+      }
     }
   ]
 }

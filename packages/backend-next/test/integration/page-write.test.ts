@@ -55,7 +55,7 @@ interface Source {
 	metadata: Record<string, { requireCredential: boolean; kind: string; prohibitMoved?: boolean; limit?: { duration: number; max: number } }>;
 	manifest: { path: string; sha256: string }[];
 	cases: Observation[];
-	concurrency: { id: string; statuses: number[]; counts: Record<string, number>; auditContent?: unknown; auditCount: number }[];
+	concurrency: { id: string; statuses: number[]; counts: Record<string, number>; auditContent?: unknown; auditCount: number; pageCount?: number; error?: Record<string, unknown> }[];
 }
 let expected: Source;
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -337,6 +337,53 @@ test('parallel same-owner creation preserves the pinned unique-constraint race a
 	expect(responses.map(response => response.status).sort()).toEqual(pinned.statuses);
 	await error(responses.find(response => response.status === 500)!, 500, 'INTERNAL_ERROR');
 	expect(await source.getRepository(MiPage).countBy({ name: 'new', userId: 'alice' })).toBe(1);
+	expect((await state()).counts).toEqual(pinned.counts);
+});
+
+test('a real concurrent create committed between the pinned name checks returns the duplicate error', async () => {
+	const source = resources.dataSource;
+	const pages = source.getRepository(MiPage);
+	const existsBy = pages.existsBy.bind(pages);
+	let notifyLookup!: () => void;
+	let resumeLookup!: () => void;
+	const firstLookup = new Promise<void>(resolve => {
+		notifyLookup = resolve;
+	});
+	const resume = new Promise<void>(resolve => {
+		resumeLookup = resolve;
+	});
+	let captured = false;
+	const pause = vi.spyOn(pages, 'existsBy').mockImplementation(async conditions => {
+		const exists = await existsBy(conditions);
+		if (!captured) {
+			captured = true;
+			expect(exists).toBe(false);
+			notifyLookup();
+			await resume;
+		}
+		return exists;
+	});
+
+	const delayed = request('create', createPayload);
+	let winner: Response;
+	try {
+		await Promise.race([
+			firstLookup,
+			delayed.then(response => {
+				throw new Error(`First request finished before the lookup with ${response.status}`);
+			}),
+		]);
+		winner = await request('create', createPayload);
+	} finally {
+		resumeLookup();
+		await delayed;
+		pause.mockRestore();
+	}
+	const rejected = await delayed;
+	const pinned = expected.concurrency.find(row => row.id === 'same-name-between-lookups')!;
+	expect([winner.status, rejected.status]).toEqual(pinned.statuses);
+	expect((await rejected.json()).error).toMatchObject(pinned.error!);
+	expect(await pages.countBy({ name: 'new', userId: 'alice' })).toBe(pinned.pageCount);
 	expect((await state()).counts).toEqual(pinned.counts);
 });
 

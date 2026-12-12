@@ -134,6 +134,12 @@ export function createPageWriter(ports: PageWritePorts) {
 				throw new PageWriteError('duplicate');
 			}
 
+			// Upstream checks again in PageService. A concurrent create can commit after the endpoint's
+			// check, yielding NAME_ALREADY_EXISTS here before the insert can hit the unique constraint.
+			if (await ports.nameExists(userId, name)) {
+				throw new PageWriteError('duplicate');
+			}
+
 			// Creation commits the Page before touching Note counters, even if the counter write fails.
 			const page = await ports.insert({
 				id: ports.newId(ports.now()), userId, updatedAt: new Date(ports.now()), title, name, summary: summary ?? null,

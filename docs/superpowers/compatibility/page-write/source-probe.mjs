@@ -248,6 +248,50 @@ try {
 		await waitOn('INSERT INTO "page"', 2);
 	}));
 
+	await reset();
+	const firstLookup = Promise.withResolvers();
+	const resume = Promise.withResolvers();
+	let captured = false;
+	sourcePages.findBy = async (...args) => {
+		const rows = await pages.findBy(...args);
+		if (!captured) {
+			captured = true;
+			assert.equal(rows.length, 0);
+			firstLookup.resolve();
+			await resume.promise;
+		}
+		return rows;
+	};
+	async function create() {
+		const input = structuredClone(corpus.cases[0].input);
+		assert(endpoints.create.validate(input));
+		return endpoints.create.handler(input, { id: 'alice' });
+	}
+	const delayed = create().then(
+		() => ({ status: 200 }),
+		error => ({ status: error.id ? 400 : 500, error: { code: error.code, id: error.id, message: error.message } }),
+	);
+	try {
+		await Promise.race([
+			firstLookup.promise,
+			delayed.then(result => {
+				throw new Error(`First request finished before the lookup: ${JSON.stringify(result)}`);
+			}),
+		]);
+		await create();
+	} finally {
+		resume.resolve();
+		await delayed;
+		delete sourcePages.findBy;
+	}
+	const rejected = await delayed;
+	const counts = Object.fromEntries((await notes.find({ order: { id: 'ASC' } })).map(({ id, pageCount }) => [id, pageCount]));
+	concurrency.push({
+		id: 'same-name-between-lookups', statuses: [200, rejected.status], counts,
+		pageCount: await pages.countBy({ name: corpus.cases[0].input.name, userId: 'alice' }),
+		auditCount: await audits.count(), error: rejected.error,
+	});
+
 	const metadata = Object.fromEntries(Object.entries(endpoints).map(([name, endpoint]) => [name, endpoint.metadata]));
 	process.stdout.write(JSON.stringify({ upstreamCommit, corpusSha256: hash(corpusBytes), manifest, metadata, cases: observations, concurrency }, null, 2) + '\n');
 } finally {
