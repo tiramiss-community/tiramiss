@@ -139,6 +139,17 @@
           "insert": "export { createInstanceRead, instanceListGetTypes } from './instance-read.js';\nexport type { InstanceReadRow, InstanceReadPorts } from './instance-read.js';\n"
         }
       ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "be2d8e8ae427e8bdaca8311eab3c475949bbfc5b28ca6c42141bb03897b44b6c",
+      "currentSha256": "73301743c6b3f5336bf9455a645a3e0a7f82a88d99e7c1c7443b80b6021a69e5",
+      "patches": [
+        {
+          "offset": 5308,
+          "previous": "\t\t'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata', '/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',\n",
+          "insert": "\t\t'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata',\n\t\t'/api/federation/instances', '/api/federation/show-instance', '/api/federation/stats', '/api/v1/instance/peers',\n\t\t'/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',\n"
+        }
+      ]
     }
   }
 }
