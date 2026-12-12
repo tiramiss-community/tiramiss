@@ -156,6 +156,42 @@ test('unrelated pin is preserved and successful add returns pins in descending r
 	expect(await rowIds()).toEqual([otherId]);
 });
 
+test('pinLimit 300 supports 256 and 257 saved pins with full nested Note details', async () => {
+	await seed({ limit: 300, note: { localOnly: true } });
+	const source = resources.dataSource;
+	const { actors, codec } = fixtures;
+	const userId = actors.ordinary.id;
+	const atMs = Date.now() - 10000;
+	const notes = source.getRepository(MiNote);
+	const existing = Array.from({ length: 255 }, (_, index) => ({
+		id: codec.newId(atMs + index), userId, text: 'existing pin', visibility: 'public' as const, localOnly: true,
+	}));
+	await notes.insert(existing);
+	await source.getRepository(MiUserNotePining).insert(existing.map((note, index) => ({
+		id: codec.newId(atMs + index), userId, noteId: note.id,
+	})));
+
+	const replyId = codec.newId(atMs);
+	const renoteId = codec.newId(atMs);
+	await notes.insert({ id: replyId, userId, text: 'nested reply', visibility: 'public', localOnly: true });
+	await notes.insert({ id: renoteId, userId, text: 'nested renote', visibility: 'public', localOnly: true, replyId });
+	await notes.update(otherId, { renoteId });
+
+	const expected = existing.map(note => note.id).reverse();
+	for (const added of [noteId, otherId]) {
+		expected.unshift(added);
+		const response = await request('pin', { noteId: added });
+		expect(await rowIds()).toEqual(expected);
+		expect(response.status, await response.clone().text()).toBe(200);
+		const body = await response.json() as { pinnedNoteIds: string[]; pinnedNotes: { id: string }[] };
+		expect(body.pinnedNoteIds).toEqual(expected);
+		expect(body.pinnedNotes.map(note => note.id)).toEqual(expected);
+		if (added === otherId) {
+			expect(body.pinnedNotes[0]).toMatchObject({ renote: { id: renoteId, reply: { id: replyId } } });
+		}
+	}
+});
+
 test('credential, moves and scope checks precede note lookup and unpin permits moved users', async () => {
 	await seed({ initial: ['note'] });
 	const source = resources.dataSource;

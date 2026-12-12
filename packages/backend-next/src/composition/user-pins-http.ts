@@ -12,6 +12,7 @@ import { createNoteReader } from '../platform/database/note-reader.js';
 import { readFromPrimary } from '../platform/database/primary-read.js';
 import { createUserPinStore, createUserPinTransactions } from '../platform/database/user-pins.js';
 import { createIdCodec } from '../platform/id-codec.js';
+import type { JsonObject, NoteFacts } from '../modules/note/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
@@ -38,11 +39,36 @@ export function createUserPinsHttp(resources: RuntimeResources, config: RuntimeC
 				return { id: userId, pinnedNoteIds: [], pinnedNotes: [] };
 			}
 			const reader = createNoteReader(primary, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: ids.createdAtFromId }, resources.actorEmojis);
-			const notes = await readNotePlan(pinIds, reader.readNotes);
-			const existingPinIds = pinIds.filter(id => notes.has(id));
-			const materials = await reader.readMaterials(notes, userId, now);
+			const pinnedNoteIds: string[] = [];
+			const pinnedNotes: JsonObject[] = [];
+
+			async function appendBatch(batch: string[]): Promise<void> {
+				let notes: Map<string, NoteFacts>;
+				try {
+					notes = await readNotePlan(batch, reader.readNotes);
+				} catch (error) {
+					// A collection of valid roots can exceed the graph budget together.
+					if (!(error instanceof Error) || error.message !== 'NOTE_READ_BUDGET' || batch.length === 1) {
+						throw error;
+					}
+					const middle = Math.ceil(batch.length / 2);
+					await appendBatch(batch.slice(0, middle));
+					await appendBatch(batch.slice(middle));
+					return;
+				}
+
+				const materials = await reader.readMaterials(notes, userId, now);
+				for (const id of batch) {
+					if (notes.has(id)) {
+						pinnedNoteIds.push(id);
+						pinnedNotes.push(renderNote(id, materials, userId, now));
+					}
+				}
+			}
+
+			await appendBatch(pinIds);
 			// The remaining MeDetailed fields belong to the shared account response (#338).
-			return { id: userId, pinnedNoteIds: existingPinIds, pinnedNotes: existingPinIds.map(id => renderNote(id, materials, userId, now)) };
+			return { id: userId, pinnedNoteIds, pinnedNotes };
 		}),
 	});
 	return {

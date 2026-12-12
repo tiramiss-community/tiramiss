@@ -187,5 +187,84 @@
       }
     ],
     "afterFixResult": "HTTP 400 PIN_LIMIT_EXCEEDED with no pin row and no queued delivery."
+  },
+  "largePinResponseReview": {
+    "baseRevision": "a24ee696d0512ece459f6a38f0e6f7551a9190d3",
+    "inputSha256": {
+      "packages/backend-next/src/composition/user-pins-http.ts": "09b323de586172d9d96a5cce5a3ac268950a2c10004dee5584e0960b41a1314b",
+      "packages/backend-next/test/integration/user-pins.test.ts": "1a36da0f81615fccf7eeb710d40db6761f9c328953f3351d6348c649c9c1ba22"
+    },
+    "beforeFix": {
+      "name": "Large pin response regression before fix",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-pins.test.ts -t 'pinLimit 300'",
+      "status": "FAIL",
+      "log": "/tmp/b742-410-batch-red.log",
+      "logSha256": "596e95847895fe45110d9816e6b4a869ddc80fa700c6f5ff76be9409d6c45293"
+    },
+    "beforeFixResult": "The 257th pin persisted but its HTTP response was 500 NOTE_READ_BUDGET.",
+    "runs": [
+      {
+        "name": "fixed method observations",
+        "command": "node docs/superpowers/compatibility/user-pins/source-probe.mjs --check",
+        "status": "PASS",
+        "passed": 25,
+        "log": "/tmp/b742-410-batch-source.log",
+        "logSha256": "0c39259c3b88b7b8c319e8eca52d7e1cfd075b5d843d336b616b858e0b677dad"
+      },
+      {
+        "name": "build",
+        "command": "pnpm --filter backend-next build",
+        "status": "PASS",
+        "log": "/tmp/b742-410-batch-build.log",
+        "logSha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+      },
+      {
+        "name": "typecheck",
+        "command": "pnpm --filter backend-next typecheck",
+        "status": "PASS",
+        "log": "/tmp/b742-410-batch-type.log",
+        "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+      },
+      {
+        "name": "composition and featured unit",
+        "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/federation/local-featured.test.ts",
+        "status": "PASS",
+        "passed": 128,
+        "log": "/tmp/b742-410-batch-unit.log",
+        "logSha256": "6caa9805ce52276911280a1c135735482a7acb9510736798189a7b241617fc88"
+      },
+      {
+        "name": "HTTP/PG/Redis and featured",
+        "command": "pnpm --filter backend-next test:integration test/integration/user-pins.test.ts test/integration/local-featured-http.test.ts",
+        "status": "PASS",
+        "passed": 42,
+        "log": "/tmp/b742-410-batch-integration.log",
+        "logSha256": "d429079930c59506a04ee12db2e7b632945385b71c6bf28c2c921328ae436ceb"
+      },
+      {
+        "name": "Supervisor, peer/relay and natural retry",
+        "command": "pnpm --filter backend-next test:process test/processes/user-pins.test.ts",
+        "status": "PASS",
+        "passed": 1,
+        "log": "/tmp/b742-410-batch-process.log",
+        "logSha256": "b7f349fe8942365e9718c085e4566e2473c96a23ca293bad06ea585bb35c0e3d"
+      },
+      {
+        "name": "inventory",
+        "command": "node scripts/backend-contract-inventory.mjs --check",
+        "status": "PASS",
+        "log": "/tmp/b742-410-batch-inventory.log",
+        "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+      },
+      {
+        "name": "shipping",
+        "command": "node scripts/check-shipping.mjs --base 69e77a8fa3",
+        "status": "PASS",
+        "log": "/tmp/b742-410-batch-shipping.log",
+        "logSha256": "61f0ec16efe0299cd8c00249b1853780548160c35e86411dfa5abd5d98e93efc"
+      }
+    ],
+    "afterFixResult": "Both the 256th and 257th pins persisted with HTTP 200, matching the order and details of the pin collection, including a renote with a reply.",
+    "apOrdering": "The same recipient can receive an ordinary retried Add after a later Remove. The fixed upstream starts the deliveries independently and applies its per-job backoff."
   }
 }
