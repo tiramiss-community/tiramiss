@@ -1526,6 +1526,86 @@
     }
   ],
   "overrides": {
+    "api:chat/rooms/create": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chat/rooms.ts",
+        "packages/backend-next/src/platform/database/chat-rooms.ts",
+        "packages/backend-next/src/composition/chat-rooms-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
+        "docs/superpowers/compatibility/chat-rooms/README.md"
+      ],
+      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
+      "note": "#429. write:chat, moved and quota gates, saved owner-only room and default description. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+    },
+    "api:chat/rooms/update": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chat/rooms.ts",
+        "packages/backend-next/src/platform/database/chat-rooms.ts",
+        "packages/backend-next/src/composition/chat-rooms-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
+        "docs/superpowers/compatibility/chat-rooms/README.md"
+      ],
+      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
+      "note": "#429. Named-field updates and saved read-back, owner-only access, empty patch and unknown room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+    },
+    "api:chat/rooms/delete": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chat/rooms.ts",
+        "packages/backend-next/src/platform/database/chat-rooms.ts",
+        "packages/backend-next/src/composition/chat-rooms-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
+        "docs/superpowers/compatibility/chat-rooms/README.md"
+      ],
+      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
+      "note": "#429. Owner and moderator access, room and related row deletion, Redis unread cleanup, and post-delete moderation audit. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+    },
+    "api:chat/rooms/show": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chat/rooms.ts",
+        "packages/backend-next/src/platform/database/chat-rooms.ts",
+        "packages/backend-next/src/composition/chat-rooms-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
+        "docs/superpowers/compatibility/chat-rooms/README.md"
+      ],
+      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
+      "note": "#429. Owner, moderator, member and invited views, viewer mute and invitation flags, and hidden room errors. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+    },
+    "api:chat/rooms/owned": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/chat/rooms.ts",
+        "packages/backend-next/src/platform/database/chat-rooms.ts",
+        "packages/backend-next/src/composition/chat-rooms-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/chat-rooms.test.ts",
+        "packages/backend-next/test/fixtures/chat-rooms/manifest.json",
+        "docs/superpowers/compatibility/chat-rooms/README.md"
+      ],
+      "evidenceRevision": "94193b81a82437a352bc3c953587d3bda4d31b60",
+      "note": "#429. Owner filtering, exclusive mixed date/ID cursors, ordering and default limit. Fixed source callbacks and methods, and listening HTTP with PostgreSQL and Redis."
+    },
     "api:admin/roles/unassign": {
       "status": "verified",
       "implementation": [
