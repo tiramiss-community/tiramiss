@@ -16,7 +16,9 @@ export BACKEND_NEXT_TEST_DB_PORT=57519 BACKEND_NEXT_TEST_REDIS_PORT=58519 BACKEN
 docker compose -p backend-next-wave-519 -f packages/backend-next/compose.test.yml up -d --wait postgres redis redis-pubsub
 pnpm --filter backend-next... build
 pnpm --filter backend-next typecheck
-pnpm --filter backend-next test:integration test/integration/admin-emoji-mutations.test.ts test/integration/admin-emojis.test.ts test/integration/public-emojis.test.ts
+pnpm --filter backend-upstream sync:check
+pnpm --filter backend-next test test/unit/emoji/admin.test.ts test/unit/actor-emoji-cache.test.ts test/unit/http/public-emojis-api.test.ts test/unit/composition/http-app.test.ts
+pnpm --filter backend-next test:integration test/integration/admin-emoji-mutations.test.ts test/integration/admin-emojis.test.ts test/integration/public-emojis.test.ts test/integration/actor-emoji-cache.test.ts test/integration/actor-emoji-cache-batch.test.ts
 node --test scripts/admin-emojis-contract.test.mjs scripts/public-emojis-contract.test.mjs scripts/actor-emoji-cache-evidence.test.mjs
 node scripts/check-shipping.mjs --base e74afa2daabc68beea65eee0ba36adf69b654560
 docker compose -p backend-next-wave-519 -f packages/backend-next/compose.test.yml down
