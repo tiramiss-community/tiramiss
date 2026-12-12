@@ -81,7 +81,7 @@ test.each([
 		}
 		const job = name === 'deliver'
 			? deliverJobs({ user: { id: userId }, activity: { type: 'Create', id: 'private-body' }, inboxes: new Map([[to, false]]) }, {})[0]
-			: userWebhookJob({ id: hookId, userId, url: to, secret: 'private-secret' }, 'note', { note: { text: 'private-body' } }, Date.now(), randomUUID());
+			: userWebhookJob({ id: hookId, userId, url: to, secret: 'private-secret' }, { type: 'note', content: { note: { text: 'private-body' } } }, Date.now(), randomUUID());
 		// Exercise real BullMQ timed retries quickly; production's custom backoff is compared separately.
 		const saved = await queue.add(job.name, job.data, { ...job.opts, attempts: 2, backoff: { type: 'fixed', delay: 25 } });
 		await vi.waitFor(async () => expect(await saved.getState()).toBe(mode === 'retry' ? 'completed' : 'failed'), { timeout: 10000 });

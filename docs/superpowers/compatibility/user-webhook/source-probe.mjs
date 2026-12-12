@@ -102,10 +102,46 @@ assert.equal(backoff(0)(1), 60000);
 assert.equal(backoff(0)(2), 180000);
 assert.equal(backoff(0)(3), 420000);
 assert.equal(backoff(1)(20), 34560000); // cap is applied BEFORE 20% jitter.
+
+const relationshipCases = [];
+for (const [type, status] of [['follow', 204], ['unfollow', 429], ['followed', 400]]) {
+  const hook = { ...enabled, on: [type] };
+  selector.activeWebhooks = [hook, { ...hook, id: 'other-owner', userId: 'other' }, { ...hook, id: 'reaction-only', on: ['reaction'] }];
+  const content = { user: { id: 'target', username: 'old-user', host: null } };
+  const count = jobs.length;
+  await enqueue.call(selector, hook.userId, type, content);
+  assert.equal(jobs.length, count + 1);
+  const { name, data, opts } = jobs.pop();
+  assert.equal(name, hook.id);
+  assert.equal(data.userId, hook.userId);
+  assert.equal(data.type, type);
+  assert.deepEqual(data.content, content);
+  assert.deepEqual(opts, jobs[0].opts);
+  outcome = status === 204 ? { status } : new StatusError('fixture', status, 'Fixture');
+  const result = await processJob.call(processor, { data }).catch(error => error);
+  if (status === 204) {
+    assert.equal(result, 'Success');
+  } else {
+    assert(result instanceof Error);
+    assert.equal(result instanceof UnrecoverableError, status === 400);
+  }
+  const delivery = sent.at(-1);
+  assert.equal(delivery.url, hook.url);
+  assert.equal(delivery.headers['X-Misskey-Hook-Secret'], hook.secret);
+  assert.deepEqual(JSON.parse(delivery.body), {
+    server: processor.config.url, hookId: hook.id, userId: hook.userId, eventId: data.eventId,
+    createdAt: data.createdAt, type, body: content,
+  });
+  assert.equal(statuses.at(-1).criteria.id, hook.id);
+  assert.equal(statuses.at(-1).patch.latestStatus, status);
+  assert(Number.isFinite(statuses.at(-1).patch.latestSentAt.getTime()));
+  relationshipCases.push({ type, status, unrecoverable: result instanceof UnrecoverableError });
+}
 console.log(JSON.stringify({
   result: 'PASS', methodExtraction: 'literal source bodies; repository/queue/HTTP doubles',
   cache: { reads, enqueued: jobs.length, invalidation: 'internal update/delete' },
   delivery: { emptySecret: true, snapshotSurvivesDisableAndDelete: true, statusUpdateIsNotAwaited: true, invalidNullPassedThroughAtRawMethod: true },
   failures: failureResults, retry: { attempts: jobs[0].opts.attempts, backoffFirstThreeMinimumMs: [60000, 180000, 420000], cappedMaximumMs: 34560000 },
+  relationshipCases,
   retention: { completed: jobs[0].opts.removeOnComplete, failed: jobs[0].opts.removeOnFail },
 }, null, 2));

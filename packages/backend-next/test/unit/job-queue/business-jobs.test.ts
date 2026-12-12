@@ -28,7 +28,7 @@ test('preserves dynamic names and producer options', async () => {
 	expect(enqueue).toHaveBeenLastCalledWith(definitions.deliver, expect.objectContaining({ to: 'https://remote.test/inboxes', user: { id: 'author' } }), {
 		jobName: 'remote.testes', attempts: 0, backoff: { type: 'custom' }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 },
 	});
-	await producers.enqueueWebhook({ id: 'hook', userId: 'author', url: 'https://hook.test', secret: 'secret' }, 'note', { id: 'note' });
+	await producers.enqueueWebhook({ id: 'hook', userId: 'author', url: 'https://hook.test', secret: 'secret' }, { type: 'note', content: { note: { id: 'note' } } });
 	expect(enqueue).toHaveBeenLastCalledWith(definitions.userWebhook, expect.objectContaining({ webhookId: 'hook', secret: 'secret', type: 'note', content: { note: { id: 'note' } }, createdAt: expect.any(Number), eventId: expect.any(String) }), {
 		jobName: 'hook', attempts: 4, backoff: { type: 'custom' }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 },
 	});
@@ -51,7 +51,7 @@ test('checks ownership before every producer operation', async () => {
 	await expect(producers.schedulePollEnded({ noteId: 'note', delayMs: 0 })).rejects.toThrow('closed');
 	await expect(producers.deliverMany({ user: { id: 'author' }, activity: {}, inboxes: new Map() })).rejects.toThrow('closed');
 	await expect(producers.deliverOne({ user: { id: 'author' }, activity: null, to: null, isSharedInbox: false })).rejects.toThrow('closed');
-	await expect(producers.enqueueWebhook({ id: 'h', userId: 'u', url: 'https://h.test', secret: '' }, 'note', {})).rejects.toThrow('closed');
+	await expect(producers.enqueueWebhook({ id: 'h', userId: 'u', url: 'https://h.test', secret: '' }, { type: 'note', content: { note: {} } })).rejects.toThrow('closed');
 	expect(enqueue).not.toHaveBeenCalled();
 });
 
@@ -65,6 +65,14 @@ function typeContracts(runtime: JobRuntime) {
 	// @ts-expect-error poll payload must have a noteId
 	void runtime.enqueue(definitions.pollEnded, { missing: 'note' });
 	void runtime.enqueue(definitions.userWebhook, { webhookId: 'h', userId: 'u', to: 'https://h.test', secret: '', type: 'follow', content: { user: {} }, eventId: 'e', createdAt: 0 });
+	const { producers } = setup();
+	const hook = { id: 'hook', userId: 'author', url: 'https://hook.test', secret: 'secret' };
+	// @ts-expect-error follow events carry a user snapshot
+	void producers.enqueueWebhook(hook, { type: 'followed', content: { note: {} } });
+	// @ts-expect-error posting events carry a note snapshot
+	void producers.enqueueWebhook(hook, { type: 'reply', content: { user: {} } });
+	// @ts-expect-error reaction is a setting value without a delivery envelope
+	void producers.enqueueWebhook(hook, { type: 'reaction', content: { note: {} } });
 }
 
 void typeContracts;

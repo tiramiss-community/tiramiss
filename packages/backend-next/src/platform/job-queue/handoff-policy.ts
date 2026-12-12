@@ -5,6 +5,7 @@
 import { Job } from 'bullmq';
 import { parseDeliverJob } from './deliver.js';
 import { parsePollEndedJob } from './ended-poll-notification.js';
+import { FOLLOW_WEBHOOK_EVENTS, NOTE_WEBHOOK_EVENTS } from './user-webhook.js';
 import type { QueueName } from '../../modules/queue/public.js';
 
 export const HANDOFF_STATES = ['wait', 'paused', 'active', 'delayed', 'prioritized', 'waiting-children', 'completed', 'failed'] as const;
@@ -37,8 +38,8 @@ function webhook(data: unknown): boolean {
 	if (!object(data) || typeof data.type !== 'string' || !['webhookId', 'userId', 'to', 'secret', 'eventId'].every(key => typeof data[key] === 'string') || typeof data.createdAt !== 'number' || !Number.isFinite(data.createdAt) || !object(data.content)) {
 		return false;
 	}
-	const field = ['note', 'reply', 'renote', 'mention'].includes(data.type) ? 'note'
-		: ['follow', 'unfollow', 'followed'].includes(data.type) ? 'user' : null;
+	const field = NOTE_WEBHOOK_EVENTS.some(type => type === data.type) ? 'note'
+		: FOLLOW_WEBHOOK_EVENTS.some(type => type === data.type) ? 'user' : null;
 	return field !== null && object(data.content[field]);
 }
 

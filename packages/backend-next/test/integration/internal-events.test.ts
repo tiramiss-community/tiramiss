@@ -51,7 +51,7 @@ test('one real Redis connection fans out to three consumers, survives unregister
 	const antennas = await openNoteAntennas({ events: f.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: f.publisher, subscriberConfig: f.config.redis, url: f.config.url, timeoutMs: 1000, currentTime: Date.now, onError: error => {
 		throw error;
 	} }); cleanup.push(antennas.close);
-	await roles.readRoles(); await roles.readAssignments('owner'); await hooks.enqueue('owner', 'note', {}); await antennas.definitions();
+	await roles.readRoles(); await roles.readAssignments('owner'); await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); await antennas.definitions();
 	const bad = f.events.register({ onInternal: async () => {
 		throw new Error('one consumer');
 	} });
@@ -61,7 +61,7 @@ test('one real Redis connection fans out to three consumers, survives unregister
 	await f.publisher.publish('different-host', JSON.stringify({ channel: 'internal', message: { type: 'antennaDeleted', body: { id: 'a' } } }));
 	await f.publish('webhookUpdated', { ...hook, secret: 'second' });
 	await vi.waitFor(async () => {
-		delivered.length = 0; await hooks.enqueue('owner', 'note', {}); expect(delivered).toEqual(['second']);
+		delivered.length = 0; await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); expect(delivered).toEqual(['second']);
 	});
 	await f.publish('antennaUpdated', { ...antenna, id: 'b' });
 	await vi.waitFor(async () => expect((await antennas.definitions()).map(value => value.id)).toEqual(['a', 'b']));
@@ -87,14 +87,14 @@ test('real reconnect raw ready clears webhook before held ACK; Role stays unavai
 		delivered.push(value.id);
 	} }); cleanup.push(hooks.close);
 	const antennas = await openNoteAntennas({ events: f.events, reader: { active: async () => [antenna], followings: async () => [] }, redis: f.publisher, subscriberConfig: f.config.redis, url: f.config.url, timeoutMs: 1000, currentTime: Date.now, onError: () => {} }); cleanup.push(antennas.close);
-	await roles.readRoles(); await hooks.enqueue('owner', 'note', {}); await antennas.definitions(); rows = [];
+	await roles.readRoles(); await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); await antennas.definitions(); rows = [];
 	const ack = deferred<void>(); const release = deferred<void>(); const original = Redis.prototype.subscribe;
 	const spy = vi.spyOn(Redis.prototype, 'subscribe').mockImplementation(async function(this: Redis, ...args: Parameters<Redis['subscribe']>) {
 		const value = await original.apply(this, args); ack.resolve(); await release.promise; return value;
 	});
 	try {
 		const line = (await f.client())!; await f.publisher.client('KILL', 'ID', line.match(/^id=(\d+)/)![1]); await ack.promise;
-		await hooks.enqueue('owner', 'note', {}); expect(delivered).toEqual(['h']);
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); expect(delivered).toEqual(['h']);
 		await expect(roles.readRoles()).rejects.toThrow('unavailable'); expect(await antennas.definitions()).toEqual([antenna]);
 		release.resolve(); await vi.waitFor(async () => {
 			await roles.readRoles(); expect(loaded).toHaveBeenCalledTimes(2);

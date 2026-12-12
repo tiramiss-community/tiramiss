@@ -15,7 +15,7 @@ type Hook = UserWebhookTarget & { active: boolean; on: string[] };
 export async function openUserWebhooks(options: {
 	events?: InternalEvents;
 	manager: EntityManager; redis: RedisConfig; url: string; timeoutMs: number;
-	enqueue(hook: UserWebhookTarget, type: UserWebhookEvent, note: Record<string, unknown>): Promise<void>;
+	enqueue(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;
 	registerCleanup?(cleanup: () => Promise<void>): void;
 }) {
 	let closed = false;
@@ -83,7 +83,7 @@ export async function openUserWebhooks(options: {
 	}
 
 	return {
-		async enqueue(userId: string, type: UserWebhookEvent, note: Record<string, unknown>) {
+		async enqueue(userId: string, event: UserWebhookEvent) {
 			if (closed) {
 				throw new Error('User webhook cache is closed');
 			}
@@ -99,7 +99,7 @@ export async function openUserWebhooks(options: {
 				hooks = active;
 				fetched = true;
 			}
-			await Promise.all(hooks.filter(hook => hook.userId === userId && hook.on.includes(type)).map(hook => options.enqueue(hook, type, note)));
+			await Promise.all(hooks.filter(hook => hook.userId === userId && hook.on.includes(event.type)).map(hook => options.enqueue(hook, event)));
 		},
 		close,
 	};

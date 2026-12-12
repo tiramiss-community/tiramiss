@@ -53,7 +53,7 @@ export interface BusinessJobProducers {
 	schedulePollEnded(input: { noteId: string; delayMs: number }): Promise<void>;
 	deliverMany(batch: DeliverBatch): Promise<void>;
 	deliverOne(input: DeliverOne): Promise<void>;
-	enqueueWebhook(hook: UserWebhookTarget, type: UserWebhookEvent, note: Record<string, unknown>): Promise<void>;
+	enqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;
 }
 
 export function createBusinessJobDefinitions(config: BusinessJobConfig): BusinessJobDefinitions {
@@ -130,9 +130,9 @@ export function createBusinessJobProducers(owner: OwnedBusinessJobRuntime, defin
 			const [job] = deliverJobs({ user: { id: input.user.id }, activity: input.activity, inboxes: new Map([[input.to, input.isSharedInbox]]) }, config);
 			await owner.runtime.enqueue(definitions.deliver, job.data, { ...job.opts, jobName: job.name });
 		},
-		async enqueueWebhook(hook, type, note) {
+		async enqueueWebhook(hook, event) {
 			owner.assertOpen();
-			const { name, data, opts } = userWebhookJob(hook, type, { note }, Date.now(), randomUUID());
+			const { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID());
 			await owner.runtime.enqueue(definitions.userWebhook, data, { ...opts, jobName: name });
 		},
 	};

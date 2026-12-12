@@ -2710,14 +2710,17 @@
       "implementation": [
         "packages/backend-next/src/platform/job-queue/user-webhook.ts",
         "packages/backend-next/src/platform/user-webhooks.ts",
-        "packages/backend-next/src/modules/note/created-events.ts"
+        "packages/backend-next/src/modules/note/created-events.ts",
+        "packages/backend-next/src/platform/job-queue/business-jobs.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/job-queue/user-webhook.test.ts",
         "packages/backend-next/test/integration/user-webhook.test.ts",
-        "packages/backend-next/test/processes/user-webhook.test.ts"
+        "packages/backend-next/test/processes/user-webhook.test.ts",
+        "packages/backend-next/test/integration/queue-handoff.test.ts",
+        "docs/superpowers/compatibility/user-webhook/README.md"
       ],
-      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。"
+      "note": "#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 #299でfollow/unfollow/followedのuser payloadを追加し、投稿4種と共通の新規投入・保存・配送を固定本家のfixture、実PG/Redis/HTTP、停止下の引継ぎに照合。対象は7種の投入契約と既存配送。業務入口での発火比較#445、設定#443・テスト送信#444は残る。"
     },
     "capability:user-webhook": {
       "status": "partial",

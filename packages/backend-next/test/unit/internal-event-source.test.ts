@@ -30,14 +30,14 @@ test('15 pinned-source warm-cache projections match consumer effects on the next
 	const antennas = createNoteAntennaCache({ reader: { active: async () => [], followings: async () => [] }, redis: { get: async () => null, set: async () => {}, del: async () => {} }, currentTime: () => 0, onError: () => {} });
 	const unregister = events.register({ onInternal: antennas.onInternal });
 	try {
-		await hooks.enqueue('owner', 'note', {}); await antennas.definitions(); await roles.readRoles(); await roles.readAssignments('owner');
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } }); await antennas.definitions(); await roles.readRoles(); await roles.readAssignments('owner');
 		for (const row of fixture.observations) {
 			roleRows = row.expected.roles.map((value: { id: string; isAdministrator: boolean }) => role(value));
 			assignmentRows = row.expected.assignments.map((value: { id: string; userId: string; roleId: string }) => assignment(value));
 			for (const handler of handlers) {
 				await handler.onInternal?.(row.envelope.payload.message);
 			}
-			delivered.length = 0; await hooks.enqueue('owner', 'note', {});
+			delivered.length = 0; await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 			expect(delivered, row.type).toEqual(row.expected.hooks);
 			expect((await antennas.definitions()).map(({ id, withReplies }) => ({ id, withReplies })), row.type).toEqual(row.expected.antennas);
 			expect((await roles.readRoles()).map(({ id, isAdministrator }) => ({ id, isAdministrator })), row.type).toEqual(row.expected.roles);

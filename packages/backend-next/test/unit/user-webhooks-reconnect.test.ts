@@ -47,12 +47,12 @@ test('the next enqueue reloads active hooks after reconnect, while ordinary cach
 	const findBy = vi.fn().mockResolvedValueOnce([hook]).mockResolvedValue([]);
 	const { hooks, enqueue } = await open(findBy);
 	try {
-		await hooks.enqueue('owner', 'note', {});
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(findBy).toHaveBeenCalledTimes(1);
 		expect(enqueue).toHaveBeenCalledTimes(2);
 		state.listeners.get('ready')?.();
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(findBy).toHaveBeenCalledTimes(2);
 		expect(enqueue).toHaveBeenCalledTimes(2);
 	} finally {
@@ -68,13 +68,13 @@ test('a read started before reconnect cannot restore the old active hooks', asyn
 	const findBy = vi.fn().mockReturnValueOnce(oldRead).mockResolvedValue([]);
 	const { hooks, enqueue } = await open(findBy);
 	try {
-		const pending = hooks.enqueue('owner', 'note', {});
+		const pending = hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		await vi.waitFor(() => expect(findBy).toHaveBeenCalledTimes(1));
 		state.listeners.get('ready')?.();
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		release([hook]);
 		await pending;
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(findBy).toHaveBeenCalledTimes(2);
 		expect(enqueue).not.toHaveBeenCalled();
 	} finally {
@@ -87,10 +87,10 @@ test('a failed reload after reconnect rejects without using stale hooks and can 
 	const findBy = vi.fn().mockResolvedValueOnce([hook]).mockRejectedValueOnce(new Error('read failed')).mockResolvedValue([]);
 	const { hooks, enqueue } = await open(findBy);
 	try {
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		state.listeners.get('ready')?.();
-		await expect(hooks.enqueue('owner', 'note', {})).rejects.toThrow('read failed');
-		await hooks.enqueue('owner', 'note', {});
+		await expect(hooks.enqueue('owner', { type: 'note', content: { note: {} } })).rejects.toThrow('read failed');
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(findBy).toHaveBeenCalledTimes(3);
 		expect(enqueue).toHaveBeenCalledTimes(1);
 	} finally {
@@ -106,14 +106,14 @@ test('a disable message received during the reconnect reload is not overwritten 
 	const findBy = vi.fn().mockResolvedValueOnce([hook]).mockReturnValueOnce(oldRead).mockResolvedValue([]);
 	const { hooks, enqueue } = await open(findBy);
 	try {
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		state.listeners.get('ready')?.();
-		const pending = hooks.enqueue('owner', 'note', {});
+		const pending = hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		await vi.waitFor(() => expect(findBy).toHaveBeenCalledTimes(2));
 		state.listeners.get('message')?.('example.test', JSON.stringify({ channel: 'internal', message: { type: 'webhookUpdated', body: { ...hook, active: false } } }));
 		release([hook]);
 		await pending;
-		await hooks.enqueue('owner', 'note', {});
+		await hooks.enqueue('owner', { type: 'note', content: { note: {} } });
 		expect(enqueue).toHaveBeenCalledTimes(1);
 	} finally {
 		release([]);

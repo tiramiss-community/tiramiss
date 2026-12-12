@@ -32,7 +32,7 @@ probe は QueueService module、選択した完全な producer method、NoteCrea
 | --- | --- | --- | --- |
 | deliver | URL の最初の https:// と /inbox を除いた名前。`user/content文字列/digest/to/isSharedInbox`。attempts 設定値または12、custom backoff | core/QueueService.ts:149–225 | 実装済み |
 | endedPollNotification | note.id を名前、`{noteId}`。期限までの delay | core/NoteCreateService.ts:819–834 | 実装済み |
-| userWebhookDeliver | webhook.id を名前、`type/content/webhookId/userId/to/secret/createdAt/eventId` の投入時 snapshot。attempts override または4、custom backoff | core/QueueService.ts:700–730 | generic snapshot sender を実装済み。新 producer は投稿4イベント |
+| userWebhookDeliver | webhook.id を名前、`type/content/webhookId/userId/to/secret/createdAt/eventId` の投入時 snapshot。attempts override または4、custom backoff | core/QueueService.ts:700–730 | [投稿4種と関係3種を共通の producer と worker へ接続](../user-webhook/README.md#299-の投入契約と結果) |
 | system | 下記9定期仕事、または archiveAnnouncement `{announcementId,autoArchiveAt}`。単発だけ明示 jobId と delay | core/QueueService.ts:59–88,120–145,252–282 | 未実装。#199/#200 |
 | postScheduledNote | draft.id を名前、`{noteDraftId}`、未来の有効な予約だけ delay 投入 | core/NoteDraftService.ts:307–327 | 未実装。#183 |
 | inbox | activity.id 由来の名前、`{activity,signature}`。attempts 設定値または8、custom backoff | core/QueueService.ts:228–249 | 未実装。#195 |

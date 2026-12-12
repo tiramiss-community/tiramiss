@@ -1,0 +1,571 @@
+{
+  "baseline": "40cac0c34f1930e5683fe8fed0bf2c447d5eb0a6",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "currentSha256": "365f5f0507e1cc73b0e8b05d2ee48e587dbd16a6afcf075ad22c80e5f8165c07",
+      "previousSha256": "a3f16ee2fa75e5d5cf7e5327ec6a4e253616df29c7f478904cb924cd21a0e5af",
+      "patches": [
+        {
+          "offset": 530176,
+          "insert": ", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"], \"verification\": [\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\", \"packages/backend-next/test/integration/user-webhook.test.ts\", \"packages/backend-next/test/processes/user-webhook.test.ts\", \"packages/backend-next/test/integration/queue-handoff.test.ts\", \"docs/superpowers/compatibility/user-webhook/README.md\"], \"note\": \"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 #299でfollow/unfollow/followedのuser payloadを追加し、投稿4種と共通の新規投入・保存・配送を固定本家のfixture、実PG/Redis/HTTP、停止下の引継ぎに照合。対象は7種の投入契約と既存配送。業務入口での発火比較#445、設定#443・テスト送信#444は残る",
+          "previous": "], \"verification\": [\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\", \"packages/backend-next/test/integration/user-webhook.test.ts\", \"packages/backend-next/test/processes/user-webhook.test.ts\"], \"note\": \"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "currentSha256": "09efec6d70f8fafce98993e7b2a2813b2e8a92b9cb55ef0caea378c388b96ba1",
+      "previousSha256": "a272a94237f474784f5922338b521facbc2738371113bc961201bd2d718d60c6",
+      "patches": [
+        {
+          "offset": 879825,
+          "insert": ",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\",\"packages/backend-next/test/integration/user-webhook.test.ts\",\"packages/backend-next/test/processes/user-webhook.test.ts\",\"packages/backend-next/test/integration/queue-handoff.test.ts\",\"docs/superpowers/compatibility/user-webhook/README.md\"],\"note\":\"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 #299でfollow/unfollow/followedのuser payloadを追加し、投稿4種と共通の新規投入・保存・配送を固定本家のfixture、実PG/Redis/HTTP、停止下の引継ぎに照合。対象は7種の投入契約と既存配送。業務入口での発火比較#445、設定#443・テスト送信#444は残る",
+          "previous": "],\"verification\":[\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\",\"packages/backend-next/test/integration/user-webhook.test.ts\",\"packages/backend-next/test/processes/user-webhook.test.ts\"],\"note\":\"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない"
+        },
+        {
+          "offset": 1087297,
+          "insert": ",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\",\"packages/backend-next/test/integration/user-webhook.test.ts\",\"packages/backend-next/test/processes/user-webhook.test.ts\",\"packages/backend-next/test/integration/queue-handoff.test.ts\",\"docs/superpowers/compatibility/user-webhook/README.md\"],\"note\":\"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない。 #299でfollow/unfollow/followedのuser payloadを追加し、投稿4種と共通の新規投入・保存・配送を固定本家のfixture、実PG/Redis/HTTP、停止下の引継ぎに照合。対象は7種の投入契約と既存配送。業務入口での発火比較#445、設定#443・テスト送信#444は残る",
+          "previous": "],\"verification\":[\"packages/backend-next/test/unit/job-queue/user-webhook.test.ts\",\"packages/backend-next/test/integration/user-webhook.test.ts\",\"packages/backend-next/test/processes/user-webhook.test.ts\"],\"note\":\"#175で投稿note/mention/reply/renoteを通常BullMQとworkerへ接続。URL/secretは投入時snapshot、専用secretヘッダー・4試行・HTTP backoff・64並行/秒・各試行statusを本家相当で検証。管理API・投稿以外のイベントは#197、systemは#198、最終縦断は#176。source probeは本家メソッド+doublesであり、新旧全体HTTP比較ではない"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "currentSha256": "89e36420ed2b02973a4735b428b26cdaee4bc724ab20cf154cd4755f9ccf8b87",
+      "previousSha256": "b28e005e16c392a1f7debbdacf8b42e08daa4d5b6c0ec5913fffbca9dc0e6619",
+      "patches": [
+        {
+          "offset": 891344,
+          "insert": "business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/integration/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/processes/user-webhook.test.ts) / [queue-handoff.test.ts](../../../../packages/backend-next/test/integration/queue-handoff.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/README.md",
+          "previous": "user-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/integration/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/processes/user-webhook.test.ts"
+        },
+        {
+          "offset": 1112118,
+          "insert": "business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/integration/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/processes/user-webhook.test.ts) / [queue-handoff.test.ts](../../../../packages/backend-next/test/integration/queue-handoff.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/README.md",
+          "previous": "user-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/integration/user-webhook.test.ts) / [user-webhook.test.ts](../../../../packages/backend-next/test/processes/user-webhook.test.ts"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "currentSha256": "720b02eef68b63746758f28454110a1953a52856733bb47c7bba58d7ac1273e1",
+      "previousSha256": "2720bb809cf0488252895585fea571cacbb9b5d26ec36c61bc14e63490bc589c",
+      "patches": [
+        {
+          "offset": 138163,
+          "insert": ",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"",
+          "previous": ""
+        },
+        {
+          "offset": 138482,
+          "insert": ",\n        \"packages/backend-next/test/integration/queue-handoff.test.ts\",\n        \"docs/superpowers/compatibility/user-webhook/README.md\"",
+          "previous": ""
+        },
+        {
+          "offset": 139037,
+          "insert": " #299でfollow/unfollow/followedのuser payloadを追加し、投稿4種と共通の新規投入・保存・配送を固定本家のfixture、実PG/Redis/HTTP、停止下の引継ぎに照合。対象は7種の投入契約と既存配送。業務入口での発火比較#445、設定#443・テスト送信#444は残る。",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/posting-notifications.ts": {
+      "currentSha256": "7e0678a71f2909d31ac67c744c258167e2d4ea8d6ea51e19523c0cfe64f6d1f9",
+      "previousSha256": "18061f542bb3846b97ceea7b283ad479be423e2a13be9ec2f4132d860ea85927",
+      "patches": [
+        {
+          "offset": 1068,
+          "insert": "Note",
+          "previous": "User"
+        },
+        {
+          "offset": 1525,
+          "insert": "Note",
+          "previous": "User"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "currentSha256": "a8f6104a98bb5e4ac0114ece05a7d97c5d5ed62c6d0d3f227dd22e21487b9fc8",
+      "previousSha256": "43270889fdd42a6dc414adf0511f462f386450d6253949e7549478706c31fc27",
+      "patches": [
+        {
+          "offset": 18765,
+          "insert": "\n\t\t\twebhook: (userId, type, note) => webhooks.enqueue(userId, { type, content: { note } })",
+          "previous": " webhook: webhooks.enqueue"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "currentSha256": "d38b0082ef045c6165555013db6f9f35335626d1068bd04c97d3ee01ad69500e",
+      "previousSha256": "4b975177d2843c9592b532fcb471e2470136cd3ad1f580f576a6ba193b925451",
+      "patches": [
+        {
+          "offset": 3263,
+          "insert": "event: UserWebhookEvent",
+          "previous": "type: UserWebhookEvent, note: Record<string, unknown>"
+        },
+        {
+          "offset": 7484,
+          "insert": "event",
+          "previous": "type, note"
+        },
+        {
+          "offset": 7569,
+          "insert": "event",
+          "previous": "type, { note }"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/handoff-policy.ts": {
+      "currentSha256": "b074ca320839b5f154d02a6b28a3a2c8bfda1a50f56420e1a21b84740a218759",
+      "previousSha256": "5cb1bde710162a0338c5e0f8778eebf4516a7792799acbdfececcf8720f2e4bf",
+      "patches": [
+        {
+          "offset": 247,
+          "insert": "import { FOLLOW_WEBHOOK_EVENTS, NOTE_WEBHOOK_EVENTS } from './user-webhook.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 1963,
+          "insert": "NOTE_WEBHOOK_EVENTS.some(type => type === data.type) ? 'note'\n\t\t: FOLLOW_WEBHOOK_EVENTS.some(type => type === ",
+          "previous": "['note', 'reply', 'renote', 'mention'].includes(data.type) ? 'note'\n\t\t: ['follow', 'unfollow', 'followed'].includes("
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/user-webhook.ts": {
+      "currentSha256": "1d68c8c39ab14c8101223557d1df4738511ac121685d93dca3ea73bea1c07cc7",
+      "previousSha256": "33ed7b2813be648fee21ee0dc6d4ed46e58039b0ad46c1018513308f3b3622af",
+      "patches": [
+        {
+          "offset": 547,
+          "insert": "const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;\nexport const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;\n\nexport type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];\nexport type UserWebhookEvent =\n\t| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } }",
+          "previous": "type UserWebhookEvent = 'note' | 'reply' | 'renote' | 'mention'"
+        },
+        {
+          "offset": 1076,
+          "insert": "type StoredUserWebhookJob = UserWebhookEvent & {\n\twebhookId: string; userId: string; to: string; secret: string; createdAt: number; eventId: string;\n}",
+          "previous": "interface UserWebhookJob { webhookId: string; userId: string; to: string; secret: string; type: UserWebhookEvent; content: { note: Record<string, unknown> }; createdAt: number; eventId: string }\nexport type StoredUserWebhookJob = Omit<UserWebhookJob, 'type' | 'content'> & (\n\t| { type: UserWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: 'follow' | 'unfollow' | 'followed'; content: { user: Record<string, unknown> } }\n)"
+        },
+        {
+          "offset": 1285,
+          "insert": "event: UserWebhookEvent, createdAt: number, eventId: string) {\n\tconst data: StoredUserWebhookJob = { ...event, webhookId: hook.id, userId: hook.userId, to: hook.url, secret: hook.secret, createdAt, eventId };",
+          "previous": "type: UserWebhookEvent, content: UserWebhookJob['content'], createdAt: number, eventId: string) {"
+        },
+        {
+          "offset": 1527,
+          "insert": "",
+          "previous": ": { webhookId: hook.id, userId: hook.userId, to: hook.url, secret: hook.secret, type, content, createdAt, eventId }"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/user-webhooks.ts": {
+      "currentSha256": "df3d53fc6f58693a5a4601574815dfd718ab927c1cb456aa7de30eaa4cf0a272",
+      "previousSha256": "2751097129eea18348543004a8097347741015d5e585e49626d1b6e015ef2a99",
+      "patches": [
+        {
+          "offset": 814,
+          "insert": "event: UserWebhookEvent",
+          "previous": "type: UserWebhookEvent, note: Record<string, unknown>"
+        },
+        {
+          "offset": 2892,
+          "insert": "event: UserWebhookEvent",
+          "previous": "type: UserWebhookEvent, note: Record<string, unknown>"
+        },
+        {
+          "offset": 3417,
+          "insert": "event.type)).map(hook => options.enqueue(hook, event",
+          "previous": "type)).map(hook => options.enqueue(hook, type, note"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/business-job-runtime.test.ts": {
+      "currentSha256": "471e3cecb69023eb18d4d3fd0933a7381344d9543714036b7670487a4daa344b",
+      "previousSha256": "afb62b8cb4d3d4c2f3ef6b1130f1de9a238ad4834de33c0f670c04f3312524e1",
+      "patches": [
+        {
+          "offset": 3434,
+          "insert": "{ type: 'note', content: { note: { id: 'snapshot' } }",
+          "previous": "'note', { id: 'snapshot'"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/internal-events.test.ts": {
+      "currentSha256": "d90eba709eae8acea474474a2ff2bfb6b7daa7aa545ee82729428a39ac8e9eda",
+      "previousSha256": "698136171c20ecf1dc020f88569f68036f2c05595d70419eb73789d08a02d7cc",
+      "patches": [
+        {
+          "offset": 3453,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 4114,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 6328,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 6931,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/queue-handoff.test.ts": {
+      "currentSha256": "2faa056976da1b68a9a5d60b304c20cba3c98519b6a1ab2a2908f8778ee7de62",
+      "previousSha256": "58c826faeb214046715c39448421b90f3fd428f19415581726110446ac03dc8f",
+      "patches": [
+        {
+          "offset": 3622,
+          "insert": "const webhookFixtures = ['note', 'reply', 'renote', 'mention', 'follow', 'unfollow', 'followed'].map(type => `webhook-${type}`);\n\t\tawait writeFile(input, JSON.stringify({ redis: f.redis, fixtureIds: ['deliver-single', 'deliver-bulk', 'poll-future', ...webhookFixtures",
+          "previous": "await writeFile(input, JSON.stringify({ redis: f.redis, fixtureIds: ['deliver-single', 'deliver-bulk', 'poll-future', 'webhook-note', 'webhook-follow', 'webhook-followed'"
+        },
+        {
+          "offset": 4369,
+          "insert": "10",
+          "previous": "6"
+        },
+        {
+          "offset": 4678,
+          "insert": "webhookFixtures.length",
+          "previous": "3"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/queue-retention.test.ts": {
+      "currentSha256": "cacf9805ba7f1542312323d883bb3585f45048dbdeb4842ae37d8d158de57b0d",
+      "previousSha256": "de082a99874d0eb6303c84aeefd1046105e8dd5b7ffb42675e6760dd1de2ef5d",
+      "patches": [
+        {
+          "offset": 2339,
+          "insert": "{ type: 'note', content: { note: { id: marker } }",
+          "previous": "'note', { id: marker"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-webhook.test.ts": {
+      "currentSha256": "f59d1bbf00fdb101985b5c1fa05722c538dc14110d2786d2c571c743be262675",
+      "previousSha256": "4cec2c090ace5a627e8b6e638275419a5a641e7363b0b7cd3037786536997391",
+      "patches": [
+        {
+          "offset": 181,
+          "insert": "import { readFileSync } from 'node:fs';\n",
+          "previous": ""
+        },
+        {
+          "offset": 902,
+          "insert": "import { inspectQueueHandoff } from '../../src/platform/job-queue/handoff.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 1209,
+          "insert": "import type { UserWebhookEvent } from '../../src/platform/job-queue/user-webhook.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 1510,
+          "insert": "; path: string | undefined",
+          "previous": ""
+        },
+        {
+          "offset": 1573,
+          "insert": "const statusByPath = new Map<string | undefined, number>();\n",
+          "previous": ""
+        },
+        {
+          "offset": 2011,
+          "insert": ", path: req.url });\n\t\tres.writeHead(statusByPath.get(req.url) ?? ",
+          "previous": " });\n\t\tres.writeHead("
+        },
+        {
+          "offset": 3644,
+          "insert": "{ type: 'note', content: { note: { id: 'saved' } }",
+          "previous": "'note', { id: 'saved'"
+        },
+        {
+          "offset": 4641,
+          "insert": "test('new producer matches all seven pinned queue envelopes and delivers follow retries and terminal responses', async () => {\n\tconst types = ['note', 'reply', 'renote', 'mention', 'follow', 'unfollow', 'followed'] as const;\n\tconst observations = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/queue-handoff/observations.json', import.meta.url), 'utf8')) as {\n\t\tfixtures: { id: string; jobs: { data: UserWebhookEvent & { createdAt: number; eventId: string }; opts: object }[] }[];\n\t};\n\tconst expected = types.map(type => observations.fixtures.find(fixture => fixture.id === `webhook-${type}`)!.jobs[0]);\n\tconst users = source.getRepository(MiUser);\n\tconst webhooks = source.getRepository(MiWebhook);\n\tconst userId = 'all-events-owner';\n\tawait users.insert([\n\t\t{ id: userId, username: userId, usernameLower: userId },\n\t\t{ id: 'other-owner', username: 'other-owner', usernameLower: 'other-owner' },\n\t]);\n\tconst hooksByType = types.map(type => ({ id: `all-events-${type}`, userId, name: type, active: true, on: [type], url: `${url}/${type}`, secret: `old-${type}` }));\n\tawait webhooks.insert([\n\t\t...hooksByType,\n\t\t{ ...hooksByType[4], id: 'inactive-follow', active: false },\n\t\t{ ...hooksByType[4], id: 'other-follow', userId: 'other-owner' },\n\t\t{ ...hooksByType[4], id: 'reaction-only', on: ['reaction'] },\n\t]);\n\tconst redis = { ...database.config.redisForJobQueue, prefix: `${database.config.redisForJobQueue.prefix}-new-producer` };\n\tconst connection = { redis, connectTimeoutMs: 10000, logger: createLogger('webhook-test', () => {}) };\n\tconst queue = openBusinessJobProducers({ ...connection, onLost: () => {} });\n\tconst inspect = new Queue(USER_WEBHOOK_DELIVER, baseQueueOptions(redis, USER_WEBHOOK_DELIVER, 10000));\n\tconst report = vi.fn();\n\tconst processor = createUserWebhookProcessor({\n\t\tsend: createOutboundHttpClient(database.config).send, url: database.config.url,\n\t\tupdate: async (id, status) => {\n\t\t\tawait webhooks.update({ id }, { latestSentAt: new Date(), latestStatus: status });\n\t\t},\n\t\treport,\n\t});\n\tlet hooks: Awaited<ReturnType<typeof openUserWebhooks>> | undefined;\n\tlet stop: (() => Promise<void>) | undefined;\n\tconst firstRequest = requests.length;\n\ttry {\n\t\tawait queue.ready();\n\t\thooks = await openUserWebhooks({ manager: source.manager, redis: database.config.redisForPubsub, url: database.config.url, timeoutMs: 10000, enqueue: queue.enqueueWebhook });\n\t\tconst earliest = Date.now();\n\t\tfor (const { data: { type, content } } of expected) {\n\t\t\t// Keep the event/payload pairing from the pinned fixture as the producer input.\n\t\t\tawait hooks.enqueue(userId, { type, content } as UserWebhookEvent);\n\t\t}\n\t\tawait hooks.close();\n\t\tawait queue.close();\n\t\tconst handoff = await inspectQueueHandoff({ redis, connectTimeoutMs: 10000 });\n\t\texpect(handoff.ready).toBe(true);\n\t\texpect(handoff.queues.find(queue => queue.queue === USER_WEBHOOK_DELIVER)?.counts.wait).toBe(types.length);\n\t\tconst waiting = await inspect.getWaiting();\n\t\texpect(waiting).toHaveLength(types.length);\n\t\texpect(new Set(waiting.map(job => job.data.eventId)).size).toBe(types.length);\n\t\tfor (const [index, hook] of hooksByType.entries()) {\n\t\t\tconst job = waiting.find(candidate => candidate.name === hook.id)!;\n\t\t\texpect(job.data).toEqual({ ...expected[index].data, webhookId: hook.id, userId, to: hook.url, secret: hook.secret, createdAt: expect.any(Number), eventId: expect.stringMatching(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/) });\n\t\t\texpect(job.data.createdAt).toBeGreaterThanOrEqual(earliest);\n\t\t\texpect(job.data.createdAt).toBeLessThanOrEqual(Date.now());\n\t\t\texpect(job.opts).toMatchObject(expected[index].opts);\n\t\t}\n\t\tawait webhooks.update({ userId }, { url: `${url}/new-settings`, secret: 'new-secret', active: false });\n\t\tstatusByPath.set('/hook/unfollow', 429);\n\t\tstatusByPath.set('/hook/followed', 400);\n\t\tstop = await openUserWebhookWorker({ ...connection, process: processor.process, reportFailure: error => {\n\t\t\tthrow error;\n\t\t} });\n\t\tawait vi.waitFor(async () => {\n\t\t\texpect(await inspect.getJobCounts('completed', 'delayed', 'failed')).toEqual({ completed: 5, delayed: 1, failed: 1 });\n\t\t\tconst records = await webhooks.findBy({ userId });\n\t\t\tfor (const { id, name } of hooksByType) {\n\t\t\t\tconst row = records.find(row => row.id === id)!;\n\t\t\t\texpect(row.latestStatus).toBe(name === 'unfollow' ? 429 : name === 'followed' ? 400 : 204);\n\t\t\t\texpect(row.latestSentAt?.getTime()).toBeGreaterThanOrEqual(earliest);\n\t\t\t}\n\t\t});\n\t\tconst [retry] = await inspect.getDelayed();\n\t\tconst [terminal] = await inspect.getFailed();\n\t\texpect(retry).toMatchObject({ attemptsMade: 1, data: { type: 'unfollow' } });\n\t\texpect(retry.delay).toBeGreaterThanOrEqual(60000);\n\t\texpect(terminal).toMatchObject({ attemptsMade: 1, data: { type: 'followed' } });\n\t\tconst firstAttempt = await webhooks.findOneByOrFail({ id: retry.name });\n\t\tawait vi.waitFor(() => expect(Date.now()).toBeGreaterThan(firstAttempt.latestSentAt!.getTime()));\n\t\tstatusByPath.set('/hook/unfollow', 204);\n\t\tawait retry.promote();\n\t\tawait vi.waitFor(async () => {\n\t\t\tconst finished = await inspect.getJob(retry.id!);\n\t\t\texpect(await finished?.getState()).toBe('completed');\n\t\t\texpect(finished?.attemptsMade).toBe(2);\n\t\t\tconst row = await webhooks.findOneByOrFail({ id: retry.name });\n\t\t\texpect(row.latestStatus).toBe(204);\n\t\t\texpect(row.latestSentAt?.getTime()).toBeGreaterThan(firstAttempt.latestSentAt!.getTime());\n\t\t});\n\t\tconst deliveries = requests.slice(firstRequest);\n\t\texpect(deliveries).toHaveLength(types.length + 1);\n\t\tfor (const job of waiting) {\n\t\t\tconst received = deliveries.filter(request => request.body.eventId === job.data.eventId);\n\t\t\texpect(received).toHaveLength(job.data.type === 'unfollow' ? 2 : 1);\n\t\t\tfor (const request of received) {\n\t\t\t\texpect(request.path).toBe(`/hook/${job.data.type}`);\n\t\t\t\texpect(request.headers).toMatchObject({ 'user-agent': 'Misskey-Hooks', 'x-misskey-host': new URL(database.config.url).host, 'x-misskey-hook-id': job.name, 'x-misskey-hook-secret': job.data.secret, 'content-type': 'application/json' });\n\t\t\t\texpect(request.body).toEqual({ server: database.config.url, hookId: job.name, userId, createdAt: job.data.createdAt, eventId: job.data.eventId, type: job.data.type, body: job.data.content });\n\t\t\t}\n\t\t}\n\t\tawait processor.idle();\n\t\texpect(report).not.toHaveBeenCalled();\n\t} finally {\n\t\tawait stop?.();\n\t\tawait processor.idle();\n\t\tawait hooks?.close();\n\t\tawait queue.close();\n\t\tawait inspect.close();\n\t\tstatusByPath.clear();\n\t}\n});\n\n",
+          "previous": ""
+        },
+        {
+          "offset": 11906,
+          "insert": "{ type: 'note', content: { note: {} } });\n\t\tawait hooks.enqueue('other', { type: 'note', content: { note: {} } });\n\t\tawait hooks.enqueue('owner', { type: 'reply', content: { note: {} } ",
+          "previous": "'note', {});\n\t\tawait hooks.enqueue('other', 'note', {});\n\t\tawait hooks.enqueue('owner', 'reply', {"
+        },
+        {
+          "offset": 12230,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 12536,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 12767,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 12982,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 13232,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 14531,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 15246,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/log-environment.test.ts": {
+      "currentSha256": "52f84e5aee8525b1ce3fe1739d4ebab14b3d035d33af02085e72fe2f3c98e8ca",
+      "previousSha256": "05b0c4710f1235781859cc703830d3376b91b58e9ea0d4fdcaddb8450947a939",
+      "patches": [
+        {
+          "offset": 3647,
+          "insert": "{ type: 'note', content: { note: {} ",
+          "previous": "'note', { note: {"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/queue-runtime.test.ts": {
+      "currentSha256": "b7e74c69bdcf349154194e27004cd9726be11e8556c6275257989adcf5d2785f",
+      "previousSha256": "dd858345eb5caf45665671d6761adb4f1280171c1297b3facbc5e5c367dafa83",
+      "patches": [
+        {
+          "offset": 13249,
+          "insert": "{ type: 'note', content: { note: { id: 'drain-note' }",
+          "previous": "'note', { note: { id: 'drain-note'"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/worker-logging.test.ts": {
+      "currentSha256": "48251c1c24c979f308395f4c428f289a98d64b886a4bc492ac6581a9b33ce1ed",
+      "previousSha256": "17b9cb34b6f7ee983eafdcabde362a44ef0a1e6fea96f91c6f4a5a6f2a7480c6",
+      "patches": [
+        {
+          "offset": 4370,
+          "insert": "{ type: 'note', content: { note: { text: 'private-body' }",
+          "previous": "'note', { note: { text: 'private-body'"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/internal-event-consumers.test.ts": {
+      "currentSha256": "29773da6aa82b376803e9b59cd068a549967b4277f6f04ca06a831a4f2f5c315",
+      "previousSha256": "dfeba33fc7fd683ad4976543c1a7aa8694cd592d13be98fc3ef5ec4ae5fb8fe9",
+      "patches": [
+        {
+          "offset": 4675,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 4804,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 6181,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 6762,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 8135,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 8234,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 8916,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/internal-event-source.test.ts": {
+      "currentSha256": "8227a153937d6835faa7e338915b0ab60a7e77bbe001cb5213a252ea09fa9bb7",
+      "previousSha256": "ffd645bf811c4745e8565f9cd7e18bbcf7f39e217729c989478f4a80617c07c3",
+      "patches": [
+        {
+          "offset": 2388,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 2957,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/business-jobs.test.ts": {
+      "currentSha256": "cf1c56bb6de92c394fecc55506bf24e915671f0850f7f403c404d3f489239a36",
+      "previousSha256": "3f051985fb3080e40844e8c086edc3e88b2c2121d3522cd60e004159b7d56aa2",
+      "patches": [
+        {
+          "offset": 1933,
+          "insert": "{ type: 'note', content: { note: { id: 'note' } }",
+          "previous": "'note', { id: 'note'"
+        },
+        {
+          "offset": 3639,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 4465,
+          "insert": "\tconst { producers } = setup();\n\tconst hook = { id: 'hook', userId: 'author', url: 'https://hook.test', secret: 'secret' };\n\t// @ts-expect-error follow events carry a user snapshot\n\tvoid producers.enqueueWebhook(hook, { type: 'followed', content: { note: {} } });\n\t// @ts-expect-error posting events carry a note snapshot\n\tvoid producers.enqueueWebhook(hook, { type: 'reply', content: { user: {} } });\n\t// @ts-expect-error reaction is a setting value without a delivery envelope\n\tvoid producers.enqueueWebhook(hook, { type: 'reaction', content: { note: {} } });\n",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/handoff.test.ts": {
+      "currentSha256": "af457127a5ca59bef4cbf09c32f430597983ef532741626c4fe515c09d2ef151",
+      "previousSha256": "b7362345e9abf60b3345f19c43d2d09051b4dce845c3ca19604ddd9bf3411a9e",
+      "patches": [
+        {
+          "offset": 2899,
+          "insert": "\tconst mismatchedContent = 'user' in content ? { note: {} } : { user: {} };\n\texpect(classifyHandoffJob('userWebhookDeliver', 'wait', { ...raw, data: JSON.stringify({ ...JSON.parse(raw.data), content: mismatchedContent }) })).toBe('INVALID_PAYLOAD');\n",
+          "previous": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/retention.test.ts": {
+      "currentSha256": "2327d5a5e29db34c5e66d81f261f7db69888f63074d0d4c8175d8aaef156d11f",
+      "previousSha256": "7d720bc9914c5e78dd07594ba95232a01f5c3edcb3d22b80ceb5224658858f81",
+      "patches": [
+        {
+          "offset": 3738,
+          "insert": "{ type: 'note', content: { note: { id: 'note' }",
+          "previous": "'note', { note: { id: 'note'"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/user-webhook.test.ts": {
+      "currentSha256": "649a6bf0508ee9090853f2cc0fd0b9540249edda4dd0c7e9eb61b82b4932b8db",
+      "previousSha256": "59053f32370d4a34a2d603a4eeb8aebb7e8df6d5fd6ef9cf9f3687634b114610",
+      "patches": [
+        {
+          "offset": 224,
+          "insert": "import type { UserWebhookEvent } from '../../../src/platform/job-queue/user-webhook.js';\n",
+          "previous": ""
+        },
+        {
+          "offset": 314,
+          "insert": "const events: UserWebhookEvent[] = [\n\t...(['note', 'reply', 'renote', 'mention'] as const).map(type => ({ type, content: { note: { id: 'n' } } })),\n\t...(['follow', 'unfollow', 'followed'] as const).map(type => ({ type, content: { user: { id: 'target' } } })),\n];\n\ntest.each(events)('$type snapshots its content, destination and secret with upstream retry settings', event => {\n\tconst job = userWebhookJob({ id: 'h', userId: 'u', url: 'https://example.test', secret: 's' }, event, 123, 'event');\n\texpect(job).toEqual({ name: 'h', data: { webhookId: 'h', userId: 'u', to: 'https://example.test', secret: 's', ...event",
+          "previous": "test('webhook jobs snapshot destination and secret and retain upstream retry settings', () => {\n\tconst job = userWebhookJob({ id: 'h', userId: 'u', url: 'https://example.test', secret: 's' }, 'note', { note: { id: 'n' } }, 123, 'event');\n\texpect(job).toEqual({ name: 'h', data: { webhookId: 'h', userId: 'u', to: 'https://example.test', secret: 's', type: 'note', content: { note: { id: 'n' } }"
+        },
+        {
+          "offset": 1910,
+          "insert": "{ type: 'note', content: { note: { id: 'n' }",
+          "previous": "'note', { note: { id: 'n'"
+        },
+        {
+          "offset": 3353,
+          "insert": "{ type: 'note', content: { note: {} ",
+          "previous": "'note', { note: {"
+        },
+        {
+          "offset": 4150,
+          "insert": "{ type: 'note', content: { note: { text: 'private-body' }",
+          "previous": "'note', { note: { text: 'private-body'"
+        },
+        {
+          "offset": 5833,
+          "insert": "{ type: 'note', content: { note: {} ",
+          "previous": "'note', { note: {"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/user-webhooks-reconnect.test.ts": {
+      "currentSha256": "07e60a4536dd08af50d2ec72b21124a6bd71f1676575810292fcec17c3491edc",
+      "previousSha256": "2bd85136e60d8a555fe3e7e10da77340c5297c03952727097dec34adc5f795c4",
+      "patches": [
+        {
+          "offset": 1768,
+          "insert": "{ type: 'note', content: { note: {} } });\n\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } ",
+          "previous": "'note', {});\n\t\tawait hooks.enqueue('owner', 'note', {"
+        },
+        {
+          "offset": 2037,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 2601,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 2777,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 2886,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 3390,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 3506,
+          "insert": "{ type: 'note', content: { note: {} } })).rejects.toThrow('read failed');\n\t\tawait hooks.enqueue('owner', { type: 'note', content: { note: {} } ",
+          "previous": "'note', {})).rejects.toThrow('read failed');\n\t\tawait hooks.enqueue('owner', 'note', {"
+        },
+        {
+          "offset": 4225,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 4344,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        },
+        {
+          "offset": 4684,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/user-webhooks-startup.test.ts": {
+      "currentSha256": "14620b2f0b2d750335b91102e766fd0c98f9638ba3e29aa707aa66f3e7158872",
+      "previousSha256": "735aba3746e473c091d41239736ef9c3ca4114e8a459f1f89f9fe439e334ea26",
+      "patches": [
+        {
+          "offset": 1419,
+          "insert": "{ type: 'note', content: { note: {} } ",
+          "previous": "'note', {"
+        }
+      ]
+    }
+  }
+}
