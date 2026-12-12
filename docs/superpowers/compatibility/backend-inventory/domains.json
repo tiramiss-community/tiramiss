@@ -1545,6 +1545,74 @@
       "evidenceRevision": "25ffbaf4396a34fe403bc4d3952c1fa690c02cb0",
       "note": "#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete."
     },
+    "api:channels/search": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/catalog.ts",
+        "packages/backend-next/src/platform/database/channel-catalog.ts",
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-catalog.test.ts",
+        "packages/backend-next/test/helpers/channel-catalog-source.ts",
+        "docs/superpowers/compatibility/channel-catalog/README.md"
+      ],
+      "evidenceRevision": "1a30ab4515fb7d4b81dcb641a4042d4e2262bacc",
+      "note": "#505: Case-insensitive escaped search, name-only or name/description, active channels, cursor precedence and direction, and compact guest/viewer output. Fixed literal endpoint/packer and real PostgreSQL compared with ordinary listening HTTP in the 41-case suite. The source uses the documented ID/Drive collaborators. Channel timeline and user featured Notes remain #506."
+    },
+    "api:channels/owned": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/catalog.ts",
+        "packages/backend-next/src/platform/database/channel-catalog.ts",
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-catalog.test.ts",
+        "packages/backend-next/test/helpers/channel-catalog-source.ts",
+        "docs/superpowers/compatibility/channel-catalog/README.md"
+      ],
+      "evidenceRevision": "1a30ab4515fb7d4b81dcb641a4042d4e2262bacc",
+      "note": "#505: Authenticated read:channels; caller-owned active channels, ID/date paging, and compact viewer output. Fixed literal endpoint/packer and real PostgreSQL compared with ordinary listening HTTP in the 41-case suite. The source uses the documented ID/Drive collaborators. Channel timeline and user featured Notes remain #506."
+    },
+    "api:channels/my-favorites": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/catalog.ts",
+        "packages/backend-next/src/platform/database/channel-catalog.ts",
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-catalog.test.ts",
+        "packages/backend-next/test/helpers/channel-catalog-source.ts",
+        "docs/superpowers/compatibility/channel-catalog/README.md"
+      ],
+      "evidenceRevision": "1a30ab4515fb7d4b81dcb641a4042d4e2262bacc",
+      "note": "#505: Authenticated read:channels; caller favorites including archived channels, with no pagination or specified sort. Dangling target fails the list with INTERNAL_ERROR; diagnostic text differs. Fixed literal endpoint/packer and real PostgreSQL compared with ordinary listening HTTP in the 41-case suite. The source uses the documented ID/Drive collaborators. Channel timeline and user featured Notes remain #506."
+    },
+    "api:channels/featured": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/channel/catalog.ts",
+        "packages/backend-next/src/platform/database/channel-catalog.ts",
+        "packages/backend-next/src/modules/channel/public.ts",
+        "packages/backend-next/src/composition/channel-management-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-catalog.test.ts",
+        "packages/backend-next/test/helpers/channel-catalog-source.ts",
+        "docs/superpowers/compatibility/channel-catalog/README.md"
+      ],
+      "evidenceRevision": "1a30ab4515fb7d4b81dcb641a4042d4e2262bacc",
+      "note": "#505: Public access; active channels with non-null lastNotedAt, descending by that date, capped at 10, with compact guest/viewer output. Fixed literal endpoint/packer and real PostgreSQL compared with ordinary listening HTTP in the 41-case suite. The source uses the documented ID/Drive collaborators. Channel timeline and user featured Notes remain #506."
+    },
     "api:channels/create": {
       "status": "verified",
       "implementation": [
