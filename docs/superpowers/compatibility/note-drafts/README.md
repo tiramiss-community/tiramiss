@@ -3,7 +3,7 @@
 基準本家は `8e07cf085adf7009583d234a208e30436f020e26`。
 `notes/drafts/create`、`update`、`delete`、`count` を通常 HTTP に公開する。
 同期した `MiNoteDraft` は本家 migration の `public.note_draft` を使う。
-一覧は #485、予約実行と結果通知は #439 が担当する。親 #183 / #114 は継続する。
+一覧の比較結果は [#485 の節](#本人の下書き一覧485) に記載する。予約実行と結果通知は #439 が担当する。親 #183 / #114 は継続する。
 
 ## 比較
 
@@ -39,4 +39,24 @@ pnpm --filter backend-next... typecheck
 pnpm --filter backend-next test test/unit/note test/unit/job-queue test/unit/composition/http-app.test.ts
 pnpm --filter backend-next test:integration test/integration/note-drafts.test.ts
 node scripts/check-shipping.mjs
+```
+
+## 本人の下書き一覧（#485）
+
+通常 HTTP の `POST /api/notes/drafts/list` は `read:account` を要求する。本人の行を ID 順で取得し、`scheduled` は保存済みの `isActuallyScheduled` に適用する。`null` と省略は全予約状態を含む。ページングは #305 の共通処理を使い、ID と日付の境界は排他的とする。ID 指定は日付指定に優先し、下限だけなら昇順、そのほかは降順。既定 30、上限 100。
+
+[固定本家の probe](list-source-probe.mjs) は `8e07cf085adf7009583d234a208e30436f020e26` の endpoint callback、入力検証、認可・エラー変換、QueryService、AIDX、NoteDraft の `packMany` と `pack` を抽出して実行する。固定 source の SHA-256 は `--manifest` で出力できる。通常 HTTP で新規保存した行と既存形式の行を含む同じ専用 PostgreSQL を、probe 側でも TypeORM で取得する。API 共通処理に渡す認証情報と UserLite・DriveFile・入れ子 Note の描画はテスト用入力を使う。入れ子は ID と詳細表示の `clippedCount`、UserLite は ID、添付は ID と所有者を比較する。本家サーバー全体と共通 packer の描画全項目は比較範囲外。
+
+29 ケースで本人行の分離、予約フラグと予約時刻、既定・最大件数、ID・日付カーソルの優先順、空結果、添付の順序、関連行消失、返信と Renote、poll、入力エラーと資格・scope・凍結・移行済みの判定順を照合する。欠落した添付は `files` から除外し、保存済み ID は返す。返信・Renote の欠落は `null`、チャンネルの欠落は項目省略となる。読取の前後で下書き行と Redis の予約 job を照合する。
+
+新実装はページ内の参照材料をまとめて取得する。共有 Note reader の参照グラフに対する深さ 64 の上限を適用する。予約実行・結果通知は #439 に残る。
+
+Node.js 26.4.0 / pnpm 12.9.1 で、固定本家との直接比較 29 ケース、通常 HTTP / PostgreSQL / Redis 28 件、近傍単体 682 件が PASS。sync:check・build・typecheck・shipping も PASS。
+
+専用 Compose の起動後、固定本家の Git オブジェクトを参照できる worktree で実行する。`BACKEND_NEXT_COMPARE_DRAFT_LIST` を省略する通常 CI も、本家 Git オブジェクトに依存せず HTTP・PG の同じケースを検証する。
+
+```sh
+pnpm --filter backend-next... build
+BACKEND_NEXT_COMPARE_DRAFT_LIST=1 pnpm --filter backend-next test:integration test/integration/note-drafts.test.ts
+node docs/superpowers/compatibility/note-drafts/list-source-probe.mjs --manifest
 ```

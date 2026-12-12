@@ -4,11 +4,13 @@
  */
 
 import { requireCredential } from '../access/public.js';
-import { countInput, draftIdInput, parseCreateDraft, parseUpdateDraft } from './input.js';
+import { planPagination } from '../shared/pagination.js';
+import { countInput, draftIdInput, listInput, parseCreateDraft, parseUpdateDraft } from './input.js';
 import { validateDraft } from './validate.js';
 import { DraftError } from './errors.js';
 import type { AccessRequest } from '../access/public.js';
 import type { JsonObject, NoteFacts } from '../note/public.js';
+import type { PaginationPlan } from '../shared/pagination.js';
 import type { RolePolicies } from '../role/public.js';
 
 export { DraftError } from './errors.js';
@@ -41,7 +43,7 @@ export interface Draft extends DraftContents {
 	userId: string;
 }
 
-export type DraftOperation = 'create' | 'update' | 'delete' | 'count';
+export type DraftOperation = 'create' | 'update' | 'delete' | 'count' | 'list';
 export interface DraftValidationPorts {
 	now(): number;
 	readVisibleUsers(ids: string[]): Promise<unknown>;
@@ -58,11 +60,12 @@ interface DraftPorts extends DraftValidationPorts {
 	limit(operation: 'create' | 'update', userId: string): Promise<void>;
 	newId(now: number): string;
 	count(userId: string, scheduledOnly?: boolean): Promise<number>;
+	readPage(userId: string, page: PaginationPlan, limit: number, scheduled?: boolean | null): Promise<Draft[]>;
 	find(userId: string, id: string): Promise<Draft | null>;
 	insert(draft: Draft): Promise<Draft>;
 	update(userId: string, id: string, patch: Partial<DraftContents>): Promise<Draft | null>;
 	remove(userId: string, id: string): Promise<void>;
-	render(draft: Draft, now: number): Promise<JsonObject>;
+	render(drafts: readonly Draft[], now: number): Promise<JsonObject[]>;
 	startScheduling(operation: 'create' | 'update' | 'delete', draft: Draft): void;
 }
 
@@ -105,7 +108,8 @@ export function createNoteDrafts(ports: DraftPorts) {
 			if (draft.isActuallyScheduled && draft.scheduledAt !== null) {
 				ports.startScheduling('create', draft);
 			}
-			return { createdDraft: await ports.render(draft, ports.now()) };
+			const [createdDraft] = await ports.render([draft], ports.now());
+			return { createdDraft };
 		},
 		async update(access: AccessRequest, raw: unknown) {
 			const userId = await authorize('update', access);
@@ -121,7 +125,8 @@ export function createNoteDrafts(ports: DraftPorts) {
 				throw new DraftError('missing');
 			}
 			ports.startScheduling('update', updated);
-			return { updatedDraft: await ports.render(updated, ports.now()) };
+			const [updatedDraft] = await ports.render([updated], ports.now());
+			return { updatedDraft };
 		},
 		async delete(access: AccessRequest, raw: unknown): Promise<void> {
 			const userId = await authorize('delete', access);
@@ -129,6 +134,13 @@ export function createNoteDrafts(ports: DraftPorts) {
 			const draft = await findOwned(userId, draftId);
 			await ports.remove(userId, draft.id);
 			ports.startScheduling('delete', draft);
+		},
+		async list(access: AccessRequest, raw: unknown): Promise<JsonObject[]> {
+			const userId = await authorize('list', access);
+			const input = listInput(raw);
+			const page = planPagination(input, ports.newId);
+			const drafts = await ports.readPage(userId, page, input.limit, input.scheduled);
+			return drafts.length ? ports.render(drafts, ports.now()) : [];
 		},
 		async count(access: AccessRequest, raw: unknown): Promise<number> {
 			const userId = await authorize('count', access);

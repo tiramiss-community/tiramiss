@@ -39,13 +39,20 @@ export function createNoteDraftHttp(resources: RuntimeResources, config: Runtime
 			const policies = await store.readPolicies(userId, Date.now());
 			await limit(operation, userId, policies.rateLimitFactor);
 		},
-		async render(draft, now) {
-			const notes = await readNotePlan([
+		async render(drafts, now) {
+			const { userId } = drafts[0];
+			const roots = drafts.flatMap(draft => [
 				...(draft.replyId ? [{ id: draft.replyId, detail: false }] : []),
 				...(draft.renoteId ? [{ id: draft.renoteId, detail: true }] : []),
-			], reader.readNotes);
-			const materials = await reader.readMaterials(notes, draft.userId, now, draft);
-			return renderDraft(draft, materials, codec.createdAtFromId(draft.id), now);
+			]);
+			// A page can include independent Note graphs, each with the usual depth bound.
+			const notes = await readNotePlan(roots, reader.readNotes, { maxDepth: 64, maxNotes: 256 * drafts.length });
+			const materials = await reader.readMaterials(notes, userId, now, {
+				userId,
+				fileIds: drafts.flatMap(draft => draft.fileIds),
+				channelIds: drafts.flatMap(draft => draft.channelId ? [draft.channelId] : []),
+			});
+			return drafts.map(draft => renderDraft(draft, materials, codec.createdAtFromId(draft.id), now));
 		},
 		startScheduling(operation, draft) {
 			const add = async () => {

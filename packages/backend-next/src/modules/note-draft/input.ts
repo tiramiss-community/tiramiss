@@ -4,6 +4,7 @@
  */
 
 import { compileInput } from '../access/public.js';
+import type { PaginationInput } from '../shared/pagination.js';
 import type { DraftContents } from './public.js';
 
 interface DraftInput extends Partial<Omit<DraftContents, 'scheduledAt' | 'hasPoll' | 'pollChoices' | 'pollMultiple' | 'pollExpiresAt' | 'pollExpiredAfter'>> {
@@ -52,6 +53,18 @@ const createInput = compileInput<DraftInput & Pick<DraftContents, 'visibility' |
 const updateInput = compileInput<DraftInput & { draftId: string }>({ type: 'object', properties: { draftId: id, ...properties }, required: ['draftId'] });
 export const draftIdInput = compileInput<{ draftId: string }>({ type: 'object', properties: { draftId: id }, required: ['draftId'] });
 export const countInput = compileInput<Record<string, unknown>>({ type: 'object' });
+
+export const listInput = compileInput<PaginationInput & { limit: number; scheduled?: boolean | null }>({
+	type: 'object',
+	properties: {
+		limit: { type: 'integer', minimum: 1, maximum: 100, default: 30 },
+		sinceId: id,
+		untilId: id,
+		sinceDate: { type: 'integer' },
+		untilDate: { type: 'integer' },
+		scheduled: { type: 'boolean', nullable: true },
+	},
+});
 
 export function parseCreateDraft(raw: unknown): DraftContents {
 	const ps = createInput(raw);

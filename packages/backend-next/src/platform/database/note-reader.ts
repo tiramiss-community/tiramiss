@@ -33,7 +33,7 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 			const ids = [...notes.keys()];
 			const userIds = [...new Set([...rows.map(n => n.userId), ...(extra ? [extra.userId] : [])])];
 			const fileIds = [...new Set([...rows.flatMap(n => n.fileIds), ...(extra?.fileIds ?? [])])];
-			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelId ? [extra.channelId] : [])])];
+			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelIds ?? [])])];
 			const pollIds = rows.filter(n => n.hasPoll).map(n => n.id);
 			const meta = await readMeta(manager);
 			const buffered = new Map<string, { deltas: Record<string, number>; pairs: string[] }>();
