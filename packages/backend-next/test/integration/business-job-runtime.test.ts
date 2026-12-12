@@ -36,8 +36,8 @@ function fixture(extraQueues: string[] = []) {
 	};
 }
 
-test('producer-only readiness prepares five queues, creates no workers and releases its clients', async () => {
-	const f = fixture(['system', 'postScheduledNote']);
+test('producer-only readiness prepares six queues, creates no workers and releases its clients', async () => {
+	const f = fixture(['system', 'postScheduledNote', 'systemWebhookDeliver']);
 	try {
 		await Promise.all(f.queues.map(queue => queue.waitUntilReady()));
 		const namedClients = async () => String(await f.control.client('LIST')).split('\n').filter(line => line.includes(`name=${f.connectionName} `)).length;
@@ -58,7 +58,7 @@ test('producer-only readiness prepares five queues, creates no workers and relea
 });
 
 test('published runtime stores dynamic producer names, snapshots, retention and generated distinct IDs', async () => {
-	const f = fixture(['system', 'postScheduledNote']);
+	const f = fixture(['system', 'postScheduledNote', 'systemWebhookDeliver']);
 	try {
 		await f.producer.runtime.ready(f.definitions.queues, { timeout: 5000 });
 		await f.jobs.schedulePollEnded({ noteId: 'same-note', delayMs: -1 });

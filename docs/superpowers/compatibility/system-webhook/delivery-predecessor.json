@@ -1,0 +1,556 @@
+{
+  "baseline": "138ed5323da15f124ea50ca5fad39d10ebd8d377",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "previousSha256": "0e70fccbf6e0c7d1ba63cbf6ac89084d3e34cbeb064c7e30a4941426fc107e50",
+      "currentSha256": "b2b4ccaed5a33df1198ba43ef00ff03a6063d0a49cd15f314af88c5c47519e4f",
+      "patches": [
+        {
+          "offset": 48367,
+          "previous": "| [system webhook設定・配送](#domain-system-webhook) | 未実装 | [#198](https://github.com/tiramiss-community/tiramiss/issues/198) |\n",
+          "insert": "| [system webhook設定・配送](#domain-system-webhook) | 設定管理・通常配送・テスト送信を検証、実業務トリガー比較は #453 | [#198](https://github.com/tiramiss-community/tiramiss/issues/198) |\n"
+        },
+        {
+          "offset": 80483,
+          "previous": "system hook管理・test・対象業務eventと固定依頼/署名配送をuser hookと区別する。\n",
+          "insert": "設定管理は [#350](../system-webhook/README.md)、通常配送とテスト送信は [#353](../system-webhook/delivery.md) の実装・比較を参照する。領域の親は [#198](https://github.com/tiramiss-community/tiramiss/issues/198)。\n"
+        },
+        {
+          "offset": 80731,
+          "previous": "- 担当: [#198](https://github.com/tiramiss-community/tiramiss/issues/198).\n- 正本/保存: SystemWebhook/対象関連 / 固定依頼・結果。\n- 副作用: systemWebhookDeliver HTTP・署名・retry/unknown。\n- 本家: [SystemWebhookService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts)。\n- 新実装: 未実装。\n- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。\n- 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。\n",
+          "insert": "- 設定と試行結果は SystemWebhook 行、配送依頼は通常 BullMQ に保存する。URL と secret は投入時の値を使う。\n- 固定本家の選定・投入・配送を比較し、通常 HTTP、実 PostgreSQL/Redis、外部 fake、ワーカー再開を検証した。\n- 5 種の実業務入口からのイベントと配送は [#453](https://github.com/tiramiss-community/tiramiss/issues/453) で照合する。完全停止での全体切替は [#139](https://github.com/tiramiss-community/tiramiss/issues/139) が扱う。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "1951866757aee6e57b68f6d69c2bba1bcbea100d861d5b17f7ac5fd36c191e9a",
+      "currentSha256": "78505f4787c5e9a3ae94691102411b06333deb311b2f67ed467484b5e9672012",
+      "patches": [
+        {
+          "offset": 129356,
+          "previous": "    {\"id\":\"api:admin/system-webhook/test\",\"name\":\"admin/system-webhook/test\",\"source\":\"packages/backend/src/server/api/endpoints/admin/system-webhook/test.ts\",\"line\":1,\"registryLine\":105,\"kind\":\"api\",\"domain\":\"system-webhook\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/system-webhook/test\",\"name\":\"admin/system-webhook/test\",\"source\":\"packages/backend/src/server/api/endpoints/admin/system-webhook/test.ts\",\"line\":1,\"registryLine\":105,\"kind\":\"api\",\"domain\":\"system-webhook\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/system-webhook/delivery.ts\",\"packages/backend-next/src/composition/system-webhook-admin-http.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. Native moderator, quota, five fixed sample payloads, override and one attempt observed through ordinary HTTP and BullMQ.\"},\n"
+        },
+        {
+          "offset": 914653,
+          "previous": "    {\"id\":\"processor:SystemWebhookDeliver\",\"name\":\"SystemWebhookDeliver\",\"source\":\"packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"system-webhook\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"processor:SystemWebhookDeliver\",\"name\":\"SystemWebhookDeliver\",\"source\":\"packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts\",\"line\":1,\"kind\":\"processor\",\"domain\":\"system-webhook\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/database/system-webhooks.ts\"],\"verification\":[\"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"packages/backend-next/test/processes/queue-handoff.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. POST and result write compared with pinned processor. Real worker consumes unchanged pending and delayed jobs and naturally retries after restart.\"},\n"
+        },
+        {
+          "offset": 1085878,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:instance-moderation:28\",\"kind\":\"responsibility\",\"name\":\"SystemWebhook配送のキュー投入(イベント種別フィルタと除外ID)\",\"source\":\"packages/backend/src/core/SystemWebhookService.ts\",\"line\":195,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:instance-moderation:28\",\"kind\":\"responsibility\",\"name\":\"SystemWebhook配送のキュー投入(イベント種別フィルタと除外ID)\",\"source\":\"packages/backend/src/core/SystemWebhookService.ts\",\"line\":195,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/system-webhook/delivery.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. Active shared settings, event and exclusion selection compared with pinned service. The five business event callers are tracked by #453.\"},\n"
+        },
+        {
+          "offset": 1127805,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:job-processors:15\",\"kind\":\"responsibility\",\"name\":\"システムWebhook配送と結果記録\",\"source\":\"packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts\",\"line\":40,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:job-processors:15\",\"kind\":\"responsibility\",\"name\":\"システムWebhook配送と結果記録\",\"source\":\"packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts\",\"line\":40,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\"packages/backend-next/src/composition/queue-workers.ts\",\"packages/backend-next/src/platform/database/system-webhooks.ts\"],\"verification\":[\"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"packages/backend-next/test/processes/queue-handoff.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. Secret header and body, per-attempt status, retry classification, rejected status write and in-flight result drain verified.\"},\n"
+        },
+        {
+          "offset": 1294379,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:queue-daemons-charts:12\",\"kind\":\"responsibility\",\"name\":\"システム Webhook 配送ジョブの生成\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":737,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/queue/QueueProcessorService.ts\"]},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:queue-daemons-charts:12\",\"kind\":\"responsibility\",\"name\":\"システム Webhook 配送ジョブの生成\",\"source\":\"packages/backend/src/core/QueueService.ts\",\"line\":737,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/queue/QueueProcessorService.ts\"],\"implementation\":[\"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\"packages/backend-next/src/platform/job-queue/handoff-policy.ts\"],\"verification\":[\"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"packages/backend-next/test/processes/queue-handoff.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. Pinned enqueue names, snapshots and options with normal handler and stopped adoption.\"},\n"
+        },
+        {
+          "offset": 1555160,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:SystemWebhookService\",\"kind\":\"service\",\"name\":\"SystemWebhookService\",\"source\":\"packages/backend/src/core/SystemWebhookService.ts\",\"line\":1,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"service:SystemWebhookService\",\"kind\":\"service\",\"name\":\"SystemWebhookService\",\"source\":\"packages/backend/src/core/SystemWebhookService.ts\",\"line\":1,\"domain\":\"system-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/system-webhook/delivery.ts\",\"packages/backend-next/src/modules/system-webhook/public.ts\",\"packages/backend-next/src/platform/system-webhook-cache.ts\",\"packages/backend-next/src/platform/database/system-webhooks.ts\"],\"verification\":[\"packages/backend-next/test/integration/system-webhook-admin.test.ts\",\"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\"note\":\"#353. #350 settings and #353 shared selection and enqueue verified. The domain-wide comparison from real business callers remains #453.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "d0ffdb4002c2d8ac70d1f9ca80f90d013486d6f2bb7c8196827c9bfddae233db",
+      "currentSha256": "f670312a951ad106cb682fe66206ffbbdd9e73896d47f382a1a21f1e1bcd652a",
+      "patches": [
+        {
+          "offset": 131102,
+          "previous": "| admin/system-webhook/test | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/system-webhook/test.ts#L1)  | — |\n",
+          "insert": "| admin/system-webhook/test | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/system-webhook/test.ts#L1)  | [delivery.ts](../../../../packages/backend-next/src/modules/system-webhook/delivery.ts) / [system-webhook-admin-http.ts](../../../../packages/backend-next/src/composition/system-webhook-admin-http.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        },
+        {
+          "offset": 924603,
+          "previous": "| SystemWebhookDeliver | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts#L1)  | — |\n",
+          "insert": "| SystemWebhookDeliver | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts#L1)  | [system-webhook.ts](../../../../packages/backend-next/src/platform/job-queue/system-webhook.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [system-webhooks.ts](../../../../packages/backend-next/src/platform/database/system-webhooks.ts) / [system-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/system-webhook.test.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [queue-handoff.test.ts](../../../../packages/backend-next/test/processes/queue-handoff.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        },
+        {
+          "offset": 1108154,
+          "previous": "| SystemWebhook配送のキュー投入(イベント種別フィルタと除外ID) | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts#L195)  | — |\n",
+          "insert": "| SystemWebhook配送のキュー投入(イベント種別フィルタと除外ID) | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts#L195)  | [delivery.ts](../../../../packages/backend-next/src/modules/system-webhook/delivery.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        },
+        {
+          "offset": 1151575,
+          "previous": "| システムWebhook配送と結果記録 | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts#L40)  | — |\n",
+          "insert": "| システムWebhook配送と結果記録 | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/SystemWebhookDeliverProcessorService.ts#L40)  | [system-webhook.ts](../../../../packages/backend-next/src/platform/job-queue/system-webhook.ts) / [queue-workers.ts](../../../../packages/backend-next/src/composition/queue-workers.ts) / [system-webhooks.ts](../../../../packages/backend-next/src/platform/database/system-webhooks.ts) / [system-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/system-webhook.test.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [queue-handoff.test.ts](../../../../packages/backend-next/test/processes/queue-handoff.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        },
+        {
+          "offset": 1329250,
+          "previous": "| システム Webhook 配送ジョブの生成 | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L737) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts) | — |\n",
+          "insert": "| システム Webhook 配送ジョブの生成 | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/QueueService.ts#L737) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/QueueProcessorService.ts) | [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [system-webhook.ts](../../../../packages/backend-next/src/platform/job-queue/system-webhook.ts) / [handoff-policy.ts](../../../../packages/backend-next/src/platform/job-queue/handoff-policy.ts) / [system-webhook.test.ts](../../../../packages/backend-next/test/unit/job-queue/system-webhook.test.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [queue-handoff.test.ts](../../../../packages/backend-next/test/processes/queue-handoff.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        },
+        {
+          "offset": 1596389,
+          "previous": "| SystemWebhookService | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts#L1)  | — |\n",
+          "insert": "| SystemWebhookService | [system webhook設定・配送](README.md#domain-system-webhook) / [#198](https://github.com/tiramiss-community/tiramiss/issues/198) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SystemWebhookService.ts#L1)  | [delivery.ts](../../../../packages/backend-next/src/modules/system-webhook/delivery.ts) / [public.ts](../../../../packages/backend-next/src/modules/system-webhook/public.ts) / [system-webhook-cache.ts](../../../../packages/backend-next/src/platform/system-webhook-cache.ts) / [system-webhooks.ts](../../../../packages/backend-next/src/platform/database/system-webhooks.ts) / [system-webhook-admin.test.ts](../../../../packages/backend-next/test/integration/system-webhook-admin.test.ts) / [system-webhook-delivery.test.ts](../../../../packages/backend-next/test/integration/system-webhook-delivery.test.ts) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `c7d5d4e21998dcf4577103285f2c42884cfea9a1` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "0be0dd1bb6c9f80c37ad43074b9cf64747baee5c1214663d21709f176ca1496b",
+      "currentSha256": "1725b6778defd852bcbf15b7188fc179f31e54dbf71cefcfe7a546739d635664",
+      "patches": [
+        {
+          "offset": 68149,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/system-webhook/test\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/system-webhook/delivery.ts\",\n        \"packages/backend-next/src/composition/system-webhook-admin-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. Native moderator, quota, five fixed sample payloads, override and one attempt observed through ordinary HTTP and BullMQ.\"\n    },\n    \"processor:SystemWebhookDeliver\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/database/system-webhooks.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"packages/backend-next/test/processes/queue-handoff.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. POST and result write compared with pinned processor. Real worker consumes unchanged pending and delayed jobs and naturally retries after restart.\"\n    },\n    \"responsibility:instance-moderation:28\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/system-webhook/delivery.ts\",\n        \"packages/backend-next/src/platform/connect-resources.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. Active shared settings, event and exclusion selection compared with pinned service. The five business event callers are tracked by #453.\"\n    },\n    \"responsibility:job-processors:15\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\n        \"packages/backend-next/src/composition/queue-workers.ts\",\n        \"packages/backend-next/src/platform/database/system-webhooks.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"packages/backend-next/test/processes/queue-handoff.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. Secret header and body, per-attempt status, retry classification, rejected status write and in-flight result drain verified.\"\n    },\n    \"responsibility:queue-daemons-charts:12\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/platform/job-queue/business-jobs.ts\",\n        \"packages/backend-next/src/platform/job-queue/system-webhook.ts\",\n        \"packages/backend-next/src/platform/job-queue/handoff-policy.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/job-queue/system-webhook.test.ts\",\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"packages/backend-next/test/processes/queue-handoff.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. Pinned enqueue names, snapshots and options with normal handler and stopped adoption.\"\n    },\n    \"service:SystemWebhookService\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/system-webhook/delivery.ts\",\n        \"packages/backend-next/src/modules/system-webhook/public.ts\",\n        \"packages/backend-next/src/platform/system-webhook-cache.ts\",\n        \"packages/backend-next/src/platform/database/system-webhooks.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/system-webhook-admin.test.ts\",\n        \"packages/backend-next/test/integration/system-webhook-delivery.test.ts\",\n        \"docs/superpowers/compatibility/system-webhook/delivery.md\"\n      ],\n      \"evidenceRevision\": \"c7d5d4e21998dcf4577103285f2c42884cfea9a1\",\n      \"note\": \"#353. #350 settings and #353 shared selection and enqueue verified. The domain-wide comparison from real business callers remains #453.\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/queue-handoff/README.md": {
+      "previousSha256": "739023d08d69636207f038e0c90e8aa51d12380bb6e8346f1d65cc22c432be55",
+      "currentSha256": "bc9b27cc8ba2cdac7f7ea6fb1d73e0e499386d39916d92105ee9b7ee64d63662",
+      "patches": [
+        {
+          "offset": 4671,
+          "previous": "| systemWebhookDeliver | webhook.id、userId を除く webhook snapshot。attempts override または4、custom backoff | core/QueueService.ts:738–767 | 未実装。#198 |\n",
+          "insert": "| systemWebhookDeliver | webhook.id、userId を除く webhook snapshot。attempts override または4、custom backoff | core/QueueService.ts:738–767 | [通常 worker と残ジョブ検査に接続](../system-webhook/delivery.md) |\n"
+        },
+        {
+          "offset": 12899,
+          "previous": "7未実装 queue の nonterminal/failed/scheduler、active/lock、孤立/不明形式を消去・再投入・自動 retry して切替条件を満たさない。全旧 producer/worker/scheduler を完全停止したうえで同じ Redis DB/prefix を検査する。全10名を管理 API で読めることは全10業務 handler の引継ぎ完成を意味しない。最終切替・backup/rollback は #139、通知移行は #177 が所有する。外部 HTTP 成功後に完了記録前の crash があれば再送し得るため、厳密に一度だけの実行保証は追加しない。\n",
+          "insert": "残ジョブ未対応の queue の nonterminal/failed/scheduler、active/lock、孤立/不明形式を消去・再投入・自動 retry して切替条件を満たさない。全旧 producer/worker/scheduler を完全停止したうえで同じ Redis DB/prefix を検査する。全10名を管理 API で読めることは全10業務 handler の引継ぎ完成を意味しない。最終切替・backup/rollback は #139、通知移行は #177 が所有する。外部 HTTP 成功後に完了記録前の crash があれば再送し得るため、厳密に一度だけの実行保証は追加しない。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/system-webhook/README.md": {
+      "previousSha256": "deee1ab371a24f926c6d00d0551b3fed204c6eeda09ecae7f2b08fa2dedc403e",
+      "currentSha256": "5f8e5b0ab76ce2852fe3fe7dc6b577a52a1321b8e41756a8ce9cbf180588b2b3",
+      "patches": [
+        {
+          "offset": 3318,
+          "previous": "結合試験では通常の HTTP 入口・専用 PostgreSQL・Redis 購読を使う。本家比較では抽出した literal コールバック、サービス、packer を同じスキーマの PostgreSQL に接続し、ID・更新時刻と外部通知先を束縛する。本家サーバー全体の起動や認証基盤は比較対象外。認可・HTTP ステータスは新実装の通常入口で検証する。配送 handler・テスト送信・業務 producer は [#353](https://github.com/tiramiss-community/tiramiss/issues/353) と [#453](https://github.com/tiramiss-community/tiramiss/issues/453) で追跡する。\n",
+          "insert": "結合試験では通常の HTTP 入口・専用 PostgreSQL・Redis 購読を使う。本家比較では抽出した literal コールバック、サービス、packer を同じスキーマの PostgreSQL に接続し、ID・更新時刻と外部通知先を束縛する。本家サーバー全体の起動や認証基盤は比較対象外。認可・HTTP ステータスは新実装の通常入口で検証する。通常配送とテスト送信は [#353 の比較資料](delivery.md)、業務入口からの配送比較は [#453](https://github.com/tiramiss-community/tiramiss/issues/453) を参照。\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/queue-workers.ts": {
+      "previousSha256": "f2f09403b112e4ca83fac9200f8876ba804181b59b2e36fc23de7d176b7956ee",
+      "currentSha256": "123fe5b6f2a6cb0bf8dd41cd56086f1be59113d203039493e19b9c233321a9f6",
+      "patches": [
+        {
+          "offset": 945,
+          "previous": "",
+          "insert": "import { createSystemWebhookProcessor } from '../platform/job-queue/system-webhook.js';\nimport { createSystemWebhookStore } from '../platform/database/system-webhooks.js';\n"
+        },
+        {
+          "offset": 2831,
+          "previous": "\t\t\tconst workerEventLogged = event.resource === 'worker' && event.reason === 'error' && (event.queue === 'deliver' || event.queue === 'userWebhookDeliver');\n",
+          "insert": "\t\t\tconst workerEventLogged = event.resource === 'worker' && event.reason === 'error' && (event.queue === 'deliver' || event.queue === 'userWebhookDeliver' || event.queue === 'systemWebhookDeliver');\n"
+        },
+        {
+          "offset": 6017,
+          "previous": "",
+          "insert": "\t\tconst systemWebhook = createSystemWebhookProcessor({\n\t\t\tsend: resources.outboundHttp.send, url: config.url, clock: Date.now, logger: resources.logger,\n\t\t\tupdate: createSystemWebhookStore(resources.dataSource).updateResult,\n\t\t});\n\t\tdrains.set('systemWebhookDeliver', systemWebhook.idle);\n\t\towner.runtime.handle(definitions.systemWebhook, systemWebhook.process, { defaultForQueue: true });\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/system-webhook-admin-http.ts": {
+      "previousSha256": "da69254c831509884d87d40f619eba3dab3e60302bdf028045d7a108e3a87e63",
+      "currentSha256": "81b5aaf1d7cfdd56a05425a8faabfd4d27120587ac346cc9be4588c3b03d557d",
+      "patches": [
+        {
+          "offset": 166,
+          "previous": "import { createSystemWebhookManagement, NoSuchSystemWebhook } from '../modules/system-webhook/public.js';\nimport { roleAccessFacts } from '../modules/role/public.js';\n",
+          "insert": "import { createSystemWebhookManagement, createSystemWebhookTest, NoSuchSystemWebhook, NoSuchSystemWebhookForTest } from '../modules/system-webhook/public.js';\nimport { evaluatePolicies, roleAccessFacts, selectApplicableRoles } from '../modules/role/public.js';\n"
+        },
+        {
+          "offset": 765,
+          "previous": "",
+          "insert": "import { createApiRateLimiter } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 892,
+          "previous": "",
+          "insert": "import type { ApiEndpoint } from '../http/api-endpoint.js';\nimport type { ApiRateLimitInfo } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 1142,
+          "previous": "export function createSystemWebhookAdminHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'publishInternalEvent' | 'systemWebhooks'>, config: Pick<RuntimeConfig, 'id'>) {\n",
+          "insert": "class SystemWebhookRateExceeded extends Error {\n\tconstructor(readonly info: ApiRateLimitInfo) {\n\t\tsuper('Rate limit exceeded. Please try again later.');\n\t}\n}\n\nexport function createSystemWebhookAdminHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis' | 'publishInternalEvent' | 'systemWebhooks' | 'enqueueSystemWebhookTest'>, config: Pick<RuntimeConfig, 'id'>) {\n"
+        },
+        {
+          "offset": 1608,
+          "previous": "",
+          "insert": "\tconst store = createSystemWebhookStore(resources.dataSource);\n\tconst consume = createApiRateLimiter(resources.redis);\n"
+        },
+        {
+          "offset": 2180,
+          "previous": "\t\t...createSystemWebhookStore(resources.dataSource),\n",
+          "insert": "\t\t...store,\n"
+        },
+        {
+          "offset": 2615,
+          "previous": "",
+          "insert": "\tconst testDelivery = createSystemWebhookTest({\n\t\tfind: store.find,\n\t\tasync readActor(userId, atMs) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\t\tconst roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, atMs);\n\t\t\tconst { rateLimitFactor } = evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: 0 });\n\t\t\tconst exceeded = await consume({ key: 'admin/system-webhook/test', duration: 900000, max: 60 }, userId, rateLimitFactor);\n\t\t\tif (exceeded) {\n\t\t\t\tthrow new SystemWebhookRateExceeded(exceeded);\n\t\t\t}\n\t\t\treturn roleAccessFacts(userId, facts, atMs);\n\t\t},\n\t\tstartDelivery(target, event) {\n\t\t\tstart('test', () => resources.enqueueSystemWebhookTest(target, event, 1));\n\t\t},\n\t});\n\n"
+        },
+        {
+          "offset": 3534,
+          "previous": "\t\tendpoints: (['create', 'delete', 'list', 'show', 'update'] as const).map(operation => ({\n",
+          "insert": "\t\tendpoints: [...(['create', 'delete', 'list', 'show', 'update'] as const).map<ApiEndpoint>(operation => ({\n"
+        },
+        {
+          "offset": 4110,
+          "previous": "\t\t})),\n",
+          "insert": "\t\t})), {\n\t\t\tname: 'admin/system-webhook/test',\n\t\t\taccess: { requireCredential: true, requireModerator: true, secure: true, kind: 'read:admin:system-webhook' },\n\t\t\thandle: (access, input) => testDelivery(access, input, Date.now()),\n\t\t\terrors(error) {\n\t\t\t\tif (error instanceof NoSuchSystemWebhookForTest) {\n\t\t\t\t\treturn { message: 'No such webhook.', code: 'NO_SUCH_WEBHOOK', id: '0c52149c-e913-18f8-5dc7-74870bfe0cf9' };\n\t\t\t\t}\n\t\t\t\tif (error instanceof SystemWebhookRateExceeded) {\n\t\t\t\t\treturn { message: error.message, code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef', status: 429, info: error.info };\n\t\t\t\t}\n\t\t\t},\n\t\t}],\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/system-webhook/public.ts": {
+      "previousSha256": "2a591610f96c3abfae51d2314ecfe8a07d47986af519fbc1dcff4f78187acbf2",
+      "currentSha256": "1e2b8f1069aa2df057d174a0930f4a1445a5a922d87363a32090d2bc788cf9c5",
+      "patches": [
+        {
+          "offset": 5762,
+          "previous": "",
+          "insert": "\nexport { createSystemWebhookDelivery, createSystemWebhookTest, NoSuchSystemWebhookForTest, systemWebhookEventTypes } from './delivery.js';\nexport type { SystemWebhookEvent, SystemWebhookEventType, SystemWebhookTarget } from './delivery.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "f711a35b390337bee3b3443db9acc0d6d3b82e8112b5bee1cfe72e60828f6bad",
+      "currentSha256": "93b32bcd467946ed69a8ac5981498e72ecbb6b2227008d2c24de77fb52d53d30",
+      "patches": [
+        {
+          "offset": 4254,
+          "previous": "",
+          "insert": "import { createSystemWebhookDelivery } from '../modules/system-webhook/public.js';\n"
+        },
+        {
+          "offset": 27837,
+          "previous": "",
+          "insert": "\t\t\tenqueueSystemWebhook: createSystemWebhookDelivery({ readActive: systemWebhooks.readActive, enqueue: jobs.enqueueSystemWebhook }),\n\t\t\tenqueueSystemWebhookTest: jobs.enqueueSystemWebhook,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/system-webhooks.ts": {
+      "previousSha256": "b27b2e67a5a764b79c305f3bc922d2f5364c750126e842da9b3616dfa0daacbc",
+      "currentSha256": "e1426e574d0ad9830fbdc54f06cd9c875ca633684054de7fba928bdfe4d39f22",
+      "patches": [
+        {
+          "offset": 285,
+          "previous": "",
+          "insert": "import { systemWebhookEventTypes } from '../../modules/system-webhook/public.js';\n"
+        },
+        {
+          "offset": 576,
+          "previous": "const systemWebhookEventTypes = Object.keys({\n\tabuseReport: true,\n\tabuseReportResolved: true,\n\tuserCreated: true,\n\tinactiveModeratorsWarning: true,\n\tinactiveModeratorsInvitationOnlyChanged: true,\n} satisfies Record<SystemWebhookEventType, true>) as SystemWebhookEventType[];\n",
+          "insert": ""
+        },
+        {
+          "offset": 1166,
+          "previous": "",
+          "insert": "\t\t},\n\t\tasync updateResult(id: string, latestSentAt: Date, latestStatus: number): Promise<void> {\n\t\t\tawait source.getRepository(MiSystemWebhook).update({ id }, { latestSentAt, latestStatus });\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "c2a10db2cfafc418aab9d3fc0a743fcfdd5b8587273aa198215fe379cdeb28d5",
+      "currentSha256": "51c293ceb488667c6d4e4008e231ed98d2b1aafb233a5fda900713fd523b353a",
+      "patches": [
+        {
+          "offset": 915,
+          "previous": "",
+          "insert": "import { SYSTEM_WEBHOOK_DELIVER, systemWebhookJob } from './system-webhook.js';\n"
+        },
+        {
+          "offset": 1785,
+          "previous": "",
+          "insert": "import type { SystemWebhookEvent, SystemWebhookTarget } from '../../modules/system-webhook/public.js';\nimport type { StoredSystemWebhookJob } from './system-webhook.js';\n"
+        },
+        {
+          "offset": 2017,
+          "previous": "export type BusinessQueueName = 'endedPollNotification' | 'deliver' | 'userWebhookDeliver' | 'system';\n",
+          "insert": "export type BusinessQueueName = 'endedPollNotification' | 'deliver' | 'userWebhookDeliver' | 'systemWebhookDeliver' | 'system';\n"
+        },
+        {
+          "offset": 3174,
+          "previous": "",
+          "insert": "\treadonly systemWebhook: JobDefinition<StoredSystemWebhookJob, string>;\n"
+        },
+        {
+          "offset": 3715,
+          "previous": "",
+          "insert": "\tenqueueSystemWebhook(hook: SystemWebhookTarget, event: SystemWebhookEvent, attempts?: number): Promise<void>;\n"
+        },
+        {
+          "offset": 4923,
+          "previous": "",
+          "insert": "\tconst systemWebhook = defineQueueForBullMQ(SYSTEM_WEBHOOK_DELIVER, {\n\t\tqueueOptions: baseQueueOptions(redis, SYSTEM_WEBHOOK_DELIVER, connectTimeoutMs),\n\t\tworkerOptions: {\n\t\t\t...baseWorkerOptions(redis, SYSTEM_WEBHOOK_DELIVER, connectTimeoutMs), autorun: false,\n\t\t\tconcurrency: 16, limiter: { max: 16, duration: 1000 }, settings: { backoffStrategy: attempts => httpRelatedBackoff(attempts) },\n\t\t},\n\t}).build();\n"
+        },
+        {
+          "offset": 5728,
+          "previous": "\t\tqueues: [poll, deliver, webhook, system, scheduledNoteQueue],\n",
+          "insert": "\t\tqueues: [poll, deliver, webhook, systemWebhook, system, scheduledNoteQueue],\n"
+        },
+        {
+          "offset": 6680,
+          "previous": "",
+          "insert": "\t\tsystemWebhook: defineJob<StoredSystemWebhookJob, string>(SYSTEM_WEBHOOK_DELIVER, { queue: systemWebhook }),\n"
+        },
+        {
+          "offset": 8910,
+          "previous": "",
+          "insert": "\t\tasync enqueueSystemWebhook(hook, event, attempts) {\n\t\t\towner.assertOpen();\n\t\t\tconst { name, data, opts } = systemWebhookJob(hook, event, Date.now(), randomUUID(), attempts);\n\t\t\tawait owner.runtime.enqueue(definitions.systemWebhook, data, { ...opts, jobName: name });\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/handoff-policy.ts": {
+      "previousSha256": "b074ca320839b5f154d02a6b28a3a2c8bfda1a50f56420e1a21b84740a218759",
+      "currentSha256": "b08ef114bc9be7029746f81399809d7a204ad3f69a9591c0f46082687a5126e3",
+      "patches": [
+        {
+          "offset": 247,
+          "previous": "",
+          "insert": "import { isSystemWebhookJob } from './system-webhook.js';\n"
+        },
+        {
+          "offset": 2662,
+          "previous": "\tif (!['deliver', 'endedPollNotification', 'userWebhookDeliver'].includes(queue)) {\n",
+          "insert": "\tif (!['deliver', 'endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver'].includes(queue)) {\n"
+        },
+        {
+          "offset": 3171,
+          "previous": "\t\t} else if (!webhook(data)) {\n",
+          "insert": "\t\t} else if (queue === 'systemWebhookDeliver' ? !isSystemWebhookJob(data) : !webhook(data)) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/runtime.ts": {
+      "previousSha256": "9b272a9e59ac07761dd8eaf8072a5673326acbeab26625ad2a55ce058ccab1ec",
+      "currentSha256": "581ec8a386bea43cdb37b7a7f073dcb8388217ac37c66936dbe4c22e1b755a63",
+      "patches": [
+        {
+          "offset": 1514,
+          "previous": "\t\t\t\tif (name === 'deliver' || name === 'endedPollNotification' || name === 'userWebhookDeliver' || name === 'system') {\n",
+          "insert": "\t\t\t\tif (name === 'deliver' || name === 'endedPollNotification' || name === 'userWebhookDeliver' || name === 'systemWebhookDeliver' || name === 'system') {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/worker-logging.ts": {
+      "previousSha256": "e79c8153460e756fe9ac5d43ec0bcace39b91279364c01965d57fdb845d3cdf4",
+      "currentSha256": "87dc141412ebb993e2e13d478743cde3d2af2861304e6c8993757b850a414ce4",
+      "patches": [
+        {
+          "offset": 1590,
+          "previous": "\tif (queue !== 'deliver' && queue !== 'userWebhookDeliver') {\n",
+          "insert": "\tif (queue !== 'deliver' && queue !== 'userWebhookDeliver' && queue !== 'systemWebhookDeliver') {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/fixtures/system-webhook/refresh.mjs": {
+      "previousSha256": "d33d71734167a05848f3edd8bae8d06635a2302031170e02cda04a7c3831d33f",
+      "currentSha256": "6b13514697e22f5601042347cd2a3709ce95932fa20bfb5e2f79ecf883b1b992",
+      "patches": [
+        {
+          "offset": 1249,
+          "previous": "const endpoints = Object.fromEntries(['create', 'delete', 'list', 'show', 'update'].map(name => {\n",
+          "insert": "function endpoint(name) {\n"
+        },
+        {
+          "offset": 1466,
+          "previous": "\treturn [name, { meta: initializer(file, 'meta'), schema: initializer(file, 'paramDef'), handler: call.arguments[2].getText() }];\n}));\n",
+          "insert": "\treturn { meta: initializer(file, 'meta'), schema: initializer(file, 'paramDef'), handler: call.arguments[2].getText() };\n}\n\nconst endpoints = Object.fromEntries(['create', 'delete', 'list', 'show', 'update'].map(name => [name, endpoint(name)]));\n"
+        },
+        {
+          "offset": 2203,
+          "previous": "",
+          "insert": "\nconst testService = source('core/WebhookTestService');\nconst makeUser = find(testService, node => ts.isFunctionDeclaration(node) && node.name?.getText() === 'generateDummyUser').getText();\nconst delivery = {\n\tcommit, endpoint: endpoint('test'), types: fixture.types,\n\tenqueuer: methods('core/SystemWebhookService', ['enqueueSystemWebhook']).enqueueSystemWebhook,\n\tqueue: methods('core/QueueService', ['systemWebhookDeliver']).systemWebhookDeliver,\n\tprocessor: methods('queue/processors/SystemWebhookDeliverProcessorService', ['process']).process,\n\ttestService: methods('core/WebhookTestService', ['testSystemWebhook', 'generateAbuseReport', 'toPackedUserLite']),\n\tmakeUser, dummyUsers: ['dummyUser1', 'dummyUser2', 'dummyUser3'].map(name => initializer(testService, name)),\n\tpopulateEmojis: methods('core/CustomEmojiService', ['populateEmojis']).populateEmojis,\n};\n\nwriteFileSync(new URL('delivery-source.json', import.meta.url), JSON.stringify(delivery, null, '\\t') + '\\n');\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/system-webhook-source.ts": {
+      "previousSha256": "b0d0cecafca5960e398384a5b87875e1040e12ee2362bf8c20cf9789578d2d06",
+      "currentSha256": "f7d4657329111aad728310bea34f8bbe38cd39d991e7576b7afe54b9af9f674d",
+      "patches": [
+        {
+          "offset": 203,
+          "previous": "",
+          "insert": "import { UnrecoverableError } from 'bullmq';\nimport { OutboundStatusError } from '../../src/application/outbound-http.js';\n"
+        },
+        {
+          "offset": 500,
+          "previous": "",
+          "insert": "import type { JobsOptions } from 'bullmq';\nimport type { OutboundSend } from '../../src/application/outbound-http.js';\n"
+        },
+        {
+          "offset": 3708,
+          "previous": "",
+          "insert": "\nconst deliverySource = JSON.parse(readFileSync(new URL('../fixtures/system-webhook/delivery-source.json', import.meta.url), 'utf8')) as {\n\tcommit: string;\n\ttypes: string;\n\tendpoint: { meta: string; schema: string; handler: string };\n\tenqueuer: string;\n\tqueue: string;\n\tprocessor: string;\n\tpopulateEmojis: string;\n\ttestService: Record<string, string>;\n\tmakeUser: string;\n\tdummyUsers: string[];\n};\n\nexport interface SourceSystemWebhookJob {\n\tname: string;\n\tdata: { type: string; content: object; webhookId: string; to: string; secret: string; createdAt: number; eventId: string };\n\topts: JobsOptions;\n}\n\nexport function createPinnedSystemWebhookDelivery(hooks: readonly Pick<MiSystemWebhook, 'id' | 'isActive' | 'on' | 'url' | 'secret'>[], time: number, eventId: string) {\n\tconst DateAt = class extends Date {\n\t\tconstructor() {\n\t\t\tsuper(time);\n\t\t}\n\n\t\tstatic override now() {\n\t\t\treturn time;\n\t\t}\n\t};\n\tconst jobs: SourceSystemWebhookJob[] = [];\n\tconst queueService = {\n\t\tsystemWebhookDeliverQueue: { add(name: string, data: SourceSystemWebhookJob['data'], opts: JobsOptions) {\n\t\t\tjobs.push({ name, data, opts });\n\t\t\treturn Promise.resolve();\n\t\t} },\n\t\tsystemWebhookDeliver: compile(deliverySource.queue, { Date: DateAt, randomUUID: () => eventId }),\n\t};\n\tconst systemWebhookService = {\n\t\tfetchActiveSystemWebhooks: async () => hooks.filter(hook => hook.isActive),\n\t\tfetchSystemWebhooks: async ({ ids }: { ids: string[] }) => hooks.filter(hook => ids.includes(hook.id)),\n\t\tenqueueSystemWebhook: compile(deliverySource.enqueuer),\n\t};\n\tclass NoSuchWebhookError extends Error {}\n\tconst generateDummyUser = compile(deliverySource.makeUser, { oneDayMillis: 86400000, Date: DateAt });\n\tconst dummies = Object.fromEntries(deliverySource.dummyUsers.map((value, index) => [`dummyUser${index + 1}`, compile(value, { generateDummyUser, oneDayMillis: 86400000, Date: DateAt })]));\n\tconst webhookTestService = {\n\t\t...Object.fromEntries(Object.entries(deliverySource.testService).map(([name, value]) => [name, compile(value, { ...dummies, WebhookTestService: { NoSuchWebhookError } })])),\n\t\tqueueService, systemWebhookService,\n\t\tcustomEmojiService: { populateEmojis: compile(deliverySource.populateEmojis) },\n\t};\n\tconst meta = compile(deliverySource.endpoint.meta, { ms: (duration: string) => {\n\t\tif (duration !== '15min') {\n\t\t\tthrow new Error(`Unexpected limit duration ${duration}`);\n\t\t}\n\t\treturn 900000;\n\t} });\n\tconst validate = compileInput(compile(deliverySource.endpoint.schema, { systemWebhookEventTypes: compile(deliverySource.types) }));\n\tconst call = compile(`function () { return (${deliverySource.endpoint.handler}); }`, { ApiError: SourceApiError, WebhookTestService: { NoSuchWebhookError }, meta }).call({ webhookTestService });\n\treturn {\n\t\tjobs, meta,\n\t\tsourceCommit: deliverySource.commit,\n\t\ttest: async (input: object) => call(validate(structuredClone(input))),\n\t\tenqueue: async (type: string, content: object, excludes?: readonly string[]) => systemWebhookService.enqueueSystemWebhook.call({\n\t\t\t...systemWebhookService, queueService,\n\t\t}, type, content, { excludes }),\n\t\tprocess(job: SourceSystemWebhookJob['data'], ports: {\n\t\t\turl: string; send: OutboundSend; update(id: { id: string }, result: { latestSentAt: Date; latestStatus: number }): Promise<void>;\n\t\t}) {\n\t\t\tconst processor = compile(deliverySource.processor, { Date: DateAt, StatusError: OutboundStatusError, Bull: { UnrecoverableError } });\n\t\t\treturn processor.call({\n\t\t\t\tconfig: { url: ports.url, host: new URL(ports.url).host },\n\t\t\t\thttpRequestService: { send: ports.send },\n\t\t\t\tsystemWebhooksRepository: { update: ports.update },\n\t\t\t\tlogger: { debug() {}, error() {} },\n\t\t\t}, { data: job }) as Promise<string>;\n\t\t},\n\t};\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/business-job-runtime.test.ts": {
+      "previousSha256": "3f87ba3108abaefb54ec6dfdd0b2ddc8a3a407b5966fe131cb53e7b94fc5733b",
+      "currentSha256": "0f9560e48653311173941b0a8611def41b7bb79814b8f89586f6f445bb9ae48f",
+      "patches": [
+        {
+          "offset": 1853,
+          "previous": "test('producer-only readiness prepares five queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture(['system', 'postScheduledNote']);\n",
+          "insert": "test('producer-only readiness prepares six queues, creates no workers and releases its clients', async () => {\n\tconst f = fixture(['system', 'postScheduledNote', 'systemWebhookDeliver']);\n"
+        },
+        {
+          "offset": 2963,
+          "previous": "\tconst f = fixture(['system', 'postScheduledNote']);\n",
+          "insert": "\tconst f = fixture(['system', 'postScheduledNote', 'systemWebhookDeliver']);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/queue-handoff.test.ts": {
+      "previousSha256": "2faa056976da1b68a9a5d60b304c20cba3c98519b6a1ab2a2908f8778ee7de62",
+      "currentSha256": "24fb3264d879595f9dfdbca237b1b2dc2c0ee3c9e660d1031734b3afbb7a17f0",
+      "patches": [
+        {
+          "offset": 5514,
+          "previous": "test.each(QUEUE_NAMES.filter(name => !['deliver', 'endedPollNotification', 'userWebhookDeliver'].includes(name)))('%s refuses unfinished and failed work but retains completed-only history', async name => {\n",
+          "insert": "test.each(QUEUE_NAMES.filter(name => !['deliver', 'endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver'].includes(name)))('%s refuses unfinished and failed work but retains completed-only history', async name => {\n"
+        },
+        {
+          "offset": 8738,
+          "previous": "test('real old jobs for all seven missing handlers, including delayed drafts and relationships, remain blocked and intact', async () => {\n",
+          "insert": "test('real old jobs preserve six unsupported queues and the supported SystemWebhook snapshot', async () => {\n"
+        },
+        {
+          "offset": 9440,
+          "previous": "\t\texpect(report.queues.filter(queue => queue.blockers.some(blocker => blocker.code === 'UNSUPPORTED_QUEUE'))).toHaveLength(7);\n",
+          "insert": "\t\texpect(report.queues.filter(queue => queue.blockers.some(blocker => blocker.code === 'UNSUPPORTED_QUEUE'))).toHaveLength(6);\n\t\texpect(report.queues.find(queue => queue.queue === 'systemWebhookDeliver')).toMatchObject({ counts: { wait: 1 }, blockers: [] });\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/queue-handoff.test.ts": {
+      "previousSha256": "dd68389e0b72b648846c5a76aab06292735f96dcc0f9dfb69f1c2f278a67a3af",
+      "currentSha256": "ec75932a2952982bfab4b306b9196232387112eb5889c7b4ef86067418be61ee",
+      "patches": [
+        {
+          "offset": 462,
+          "previous": "import { MiMeta, MiNote, MiUserKeypair, MiUserProfile, MiWebhook } from 'backend-upstream/entities';\n",
+          "insert": "import { MiMeta, MiNote, MiSystemWebhook, MiUserKeypair, MiUserProfile, MiWebhook } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 1279,
+          "previous": "",
+          "insert": "import { createPinnedSystemWebhookDelivery } from '../helpers/system-webhook-source.js';\n"
+        },
+        {
+          "offset": 3042,
+          "previous": "\t\tres.writeHead(204).end();\n",
+          "insert": "\t\tconst firstSystemRetry = req.url === '/system-hook/retry' && requests.filter(request => request.path === req.url).length === 1;\n\t\tres.writeHead(firstSystemRetry ? 503 : 204).end();\n"
+        },
+        {
+          "offset": 15902,
+          "previous": "",
+          "insert": "\ntest('fixed SystemWebhook jobs cross stopped handoff and naturally retry after the worker restarts', async () => {\n\tconst config = value();\n\tconfig.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];\n\tconst file = await configuration(config);\n\tconst inspect = await control(config);\n\tconst queue = inspect.queue('systemWebhookDeliver');\n\tconst webhookId = seeded.codec.newId();\n\tconst hook = { id: webhookId, isActive: true, on: ['userCreated'] as ['userCreated'], url: origin + '/system-hook/retry', secret: 'old-secret' };\n\tconst now = Date.now();\n\tconst pinned = createPinnedSystemWebhookDelivery([hook], now, 'old-system-retry');\n\tconst rows = source.getRepository(MiSystemWebhook);\n\tlet worker: ReturnType<typeof launch> | undefined;\n\ttry {\n\t\tawait rows.insert({ ...hook, name: 'old system hook', isActive: false, url: origin + '/system-hook/current', secret: 'new-secret' });\n\t\tawait pinned.enqueue('userCreated', { id: 'old-user' });\n\t\tconst [original] = pinned.jobs;\n\t\tconst job = await queue.add(original.name, original.data, original.opts);\n\t\tconst oldBytes = await inspect.snapshot();\n\t\tconst oldCheck = cli(file.path);\n\t\texpect(await oldCheck.exit, oldCheck.output()).toBe(0);\n\t\texpect(await inspect.snapshot()).toEqual(oldBytes);\n\t\tworker = launch('built/entrypoints/worker.js', file.path);\n\t\tawait worker.ready;\n\t\tawait vi.waitFor(async () => {\n\t\t\texpect(await job.getState()).toBe('delayed');\n\t\t\texpect(await rows.findOneBy({ id: webhookId })).toMatchObject({ latestStatus: 503, latestSentAt: expect.any(Date) });\n\t\t}, { timeout: 8000 });\n\t\tconst delayed = (await queue.getJob(job.id!))!;\n\t\texpect(delayed).toMatchObject({ attemptsMade: 1, failedReason: '503 Service Unavailable', data: original.data });\n\t\texpect(delayed.delay).toBeGreaterThanOrEqual(60000);\n\t\texpect(delayed.delay).toBeLessThanOrEqual(72000);\n\t\tworker.child.kill('SIGTERM');\n\t\texpect((await worker.exit).code, worker.output()).toBe(0);\n\n\t\tconst second = createPinnedSystemWebhookDelivery([{ ...hook, url: origin + '/system-hook/waiting' }], now, 'old-system-waiting');\n\t\tawait second.enqueue('userCreated', { id: 'pending-user' });\n\t\tconst [waiting] = second.jobs;\n\t\tconst pending = await queue.add(waiting.name, waiting.data, waiting.opts);\n\t\tconst before = await inspect.snapshot();\n\t\tconst check = cli(file.path);\n\t\texpect(await check.exit, check.output()).toBe(1);\n\t\tconst { queues } = JSON.parse(check.output()) as { queues: { queue: string; blockers: unknown[] }[] };\n\t\texpect(queues.filter(entry => entry.blockers.length > 0).map(entry => entry.queue)).toEqual(['system']);\n\t\texpect(queues.find(entry => entry.queue === 'systemWebhookDeliver')).toMatchObject({ counts: { wait: 1, delayed: 1 }, blockers: [] });\n\t\texpect(await inspect.snapshot()).toEqual(before);\n\n\t\tworker = launch('built/entrypoints/worker.js', file.path);\n\t\tawait worker.ready;\n\t\tawait vi.waitFor(async () => expect(await pending.getState()).toBe('completed'), { timeout: 10000 });\n\t\tawait vi.waitFor(async () => expect(await job.getState()).toBe('completed'), { timeout: 78000, interval: 200 });\n\t\texpect(await queue.getJob(job.id!)).toMatchObject({\n\t\t\tname: original.name, data: original.data, attemptsMade: 2, returnvalue: 'Success',\n\t\t});\n\t\tawait vi.waitFor(async () => expect(await rows.findOneBy({ id: webhookId })).toMatchObject({ latestStatus: 204, isActive: false, secret: 'new-secret' }));\n\t\tconst deliveries = requests.filter(request => request.body.hookId === webhookId);\n\t\texpect(deliveries.map(request => request.path)).toEqual(['/system-hook/retry', '/system-hook/waiting', '/system-hook/retry']);\n\t\texpect(deliveries.map(request => request.headers['x-misskey-hook-secret'])).toEqual(['old-secret', 'old-secret', 'old-secret']);\n\t\texpect(deliveries[0].body).toEqual(deliveries[2].body);\n\t\texpect(deliveries[0].body).toEqual({\n\t\t\tserver: config.url, hookId: webhookId, eventId: 'old-system-retry', createdAt: now, type: 'userCreated', body: { id: 'old-user' },\n\t\t});\n\t\tworker.child.kill('SIGTERM');\n\t\texpect((await worker.exit).code, worker.output()).toBe(0);\n\t} finally {\n\t\tawait worker?.close();\n\t\tawait inspect.close();\n\t\tawait file.close();\n\t}\n}, 100000);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/processes/queue-runtime.test.ts": {
+      "previousSha256": "b7e74c69bdcf349154194e27004cd9726be11e8556c6275257989adcf5d2785f",
+      "currentSha256": "602d1d465b1b979dac6139c151d66c8ef9c0f7763965e6b7c59a747737d102f6",
+      "patches": [
+        {
+          "offset": 5099,
+          "previous": "\t['endedPollNotification', 'command'], ['deliver', 'command'], ['deliver', 'blocking'], ['userWebhookDeliver', 'blocking'],\n",
+          "insert": "\t['endedPollNotification', 'command'], ['deliver', 'command'], ['deliver', 'blocking'], ['userWebhookDeliver', 'blocking'], ['systemWebhookDeliver', 'blocking'],\n"
+        },
+        {
+          "offset": 10959,
+          "previous": "\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system']));\n",
+          "insert": "\t\texpect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system', 'systemWebhookDeliver']));\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "47bec761c6801ce1040c7e95603f30b8a7bf914f3c0f0733f7add3c6c7c86ebb",
+      "currentSha256": "e66c8c14cd082921574c2c780ebed0d023488626be65f323bcc1bbe40fd06db2",
+      "patches": [
+        {
+          "offset": 6355,
+          "previous": "",
+          "insert": "\t\t'/api/admin/system-webhook/test',\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/queue-workers.test.ts": {
+      "previousSha256": "8deec24c35c1d4490521f32230b26af30617b9dd3b224ff79d6192d2a4e9539c",
+      "currentSha256": "9e9c923050f69be412cb73b4f180df87ac985aa33ac8cb8877240cff58827379",
+      "patches": [
+        {
+          "offset": 3117,
+          "previous": "test('registers three defaults and seven named system handlers before starting and waits for readiness', async () => {\n",
+          "insert": "test('registers queue defaults and named system handlers before starting and waits for readiness', async () => {\n"
+        },
+        {
+          "offset": 3611,
+          "previous": "",
+          "insert": "\tconst defaults = ['endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver', 'deliver'];\n\tconst systemJobs = ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings'];\n"
+        },
+        {
+          "offset": 4018,
+          "previous": "\texpect(handlers.size).toBe(10);\n\tfor (const name of ['endedPollNotification', 'userWebhookDeliver', 'deliver']) {\n",
+          "insert": "\texpect(state.handle).toHaveBeenCalledTimes(defaults.length + systemJobs.length);\n\tfor (const name of defaults) {\n"
+        },
+        {
+          "offset": 4226,
+          "previous": "\tfor (const name of ['archiveAnnouncement', 'cleanRemoteNotes', 'clean', 'aggregateRetention', 'resyncCharts', 'cleanCharts', 'checkExpiredMutings']) {\n",
+          "insert": "\tfor (const name of systemJobs) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/handoff.test.ts": {
+      "previousSha256": "af457127a5ca59bef4cbf09c32f430597983ef532741626c4fe515c09d2ef151",
+      "currentSha256": "95a895e575e608eb6a028f022dfff400ab57ccc53c77e54d812a6d112836a23c",
+      "patches": [
+        {
+          "offset": 599,
+          "previous": "test.each(['system', 'postScheduledNote', 'inbox', 'db', 'relationship', 'objectStorage', 'systemWebhookDeliver'] as QueueName[])('%s has no business handler to adopt pending or failed jobs', queue => {\n",
+          "insert": "test.each(['system', 'postScheduledNote', 'inbox', 'db', 'relationship', 'objectStorage'] as QueueName[])('%s has no business handler to adopt pending or failed jobs', queue => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/job-queue/runtime.test.ts": {
+      "previousSha256": "8930a42eb5d079950f5b08914add78a779f8c535ef87802aa7b472f1b7bd270f",
+      "currentSha256": "bfc4c5ca3d9deefa2b0e2ce3e6a91442b1c5480d3e3c5c45c5e1942b2b61d8c4",
+      "patches": [
+        {
+          "offset": 3392,
+          "previous": "\texpect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system', 'postScheduledNote']);\n",
+          "insert": "\texpect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'systemWebhookDeliver', 'system', 'postScheduledNote']);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/worker-startup.test.ts": {
+      "previousSha256": "b994a59b99a4123e57c30b6b435ce3cf30ac0dbdd83d286821af1d6618a0fe4b",
+      "currentSha256": "c7b21340e19d08f7aca07e07e73fe227ba4f3666b466c72793b39de3d2930f01",
+      "patches": [
+        {
+          "offset": 6088,
+          "previous": "\tawait vi.waitFor(() => expect(state.workers).toHaveLength(4));\n",
+          "insert": "\tawait vi.waitFor(() => expect(state.workers).toHaveLength(5));\n"
+        },
+        {
+          "offset": 6202,
+          "previous": "\texpect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'userWebhookDeliver']);\n",
+          "insert": "\texpect(state.workers.map(w => w.name).sort()).toEqual(['deliver', 'endedPollNotification', 'system', 'systemWebhookDeliver', 'userWebhookDeliver']);\n"
+        },
+        {
+          "offset": 6527,
+          "previous": "\tawait vi.waitFor(() => expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(4));\n",
+          "insert": "\tawait vi.waitFor(() => expect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(5));\n"
+        },
+        {
+          "offset": 7669,
+          "previous": "\texpect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(4);\n",
+          "insert": "\texpect(state.events.filter(e => e.startsWith('close:'))).toHaveLength(5);\n"
+        }
+      ]
+    }
+  }
+}

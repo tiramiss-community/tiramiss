@@ -62,7 +62,7 @@ test('prepares producer queues, including scheduled notes, without creating work
 	const workers = vi.spyOn(BullMQQueueManager.prototype, 'createWorker');
 	const owner = createBusinessJobRuntime({ ...config, onError: () => {} });
 	await owner.runtime.ready(createBusinessJobDefinitions(config).queues, { timeout: config.connectTimeoutMs });
-	expect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system', 'postScheduledNote']);
+	expect(prepared).toEqual(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'systemWebhookDeliver', 'system', 'postScheduledNote']);
 	expect(workers).not.toHaveBeenCalled();
 	await owner.stop();
 });

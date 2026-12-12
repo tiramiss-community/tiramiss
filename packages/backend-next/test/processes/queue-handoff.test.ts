@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { MiMeta, MiNote, MiUserKeypair, MiUserProfile, MiWebhook } from 'backend-upstream/entities';
+import { MiMeta, MiNote, MiSystemWebhook, MiUserKeypair, MiUserProfile, MiWebhook } from 'backend-upstream/entities';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
@@ -22,6 +22,7 @@ import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { configuration, freePort, launch } from '../helpers/process.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import { createPinnedSystemWebhookDelivery } from '../helpers/system-webhook-source.js';
 import type { RuntimeConfig } from '../../src/config/types.js';
 
 const execute = promisify(execFile);
@@ -65,7 +66,8 @@ beforeAll(async () => {
 			raw += chunk;
 		}
 		requests.push({ path: req.url!, headers: req.headers, raw, body: JSON.parse(raw) });
-		res.writeHead(204).end();
+		const firstSystemRetry = req.url === '/system-hook/retry' && requests.filter(request => request.path === req.url).length === 1;
+		res.writeHead(firstSystemRetry ? 503 : 204).end();
 	});
 	server.listen(0, '127.0.0.1');
 	await once(server, 'listening');
@@ -261,3 +263,73 @@ test('disconnecting an in-flight CLI inspection fails once and releases its name
 		check?.child.kill('SIGKILL'); await inspect.close(); await file.close(); 
 	}
 });
+
+test('fixed SystemWebhook jobs cross stopped handoff and naturally retry after the worker restarts', async () => {
+	const config = value();
+	config.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];
+	const file = await configuration(config);
+	const inspect = await control(config);
+	const queue = inspect.queue('systemWebhookDeliver');
+	const webhookId = seeded.codec.newId();
+	const hook = { id: webhookId, isActive: true, on: ['userCreated'] as ['userCreated'], url: origin + '/system-hook/retry', secret: 'old-secret' };
+	const now = Date.now();
+	const pinned = createPinnedSystemWebhookDelivery([hook], now, 'old-system-retry');
+	const rows = source.getRepository(MiSystemWebhook);
+	let worker: ReturnType<typeof launch> | undefined;
+	try {
+		await rows.insert({ ...hook, name: 'old system hook', isActive: false, url: origin + '/system-hook/current', secret: 'new-secret' });
+		await pinned.enqueue('userCreated', { id: 'old-user' });
+		const [original] = pinned.jobs;
+		const job = await queue.add(original.name, original.data, original.opts);
+		const oldBytes = await inspect.snapshot();
+		const oldCheck = cli(file.path);
+		expect(await oldCheck.exit, oldCheck.output()).toBe(0);
+		expect(await inspect.snapshot()).toEqual(oldBytes);
+		worker = launch('built/entrypoints/worker.js', file.path);
+		await worker.ready;
+		await vi.waitFor(async () => {
+			expect(await job.getState()).toBe('delayed');
+			expect(await rows.findOneBy({ id: webhookId })).toMatchObject({ latestStatus: 503, latestSentAt: expect.any(Date) });
+		}, { timeout: 8000 });
+		const delayed = (await queue.getJob(job.id!))!;
+		expect(delayed).toMatchObject({ attemptsMade: 1, failedReason: '503 Service Unavailable', data: original.data });
+		expect(delayed.delay).toBeGreaterThanOrEqual(60000);
+		expect(delayed.delay).toBeLessThanOrEqual(72000);
+		worker.child.kill('SIGTERM');
+		expect((await worker.exit).code, worker.output()).toBe(0);
+
+		const second = createPinnedSystemWebhookDelivery([{ ...hook, url: origin + '/system-hook/waiting' }], now, 'old-system-waiting');
+		await second.enqueue('userCreated', { id: 'pending-user' });
+		const [waiting] = second.jobs;
+		const pending = await queue.add(waiting.name, waiting.data, waiting.opts);
+		const before = await inspect.snapshot();
+		const check = cli(file.path);
+		expect(await check.exit, check.output()).toBe(1);
+		const { queues } = JSON.parse(check.output()) as { queues: { queue: string; blockers: unknown[] }[] };
+		expect(queues.filter(entry => entry.blockers.length > 0).map(entry => entry.queue)).toEqual(['system']);
+		expect(queues.find(entry => entry.queue === 'systemWebhookDeliver')).toMatchObject({ counts: { wait: 1, delayed: 1 }, blockers: [] });
+		expect(await inspect.snapshot()).toEqual(before);
+
+		worker = launch('built/entrypoints/worker.js', file.path);
+		await worker.ready;
+		await vi.waitFor(async () => expect(await pending.getState()).toBe('completed'), { timeout: 10000 });
+		await vi.waitFor(async () => expect(await job.getState()).toBe('completed'), { timeout: 78000, interval: 200 });
+		expect(await queue.getJob(job.id!)).toMatchObject({
+			name: original.name, data: original.data, attemptsMade: 2, returnvalue: 'Success',
+		});
+		await vi.waitFor(async () => expect(await rows.findOneBy({ id: webhookId })).toMatchObject({ latestStatus: 204, isActive: false, secret: 'new-secret' }));
+		const deliveries = requests.filter(request => request.body.hookId === webhookId);
+		expect(deliveries.map(request => request.path)).toEqual(['/system-hook/retry', '/system-hook/waiting', '/system-hook/retry']);
+		expect(deliveries.map(request => request.headers['x-misskey-hook-secret'])).toEqual(['old-secret', 'old-secret', 'old-secret']);
+		expect(deliveries[0].body).toEqual(deliveries[2].body);
+		expect(deliveries[0].body).toEqual({
+			server: config.url, hookId: webhookId, eventId: 'old-system-retry', createdAt: now, type: 'userCreated', body: { id: 'old-user' },
+		});
+		worker.child.kill('SIGTERM');
+		expect((await worker.exit).code, worker.output()).toBe(0);
+	} finally {
+		await worker?.close();
+		await inspect.close();
+		await file.close();
+	}
+}, 100000);

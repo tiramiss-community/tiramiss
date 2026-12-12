@@ -136,3 +136,6 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 		},
 	};
 }
+
+export { createSystemWebhookDelivery, createSystemWebhookTest, NoSuchSystemWebhookForTest, systemWebhookEventTypes } from './delivery.js';
+export type { SystemWebhookEvent, SystemWebhookEventType, SystemWebhookTarget } from './delivery.js';

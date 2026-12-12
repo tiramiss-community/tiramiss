@@ -103,7 +103,7 @@ test.each(['http', 'worker'])('%s fails before ready when the business queue Red
 });
 
 test.each([
-	['endedPollNotification', 'command'], ['deliver', 'command'], ['deliver', 'blocking'], ['userWebhookDeliver', 'blocking'],
+	['endedPollNotification', 'command'], ['deliver', 'command'], ['deliver', 'blocking'], ['userWebhookDeliver', 'blocking'], ['systemWebhookDeliver', 'blocking'],
 ] as const)('%s %s connection loss stops Supervisor siblings once without restart', async (queue, connection) => {
 	const f = await fixture();
 	const supervisor = launch('test/fixtures/queue-runtime-failure.mjs', f.file.path, { QUEUE_RUNTIME_SUPERVISOR: '1' });
@@ -214,7 +214,7 @@ test.each(['deliver', 'all'])('rejected %s worker cleanup still closes all real 
 		await child.ready;
 		child.child.kill('SIGTERM');
 		expect((await bounded(child.exit)).code, child.output()).toBe(1);
-		expect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system']));
+		expect(new Set(child.messages.filter((m: any) => m.type === 'fixture-worker-closed').map((m: any) => m.queue))).toEqual(new Set(['endedPollNotification', 'deliver', 'userWebhookDeliver', 'system', 'systemWebhookDeliver']));
 		expect(child.output()).toContain('shutdown.failed');
 		expect((await clients(f.control)).some(line => line.includes(f.config.redisForJobQueue.prefix))).toBe(false);
 		await vi.waitFor(async () => {

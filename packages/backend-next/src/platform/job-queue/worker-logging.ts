@@ -53,7 +53,7 @@ function deliveryFields(queue: string, job: Job) {
 
 export function observeDeliveryWorker(queue: string, worker: Worker, logger: Logger): void {
 	// Upstream deliberately has no event listeners for endedPollNotification.
-	if (queue !== 'deliver' && queue !== 'userWebhookDeliver') {
+	if (queue !== 'deliver' && queue !== 'userWebhookDeliver' && queue !== 'systemWebhookDeliver') {
 		return;
 	}
 	worker

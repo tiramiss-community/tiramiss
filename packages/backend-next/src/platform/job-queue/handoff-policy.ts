@@ -5,6 +5,7 @@
 import { Job } from 'bullmq';
 import { parseDeliverJob } from './deliver.js';
 import { parsePollEndedJob } from './ended-poll-notification.js';
+import { isSystemWebhookJob } from './system-webhook.js';
 import { FOLLOW_WEBHOOK_EVENTS, NOTE_WEBHOOK_EVENTS } from './user-webhook.js';
 import type { QueueName } from '../../modules/queue/public.js';
 
@@ -57,7 +58,7 @@ export function classifyHandoffJob(queue: QueueName, state: HandoffState, raw: R
 	if (state === 'completed') {
 		return null;
 	}
-	if (!['deliver', 'endedPollNotification', 'userWebhookDeliver'].includes(queue)) {
+	if (!['deliver', 'endedPollNotification', 'userWebhookDeliver', 'systemWebhookDeliver'].includes(queue)) {
 		return 'UNSUPPORTED_QUEUE';
 	}
 	try {
@@ -74,7 +75,7 @@ export function classifyHandoffJob(queue: QueueName, state: HandoffState, raw: R
 			parseDeliverJob(data);
 		} else if (queue === 'endedPollNotification') {
 			parsePollEndedJob(data);
-		} else if (!webhook(data)) {
+		} else if (queue === 'systemWebhookDeliver' ? !isSystemWebhookJob(data) : !webhook(data)) {
 			return 'INVALID_PAYLOAD';
 		}
 	} catch {

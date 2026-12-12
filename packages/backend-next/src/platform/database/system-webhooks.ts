@@ -6,17 +6,11 @@
 import { MiSystemWebhook } from 'backend-upstream/entities';
 import { createTransactionRunner } from './transaction-runner.js';
 import { readFromPrimary } from './primary-read.js';
+import { systemWebhookEventTypes } from '../../modules/system-webhook/public.js';
 import type { DataSource } from 'typeorm';
 import type { SystemWebhookFilter, SystemWebhookWrites } from '../../modules/system-webhook/public.js';
 
 type SystemWebhookEventType = MiSystemWebhook['on'][number];
-const systemWebhookEventTypes = Object.keys({
-	abuseReport: true,
-	abuseReportResolved: true,
-	userCreated: true,
-	inactiveModeratorsWarning: true,
-	inactiveModeratorsInvitationOnlyChanged: true,
-} satisfies Record<SystemWebhookEventType, true>) as SystemWebhookEventType[];
 
 export function createSystemWebhookStore(source: DataSource) {
 	return {
@@ -31,6 +25,9 @@ export function createSystemWebhookStore(source: DataSource) {
 				query.andWhere(':on <@ webhook.on', { on: filter.on });
 			}
 			return query.getMany();
+		},
+		async updateResult(id: string, latestSentAt: Date, latestStatus: number): Promise<void> {
+			await source.getRepository(MiSystemWebhook).update({ id }, { latestSentAt, latestStatus });
 		},
 		readActive: () => readFromPrimary(source, manager => manager.getRepository(MiSystemWebhook).findBy({ isActive: true })),
 		writes: createTransactionRunner<SystemWebhookWrites<SystemWebhookEventType>>(source, (manager, { assertActive }) => {

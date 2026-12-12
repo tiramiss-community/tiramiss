@@ -15,6 +15,7 @@ import { baseQueueOptions, baseWorkerOptions } from './connection.js';
 import { DELIVER, deliverJobs, deliverWorkerOptions, httpRelatedBackoff } from './deliver.js';
 import { ENDED_POLL_NOTIFICATION, pollEndedJobOptions } from './ended-poll-notification.js';
 import { USER_WEBHOOK_DELIVER, userWebhookJob } from './user-webhook.js';
+import { SYSTEM_WEBHOOK_DELIVER, systemWebhookJob } from './system-webhook.js';
 import { POST_SCHEDULED_NOTE, createScheduledNoteProducer } from './scheduled-note.js';
 import { SYSTEM, ARCHIVE_ANNOUNCEMENT, announcementArchiveJob } from './announcement-archive.js';
 import type { CleanRemoteNotesResult } from '../../modules/maintenance/public.js';
@@ -25,9 +26,11 @@ import type { RedisConfig } from '../../config/types.js';
 import type { DeliverJob, DeliverBatch, DeliverOne } from '../../modules/federation/public.js';
 import type { PollEndedJob } from './ended-poll-notification.js';
 import type { StoredUserWebhookJob, UserWebhookEvent, UserWebhookTarget } from './user-webhook.js';
+import type { SystemWebhookEvent, SystemWebhookTarget } from '../../modules/system-webhook/public.js';
+import type { StoredSystemWebhookJob } from './system-webhook.js';
 import type { OwnedBusinessJobRuntime } from './runtime.js';
 
-export type BusinessQueueName = 'endedPollNotification' | 'deliver' | 'userWebhookDeliver' | 'system';
+export type BusinessQueueName = 'endedPollNotification' | 'deliver' | 'userWebhookDeliver' | 'systemWebhookDeliver' | 'system';
 export interface BusinessJobConfig {
 	redis: RedisConfig;
 	connectTimeoutMs: number;
@@ -48,6 +51,7 @@ export interface BusinessJobDefinitions {
 	readonly pollEnded: JobDefinition<PollEndedJob, void>;
 	readonly deliver: JobDefinition<DeliverJob, string>;
 	readonly userWebhook: JobDefinition<StoredUserWebhookJob, string>;
+	readonly systemWebhook: JobDefinition<StoredSystemWebhookJob, string>;
 }
 export interface BusinessJobProducers {
 	readonly scheduledNotes: ReturnType<typeof createScheduledNoteProducer>;
@@ -56,6 +60,7 @@ export interface BusinessJobProducers {
 	schedulePollEnded(input: { noteId: string; delayMs: number }): Promise<void>;
 	deliverMany(batch: DeliverBatch): Promise<void>;
 	deliverOne(input: DeliverOne): Promise<void>;
+	enqueueSystemWebhook(hook: SystemWebhookTarget, event: SystemWebhookEvent, attempts?: number): Promise<void>;
 	enqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;
 }
 
@@ -76,6 +81,13 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 			concurrency: 64, limiter: { max: 64, duration: 1000 }, settings: { backoffStrategy: attempts => httpRelatedBackoff(attempts) },
 		},
 	}).build();
+	const systemWebhook = defineQueueForBullMQ(SYSTEM_WEBHOOK_DELIVER, {
+		queueOptions: baseQueueOptions(redis, SYSTEM_WEBHOOK_DELIVER, connectTimeoutMs),
+		workerOptions: {
+			...baseWorkerOptions(redis, SYSTEM_WEBHOOK_DELIVER, connectTimeoutMs), autorun: false,
+			concurrency: 16, limiter: { max: 16, duration: 1000 }, settings: { backoffStrategy: attempts => httpRelatedBackoff(attempts) },
+		},
+	}).build();
 	const system = defineQueueForBullMQ(SYSTEM, {
 		queueOptions: baseQueueOptions(redis, SYSTEM, connectTimeoutMs),
 		workerOptions: { ...baseWorkerOptions(redis, SYSTEM, connectTimeoutMs), autorun: false },
@@ -84,7 +96,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 		queueOptions: baseQueueOptions(redis, POST_SCHEDULED_NOTE, connectTimeoutMs),
 	}).build();
 	return {
-		queues: [poll, deliver, webhook, system, scheduledNoteQueue],
+		queues: [poll, deliver, webhook, systemWebhook, system, scheduledNoteQueue],
 		scheduledNoteQueue,
 		aggregateRetention: defineJob<Record<string, unknown>, void>(AGGREGATE_RETENTION, { queue: system }),
 		checkExpiredMutings: defineJob<Record<string, unknown>, void>(CHECK_EXPIRED_MUTINGS, { queue: system }),
@@ -95,6 +107,7 @@ export function createBusinessJobDefinitions(config: BusinessJobConfig): Busines
 		announcementArchive: defineJob<AnnouncementArchiveJob, void>(ARCHIVE_ANNOUNCEMENT, { queue: system }),
 		pollEnded: defineJob<PollEndedJob, void>(ENDED_POLL_NOTIFICATION, { queue: poll }),
 		deliver: defineJob<DeliverJob, string>(DELIVER, { queue: deliver }),
+		systemWebhook: defineJob<StoredSystemWebhookJob, string>(SYSTEM_WEBHOOK_DELIVER, { queue: systemWebhook }),
 		userWebhook: defineJob<StoredUserWebhookJob, string>(USER_WEBHOOK_DELIVER, { queue: webhook }),
 	};
 }
@@ -137,6 +150,11 @@ export function createBusinessJobProducers(owner: OwnedBusinessJobRuntime, defin
 			}
 			const [job] = deliverJobs({ user: { id: input.user.id }, activity: input.activity, inboxes: new Map([[input.to, input.isSharedInbox]]) }, config);
 			await owner.runtime.enqueue(definitions.deliver, job.data, { ...job.opts, jobName: job.name });
+		},
+		async enqueueSystemWebhook(hook, event, attempts) {
+			owner.assertOpen();
+			const { name, data, opts } = systemWebhookJob(hook, event, Date.now(), randomUUID(), attempts);
+			await owner.runtime.enqueue(definitions.systemWebhook, data, { ...opts, jobName: name });
 		},
 		async enqueueWebhook(hook, event) {
 			owner.assertOpen();

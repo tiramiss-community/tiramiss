@@ -22,4 +22,4 @@ pnpm --filter backend-next test test/package-imports.test.ts test/unit/system-we
 pnpm --filter backend-next test:integration test/integration/system-webhook-admin.test.ts test/integration/migrations.test.ts
 ```
 
-結合試験では通常の HTTP 入口・専用 PostgreSQL・Redis 購読を使う。本家比較では抽出した literal コールバック、サービス、packer を同じスキーマの PostgreSQL に接続し、ID・更新時刻と外部通知先を束縛する。本家サーバー全体の起動や認証基盤は比較対象外。認可・HTTP ステータスは新実装の通常入口で検証する。配送 handler・テスト送信・業務 producer は [#353](https://github.com/tiramiss-community/tiramiss/issues/353) と [#453](https://github.com/tiramiss-community/tiramiss/issues/453) で追跡する。
+結合試験では通常の HTTP 入口・専用 PostgreSQL・Redis 購読を使う。本家比較では抽出した literal コールバック、サービス、packer を同じスキーマの PostgreSQL に接続し、ID・更新時刻と外部通知先を束縛する。本家サーバー全体の起動や認証基盤は比較対象外。認可・HTTP ステータスは新実装の通常入口で検証する。通常配送とテスト送信は [#353 の比較資料](delivery.md)、業務入口からの配送比較は [#453](https://github.com/tiramiss-community/tiramiss/issues/453) を参照。
