@@ -27,6 +27,7 @@ import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
 import { createAnnouncementsHttp } from './announcements-http.js';
+import { createPinnedUsersHttp } from './pinned-users-http.js';
 import { createPublicStatusHttp } from './public-status-http.js';
 import { createPublicEmojisHttp } from './public-emojis-http.js';
 import { createUserRelationHttp } from './user-relation-http.js';
@@ -99,6 +100,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const gallery = createGalleryHttp(resources, config);
 	const galleryLists = createGalleryListsHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
+	const pinnedUsers = createPinnedUsersHttp(resources, config);
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
 	const systemWebhookAdmin = createSystemWebhookAdminHttp(resources, config);
@@ -141,6 +143,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNoteTranslateHttp(resources, config))
 		.route('/', createHashtagCatalogHttp(resources))
 		.route('/', announcements.app)
+		.route('/', pinnedUsers.app)
 		.route('/', createUserRelationHttp(resources))
 		.route('/', createChannelMuteHttp(resources))
 		.route('/', createChannelMuteListHttp(resources, config))
@@ -194,6 +197,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => reversi.idle(),
 		() => pages.idle(),
 		() => announcements.idle(),
+		() => pinnedUsers.idle(),
 		() => systemWebhookAdmin.idle(),
 		() => avatarDecorationAdmin.idle(),
 		adminEmojis.idle,
