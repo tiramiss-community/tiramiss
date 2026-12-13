@@ -2132,6 +2132,74 @@
       "evidenceRevision": "07f2c06efddf6abe4b7ef9415fd613d3b88b900b",
       "note": "#504 accepted create/delete/list and effective expiry/null query, channel cache refresh/invalidation, expiry storage/cache failures and rerun, and ordinary homeTimeline WebSocket reflection are verified across PR #715 and the new list/expiry-flow tests. Actual expiry worker/scheduler is already merged in PR #724 (#513 CLOSED). Source-method comparisons use explicit collaborators; not full upstream HTTP/Nest, all Drive URL conversion or replica-lag measurement. Channel follow/lists/timeline-featured remain #503/#505/#506; #187/#114 remain incomplete. See docs/superpowers/compatibility/channel-mute-list/README.md for the combined accepted-contract proof."
     },
+    "api:federation/instances": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/instance-read.ts",
+        "packages/backend-next/src/platform/database/instance-read.ts",
+        "packages/backend-next/src/composition/instance-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/helpers/instance-read-source.ts",
+        "packages/backend-next/test/integration/instance-read.test.ts",
+        "docs/superpowers/compatibility/instance-read/observations.json",
+        "docs/superpowers/compatibility/instance-read/README.md"
+      ],
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
+      "note": "#361 Instance 限定。14 sort・7 filter、host LIKE、limit・offset、匿名と実トークンの公開応答。同率グループ内だけを正規化して順位を比較。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
+    },
+    "api:federation/show-instance": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/instance-read.ts",
+        "packages/backend-next/src/platform/database/instance-read.ts",
+        "packages/backend-next/src/composition/instance-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/helpers/instance-read-source.ts",
+        "packages/backend-next/test/integration/instance-read.test.ts",
+        "docs/superpowers/compatibility/instance-read/observations.json",
+        "docs/superpowers/compatibility/instance-read/README.md"
+      ],
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
+      "note": "#361 Instance 限定。toPuny lookup、欠損、入力検証、閲覧者別の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
+    },
+    "api:federation/stats": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/instance-read.ts",
+        "packages/backend-next/src/platform/database/instance-read.ts",
+        "packages/backend-next/src/composition/instance-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/helpers/instance-read-source.ts",
+        "packages/backend-next/test/integration/instance-read.test.ts",
+        "docs/superpowers/compatibility/instance-read/observations.json",
+        "docs/superpowers/compatibility/instance-read/README.md"
+      ],
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
+      "note": "#361 Instance 限定。上下の関連上位と保存済み Following の remote 件数差、負値からの clamp。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
+    },
+    "http:packages/backend/src/server/api/ApiServerService.ts:146": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/federation/instance-read.ts",
+        "packages/backend-next/src/platform/database/instance-read.ts",
+        "packages/backend-next/src/composition/instance-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/helpers/instance-read-source.ts",
+        "packages/backend-next/test/integration/instance-read.test.ts",
+        "docs/superpowers/compatibility/instance-read/observations.json",
+        "docs/superpowers/compatibility/instance-read/README.md"
+      ],
+      "evidenceRevision": "300991c067d34d58bd122bf0d72156eef0265e54",
+      "note": "#361 Instance 限定。保存済み停止状態のみの peers 一覧、Instance の保存不変、DB 読取失敗時の private cache header。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。"
+    },
     "http:packages/backend/src/server/api/ApiServerService.ts:179": {
       "status": "partial",
       "implementation": [

@@ -57,6 +57,7 @@ import { createDriveFilesHttp } from './drive-files-http.js';
 import { createDriveFoldersHttp } from './drive-folders-http.js';
 import { registerHttpAppWork } from './http-app-work.js';
 import { createInstanceAdminHttp } from './instance-admin-http.js';
+import { createInstanceReadHttp } from './instance-read-http.js';
 import { createUrlPreviewHttp } from './url-preview-http.js';
 import { createPublicDocumentsHttp } from './public-documents-http.js';
 import { createEmojiImagesHttp } from './emoji-images-http.js';
@@ -149,6 +150,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createUserFeedsHttp(resources, config))
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
+		.route('/', createInstanceReadHttp(resources, config))
 		.route('/', createAdminStatsHttp(resources, config))
 		.route('/', createUrlPreviewHttp(resources))
 		.route('/', createWebfingerHttp(resources, config))

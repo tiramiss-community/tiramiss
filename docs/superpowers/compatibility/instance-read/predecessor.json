@@ -1,0 +1,155 @@
+{
+  "baseline": "69e77a8fa39effb20274ce29b680841fa4ad3f6d",
+  "files": {
+    "docs/backend-next/instance-read-361-readiness.md": {
+      "previousSha256": "bc7f8e9ed7660de39fe5d3812996f8ec2ab6a1a7f9368b26d75e94c711d57b1a",
+      "currentSha256": "7c06c22eb7bd8d919feec0cfe544fd2c99c1454f34e410497732d94612b94408",
+      "patches": [
+        {
+          "offset": 48,
+          "previous": "",
+          "insert": "\n2026-12-13 の実装で Instance の4入口と pack を接続した。残る3入口と先行依存は下記のとおり。[固定本家・実 HTTP/PG 比較](../superpowers/compatibility/instance-read/README.md)\n"
+        },
+        {
+          "offset": 893,
+          "previous": "これは作業選定の訂正であり、APIの実装・互換性検証・Issueの閉鎖ではない。調査時の実装基準は PR #590 の merge `fa57cedcd7923e02144eedc4fbec50bbda8b333d`。`backlog.json` の元の棚卸し・provenance・counts・parents・nativeDependencies は履歴として保持し、末尾の `currentCorrections` を現在の選定へ重ねる。GitHub本文・Relationshipsはこの変更では更新していない。\n",
+          "insert": "2026-11-15 に作業選定を訂正した際の実装基準は PR #590 の merge `fa57cedcd7923e02144eedc4fbec50bbda8b333d`。`backlog.json` の元の棚卸し・provenance・counts・parents・nativeDependencies は履歴として保持し、末尾の `currentCorrections` を現在の選定へ重ねる。GitHub本文・Relationshipsはこの変更では更新していない。\n"
+        },
+        {
+          "offset": 3791,
+          "previous": "4つのInstanceだけの入口と純粋packは独立して準備・実装できる。しかし、それだけでは現在の #361 の全対象を閉じられない。今回、新Issueへの分割や部分実装の登録は行わない。\n",
+          "insert": "2026-11-15 の調査では Instance の4入口と pack を先行実装できると判断した。この時点では先行条件のみを訂正した。2026-12-13 に4入口と pack を実装し、残り3入口の実装・比較後に #361 を閉じる。\n"
+        }
+      ]
+    },
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "8d36cd17c42ebe752758bc360a31a3b5b626bab03857239c3f072d685399c190",
+      "currentSha256": "01760c4509e5e6cf888ec7f39f4ee1da26f222962b76e2352f0817e1a31445cd",
+      "patches": [
+        {
+          "offset": 3912,
+          "previous": "",
+          "insert": "| [UF-042](packages/backend/src/server/api/endpoints/federation/instances.md) | `server/api/endpoints/federation/instances.ts` | pubSub の順序で followingCount が上書きされる | 引き継いだ（#361） | 未報告 |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "6692112c06bc8038d0f681abfeae617b913f98613d23886d5e0a1694e34f513d",
+      "currentSha256": "5d81b2beecf9c342784bd90d12faf0d71dc975aa01991af18a1a5543a6620550",
+      "patches": [
+        {
+          "offset": 319562,
+          "previous": "    {\"id\": \"packer:InstanceEntityService\", \"kind\": \"packer\", \"name\": \"InstanceEntityService\", \"source\": \"packages/backend/src/core/entities/InstanceEntityService.ts\", \"line\": 1, \"domain\": \"federation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"packer:InstanceEntityService\", \"kind\": \"packer\", \"name\": \"InstanceEntityService\", \"source\": \"packages/backend/src/core/entities/InstanceEntityService.ts\", \"line\": 1, \"domain\": \"federation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/federation/instance-read.ts\"], \"verification\": [\"packages/backend-next/test/helpers/instance-read-source.ts\", \"packages/backend-next/test/integration/instance-read.test.ts\", \"docs/superpowers/compatibility/instance-read/observations.json\", \"docs/superpowers/compatibility/instance-read/README.md\"], \"evidenceRevision\": \"300991c067d34d58bd122bf0d72156eef0265e54\", \"note\": \"#361 Instance 限定。停止・host 規則と日時、moderator 限定の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "fc04dc9225b969652e522d6d0d6ebcd6a19066bd53e10b34d3d24fe24e79cd3d",
+      "currentSha256": "282dd216e16d7890baec827894954772bb78dd3b3cc01ed470a711e3ed058b2c",
+      "patches": [
+        {
+          "offset": 242169,
+          "previous": "    {\"id\":\"api:federation/instances\",\"name\":\"federation/instances\",\"source\":\"packages/backend/src/server/api/endpoints/federation/instances.ts\",\"line\":1,\"registryLine\":204,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:federation/show-instance\",\"name\":\"federation/show-instance\",\"source\":\"packages/backend/src/server/api/endpoints/federation/show-instance.ts\",\"line\":1,\"registryLine\":205,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:federation/stats\",\"name\":\"federation/stats\",\"source\":\"packages/backend/src/server/api/endpoints/federation/stats.ts\",\"line\":1,\"registryLine\":206,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:federation/instances\",\"name\":\"federation/instances\",\"source\":\"packages/backend/src/server/api/endpoints/federation/instances.ts\",\"line\":1,\"registryLine\":204,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/federation/instance-read.ts\",\"packages/backend-next/src/platform/database/instance-read.ts\",\"packages/backend-next/src/composition/instance-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/helpers/instance-read-source.ts\",\"packages/backend-next/test/integration/instance-read.test.ts\",\"docs/superpowers/compatibility/instance-read/observations.json\",\"docs/superpowers/compatibility/instance-read/README.md\"],\"evidenceRevision\":\"300991c067d34d58bd122bf0d72156eef0265e54\",\"note\":\"#361 Instance 限定。14 sort・7 filter、host LIKE、limit・offset、匿名と実トークンの公開応答。同率グループ内だけを正規化して順位を比較。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n    {\"id\":\"api:federation/show-instance\",\"name\":\"federation/show-instance\",\"source\":\"packages/backend/src/server/api/endpoints/federation/show-instance.ts\",\"line\":1,\"registryLine\":205,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/federation/instance-read.ts\",\"packages/backend-next/src/platform/database/instance-read.ts\",\"packages/backend-next/src/composition/instance-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/helpers/instance-read-source.ts\",\"packages/backend-next/test/integration/instance-read.test.ts\",\"docs/superpowers/compatibility/instance-read/observations.json\",\"docs/superpowers/compatibility/instance-read/README.md\"],\"evidenceRevision\":\"300991c067d34d58bd122bf0d72156eef0265e54\",\"note\":\"#361 Instance 限定。toPuny lookup、欠損、入力検証、閲覧者別の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n    {\"id\":\"api:federation/stats\",\"name\":\"federation/stats\",\"source\":\"packages/backend/src/server/api/endpoints/federation/stats.ts\",\"line\":1,\"registryLine\":206,\"kind\":\"api\",\"domain\":\"federation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/federation/instance-read.ts\",\"packages/backend-next/src/platform/database/instance-read.ts\",\"packages/backend-next/src/composition/instance-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/helpers/instance-read-source.ts\",\"packages/backend-next/test/integration/instance-read.test.ts\",\"docs/superpowers/compatibility/instance-read/observations.json\",\"docs/superpowers/compatibility/instance-read/README.md\"],\"evidenceRevision\":\"300991c067d34d58bd122bf0d72156eef0265e54\",\"note\":\"#361 Instance 限定。上下の関連上位と保存済み Following の remote 件数差、負値からの clamp。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n"
+        },
+        {
+          "offset": 654169,
+          "previous": "    {\"id\":\"http:packages/backend/src/server/api/ApiServerService.ts:146\",\"name\":\"GET /api/v1/instance/peers\",\"method\":\"GET\",\"path\":\"/v1/instance/peers\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/api/ApiServerService.ts\",\"line\":146,\"mount\":\"/api\",\"kind\":\"http\",\"domain\":\"federation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"http:packages/backend/src/server/api/ApiServerService.ts:146\",\"name\":\"GET /api/v1/instance/peers\",\"method\":\"GET\",\"path\":\"/v1/instance/peers\",\"dynamic\":false,\"scope\":\"createServer\",\"constraints\":\"\",\"source\":\"packages/backend/src/server/api/ApiServerService.ts\",\"line\":146,\"mount\":\"/api\",\"kind\":\"http\",\"domain\":\"federation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/federation/instance-read.ts\",\"packages/backend-next/src/platform/database/instance-read.ts\",\"packages/backend-next/src/composition/instance-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/helpers/instance-read-source.ts\",\"packages/backend-next/test/integration/instance-read.test.ts\",\"docs/superpowers/compatibility/instance-read/observations.json\",\"docs/superpowers/compatibility/instance-read/README.md\"],\"evidenceRevision\":\"300991c067d34d58bd122bf0d72156eef0265e54\",\"note\":\"#361 Instance 限定。保存済み停止状態のみの peers 一覧、Instance の保存不変、DB 読取失敗時の private cache header。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n"
+        },
+        {
+          "offset": 888963,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:InstanceEntityService\",\"kind\":\"packer\",\"name\":\"InstanceEntityService\",\"source\":\"packages/backend/src/core/entities/InstanceEntityService.ts\",\"line\":1,\"domain\":\"federation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"packer:InstanceEntityService\",\"kind\":\"packer\",\"name\":\"InstanceEntityService\",\"source\":\"packages/backend/src/core/entities/InstanceEntityService.ts\",\"line\":1,\"domain\":\"federation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/federation/instance-read.ts\"],\"verification\":[\"packages/backend-next/test/helpers/instance-read-source.ts\",\"packages/backend-next/test/integration/instance-read.test.ts\",\"docs/superpowers/compatibility/instance-read/observations.json\",\"docs/superpowers/compatibility/instance-read/README.md\"],\"evidenceRevision\":\"300991c067d34d58bd122bf0d72156eef0265e54\",\"note\":\"#361 Instance 限定。停止・host 規則と日時、moderator 限定の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "6b4f61decf9ce5d38c5a14ebe23742cdf55d63307e00ac130b7ace7b09e7f72c",
+      "currentSha256": "d579d9986ac5321516e12f6cfea0cb32320efbf5e287332f7f00ed41b132bbb5",
+      "patches": [
+        {
+          "offset": 241710,
+          "previous": "| federation/instances | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/instances.ts#L1)  | — |\n| federation/show-instance | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/show-instance.ts#L1)  | — |\n| federation/stats | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/stats.ts#L1)  | — |\n",
+          "insert": "| federation/instances | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/instances.ts#L1)  | [instance-read.ts](../../../../packages/backend-next/src/modules/federation/instance-read.ts) / [instance-read.ts](../../../../packages/backend-next/src/platform/database/instance-read.ts) / [instance-read-http.ts](../../../../packages/backend-next/src/composition/instance-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [instance-read-source.ts](../../../../packages/backend-next/test/helpers/instance-read-source.ts) / [instance-read.test.ts](../../../../packages/backend-next/test/integration/instance-read.test.ts) / [observations.json](../../../../docs/superpowers/compatibility/instance-read/observations.json) / [README.md](../../../../docs/superpowers/compatibility/instance-read/README.md) / 証跡参照revision: `300991c067d34d58bd122bf0d72156eef0265e54` |\n| federation/show-instance | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/show-instance.ts#L1)  | [instance-read.ts](../../../../packages/backend-next/src/modules/federation/instance-read.ts) / [instance-read.ts](../../../../packages/backend-next/src/platform/database/instance-read.ts) / [instance-read-http.ts](../../../../packages/backend-next/src/composition/instance-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [instance-read-source.ts](../../../../packages/backend-next/test/helpers/instance-read-source.ts) / [instance-read.test.ts](../../../../packages/backend-next/test/integration/instance-read.test.ts) / [observations.json](../../../../docs/superpowers/compatibility/instance-read/observations.json) / [README.md](../../../../docs/superpowers/compatibility/instance-read/README.md) / 証跡参照revision: `300991c067d34d58bd122bf0d72156eef0265e54` |\n| federation/stats | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/federation/stats.ts#L1)  | [instance-read.ts](../../../../packages/backend-next/src/modules/federation/instance-read.ts) / [instance-read.ts](../../../../packages/backend-next/src/platform/database/instance-read.ts) / [instance-read-http.ts](../../../../packages/backend-next/src/composition/instance-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [instance-read-source.ts](../../../../packages/backend-next/test/helpers/instance-read-source.ts) / [instance-read.test.ts](../../../../packages/backend-next/test/integration/instance-read.test.ts) / [observations.json](../../../../docs/superpowers/compatibility/instance-read/observations.json) / [README.md](../../../../docs/superpowers/compatibility/instance-read/README.md) / 証跡参照revision: `300991c067d34d58bd122bf0d72156eef0265e54` |\n"
+        },
+        {
+          "offset": 637906,
+          "previous": "| GET /api/v1/instance/peers | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/ApiServerService.ts#L146)  | — |\n",
+          "insert": "| GET /api/v1/instance/peers | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/ApiServerService.ts#L146)  | [instance-read.ts](../../../../packages/backend-next/src/modules/federation/instance-read.ts) / [instance-read.ts](../../../../packages/backend-next/src/platform/database/instance-read.ts) / [instance-read-http.ts](../../../../packages/backend-next/src/composition/instance-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [instance-read-source.ts](../../../../packages/backend-next/test/helpers/instance-read-source.ts) / [instance-read.test.ts](../../../../packages/backend-next/test/integration/instance-read.test.ts) / [observations.json](../../../../docs/superpowers/compatibility/instance-read/observations.json) / [README.md](../../../../docs/superpowers/compatibility/instance-read/README.md) / 証跡参照revision: `300991c067d34d58bd122bf0d72156eef0265e54` |\n"
+        },
+        {
+          "offset": 895092,
+          "previous": "| InstanceEntityService | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/InstanceEntityService.ts#L1)  | — |\n",
+          "insert": "| InstanceEntityService | [AP受信・remote解決・actor公開](README.md#domain-federation) / [#195](https://github.com/tiramiss-community/tiramiss/issues/195) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/InstanceEntityService.ts#L1)  | [instance-read.ts](../../../../packages/backend-next/src/modules/federation/instance-read.ts) / [instance-read-source.ts](../../../../packages/backend-next/test/helpers/instance-read-source.ts) / [instance-read.test.ts](../../../../packages/backend-next/test/integration/instance-read.test.ts) / [observations.json](../../../../docs/superpowers/compatibility/instance-read/observations.json) / [README.md](../../../../docs/superpowers/compatibility/instance-read/README.md) / 証跡参照revision: `300991c067d34d58bd122bf0d72156eef0265e54` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "eeae6da4f502ffaa35cbac2b5f6352034b4450b540dd659077378301c4434bec",
+      "currentSha256": "17ca281ab0aad22cf2e6e6288ef37145f0d018d124cf164ca1a78f263b9b995b",
+      "patches": [
+        {
+          "offset": 101024,
+          "previous": "",
+          "insert": "    },\n    \"api:federation/instances\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/federation/instance-read.ts\",\n        \"packages/backend-next/src/platform/database/instance-read.ts\",\n        \"packages/backend-next/src/composition/instance-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/helpers/instance-read-source.ts\",\n        \"packages/backend-next/test/integration/instance-read.test.ts\",\n        \"docs/superpowers/compatibility/instance-read/observations.json\",\n        \"docs/superpowers/compatibility/instance-read/README.md\"\n      ],\n      \"evidenceRevision\": \"300991c067d34d58bd122bf0d72156eef0265e54\",\n      \"note\": \"#361 Instance 限定。14 sort・7 filter、host LIKE、limit・offset、匿名と実トークンの公開応答。同率グループ内だけを正規化して順位を比較。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"\n    },\n    \"api:federation/show-instance\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/federation/instance-read.ts\",\n        \"packages/backend-next/src/platform/database/instance-read.ts\",\n        \"packages/backend-next/src/composition/instance-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/helpers/instance-read-source.ts\",\n        \"packages/backend-next/test/integration/instance-read.test.ts\",\n        \"docs/superpowers/compatibility/instance-read/observations.json\",\n        \"docs/superpowers/compatibility/instance-read/README.md\"\n      ],\n      \"evidenceRevision\": \"300991c067d34d58bd122bf0d72156eef0265e54\",\n      \"note\": \"#361 Instance 限定。toPuny lookup、欠損、入力検証、閲覧者別の moderationNote。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"\n    },\n    \"api:federation/stats\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/federation/instance-read.ts\",\n        \"packages/backend-next/src/platform/database/instance-read.ts\",\n        \"packages/backend-next/src/composition/instance-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/helpers/instance-read-source.ts\",\n        \"packages/backend-next/test/integration/instance-read.test.ts\",\n        \"docs/superpowers/compatibility/instance-read/observations.json\",\n        \"docs/superpowers/compatibility/instance-read/README.md\"\n      ],\n      \"evidenceRevision\": \"300991c067d34d58bd122bf0d72156eef0265e54\",\n      \"note\": \"#361 Instance 限定。上下の関連上位と保存済み Following の remote 件数差、負値からの clamp。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"\n    },\n    \"http:packages/backend/src/server/api/ApiServerService.ts:146\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/federation/instance-read.ts\",\n        \"packages/backend-next/src/platform/database/instance-read.ts\",\n        \"packages/backend-next/src/composition/instance-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/helpers/instance-read-source.ts\",\n        \"packages/backend-next/test/integration/instance-read.test.ts\",\n        \"docs/superpowers/compatibility/instance-read/observations.json\",\n        \"docs/superpowers/compatibility/instance-read/README.md\"\n      ],\n      \"evidenceRevision\": \"300991c067d34d58bd122bf0d72156eef0265e54\",\n      \"note\": \"#361 Instance 限定。保存済み停止状態のみの peers 一覧、Instance の保存不変、DB 読取失敗時の private cache header。固定本家 callback・pack を実 PG で観測し、通常 HTTP・実 PG と照合。Meta/Role の鮮度差と本家 full server 未測定を資料に記載。\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "d05c724cdd3b13a790290112f320ab900ff482ac9effe6d8e7927183cc729007",
+      "currentSha256": "b6b7fe3557f2a61f12abf2eb21c7f27365c500af46ea63d1d42e31418ca18661",
+      "patches": [
+        {
+          "offset": 3676,
+          "previous": "",
+          "insert": "import { createInstanceReadHttp } from './instance-read-http.js';\n"
+        },
+        {
+          "offset": 9104,
+          "previous": "",
+          "insert": "\t\t.route('/', createInstanceReadHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-endpoint.ts": {
+      "previousSha256": "98002e058208c64d374c95a3ba851af1dd900f3cb7b833ef880ae73e095cf9a0",
+      "currentSha256": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
+      "patches": [
+        {
+          "offset": 1146,
+          "previous": "",
+          "insert": "\treadonly getQueryTypes?: Readonly<Record<string, 'boolean' | 'integer'>>;\n"
+        },
+        {
+          "offset": 3266,
+          "previous": "",
+          "insert": "\t\t\t\tif (context.req.method === 'GET' && endpoint.getQueryTypes) {\n\t\t\t\t\tconst input = request.input as Record<string, unknown>;\n\t\t\t\t\tfor (const [key, type] of Object.entries(endpoint.getQueryTypes)) {\n\t\t\t\t\t\tif (typeof input[key] === 'string') {\n\t\t\t\t\t\t\ttry {\n\t\t\t\t\t\t\t\tinput[key] = JSON.parse(input[key]);\n\t\t\t\t\t\t\t} catch {\n\t\t\t\t\t\t\t\treturn apiErrorResponse({\n\t\t\t\t\t\t\t\t\tmessage: 'Invalid param.', code: 'INVALID_PARAM', id: '0b5f1631-7c1a-41a6-b399-cce335f34d85',\n\t\t\t\t\t\t\t\t\tinfo: { param: key, reason: `cannot cast to ${type}` },\n\t\t\t\t\t\t\t\t});\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/federation/public.ts": {
+      "previousSha256": "0743a174df8020cccab5c4ceaafdbbd416c148f02195895fe4a8597580c394af",
+      "currentSha256": "373306fbe0e9152fe2d3047fef691344410f015a412832403b2ebdd68c546063",
+      "patches": [
+        {
+          "offset": 1711,
+          "previous": "",
+          "insert": "export { createInstanceRead, instanceListGetTypes } from './instance-read.js';\nexport type { InstanceReadRow, InstanceReadPorts } from './instance-read.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "be2d8e8ae427e8bdaca8311eab3c475949bbfc5b28ca6c42141bb03897b44b6c",
+      "currentSha256": "73301743c6b3f5336bf9455a645a3e0a7f82a88d99e7c1c7443b80b6021a69e5",
+      "patches": [
+        {
+          "offset": 5308,
+          "previous": "\t\t'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata', '/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',\n",
+          "insert": "\t\t'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata',\n\t\t'/api/federation/instances', '/api/federation/show-instance', '/api/federation/stats', '/api/v1/instance/peers',\n\t\t'/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',\n"
+        }
+      ]
+    }
+  }
+}
