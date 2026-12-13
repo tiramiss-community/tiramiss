@@ -10887,7 +10887,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence."
     },
     "meta-setting:bannedEmailDomains": {
@@ -10902,7 +10902,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:email": {
@@ -10917,7 +10917,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:enableActiveEmailValidation": {
@@ -10932,7 +10932,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:enableEmail": {
@@ -10947,7 +10947,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:smtpHost": {
@@ -10962,7 +10962,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:smtpPass": {
@@ -10977,7 +10977,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:smtpPort": {
@@ -10992,7 +10992,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:smtpSecure": {
@@ -11007,7 +11007,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:smtpUser": {
@@ -11022,7 +11022,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:truemailAuthKey": {
@@ -11037,7 +11037,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:truemailInstance": {
@@ -11052,7 +11052,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "meta-setting:verifymailAuthKey": {
@@ -11067,7 +11067,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
     },
     "responsibility:instance-moderation:46": {
@@ -11082,7 +11082,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded."
     },
     "responsibility:instance-moderation:47": {
@@ -11097,7 +11097,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence."
     },
     "responsibility:instance-moderation:59": {
@@ -11111,7 +11111,7 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed literal UtilityService format predicate compared with listening email availability HTTP and real PostgreSQL."
     },
     "service:EmailService": {
@@ -11127,8 +11127,52 @@
         "docs/superpowers/compatibility/account-email/README.md",
         "docs/superpowers/compatibility/account-email/observations.json"
       ],
-      "evidenceRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
       "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded."
+    },
+    "config:proxySmtp": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json",
+        "packages/backend-next/test/unit/config.test.ts"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: reads proxySmtp from YAML independently of the HTTP proxy and uses it for SMTP. Fixed Nodemailer HTTP CONNECT success and SOCKS rejection matched."
+    },
+    "meta-setting:enableTruemailApi": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: compares the current setting in the email validator. Administrative updates remain with the Meta writer."
+    },
+    "meta-setting:enableVerifymailApi": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: compares the current setting in the email validator. Administrative updates remain with the Meta writer."
     }
   }
 }

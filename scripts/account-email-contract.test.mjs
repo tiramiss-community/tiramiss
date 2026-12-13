@@ -35,6 +35,14 @@ test('mail comparisons cover the measured corpus and fixed sources', () => {
 		assert.equal(digest(value), hash, path);
 	}
 
+	const diagnosticCases = observations.validation.filter(row => row.diagnosticFields.length > 0);
+	assert.deepEqual(diagnosticCases.map(row => row.id), ['verify-non-2xx', 'verify-invalid-json', 'verify-disconnected']);
+	for (const { body, diagnosticFields } of diagnosticCases) {
+		assert.deepEqual(diagnosticFields, ['code', 'id', 'message']);
+		assert.equal(body.error.info, undefined);
+	}
+	assert.ok(Object.hasOwn(observations.sourceHashes, 'server/api/ApiCallService.ts'));
+
 	const smtp = new Map(observations.smtp.map(row => [row.id, row]));
 	assert.deepEqual(smtp.get('disabled').events, []);
 	assert.equal(smtp.get('http-connect-auth').result, 'fulfilled');
