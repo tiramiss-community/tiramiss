@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { normalizeAccount, classifyRemoteUser, createRemotePerson } from '../federation/public.js';
+import { normalizeAccount, classifyRemoteUser, recoverRemoteActorConflict, completeRemoteActorRegistration } from '../federation/public.js';
 import { NoteCreateError } from './create-contract.js';
 import { parseNoteInput } from './create-input.js';
 import { extractNoteContents } from './extract-contents.js';
@@ -215,7 +215,7 @@ export function createCreateNote(dependencies: {
 	}
 
 	async function resolveMention(input: Account): Promise<ResolvedUser> {
-		const ports = dependencies.remoteUsers;
+		const { actorTransactions, ...ports } = dependencies.remoteUsers;
 		const account = normalizeAccount(input, ports.selfHost);
 		const user = await ports.readByAccount(account);
 		if (account.host === null) {
@@ -259,7 +259,18 @@ export function createCreateNote(dependencies: {
 			}
 			return local;
 		}
-		return createRemotePerson(ports, uri, dependencies.currentTime, dependencies.newId);
+		const plan = await ports.acquireActor(uri, null, dependencies.currentTime, dependencies.newId);
+		let created: ResolvedUser;
+		let hashtagUser = plan.hashtagUser;
+		try {
+			created = await actorTransactions.run(scope => ports.insertActor(scope, plan));
+		} catch (error) {
+			const canonical = await recoverRemoteActorConflict(error, plan.uri, ports.readByUri);
+			created = canonical;
+			hashtagUser = canonical;
+		}
+		await completeRemoteActorRegistration(ports, uri, plan, created, hashtagUser);
+		return created;
 	}
 
 	async function resolveMentions(author: NoteCreateAuthor, mentions: MentionToken[]): Promise<string[]> {

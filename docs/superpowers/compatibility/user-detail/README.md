@@ -4,7 +4,7 @@
 
 UserLite を既存の Note 作者読取から組み立て、UserDetailed の Profile・関係・件数・Role/policy・memo・ピンを重ねる。Profile、関係、pin と MFA キー有無は PostgreSQL から取得する。Role/policy は同じ `now` で評価し、付与期限と同時刻になったロールを除く。匿名の単体取得にはピン留め Note が入り、一括取得には空のピン配列が入る。Page の作者は UserLite で描画する。閲覧者本人または moderator だけに MFA フラグを返し、moderator だけにモデレーションメモを返す。
 
-`alsoKnownAs` は保存済み URI を照会し、見つからない個別参照を落とす。空や未設定の配列は `null`、設定された参照が全件見つからない場合は `[]` になる。`movedTo` は既存の actor 取得・登録を利用し、解決失敗は `null` にする。MFA は本家の `user_security_key` Entity を同期し、既存migrationが作成したテーブルのキー有無だけを取得する。
+`alsoKnownAs` は保存済み URI を照会し、見つからない個別参照を落とす。空や未設定の配列は `null`、設定された参照が全件見つからない場合は `[]` になる。`movedTo` は既存の actor 取得・登録を利用し、解決失敗は `null` にする。詳細表示と Note メンションは、自分の登録トランザクションで User・Profile・公開鍵を確定してから共通の登録後処理を呼ぶ。詳細表示では Profile の保存失敗を注入し、User が残らずインスタンス登録も始まらないことを確認した。MFA は本家の `user_security_key` Entity を同期し、既存migrationが作成したテーブルのキー有無だけを取得する。
 
 ## 照合した境界
 

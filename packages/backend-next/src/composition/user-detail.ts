@@ -5,13 +5,14 @@
 
 import { MiUser } from 'backend-upstream/entities';
 import { createRemoteUsers } from './remote-users.js';
-import { createRemotePerson, punyHost } from '../modules/federation/public.js';
+import { completeRemoteActorRegistration, punyHost, recoverRemoteActorConflict } from '../modules/federation/public.js';
 import { createPageReader } from '../modules/page/public.js';
 import { renderDetailedUser } from '../modules/user-detail/public.js';
 import { createNoteReader } from '../platform/database/note-reader.js';
 import { createPageStore } from '../platform/database/pages.js';
 import { createDetailedUserStore } from '../platform/database/user-detail.js';
 import { createIdCodec } from '../platform/id-codec.js';
+import type { ResolvedUser } from '../modules/federation/public.js';
 import type { MiDetailedUserReader } from '../modules/user-detail/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
@@ -21,7 +22,7 @@ export function createUserDetailReader(resources: RuntimeResources, config: Runt
 	const users = manager.getRepository(MiUser);
 	const ids = createIdCodec(config.id);
 	const media = { ...config.noteMedia, url: config.url, createdAtFromId: ids.createdAtFromId };
-	const remote = createRemoteUsers(resources, config);
+	const { actorTransactions, ...remote } = createRemoteUsers(resources, config);
 	const pageStore = createPageStore(manager, media);
 	const pages = createPageReader({
 		...pageStore,
@@ -47,7 +48,18 @@ export function createUserDetailReader(resources: RuntimeResources, config: Runt
 			if (existing !== null || punyHost(uri) === authority) {
 				return existing;
 			}
-			return (await createRemotePerson(remote, uri, Date.now, ids.newId)).id;
+			const plan = await remote.acquireActor(uri, null, Date.now, ids.newId);
+			let created: ResolvedUser;
+			let hashtagUser = plan.hashtagUser;
+			try {
+				created = await actorTransactions.run(scope => remote.insertActor(scope, plan));
+			} catch (error) {
+				const canonical = await recoverRemoteActorConflict(error, plan.uri, remote.readByUri);
+				created = canonical;
+				hashtagUser = canonical;
+			}
+			await completeRemoteActorRegistration(remote, uri, plan, created, hashtagUser);
+			return created.id;
 		},
 		async readPage(pageId, viewerId, now) {
 			const row = await pageStore.findPage({ pageId });

@@ -199,12 +199,41 @@ test('movedTo acquires a new remote actor, aliases only read persisted users, an
 	const view = await reader.readOne(remote, null, now);
 	expect(view.alsoKnownAs).toEqual([]);
 	const acquired = await users.findOneByOrFail({ uri: moveTo });
+	expect(await resources.dataSource.getRepository(MiUserProfile).existsBy({ userId: acquired.id })).toBe(true);
 	expect(view.movedTo).toBe(acquired.id);
 	expect(peer.requests.some(request => request.path === '/users/destination')).toBe(true);
 	expect(peer.requests.some(request => request.path === '/users/alias-online')).toBe(false);
 	expect(await users.existsBy({ uri: neverFetch })).toBe(false);
 	await users.update(remote, { movedToUri: `${peer.origin}/users/missing`, alsoKnownAs: [] });
 	await expect(reader.readOne(remote, null, now)).resolves.toMatchObject({ movedTo: null, alsoKnownAs: null });
+});
+
+test('movedTo acquisition rolls back the actor when profile persistence fails', async () => {
+	const db = resources.dataSource;
+	const users = db.getRepository(MiUser);
+	const failedPath = '/users/failed-detail-registration';
+	const movedToUri = peer.origin + failedPath;
+	peer.respond(async req => ({ body: plainActor(peer.origin, req.path.split('/').at(-1)!) }));
+	await users.update(remote, { movedToUri });
+	await db.query(`CREATE FUNCTION fail_detail_registration() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN RAISE EXCEPTION 'injected detail profile failure'; END $$`);
+	await db.query('CREATE TRIGGER fail_detail_registration BEFORE INSERT ON user_profile FOR EACH ROW EXECUTE FUNCTION fail_detail_registration()');
+	const transactions = vi.spyOn(db, 'transaction');
+	const registration = vi.spyOn(resources.actorInstanceRegistration, 'start');
+	const readDetails = createUserDetailReader(resources, database.config);
+	try {
+		await expect(readDetails.readOne(remote, null, now)).resolves.toMatchObject({ movedTo: null });
+		expect(peer.requests.some(request => request.path === failedPath)).toBe(true);
+		expect(transactions).toHaveBeenCalledOnce();
+		expect(await users.existsBy({ uri: movedToUri })).toBe(false);
+		expect(registration).not.toHaveBeenCalled();
+	} finally {
+		registration.mockRestore();
+		transactions.mockRestore();
+		await db.query('DROP TRIGGER fail_detail_registration ON user_profile');
+		await db.query('DROP FUNCTION fail_detail_registration()');
+		await users.update(remote, { movedToUri: null });
+	}
 });
 
 test('detail batches share queries and restrict relations and memos to the requested users', async () => {
