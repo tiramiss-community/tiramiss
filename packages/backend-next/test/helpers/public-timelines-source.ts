@@ -14,21 +14,22 @@ import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 
 const directory = new URL('../fixtures/public-timelines/', import.meta.url);
-const manifest = JSON.parse(readFileSync(new URL('manifest.json', directory), 'utf8')) as {
+interface SourceManifest {
 	upstreamCommit: string;
 	files: Record<string, { fixture: string; sha256: string }>;
-};
+}
 
-function source(name: string) {
+function source(directory: URL, name: string) {
+	const manifest = JSON.parse(readFileSync(new URL('manifest.json', directory), 'utf8')) as SourceManifest;
 	const fixture = manifest.files[name];
 	const text = readFileSync(new URL(fixture.fixture, directory), 'utf8');
 	if (manifest.upstreamCommit !== '8e07cf085adf7009583d234a208e30436f020e26' || createHash('sha256').update(text).digest('hex') !== fixture.sha256) {
-		throw new Error(`Public timeline source drift: ${name}`);
+		throw new Error(`Timeline source drift: ${name}`);
 	}
 	return ts.createSourceFile(fixture.fixture, text, ts.ScriptTarget.Latest, true);
 }
 
-class Endpoint {
+export class TimelineSourceEndpoint {
 	constructor(_meta: unknown, schema: object, readonly execute: (params: unknown, me: { id: string } | null) => Promise<string[]>) {
 		this.parse = compileInput(schema);
 	}
@@ -49,19 +50,21 @@ class ApiError extends Error {
 
 function evaluate(text: string, bindings: Record<string, unknown> = {}) {
 	const out = {};
-	const globals = { Brackets, Endpoint, ApiError, DI: {}, bindThis: () => {}, Inject: () => () => {}, Injectable: () => () => {}, ...bindings };
+	const globals = { Brackets, Endpoint: TimelineSourceEndpoint, ApiError, DI: {}, bindThis: () => {}, Inject: () => () => {}, Injectable: () => () => {}, ...bindings };
 	const javascript = ts.transpileModule(text, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, experimentalDecorators: true } }).outputText;
 	new Function('exports', ...Object.keys(globals), javascript)(out, ...Object.values(globals));
 	return out;
 }
 
-function load(name: string, bindings?: Record<string, unknown>) {
-	const file = source(name);
+export function loadTimelineSource(directory: URL, name: string, bindings?: Record<string, unknown>) {
+	const file = source(directory, name);
 	return evaluate(file.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getText(file)).join('\n'), bindings);
 }
 
+const load = (name: string, bindings?: Record<string, unknown>) => loadTimelineSource(directory, name, bindings);
+
 function loadUtility() {
-	const file = source('UtilityService');
+	const file = source(directory, 'UtilityService');
 	const utility = file.statements.find(ts.isClassDeclaration);
 	const blockedHost = utility?.members.find(node => node.name?.getText(file) === 'isBlockedHost');
 	if (!blockedHost) {
@@ -80,8 +83,8 @@ const { FanoutTimelineEndpointService } = load('FanoutTimelineEndpointService', 
 		throw new Error('LTL must not request excludeReplies');
 	},
 }) as { FanoutTimelineEndpointService: Constructor };
-const { default: Local } = load('local-timeline') as { default: Constructor<Endpoint> };
-const { default: Global } = load('global-timeline') as { default: Constructor<Endpoint> };
+const { default: Local } = load('local-timeline') as { default: Constructor<TimelineSourceEndpoint> };
+const { default: Global } = load('global-timeline') as { default: Constructor<TimelineSourceEndpoint> };
 const utility = loadUtility();
 const { ChannelMutingService } = load('ChannelMutingService', {
 	RedisKVCache: class {
@@ -93,7 +96,7 @@ const { ChannelMutingService } = load('ChannelMutingService', {
 	},
 }) as { ChannelMutingService: Constructor };
 
-export function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {
+export function createTimelineSourceBindings(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {
 	const id = { gen: idFromDate };
 	const notes = manager.getRepository(MiNote);
 	const profile = manager.getRepository(MiUserProfile);
@@ -117,5 +120,10 @@ export function createPublicTimelineSource(manager: EntityManager, redis: Redis,
 		userProfileCache: { fetch: (userId: string) => profile.findOneByOrFail({ userId }) },
 	}, lists, utility, channel);
 
+	return { notes, pack, role, chart, id, fanout, query, channel, lists };
+}
+
+export function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {
+	const { notes, pack, role, chart, id, fanout, query, channel } = createTimelineSourceBindings(manager, redis, idFromDate, meta);
 	return { local: new Local(meta, notes, pack, role, chart, id, fanout, query, channel), global: new Global(notes, pack, query, role, chart) };
 }

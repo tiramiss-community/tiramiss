@@ -1,0 +1,195 @@
+{
+  "baseline": "428651dfa03560e0e202614125e8d167dda0b513",
+  "files": {
+    "packages/backend-next/src/composition/public-timelines-http.ts": {
+      "previousSha256": "b8c419da04e9d05f4140470446c11f8fb235be5838f28e14ba91dc4b03bd8440",
+      "currentSha256": "f52e88988c0160b9b7f69fcf8807115b83d94b17adcfd0842b9f85461c91c7d9",
+      "patches": [
+        {
+          "offset": 247,
+          "previous": "",
+          "insert": "import { createFanoutTimelineReader } from '../platform/database/fanout-timeline.js';\n"
+        },
+        {
+          "offset": 1246,
+          "previous": "\t\t...createPublicTimelineReader(manager, codec.createdAtFromId, {\n",
+          "insert": "\t\t...createPublicTimelineReader(manager, codec.createdAtFromId, Date.now),\n\t\t...createFanoutTimelineReader(manager, codec.createdAtFromId, {\n"
+        },
+        {
+          "offset": 1600,
+          "previous": "\t\t}, Date.now),\n",
+          "insert": "\t\t}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public-timelines.ts": {
+      "previousSha256": "c3aa53bfd8d11c05d4c6fb4242c267fd88b58315d492700b666ba302550001aa",
+      "currentSha256": "8a84568dfbb617eff7773a093f1a737a0271dff183f619986a7eb9014b280c89",
+      "patches": [
+        {
+          "offset": 162,
+          "previous": "",
+          "insert": "import { readFanoutTimeline } from './fanout-timeline.js';\n"
+        },
+        {
+          "offset": 353,
+          "previous": "",
+          "insert": "import type { FanoutTimelinePolicy, FanoutTimelinePorts } from './fanout-timeline.js';\n"
+        },
+        {
+          "offset": 866,
+          "previous": "interface Policy {\n",
+          "insert": "interface Policy extends FanoutTimelinePolicy {\n"
+        },
+        {
+          "offset": 988,
+          "previous": "\tugcVisibilityForVisitor: 'none' | 'local' | 'all';\n\tblockedHosts: readonly string[];\n",
+          "insert": ""
+        },
+        {
+          "offset": 991,
+          "previous": "interface RelatedUser {\n\thost: string | null;\n\tisSuspended: boolean;\n}\n\ninterface NoteRelations {\n\tuserId: string;\n\treplyUserId: string | null;\n\trenoteUserId: string | null;\n\treply?: { userId: string } | null;\n\trenote?: { userId: string } | null;\n}\n\ninterface TimelineCandidate extends NoteRelations {\n\tnote: NoteFacts;\n\tuser: RelatedUser;\n\treply: { userId: string; author: RelatedUser | null } | null;\n\trenote: (NoteRelations & { author: RelatedUser | null; channelId: string | null }) | null;\n\treplyUserHost: string | null;\n\trenoteUserHost: string | null;\n}\n\ninterface ViewerFilters {\n\tmuted: ReadonlySet<string>;\n\trenoteMuted: ReadonlySet<string>;\n\tblocking: ReadonlySet<string>;\n\tmutedInstances: ReadonlySet<string>;\n\tmutedChannels: ReadonlySet<string>;\n}\n\nexport interface PublicTimelinePorts {\n",
+          "insert": "export interface PublicTimelinePorts extends FanoutTimelinePorts {\n"
+        },
+        {
+          "offset": 1196,
+          "previous": "\tlists(names: readonly LocalTimelineList[]): Promise<string[][]>;\n",
+          "insert": ""
+        },
+        {
+          "offset": 1344,
+          "previous": "\treadCandidates(ids: readonly string[]): Promise<TimelineCandidate[]>;\n\tviewerFilters(viewerId: string): Promise<ViewerFilters>;\n",
+          "insert": ""
+        },
+        {
+          "offset": 1580,
+          "previous": "function matchesUser(note: NoteRelations, ids: ReadonlySet<string>) {\n\tconst replyUserId = note.replyUserId ?? note.reply?.userId;\n\tconst renoteUserId = note.renoteUserId ?? note.renote?.userId;\n\treturn ids.has(note.userId) || (replyUserId != null && ids.has(replyUserId)) || (renoteUserId != null && ids.has(renoteUserId));\n}\n\nfunction isAllowed(candidate: TimelineCandidate, policy: Policy, viewer: ViewerFilters | null, withRenotes: boolean) {\n\tconst { note, userId, replyUserId, renoteUserId, reply, renote, user } = candidate;\n\tconst pureRenote = note.renoteId !== null && note.text === null && note.cw === null && note.replyId === null && !note.hasPoll && note.fileIds.length === 0;\n\tif (pureRenote && (!withRenotes || viewer?.renoteMuted.has(userId))) {\n\t\treturn false;\n\t}\n\tif (viewer) {\n\t\tif (matchesUser(candidate, viewer.blocking) || matchesUser(candidate, viewer.muted)\n\t\t\t|| (renote && (matchesUser(renote, viewer.blocking) || matchesUser(renote, viewer.muted)))) {\n\t\t\treturn false;\n\t\t}\n\t\tif ([user.host, reply?.author?.host, renote?.author?.host].some(host => viewer.mutedInstances.has(host ?? ''))) {\n\t\t\treturn false;\n\t\t}\n\t\tif ([note.channelId, renote?.channelId].some(channelId => channelId && viewer.mutedChannels.has(channelId))) {\n\t\t\treturn false;\n\t\t}\n\t} else if (policy.ugcVisibilityForVisitor === 'none' || (policy.ugcVisibilityForVisitor === 'local' && note.userHost !== null)) {\n\t\treturn false;\n\t}\n\n\tconst blockedHost = (host: string | null) => host !== null && policy.blockedHosts.some(blocked => `.${host.toLowerCase()}`.endsWith(`.${blocked}`));\n\treturn !user.isSuspended && !blockedHost(note.userHost)\n\t\t&& (userId === replyUserId || (!reply?.author?.isSuspended && !blockedHost(candidate.replyUserHost)))\n\t\t&& (userId === renoteUserId || (!renote?.author?.isSuspended && !blockedHost(candidate.renoteUserHost)));\n}\n\n",
+          "insert": ""
+        },
+        {
+          "offset": 1732,
+          "previous": "\tconst { sinceId, untilId, order } = page;\n",
+          "insert": ""
+        },
+        {
+          "offset": 2003,
+          "previous": "\tconst lists = await ports.lists(names);\n\tconst ids = [...new Set(lists.flat())]\n\t\t.filter(id => (!sinceId || id > sinceId) && (!untilId || id < untilId))\n\t\t.sort((a, b) => order === 'ASC' ? (a < b ? -1 : 1) : (a > b ? -1 : 1));\n\n\tconst fallback = (bounds: PaginationPlan, limit: number) => policy.enableFanoutTimelineDbFallback\n\t\t? ports.readDb('local', { ...input, limit }, bounds, policy, viewerId)\n\t\t: Promise.resolve([]);\n\tconst oldest = order === 'ASC' ? ids[0] : ids.at(-1);\n\tif (oldest === undefined || (sinceId && sinceId < oldest)) {\n\t\treturn fallback(page, input.limit);\n\t}\n\n\tconst viewer = viewerId === null ? null : await ports.viewerFilters(viewerId);\n\tconst notes: NoteFacts[] = [];\n\tlet offset = 0;\n\tlet successRate = 1;\n\twhile (offset < ids.length) {\n\t\tconst remaining = input.limit - notes.length;\n\t\tconst batch = ids.slice(offset, offset + Math.ceil(remaining * Math.min(1.1 / successRate, 3)));\n\t\toffset += batch.length;\n\t\tconst accepted = new Map((await ports.readCandidates(batch))\n\t\t\t.filter(candidate => isAllowed(candidate, policy, viewer, input.withRenotes)).map(candidate => [candidate.note.id, candidate.note]));\n\t\tnotes.push(...batch.flatMap(id => accepted.has(id) ? [accepted.get(id)!] : []));\n\t\tsuccessRate = accepted.size / batch.length;\n\t\tif (input.allowPartial ? notes.length > 0 : notes.length >= input.limit) {\n\t\t\treturn notes.slice(0, input.limit);\n\t\t}\n\t}\n\n\tconst last = ids.at(-1)!;\n\tconst bounds = order === 'ASC' ? { ...page, sinceId: last } : { ...page, untilId: last };\n\treturn [...notes, ...await fallback(bounds, input.limit - notes.length)];\n",
+          "insert": "\treturn readFanoutTimeline(ports, {\n\t\tnames, page, limit: input.limit, allowPartial: input.allowPartial, withRenotes: input.withRenotes, settings: policy, viewerId,\n\t\tdbFallback: (bounds, limit) => policy.enableFanoutTimelineDbFallback\n\t\t\t? ports.readDb('local', { ...input, limit }, bounds, policy, viewerId)\n\t\t\t: Promise.resolve([]),\n\t});\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "6205c309ad9b5ad03c35f1b77d4473bb9c9bc1d514e150c666481d0559d369cd",
+      "currentSha256": "a82cd7f6a82e1ea9c3a74f6fc14e27a8aad085dd6698a4b8751b7e9c8dff0b03",
+      "patches": [
+        {
+          "offset": 2606,
+          "previous": "",
+          "insert": "export { readFanoutTimeline } from './fanout-timeline.js';\nexport type { FanoutTimelinePolicy, FanoutTimelinePorts } from './fanout-timeline.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/public-timelines.ts": {
+      "previousSha256": "95f8d946bfda4d52620c110bd572e9e4480b4beb7d6e915874580f423e0f09e2",
+      "currentSha256": "573cca3fd3dcdbef206bb4a7a6ef53bb5f89759926bbf7e572b0900106df3d50",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { MiBlocking, MiChannelMuting, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';\nimport { Brackets, IsNull, MoreThan } from 'typeorm';\n",
+          "insert": "import { MiPoll, MiRenoteMuting } from 'backend-upstream/entities';\nimport { Brackets } from 'typeorm';\nimport { createTimelineNoteQuery, readActiveMutedChannels } from './fanout-timeline.js';\n"
+        },
+        {
+          "offset": 414,
+          "previous": "import { settleAll } from '../settle-all.js';\n",
+          "insert": ""
+        },
+        {
+          "offset": 534,
+          "previous": "type IdSetReader = { fetch(userId: string): Promise<ReadonlySet<string>> };\n\nexport function createPublicTimelineReader(manager: EntityManager, createdAtFromId: (id: string) => number, caches: {\n\tmuted: IdSetReader;\n\trenoteMuted: IdSetReader;\n\tchannels: IdSetReader;\n}, now: () => number): Pick<PublicTimelinePorts, 'readDb' | 'readCandidates' | 'viewerFilters'> {\n\tconst notes = manager.getRepository(MiNote);\n\tconst profiles = manager.getRepository(MiUserProfile);\n\tconst blockings = manager.getRepository(MiBlocking);\n\tconst baseQuery = () => notes.createQueryBuilder('note')\n\t\t.innerJoinAndSelect('note.user', 'author')\n\t\t.leftJoinAndSelect('note.reply', 'reply')\n\t\t.leftJoinAndSelect('note.renote', 'renote')\n\t\t.leftJoinAndSelect('reply.user', 'replyAuthor')\n\t\t.leftJoinAndSelect('renote.user', 'renoteAuthor');\n\n",
+          "insert": "export function createPublicTimelineReader(manager: EntityManager, createdAtFromId: (id: string) => number, now: () => number): Pick<PublicTimelinePorts, 'readDb'> {\n"
+        },
+        {
+          "offset": 770,
+          "previous": "\t\t\tconst query = baseQuery().where(\"note.visibility = 'public'\")\n",
+          "insert": "\t\t\tconst query = createTimelineNoteQuery(manager).where(\"note.visibility = 'public'\")\n"
+        },
+        {
+          "offset": 2108,
+          "previous": "\t\t\t\t\tconst mutedChannels = (await manager.getRepository(MiChannelMuting).find({\n\t\t\t\t\t\twhere: [{ userId: viewerId, expiresAt: IsNull() }, { userId: viewerId, expiresAt: MoreThan(new Date(now())) }],\n\t\t\t\t\t\tselect: { channelId: true },\n\t\t\t\t\t})).map(row => row.channelId);\n",
+          "insert": "\t\t\t\t\tconst mutedChannels = await readActiveMutedChannels(manager, viewerId, now());\n"
+        },
+        {
+          "offset": 3123,
+          "previous": "\t\tasync readCandidates(ids) {\n\t\t\tconst rows = await baseQuery().where('note.id IN (:...ids)', { ids }).getMany();\n\t\t\treturn rows.map(row => ({\n\t\t\t\tnote: noteFactsFromRow(row, createdAtFromId),\n\t\t\t\tuser: row.user!,\n\t\t\t\tuserId: row.userId,\n\t\t\t\treplyUserId: row.replyUserId,\n\t\t\t\trenoteUserId: row.renoteUserId,\n\t\t\t\treplyUserHost: row.replyUserHost,\n\t\t\t\trenoteUserHost: row.renoteUserHost,\n\t\t\t\treply: row.reply ? { userId: row.reply.userId, author: row.reply.user ?? null } : null,\n\t\t\t\trenote: row.renote ? {\n\t\t\t\t\tuserId: row.renote.userId, replyUserId: row.renote.replyUserId,\n\t\t\t\t\trenoteUserId: row.renote.renoteUserId, author: row.renote.user ?? null, channelId: row.renote.channelId,\n\t\t\t\t} : null,\n\t\t\t}));\n\t\t},\n\t\tasync viewerFilters(viewerId) {\n\t\t\tconst [muted, renoteMuted, blocking, profile, mutedChannels] = await settleAll([\n\t\t\t\tcaches.muted.fetch(viewerId),\n\t\t\t\tcaches.renoteMuted.fetch(viewerId),\n\t\t\t\tblockings.findBy({ blockeeId: viewerId }),\n\t\t\t\tprofiles.findOneByOrFail({ userId: viewerId }),\n\t\t\t\tcaches.channels.fetch(viewerId),\n\t\t\t]);\n\t\t\treturn {\n\t\t\t\tmuted, renoteMuted, blocking: new Set(blocking.map(row => row.blockerId)),\n\t\t\t\tmutedInstances: new Set(profile.mutedInstances), mutedChannels,\n\t\t\t};\n\t\t},\n",
+          "insert": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/public-timelines-source.ts": {
+      "previousSha256": "e8ac384f8965d5b93ed212eda42ba0423455207064bed15cf08cba042c19a681",
+      "currentSha256": "1a0f87054de25e9407616c8de88e8193321ef1c39f954b4ff9d72261048f67b9",
+      "patches": [
+        {
+          "offset": 683,
+          "previous": "const manifest = JSON.parse(readFileSync(new URL('manifest.json', directory), 'utf8')) as {\n",
+          "insert": "interface SourceManifest {\n"
+        },
+        {
+          "offset": 796,
+          "previous": "};\n",
+          "insert": "}\n"
+        },
+        {
+          "offset": 799,
+          "previous": "function source(name: string) {\n",
+          "insert": "function source(directory: URL, name: string) {\n\tconst manifest = JSON.parse(readFileSync(new URL('manifest.json', directory), 'utf8')) as SourceManifest;\n"
+        },
+        {
+          "offset": 1215,
+          "previous": "\t\tthrow new Error(`Public timeline source drift: ${name}`);\n",
+          "insert": "\t\tthrow new Error(`Timeline source drift: ${name}`);\n"
+        },
+        {
+          "offset": 1356,
+          "previous": "class Endpoint {\n",
+          "insert": "export class TimelineSourceEndpoint {\n"
+        },
+        {
+          "offset": 1956,
+          "previous": "\tconst globals = { Brackets, Endpoint, ApiError, DI: {}, bindThis: () => {}, Inject: () => () => {}, Injectable: () => () => {}, ...bindings };\n",
+          "insert": "\tconst globals = { Brackets, Endpoint: TimelineSourceEndpoint, ApiError, DI: {}, bindThis: () => {}, Inject: () => () => {}, Injectable: () => () => {}, ...bindings };\n"
+        },
+        {
+          "offset": 2411,
+          "previous": "function load(name: string, bindings?: Record<string, unknown>) {\n\tconst file = source(name);\n",
+          "insert": "export function loadTimelineSource(directory: URL, name: string, bindings?: Record<string, unknown>) {\n\tconst file = source(directory, name);\n"
+        },
+        {
+          "offset": 2690,
+          "previous": "",
+          "insert": "const load = (name: string, bindings?: Record<string, unknown>) => loadTimelineSource(directory, name, bindings);\n\n"
+        },
+        {
+          "offset": 2830,
+          "previous": "\tconst file = source('UtilityService');\n",
+          "insert": "\tconst file = source(directory, 'UtilityService');\n"
+        },
+        {
+          "offset": 3844,
+          "previous": "const { default: Local } = load('local-timeline') as { default: Constructor<Endpoint> };\nconst { default: Global } = load('global-timeline') as { default: Constructor<Endpoint> };\n",
+          "insert": "const { default: Local } = load('local-timeline') as { default: Constructor<TimelineSourceEndpoint> };\nconst { default: Global } = load('global-timeline') as { default: Constructor<TimelineSourceEndpoint> };\n"
+        },
+        {
+          "offset": 4421,
+          "previous": "export function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {\n",
+          "insert": "export function createTimelineSourceBindings(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {\n"
+        },
+        {
+          "offset": 6024,
+          "previous": "",
+          "insert": "\treturn { notes, pack, role, chart, id, fanout, query, channel, lists };\n}\n\nexport function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {\n\tconst { notes, pack, role, chart, id, fanout, query, channel } = createTimelineSourceBindings(manager, redis, idFromDate, meta);\n"
+        }
+      ]
+    }
+  }
+}

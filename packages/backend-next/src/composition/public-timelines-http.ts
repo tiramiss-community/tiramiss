@@ -5,6 +5,7 @@
 
 import { createPublicTimelinesApi } from '../http/public-timelines-api.js';
 import { createPublicTimelines } from '../modules/note/public.js';
+import { createFanoutTimelineReader } from '../platform/database/fanout-timeline.js';
 import { createPublicTimelineReader } from '../platform/database/public-timelines.js';
 import { createNoteReader } from '../platform/database/note-reader.js';
 import { readStreamingTimelinePolicies } from '../platform/database/streaming-timeline-policies.js';
@@ -18,11 +19,12 @@ export function createPublicTimelinesHttp(resources: RuntimeResources, config: R
 	const manager = resources.dataSource.manager;
 	const codec = createIdCodec(config.id);
 	return createPublicTimelinesApi({ authenticate, logger: resources.logger }, createPublicTimelines({
-		...createPublicTimelineReader(manager, codec.createdAtFromId, {
+		...createPublicTimelineReader(manager, codec.createdAtFromId, Date.now),
+		...createFanoutTimelineReader(manager, codec.createdAtFromId, {
 			muted: { fetch: id => resources.userMuting.muted.fetch(id) },
 			renoteMuted: { fetch: id => resources.userMuting.renoteMuted.fetch(id) },
 			channels: { fetch: id => resources.channelMuting.cache.fetch(id) },
-		}, Date.now),
+		}),
 		packer: createNoteReader(manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis),
 		policies: (viewer, now) => readStreamingTimelinePolicies(manager, viewer, codec.createdAtFromId, now),
 		settings: () => resources.meta.fetch(),
