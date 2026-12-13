@@ -18,7 +18,7 @@ import { settleAll } from '../settle-all.js';
 import type { EntityManager } from 'typeorm';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { NoteFacts, NoteFactsReader, NoteViewMaterials } from '../../modules/note/public.js';
-import type { DetailedUserMaterials } from '../../modules/user-detail/public.js';
+import type { MiDetailedUserMaterials } from '../../modules/user-detail/public.js';
 
 export function createDetailedUserStore(manager: EntityManager, options: {
 	url: string;
@@ -26,7 +26,7 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 	newId(now: number): string;
 	emojis: Pick<ActorEmojiCache, 'remote'>;
 	notes: NoteFactsReader;
-	readPage(pageId: string, viewerId: string | null, now: number): Promise<DetailedUserMaterials['pinnedPage']>;
+	readPage(pageId: string, viewerId: string | null, now: number): Promise<MiDetailedUserMaterials['pinnedPage']>;
 	fetchPerson(uri: string): Promise<string | null>;
 	resolvePerson(uri: string): Promise<string | null>;
 }) {
@@ -54,7 +54,7 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 		return [{ ids, materials: await options.notes.readMaterials(notes, viewerId, now, undefined, ids) }];
 	}
 
-	async function readPins(ids: string[], viewerId: string | null, now: number): Promise<DetailedUserMaterials['pinnedNotes']> {
+	async function readPins(ids: string[], viewerId: string | null, now: number): Promise<MiDetailedUserMaterials['pinnedNotes']> {
 		if (ids.length === 0) {
 			return [];
 		}
@@ -62,17 +62,19 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 		return renderPinnedNotes(await readPinBatches(ids, viewerId, now), viewerId, now, oldestRecentId);
 	}
 
-	async function read(users: MiUser[], viewer: MiUser | null, now: number, many: boolean): Promise<DetailedUserMaterials[]> {
+	async function read(users: MiUser[], viewer: MiUser | null, now: number, many: boolean): Promise<MiDetailedUserMaterials[]> {
 		if (users.length === 0) {
 			return [];
 		}
 		const ids = users.map(user => user.id);
 		const viewerId = viewer?.id ?? null;
 		const roleUserIds = [...new Set(viewer ? [...ids, viewer.id] : ids)];
-		const [meta, emojiUrls, related, roleMaterials, profileRows, pins] = await settleAll([
+		const otherIds = ids.filter(id => id !== viewerId);
+		const [meta, emojiUrls, related, userMemos, roleMaterials, profileRows, pins] = await settleAll([
 			readMeta(manager),
 			options.emojis.remote(users, host),
-			viewerId !== null && ids.some(id => id !== viewerId) ? relation.read(viewerId) : null,
+			viewerId !== null && otherIds.length > 0 ? relation.read(viewerId, otherIds) : null,
+			memos.readMany(viewerId, ids),
 			readUserRoleMaterials(manager, roleUserIds),
 			profiles.find({
 				where: { userId: Any(ids) },
@@ -97,16 +99,25 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 			pinsByUser.set(pin.userId, userPins);
 		}
 		const instance = { rootUserId: meta.rootUserId, basePolicies: meta.policies };
-		const roleFacts = (user: MiUser): DetailedUserMaterials['roleFacts'] => ({
+		const roleFacts = (user: MiUser): MiDetailedUserMaterials['roleFacts'] => ({
 			user: userRoleFacts(user, options.createdAtFromId),
 			instance,
 			roles: roleMaterials.roles,
 			assignments: roleMaterials.assignmentsByUser.get(user.id) ?? [],
 		});
 		const viewerIsModerator = viewer !== null && roleAccessFacts(viewer.id, roleFacts(viewer), now).isModerator;
-		const relations = related === null ? null : userRelationsFromMaterials(ids, related);
+		const relations = related === null ? null : userRelationsFromMaterials(otherIds, related);
 		const selected = viewer && !ids.includes(viewer.id) ? [...users, viewer] : users;
-		const lite = await readNoteAuthors(manager, ids, viewerId, meta, { ...options, roleMaterials }, now, emojiUrls, true, selected);
+		const mfaUserIds = profileRows.filter(profile => profile.twoFactorEnabled && (viewerIsModerator || profile.userId === viewerId)).map(profile => profile.userId);
+		const [lite, keyOwners] = await settleAll([
+			readNoteAuthors(manager, ids, viewerId, meta, { ...options, roleMaterials }, now, emojiUrls, true, selected),
+			mfaUserIds.length ? keys.createQueryBuilder('securityKey')
+				.select('securityKey.userId', 'userId')
+				.distinct(true)
+				.where({ userId: Any(mfaUserIds) })
+				.getRawMany<{ userId: string }>() : [],
+		]);
+		const usersWithKeys = new Set(keyOwners.map(row => row.userId));
 
 		return settleAll(users.map(async user => {
 			const profile = userProfiles.get(user.id);
@@ -115,11 +126,9 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 			}
 			const self = user.id === viewerId;
 			const aliases = user.alsoKnownAs ?? [];
-			const [memo, pinnedNotes, pinnedPage, securityKeys, movedTo, resolvedAliases] = await settleAll([
-				memos.read(viewerId, user.id),
+			const [pinnedNotes, pinnedPage, movedTo, resolvedAliases] = await settleAll([
 				readPins(pinsByUser.get(user.id) ?? [], viewerId, now),
 				profile.pinnedPageId ? options.readPage(profile.pinnedPageId, viewerId, now) : null,
-				(self || viewerIsModerator) && profile.twoFactorEnabled ? keys.existsBy({ userId: user.id }) : false,
 				user.movedToUri ? options.resolvePerson(user.movedToUri).catch(() => null) : null,
 				Promise.all(aliases.map(uri => options.fetchPerson(uri).catch(() => null))),
 			]);
@@ -139,8 +148,8 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 				relation: self ? undefined : relations?.get(user.id),
 				viewerId,
 				viewerIsModerator,
-				memo,
-				securityKeys,
+				memo: userMemos.get(user.id) ?? null,
+				securityKeys: usersWithKeys.has(user.id),
 				pinnedNotes,
 				pinnedPage,
 				movedTo,

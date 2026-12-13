@@ -12,11 +12,11 @@ import { createNoteReader } from '../platform/database/note-reader.js';
 import { createPageStore } from '../platform/database/pages.js';
 import { createDetailedUserStore } from '../platform/database/user-detail.js';
 import { createIdCodec } from '../platform/id-codec.js';
-import type { DetailedUserReader } from '../modules/user-detail/public.js';
+import type { MiDetailedUserReader } from '../modules/user-detail/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createUserDetailReader(resources: RuntimeResources, config: RuntimeConfig): DetailedUserReader & { idle(): Promise<void> } {
+export function createUserDetailReader(resources: RuntimeResources, config: RuntimeConfig): MiDetailedUserReader & { idle(): Promise<void> } {
 	const manager = resources.dataSource.manager;
 	const users = manager.getRepository(MiUser);
 	const ids = createIdCodec(config.id);

@@ -12,9 +12,10 @@ export interface UserMemoRow {
 	memo: string;
 }
 
-/** Private read material for a future detailed-user reader; viewer identity is explicit on every read. */
+/** Private detail materials. Each read is scoped to the viewer. */
 export interface UserMemoReader {
 	read(viewerId: string | null, targetUserId: string): Promise<string | null>;
+	readMany(viewerId: string | null, targetUserIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
 
 export interface UserMemoPorts {

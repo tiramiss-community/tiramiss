@@ -8,13 +8,13 @@ import { MiUser, MiAvatarDecoration, MiInstance } from 'backend-upstream/entitie
 import { evaluateCondition, evaluatePrivileges, selectApplicableRoles } from '../../modules/role/public.js';
 import { populateEmojis } from '../../modules/note/public.js';
 import { readUserRoleMaterials, userRoleFacts } from './user-role-facts.js';
-import type { UserRoleMaterials } from './user-role-facts.js';
+import type { MiUserRoleMaterials } from './user-role-facts.js';
 import type { EntityManager } from 'typeorm';
 import type { MiMeta } from 'backend-upstream/entities';
 import type { AuthorFacts, NoteViewMaterials } from '../../modules/note/public.js';
 
 export async function readNoteAuthors(manager: EntityManager, ids: readonly string[], viewerId: string | null, meta: MiMeta,
-	options: { url: string; createdAtFromId(id: string): number; roleMaterials?: UserRoleMaterials }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {
+	options: { url: string; createdAtFromId(id: string): number; roleMaterials?: MiUserRoleMaterials }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {
 	const userIds = [...new Set([...ids, ...(viewerId ? [viewerId] : [])])];
 	const selected = new Map(selectedUsers.map(user => [user.id, user]));
 	const missing = userIds.filter(id => !selected.has(id) || refreshUserIds.includes(id));

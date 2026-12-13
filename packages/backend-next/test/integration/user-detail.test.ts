@@ -10,6 +10,8 @@ import {
 } from 'backend-upstream/entities';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
+import { createUserRelationStore } from '../../src/platform/database/user-relation.js';
+import { createUserMemoReader } from '../../src/platform/database/user-memo.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
@@ -205,31 +207,101 @@ test('movedTo acquires a new remote actor, aliases only read persisted users, an
 	await expect(reader.readOne(remote, null, now)).resolves.toMatchObject({ movedTo: null, alsoKnownAs: null });
 });
 
-test('detail batch shares User, Meta, Role definitions and the viewer plus target assignment query', async () => {
+test('detail batches share queries and restrict relations and memos to the requested users', async () => {
 	const db = resources.dataSource;
-	const targets = Array.from({ length: 12 }, (_, index) => ({ id: id(100 + index), username: `batch-${index}`, usernameLower: `batch-${index}` }));
-	await db.getRepository(MiUser).insert(targets);
-	await db.getRepository(MiUserProfile).insert(targets.map(user => ({ userId: user.id })));
+	const candidates = Array.from({ length: 13 }, (_, index) => ({ id: id(100 + index), username: `batch-${index}`, usernameLower: `batch-${index}` }));
+	const targets = candidates.slice(0, 12);
+	const related = [targets[0].id, targets[11].id, candidates[12].id];
+	await db.getRepository(MiUser).insert(candidates);
+	await db.getRepository(MiUserProfile).insert(candidates.map(user => ({ userId: user.id, twoFactorEnabled: related.includes(user.id) })));
+	await db.getRepository(MiUserSecurityKey).insert([
+		{ id: 'batch-key-first', userId: targets[0].id, name: 'key', publicKey: 'batch-first' },
+		{ id: 'batch-key-second', userId: targets[0].id, name: 'key', publicKey: 'batch-second' },
+		{ id: 'batch-key-disabled', userId: targets[1].id, name: 'key', publicKey: 'batch-disabled' },
+		{ id: 'batch-key-unrequested', userId: candidates[12].id, name: 'key', publicKey: 'batch-unrequested' },
+	]);
 	await db.getRepository(MiRoleAssignment).insert([
 		{ id: id(114), roleId: publicRole, userId: targets[0].id },
 		{ id: id(115), roleId: publicRole, userId: targets.at(-1)!.id },
 	]);
+	const edges = related.flatMap(target => [[moderator, target], [target, moderator]]);
+	await db.getRepository(MiFollowing).insert(edges.map(([followerId, followeeId], index) => ({ id: id(430 + index), followerId, followeeId })));
+	await db.getRepository(MiFollowRequest).insert(edges.map(([followerId, followeeId], index) => ({ id: id(440 + index), followerId, followeeId })));
+	await db.getRepository(MiBlocking).insert(edges.map(([blockerId, blockeeId], index) => ({ id: id(450 + index), blockerId, blockeeId })));
+	await db.getRepository(MiMuting).insert(related.map((muteeId, index) => ({ id: id(460 + index), muterId: moderator, muteeId })));
+	await db.getRepository(MiRenoteMuting).insert(related.map((muteeId, index) => ({ id: id(470 + index), muterId: moderator, muteeId })));
+	await db.getRepository(MiUserMemo).insert([
+		...related.map((targetUserId, index) => ({ id: id(480 + index), userId: moderator, targetUserId, memo: `memo-${index}` })),
+		{ id: id(483), userId: follower, targetUserId: targets[1].id, memo: 'another viewer' },
+	]);
 	const queries = vi.spyOn(db.logger, 'logQuery');
 	try {
-		for (const page of [targets.slice(0, 2), targets]) {
+		for (const page of [targets.slice(0, 1), targets.slice(0, 2), targets]) {
 			queries.mockClear();
 			const ids = page.map(user => user.id);
-			const views = await reader.readMany(ids, moderator, now);
+			const views = ids.length === 1 ? [await reader.readOne(ids[0], moderator, now)] : await reader.readMany(ids, moderator, now);
 			expect(views.map(view => view.id)).toEqual(ids);
 			expect(views.map(view => view.roles.map(role => role.id))).toEqual(ids.map(id => id === targets[0].id || id === targets.at(-1)!.id ? [publicRole] : []));
+			expect(views.map(view => view.memo)).toEqual(ids.map(id => related.includes(id) ? `memo-${related.indexOf(id)}` : null));
+			for (const view of views) {
+				const hasRelation = related.includes(view.id);
+				expect(view).toMatchObject({
+					isFollowing: hasRelation, isFollowed: hasRelation,
+					hasPendingFollowRequestFromYou: hasRelation, hasPendingFollowRequestToYou: hasRelation,
+					isBlocking: hasRelation, isBlocked: hasRelation, isMuted: hasRelation, isRenoteMuted: hasRelation,
+					twoFactorEnabled: hasRelation, securityKeys: view.id === targets[0].id,
+				});
+			}
 			for (const table of ['user', 'meta', 'role', 'role_assignment']) {
 				const reads = queries.mock.calls.filter(([sql]) => sql.includes(`FROM "${table}"`));
-				expect(reads, table).toHaveLength(1);
+				expect(reads, table).toHaveLength(table === 'user' && ids.length === 1 ? 2 : 1);
 				if (table === 'role_assignment') {
 					expect(reads[0][1]).toEqual([[...ids, moderator]]);
 				}
 			}
+			const keyReads = queries.mock.calls.filter(([sql]) => sql.includes('FROM "user_security_key"'));
+			expect(keyReads).toHaveLength(1);
+			expect(keyReads[0][0]).toMatch(/SELECT DISTINCT .*"userId".*= ANY/);
+			const expectedKeyOwners = ids.filter(id => related.includes(id));
+			const keyParameters = keyReads[0][1];
+			expect(keyParameters).toEqual([expect.arrayContaining(expectedKeyOwners)]);
+			expect(Array.isArray(keyParameters) ? keyParameters[0] : undefined).toHaveLength(expectedKeyOwners.length);
+			for (const [table, expectedCount] of [['following', 2], ['follow_request', 2], ['blocking', 2], ['muting', 1], ['renote_muting', 1], ['user_memo', 1]] as const) {
+				const reads = queries.mock.calls.filter(([sql]) => sql.includes(`FROM "${table}"`));
+				expect(reads, table).toHaveLength(expectedCount);
+				for (const [sql, parameters] of reads) {
+					expect(sql).toMatch(/= ANY/);
+					expect(parameters).toEqual([moderator, ids]);
+				}
+			}
 		}
+		queries.mockClear();
+		const batchMemos = await createUserMemoReader(db.manager).readMany(moderator, [targets[0].id, targets[1].id]);
+		expect([...batchMemos]).toEqual([[targets[0].id, 'memo-0']]);
+		const relationReader = createUserRelationStore(db.manager).reader;
+		const flatten = ({ following, ...rest }: Awaited<ReturnType<typeof relationReader.read>>) => ({
+			...rest, following: following.map(row => row.followeeId),
+		});
+		const filtered = flatten(await relationReader.read(moderator, [targets[0].id, targets[1].id]));
+		expect(Object.values(filtered)).toEqual(Array.from({ length: 8 }, () => [targets[0].id]));
+		const legacy = flatten(await relationReader.read(moderator));
+		for (const ids of Object.values(legacy)) {
+			expect([...ids].sort()).toEqual([...related].sort());
+		}
+		queries.mockClear();
+		await expect(reader.readOne(targets[0].id, null, now)).resolves.toMatchObject({ memo: null });
+		expect(queries.mock.calls.some(([sql]) => sql.includes('FROM "user_memo"') || sql.includes('FROM "user_security_key"'))).toBe(false);
+		queries.mockClear();
+		const ordinaryView = await reader.readOne(targets[0].id, follower, now);
+		expect(ordinaryView).not.toHaveProperty('securityKeys');
+		expect(queries.mock.calls.some(([sql]) => sql.includes('FROM "user_security_key"'))).toBe(false);
+		queries.mockClear();
+		const selfView = await reader.readMany([targets[0].id, targets[11].id], targets[0].id, now);
+		expect(selfView[0]).toMatchObject({ twoFactorEnabled: true, securityKeys: true });
+		expect(selfView[1]).not.toHaveProperty('securityKeys');
+		const keyReads = queries.mock.calls.filter(([sql]) => sql.includes('FROM "user_security_key"'));
+		expect(keyReads).toHaveLength(1);
+		expect(keyReads[0][1]).toEqual([[targets[0].id]]);
 	} finally {
 		queries.mockRestore();
 	}

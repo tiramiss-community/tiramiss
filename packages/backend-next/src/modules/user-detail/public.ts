@@ -11,7 +11,7 @@ import type { userRelationsFromMaterials } from '../user-relation/public.js';
 type Visibility = 'public' | 'followers' | 'private';
 type Relation = ReturnType<typeof userRelationsFromMaterials> extends Map<string, infer T> ? T : never;
 
-export interface DetailedUserMaterials {
+export interface MiDetailedUserMaterials {
 	lite: JsonObject;
 	user: {
 		uri: string | null;
@@ -51,7 +51,7 @@ export interface DetailedUserMaterials {
 	alsoKnownAs: string[] | null;
 }
 
-export function renderDetailedUser(materials: DetailedUserMaterials, now: number) {
+export function renderDetailedUser(materials: MiDetailedUserMaterials, now: number) {
 	const { user, profile, roleFacts, relation, viewerIsModerator, viewerId } = materials;
 	const facts = roleFacts.user;
 	const self = facts.userId === viewerId;
@@ -117,8 +117,8 @@ export function renderDetailedUser(materials: DetailedUserMaterials, now: number
 	};
 }
 
-export interface DetailedUserReader {
-	readOne(userId: string, viewerId: string | null, now: number): Promise<DetailedUser>;
-	readMany(userIds: readonly string[], viewerId: string | null, now: number): Promise<DetailedUser[]>;
+export interface MiDetailedUserReader {
+	readOne(userId: string, viewerId: string | null, now: number): Promise<MiDetailedUser>;
+	readMany(userIds: readonly string[], viewerId: string | null, now: number): Promise<MiDetailedUser[]>;
 }
-export type DetailedUser = ReturnType<typeof renderDetailedUser>;
+export type MiDetailedUser = ReturnType<typeof renderDetailedUser>;

@@ -33,7 +33,7 @@ export interface UserRelationMaterials {
 }
 
 export interface UserRelationReader {
-	read(viewerId: string): Promise<UserRelationMaterials>;
+	read(viewerId: string, targetIds?: readonly string[]): Promise<UserRelationMaterials>;
 }
 
 export function userRelationsFromMaterials(targetIds: readonly string[], materials: UserRelationMaterials) {

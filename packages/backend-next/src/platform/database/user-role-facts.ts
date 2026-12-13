@@ -10,12 +10,12 @@ import type { MiUser } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { RoleAssignment, RoleDefinition, UserRoleFacts } from '../../modules/role/public.js';
 
-export interface UserRoleMaterials {
+export interface MiUserRoleMaterials {
 	roles: readonly RoleDefinition[];
 	assignmentsByUser: ReadonlyMap<string, readonly RoleAssignment[]>;
 }
 
-export async function readUserRoleMaterials(manager: EntityManager, userIds: readonly string[]): Promise<UserRoleMaterials> {
+export async function readUserRoleMaterials(manager: EntityManager, userIds: readonly string[]): Promise<MiUserRoleMaterials> {
 	const roles = (await manager.getRepository(MiRole).find()).map(roleDefinition);
 	const rows = await manager.getRepository(MiRoleAssignment).findBy({ userId: Any([...userIds]) });
 	const assignmentsByUser = new Map<string, RoleAssignment[]>();
