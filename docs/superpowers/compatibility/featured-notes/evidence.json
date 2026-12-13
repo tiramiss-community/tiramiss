@@ -1,12 +1,12 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "implementationRevision": "122d09698fa405702961bb121ccfaa408f517a09",
+  "implementationRevision": "69b99e10d9d76abb0e81ed7605289ee366038000",
   "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
   "runs": {
     "typecheck": "PASS",
-    "unit": 79,
-    "integration": 20,
-    "newComparisons": 9,
+    "unit": 83,
+    "integration": 22,
+    "newComparisons": 11,
     "shipping": "PASS"
   },
   "statuses": {
@@ -25,21 +25,27 @@
     "packages/backend-next/src/platform/database/featured-notes.ts": "28bb5ab350122179ae1ed1bf1d578bb92cc9d2445098fd50fb553d8dbeed87e1",
     "packages/backend-next/src/platform/database/joined-note-page.ts": "7e84aaacd96dd467376364f6ec52a6d9706ab04b1499236935c1ddd849228d0d",
     "packages/backend-next/src/platform/database/note-query-filters.ts": "cd6bb24cf43fdfda99445f8c679b3fd5082f93119c07e5a84cac0c6bf8e0fcb0",
-    "packages/backend-next/src/platform/featured-ranking.ts": "2dbbd8443cc532d8772d6121e7c267f83efb007e8d4ce3f699fcdeb04fef8af6",
+    "packages/backend-next/src/platform/featured-ranking.ts": "6838e62ac5e6cd2959f7366f7134d0332dbea160e0babac3002033cce1793411",
     "packages/backend-next/test/fixtures/featured-notes/FeaturedService.ts.txt": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d",
     "packages/backend-next/test/fixtures/featured-notes/featured.ts.txt": "f985bbbf9df6934e6ca9f7e326e156578baaa3a177944d886c7fba11c8ae864e",
     "packages/backend-next/test/fixtures/featured-notes/manifest.json": "d113acc380563a6a82eb4d7500a7565ea339db979fd8e28c896562795ac28267",
     "packages/backend-next/test/fixtures/public-timelines/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
     "packages/backend-next/test/fixtures/public-timelines/is-user-related.ts.txt": "710d017de9ad4a73ee2b47641414558ba79cb0ff58d67c2a245db3717321cb98",
     "packages/backend-next/test/helpers/featured-notes-source.ts": "99175a8f5a4d3e75d7bc0004584365f3bb7582a83a5ab41fd326573423bc94e0",
-    "packages/backend-next/test/integration/featured-notes.test.ts": "cf486037eb26f62db279a99126a38bb2a1ed13ebba8fa303f5d6253e7434a20b",
+    "packages/backend-next/test/integration/featured-notes.test.ts": "3f9e5f3e67f4a06dc3ebd53b29bc791a5b05a0f433fb1eaf75b81d439f83928b",
     "packages/backend-next/test/integration/note-featured.test.ts": "629c00505dce6c7ccf0afa9e1d562067cb67e30537561113c12aaa5526253b7b",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "a56aef11ee8f9f65d6c335d02519e49faaec9978311e610d3b76e20aa7b64d98",
-    "packages/backend-next/test/unit/note/featured.test.ts": "25d97652a6e5d96c28d4a2ba372179bcc794839940068b53ef70a6ab3bf1a784"
+    "packages/backend-next/test/unit/note/featured.test.ts": "9d4f6261922fdcc04572e1f841484afc814fe8e1c37d8789eea8b284e150b107"
   },
   "sourceChecks": {
     "packages/backend/src/core/CacheService.ts": "60a490a1233f8459b1a074953aab19ec0c7d30740127a7f7f893eab8a95f7e49",
     "packages/backend/src/misc/cache.ts": "99ea27bbf1287bbc6b2fc08fb7ce083395f30cdca7d6f5d9aca6048d5d9ef95c",
     "packages/backend/src/server/api/AuthenticateService.ts": "0c60e4f91e7bd0efd877a0ecce0a9dde88615c3003033354716f3665724a389f"
+  },
+  "approvedDifference": {
+    "date": "2026-12-13",
+    "review": "https://github.com/tiramiss-community/tiramiss/pull/760",
+    "fixedUpstream": "Command errors omit the affected window. Global partial or empty results are cached for 30 minutes.",
+    "backendNext": "Both ranking windows must succeed. Failed reads return INTERNAL_ERROR and never enter the cache."
   }
 }

@@ -25360,12 +25360,12 @@
       "issueNumber": 494,
       "stateObserved": "OPEN",
       "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-      "implementationBaseline": "122d09698fa405702961bb121ccfaa408f517a09",
+      "implementationBaseline": "69b99e10d9d76abb0e81ed7605289ee366038000",
       "application": "現在の選定では、この実装・比較結果を元の棚卸しに重ねる。",
       "readiness": "ready",
       "readiness_reason": "#483で導入した投稿候補の基礎条件を利用し、notes/featured と global/channel/user の読取りを実装・比較した。ユーザー別 HTTP と channel timeline は #506。",
       "validation": [
-        "固定本家と比較した実 PostgreSQL・Redis・HTTP 結合9件、既存 Renote producer 結合11件、近傍単体79件。"
+        "固定本家と比較した実 PostgreSQL・Redis・HTTP 結合11件、既存 Renote producer 結合11件、近傍単体83件。Redis 障害は承認済み差異としてエラーを返し、復旧直後の再取得を確認。"
       ],
       "audit": "docs/superpowers/compatibility/featured-notes/README.md",
       "evidence": [

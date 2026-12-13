@@ -2956,8 +2956,8 @@
         "packages/backend-next/test/fixtures/featured-notes/manifest.json",
         "packages/backend-next/test/unit/note/featured.test.ts"
       ],
-      "evidenceRevision": "122d09698fa405702961bb121ccfaa408f517a09",
-      "note": "#494: GET/POST, the two-window candidates and cache, filters, candidate limits, and Redis error results compared using fixed FeaturedService and endpoint logic with listening HTTP, PostgreSQL, and Redis. Renote producer is connected. The fixed packer projects Note IDs. Incoming-block cache freshness and failures are tracked in #300, and per-user HTTP in #506."
+      "evidenceRevision": "69b99e10d9d76abb0e81ed7605289ee366038000",
+      "note": "#494: GET/POST, the two-window candidates and cache, filters, candidate limits, and Redis error results compared using fixed FeaturedService and endpoint logic with listening HTTP, PostgreSQL, and Redis. Renote producer is connected. The fixed packer projects Note IDs. Approved difference: Redis window read errors return INTERNAL_ERROR without caching, and the next request can recover immediately. Incoming-block cache freshness and failures are tracked in #300, and per-user HTTP in #506."
     },
     "api:notes/global-timeline": {
       "status": "verified",
