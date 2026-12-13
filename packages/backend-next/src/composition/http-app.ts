@@ -47,6 +47,7 @@ import { createChatRoomsHttp } from './chat-rooms-http.js';
 import { createClipManagementHttp } from './clip-management-http.js';
 import { createAntennaManagementHttp } from './antenna-management-http.js';
 import { createAntennaReadHttp } from './antenna-read-http.js';
+import { createListRoleTimelinesHttp } from './list-role-timelines-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createUserPinsHttp } from './user-pins-http.js';
 import { createUserWebhookHttp } from './user-webhook-http.js';
@@ -133,6 +134,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
 		.route('/', antennaRead.app)
+		.route('/', createListRoleTimelinesHttp(resources, config, note.authenticate))
 		.route('/', drafts.app)
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', registry.app)
