@@ -4,7 +4,7 @@
  */
 import { MiNote } from 'backend-upstream/entities';
 import { readMeta } from './meta.js';
-import { createNoteReader, noteFactsFromRow } from './note-reader.js';
+import { prepareJoinedNotePage } from './joined-note-page.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
@@ -52,32 +52,6 @@ export function createNotesListReader(manager: EntityManager, redis: Redis, opti
 		if (input.poll !== undefined) {
 			query.andWhere(input.poll ? 'note.hasPoll = TRUE' : 'note.hasPoll = FALSE');
 		}
-		const rows = await query.getMany();
-		const roots = rows.map(note => noteFactsFromRow(note, options.createdAtFromId));
-		const selected = new Map(roots.map(note => [note.id, note]));
-		const absent = new Set<string>();
-		for (const row of rows) {
-			for (const [id, related] of [[row.replyId, row.reply], [row.renoteId, row.renote]] as const) {
-				if (related) {
-					selected.set(related.id, noteFactsFromRow(related, options.createdAtFromId));
-				} else if (id) {
-					absent.add(id);
-				}
-			}
-		}
-		const selectedUsers = [...new Map(rows.flatMap(row => [row.user, row.reply?.user, row.renote?.user].flatMap(user => user ? [[user.id, user] as const] : []))).values()];
-		// packMany appends ID-loaded reference authors after joined root authors.
-		const refreshUserIds = rows.flatMap(row => [row.replyUserId, row.renoteUserId].filter((id): id is string => id !== null));
-		const reader = createNoteReader(manager, redis, options, actorEmojis, selectedUsers, refreshUserIds);
-		return { roots, reader: {
-			readMaterials: reader.readMaterials,
-			async readNotes(ids) {
-				const missing = ids.filter(id => !selected.has(id) && !absent.has(id));
-				return [
-					...ids.flatMap(id => selected.has(id) ? [selected.get(id)!] : []),
-					...(missing.length ? await reader.readNotes(missing) : []),
-				];
-			},
-		} };
+		return prepareJoinedNotePage(await query.getMany(), manager, redis, options, actorEmojis);
 	} };
 }

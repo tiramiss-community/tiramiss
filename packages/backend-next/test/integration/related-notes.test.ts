@@ -5,8 +5,8 @@
 
 import { once } from 'node:events';
 import { serve } from '@hono/node-server';
-import { afterAll, beforeAll, expect, test } from 'vitest';
-import { MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiPoll, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
@@ -25,7 +25,7 @@ type User = keyof typeof users;
 type Kind = typeof kinds[number];
 type View = { id: string; text: string | null; cw: string | null; visibility: string; replyId: string | null; renoteId: string | null;
 	isHidden?: boolean; fileIds: string[]; visibleUserIds?: string[]; poll?: unknown; localOnly: boolean; channelId?: string;
-	reply?: View | null; renote?: View | null; userId: string };
+	reply?: View | null; renote?: View | null; userId: string; user: { name: string | null }; reactionCount: number; reactions: Record<string, number>; myReaction?: string };
 const ids: Record<string, string> = {};
 const dates: Record<string, number> = {};
 const nativeToken = (user: User) => `related-${users[user].slice(-8)}`;
@@ -70,8 +70,8 @@ async function request(server: ReturnType<typeof serve>, kind: Kind, input: obje
 	return { status: response.status, body: await response.json() };
 }
 
-function select({ id, text, cw, visibility, isHidden, fileIds, visibleUserIds, poll, localOnly, channelId, replyId, renoteId, userId, reply, renote }: View): unknown {
-	return { id, text, cw, visibility, isHidden, fileIds, visibleUserIds, poll, localOnly, channelId, replyId, renoteId, userId,
+function select({ id, text, cw, visibility, isHidden, fileIds, visibleUserIds, poll, localOnly, channelId, replyId, renoteId, userId, user, reply, renote, reactionCount, reactions, myReaction }: View): unknown {
+	return { id, text, cw, visibility, isHidden, fileIds, visibleUserIds, poll, localOnly, channelId, replyId, renoteId, userId, authorName: user.name, reactionCount, reactions, myReaction,
 		reply: reply ? select(reply) : reply, renote: renote ? select(renote) : renote };
 }
 
@@ -154,7 +154,7 @@ beforeAll(async () => {
 	await note('private-quote', 'owner', { renoteId: ids['private-target'] });
 
 	const next = createBackendHttpApp(resources, database.config);
-	const source = createRelatedNotesSource(db(), codec, meta);
+	const source = createRelatedNotesSource(db(), codec, meta, resources.reactionsRedis);
 	nextServer = serve({ fetch: next.fetch, hostname: '127.0.0.1', port: 0 });
 	sourceServer = serve({ fetch: source.fetch, hostname: '127.0.0.1', port: 0 });
 	await Promise.all([once(nextServer, 'listening'), once(sourceServer, 'listening')]);
@@ -361,4 +361,131 @@ test('conversation fails on a cycle encountered within the requested ancestors',
 	expect(source.status).toBe(200);
 	expect((source.body as View[]).map(row => row.id)).toEqual([root, tip, root]);
 	expect(next).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR', info: { e: { message: 'NOTE_REFERENCE_CYCLE' } } } } });
+});
+
+test.each([false, true])('related Note packMany reaction hints with buffering=%s', async buffering => {
+	const suffix = buffering ? 'buffered' : 'saved';
+	const target = await note(`reaction-target-${suffix}`, 'owner', {
+		reactions: { '👍': 1 }, reactionAndUserPairCache: buffering ? [`${users.viewer}/👍`] : [],
+	});
+	const parent = await note(`reaction-parent-${suffix}`, 'owner');
+	const quote = await note(`reaction-quote-${suffix}`, 'owner', { replyId: parent, renoteId: target, reactions: { '👍': 1 } });
+	const react = (noteId: string) => db().getRepository(MiNoteReaction).insert({
+		id: makeId(), noteId, userId: users.viewer, reaction: '👍',
+	});
+	await react(target);
+	await react(quote);
+
+	try {
+		await db().getRepository(MiMeta).update(meta.id, { enableReactionsBuffering: buffering });
+		await settings('all');
+		if (buffering) {
+			await resources.reactionsRedis.hset(`reactionsBufferDeltas:${target}`, '🎉', 1);
+			await resources.reactionsRedis.zadd(`reactionsBufferPairs:${target}`, 1, `${users.viewer}/🎉`);
+		}
+
+		for (const kind of cursorKinds) {
+			const [row] = await compare(kind, { noteId: kind === 'renotes' ? target : parent }, 'viewer');
+			expect(row.id).toBe(quote);
+			expect(row.myReaction).toBe('👍');
+			expect(row.renote?.myReaction).toBeUndefined();
+			expect(row.renote?.reactionCount).toBe(1);
+		}
+
+		const pure = await note(`reaction-pure-${suffix}`, 'owner', { text: null, renoteId: target, reactions: { '👍': 1 } });
+		await react(pure);
+		const [pureRow, quoteRow] = await compare('renotes', { noteId: target }, 'viewer');
+		expect(pureRow.id).toBe(pure);
+		expect(pureRow.myReaction).toBeUndefined();
+		for (const row of [pureRow, quoteRow]) {
+			expect(row.renote?.myReaction).toBe(buffering ? '🎉' : '👍');
+			expect(row.renote?.reactionCount).toBe(buffering ? 2 : 1);
+		}
+
+		const tip = await note(`reaction-tip-${suffix}`, 'owner', { replyId: pure });
+		const [ancestor] = await compare('conversation', { noteId: tip }, 'viewer');
+		expect(ancestor.id).toBe(pure);
+		expect(ancestor.myReaction).toBe('👍');
+		expect(ancestor.renote?.myReaction).toBeUndefined();
+		expect(ancestor.renote?.reactionCount).toBe(1);
+	} finally {
+		await resources.reactionsRedis.del(`reactionsBufferDeltas:${target}`, `reactionsBufferPairs:${target}`);
+		await db().getRepository(MiMeta).update(meta.id, { enableReactionsBuffering: false });
+		await settings('all');
+	}
+});
+
+test.each(cursorKinds)('%s preserves joined Note and root author snapshots after selection', async kind => {
+	const repository = notes();
+	const userId = makeId();
+	const username = `snapshot-${kind}`;
+	await db().getRepository(MiUser).insert({ id: userId, username, usernameLower: username, name: 'selected author' });
+	const replyId = await note(`snapshot-reply-${kind}`, 'owner');
+	const renoteId = await note(`snapshot-renote-${kind}`, 'owner');
+	const root = await note(`snapshot-root-${kind}`, 'stranger', { userId, replyId, renoteId });
+	let markSelected!: () => void;
+	let continuePacking!: () => void;
+	const reached = new Promise<void>(resolve => {
+		markSelected = resolve;
+	});
+	const release = new Promise<void>(resolve => {
+		continuePacking = resolve;
+	});
+	let selections = 0;
+
+	const original = repository.createQueryBuilder.bind(repository);
+	const spy = vi.spyOn(repository, 'createQueryBuilder').mockImplementation((...args) => {
+		const query = original(...args);
+		if (args[0] === 'note') {
+			const getMany = query.getMany.bind(query);
+			query.getMany = async () => {
+				const rows = await getMany();
+				if (++selections === 2) {
+					markSelected();
+				}
+				await release;
+				return rows;
+			};
+		}
+		return query;
+	});
+	const pending = compare(kind, { noteId: kind === 'renotes' ? renoteId : replyId });
+	try {
+		await Promise.race([reached, pending.then(() => {
+			throw new Error('Both queries must reach selection');
+		})]);
+		await db().getRepository(MiUser).update(userId, { name: 'updated author', requireSigninToViewContents: true });
+		await repository.delete([replyId, renoteId]);
+		continuePacking();
+
+		expect(await pending).toMatchObject([{
+			id: root, text: `snapshot-root-${kind}`, user: { id: userId, name: 'selected author' },
+			reply: { id: replyId, text: `snapshot-reply-${kind}` },
+			renote: { id: renoteId, text: `snapshot-renote-${kind}` },
+		}]);
+	} finally {
+		continuePacking();
+		await pending.catch(() => {});
+		spy.mockRestore();
+	}
+});
+
+test('viewer reaction lookup failure applies only when packMany needs a database lookup', async () => {
+	const target = await note('reaction-lookup-target', 'owner');
+	const reply = await note('reaction-lookup-reply', 'owner', {
+		replyId: target, reactions: { '👍': 1 }, reactionAndUserPairCache: [`${users.viewer}/👍`],
+	});
+	const usersReactions = db().getRepository(MiNoteReaction);
+	const spy = vi.spyOn(usersReactions, 'findBy').mockRejectedValue(new Error('reaction lookup unavailable'));
+	try {
+		const [row] = await compare('replies', { noteId: target }, 'viewer');
+		expect(row.myReaction).toBe('👍');
+
+		await notes().update(reply, { reactionAndUserPairCache: [] });
+		const [source, next] = await compareResponses('replies', { noteId: target }, 'viewer');
+		expect(source).toEqual({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
+		expect(next).toMatchObject(source);
+	} finally {
+		spy.mockRestore();
+	}
 });

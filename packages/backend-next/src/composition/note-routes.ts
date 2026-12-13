@@ -35,12 +35,12 @@ import type { NoteDeletionPorts } from '../modules/note/public.js';
 export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeConfig) {
 	const manager = resources.dataSource.manager;
 	const codec = createIdCodec(config.id);
-	const reader = createNoteReader(manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis);
+	const mediaOptions = { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId };
+	const reader = createNoteReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis);
 	const show = createShowNote(reader);
-	const list = createListNotes(createNotesListReader(manager, resources.reactionsRedis,
-		{ ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis), codec.newId);
+	const list = createListNotes(createNotesListReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis), codec.newId);
 	const related = createRelatedNotes({
-		...createRelatedNotesReader(manager, codec.createdAtFromId),
+		...createRelatedNotesReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis),
 		settings: () => resources.meta.fetch(),
 		packer: reader,
 	}, codec.newId);

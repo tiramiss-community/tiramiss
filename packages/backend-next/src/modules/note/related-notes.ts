@@ -7,6 +7,7 @@ import { planPagination } from '../shared/pagination.js';
 import { packNotePage } from './pack-note-page.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
+import type { PackManyReactionSource } from './pack-many-reactions.js';
 
 export type RelatedNoteList = 'children' | 'replies' | 'renotes';
 
@@ -21,14 +22,25 @@ interface RelatedNoteSettings {
 	blockedHosts: readonly string[];
 }
 
+type NotePacker = Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
+type JoinedRelatedNote = { note: NoteFacts; hasJoinedReply: boolean; joinedRenote: NoteFacts | null };
+
 export interface RelatedNotesPorts {
 	settings(): Promise<RelatedNoteSettings>;
 	readNote(id: string): Promise<NoteFacts | null>;
-	readPage(kind: RelatedNoteList, input: RelatedNotesInput, page: PaginationPlan, settings: RelatedNoteSettings, viewerId: string | null): Promise<NoteFacts[]>;
-	packer: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
+	readPage(kind: RelatedNoteList, input: RelatedNotesInput, page: PaginationPlan, settings: RelatedNoteSettings, viewerId: string | null): Promise<{ roots: JoinedRelatedNote[]; reader: NotePacker }>;
+	packer: NotePacker;
 }
 
 export class RelatedNoteNotFound extends Error {}
+
+function reactionSource({ note, hasJoinedReply, joinedRenote }: JoinedRelatedNote): PackManyReactionSource {
+	// Pinned packMany tests the joined rows, which may be absent even when an ID is stored.
+	if (joinedRenote && !hasJoinedReply && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll) {
+		return { note: joinedRenote, skipAgeCheck: true };
+	}
+	return { note, skipAgeCheck: false };
+}
 
 export function createRelatedNotes(ports: RelatedNotesPorts, idFromDate: (date: number) => string) {
 	async function requireNote(id: string) {
@@ -64,13 +76,19 @@ export function createRelatedNotes(ports: RelatedNotesPorts, idFromDate: (date: 
 				}
 				id = parent.replyId;
 			}
-			return packNotePage(roots, ports.packer, viewerId, now);
+			return packNotePage(roots, ports.packer, viewerId, now, {
+				sources: roots.map(note => ({ note, skipAgeCheck: false })),
+				olderThanId: viewerId ? idFromDate(now - 2000) : undefined,
+			});
 		}
 
 		if (kind === 'renotes') {
 			await requireNote(input.noteId);
 		}
-		const roots = await ports.readPage(kind, input, planPagination(input, idFromDate), await ports.settings(), viewerId);
-		return packNotePage(roots, ports.packer, viewerId, now);
+		const { roots, reader } = await ports.readPage(kind, input, planPagination(input, idFromDate), await ports.settings(), viewerId);
+		return packNotePage(roots.map(root => root.note), reader, viewerId, now, {
+			sources: roots.map(reactionSource),
+			olderThanId: viewerId ? idFromDate(now - 2000) : undefined,
+		});
 	};
 }

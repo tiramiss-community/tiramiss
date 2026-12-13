@@ -50,6 +50,11 @@
       "source": "packages/backend/src/misc/prelude/await-all.ts",
       "fixture": "await-all.ts.txt",
       "sha256": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873"
+    },
+    "ReactionsBufferingService": {
+      "source": "packages/backend/src/core/ReactionsBufferingService.ts",
+      "fixture": "ReactionsBufferingService.ts.txt",
+      "sha256": "e187e9afdf51eb3e9b602db85860ca86524a633399d473950260253efd45ffa3"
     }
   }
 }

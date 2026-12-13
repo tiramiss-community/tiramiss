@@ -10,6 +10,7 @@ import { Brackets, EntityNotFoundError, In } from 'typeorm';
 import ts from 'typescript';
 import { MiBlocking, MiChannel, MiDriveFile, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiPoll, MiPollVote, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { compileInput, InputInvalid } from '../../src/modules/access/public.js';
+import type { Redis } from 'ioredis';
 import type { EntityManager } from 'typeorm';
 import type { MiMeta } from 'backend-upstream/entities';
 import type { createIdCodec } from '../../src/platform/id-codec.js';
@@ -75,9 +76,11 @@ const { NoteEntityService } = local<{ NoteEntityService: Constructor<{ onModuleI
 	...local<object>('should-hide-note-by-time'),
 });
 
+const { ReactionsBufferingService } = local<{ ReactionsBufferingService: Constructor }>('ReactionsBufferingService');
+
 const constructors = Object.fromEntries(kinds.map(kind => [kind, local<{ default: Constructor<Endpoint> }>(kind, { ApiError }).default]));
 
-export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta) {
+export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {
 	const idService = { gen: ids.newId, parse: (id: string) => ({ date: new Date(ids.createdAtFromId(id)) }) };
 	const notes = manager.getRepository(MiNote);
 	const users = manager.getRepository(MiUser);
@@ -89,7 +92,7 @@ export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType
 	const packUser = async (src: string | MiUser) => {
 		const user = typeof src === 'string' ? await users.findOneByOrFail({ id: src }) : src;
 		return {
-			id: user.id, username: user.username, host: user.host, requireSigninToViewContents: user.requireSigninToViewContents,
+			id: user.id, name: user.name, username: user.username, host: user.host, requireSigninToViewContents: user.requireSigninToViewContents,
 			makeNotesFollowersOnlyBefore: user.makeNotesFollowersOnlyBefore, makeNotesHiddenBefore: user.makeNotesHiddenBefore,
 		};
 	};
@@ -107,9 +110,7 @@ export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType
 			parseEmojiStr: () => ({ name: null, host: null }),
 		},
 		ReactionService: { decodeReaction: () => ({ name: null }), convertLegacyReactions: (r: unknown) => r, convertLegacyReaction: (r: unknown) => r },
-		ReactionsBufferingService: {
-			mergeReactions: (r: unknown) => r,
-		},
+		ReactionsBufferingService: new ReactionsBufferingService(null, { on() {} }, reactionsRedis, notes),
 		CacheService: { userFollowingsCache: { fetch: async (followerId: string) => Object.fromEntries(
 			(await followings.findBy({ followerId })).map(row => [row.followeeId, true]),
 		) } },

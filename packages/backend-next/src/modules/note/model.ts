@@ -66,8 +66,13 @@ export interface NoteViewMaterials {
 	ugcVisibilityForVisitor: 'none' | 'local' | 'all';
 }
 
+interface NoteReactionReadPlan {
+	bufferedIds: readonly string[];
+	selectViewerIds(buffered: NoteViewMaterials['buffered']): readonly string[];
+}
+
 export interface NoteFactsReader {
 	readGuestAccess(note: NoteFacts): Promise<{ authorRequiresSignin: boolean; ugcVisibilityForVisitor: string }>;
 	readNotes(ids: readonly string[]): Promise<NoteFacts[]>;
-	readMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }, reactionNoteIds?: readonly string[]): Promise<NoteViewMaterials>;
+	readMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }, reactionRead?: readonly string[] | NoteReactionReadPlan): Promise<NoteViewMaterials>;
 }

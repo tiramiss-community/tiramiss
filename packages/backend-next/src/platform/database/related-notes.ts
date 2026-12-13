@@ -6,25 +6,29 @@
 import { MiFollowing, MiNote } from 'backend-upstream/entities';
 import { Brackets } from 'typeorm';
 import { applyBaseNoteFilters } from './note-query-filters.js';
+import { prepareJoinedNotePage } from './joined-note-page.js';
 import { noteFactsFromRow } from './note-reader.js';
+import type { Redis } from 'ioredis';
+import type { NoteMediaOptions } from './note-files.js';
+import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { RelatedNotesPorts } from '../../modules/note/public.js';
 import type { EntityManager } from 'typeorm';
 
-export function createRelatedNotesReader(manager: EntityManager, createdAtFromId: (id: string) => number): Pick<RelatedNotesPorts, 'readNote' | 'readPage'> {
+export function createRelatedNotesReader(manager: EntityManager, redis: Redis, options: NoteMediaOptions, actorEmojis?: Pick<ActorEmojiCache, 'remote'>): Pick<RelatedNotesPorts, 'readNote' | 'readPage'> {
 	const notes = manager.getRepository(MiNote);
 
 	return {
 		async readNote(id) {
 			const row = await notes.findOneBy({ id });
-			return row ? noteFactsFromRow(row, createdAtFromId) : null;
+			return row ? noteFactsFromRow(row, options.createdAtFromId) : null;
 		},
 		async readPage(kind, input, page, settings, viewerId) {
 			const query = notes.createQueryBuilder('note')
-				.innerJoin('note.user', 'author')
-				.leftJoin('note.reply', 'reply')
-				.leftJoin('note.renote', 'renote')
-				.leftJoin('reply.user', 'replyAuthor')
-				.leftJoin('renote.user', 'renoteAuthor')
+				.innerJoinAndSelect('note.user', 'author')
+				.leftJoinAndSelect('note.reply', 'reply')
+				.leftJoinAndSelect('note.renote', 'renote')
+				.leftJoinAndSelect('reply.user', 'replyAuthor')
+				.leftJoinAndSelect('renote.user', 'renoteAuthor')
 				.orderBy('note.id', page.order)
 				.limit(input.limit)
 				.setParameter('noteId', input.noteId);
@@ -67,7 +71,15 @@ export function createRelatedNotesReader(manager: EntityManager, createdAtFromId
 			}
 
 			applyBaseNoteFilters(query, manager, settings.blockedHosts, viewerId);
-			return (await query.getMany()).map(row => noteFactsFromRow(row, createdAtFromId));
+			const rows = await query.getMany();
+			const { roots, selected, reader } = prepareJoinedNotePage(rows, manager, redis, options, actorEmojis);
+			return {
+				roots: roots.map((note, index) => {
+					const { reply, renote } = rows[index];
+					return { note, hasJoinedReply: reply != null, joinedRenote: renote ? selected.get(renote.id) ?? null : null };
+				}),
+				reader,
+			};
 		},
 	};
 }
