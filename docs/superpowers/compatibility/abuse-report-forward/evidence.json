@@ -1,10 +1,10 @@
 {
   "issue": 536,
-  "implementationRevision": "9dc9cf8f4de521fa4735f8d9ed7abc3aa9e08d5b",
+  "implementationRevision": "5a2934ac14298b6b4a834cc9499588b42154f7e6",
   "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "unitTests": 27,
   "integrationTests": {
-    "forward": 15,
+    "forward": 18,
     "related": 42
   },
   "inputs": {
@@ -36,7 +36,7 @@
     "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
     "packages/backend-next/test/helpers/outbound-http-fakes.ts": "322ac9b1fa06f1d45e48c6a81fefc0771fcac0f2bdd824656e122a67e02bd036",
     "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
-    "packages/backend-next/test/integration/abuse-report-forward.test.ts": "590247d8872c1d15f744201549befa82cd315821a1b36aeafc65c934834fe6f6",
+    "packages/backend-next/test/integration/abuse-report-forward.test.ts": "7d9576dfcd69881059bf0aedc18e5328466bcee7d01fd9d61020d86d00120ca2",
     "packages/backend-next/test/integration/abuse-reports.test.ts": "0b0ba858e5f33e3fd5031d6e109d0564b21bd49fddd2801b11a6be86b874a48b",
     "packages/backend-next/test/integration/deliver-queue.test.ts": "18fe00c793b939d46b16bc31e5d18f374ad04114f96a505b1a6ab2c19d50f8de",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "078101ec74682baec97bc9cc3895694d60a26b90ed4ca99f32dcb54af6b53538"

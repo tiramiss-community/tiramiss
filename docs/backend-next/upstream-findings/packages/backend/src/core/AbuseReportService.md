@@ -10,5 +10,5 @@
 ### UF-048 同時に転送すると複数のジョブが生じ得る
 
 - 転送済みの確認と更新は別々の操作であり、更新に転送前の状態条件がない。同時リクエストがともに転送前の行を読んだ場合、両方が別々の Flag を配送依頼できる。[固定本家の実装](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L125-L145)
-- 新実装も同じ順序を維持する。重複は処理の読解に基づき、同時ケースの実測は行っていない。[#536 の比較](../../../../../../superpowers/compatibility/abuse-report-forward/README.md)
+- 実 PostgreSQL のロックで 2 件の更新を待たせ、固定本家と新実装で 204 の応答が 2 回、異なる Flag の配送ジョブと監査の記録が 2 件ずつ生じることを確認した。[#536 の比較](../../../../../../superpowers/compatibility/abuse-report-forward/README.md)
 - 本家への報告は未実施。

@@ -3782,7 +3782,7 @@
         "packages/backend-next/test/fixtures/abuse-report-forward/manifest.json",
         "docs/superpowers/compatibility/abuse-report-forward/README.md"
       ],
-      "evidenceRevision": "9dc9cf8f4de521fa4735f8d9ed7abc3aa9e08d5b"
+      "evidenceRevision": "5a2934ac14298b6b4a834cc9499588b42154f7e6"
     },
     "api:admin/update-abuse-user-report": {
       "status": "verified",

@@ -25380,12 +25380,12 @@
       "issueNumber": 536,
       "stateObserved": "OPEN",
       "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-      "implementationBaseline": "9dc9cf8f4de521fa4735f8d9ed7abc3aa9e08d5b",
+      "implementationBaseline": "5a2934ac14298b6b4a834cc9499588b42154f7e6",
       "application": "現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。",
       "readiness": "ready",
       "readiness_reason": "#349 の通報保存と既存のシステム actor・配送 worker を使い、転送 API と固定本家比較を実施した。",
       "validation": [
-        "直接比較15件と既存通報・配送キュー42件。実HTTP/PG/Redis、fake AP、通常配送retry、保存後のactor読取と投入失敗。"
+        "直接比較18件と既存通報・配送キュー42件。実HTTP/PG/Redis、認可優先順、同時転送、fake AP、通常配送retry、保存後のactor読取と投入失敗。"
       ],
       "audit": "docs/superpowers/compatibility/abuse-report-forward/README.md",
       "evidence": [
