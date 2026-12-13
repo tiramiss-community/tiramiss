@@ -207,12 +207,12 @@
     },
     "docs/backend-next/upstream-findings/README.md": {
       "previousSha256": "9b0dfdce66ab94cd77f323576d69cdc04164d0b4c6c851a0725390261de27e8e",
-      "currentSha256": "10be6d4d38044b2f46c5288c0a81d24ad8cf6e5a34144486f5af272a3fed08b8",
+      "currentSha256": "3200d89511c058297ec1a71f76bcbf87d4deec06f8224ac182c2ee65d5c5f52e",
       "patches": [
         {
           "offset": 3912,
           "previous": "",
-          "insert": "| [UF-047](packages/backend/src/core/AbuseReportService.md#uf-047-転送の保存後に配送依頼が失敗すると再操作を拒否する) | `core/AbuseReportService.ts` | actor 取得・配送依頼より先に転送済みを保存する | 引き継いだ（投入失敗は診断、#536） | 未報告 |\n| [UF-048](packages/backend/src/core/AbuseReportService.md#uf-048-同時に転送すると複数のジョブが生じ得る) | `core/AbuseReportService.ts` | 転送済みの判定と保存が直列化されず、複数配送になるケースを再現（実 PG / Redis） | 引き継いだ（#536） | 未報告 |\n"
+          "insert": "| [UF-047](packages/backend/src/core/AbuseReportService.md#uf-047-転送の保存後に配送依頼が失敗すると再操作を拒否する) | `core/AbuseReportService.ts` | actor 取得・配送依頼より先に転送済みを保存する | 引き継いだ（投入失敗は診断、#536） | 未報告 |\n| [UF-048](packages/backend/src/core/AbuseReportService.md#uf-048-同時に転送すると複数のジョブが生じ得る) | `core/AbuseReportService.ts` | 転送済みの判定と保存が直列化されず、複数の配送ジョブが生じるケースを再現（実 PG / Redis） | 引き継いだ（#536） | 未報告 |\n"
         }
       ]
     },
