@@ -4,8 +4,7 @@
  */
 
 import { planPagination } from '../shared/pagination.js';
-import { readNotePlan } from './read-plan.js';
-import { renderNote } from './render-note.js';
+import { packNotePage } from './pack-note-page.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
 
@@ -169,20 +168,6 @@ export function createPublicTimelines(ports: PublicTimelinePorts, idFromDate: (d
 		const roots = timeline === 'local' && settings.enableFanoutTimeline
 			? await readLocalFanout(ports, input, page, settings, viewerId)
 			: await ports.readDb(timeline, input, page, settings, viewerId);
-		if (roots.length === 0) {
-			return [];
-		}
-
-		const selected = new Map(roots.map(note => [note.id, note]));
-		const ids = roots.map(note => note.id);
-		const notes = await readNotePlan(ids, async missing => {
-			const references = missing.filter(id => !selected.has(id));
-			return [
-				...missing.flatMap(id => selected.has(id) ? [selected.get(id)!] : []),
-				...await ports.packer.readNotes(references),
-			];
-		}, { perRoot: true });
-		const materials = await ports.packer.readMaterials(notes, viewerId, now);
-		return ids.map(id => renderNote(id, materials, viewerId, now));
+		return packNotePage(roots, ports.packer, viewerId, now);
 	};
 }

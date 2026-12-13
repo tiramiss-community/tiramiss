@@ -28,9 +28,11 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 			const meta = await readMeta(manager);
 			return { authorRequiresSignin: author.requireSigninToViewContents, ugcVisibilityForVisitor: meta.ugcVisibilityForVisitor };
 		},
-		async readMaterials(notes, viewerId, now, extra, reactionNoteIds): Promise<NoteViewMaterials> {
+		async readMaterials(notes, viewerId, now, extra, reactionRead): Promise<NoteViewMaterials> {
 			const rows = [...notes.values()];
-			const reactionIds = reactionNoteIds ? [...new Set(reactionNoteIds)].filter(id => notes.has(id)) : [...notes.keys()];
+			const reactionIds = reactionRead
+				? [...new Set('bufferedIds' in reactionRead ? reactionRead.bufferedIds : reactionRead)].filter(id => notes.has(id))
+				: [...notes.keys()];
 			const userIds = [...new Set([...rows.map(n => n.userId), ...(extra ? [extra.userId] : [])])];
 			const fileIds = [...new Set([...rows.flatMap(n => n.fileIds), ...(extra?.fileIds ?? [])])];
 			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelIds ?? [])])];
@@ -50,13 +52,15 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 					buffered.set(id, { deltas: Object.fromEntries(Object.entries(result[index * 2][1] as Record<string, string>).map(([k, v]) => [k, parseInt(v, 10)])), pairs: result[index * 2 + 1][1] as string[] });
 				}
 			}
+			const viewerReactionIds = viewerId && reactionRead && 'selectViewerIds' in reactionRead
+				? [...reactionRead.selectViewerIds(buffered)] : reactionIds;
 			// A page of nested Notes can collect more IDs than PostgreSQL accepts as separate binds.
 			const [files, channels, polls, votes, reactions, followings] = await settleAll([
 				fileIds.length ? manager.getRepository(MiDriveFile).findBy({ id: Any(fileIds) }) : [],
 				channelIds.length ? manager.getRepository(MiChannel).findBy({ id: In(channelIds) }) : [],
 				pollIds.length ? manager.getRepository(MiPoll).findBy({ noteId: In(pollIds) }) : [],
 				viewerId && pollIds.length ? manager.getRepository(MiPollVote).findBy({ noteId: In(pollIds), userId: viewerId }) : [],
-				viewerId && reactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(reactionIds), userId: viewerId }) : [],
+				viewerId && viewerReactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(viewerReactionIds), userId: viewerId }) : [],
 				viewerId && userIds.length ? manager.getRepository(MiFollowing).findBy({ followeeId: In(userIds), followerId: viewerId }) : [],
 			]);
 			// 作者の絵文字材料も全authorを集めて一度に取得する。

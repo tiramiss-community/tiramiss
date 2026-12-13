@@ -1,0 +1,81 @@
+{
+  "issue": 484,
+  "measurement": "review",
+  "initialEvidence": {
+    "path": "docs/superpowers/compatibility/related-notes/evidence.json",
+    "sha256": "11c470391f026e473e460eaa799f01bdc55bfbe414e7dccf509ec753d15a4294"
+  },
+  "implementationRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "unitTests": 35,
+  "integrationTests": {
+    "relatedNotes": 21,
+    "publicTimelines": 11,
+    "noteShow": 26,
+    "notesListWithPinnedSource": 16
+  },
+  "httpComparisons": {
+    "success": 94,
+    "matchingFailure": 27,
+    "intentionalDifference": 2
+  },
+  "redRun": {
+    "failed": 2,
+    "skipped": 15,
+    "logSha256": "da9a74c4f0c4dfa7192e4b01f54dba2f4f275692f5c1fa51aa7aede1526e73e4"
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/notes-pagination/source-probe.mjs": "7436add6576216f3ee69ce745098d421a7189378abb6b3c0e9cd6069e3f56934",
+    "packages/backend-next/src/composition/http-app.ts": "301f8dde7772141893266aa51e690466d44d7dda7d158b486c85a157f5beebf5",
+    "packages/backend-next/src/composition/note-routes.ts": "0093a1605fcc4440840fd35378384f73e1d13009d494ea07700211b95a2aa83b",
+    "packages/backend-next/src/http/api-endpoint.ts": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
+    "packages/backend-next/src/http/related-notes-api.ts": "c8d129a2476374d581069dfab1caf56cdc154b7fb491339abc2a9182302347d1",
+    "packages/backend-next/src/modules/note/model.ts": "ca246eea876cf8bc3ae996dd8d0239532162322faae947adbd4834007456ea58",
+    "packages/backend-next/src/modules/note/pack-many-reactions.ts": "3f5aa1236b8517bab2d23a210933da57fff0d4de2fe6653bcc95793fba6f2070",
+    "packages/backend-next/src/modules/note/pack-note-page.ts": "9d626a8136c1c776feb19596b15070dd4be6627c0f610c4654a90a90e719ae94",
+    "packages/backend-next/src/modules/note/public-timelines.ts": "c3aa53bfd8d11c05d4c6fb4242c267fd88b58315d492700b666ba302550001aa",
+    "packages/backend-next/src/modules/note/public.ts": "76f9fe4a9c33ceb51b1c35ff9e85d40e9bfc5db60a7a68fcdd4af1bed22ca145",
+    "packages/backend-next/src/modules/note/read-plan.ts": "f31dc5ac6003e38d19127470153ca81355f23b238bbe3b46ee04cd6fcd669cf8",
+    "packages/backend-next/src/modules/note/related-notes.ts": "7ea299fc098135cc675162568cbced2478411a461c91f2e56127173b9db65c84",
+    "packages/backend-next/src/modules/note/render-note.ts": "a758be66f35da8f37a2514fe002a8167f03d692fe7942233e552f2f8d91f2553",
+    "packages/backend-next/src/modules/note/visibility.ts": "080959f6d408e42f5ca1156a1c2737096dcc30ab9ce45253323ba449870575ec",
+    "packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+    "packages/backend-next/src/platform/database/joined-note-page.ts": "7e84aaacd96dd467376364f6ec52a6d9706ab04b1499236935c1ddd849228d0d",
+    "packages/backend-next/src/platform/database/note-authors.ts": "2bbbd60e207c7301f4de9eb06d3c557c69705316cea5ef999e2abe94985874de",
+    "packages/backend-next/src/platform/database/note-list.ts": "0c958b461645fdcbb48916954b09b92c015d47e2a490a2579ece4ec848357230",
+    "packages/backend-next/src/platform/database/note-query-filters.ts": "cd6bb24cf43fdfda99445f8c679b3fd5082f93119c07e5a84cac0c6bf8e0fcb0",
+    "packages/backend-next/src/platform/database/note-reader.ts": "511f2313be417cb7daaea5b6bfb39a9774c41ab97b0a42b8c4c8f13f57f86efb",
+    "packages/backend-next/src/platform/database/public-timelines.ts": "95f8d946bfda4d52620c110bd572e9e4480b4beb7d6e915874580f423e0f09e2",
+    "packages/backend-next/src/platform/database/related-notes.ts": "65de9367a684a4ce3daf3e8536d2beeeaad250fe8709a63b3637c100e00fcf8f",
+    "packages/backend-next/test/fixtures/public-timelines/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/public-timelines/manifest.json": "ea14ffe4f57b7dc625f0fc8404604142d69cb04168f52dc348e7da4acbcbe80b",
+    "packages/backend-next/test/fixtures/related-notes/GetterService.ts.txt": "8c8864d50e7524b3ff358e2bb4ff5aceda8e3f1e3a7ad8efe1e7ac9c1b4236c7",
+    "packages/backend-next/test/fixtures/related-notes/NoteEntityService.ts.txt": "a8ca00a7f5ff1206db352b7f08a82d0efe3e443be15ca5f38e2f696e969dbc00",
+    "packages/backend-next/test/fixtures/related-notes/ReactionsBufferingService.ts.txt": "e187e9afdf51eb3e9b602db85860ca86524a633399d473950260253efd45ffa3",
+    "packages/backend-next/test/fixtures/related-notes/await-all.ts.txt": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873",
+    "packages/backend-next/test/fixtures/related-notes/children.ts.txt": "967ae24e0f5d09efb55c5654c87b1d539de6c0ba21747e78820721694d760c60",
+    "packages/backend-next/test/fixtures/related-notes/conversation.ts.txt": "558b91b13fc558d55b7e6c7b61426f6a46a36b9606e05d650828aa6ec18bbe16",
+    "packages/backend-next/test/fixtures/related-notes/error.ts.txt": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "packages/backend-next/test/fixtures/related-notes/identifiable-error.ts.txt": "9631a93b94e9a522164fc08c7a68556414802af9a59414f5353ef5d4b744c1ee",
+    "packages/backend-next/test/fixtures/related-notes/manifest.json": "361ba92d4d9b8eb72b9d92a6f0ae2a0fac9dc893ec2b07e0cb1054d661e39790",
+    "packages/backend-next/test/fixtures/related-notes/renotes.ts.txt": "d72bae089bb09da19b75bca5ff886cc82ecc0a7aa19d928fd7e1b34968bc7487",
+    "packages/backend-next/test/fixtures/related-notes/replies.ts.txt": "ea05877c0e3a8bf780263f95d40cf61bb9849b40f3c32a761ec836fad5ed02b5",
+    "packages/backend-next/test/fixtures/related-notes/should-hide-note-by-time.ts.txt": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc",
+    "packages/backend-next/test/helpers/public-timelines-source.ts": "e8ac384f8965d5b93ed212eda42ba0423455207064bed15cf08cba042c19a681",
+    "packages/backend-next/test/helpers/related-notes-source.ts": "eaa2ef6c5226a15d4b33318629016e7c001f2d53b324c45b19dee3295db0bed9",
+    "packages/backend-next/test/integration/note-show.test.ts": "21ea09803b0b4dbed9bbbe1ef4d3a0c2a23c23652040dc6c1f0a94c33ea7e627",
+    "packages/backend-next/test/integration/notes-list.test.ts": "f2fa74b81abd11bde7ed4ef12c280ab97b770cfbdb3d2a9c301e1b1c504ccaa1",
+    "packages/backend-next/test/integration/public-timelines.test.ts": "7f87c3eb93be16071d783f2abf095413c61ff547054da10dc596fbe54114aa7f",
+    "packages/backend-next/test/integration/related-notes.test.ts": "3d6f583b720409fff29fe2acbc9ca25e6da6528a680c05fa9637e4ff2aac611b",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "3b4eef1cd8d4aa539f8727cca27ab41ccc5c6d67234374a69b4da7dc3e33f6d7",
+    "packages/backend-next/test/unit/note/read-plan.test.ts": "b79f264be39b9d4f3287fbd63ae3d98f98d8a397039504c5783763c848493164",
+    "packages/backend-next/test/unit/note/show-note.test.ts": "805631bccca7531de8ddb6289dfb883e8375ec1470436faf8c98ff9ce9688107"
+  },
+  "logSha256": {
+    "build": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76",
+    "types": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4",
+    "unit": "83012e38be08fff7679fac8d06b4355580a2dbf7b2d47ff3f401bcbbf6532aaa",
+    "int": "113bac25512f13c740a2c2d8842348779d8821b20d4dd71d09ef0fcdd2fee07a",
+    "ship": "9a52469a644252c674502926fc747a07f7507bd618ca5c8408fe86f1912d9930"
+  }
+}

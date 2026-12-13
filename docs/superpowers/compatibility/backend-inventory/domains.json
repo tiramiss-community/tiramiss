@@ -2862,6 +2862,84 @@
       "note": "#305: ID/日時優先順位・昇降順・exclusive境界・limit、notes固有条件、guest UGCと認証時もguest packingを通常HTTPへ接続。joined snapshot・参照作者のID補完/fallbackは4barrierで確認。親#185と投稿partialは未完了。",
       "evidenceRevision": "435f3741d57b9bb91a1958dcf4c0014df780bee5"
     },
+    "api:notes/children": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/http/related-notes-api.ts",
+        "packages/backend-next/src/modules/note/related-notes.ts",
+        "packages/backend-next/src/modules/note/pack-note-page.ts",
+        "packages/backend-next/src/platform/database/related-notes.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts",
+        "packages/backend-next/src/modules/note/pack-many-reactions.ts",
+        "packages/backend-next/src/platform/database/joined-note-page.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/related-notes.test.ts",
+        "packages/backend-next/test/helpers/related-notes-source.ts",
+        "packages/backend-next/test/fixtures/related-notes/manifest.json"
+      ],
+      "evidenceRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
+      "note": "#484: 直接返信と本文・添付・投票付き引用、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。"
+    },
+    "api:notes/conversation": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/http/related-notes-api.ts",
+        "packages/backend-next/src/modules/note/related-notes.ts",
+        "packages/backend-next/src/modules/note/pack-note-page.ts",
+        "packages/backend-next/src/platform/database/related-notes.ts",
+        "packages/backend-next/src/modules/note/pack-many-reactions.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/related-notes.test.ts",
+        "packages/backend-next/test/helpers/related-notes-source.ts",
+        "packages/backend-next/test/fixtures/related-notes/manifest.json"
+      ],
+      "evidenceRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
+      "note": "#484: 最寄り祖先順・offset/limit・描画時の非表示、消失時の打切りと対象不存在を比較。循環を検出した場合は500。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 JOINのない祖先のpackMany描画を照合。"
+    },
+    "api:notes/replies": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/http/related-notes-api.ts",
+        "packages/backend-next/src/modules/note/related-notes.ts",
+        "packages/backend-next/src/modules/note/pack-note-page.ts",
+        "packages/backend-next/src/platform/database/related-notes.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts",
+        "packages/backend-next/src/modules/note/pack-many-reactions.ts",
+        "packages/backend-next/src/platform/database/joined-note-page.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/related-notes.test.ts",
+        "packages/backend-next/test/helpers/related-notes-source.ts",
+        "packages/backend-next/test/fixtures/related-notes/manifest.json"
+      ],
+      "evidenceRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
+      "note": "#484: 直接返信、ID・日付カーソル、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。"
+    },
+    "api:notes/renotes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/http/related-notes-api.ts",
+        "packages/backend-next/src/modules/note/related-notes.ts",
+        "packages/backend-next/src/modules/note/pack-note-page.ts",
+        "packages/backend-next/src/platform/database/related-notes.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts",
+        "packages/backend-next/src/modules/note/pack-many-reactions.ts",
+        "packages/backend-next/src/platform/database/joined-note-page.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/related-notes.test.ts",
+        "packages/backend-next/test/helpers/related-notes-source.ts",
+        "packages/backend-next/test/fixtures/related-notes/manifest.json"
+      ],
+      "evidenceRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
+      "note": "#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。"
+    },
     "api:notes/global-timeline": {
       "status": "verified",
       "implementation": [

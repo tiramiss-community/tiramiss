@@ -5,6 +5,7 @@
 
 import { MiBlocking, MiChannelMuting, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
 import { Brackets, IsNull, MoreThan } from 'typeorm';
+import { applyBaseNoteFilters } from './note-query-filters.js';
 import { noteFactsFromRow } from './note-reader.js';
 import { settleAll } from '../settle-all.js';
 import type { PublicTimelinePorts } from '../../modules/note/public.js';
@@ -31,12 +32,8 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 		async readDb(timeline, input, page, settings, viewerId) {
 			const query = baseQuery().where("note.visibility = 'public'")
 				.andWhere('note.channelId IS NULL')
-				.andWhere('author.isSuspended = FALSE')
 				.orderBy('note.id', page.order)
 				.limit(input.limit);
-			for (const user of ['replyAuthor', 'renoteAuthor']) {
-				query.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));
-			}
 			if (page.sinceId) {
 				query.andWhere('note.id > :sinceId', { sinceId: page.sinceId });
 			}
@@ -49,39 +46,13 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 			if (viewerId === null && settings.ugcVisibilityForVisitor === 'none') {
 				query.andWhere('1 = 0');
 			}
-			if (settings.blockedHosts.length > 0) {
-				query.setParameter('blockedHosts', settings.blockedHosts.flatMap(host => [host, `%.${host}`]));
-				for (const actor of ['user', 'replyUser', 'renoteUser']) {
-					query.andWhere(new Brackets(qb => qb.where(`note.${actor}Id IS NULL`)
-						.orWhere(`note.${actor}Host IS NULL`)
-						.orWhere(`note.${actor}Host NOT ILIKE ALL(ARRAY[:...blockedHosts])`)));
-				}
-			}
-
+			applyBaseNoteFilters(query, manager, settings.blockedHosts, viewerId);
 			if (viewerId !== null) {
-				const muted = manager.getRepository(MiMuting).createQueryBuilder('muting').select('muting.muteeId')
-					.where('muting.muterId = :viewerId');
-				const blocked = blockings.createQueryBuilder('blocking').select('blocking.blockerId')
-					.where('blocking.blockeeId = :viewerId');
-				const mutedInstances = profiles.createQueryBuilder('profile').select('profile.mutedInstances')
-					.where('profile.userId = :viewerId');
-				for (const alias of ['note', 'renote']) {
-					for (const actor of ['user', 'replyUser', 'renoteUser']) {
-						const id = `${alias}.${actor}Id`;
-						const host = `${alias}.${actor}Host`;
-						query.andWhere(new Brackets(qb => qb.where(`${id} IS NULL`).orWhere(
-							`(${id} NOT IN (${muted.getQuery()}) AND ${id} NOT IN (${blocked.getQuery()}))`,
-						)));
-						query.andWhere(new Brackets(qb => qb.where(`${host} IS NULL`).orWhere(`NOT ((${mutedInstances.getQuery()})::jsonb ? ${host})`)));
-					}
-				}
-
 				const mutedRenotes = manager.getRepository(MiRenoteMuting).createQueryBuilder('renoteMuting').select('renoteMuting.muteeId')
 					.where('renoteMuting.muterId = :viewerId');
 				// QueryService defines a muted renote through text alone, including file and poll quotes with null text.
 				query.andWhere(new Brackets(qb => qb.where('note.renoteId IS NULL').orWhere('note.text IS NOT NULL')
 					.orWhere(`note.userId NOT IN (${mutedRenotes.getQuery()})`)));
-				query.setParameter('viewerId', viewerId);
 				if (timeline === 'local') {
 					// LTL's database path lists active mutes. The fanout cache retains expired rows until cleanup.
 					const mutedChannels = (await manager.getRepository(MiChannelMuting).find({
