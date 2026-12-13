@@ -1,0 +1,51 @@
+{
+  "issue": 536,
+  "implementationRevision": "9dc9cf8f4de521fa4735f8d9ed7abc3aa9e08d5b",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "unitTests": 27,
+  "integrationTests": {
+    "forward": 15,
+    "related": 42
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/abuse-reports-http.ts": "5e4255e9c3619d6c18f3f5542395a3951e684e4167199af3165dce1f951b96a3",
+    "packages/backend-next/src/composition/http-app.ts": "301f8dde7772141893266aa51e690466d44d7dda7d158b486c85a157f5beebf5",
+    "packages/backend-next/src/composition/queue-workers.ts": "123fe5b6f2a6cb0bf8dd41cd56086f1be59113d203039493e19b9c233321a9f6",
+    "packages/backend-next/src/modules/abuse-reports/public.ts": "098d154450cef6ad1e3eb07a6e091bbeaddaff4d2c473a0f90c65c960ab9dfd4",
+    "packages/backend-next/src/modules/audit/public.ts": "6e5bacefc7297821cf5e166565d6f66f24af93309914680ef0244f168492fec3",
+    "packages/backend-next/src/modules/federation/ap-context.ts": "e9aaf7bd2307513ef254151fc58856616ffefd612f4a488260d6f8157713efa2",
+    "packages/backend-next/src/platform/connect-resources.ts": "7980225db688a4113ddc2b5917eab9218faf55b219a9d44ca851966f5214b4e0",
+    "packages/backend-next/src/platform/database/abuse-reports.ts": "fc5b57e747c1b8a894ff32de06d9967bd86b0cbf74a1e586df174d0bbe7ba9a6",
+    "packages/backend-next/src/platform/database/system-account.ts": "b9521d009dab683961fd93afd15c75a8c57cd4cea3886e8837d26215bf9ac87c",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "31e378e8d21b234dbcc47370b961af6828ac5263f0e7e265ed8cadb58b34a60c",
+    "packages/backend-next/src/platform/job-queue/deliver.ts": "4cc81eb73a8d669f8f8e1e35dae50fb4a4769ab0353a0faff261e94835f3ed42",
+    "packages/backend-next/test/fixtures/abuse-report-forward/actor.ts.txt": "d46a1694388cb907149aadbca75ae8d16a3fa5ab359932c3c00e46a31b8088f5",
+    "packages/backend-next/test/fixtures/abuse-report-forward/context.ts.txt": "3f0ea4bfac4d82f1c06e8e3c0966c8c03f64afa14d02b60fc04554e06150457e",
+    "packages/backend-next/test/fixtures/abuse-report-forward/endpoint.ts.txt": "45eebfcd17d25442a49adfdd2a0bf4089aae1756c8eca86ea955300cc20dbc6f",
+    "packages/backend-next/test/fixtures/abuse-report-forward/manifest.json": "ee93f1c34dc135c4c62dab6b8df7575b3d314363ed5bc334e0eb27047617c41e",
+    "packages/backend-next/test/fixtures/abuse-report-forward/renderer.ts.txt": "85cf57e237b2c98ea44d9de7f9335dcfcb814064bfa69ae1a0369d231c2415d8",
+    "packages/backend-next/test/fixtures/abuse-report-forward/request.ts.txt": "6e3153ff5d8863250d8fe73a322761f9a176794df0133d87277784f7ecd6588e",
+    "packages/backend-next/test/fixtures/abuse-reports/audit.ts.txt": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678",
+    "packages/backend-next/test/fixtures/abuse-reports/manifest.json": "4f20d72f90204f09a48b8e9b784ebc977fe1b4f334fafe7c78c34b20117c97fe",
+    "packages/backend-next/test/fixtures/abuse-reports/service.ts.txt": "d3b542cc45141181f0e5ce3068108f18f38e4871062eaa73fbded80259ea19af",
+    "packages/backend-next/test/fixtures/admin-emojis/access.ts.txt": "4692823e5f9edb979d38e065d0f399af316e712caedce702a38ae5db8fbd8248",
+    "packages/backend-next/test/fixtures/admin-emojis/manifest.json": "19094c9de14860b32f654130a45670c72c59597bf9f98a20ff80271e65a7bd03",
+    "packages/backend-next/test/fixtures/retention/manifest.json": "6718dc83cc32f4ae9666c32456286ede296a94b1e23f41e4df5c7cd15fccb4e1",
+    "packages/backend-next/test/fixtures/retention/queue.ts.txt": "abf3324184849ca3d1dbcd27004535eb42a835f36fd54d8b6b5a47d41d0b2333",
+    "packages/backend-next/test/helpers/abuse-reports-source.ts": "487033a27c07952f2f80f8f87dd42b97f97fb6afe701fa7cb0c0bba09ec9bba4",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/outbound-http-fakes.ts": "322ac9b1fa06f1d45e48c6a81fefc0771fcac0f2bdd824656e122a67e02bd036",
+    "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
+    "packages/backend-next/test/integration/abuse-report-forward.test.ts": "590247d8872c1d15f744201549befa82cd315821a1b36aeafc65c934834fe6f6",
+    "packages/backend-next/test/integration/abuse-reports.test.ts": "0b0ba858e5f33e3fd5031d6e109d0564b21bd49fddd2801b11a6be86b874a48b",
+    "packages/backend-next/test/integration/deliver-queue.test.ts": "18fe00c793b939d46b16bc31e5d18f374ad04114f96a505b1a6ab2c19d50f8de",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "078101ec74682baec97bc9cc3895694d60a26b90ed4ca99f32dcb54af6b53538"
+  },
+  "verifiedIds": [
+    "ap-render:renderFlag",
+    "ap-send-site:AbuseReportService.forward -> deliver",
+    "api:admin/forward-abuse-user-report",
+    "moderation-log-type:forwardAbuseReport",
+    "responsibility:instance-moderation:23"
+  ]
+}

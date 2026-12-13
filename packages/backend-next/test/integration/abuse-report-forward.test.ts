@@ -146,6 +146,15 @@ test.each(['anonymous', 'ordinary', 'read', 'suspended', 'expired'])('authorizat
 	expect(await queue.getWaitingCount()).toBe(0);
 });
 
+test.each(['missing', 'unknown'])('scope denial precedes validation and lookup for a %s report ID', async kind => {
+	const fields = kind === 'missing' ? {} : { reportId: makeId() };
+	const expected = await callSource(fields, 'read');
+	expect(expected.status).toBe(403);
+	expect(await post(fields, actors.read.token)).toEqual({ status: expected.status, body: expected.body });
+	expect(await snapshot()).toEqual({ saved: before, audit: [] });
+	expect(await queue.getWaitingCount()).toBe(0);
+});
+
 test.each(['missing', 'bad-format', 'unknown', 'local', 'already-forwarded'])('rejects %s without enqueuing or writing an audit', async kind => {
 	const fields = kind === 'missing' ? {} : { reportId: kind === 'bad-format' ? 'bad-id!' : kind === 'unknown' ? makeId() : reportId };
 	if (kind === 'local') {
@@ -312,4 +321,55 @@ test('a real Redis enqueue rejection preserves HTTP success, forwarded and the a
 	} finally {
 		await redis.del(id);
 	}
+});
+
+async function runConcurrentForwards<T>(request: () => Promise<T>) {
+	const db = resources.dataSource;
+	const lock = db.createQueryRunner();
+	await lock.connect();
+	await lock.startTransaction();
+	const requests: Promise<T>[] = [];
+	try {
+		await lock.query('SELECT id FROM abuse_user_report WHERE id = $1 FOR UPDATE', [reportId]);
+		requests.push(request(), request());
+		// UPDATE が 2 件待機してから行ロックを解放し、両方の事前読取を転送前の状態に揃える。
+		await vi.waitFor(async () => {
+			const waiting = await db.query(
+				'SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = $1 AND query LIKE $2',
+				['Lock', 'UPDATE "abuse_user_report" SET "forwarded"%'],
+			);
+			expect(waiting).toHaveLength(2);
+		}, { timeout: 5000 });
+	} finally {
+		await lock.rollbackTransaction();
+		await lock.release();
+		await Promise.allSettled(requests);
+	}
+	return Promise.all(requests);
+}
+
+test('both concurrent forwards enqueue distinct Flags and audit the same prior report as upstream', async () => {
+	await resources.federationKeys.ensureSystemAccount('actor');
+	const expected = await runConcurrentForwards(() => callSource());
+	expect(expected).toEqual(Array.from({ length: 2 }, () => ({ status: 204, body: undefined })));
+	await source.drain();
+
+	const upstream = await snapshot();
+	expect(upstream.saved).toEqual({ ...before, forwarded: true });
+	expect(upstream.audit).toEqual(Array.from({ length: 2 }, () => ({
+		userId: actors.moderator.id, type: 'forwardAbuseReport', info: { reportId, report: { ...before } },
+	})));
+	const upstreamJobs = await queue.getJobs(['waiting']);
+	expect(upstreamJobs).toHaveLength(2);
+	expect(new Set(upstreamJobs.map(job => JSON.parse(job.data.content).id)).size).toBe(2);
+
+	await queue.drain();
+	await resetForward();
+
+	expect(await runConcurrentForwards(() => post({ reportId }, actors.moderator.token))).toEqual(expected);
+	await drainHttpAppWork(app);
+	expect(await snapshot()).toEqual(upstream);
+	const jobs = await queue.getJobs(['waiting']);
+	expect(jobs).toHaveLength(2);
+	expect(new Set(jobs.map(job => JSON.parse(job.data.content).id)).size).toBe(2);
 });
