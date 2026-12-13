@@ -1,5 +1,5 @@
 {
-  "implementationRevision": "8366af00b51f619b4e5d6518c682cd2287d5fdc9",
+  "implementationRevision": "799c7524233ab50ff4ce98fccdb103ba56bf7663",
   "baseRevision": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
   "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "runs": {
@@ -26,7 +26,7 @@
     "packages/backend-next/src/platform/email/deliver.ts": "c8f9df65e2c669fb8e8fa456653f5a913c3ac3509ea4777cd11972824863fece",
     "packages/backend-next/test/helpers/email-fakes.ts": "84268f7e3d47ed37ac8557d60468da198f340f68bc8de95d871abfa3d5f2f6e3",
     "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
-    "packages/backend-next/test/integration/admin-send-email.test.ts": "38b7159d3aa15a8be0ea55af41a0d4b54b4e415ca3aa889549b41726ea3bc3cd",
+    "packages/backend-next/test/integration/admin-send-email.test.ts": "6829efa75d64aaa83819d7c865b3bab6879479788797c23ed9cec850103ed307",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "848768b1f50ff398242aebe3f4e54bec45c6514518771645d2d8bb707692c862"
   },
   "environment": {
@@ -41,6 +41,13 @@
     "build": "PASS",
     "typecheck": "PASS",
     "shipping": "PASS",
-    "inventory": "PASS"
+    "inventory": "PASS",
+    "teardownFaultInjection": "PASS"
+  },
+  "supersedesReceiptRevision": "2d460fa2bc8271be7e1be0bcfb0bbeb0cf14694a",
+  "teardownFaultInjection": {
+    "individualFailures": 5,
+    "combinedFailures": 1,
+    "scope": "Extracted afterAll callback, with each cleanup step replaced by a fixture."
   }
 }

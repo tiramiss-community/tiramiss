@@ -10965,7 +10965,7 @@
         "docs/superpowers/compatibility/admin-send-email/source-probe.mjs"
       ],
       "note": "#545: listening HTTP and fake SMTP match fixed Fastify endpoint, auth and mail sender with repository/cache and role fixtures. Covers credentials, roles and scope, input rejection, disabled mail, MIME delivery, and one attempt on SMTP rejection. Scope excludes the full upstream instance and production SMTP.",
-      "evidenceRevision": "8366af00b51f619b4e5d6518c682cd2287d5fdc9"
+      "evidenceRevision": "799c7524233ab50ff4ce98fccdb103ba56bf7663"
     },
     "api:email-address/available": {
       "status": "verified",
