@@ -19,3 +19,19 @@
 `test/fixtures/clip-read/manifest.json` は5つの endpoint、QueryService、GetterService、ClipEntityService と SQL LIKE エスケープを固定本家へ結び付ける。ルートの契約テストで fixture と固定 Git object をバイト比較する。HTTP/PG テストでは本家 endpoint callback・QueryService・Clip packer を専用の HTTP ハーネスに載せ、製品の通常 HTTP と同じ PostgreSQL の行に対して実行する。本家側の UserLite は ID、本家側の Note packer は Note ID を返す double。Clip の外側の JSON と Note の候補・順序を比較し、実製品側では別に認証・scope、UserLite の閲覧者別ロールバッジ、返信・引用の描画と反応を確認する。
 
 本家のフルサーバー、全 UserLite/Note フィールド、キャッシュ鮮度と障害時の内部診断はこの比較の範囲外。Note 描画は既存の D7 参照上限と循環対策を利用する。Clip 更新と Clip stream はそれぞれ既存の #461/#500 と #462 の範囲。#187 の残機能と #114 は引き続き追跡する。
+
+Node.js 26.4.0 と pnpm 12.9.1 で、固定本家と製品の listening HTTP/PG 比較13件、近傍5ファイルの別実行103件、近傍単体102件、契約23件、型検査、台帳検査、shipping は PASS。近傍実行は Clip 管理・所属、関連 Note、公開タイムラインを含む。最初の比較で test token の長さと Role の必須列が不足し、source 側の UserLite double が Promise を返していなかった。fixture を修正し、最終比較に101件のお気に入りと Clip 削除後の関連行も含めた。
+
+```sh
+export BACKEND_NEXT_TEST_DB_PORT=15501 BACKEND_NEXT_TEST_REDIS_PORT=16501 BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT=16511
+docker compose -p tira-760-501 -f packages/backend-next/compose.test.yml up -d --wait postgres redis redis-pubsub
+pnpm --filter backend-next test:integration test/integration/clip-read.test.ts test/integration/clip-membership.test.ts test/integration/clip-management.test.ts test/integration/related-notes.test.ts test/integration/public-timelines.test.ts
+pnpm --filter backend-next test test/unit/clip/management.test.ts test/unit/clip/membership.test.ts test/unit/note/render-note.test.ts test/unit/composition/http-app.test.ts test/unit/composition/http-app-work.test.ts
+pnpm --filter backend-next typecheck
+node --test scripts/clip-read-contract.test.mjs scripts/clip-management-contract.test.mjs scripts/clip-membership-contract.test.mjs scripts/backend-contract-inventory.test.mjs scripts/notes-pagination-contract.test.mjs
+node scripts/backend-contract-inventory.mjs --check
+node scripts/check-shipping.mjs --base 5c3943e075
+docker compose -p tira-760-501 -f packages/backend-next/compose.test.yml down
+```
+
+`predecessor.json` は既存変更ファイルの完全一致する差分を記録し、過去の契約比較へその時点のファイルを渡す。固定本家 fixture は空行も含めて source ファイルのバイト列を保持する。
