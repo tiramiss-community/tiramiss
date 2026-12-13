@@ -7,7 +7,7 @@ import { MiUser } from 'backend-upstream/entities';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { AntennaError } from '../modules/antenna/public.js';
 import { createAntennaRead } from '../modules/antenna/read.js';
-import { createAntennaReadStore, markAntennaUsed } from '../platform/database/antenna-read.js';
+import { createAntennaActivityTransactions, createAntennaReadStore } from '../platform/database/antenna-read.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import type { ApiEndpointsOptions } from '../http/api-endpoint.js';
 import type { RuntimeResources } from './create-runtime.js';
@@ -26,12 +26,10 @@ export function createAntennaReadHttp(resources: RuntimeResources, config: Runti
 		async removeCandidate(id, noteId) {
 			await resources.timelinesRedis.lrem(timelineKey(id), 1, noteId);
 		},
-		markUsed(id, userId, time) {
-			const work = markAntennaUsed(manager, id, userId, time).then(async row => {
-				if (row) {
-					await resources.publishInternalEvent('antennaUpdated', row);
-				}
-			}).catch(error => {
+		activityTransactions: createAntennaActivityTransactions(resources.dataSource),
+		publishActivation: row => resources.publishInternalEvent('antennaUpdated', row),
+		trackActivity(activity) {
+			const work = activity.catch(error => {
 				try {
 					resources.logger.error('antenna.activity-failed', { error });
 				} catch { /* Diagnostics cannot change an accepted read. */ }

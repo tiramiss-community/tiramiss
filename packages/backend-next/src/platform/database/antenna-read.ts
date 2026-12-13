@@ -7,10 +7,11 @@ import { MiAntenna, MiChannelMuting, MiFollowing, MiNote } from 'backend-upstrea
 import { Brackets, IsNull, MoreThan } from 'typeorm';
 import { prepareJoinedNotePage } from './joined-note-page.js';
 import { applyBaseNoteFilters } from './note-query-filters.js';
+import { createTransactionRunner } from './transaction-runner.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
-import type { AntennaReadPorts } from '../../modules/antenna/read.js';
-import type { EntityManager } from 'typeorm';
+import type { AntennaActivityScope, AntennaReadPorts } from '../../modules/antenna/read.js';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 
 export function createAntennaReadStore(manager: EntityManager, redis: Redis, options: NoteMediaOptions, blockedHosts: () => Promise<readonly string[]>, actorEmojis?: Pick<ActorEmojiCache, 'remote'>): Pick<AntennaReadPorts, 'isOwned' | 'readPage'> {
@@ -59,17 +60,19 @@ export function createAntennaReadStore(manager: EntityManager, redis: Redis, opt
 	};
 }
 
-export function markAntennaUsed(manager: EntityManager, antennaId: string, userId: string, now: number): Promise<MiAntenna | undefined> {
-	return manager.transaction(async transaction => {
-		const antennas = transaction.getRepository(MiAntenna);
-		const row = await antennas.findOne({ where: { id: antennaId, userId }, lock: { mode: 'pessimistic_write' } });
-		if (row === null) {
-			return;
-		}
-		const lastUsedAt = new Date(Math.max(now, row.lastUsedAt.getTime()));
-		await antennas.update({ id: antennaId, userId }, { isActive: true, lastUsedAt });
-		if (!row.isActive) {
-			return { ...row, isActive: true, lastUsedAt };
-		}
+export function createAntennaActivityTransactions(source: DataSource) {
+	return createTransactionRunner<AntennaActivityScope>(source, (manager, { assertActive }) => {
+		const antennas = manager.getRepository(MiAntenna);
+		return {
+			async lockOwned(id, userId) {
+				assertActive();
+				const row = await antennas.findOne({ where: { id, userId }, lock: { mode: 'pessimistic_write' } });
+				return row && { ...row };
+			},
+			async updateActivity(id, userId, activity) {
+				assertActive();
+				await antennas.update({ id, userId }, activity);
+			},
+		};
 	});
 }

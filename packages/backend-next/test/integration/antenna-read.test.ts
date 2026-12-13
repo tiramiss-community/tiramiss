@@ -427,3 +427,31 @@ test('an unrepresentable ULID cursor fails before looking up a missing antenna',
 		expect(await withId.json()).toMatchObject({ error: { code: 'NO_SUCH_ANTENNA' } });
 	}
 });
+
+test('a rejected activity commit rolls back reactivation and suppresses publication', async () => {
+	await antennas().update(antennaId, { isActive: false, lastUsedAt });
+	await flushEvents();
+	events.length = 0;
+	await db().query(`CREATE FUNCTION antenna_read_test_reject_commit() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN
+			RAISE EXCEPTION 'antenna activity commit rejected';
+		END;
+	$$`);
+	try {
+		await db().query(`CREATE CONSTRAINT TRIGGER antenna_read_test_commit AFTER UPDATE ON antenna
+			DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
+			WHEN (NEW."isActive" AND NOT OLD."isActive")
+			EXECUTE FUNCTION antenna_read_test_reject_commit()`);
+		try {
+			expect(await request(next, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
+			await drainHttpAppWork(app);
+			await flushEvents();
+			expect(events.some(event => event.type === 'antennaUpdated')).toBe(false);
+			expect(await antennas().findOneByOrFail({ id: antennaId })).toMatchObject({ isActive: false, lastUsedAt });
+		} finally {
+			await db().query('DROP TRIGGER antenna_read_test_commit ON antenna');
+		}
+	} finally {
+		await db().query('DROP FUNCTION antenna_read_test_reject_commit()');
+	}
+});

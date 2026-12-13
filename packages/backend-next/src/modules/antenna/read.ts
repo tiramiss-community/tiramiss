@@ -7,6 +7,8 @@ import { AccessDenied, compileInput, requireCredential } from '../access/public.
 import { packJoinedNotePage } from '../note/joined-note-page.js';
 import { planPagination } from '../shared/pagination.js';
 import { AntennaError } from './public.js';
+import type { TransactionRunner } from '../../application/transaction.js';
+import type { AntennaRow } from './public.js';
 import type { AccessRequest } from '../access/public.js';
 import type { JoinedNotePage } from '../note/joined-note-page.js';
 import type { PaginationInput } from '../shared/pagination.js';
@@ -35,10 +37,20 @@ const removeInput = compileInput<{ antennaId: string; noteId: string }>({
 	required: ['antennaId', 'noteId'],
 });
 
+type AntennaActivitySnapshot = AntennaRow & { expression: string | null };
+type ActiveAntennaState = { isActive: true; lastUsedAt: Date };
+
+export interface AntennaActivityScope {
+	lockOwned(antennaId: string, userId: string): Promise<AntennaActivitySnapshot | null>;
+	updateActivity(antennaId: string, userId: string, activity: ActiveAntennaState): Promise<void>;
+}
+
 export interface AntennaReadPorts {
 	readActor(userId: string): Promise<{ isSuspended: boolean; movedToUri: string | null }>;
 	isOwned(antennaId: string, userId: string): Promise<boolean>;
-	markUsed(antennaId: string, userId: string, time: number): void;
+	activityTransactions: TransactionRunner<AntennaActivityScope>;
+	publishActivation(antenna: AntennaActivitySnapshot): Promise<void>;
+	trackActivity(work: Promise<void>): void;
 	readList(antennaId: string): Promise<string[]>;
 	removeCandidate(antennaId: string, noteId: string): Promise<void>;
 	readPage(ids: readonly string[], userId: string, now: number): Promise<JoinedNotePage>;
@@ -47,6 +59,25 @@ export interface AntennaReadPorts {
 }
 
 export function createAntennaRead(ports: AntennaReadPorts) {
+	async function markUsed(antennaId: string, userId: string, time: number): Promise<void> {
+		const activated = await ports.activityTransactions.run(async scope => {
+			const antenna = await scope.lockOwned(antennaId, userId);
+			if (antenna === null) {
+				return;
+			}
+
+			const activity = { isActive: true, lastUsedAt: new Date(Math.max(time, antenna.lastUsedAt.getTime())) } as const;
+			await scope.updateActivity(antennaId, userId, activity);
+			if (!antenna.isActive) {
+				return { ...antenna, ...activity };
+			}
+		});
+
+		if (activated) {
+			await ports.publishActivation(activated);
+		}
+	}
+
 	async function requireOwned(antennaId: string, userId: string) {
 		if (!await ports.isOwned(antennaId, userId)) {
 			throw new AntennaError('NO_SUCH_ANTENNA', '850926e0-fd3b-49b6-b69a-b28a5dbd82fe', 'No such antenna.');
@@ -77,7 +108,7 @@ export function createAntennaRead(ports: AntennaReadPorts) {
 			sinceId: sinceId ?? (sinceDate ? ports.newId(sinceDate) : undefined),
 		}, ports.newId);
 		await requireOwned(antennaId, userId);
-		ports.markUsed(antennaId, userId, ports.now());
+		ports.trackActivity(markUsed(antennaId, userId, ports.now()));
 		const compare = (a: string, b: string) => {
 			const result = a === b ? 0 : a < b ? -1 : 1;
 			return page.order === 'ASC' ? result : -result;
