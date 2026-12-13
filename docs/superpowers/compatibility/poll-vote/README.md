@@ -22,4 +22,6 @@ pnpm --filter backend-next test test/unit/note/poll-vote-source.test.ts test/uni
 pnpm --filter backend-next test:integration test/integration/poll-vote.test.ts test/integration/poll-ended-job.test.ts
 ```
 
+通常経路を実装したコミットは `3241e3e0f673f7ff2cc8ef7ff0504f294c61fea2`。本家メソッドとの比較 21 件と HTTP 構成の 27 件が PASS。実依存は投票 7 件・poll-ended 13 件・推薦 15 件の計 35 件が PASS。推薦の同一 PG / 固定本家比較は `BACKEND_NEXT_UPSTREAM_PATH` を指定して実行した。typecheck・build・shipping も PASS。
+
 ストレージ定義と pollEnded 実装は既存の本家同期・通常 worker を利用する。表示と Question 再読込には既存の Note/AP 描画を使う。Question 本文の保存直後の読取は主 DB に送り、通常 follower 宛先は既存の read routing を使う。block は PG の現行行を問い合わせるため、本家キャッシュとは伝播時点が異なりうる。inbox の投票受付とその内部 `PollService.vote` の呼び出し元は #195 に残る。投票推薦の担当は #489。親 #184 のその他の更新・副作用は各子 Issue を参照する。
