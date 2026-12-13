@@ -6,13 +6,13 @@
 import { MiFollowing, MiMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { Brackets, In } from 'typeorm';
 import type { EntityManager, SelectQueryBuilder } from 'typeorm';
-import type { HashtagUsersInput, UsernameSearchInput, UserSearchInput } from '../../modules/search/users.js';
+import type { MiHashtagUsersInput, MiUsernameSearchInput, MiUserSearchInput } from '../../modules/search/users.js';
 
 function escapeLike(value: string): string {
 	return value.replace(/([\\%_])/g, '\\$1');
 }
 
-function filterOrigin<T extends MiUser | MiUserProfile>(query: SelectQueryBuilder<T>, column: 'user.host' | 'prof.userHost', origin: UserSearchInput['origin']) {
+function filterOrigin<T extends MiUser | MiUserProfile>(query: SelectQueryBuilder<T>, column: 'user.host' | 'prof.userHost', origin: MiUserSearchInput['origin']) {
 	if (origin === 'local') {
 		query.andWhere(`${column} IS NULL`);
 	} else if (origin === 'remote') {
@@ -42,7 +42,7 @@ export function createUserSearchStore(manager: EntityManager, hostname: string) 
 		}));
 	}
 
-	function usernameQuery(input: UsernameSearchInput) {
+	function usernameQuery(input: MiUsernameSearchInput) {
 		const query = eligibleUsers();
 		if (input.username) {
 			query.andWhere('user.usernameLower LIKE :username', { username: `${escapeLike(input.username.toLowerCase())}%` });
@@ -55,7 +55,7 @@ export function createUserSearchStore(manager: EntityManager, hostname: string) 
 		return query;
 	}
 
-	async function searchByUsernameAndHost(input: UsernameSearchInput, viewerId: string | null, activeThreshold: Date) {
+	async function searchByUsernameAndHost(input: MiUsernameSearchInput, viewerId: string | null, activeThreshold: Date) {
 		const active = 'user.updatedAt > :activeThreshold';
 		const inactive = 'user.updatedAt <= :activeThreshold';
 		const missing = 'user.updatedAt IS NULL';
@@ -100,7 +100,7 @@ export function createUserSearchStore(manager: EntityManager, hostname: string) 
 		return (await users.findBy({ id: In([...ids]) })).map(user => user.id);
 	}
 
-	async function search(input: UserSearchInput, viewerId: string | null, activeThreshold: Date) {
+	async function search(input: MiUserSearchInput, viewerId: string | null, activeThreshold: Date) {
 		const pattern = `%${escapeLike(input.query)}%`;
 		const username = input.query.startsWith('@') && !input.query.includes(' ') && input.query.indexOf('@', 1) === -1;
 		const muted = viewerId === null ? null : mutings.createQueryBuilder('muting').select('muting.muteeId')
@@ -135,7 +135,7 @@ export function createUserSearchStore(manager: EntityManager, hostname: string) 
 		return matches.map(row => row.id);
 	}
 
-	async function listHashtagUsers(input: HashtagUsersInput, aliveThreshold: Date) {
+	async function listHashtagUsers(input: MiHashtagUsersInput, aliveThreshold: Date) {
 		const query = eligibleUsers().andWhere(':tag <@ user.tags', { tag: [input.tag] });
 		filterOrigin(query, 'user.host', input.origin);
 		if (input.state === 'alive') {

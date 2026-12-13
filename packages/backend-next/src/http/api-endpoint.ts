@@ -28,7 +28,7 @@ export interface ApiEndpoint {
 	 */
 	handle(access: AccessRequest, input: unknown): Promise<unknown>;
 	/** 本家endpoint metaの`errors`。共通エラーより先に変換する。 */
-	errors?(error: unknown): ApiErrorBody | Response | undefined;
+	errors?(error: unknown): ApiErrorBody | undefined;
 }
 
 export interface ApiEndpointsOptions {
@@ -99,7 +99,7 @@ export function createApiEndpoints(options: ApiEndpointsOptions): Hono {
 			} catch (error) {
 				const known = endpoint.errors?.(error) ?? commonApiError(error);
 				if (known) {
-					return known instanceof Response ? known : apiErrorResponse(known);
+					return apiErrorResponse(known);
 				}
 				const errorId = randomUUID();
 				options.logger.error('api.failed', { endpoint: endpoint.name, errorId, error });

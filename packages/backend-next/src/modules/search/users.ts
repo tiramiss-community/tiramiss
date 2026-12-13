@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { compileInput } from '../access/public.js';
+import { compileInput, requireCredential } from '../access/public.js';
 import { normalizeHashtag } from '../hashtag/public.js';
+import type { AccessCredential } from '../access/public.js';
 import type { JsonObject } from '../note/public.js';
 import type { MiDetailedUserReader } from '../user-detail/public.js';
 
@@ -12,7 +13,7 @@ const origins = ['combined', 'local', 'remote'] as const;
 type Origin = typeof origins[number];
 const tagSorts = ['+follower', '-follower', '+createdAt', '-createdAt', '+updatedAt', '-updatedAt'] as const;
 
-export interface UserSearchInput {
+export interface MiUserSearchInput {
 	query: string;
 	offset: number;
 	limit: number;
@@ -20,14 +21,14 @@ export interface UserSearchInput {
 	detail: boolean;
 }
 
-export interface UsernameSearchInput {
+export interface MiUsernameSearchInput {
 	username?: string | null;
 	host?: string | null;
 	limit: number;
 	detail: boolean;
 }
 
-export interface HashtagUsersInput {
+export interface MiHashtagUsersInput {
 	tag: string;
 	limit: number;
 	offset: number;
@@ -37,9 +38,9 @@ export interface HashtagUsersInput {
 }
 
 interface UserSearchPorts {
-	search(input: UserSearchInput, viewerId: string | null, activeThreshold: Date): Promise<string[]>;
-	searchByUsernameAndHost(input: UsernameSearchInput, viewerId: string | null, activeThreshold: Date): Promise<string[]>;
-	listHashtagUsers(input: HashtagUsersInput, aliveThreshold: Date): Promise<string[]>;
+	search(input: MiUserSearchInput, viewerId: string | null, activeThreshold: Date): Promise<string[]>;
+	searchByUsernameAndHost(input: MiUsernameSearchInput, viewerId: string | null, activeThreshold: Date): Promise<string[]>;
+	listHashtagUsers(input: MiHashtagUsersInput, aliveThreshold: Date): Promise<string[]>;
 	canSearchUsers(userId: string, now: number): Promise<boolean>;
 	detailed: Pick<MiDetailedUserReader, 'readMany'>;
 	readLite(ids: readonly string[], viewerId: string | null, now: number): Promise<JsonObject[]>;
@@ -48,16 +49,16 @@ interface UserSearchPorts {
 const limit = { type: 'integer', minimum: 1, maximum: 100, default: 10 };
 const offset = { type: 'integer', default: 0 };
 const detail = { type: 'boolean', default: true };
-const searchInput = compileInput<UserSearchInput>({ type: 'object', properties: {
+const searchInput = compileInput<MiUserSearchInput>({ type: 'object', properties: {
 	query: { type: 'string' }, offset, limit, origin: { type: 'string', enum: origins, default: 'combined' }, detail,
 }, required: ['query'] });
-const usernameInput = compileInput<UsernameSearchInput>({ allOf: [
+const usernameInput = compileInput<MiUsernameSearchInput>({ allOf: [
 	{ anyOf: ['username', 'host'].map(key => ({
 		type: 'object', properties: { [key]: { type: 'string', nullable: true } }, required: [key],
 	})) },
 	{ type: 'object', properties: { limit, detail } },
 ] });
-const hashtagInput = compileInput<HashtagUsersInput>({ type: 'object', properties: {
+const hashtagInput = compileInput<MiHashtagUsersInput>({ type: 'object', properties: {
 	tag: { type: 'string' }, limit, offset, sort: { type: 'string', enum: tagSorts },
 	state: { type: 'string', enum: ['all', 'alive'], default: 'all' },
 	origin: { type: 'string', enum: origins, default: 'local' },
@@ -68,12 +69,6 @@ const day = 24 * 60 * 60 * 1000;
 export class UserSearchRoleDenied extends Error {
 	constructor() {
 		super('You are not assigned to a required role.');
-	}
-}
-
-export class AnonymousUserSearch extends Error {
-	constructor() {
-		super("Cannot read properties of null (reading 'id')");
 	}
 }
 
@@ -89,10 +84,8 @@ export function createUserSearch(ports: UserSearchPorts) {
 	}
 
 	return {
-		async search(raw: unknown, viewerId: string | null, now: number) {
-			if (viewerId === null) {
-				throw new AnonymousUserSearch();
-			}
+		async search(raw: unknown, credential: AccessCredential | null, now: number) {
+			const { userId: viewerId } = requireCredential(credential);
 			if (!await ports.canSearchUsers(viewerId, now)) {
 				throw new UserSearchRoleDenied();
 			}

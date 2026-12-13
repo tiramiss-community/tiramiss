@@ -4,7 +4,7 @@
  */
 
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { MiAccessToken, MiFollowing, MiMeta, MiMuting, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
+import { MiAccessToken, MiApp, MiFollowing, MiMeta, MiMuting, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { fixtureRows } from '../../../../docs/superpowers/compatibility/user-search/fixtures.mjs';
 import corpus from '../../../../docs/superpowers/compatibility/user-search/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/user-search/observations.json' with { type: 'json' };
@@ -49,9 +49,13 @@ beforeAll(async () => {
 		{ id: 'adminassignment', userId: rows.users[19].id, roleId: 'adminrole' },
 		{ id: 'rootassignment', userId: rows.users[20].id, roleId: 'denyrole' },
 	]);
-	await manager.getRepository(MiAccessToken).insert({
-		id: 'unscoped', userId: rows.users[0].id, token: 'unscopedaccess-token-test', hash: 'unscopedaccess-hash-test', permission: [],
+	await manager.getRepository(MiApp).insert({
+		id: 'unscopedapp', secret: 'search-app-fixture', name: 'Search app', description: '', permission: [],
 	});
+	await manager.getRepository(MiAccessToken).insert([
+		{ id: 'unscoped', userId: rows.users[0].id, token: 'unscopedaccess-token-test', hash: 'unscopedaccess-hash-test', permission: [] },
+		{ id: 'appaccess', userId: rows.users[0].id, appId: 'unscopedapp', token: 'search-app-token-test', hash: 'search-app-hash-test', permission: [] },
+	]);
 
 	usersBefore = await manager.getRepository(MiUser).find({ order: { id: 'ASC' } });
 	profilesBefore = await manager.getRepository(MiUserProfile).find({ order: { userId: 'ASC' } });
@@ -75,6 +79,10 @@ function post(endpoint: string, input: object, bearer?: string) {
 	});
 }
 
+const credentialRequired = {
+	message: 'Credential required.', code: 'CREDENTIAL_REQUIRED', id: '1384574d-a912-4b81-8601-c7b1c4085df1', kind: 'client',
+};
+
 for (const observation of observations.cases) {
 	const item = corpus.cases.find(candidate => candidate.id === observation.id)!;
 	if (item.metaPolicies) {
@@ -84,7 +92,12 @@ for (const observation of observations.cases) {
 		const viewer = item.viewer === null ? null : rows.users[item.viewer - 1];
 		const response = await post(item.endpoint, item.input, viewer?.token ?? undefined);
 		const body = await response.json();
-		if (observation.error) {
+		if (item.id === 'full-anonymous-role-gate') {
+			expect(observation.error).toEqual({ phase: 'gate', status: 500, body: { message: "Cannot read properties of null (reading 'id')" } });
+			expect(response.status).toBe(401);
+			expect(response.headers.get('WWW-Authenticate')).toBe('Bearer realm="Misskey"');
+			expect(body.error).toEqual(credentialRequired);
+		} else if (observation.error) {
 			expect(response.status).toBe(observation.error.status);
 			expect(body.error).toMatchObject(observation.error.body);
 			if (observation.error.phase === 'gate') {
@@ -149,13 +162,22 @@ test('all three public endpoint contracts accept unscoped access tokens and pref
 		['users/search-by-username-and-host', { username: 'case', detail: false }],
 		['hashtags/users', { tag: 'topic', sort: '+follower', limit: 1 }],
 	] as const) {
-		const valid = await post(endpoint, { ...input, i: 'wrong-body-token' }, 'unscopedaccess-hash-test');
-		expect(valid.status).toBe(200);
+		for (const token of ['unscopedaccess-hash-test', 'search-app-hash-test']) {
+			const valid = await post(endpoint, { ...input, i: 'wrong-body-token' }, token);
+			expect(valid.status).toBe(200);
+		}
 		const invalid = await post(endpoint, { ...input, i: rows.users[0].token }, 'wrong-bearer-token');
 		expect(invalid.status).toBe(401);
 		expect((await invalid.json()).error.code).toBe('AUTHENTICATION_FAILED');
 		expect((await fetch(`${url}/api/${endpoint}`)).status).toBe(405);
 	}
+});
+
+test('anonymous user search returns the shared credential error before schema validation', async () => {
+	const response = await post('users/search', {});
+	expect(response.status).toBe(401);
+	expect(response.headers.get('WWW-Authenticate')).toBe('Bearer realm="Misskey"');
+	expect(await response.json()).toEqual({ error: credentialRequired });
 });
 
 test('role denial precedes input schema validation even for an endpoint with an optional credential', async () => {

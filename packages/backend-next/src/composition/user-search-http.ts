@@ -7,7 +7,7 @@ import { MiUser } from 'backend-upstream/entities';
 import { In } from 'typeorm';
 import { createUserDetailReader } from './user-detail.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
-import { AnonymousUserSearch, createUserSearch, UserSearchRoleDenied } from '../modules/search/users.js';
+import { createUserSearch, UserSearchRoleDenied } from '../modules/search/users.js';
 import { evaluatePolicies, selectApplicableRoles } from '../modules/role/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { readMeta } from '../platform/database/meta.js';
@@ -56,16 +56,11 @@ export function createUserSearchHttp(resources: RuntimeResources, config: Runtim
 			{
 				name: 'users/search',
 				access: { requireCredential: false },
-				handle: (access, input) => application.search(input, access.credential?.userId ?? null, Date.now()),
-				errors(error) {
-					if (error instanceof AnonymousUserSearch) {
-						// The source throws before entering endpoint execution and serializes only the error message.
-						return Response.json({ error: { message: error.message } }, { status: 500 });
-					}
-					return error instanceof UserSearchRoleDenied ? {
-						message: error.message, code: 'ROLE_PERMISSION_DENIED', kind: 'permission', id: '7f86f06f-7e15-4057-8561-f4b6d4ac755a',
-					} : undefined;
-				},
+				// The search requires a viewer while retaining the source's optional-credential scope and suspension rules.
+				handle: (access, input) => application.search(input, access.credential, Date.now()),
+				errors: error => error instanceof UserSearchRoleDenied ? {
+					message: error.message, code: 'ROLE_PERMISSION_DENIED', kind: 'permission', id: '7f86f06f-7e15-4057-8561-f4b6d4ac755a',
+				} : undefined,
 			},
 			{
 				name: 'users/search-by-username-and-host',
