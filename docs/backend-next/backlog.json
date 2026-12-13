@@ -25352,6 +25352,26 @@
       ]
     },
     {
+      "date": "2026-12-14",
+      "kind": "implementation-and-readiness-correction",
+      "key": "186-note-search-sql",
+      "issueNumber": 497,
+      "stateObserved": "OPEN",
+      "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+      "implementationBaseline": "3046106084f5aed4e40b76dd44e2cd1790024ba6",
+      "application": "現在の選定には実装と比較の結果を元の棚卸しに重ねる。",
+      "readiness": "ready",
+      "readiness_reason": "#483の共通カーソル・投稿フィルターを利用できる。SQL全文検索とタグ検索を通常HTTPへ接続し、固定本家との比較を完了した。Meilisearchは#498。",
+      "validation": [
+        "通常PGの結合64件（検索18件、固定本家70観測）と専用PGroongaの結合18件（固定本家77観測）。ユーザー承認済みの複合タグ差異と、SQL演算子・認可・可視性・DB失敗を比較。"
+      ],
+      "audit": "docs/superpowers/compatibility/note-search-sql/README.md",
+      "evidence": [
+        "packages/backend-next/test/integration/note-search-sql.test.ts",
+        "docs/superpowers/compatibility/note-search-sql/evidence.json"
+      ]
+    },
+    {
       "date": "2026-12-03",
       "kind": "implementation-and-readiness-correction",
       "key": "192-bubble-game",

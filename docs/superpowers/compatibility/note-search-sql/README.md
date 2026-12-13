@@ -16,9 +16,15 @@
 
 ## 比較範囲
 
-[固定入力の SHA-256](source-inputs.json) は upstream `8e07cf085adf7009583d234a208e30436f020e26` から Endpoint、Ajv スキーマ、API エラー処理、SearchService、QueryService、Role ポリシー評価を読み込む。固定本家側は別の DB に同じ fixture を投入し、トークン照合済みの User と packMany が受け取った投稿 ID を比較する。ロール割当の取得と ID 生成は試験用の窓口を使う。新実装は通常 composition の listening HTTP、実トークン、実 PG/Redis で、応答の順序と代表的な Note 本文・入れ子を確認する。DB failure では HTTP のエラーコードを比較し、検索による Note 行の変更がないことを確認する。固定本家の全 HTTP サーバー・パッカー出力全体、Meta と Role のキャッシュ鮮度、PGroonga インデックスの実行計画は測定範囲外。
+比較コードは upstream `8e07cf085adf7009583d234a208e30436f020e26` から Endpoint、Ajv スキーマ、API エラー処理、SearchService、QueryService、Role ポリシー評価を読み込み、[固定入力の SHA-256](source-inputs.json) を照合する。固定本家側は別の DB に同じ fixture を投入し、トークン照合済みの User と packMany が受け取った投稿 ID を比較する。ロール割当の取得と ID 生成は試験用の窓口を使う。新実装は通常 composition の listening HTTP、実トークン、実 PG/Redis で、応答の順序と代表的な Note 本文・入れ子を確認する。DB failure では HTTP のエラーコードを比較し、検索による Note 行の変更がないことを確認する。固定本家の全 HTTP サーバー・パッカー出力全体、Meta と Role のキャッシュ鮮度、PGroonga インデックスの実行計画は測定範囲外。
 
-PGroonga は試験用 DB では明示的に extension とインデックスを作成する。製品で `sqlPgroonga` を選ぶ場合も DB に PGroonga extension が必要。extension がない場合は PostgreSQL の演算子エラーを API の内部エラーとして返す。検索 API は既存のスキーマ・producer・再構築手順を利用する。Meilisearch の検索結果解決は #498、再構築は #132/#133、親領域全体は #186 で追跡する。
+PGroonga は試験用 DB では明示的に extension とインデックスを作成する。製品で `sqlPgroonga` を選ぶ場合も DB に PGroonga extension が必要。extension がない場合は PostgreSQL の演算子エラーを API の内部エラーとして返す。検索 API は既存のスキーマを読み、索引 producer の動作を引き継ぐ。Meilisearch の検索結果解決は #498、再構築は #132/#133、親領域全体は #186 で追跡する。
+
+## 実測
+
+実装・テスト revision `3046106084f5aed4e40b76dd44e2cd1790024ba6` で、上流同期チェック・依存順ビルド・型検査・shipping、近傍単体356件が PASS。通常 PostgreSQL 18.6 の統合64件のうち、検索18件で固定本家70観測を照合した。PGroonga 4.1.1 / PostgreSQL 18.7 の専用環境では検索18件で固定本家77観測を照合した。複合タグの両環境 ID 23–25 に承認済みの差異がある。同じ入力を両 DB 環境で実行した観測を含む。[通常 PostgreSQL](pg-observations.json)・[PGroonga](pgroonga-observations.json)・[検証入力の記録](evidence.json)
+
+最初の比較実行では試験 fixture のトークン長と投票の必須列でセットアップが止まった。fixture 修正後の両環境で検索を実行した。build と型検査の並行実行では Reversi の型生成中に型検査が失敗し、依存順 build の完了後に型検査が通った。追加ルートに合わせて composition の経路一覧を更新し、近傍単体を再実行した。
 
 ## 再実行
 
