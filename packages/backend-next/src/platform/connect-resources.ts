@@ -24,7 +24,7 @@ import { createUserChartCounts } from './database/user-chart-counts.js';
 import { startNoteChartFlush } from './note-chart-flush.js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createHealthCheck } from './health.js';
-import { MiInstance, MiUser, MiWebhook } from 'backend-upstream/entities';
+import { MiInstance, MiNote, MiUser, MiWebhook } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { createPushSubscriptionCache } from './push-subscription-cache.js';
 import { createPushRegistrationStore } from './database/push-registration.js';
@@ -46,7 +46,7 @@ import { createPostingSearch } from '../composition/posting-search.js';
 import { createPostingRoleTimelines } from '../composition/posting-role-timelines.js';
 import { createPostingNotifications } from '../composition/posting-notifications.js';
 import { createFederationKeys } from '../composition/federation-keys.js';
-import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote, createDeliverPinnedChange } from '../modules/federation/public.js';
+import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote, createDeliverPinnedChange, createDeliverQuestionUpdate } from '../modules/federation/public.js';
 import { createPreviewFetcher } from './url-preview.js';
 import { createRemoteEmojiRepository } from './database/remote-emojis.js';
 import { createUserHashtagWriter } from './database/user-hashtags.js';
@@ -73,6 +73,7 @@ import { createPostingStream } from './posting-stream.js';
 import { openUserWebhooks } from './user-webhooks.js';
 import { createBusinessJobDefinitions, createBusinessJobProducers } from './job-queue/business-jobs.js';
 import { createBusinessJobRuntime } from './job-queue/runtime.js';
+import { createPollVoteEffects } from './poll-vote-effects.js';
 import { createNotePostDelete } from './note-post-delete.js';
 import { appendNoteDeleteAudit, readDeletionConcernedUsers } from './database/note-deleter.js';
 import { createAcceptedRelayReader } from './database/accepted-relays.js';
@@ -80,7 +81,7 @@ import { signRsaSignature2017 } from './jsonld-signature.js';
 import { createNotePostSave, createNotePostSaveWork } from './note-post-save.js';
 import { createNotePostSaveCounts } from './database/note-post-save-counts.js';
 import { readFromPrimary } from './database/primary-read.js';
-import { createNoteActivityReader } from './database/note-activity.js';
+import { createNoteActivityMaterialsReader, createNoteActivityReader } from './database/note-activity.js';
 import { createDeliveryRecipientReader } from './database/delivery-recipients.js';
 import { createIdCodec } from './id-codec.js';
 import { openInternalEvents, roleMaterialTopic } from './internal-events.js';
@@ -392,6 +393,24 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		const postingSearch = createPostingSearch(dataSource.manager, config, logger);
 		scope.defer(postingSearch.close);
 		const postingStream = createPostingStream(rolePublisher, config.url);
+		const readQuestionMaterials = createNoteActivityMaterialsReader(dataSource.manager, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId });
+		const deliverQuestionUpdate = createDeliverQuestionUpdate({
+			async readNote(id) {
+				const note = await dataSource.getRepository(MiNote).findOneBy({ id });
+				return note && { userId: note.userId, localOnly: note.localOnly, readMaterials: () => readQuestionMaterials(note) };
+			},
+			readAuthor: id => dataSource.getRepository(MiUser).findOne({ where: { id }, select: { id: true, host: true } }),
+			readFollowerInboxes: recipients.readFollowerInboxes,
+			deliverToRelays,
+			enqueue: jobs.deliverMany,
+			selfUrl: config.url,
+			currentTime: Date.now,
+		});
+		const pollVoteEffects = createPollVoteEffects({
+			publish: postingStream.pollVoted, enqueue: jobs.deliverOne, deliverQuestionUpdate,
+			selfUrl: config.url, currentTime: Date.now, logger,
+		});
+		scope.defer(pollVoteEffects.idle);
 		const timelineCache = createTimelineCache(timelinesRedis, { createdAtFromId: createIdCodec(config.id).createdAtFromId, currentTime: Date.now, random: () => Math.random() });
 		const pushSubscriptions = createPushSubscriptionCache({ redis, read: userId => createPushRegistrationStore(dataSource.manager).findAll({ userId }) });
 		scope.defer(pushSubscriptions.close);
@@ -570,6 +589,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			actorInstanceRegistration,
 			notePostSave,
 			notePostDelete,
+			pollVoteEffects,
 			deliverPinnedChange,
 			postingNotifications,
 			postingStream,

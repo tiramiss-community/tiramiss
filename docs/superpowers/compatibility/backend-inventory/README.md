@@ -386,6 +386,8 @@ notes/create/show/deleteと関連入力・純粋出力。
 
 ### reaction・投票・favorite・thread mute
 
+投票 [#346](https://github.com/tiramiss-community/tiramiss/issues/346) は通常 HTTP から保存・票数加算・stream・ActivityPub 送信を接続した。固定本家メソッドの比較と実 HTTP/PG/Redis/通常 worker の検証は [投票の比較資料](../poll-vote/README.md) に記録した。受信投票は #195 の担当。以下の領域情報は棚卸し時点。
+
 reactionの追加/削除、投票・推薦、favorite、thread mute、unrenote等の操作と公開契約。
 
 - 担当: [#184](https://github.com/tiramiss-community/tiramiss/issues/184).

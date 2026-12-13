@@ -2889,6 +2889,26 @@
       "note": "#489: local・本人以外・public・未期限切れ・未投票・mute除外・excludeChannelsとoffset/limit、Poll選択後のNote再取得降順、viewer付きdetail描画を通常HTTPへ接続。保存不変。投票更新・TL共通filter一律適用と親#184の完了は含まない。",
       "evidenceRevision": "96d051373b2c4a5a442a32ca235df4e518d852ff"
     },
+    "api:notes/polls/vote": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/http/poll-vote-api.ts",
+        "packages/backend-next/src/composition/note-routes.ts",
+        "packages/backend-next/src/modules/note/poll-vote.ts",
+        "packages/backend-next/src/platform/database/poll-vote.ts",
+        "packages/backend-next/src/platform/poll-vote-effects.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/poll-vote.test.ts",
+        "packages/backend-next/test/unit/note/poll-vote-source.test.ts",
+        "docs/superpowers/compatibility/poll-vote/README.md"
+      ],
+      "differences": [
+        "block は PG の現行行から読み取り、本家キャッシュとは伝播時点が異なりうる。通常 Repository で投票行の再読込と Question 材料取得を行うため、レプリカ遅延は本家同様に影響する。固定本家メソッドと新実装の実 HTTP/PG/Redis/配送worker を比較。"
+      ],
+      "note": "#346: 認可・可視性・期限・重複、投票行保存→識別子で通常再読込→加算という失敗境界と stream・ActivityPub の通常送信を検証。inbox と pollEnded の実装は既存担当。",
+      "evidenceRevision": "a7fca74d07cecab0f2a96031437da84bae4b3c93"
+    },
     "api:notes/show": {
       "status": "verified",
       "implementation": [

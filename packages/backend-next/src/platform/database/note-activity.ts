@@ -78,14 +78,9 @@ export function createNoteActivityFactReader(manager: EntityManager, options: Pi
 	return { readReply, readRenote, readMentionedUsers, readFiles, readFileFacts, readPoll, readEmojis };
 }
 
-export function createNoteActivityReader(manager: EntityManager, options: Pick<NoteMediaOptions, 'url' | 'mediaProxy' | 'externalMediaProxyEnabled' | 'createdAtFromId'>) {
+export function createNoteActivityMaterialsReader(manager: EntityManager, options: Pick<NoteMediaOptions, 'url' | 'mediaProxy' | 'externalMediaProxyEnabled' | 'createdAtFromId'>) {
 	const { readReply, readRenote, readMentionedUsers, readFiles, readPoll, readEmojis } = createNoteActivityFactReader(manager, options);
-	return async (noteId: string): Promise<NoteDeliveryMaterials | null> => {
-		const note = await manager.getRepository(MiNote).findOneBy({ id: noteId });
-		if (note === null) {
-			return null;
-		}
-
+	return async (note: MiNote): Promise<NoteDeliveryMaterials> => {
 		const [reply, renote, mentionedUsers, files, poll, emojis] = await Promise.all([
 			readReply(note.replyId),
 			readRenote(note.renoteId),
@@ -122,5 +117,13 @@ export function createNoteActivityReader(manager: EntityManager, options: Pick<N
 				renoteUserHost: note.renoteUserHost,
 			},
 		};
+	};
+}
+
+export function createNoteActivityReader(manager: EntityManager, options: Parameters<typeof createNoteActivityMaterialsReader>[1]) {
+	const readMaterials = createNoteActivityMaterialsReader(manager, options);
+	return async (noteId: string): Promise<NoteDeliveryMaterials | null> => {
+		const note = await manager.getRepository(MiNote).findOneBy({ id: noteId });
+		return note && await readMaterials(note);
 	};
 }
