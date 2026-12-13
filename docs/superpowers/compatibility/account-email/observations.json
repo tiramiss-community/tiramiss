@@ -1,0 +1,1473 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "callers": [
+    {
+      "path": "core/AbuseReportNotificationService.ts",
+      "line": 117,
+      "usage": "returned"
+    },
+    {
+      "path": "queue/processors/CheckModeratorsActivityProcessorService.ts",
+      "line": 228,
+      "usage": "detached"
+    },
+    {
+      "path": "queue/processors/CheckModeratorsActivityProcessorService.ts",
+      "line": 261,
+      "usage": "detached"
+    },
+    {
+      "path": "queue/processors/DeleteAccountProcessorService.ts",
+      "line": 145,
+      "usage": "detached"
+    },
+    {
+      "path": "server/api/SigninService.ts",
+      "line": 53,
+      "usage": "detached"
+    },
+    {
+      "path": "server/api/SignupApiService.ts",
+      "line": 214,
+      "usage": "detached"
+    },
+    {
+      "path": "server/api/endpoints/admin/send-email.ts",
+      "line": 34,
+      "usage": "awaited"
+    },
+    {
+      "path": "server/api/endpoints/i/update-email.ts",
+      "line": 136,
+      "usage": "detached"
+    },
+    {
+      "path": "server/api/endpoints/request-reset-password.ts",
+      "line": 94,
+      "usage": "detached"
+    }
+  ],
+  "sourceHashes": {
+    "core/UtilityService.ts": "99f8779e002fc2c0aa2cd203613d31fcc87e7eaeb797ef65aae6c5175b62e331",
+    "core/EmailService.ts": "279c803454554396e323917129b82e5ee344c3607db044463a664b2e21e1f841",
+    "misc/escape-html.ts": "35236da6de026b969f0af3f27d873d1d81d8678fb60ab3cdfdf8c0d04cca67df",
+    "server/api/error.ts": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "server/api/ApiCallService.ts": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283",
+    "server/api/endpoint-base.ts": "d53001d531f0e8a05cabfa22eca8e42d620fe07e0281c896e1adce6e48381728",
+    "server/api/endpoints/email-address/available.ts": "70c9368e8adb3de487836d408163522b54a362adf79e8e9da8ed62c3741d2c22",
+    "core/AbuseReportNotificationService.ts": "e09257af820031b8811eff99cf771403d3fa66369586406038614d08d95dcfd1",
+    "queue/processors/CheckModeratorsActivityProcessorService.ts": "80bce98f45a861f7bb56b07eec5d604aeb43f0b99a034a18024ced96c12980b4",
+    "queue/processors/DeleteAccountProcessorService.ts": "74db52c0f25e12ce4096f4db7d9ba8d84bb938ec8707717c88568da1f272543a",
+    "server/api/SigninService.ts": "98fc7278afcbb5b4cfd2b8480e996436b00c98bc2055e25316401cf9592c6ff2",
+    "server/api/SignupApiService.ts": "0507d108aa145a2dafb76f566e4a00d70b82003184f1ade148689c43b63c1af9",
+    "server/api/endpoints/admin/send-email.ts": "1a16e159860f48eca7c3d6f4ca119edf49cf6f532eef312430ea8f1f6bb29de9",
+    "server/api/endpoints/i/update-email.ts": "5e61d11ec06a589f7bd4b6bb64ff26ba7f57e3499678acf5c5cd94a86b0b24b0",
+    "server/api/endpoints/request-reset-password.ts": "af80955c8666eea3d1b11a82194a3e3996eef08d84abfe652459e16ef3289fb3"
+  },
+  "validation": [
+    {
+      "id": "missing-field",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/required",
+            "reason": "must have required property 'emailAddress'"
+          }
+        }
+      },
+      "diagnosticFields": [],
+      "count": [],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "non-string",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/properties/emailAddress/type",
+            "reason": "must be string"
+          }
+        }
+      },
+      "diagnosticFields": [],
+      "count": [],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "invalid-format",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "format"
+      },
+      "diagnosticFields": [],
+      "count": [],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "verified-exact",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "used"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "used@example.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "verified-other-case",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "USED@example.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "unverified-profile",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "unverified@example.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "plain-domain",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@localhost"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "active-disabled",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "banned-domain",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "banned"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "a@blocked.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "banned-subdomain",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "banned"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "a@Sub.BLOCKED.TEST"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "different-domain-suffix",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "a@unblocked.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "stored-domain-case",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "a@UPPER.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "verify-success",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-precedence",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "x+tag@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/x+tag@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/x+tag@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-empty-configured-key",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-message-only",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-missing-email",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-smtp-before-disposable",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "smtp"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-disposable-before-mx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "disposable"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-mx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "mx"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-error-before-ban",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "mx"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "x@blocked.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/x@blocked.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/x@blocked.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-success-then-ban",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "banned"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "x@blocked.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/x@blocked.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/x@blocked.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-non-2xx",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Internal error occurred. Please contact us if the error persists.",
+          "code": "INTERNAL_ERROR",
+          "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+          "kind": "server"
+        }
+      },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-invalid-json",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Internal error occurred. Please contact us if the error persists.",
+          "code": "INTERNAL_ERROR",
+          "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+          "kind": "server"
+        }
+      },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "verify-disconnected",
+      "status": 500,
+      "body": {
+        "error": {
+          "message": "Internal error occurred. Please contact us if the error persists.",
+          "code": "INTERNAL_ERROR",
+          "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+          "kind": "server"
+        }
+      },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "https://verifymail.io",
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json, */*"
+          },
+          "allowLocal": false
+        }
+      ],
+      "requests": [
+        {
+          "path": "/api/ok@example.test?key=fixture-verify",
+          "method": "GET",
+          "accept": "application/json, */*",
+          "contentType": "application/x-www-form-urlencoded",
+          "authorization": null
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-selected-after-missing-verify-key",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-empty-configured-key",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": ""
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": ""
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-missing-email",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-regex-before-smtp",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-smtp-before-mx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "smtp"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-mx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "mx"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-blacklist",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "blacklist"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-unknown-list-match",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-non-2xx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "network"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-invalid-json",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "network"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "true-disconnected",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "network"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [
+        {
+          "destination": "local-validator",
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "fixture-true"
+          },
+          "allowLocal": true
+        }
+      ],
+      "requests": [
+        {
+          "path": "/truemail?email=ok@example.test",
+          "method": "POST",
+          "accept": "application/json",
+          "contentType": "application/json",
+          "authorization": "fixture-true"
+        }
+      ],
+      "dns": []
+    },
+    {
+      "id": "fallback-after-missing-true-url",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@example.test"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": [
+        "example.test"
+      ]
+    },
+    {
+      "id": "fallback-regex",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "format"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@localhost"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "fallback-disposable",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "disposable"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@mailinator.com"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": []
+    },
+    {
+      "id": "fallback-mx",
+      "status": 200,
+      "body": {
+        "available": false,
+        "reason": "mx"
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@does-not-resolve.invalid"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": [
+        "does-not-resolve.invalid"
+      ]
+    },
+    {
+      "id": "fallback-success-no-typo",
+      "status": 200,
+      "body": {
+        "available": true,
+        "reason": null
+      },
+      "diagnosticFields": [],
+      "count": [
+        {
+          "emailVerified": true,
+          "email": "ok@fixture.club"
+        }
+      ],
+      "sent": [],
+      "requests": [],
+      "dns": [
+        "fixture.club"
+      ]
+    }
+  ],
+  "smtp": [
+    {
+      "id": "disabled",
+      "result": "fulfilled",
+      "events": []
+    },
+    {
+      "id": "clear-default-from",
+      "result": "fulfilled",
+      "events": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "clear-empty-user-ignore-starttls",
+      "result": "fulfilled",
+      "events": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "clear-auth-name-icon",
+      "result": "fulfilled",
+      "events": [
+        {
+          "connection": "clear"
+        },
+        {
+          "authentication": [
+            "fixture-user",
+            "fixture-password"
+          ],
+          "secure": false
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: Fixture Mail <sender@example.test>",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "c660827e09039e0b5f74068eac81a65c2bdfce1e60065566e6777d208a3587a8",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "auth-starttls-logo-first",
+      "result": "fulfilled",
+      "events": [
+        {
+          "connection": "clear"
+        },
+        {
+          "starttls": true
+        },
+        {
+          "authentication": [
+            "fixture-user",
+            "fixture-password"
+          ],
+          "secure": true
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "9d71d5bed3076741d0cf3e735d8081a94848d0e7228b73dd302c5e4dc5fc2b19",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "implicit-tls",
+      "result": "fulfilled",
+      "events": [
+        {
+          "connection": "tls"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "http-connect-auth",
+      "result": "fulfilled",
+      "events": [
+        {
+          "proxy": "CONNECT"
+        },
+        {
+          "connection": "clear"
+        },
+        {
+          "authentication": [
+            "fixture-user",
+            "fixture-password"
+          ],
+          "secure": false
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "Plain fallback.",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "socks-rejection",
+      "result": "rejected",
+      "code": "EPROXY",
+      "events": []
+    },
+    {
+      "id": "recipient-rejection",
+      "result": "rejected",
+      "code": "EENVELOPE",
+      "command": "RCPT TO",
+      "responseCode": 550,
+      "events": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>"
+      ]
+    }
+  ]
+}

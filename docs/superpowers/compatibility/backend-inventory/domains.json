@@ -10906,6 +10906,307 @@
       ],
       "evidenceRevision": "31daee95abf09ceb1951d7f7f33c663eb43a0856",
       "note": "#503: follow/unfollow/followed HTTP with write/read:channels, duplicate/missing/moved errors, storage-before-internal event, idempotent unfollow, followeeId pagination and compact viewer rendering. Redis30m/memory1m follow refresh/unfollow delete and next-post TL candidate reads are connected to real writers. Fixed literal source5 mutation/error comparisons, subscriber comparison and real HTTP/PG/Redis15 (8 followed QueryService comparisons); near units89 and existing channel management/mute integrations55 PASS. No full upstream server, replica or existing WS 10-second facts claim. Service list joinUser/joinBannerFile callers and remaining relation cache stay with #300/stream; parents #187/#114 incomplete."
+    },
+    "api:email-address/available": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts",
+        "packages/backend-next/src/composition/account-email-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence."
+    },
+    "meta-setting:bannedEmailDomains": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:email": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:enableActiveEmailValidation": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:enableEmail": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:smtpHost": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:smtpPass": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:smtpPort": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:smtpSecure": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:smtpUser": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:truemailAuthKey": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:truemailInstance": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "meta-setting:verifymailAuthKey": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. Existing Meta values are consumed. Administrative setting updates remain with #194."
+    },
+    "responsibility:instance-moderation:46": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded."
+    },
+    "responsibility:instance-moderation:47": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence."
+    },
+    "responsibility:instance-moderation:59": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed literal UtilityService format predicate compared with listening email availability HTTP and real PostgreSQL."
+    },
+    "service:EmailService": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/validate.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: fixed EmailService and available endpoint compared with listening HTTP, PostgreSQL, fake validation HTTP and deterministic MX. Finite cases cover format, verified duplicate, banning and provider request/outcome precedence. composed account-email sender compared against fixed EmailService with real fake SMTP, envelope and MIME, AUTH, STARTTLS, implicit TLS, proxy and recipient rejection. Sender Promise rejection and fixed caller await boundaries are recorded."
+    },
+    "config:proxySmtp": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/config/load-config.ts",
+        "packages/backend-next/src/composition/account-email.ts",
+        "packages/backend-next/src/platform/email/deliver.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json",
+        "packages/backend-next/test/unit/config.test.ts"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: reads proxySmtp from YAML independently of the HTTP proxy and uses it for SMTP. Fixed Nodemailer HTTP CONNECT success and SOCKS rejection matched."
+    },
+    "meta-setting:enableTruemailApi": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: compares the current setting in the email validator. Administrative updates remain with the Meta writer."
+    },
+    "meta-setting:enableVerifymailApi": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/account-email/public.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/account-email.test.ts",
+        "docs/superpowers/compatibility/account-email/README.md",
+        "docs/superpowers/compatibility/account-email/observations.json"
+      ],
+      "evidenceRevision": "38b8136d871f1112a5eccdc5c7c9d81e04d18642",
+      "note": "#334: compares the current setting in the email validator. Administrative updates remain with the Meta writer."
     }
   }
 }
