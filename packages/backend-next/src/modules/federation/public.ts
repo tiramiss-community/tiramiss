@@ -73,3 +73,4 @@ export type { OutboxBounds, OutboxCandidate, OutboxPolicy, OutboxReader } from '
 
 export { createInstanceAdmin } from './instance-admin.js';
 export type { InstanceAdminPorts, InstanceAdminSnapshot } from './instance-admin.js';
+export { renderVote, createDeliverQuestionUpdate } from './poll-delivery.js';

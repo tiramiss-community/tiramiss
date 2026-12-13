@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { randomUUID } from 'node:crypto';
+import { createApiEndpoints } from '../http/api-endpoint.js';
+import { createPollVoteEndpoint } from '../http/poll-vote-api.js';
 import { createPollRecommendationHttp } from './poll-recommendation-http.js';
 import { createNoteDeleteApi } from '../http/note-delete-api.js';
+import { createPollVoteStore } from '../platform/database/poll-vote.js';
 import { createNoteDeleter } from '../platform/database/note-deleter.js';
 import { createNoteDeleteRateLimiter } from '../platform/note-delete-rate-limit.js';
 import { createNoteApi } from '../http/note-api.js';
@@ -13,7 +16,7 @@ import { createListNotes } from '../modules/note/public.js';
 import { createNotesListReader } from '../platform/database/note-list.js';
 import { createNoteCreateApi } from '../http/note-create-api.js';
 import { createNoteRateLimiter } from '../platform/note-rate-limit.js';
-import { createDeleteNote, createUnrenote, removeNote, createShowNote, readNotePlan, renderNote } from '../modules/note/public.js';
+import { createDeleteNote, createUnrenote, removeNote, createShowNote, readNotePlan, renderNote, createPollVote } from '../modules/note/public.js';
 import { createHostRules, renderDeletedNoteActivity } from '../modules/federation/public.js';
 import { readFromPrimary } from '../platform/database/primary-read.js';
 import { createNoteReader } from '../platform/database/note-reader.js';
@@ -60,19 +63,21 @@ export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeCo
 		},
 	});
 	const authenticate = createTokenAuthenticator(manager, resources.logger);
+	const vote = createPollVote({ ...createPollVoteStore(manager), ...resources.pollVoteEffects, newId: codec.newId });
 	const readCreatedNote = (id: string, viewerId: string, now: number) => readFromPrimary(resources.dataSource, async primary => {
 		// The saved note and Poll may not have reached a replica when the create response is rendered.
 		const createdReader = createNoteReader(primary, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis);
 		const notes = await readNotePlan([id], createdReader.readNotes);
 		return renderNote(id, await createdReader.readMaterials(notes, viewerId, now), viewerId, now);
 	});
-	return { authenticate, deletion, unrenote, show, list, create, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config) };
+	return { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config) };
 }
 
 export function registerNoteRoutes(app: Hono, resources: RuntimeResources, prepared: ReturnType<typeof prepareNoteRoutes>) {
-	const { authenticate, deletion, unrenote, show, list, create, readCreatedNote } = prepared;
+	const { authenticate, deletion, unrenote, show, list, create, vote, readCreatedNote } = prepared;
 	return app
 		.route('/', prepared.pollRecommendation)
+		.route('/', createApiEndpoints({ authenticate, endpoints: [createPollVoteEndpoint(vote)], logger: resources.logger }))
 		.route('/', createNotesListApi({ authenticate, listNotes: list.listNotes, logger: resources.logger }))
 		.route('/', createNoteDeleteApi({ authenticate, deleteNote: deletion.deleteNote, logger: resources.logger }))
 		.route('/', createNoteDeleteApi({ authenticate, deleteNote: unrenote.unrenote, logger: resources.logger, endpoint: 'unrenote' }))

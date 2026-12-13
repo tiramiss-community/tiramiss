@@ -61,7 +61,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/emoji/*', '/avatar/*', '/identicon/*',
 		'/api/notes/favorites/create', '/api/notes/favorites/delete', '/api/notes/thread-muting/create', '/api/notes/thread-muting/delete',
 		'/api/drive/folders/create', '/api/drive/folders/delete', '/api/drive/folders/find', '/api/drive/folders/show', '/api/drive/folders/update',
-		'/api/notes/polls/recommendation', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',
+		'/api/notes/polls/recommendation', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',
 	]);
 	for (const path of [
 		'notes/drafts/create', 'notes/drafts/update', 'notes/drafts/delete', 'notes/drafts/count', 'notes/drafts/list',
@@ -69,7 +69,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'chat/rooms/create', 'chat/rooms/update', 'chat/rooms/delete', 'chat/rooms/show', 'chat/rooms/owned',
 		'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',
 		'reversi/surrender', 'admin/announcements/create', 'admin/announcements/list', 'admin/announcements/update', 'admin/announcements/delete',
-		'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'admin/roles/show', 'admin/roles/update', 'admin/roles/unassign', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update',
+		'flash/create', 'flash/update', 'flash/delete', 'admin/ad/create', 'admin/ad/update', 'admin/ad/delete', 'admin/ad/list', 'promo/read', 'notes/translate', 'notes/polls/recommendation', 'notes/polls/vote', 'admin/roles/show', 'admin/roles/update', 'admin/roles/unassign', 'notes/delete', 'notes/unrenote', 'notes/create', 'drive/files/update', 'drive/files/move-bulk', 'drive/files/attached-notes', 'drive/files/show', 'drive/files/find', 'drive/files/find-by-hash', 'drive/files/check-existence', 'admin/drive/show-file', 'drive', 'drive/files', 'drive/stream', 'drive/folders', 'admin/drive/files', 'drive/folders/create', 'drive/folders/delete', 'drive/folders/find', 'drive/folders/show', 'drive/folders/update',
 		'channels/create', 'channels/update', 'channels/favorite', 'channels/unfavorite',
 		'channels/owned', 'channels/my-favorites',
 		'channels/follow', 'channels/unfollow', 'channels/followed',

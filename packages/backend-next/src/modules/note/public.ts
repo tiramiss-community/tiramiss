@@ -29,3 +29,5 @@ export { planNoteHashtags, canRankHashtag } from './hashtag-plan.js';
 export type { HashtagMention, HashtagRankingSettings } from './hashtag-plan.js';
 export { checkHitAntenna } from './antenna-plan.js';
 export type { AntennaDefinition, AntennaNote, AntennaAuthor, AntennaMatchPorts } from './antenna-plan.js';
+export { createPollVote, PollVoteError } from './poll-vote.js';
+export type { PollVotePorts, PollVoteNote, PollVoteRow, PollVoteOwner } from './poll-vote.js';
