@@ -2877,8 +2877,8 @@
         "packages/backend-next/test/helpers/public-timelines-source.ts",
         "packages/backend-next/test/fixtures/public-timelines/manifest.json"
       ],
-      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9",
-      "note": "#483: candidate ID/order and endpoint exceptions match fixed QueryService through normal HTTP and PostgreSQL. GTL remains DB-only. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
+      "evidenceRevision": "95f90a2764791ef0b9d8e87ed8750f91b9466fb4",
+      "note": "#483: candidate ID/order and endpoint exceptions match fixed QueryService through normal HTTP and PostgreSQL. GTL remains DB-only. A 100-note page retains both references on every root. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
     },
     "api:notes/local-timeline": {
       "status": "verified",
@@ -2895,8 +2895,8 @@
         "packages/backend-next/test/helpers/public-timelines-source.ts",
         "packages/backend-next/test/fixtures/public-timelines/manifest.json"
       ],
-      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9",
-      "note": "#483: normal HTTP compares fixed local endpoint selection across fanout, disabled fanout and conditional fallback on real PG/Redis. Redis command failures produce HTTP 500. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
+      "evidenceRevision": "95f90a2764791ef0b9d8e87ed8750f91b9466fb4",
+      "note": "#483: normal HTTP compares fixed local endpoint selection across fanout, disabled fanout and conditional fallback on real PG/Redis. DB reads and fallback use active channel mutes; fanout retains expired cache entries. Redis command failures produce HTTP 500. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
     },
     "api:notes/polls/recommendation": {
       "status": "verified",
@@ -3180,7 +3180,7 @@
         "packages/backend-next/test/fixtures/public-timelines/manifest.json"
       ],
       "note": "home/local/user/list/channelのRedis書込と休眠判定、Role TL、Renote featured、note hashtagに、antennaの照合/active一覧/internal受信/TL/raw publicationを接続。閲覧API #185、検索/hashtag API #186、featured取得 #185・reaction側 #184、Role/antenna WS #189、再構築 #132/#133 は未完了。 #483でLTL/GTLのHTTP候補取得・PG/Redis比較を追加。他閲覧入口は#185の残りに従う。",
-      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9"
+      "evidenceRevision": "95f90a2764791ef0b9d8e87ed8750f91b9466fb4"
     },
     "processor:UserWebhookDeliver": {
       "status": "partial",
