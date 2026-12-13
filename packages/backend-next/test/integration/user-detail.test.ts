@@ -93,7 +93,7 @@ beforeAll(async () => {
 	await db.getRepository(MiFollowing).insert({ id: id(20), followerId: follower, followeeId: local, withReplies: true, notify: 'normal' });
 	await db.getRepository(MiFollowRequest).insert({ id: id(21), followerId: local, followeeId: follower });
 	await db.getRepository(MiUserMemo).insert({ id: id(22), userId: follower, targetUserId: local, memo: 'follower memo' });
-	await db.getRepository(MiRole).insert([
+	await db.getRepository(MiRole).save([
 		{ id: publicRole, name: 'Public', description: '', updatedAt: new Date(now), lastUsedAt: new Date(now),
 				isPublic: true, asBadge: true, displayOrder: 2, policies: {
 					canPublicNote: { value: false, useDefault: false, priority: 2 },
