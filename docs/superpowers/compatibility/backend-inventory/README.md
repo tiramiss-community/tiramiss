@@ -226,7 +226,7 @@ channelのnotesCount/lastNotedAt/usersCountはpack/mention等の準備成功後�
 | --- | --- | --- |
 | [API共通契約](#domain-api-common) | 未実装 | [#178](https://github.com/tiramiss-community/tiramiss/issues/178) |
 | [ログイン・認証情報・アプリ認可](#domain-identity) | 未実装 | [#179](https://github.com/tiramiss-community/tiramiss/issues/179) |
-| [ユーザー・設定・クライアントregistry](#domain-accounts) | 未実装 | [#180](https://github.com/tiramiss-community/tiramiss/issues/180) |
+| [ユーザー・設定・クライアントregistry](#domain-accounts) | 部分実装 | [#180](https://github.com/tiramiss-community/tiramiss/issues/180) |
 | [Role全API・割り当て変更](#domain-roles) | 初期2 APIは検証根拠あり、領域は未完了 | [#181](https://github.com/tiramiss-community/tiramiss/issues/181) / #115, #116, #117, #118, #119, #120, #121 |
 | [follow・block・mute・関係管理](#domain-social) | 未実装 | [#182](https://github.com/tiramiss-community/tiramiss/issues/182) |
 | [投稿初期フロー](#domain-notes) | 部分実装 | [#127](https://github.com/tiramiss-community/tiramiss/issues/127) / #167, #168, #169, #170, #171, #172, #173, #174, #175, #176 |
@@ -322,8 +322,8 @@ signup/signin/passkey/2FA/メール検証/password reset/App/native token/MiAuth
 - 正本/保存: User/Profile/registry/achievement/関連設定。
 - 副作用: profile更新通知・AP表現/更新・キャッシュ無効化。
 - 本家: [UserEntityService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts)、[UserService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/UserService.ts)。
-- 新実装: 未実装。
-- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。
+- 新実装: UserDetailedの共通表示を単体・一括の読取から利用できる。本人専用出力（#338）、`users/show` と PV は各後続Issue。
+- 検証根拠: [#297 の固定本家・実PG・remote fake比較](../user-detail/README.md)。
 - 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。
 
 <a id="domain-roles"></a>

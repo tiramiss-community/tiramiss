@@ -50,6 +50,8 @@ S1–S5は従来の領域分類を維持する。独立領域・運用も同じ�
 3. **公開投稿から受信へ**: remote media→remote Note＋remote featured＋object lockを同一PRで公開actorから接続する。cache・Move・chart等の残actor機能も揃えて投稿比較を完了し、その後inbox中核・各受信activityへ進む。公開actorの完成をHTTP inbox全体待ちにはしない。
 4. **全体切替**: 各機能の比較、残7業務handler・system 9 scheduler、通知移行、配布物、追従台帳の未対応なし判定、完全停止のbackup/復元・リハーサルを揃える。準備を先行できても最終切替の受入条件を省略しない。
 
+#297 の共通詳細表示は固定本家比較まで実装した。後続は `readOne` と `readMany` を利用できる。本人に到達する入口は #338 の本人専用出力も必要で、`users/show` と PV は各担当で接続する。[検証範囲](../superpowers/compatibility/user-detail/README.md)
+
 ```mermaid
 flowchart LR
   Drive[Drive URL取込] --> Media[remote media]
