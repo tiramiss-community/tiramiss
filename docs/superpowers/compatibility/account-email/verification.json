@@ -1,0 +1,59 @@
+{
+  "issue": 334,
+  "implementationRevision": "66233bcb6cc9c529906e29e4a21cf3cbc334eac6",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "26.4.0",
+  "pnpm": "12.9.1",
+  "runs": {
+    "fixedValidationHttp": 41,
+    "fixedSmtp": 9,
+    "fixedCallerFiles": 8,
+    "backendNextListeningHttpPgAndSmtp": 51,
+    "backendNextUnit": 102,
+    "frozenProductionInstallAndEsmImport": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "shipping": "PASS"
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/account-email/README.md": "9ec9e195ef2a1df9b2c20c8229f5473f43e39467019fc64dbb824a513bf37e44",
+    "docs/superpowers/compatibility/account-email/corpus.json": "37dd66e6b9c6ceb045f289f3e071c4429af57975867f17f63c3a586ff2305d7d",
+    "docs/superpowers/compatibility/account-email/observations.json": "4beb1e679f8ab09f91c798090a97d35e85ad03a79214f8f0af34442fd69009ef",
+    "docs/superpowers/compatibility/account-email/source-probe.mjs": "c8780111f2e79e1371215f4d175966571c7acefd58093f8551ce6289ac17fe4b",
+    "packages/backend-next/package.json": "4082ad2b6228d767754c75799ca2ecf52e6187a79adb615faeda57a8a644582f",
+    "packages/backend-next/src/composition/account-email-http.ts": "361ced196fb2b24bd3601cc9db2e454ded9e2a7e6533981bec5cf76c882fcb61",
+    "packages/backend-next/src/composition/account-email.ts": "5256bc2c34981a677c0fa4f316c90d8fef82324c95138c2d776509a00d7aac3f",
+    "packages/backend-next/src/composition/http-app.ts": "595043202c92d49ae156274d55293712d1438299f530098e4f4b39bf5251d0a0",
+    "packages/backend-next/src/config/load-config.ts": "04fb80d230d39d871ecbfb036694f7dd794bb4b7644f61b0932eea4637d609b1",
+    "packages/backend-next/src/config/types.ts": "8531a060869bcf847009bb430275e37c7a1864845e84c6cc0ffc2b9ec8f3d0b3",
+    "packages/backend-next/src/modules/account-email/public.ts": "cc36b4b8dff6bcb09920e951ec5f463479eeca95799740d42c107246836b0379",
+    "packages/backend-next/src/platform/email/deliver.ts": "c8f9df65e2c669fb8e8fa456653f5a913c3ac3509ea4777cd11972824863fece",
+    "packages/backend-next/src/platform/email/validate.ts": "1cad8f2f30176d7881b92960f6821dd9ee87b5d78f1be68e3f52b1a61f1e68e6",
+    "packages/backend-next/test/helpers/email-fakes.ts": "84268f7e3d47ed37ac8557d60468da198f340f68bc8de95d871abfa3d5f2f6e3",
+    "packages/backend-next/test/integration/account-email.test.ts": "a601165548499472a1dc74e112596c29f79bb94006672dc69efdddbbccfe8db0",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "f0e8e77a0ad37e535c6b187e2905dd09b48f7944753cfff11cbf3398c31b73a5",
+    "packages/backend-next/test/unit/config.test.ts": "9a3c7cd3d52a8e9828dfa9ff326099a083ab65542aefa0fb79bdf79e87cffa06",
+    "pnpm-lock.yaml": "1022988a729c95a73ebf1dba85b576ddb1a439725e3cba24bcd8d31c57b8f31b"
+  },
+  "verifiedIds": [
+    "api:email-address/available",
+    "responsibility:instance-moderation:46",
+    "responsibility:instance-moderation:47",
+    "responsibility:instance-moderation:59",
+    "service:EmailService"
+  ],
+  "partialIds": [
+    "meta-setting:bannedEmailDomains",
+    "meta-setting:email",
+    "meta-setting:enableActiveEmailValidation",
+    "meta-setting:enableEmail",
+    "meta-setting:smtpHost",
+    "meta-setting:smtpPass",
+    "meta-setting:smtpPort",
+    "meta-setting:smtpSecure",
+    "meta-setting:smtpUser",
+    "meta-setting:truemailAuthKey",
+    "meta-setting:truemailInstance",
+    "meta-setting:verifymailAuthKey"
+  ]
+}

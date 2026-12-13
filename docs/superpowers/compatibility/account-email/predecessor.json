@@ -1,0 +1,112 @@
+{
+  "baseline": "82e2fbff9008c7a702a02d65a8576d18dd0fb2b6",
+  "files": {
+    "packages/backend-next/package.json": {
+      "previousSha256": "b398cc5f55f01ec6c6b677e7224d8aae16356869c741f88bf1a1767574a2fa2e",
+      "currentSha256": "4082ad2b6228d767754c75799ca2ecf52e6187a79adb615faeda57a8a644582f",
+      "patches": [
+        {
+          "offset": 2350,
+          "previous": "\t\t\"misskey-reversi\": \"workspace:*\"\n",
+          "insert": "\t\t\"misskey-reversi\": \"workspace:*\",\n\t\t\"deep-email-validator\": \"0.1.27\",\n\t\t\"juice\": \"12.2.0\",\n\t\t\"nodemailer\": \"10.0.14\",\n\t\t\"sanitize-html\": \"2.18.0\"\n"
+        },
+        {
+          "offset": 3065,
+          "previous": "\t\t\"@types/fluent-ffmpeg\": \"2.1.28\"\n",
+          "insert": "\t\t\"@types/fluent-ffmpeg\": \"2.1.28\",\n\t\t\"@types/sanitize-html\": \"2.16.2\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "5259df4dc3a96f8e8e9fea9d3b1cff08c83d035872892e2bfb27eb0a8b020960",
+      "currentSha256": "595043202c92d49ae156274d55293712d1438299f530098e4f4b39bf5251d0a0",
+      "patches": [
+        {
+          "offset": 2598,
+          "previous": "",
+          "insert": "import { createAccountEmailHttp } from './account-email-http.js';\n"
+        },
+        {
+          "offset": 8949,
+          "previous": "",
+          "insert": "\t\t.route('/', createAccountEmailHttp(resources, config))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "8be2f7f9c5a9076792b16f43612e48754f12177bb217517dbec226a872e7f04e",
+      "currentSha256": "04fb80d230d39d871ecbfb036694f7dd794bb4b7644f61b0932eea4637d609b1",
+      "patches": [
+        {
+          "offset": 8391,
+          "previous": "",
+          "insert": "\t\tproxySmtp: optional(source.proxySmtp, value => text(value, 'proxySmtp', true)),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "24de2b804fbee341c3fc52a3b6bcda977afbc5ad6536f494ac5fdd389616f09e",
+      "currentSha256": "8531a060869bcf847009bb430275e37c7a1864845e84c6cc0ffc2b9ec8f3d0b3",
+      "patches": [
+        {
+          "offset": 1528,
+          "previous": "",
+          "insert": "\tproxySmtp?: string;\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "cdcbd658801ce2fc5fd909e0f5e8d61287b3a8084487ed2e27361d8a39ef6a21",
+      "currentSha256": "f0e8e77a0ad37e535c6b187e2905dd09b48f7944753cfff11cbf3398c31b73a5",
+      "patches": [
+        {
+          "offset": 2260,
+          "previous": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n",
+          "insert": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/email-address/available', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "08129401df520579d6e04bb8e0f0db419bcaae8eec539675efcdf413935c782a",
+      "currentSha256": "9a3c7cd3d52a8e9828dfa9ff326099a083ab65542aefa0fb79bdf79e87cffa06",
+      "patches": [
+        {
+          "offset": 15609,
+          "previous": "",
+          "insert": "\ntest('loads the top-level SMTP proxy independently from the outbound HTTP proxy', async () => {\n\tconst env = { DATABASE_DB: 'test', DATABASE_USER: 'tester' };\n\tconst file = await config('proxySmtp: http://mail-proxy.test:8080\\nproxy: http://web-proxy.test:8080');\n\tconst value = await loadConfig({ configFile: file, env });\n\texpect(value.proxySmtp).toBe('http://mail-proxy.test:8080');\n\texpect(value.outboundHttp.proxy).toBe('http://web-proxy.test:8080');\n\texpect((await loadConfig({ configFile: await config('{}'), env })).proxySmtp).toBeUndefined();\n});\n"
+        }
+      ]
+    },
+    "pnpm-lock.yaml": {
+      "previousSha256": "b2102b477b5637615964b0c7b2fb4d7995ff671024385ff1e2d1fc27097ed237",
+      "currentSha256": "1022988a729c95a73ebf1dba85b576ddb1a439725e3cba24bcd8d31c57b8f31b",
+      "patches": [
+        {
+          "offset": 26162,
+          "previous": "",
+          "insert": "      deep-email-validator:\n        specifier: 0.1.27\n        version: 0.1.27\n"
+        },
+        {
+          "offset": 27009,
+          "previous": "",
+          "insert": "      juice:\n        specifier: 12.2.0\n        version: 12.2.0\n"
+        },
+        {
+          "offset": 27438,
+          "previous": "",
+          "insert": "      nodemailer:\n        specifier: 10.0.14\n        version: 10.0.14\n"
+        },
+        {
+          "offset": 27931,
+          "previous": "",
+          "insert": "      sanitize-html:\n        specifier: 2.18.0\n        version: 2.18.0\n"
+        },
+        {
+          "offset": 29471,
+          "previous": "",
+          "insert": "      '@types/sanitize-html':\n        specifier: 2.16.2\n        version: 2.16.2\n"
+        }
+      ]
+    }
+  }
+}
