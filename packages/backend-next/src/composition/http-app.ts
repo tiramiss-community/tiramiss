@@ -40,6 +40,7 @@ import { createNoteTranslateHttp } from './note-translate-http.js';
 import { createNoteStateReadHttp } from './note-state-read-http.js';
 import { createNotePersonalStateHttp } from './note-personal-state-http.js';
 import { createAdminInvitesHttp } from './admin-invites-http.js';
+import { createAccountEmailHttp } from './account-email-http.js';
 import { createInvitesHttp } from './invites-http.js';
 import { createRegistryHttp } from './registry-http.js';
 import { createChatRoomsHttp } from './chat-rooms-http.js';
@@ -141,6 +142,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createUserListsHttp(resources, config))
 		.route('/', createBubbleGameHttp(resources, config))
 		.route('/', createPushRegistrationHttp(resources, config))
+		.route('/', createAccountEmailHttp(resources, config))
 		.route('/', createInvitesHttp(resources, config))
 		.route('/', adminInvites.app)
 		.route('/', createPromoHttp(resources, config))

@@ -50,6 +50,7 @@ export interface MeilisearchConfig {
 }
 export interface RuntimeConfig {
 	pidFile?: string;
+	proxySmtp?: string;
 	logging?: import('./logging.js').LoggingConfig;
 	deactivateAntennaThreshold?: number;
 	enableIpRateLimit?: boolean;

@@ -239,3 +239,12 @@ test.each([true, false])('preserves db.disableCache=%s for runtime query caching
 	const file = await configFrom({ url: 'https://example.test', port: 3000, db: { host: 'localhost', port: 5432, db: 'test', user: 'tester', disableCache }, redis: { host: 'localhost', port: 6379 } });
 	expect((await loadConfig({ configFile: file })).database.disableCache).toBe(disableCache);
 });
+
+test('loads the top-level SMTP proxy independently from the outbound HTTP proxy', async () => {
+	const env = { DATABASE_DB: 'test', DATABASE_USER: 'tester' };
+	const file = await config('proxySmtp: http://mail-proxy.test:8080\nproxy: http://web-proxy.test:8080');
+	const value = await loadConfig({ configFile: file, env });
+	expect(value.proxySmtp).toBe('http://mail-proxy.test:8080');
+	expect(value.outboundHttp.proxy).toBe('http://web-proxy.test:8080');
+	expect((await loadConfig({ configFile: await config('{}'), env })).proxySmtp).toBeUndefined();
+});

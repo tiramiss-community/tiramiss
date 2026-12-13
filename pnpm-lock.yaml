@@ -858,6 +858,9 @@ importers:
       cacheable-lookup:
         specifier: 7.0.0
         version: 7.0.0
+      deep-email-validator:
+        specifier: 0.1.27
+        version: 0.1.27
       feed:
         specifier: 6.0.0
         version: 6.0.0
@@ -891,6 +894,9 @@ importers:
       jsonld:
         specifier: 9.0.0
         version: 9.0.0
+      juice:
+        specifier: 12.2.0
+        version: 12.2.0
       meilisearch:
         specifier: 0.62.0
         version: 0.62.0
@@ -906,6 +912,9 @@ importers:
       node-html-parser:
         specifier: 9.0.4
         version: 9.0.4
+      nodemailer:
+        specifier: 10.0.14
+        version: 10.0.14
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -924,6 +933,9 @@ importers:
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
+      sanitize-html:
+        specifier: 2.18.0
+        version: 2.18.0
       semver:
         specifier: 7.8.5
         version: 7.8.5
@@ -982,6 +994,9 @@ importers:
       '@types/ratelimiter':
         specifier: 3.4.6
         version: 3.4.6
+      '@types/sanitize-html':
+        specifier: 2.16.2
+        version: 2.16.2
       '@types/semver':
         specifier: 7.8.0
         version: 7.8.0
