@@ -27,3 +27,7 @@ node scripts/backend-contract-inventory.mjs --check
 node scripts/check-shipping.mjs --base 9377caf09d
 docker compose -p b751promo -f packages/backend-next/compose.test.yml down
 ```
+
+[検証記録](verification.json) に入力と実行ログの SHA-256 を記録した。近傍単体 59 件、実 HTTP/PG/Redis および migration/schema 66 件（新規 9 件を含む）、`promo/read` の固定 source 14 件、sync・build・typecheck・shipping が PASS。初回の比較では本家の非同期 helper を同期スタブで置いたため 6 件が失敗し、スタブを修正して同じ条件で再実行した。
+
+CHANGELOG 候補：新バックエンドでインスタンスの固定ユーザー一覧を取得できるようにした。

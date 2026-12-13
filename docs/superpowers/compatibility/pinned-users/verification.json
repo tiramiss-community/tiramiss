@@ -1,0 +1,79 @@
+{
+  "proofRevision": "31835f6209c2d98d87e0f6247a9443a782e68518",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "26.4.0",
+  "pnpm": "12.9.1",
+  "inputs": {
+    "packages/backend-next/src/composition/http-app.ts": "3e9a755c7261ea41995e22dbbea1fdd8330038fb1a123e9c8928ff893528fd1e",
+    "packages/backend-next/src/composition/pinned-users-http.ts": "99ff145da34df8dbe2573e06735c76e89b9567a0fcc0bcac5d75b52974632e23",
+    "packages/backend-next/src/modules/pinned-users/public.ts": "2bcb1a3c742dc4c654cc474e441b797c3a0a7456ee63c9730de5b367714a5d7c",
+    "packages/backend-next/test/fixtures/pinned-users/acct.ts.txt": "c1ceb56ab1f159d2a8261ac57c0c5f8b20330505a16dc08e572f30a15140e49d",
+    "packages/backend-next/test/fixtures/pinned-users/endpoint.ts.txt": "778d6a08178ea6d5d851309f922ecb3fa124bf7ed63995d613d64f63ecf5b5b5",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
+    "packages/backend-next/test/integration/pinned-users.test.ts": "6e4d3f5d3bd394314df68091817ae7a46a9b7d680d3a6bf83b97d0b82787e1f0",
+    "packages/backend-next/test/integration/promo-read.test.ts": "62d0092c0cf1320eb521d3b9283e2f7c37e7c42695c9b83e975cd331c8cacbdf",
+    "packages/backend-next/test/integration/promo.test.ts": "b8e58a002c9d1ba39f515a41a10b8a888220a58c1f27fa562b67fa73bbcbfd7e",
+    "packages/backend-next/test/integration/user-detail.test.ts": "de22c3fcd0aefd939c5cf6031a8ab148cbc0d6ad535280b8528ea2cb333bb66f",
+    "packages/backend-next/test/integration/migrations.test.ts": "f8efced9f611657153030691735f59c30746ebba40297e5429edc22f0044149f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "009a2166d557eea3a63ca8ad841f3a8a5988940afb4013c203585a8f77684cb5"
+  },
+  "runs": [
+    {
+      "command": "pnpm --filter backend-upstream sync:check",
+      "status": "PASS",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "command": "node_modules/.bin/vitest run --config vitest.config.ts test/unit/composition/http-app.test.ts test/unit/promo-read.test.ts test/unit/promo.test.ts",
+      "status": "PASS",
+      "logSha256": "bfecac6dd6296cfe09986ebc2f2e2bf3083b00ccf18ab1a42b5e303dd2a79a26",
+      "passed": 59,
+      "cwd": "packages/backend-next"
+    },
+    {
+      "command": "pnpm --filter backend-next test:integration test/integration/pinned-users.test.ts test/integration/promo-read.test.ts test/integration/promo.test.ts test/integration/user-detail.test.ts test/integration/migrations.test.ts",
+      "status": "PASS",
+      "logSha256": "e4f8e8c447a2c0ba09cb6211316829cfae9bd9161f61d8f7167f8e38fd966239",
+      "passed": 66
+    },
+    {
+      "command": "node docs/superpowers/compatibility/promo-read/source-probe.mjs --check",
+      "status": "PASS",
+      "logSha256": "1a653a9ef1fd2f829fae13fcc158c0c1160b3ffe7478bffc4d715d28d518f6c4",
+      "passed": 14
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base 9377caf09d",
+      "status": "PASS",
+      "logSha256": "3fd0ddea443bd40fdb6585df83d76aeac8bd85323b499e60286c06c6afa898a3"
+    }
+  ],
+  "catalogRuns": [
+    {
+      "command": "node scripts/backend-contract-inventory.mjs --check",
+      "status": "PASS",
+      "logSha256": "9506ac89cde2b4c62b8c5dc1c5149e9424db0f4e35b248aa94a8ad3ab8d719d4"
+    },
+    {
+      "command": "node --test scripts/backend-contract-inventory.test.mjs scripts/promo-read-contract.test.mjs scripts/parallel-inputs-contract.test.mjs",
+      "status": "PASS",
+      "logSha256": "5c9c2d808b1383ccd8e43ae7786357828246ab7c5edfc361ce8c758d1b614268"
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base 9377caf09d",
+      "status": "PASS",
+      "logSha256": "3364f6c6b9ff9cd6d3d17c40d5a8c8390b9d783dc76cb5e557682ecebc778141"
+    }
+  ]
+}

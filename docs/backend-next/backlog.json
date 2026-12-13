@@ -13936,10 +13936,10 @@
         "不存在・認証失敗・DB 失敗を比較する"
       ],
       "validation": [
-        "実 DB/HTTP と設定順の比較。今回は未実行"
+        "固定本家の callback と実 HTTP/PG/Redis で設定順・表示・認証/DB 失敗を比較。既存の promo/read も再検証。"
       ],
-      "readiness": "waiting",
-      "readiness_reason": "pinned user詳細表示が必要。",
+      "readiness": "ready",
+      "readiness_reason": "#297 の共通 reader を利用し #530 の UserDetailedNotMe と promo/read を比較済み。本人固有項目は #338。",
       "size": "S",
       "contract_ids": [
         "api:pinned-users",
@@ -13964,7 +13964,8 @@
       ],
       "evidence": [
         "[packages/backend/src/server/api/endpoints/promo/read.ts:46](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/promo/read.ts#L46)",
-        "[packages/backend/src/server/api/endpoints/pinned-users.ts:1](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)"
+        "[packages/backend/src/server/api/endpoints/pinned-users.ts:1](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)",
+        "docs/superpowers/compatibility/pinned-users/README.md"
       ],
       "nativeParentNumber": 193
     },

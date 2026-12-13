@@ -7463,6 +7463,21 @@
       "note": "#542: fixed-source18 and ordinary listening HTTP/PG validate Note existence, author/expiry storage, duplicate/missing/denied/DB failure. Literal pinned callback and GetterService.getNote also run with real PG; full upstream HTTP/auth server is not measured. Timeline selection and promo/read remain outside this slice; #194/#114 remain open.",
       "evidenceRevision": "3a2dbd3654330c424c324c74cf0ba1dad51222f4"
     },
+    "api:pinned-users": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/pinned-users/public.ts",
+        "packages/backend-next/src/composition/pinned-users-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/user-detail.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/pinned-users.test.ts",
+        "docs/superpowers/compatibility/pinned-users/README.md"
+      ],
+      "note": "#530: 設定順、重複、不存在、閲覧者別 UserDetailedNotMe、共通の本人向け項目、認証・DB 失敗を固定本家と通常 HTTP/PG/Redis で比較。MeDetailed 固有項目は #338。",
+      "evidenceRevision": "31835f6209c2d98d87e0f6247a9443a782e68518"
+    },
     "api:promo/read": {
       "status": "verified",
       "implementation": [
@@ -7482,7 +7497,7 @@
         "docs/superpowers/compatibility/promo-read/current-evidence.json",
         "scripts/promo-read-contract.test.mjs"
       ],
-      "note": "#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.",
+      "note": "#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。",
       "evidenceRevision": "9d2086451d97c05ec0e858abe2be202d912bcd0d"
     },
     "entity:promo_read": {
@@ -7504,7 +7519,7 @@
         "docs/superpowers/compatibility/promo-read/current-evidence.json",
         "scripts/promo-read-contract.test.mjs"
       ],
-      "note": "#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.",
+      "note": "#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。",
       "evidenceRevision": "9d2086451d97c05ec0e858abe2be202d912bcd0d"
     },
     "api:admin/avatar-decorations/create": {
