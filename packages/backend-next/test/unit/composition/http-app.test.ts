@@ -31,7 +31,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/reversi/surrender',
 		'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/create', '/api/admin/announcements/list', '/api/admin/announcements/update', '/api/admin/announcements/delete', '/api/users/relation',
 		'/api/channels/mute/create', '/api/channels/mute/delete', '/api/channels/mute/list',
-		'/api/mute/create', '/api/mute/delete', '/api/renote-mute/create', '/api/renote-mute/delete',
+		'/api/mute/create', '/api/mute/delete', '/api/renote-mute/create', '/api/renote-mute/delete', '/api/mute/list', '/api/renote-mute/list',
 		'/api/drive/files/show', '/api/drive/files/find', '/api/drive/files/find-by-hash', '/api/drive/files/check-existence', '/api/admin/drive/show-file', '/api/drive', '/api/drive/files', '/api/drive/stream', '/api/drive/folders', '/api/admin/drive/files', '/api/drive/files/attached-notes', '/api/drive/files/update', '/api/drive/files/move-bulk', '/api/pages/show', '/api/pages/like', '/api/pages/unlike', '/api/i/pages', '/api/i/page-likes', '/api/users/pages', '/api/pages/featured', '/api/pages/create', '/api/pages/update', '/api/pages/delete', '/api/flash/create', '/api/flash/update', '/api/flash/delete', '/api/flash/show',
 		'/api/flash/like', '/api/flash/unlike', '/api/flash/featured', '/api/flash/my', '/api/flash/my-likes', '/api/flash/search', '/api/users/flashs',
 		'/api/channels/create', '/api/channels/update', '/api/channels/show', '/api/channels/favorite', '/api/channels/unfavorite',
@@ -75,7 +75,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'channels/create', 'channels/update', 'channels/favorite', 'channels/unfavorite',
 		'channels/owned', 'channels/my-favorites',
 		'channels/follow', 'channels/unfollow', 'channels/followed',
-		'channels/mute/create', 'channels/mute/delete', 'mute/create', 'mute/delete', 'renote-mute/create', 'renote-mute/delete',
+		'channels/mute/create', 'channels/mute/delete', 'mute/create', 'mute/delete', 'renote-mute/create', 'renote-mute/delete', 'mute/list', 'renote-mute/list',
 	]) {
 		const response = await app.request(`/api/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
 		expect(response.status).toBe(401);

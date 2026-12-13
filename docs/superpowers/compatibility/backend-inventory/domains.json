@@ -6538,6 +6538,22 @@
       "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
     },
+    "api:mute/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/list.ts",
+        "packages/backend-next/src/platform/database/user-mute-list.ts",
+        "packages/backend-next/src/composition/user-mute-list-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-mute-list.test.ts",
+        "packages/backend-next/test/helpers/user-mute-list-source.ts",
+        "docs/superpowers/compatibility/user-mute-list/README.md"
+      ],
+      "evidenceRevision": "5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2",
+      "note": "#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。"
+    },
     "api:mute/delete": {
       "status": "verified",
       "implementation": [
@@ -6585,6 +6601,22 @@
       ],
       "evidenceRevision": "aaccbd1c89678de2205249f4f5794461046ac096",
       "note": "#417: fixed-source mute/renote create/delete, direct saved-row checks, expiry no-op, Redis/memory refresh and ordinary WS material; actual HTTP/PG/Redis/WS and source service comparison. #300 remains partial; lists #418, following options #420 and actual expired-mute worker/scheduler #513 are unfinished. See docs/superpowers/compatibility/user-mute/README.md."
+    },
+    "api:renote-mute/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-mute/list.ts",
+        "packages/backend-next/src/platform/database/user-mute-list.ts",
+        "packages/backend-next/src/composition/user-mute-list-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-mute-list.test.ts",
+        "packages/backend-next/test/helpers/user-mute-list-source.ts",
+        "docs/superpowers/compatibility/user-mute-list/README.md"
+      ],
+      "evidenceRevision": "5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2",
+      "note": "#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。"
     },
     "api:renote-mute/delete": {
       "status": "verified",
