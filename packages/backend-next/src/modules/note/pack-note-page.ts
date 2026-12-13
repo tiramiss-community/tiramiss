@@ -10,7 +10,7 @@ import type { NoteFacts, NoteFactsReader, NoteViewMaterials } from './model.js';
 import type { PackManyReactionSource } from './pack-many-reactions.js';
 
 export async function packNotePage(roots: readonly NoteFacts[], packer: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>, viewerId: string | null, now: number,
-	packMany?: { sources: readonly PackManyReactionSource[]; olderThanId?: string },
+	packMany?: { sources?: readonly PackManyReactionSource[]; olderThanId?: string },
 ) {
 	if (roots.length === 0) {
 		return [];
@@ -31,11 +31,17 @@ export async function packNotePage(roots: readonly NoteFacts[], packer: Pick<Not
 		return ids.map(id => renderNote(id, materials, viewerId, now));
 	}
 
+	const sources = packMany.sources ?? roots.map((note): PackManyReactionSource => {
+		const renote = note.renoteId === null ? undefined : notes.get(note.renoteId);
+		const replyFound = note.replyId !== null && notes.has(note.replyId);
+		const isPure = !replyFound && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll;
+		return renote && isPure ? { note: renote, skipAgeCheck: true } : { note, skipAgeCheck: false };
+	});
 	const plan = (buffers: NoteViewMaterials['buffered']) => viewerId && olderThanId
-		? planPackManyReactions(packMany.sources, buffers, viewerId, olderThanId)
+		? planPackManyReactions(sources, buffers, viewerId, olderThanId)
 		: { hints: new Map<string, string>(), lookup: new Set<string>() };
 	const materials = await packer.readMaterials(notes, viewerId, now, undefined, {
-		bufferedIds: packMany.sources.map(({ note }) => note.id),
+		bufferedIds: sources.map(({ note }) => note.id),
 		selectViewerIds: buffers => [...plan(buffers).lookup],
 	});
 	const { hints, lookup } = plan(materials.buffered);
