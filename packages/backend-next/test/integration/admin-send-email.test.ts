@@ -60,15 +60,24 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
+	const errors: unknown[] = [];
+	const cleanup = [
+		() => server ? closeHttp(server) : undefined,
+		() => app ? drainHttpAppWork(app) : undefined,
+		() => certificate?.restore(),
+		() => resources?.close(),
+		() => database?.close(),
+	];
+	for (const release of cleanup) {
+		try {
+			await release();
+		} catch (error) {
+			errors.push(error);
+		}
 	}
-	if (app) {
-		await drainHttpAppWork(app);
+	if (errors.length > 0) {
+		throw new AggregateError(errors, 'Admin email test cleanup failed');
 	}
-	certificate?.restore();
-	await resources?.close();
-	await database?.close();
 });
 
 test.each(corpus)('normal HTTP and SMTP match fixed upstream ($id)', async row => {
