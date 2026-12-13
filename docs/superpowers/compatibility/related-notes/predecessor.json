@@ -1,0 +1,115 @@
+{
+  "baseline": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
+  "files": {
+    "packages/backend-next/src/composition/note-routes.ts": {
+      "previousSha256": "c0fcf1f0f2c4e992a60f142b8d16722ff045aa032644709409a67c1ac1e043eb",
+      "currentSha256": "5a2be4f5b6681fc92b51a3104beff05e973218f6e6f0e3bd7dc75b88db2d6ab8",
+      "patches": [
+        {
+          "offset": 775,
+          "previous": "",
+          "insert": "import { createRelatedNotesApi } from '../http/related-notes-api.js';\nimport { createRelatedNotesReader } from '../platform/database/related-notes.js';\n"
+        },
+        {
+          "offset": 991,
+          "previous": "import { createListNotes } from '../modules/note/public.js';\n",
+          "insert": "import { createListNotes, createRelatedNotes } from '../modules/note/public.js';\n"
+        },
+        {
+          "offset": 2733,
+          "previous": "",
+          "insert": "\tconst related = createRelatedNotes({\n\t\t...createRelatedNotesReader(manager, codec.createdAtFromId),\n\t\tsettings: () => resources.meta.fetch(),\n\t\tpacker: reader,\n\t}, codec.newId);\n"
+        },
+        {
+          "offset": 4983,
+          "previous": "\treturn { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };\n",
+          "insert": "\treturn { authenticate, deletion, unrenote, show, list, related, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };\n"
+        },
+        {
+          "offset": 5363,
+          "previous": "\tconst { authenticate, deletion, unrenote, show, list, create, vote, readCreatedNote } = prepared;\n",
+          "insert": "\tconst { authenticate, deletion, unrenote, show, list, related, create, vote, readCreatedNote } = prepared;\n"
+        },
+        {
+          "offset": 5566,
+          "previous": "",
+          "insert": "\t\t.route('/', createRelatedNotesApi({ authenticate, logger: resources.logger }, related))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public-timelines.ts": {
+      "previousSha256": "f51048e324417bfcfe5a4340e0077f2eca81c6a10a9d2f9248128c1fa1e9075d",
+      "currentSha256": "c3aa53bfd8d11c05d4c6fb4242c267fd88b58315d492700b666ba302550001aa",
+      "patches": [
+        {
+          "offset": 162,
+          "previous": "import { readNotePlan } from './read-plan.js';\nimport { renderNote } from './render-note.js';\n",
+          "insert": "import { packNotePage } from './pack-note-page.js';\n"
+        },
+        {
+          "offset": 7504,
+          "previous": "\t\tif (roots.length === 0) {\n\t\t\treturn [];\n\t\t}\n\n\t\tconst selected = new Map(roots.map(note => [note.id, note]));\n\t\tconst ids = roots.map(note => note.id);\n\t\tconst notes = await readNotePlan(ids, async missing => {\n\t\t\tconst references = missing.filter(id => !selected.has(id));\n\t\t\treturn [\n\t\t\t\t...missing.flatMap(id => selected.has(id) ? [selected.get(id)!] : []),\n\t\t\t\t...await ports.packer.readNotes(references),\n\t\t\t];\n\t\t}, { perRoot: true });\n\t\tconst materials = await ports.packer.readMaterials(notes, viewerId, now);\n\t\treturn ids.map(id => renderNote(id, materials, viewerId, now));\n",
+          "insert": "\t\treturn packNotePage(roots, ports.packer, viewerId, now);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "a155ad913e7e02d3b58ea0b519c850e70d441b320f44b6bf418be5dd78ece995",
+      "currentSha256": "76f9fe4a9c33ceb51b1c35ff9e85d40e9bfc5db60a7a68fcdd4af1bed22ca145",
+      "patches": [
+        {
+          "offset": 2549,
+          "previous": "",
+          "insert": "export { createRelatedNotes, RelatedNoteNotFound } from './related-notes.js';\nexport type { RelatedNotesInput, RelatedNotesPorts } from './related-notes.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/public-timelines.ts": {
+      "previousSha256": "ca8ca1d84ddfa4374f437dbb8cb3f8cb4abdb378f2ff672dbebc7c02e518c7f9",
+      "currentSha256": "95f8d946bfda4d52620c110bd572e9e4480b4beb7d6e915874580f423e0f09e2",
+      "patches": [
+        {
+          "offset": 288,
+          "previous": "",
+          "insert": "import { applyBaseNoteFilters } from './note-query-filters.js';\n"
+        },
+        {
+          "offset": 1564,
+          "previous": "\t\t\t\t.andWhere('author.isSuspended = FALSE')\n",
+          "insert": ""
+        },
+        {
+          "offset": 1625,
+          "previous": "\t\t\tfor (const user of ['replyAuthor', 'renoteAuthor']) {\n\t\t\t\tquery.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));\n\t\t\t}\n",
+          "insert": ""
+        },
+        {
+          "offset": 2080,
+          "previous": "\t\t\tif (settings.blockedHosts.length > 0) {\n\t\t\t\tquery.setParameter('blockedHosts', settings.blockedHosts.flatMap(host => [host, `%.${host}`]));\n\t\t\t\tfor (const actor of ['user', 'replyUser', 'renoteUser']) {\n\t\t\t\t\tquery.andWhere(new Brackets(qb => qb.where(`note.${actor}Id IS NULL`)\n\t\t\t\t\t\t.orWhere(`note.${actor}Host IS NULL`)\n\t\t\t\t\t\t.orWhere(`note.${actor}Host NOT ILIKE ALL(ARRAY[:...blockedHosts])`)));\n\t\t\t\t}\n\t\t\t}\n\n",
+          "insert": "\t\t\tapplyBaseNoteFilters(query, manager, settings.blockedHosts, viewerId);\n"
+        },
+        {
+          "offset": 2182,
+          "previous": "\t\t\t\tconst muted = manager.getRepository(MiMuting).createQueryBuilder('muting').select('muting.muteeId')\n\t\t\t\t\t.where('muting.muterId = :viewerId');\n\t\t\t\tconst blocked = blockings.createQueryBuilder('blocking').select('blocking.blockerId')\n\t\t\t\t\t.where('blocking.blockeeId = :viewerId');\n\t\t\t\tconst mutedInstances = profiles.createQueryBuilder('profile').select('profile.mutedInstances')\n\t\t\t\t\t.where('profile.userId = :viewerId');\n\t\t\t\tfor (const alias of ['note', 'renote']) {\n\t\t\t\t\tfor (const actor of ['user', 'replyUser', 'renoteUser']) {\n\t\t\t\t\t\tconst id = `${alias}.${actor}Id`;\n\t\t\t\t\t\tconst host = `${alias}.${actor}Host`;\n\t\t\t\t\t\tquery.andWhere(new Brackets(qb => qb.where(`${id} IS NULL`).orWhere(\n\t\t\t\t\t\t\t`(${id} NOT IN (${muted.getQuery()}) AND ${id} NOT IN (${blocked.getQuery()}))`,\n\t\t\t\t\t\t)));\n\t\t\t\t\t\tquery.andWhere(new Brackets(qb => qb.where(`${host} IS NULL`).orWhere(`NOT ((${mutedInstances.getQuery()})::jsonb ? ${host})`)));\n\t\t\t\t\t}\n\t\t\t\t}\n\n",
+          "insert": ""
+        },
+        {
+          "offset": 2643,
+          "previous": "\t\t\t\tquery.setParameter('viewerId', viewerId);\n",
+          "insert": ""
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "056e9839122e95112e4bc1def8dafa66dd22ec2c59c09fc7389f4622741285a7",
+      "currentSha256": "3b4eef1cd8d4aa539f8727cca27ab41ccc5c6d67234374a69b4da7dc3e33f6d7",
+      "patches": [
+        {
+          "offset": 8102,
+          "previous": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n",
+          "insert": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/children', '/api/notes/conversation', '/api/notes/replies', '/api/notes/renotes', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n"
+        }
+      ]
+    }
+  }
+}

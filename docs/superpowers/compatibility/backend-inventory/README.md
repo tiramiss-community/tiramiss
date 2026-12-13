@@ -234,7 +234,7 @@ channelのnotesCount/lastNotedAt/usersCountはpack/mention等の準備成功後�
 | [Role全API・割り当て変更](#domain-roles) | 初期2 APIは検証根拠あり、領域は未完了 | [#181](https://github.com/tiramiss-community/tiramiss/issues/181) / #115, #116, #117, #118, #119, #120, #121 |
 | [follow・block・mute・関係管理](#domain-social) | 未実装 | [#182](https://github.com/tiramiss-community/tiramiss/issues/182) |
 | [投稿初期フロー](#domain-notes) | 部分実装 | [#127](https://github.com/tiramiss-community/tiramiss/issues/127) / #167, #168, #169, #170, #171, #172, #173, #174, #175, #176 |
-| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 未実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |
+| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 部分実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |
 | [reaction・投票・favorite・thread mute](#domain-engagement) | 未実装 | [#184](https://github.com/tiramiss-community/tiramiss/issues/184) |
 | [TL・アンテナ・一覧閲覧](#domain-timeline) | producer部分実装 | [#185](https://github.com/tiramiss-community/tiramiss/issues/185) / #132, #133, #174 |
 | [検索・ハッシュタグ](#domain-search) | 検索/hashtag producer部分実装 | [#186](https://github.com/tiramiss-community/tiramiss/issues/186) / #132, #133, #174 |
@@ -382,9 +382,8 @@ notes/create/show/deleteと関連入力・純粋出力。
 - 正本/保存: Note/NoteDraft/予約内容/関連状態。
 - 副作用: 予約投稿・翻訳HTTP・遅延取消/再認可。
 - 本家: [NoteDraftService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/NoteDraftService.ts)、[PostScheduledNoteProcessorService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/queue/processors/PostScheduledNoteProcessorService.ts)。
-- 新実装: 未実装。
-- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。
-- 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。
+- 関連参照 4 API は #484 の通常 HTTP で利用できる。[固定本家と実 HTTP／PG の選択・可視性・失敗比較](../related-notes/README.md)。
+- 既知差異: 投稿ごとの参照描画上限と、会話の循環検出時の応答を比較記録に記載した。
 
 <a id="domain-engagement"></a>
 
