@@ -12,7 +12,7 @@ export interface JoinedNotePage {
 	reader: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
 }
 
-export function packJoinedNotePage(page: JoinedNotePage, viewerId: string, now: number, idFromDate: (time: number) => string) {
+export function packJoinedNotePage(page: JoinedNotePage, viewerId: string | null, now: number, idFromDate: (time: number) => string) {
 	const sources = page.roots.map(({ note, hasJoinedReply, joinedRenote }): PackManyReactionSource => {
 		if (joinedRenote && !hasJoinedReply && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll) {
 			return { note: joinedRenote, skipAgeCheck: true };

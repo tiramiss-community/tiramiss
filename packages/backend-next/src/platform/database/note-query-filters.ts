@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { MiBlocking, MiMuting, MiUserProfile } from 'backend-upstream/entities';
+import { MiBlocking, MiFollowing, MiMuting, MiUserProfile } from 'backend-upstream/entities';
 import { Brackets } from 'typeorm';
 import type { MiNote } from 'backend-upstream/entities';
 import type { EntityManager, SelectQueryBuilder } from 'typeorm';
@@ -44,4 +44,23 @@ export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager:
 
 		query.setParameter('viewerId', viewerId);
 	}
+}
+
+export function applyNoteVisibility(query: SelectQueryBuilder<MiNote>, manager: EntityManager, visitorVisibility: 'all' | 'local' | 'none', viewerId: string | null): void {
+	if (viewerId === null) {
+		query.andWhere("note.visibility IN ('public', 'home')");
+		if (visitorVisibility === 'none') {
+			query.andWhere('1 = 0');
+		}
+		return;
+	}
+
+	const following = manager.getRepository(MiFollowing).createQueryBuilder('following')
+		.select('following.followeeId').where('following.followerId = :viewerId');
+	query.andWhere(new Brackets(qb => qb.where("note.visibility IN ('public', 'home')")
+		.orWhere('note.userId = :viewerId')
+		.orWhere(':viewers <@ note.visibleUserIds')
+		.orWhere(':viewers <@ note.mentions')
+		.orWhere(`note.visibility = 'followers' AND (note.replyUserId = :viewerId OR note.userId IN (${following.getQuery()}))`)))
+		.setParameters({ viewerId, viewers: [viewerId] });
 }

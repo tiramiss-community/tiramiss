@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { MiFollowing, MiNote } from 'backend-upstream/entities';
+import { MiNote } from 'backend-upstream/entities';
 import { Brackets } from 'typeorm';
-import { applyBaseNoteFilters } from './note-query-filters.js';
+import { applyBaseNoteFilters, applyNoteVisibility } from './note-query-filters.js';
 import { prepareJoinedNotePage } from './joined-note-page.js';
 import { noteFactsFromRow } from './note-reader.js';
 import type { Redis } from 'ioredis';
@@ -53,23 +53,8 @@ export function createRelatedNotesReader(manager: EntityManager, redis: Redis, o
 				query.andWhere('note.id < :untilId', { untilId: page.untilId });
 			}
 
-			if (viewerId === null) {
-				query.andWhere("note.visibility IN ('public', 'home')");
-				// QueryService does not apply the visitor's local-only setting to related notes.
-				if (settings.ugcVisibilityForVisitor === 'none') {
-					query.andWhere('1 = 0');
-				}
-			} else {
-				const following = manager.getRepository(MiFollowing).createQueryBuilder('following')
-					.select('following.followeeId').where('following.followerId = :viewerId');
-				query.andWhere(new Brackets(qb => qb.where("note.visibility IN ('public', 'home')")
-					.orWhere('note.userId = :viewerId')
-					.orWhere(':viewers <@ note.visibleUserIds')
-					.orWhere(':viewers <@ note.mentions')
-					.orWhere(`note.visibility = 'followers' AND (note.replyUserId = :viewerId OR note.userId IN (${following.getQuery()}))`)))
-					.setParameters({ viewerId, viewers: [viewerId] });
-			}
-
+			// QueryService does not apply the visitor's local-only setting to related notes.
+			applyNoteVisibility(query, manager, settings.ugcVisibilityForVisitor, viewerId);
 			applyBaseNoteFilters(query, manager, settings.blockedHosts, viewerId);
 			const rows = await query.getMany();
 			const { roots, selected, reader } = prepareJoinedNotePage(rows, manager, redis, options, actorEmojis);
