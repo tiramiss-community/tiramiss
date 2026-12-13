@@ -11,6 +11,7 @@ import { createPollVoteStore } from '../platform/database/poll-vote.js';
 import { createNoteDeleter } from '../platform/database/note-deleter.js';
 import { createNoteDeleteRateLimiter } from '../platform/note-delete-rate-limit.js';
 import { createNoteApi } from '../http/note-api.js';
+import { createFeaturedNotesHttp } from './featured-notes-http.js';
 import { createPublicTimelinesHttp } from './public-timelines-http.js';
 import { createRelatedNotesApi } from '../http/related-notes-api.js';
 import { createRelatedNotesReader } from '../platform/database/related-notes.js';
@@ -78,7 +79,8 @@ export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeCo
 		const notes = await readNotePlan([id], createdReader.readNotes);
 		return renderNote(id, await createdReader.readMaterials(notes, viewerId, now), viewerId, now);
 	});
-	return { authenticate, deletion, unrenote, show, list, related, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };
+	return { authenticate, deletion, unrenote, show, list, related, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate),
+		featuredNotes: createFeaturedNotesHttp(resources, config, authenticate) };
 }
 
 export function registerNoteRoutes(app: Hono, resources: RuntimeResources, prepared: ReturnType<typeof prepareNoteRoutes>) {
@@ -86,6 +88,7 @@ export function registerNoteRoutes(app: Hono, resources: RuntimeResources, prepa
 	return app
 		.route('/', prepared.pollRecommendation)
 		.route('/', prepared.publicTimelines)
+		.route('/', prepared.featuredNotes)
 		.route('/', createRelatedNotesApi({ authenticate, logger: resources.logger }, related))
 		.route('/', createApiEndpoints({ authenticate, endpoints: [createPollVoteEndpoint(vote)], logger: resources.logger }))
 		.route('/', createNotesListApi({ authenticate, listNotes: list.listNotes, logger: resources.logger }))

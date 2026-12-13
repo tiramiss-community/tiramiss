@@ -150,3 +150,30 @@ test.each([[[new Error('wrongtype'), null], [null, 1]], [[null, '5'], [new Error
 	const { redis } = recorder(result as [Error | null, unknown][] | null);
 	await expect(createFeaturedRanking(redis, () => 1794054896000).add({ kind: 'global', noteId: 'note' })).rejects.toMatchObject({ code: 'NOTE_FEATURED_REDIS_FAILED' });
 });
+
+test('two-window ranking keeps the first occurrence and uses inclusive reverse ranges', async () => {
+	const epoch = Date.UTC(2023, 0, 1);
+	const week = 604800000;
+	let now = epoch + week - 1;
+	const commands: [string, number, number, string][] = [];
+	const pipeline = {
+		zrange(key: string, start: number, stop: number, order: string) {
+			commands.push([key, start, stop, order]);
+			return this;
+		},
+		async exec() {
+			return [[null, ['new', 'shared']], [null, ['shared', 'old']]];
+		},
+	};
+	const ranking = createFeaturedRanking({ pipeline: () => pipeline } as unknown as Redis, () => now);
+	const user = { kind: 'user', userId: 'test' } as const;
+	expect(await ranking.read(user, 50)).toEqual(['new', 'shared', 'old']);
+	now++;
+	expect(await ranking.read(user, 50)).toEqual(['new', 'shared', 'old']);
+	expect(commands).toEqual([
+		['featuredPerUserNotesRanking:test:0', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:-1', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:1', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:0', 0, 50, 'REV'],
+	]);
+});
