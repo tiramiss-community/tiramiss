@@ -1,0 +1,50 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "clips/list": {
+      "source": "packages/backend/src/server/api/endpoints/clips/list.ts",
+      "fixture": "clips-list.source",
+      "sha256": "07ae772c2ea1293aa4ccd158084a410089789792c6a1c91d4afd6a02da220476"
+    },
+    "clips/my-favorites": {
+      "source": "packages/backend/src/server/api/endpoints/clips/my-favorites.ts",
+      "fixture": "clips-my-favorites.source",
+      "sha256": "edc56e4acd3c798682fee28442633c9af74328e9fafd83137b4ef427fcccc1c0"
+    },
+    "clips/notes": {
+      "source": "packages/backend/src/server/api/endpoints/clips/notes.ts",
+      "fixture": "clips-notes.source",
+      "sha256": "2d40b281bbe796e6cded0d3a43f3d1ffa4b0fc3f810a9304fcffcc6aec893d7e"
+    },
+    "notes/clips": {
+      "source": "packages/backend/src/server/api/endpoints/notes/clips.ts",
+      "fixture": "notes-clips.source",
+      "sha256": "7d7c3fa3541f6e18e7e0dc13f962394751275eeec07fcf4b09bdbcfc4575e757"
+    },
+    "users/clips": {
+      "source": "packages/backend/src/server/api/endpoints/users/clips.ts",
+      "fixture": "users-clips.source",
+      "sha256": "0f4608ccd104f21a33a1baedd9cdfd1fb5c4fe3c9a1b9e617a6437eb6a7c3d0d"
+    },
+    "QueryService": {
+      "source": "packages/backend/src/core/QueryService.ts",
+      "fixture": "QueryService.source",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    "GetterService": {
+      "source": "packages/backend/src/server/api/GetterService.ts",
+      "fixture": "GetterService.source",
+      "sha256": "8c8864d50e7524b3ff358e2bb4ff5aceda8e3f1e3a7ad8efe1e7ac9c1b4236c7"
+    },
+    "ClipEntityService": {
+      "source": "packages/backend/src/core/entities/ClipEntityService.ts",
+      "fixture": "ClipEntityService.source",
+      "sha256": "dd1d7aa7ea33da94894c6ac1d398bd88a142c2836a3d3d0ecef7157316fb1285"
+    },
+    "sqlLikeEscape": {
+      "source": "packages/backend/src/misc/sql-like-escape.ts",
+      "fixture": "sqlLikeEscape.source",
+      "sha256": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253"
+    }
+  }
+}
