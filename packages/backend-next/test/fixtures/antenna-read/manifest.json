@@ -1,0 +1,25 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "notes": {
+      "source": "packages/backend/src/server/api/endpoints/antennas/notes.ts",
+      "fixture": "notes.ts.txt",
+      "sha256": "dcfa8d61a3c0b5d69c8f1a5301c72c7fac1908292bd13adce225a0e2e09bf3a9"
+    },
+    "remove-note": {
+      "source": "packages/backend/src/server/api/endpoints/antennas/remove-note.ts",
+      "fixture": "remove-note.ts.txt",
+      "sha256": "3b6e82c4a0a2791677232b0cd87954358f9266f88098b72dd459602b86824007"
+    },
+    "ChannelMutingService": {
+      "source": "packages/backend/src/core/ChannelMutingService.ts",
+      "fixture": "ChannelMutingService.ts.txt",
+      "sha256": "b2dd58cabafb232a614564015f96b27c70c95b0300734c587aa58644c9a0563a"
+    },
+    "FanoutTimelineService": {
+      "source": "packages/backend/src/core/FanoutTimelineService.ts",
+      "fixture": "FanoutTimelineService.ts.txt",
+      "sha256": "37fc7805136aaeb059e4ee862a3bd09ec084fc4598ceb73740d0e4bb9f92dff3"
+    }
+  }
+}
