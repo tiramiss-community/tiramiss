@@ -25,7 +25,7 @@ export function createAbuseReportsHttp(resources: RuntimeResources, config: Runt
 		createdAtFromId: ids.createdAtFromId,
 		idFromDate: ids.newId,
 		authorizationFacts: async (id, now) => roleAccessFacts(id, await readRoleAuthorizationFacts(manager, id, ids.createdAtFromId), now),
-		appendAudit: entry => appendModerationLog(manager, entry, ids.newId),
+		appendAudit: entry => appendModerationLog(manager, { ...entry, occurredAtMs: Date.now() }, ids.newId),
 		auditFailed: (error, reportId) => resources.logger.error('abuse-report.audit-failed', { error, reportId }),
 	});
 	const app = createApiEndpoints({

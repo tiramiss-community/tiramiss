@@ -17,6 +17,7 @@ export function createAbuseReportStore(manager: EntityManager) {
 			return repository.findOneByOrFail({ id: row.id });
 		},
 		find: (id: string) => repository.findOneBy({ id }),
+		findOrFail: (id: string) => repository.findOneByOrFail({ id }),
 		async updateNote(id: string, moderationNote: string | undefined) {
 			await repository.update(id, { moderationNote });
 		},

@@ -4,13 +4,14 @@
  */
 
 import { MiAbuseUserReport, MiAccessToken, MiMeta, MiModerationLog, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile } from 'backend-upstream/entities';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createAbuseReportWriter, renderAbuseReport } from '../../src/modules/abuse-reports/public.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { createAbuseReportStore } from '../../src/platform/database/abuse-reports.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
+import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createAbuseReportsSource } from '../helpers/abuse-reports-source.js';
@@ -268,6 +269,125 @@ test('matches a missing row, missing note, invalid note and scope denial without
 	await drainHttpAppWork(app);
 	expect(await repository.findOneByOrFail({ id: reportId })).toEqual(row);
 	expect(await logs.countBy({ type: 'updateAbuseReportNote' })).toBe(0);
+});
+
+test('source and HTTP audit IDs use the time after a blocked note update', async () => {
+	const db = resources.dataSource;
+	const reportId = reportIds[6];
+	const where = { type: 'updateAbuseReportNote', userId: actors.moderator.id };
+	const ids = createIdCodec(database.config.id);
+	const runs = [
+		async () => {
+			const result = await source.call('update', { reportId, moderationNote: 'Source note' }, { id: actors.moderator.id, isModerator: true });
+			expect(result.status).toBe(204);
+			await source.drainAudit();
+		},
+		async () => {
+			const result = await post('update', { reportId, moderationNote: 'HTTP note' }, actors.moderator.token);
+			expect(result.status).toBe(204);
+			await drainHttpAppWork(app);
+		},
+	];
+
+	for (const update of runs) {
+		const lock = db.createQueryRunner();
+		await lock.startTransaction();
+		const [{ pid }] = await lock.query('SELECT pg_backend_pid() AS pid');
+		await lock.manager.getRepository(MiAbuseUserReport).createQueryBuilder('report')
+			.setLock('pessimistic_write').where({ id: reportId }).getOneOrFail();
+
+		const pending = update();
+		let sinceDate: number;
+		try {
+			await vi.waitFor(async () => {
+				const blocked = await db.query('SELECT pid FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))', [pid]);
+				expect(blocked).toHaveLength(1);
+			});
+			expect(await logs.countBy(where)).toBe(0);
+			sinceDate = Date.now() + 1;
+			await vi.waitFor(() => expect(Date.now()).toBeGreaterThan(sinceDate), { interval: 1 });
+		} finally {
+			await lock.rollbackTransaction();
+			await lock.release();
+			await pending;
+		}
+
+		const saved = await logs.findOneByOrFail(where);
+		expect(ids.createdAtFromId(saved.id)).toBeGreaterThan(sinceDate);
+		const response = await fetch(`${url}/admin/show-moderation-logs`, {
+			method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ i: actors.root.token, type: where.type, sinceDate }),
+		});
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject([{ id: saved.id }]);
+		await logs.delete(where);
+	}
+});
+
+test.each(['changed', 'deleted'] as const)('matches source when the report is %s between reads', async operation => {
+	const db = resources.dataSource;
+	const reportId = reportIds[7];
+	const actorId = actors.moderator.id;
+	const original = await repository.findOneByOrFail({ id: reportId });
+	const where = { type: 'updateAbuseReportNote', userId: actorId };
+	const input = { reportId, moderationNote: 'New note' };
+	let armed = false;
+	const subscriber = {
+		listenTo: () => MiAbuseUserReport,
+		async afterLoad(row: MiAbuseUserReport) {
+			if (armed && row.id === reportId) {
+				armed = false;
+				if (operation === 'changed') {
+					await repository.update(reportId, { moderationNote: 'Concurrent note' });
+				} else {
+					await repository.delete(reportId);
+				}
+			}
+		},
+	};
+
+	async function observe<T>(update: () => Promise<T>) {
+		armed = true;
+		db.subscribers.push(subscriber);
+		try {
+			const result = await update();
+			expect(armed).toBe(false);
+			return { result, saved: await repository.findOneBy({ id: reportId }), audit: (await logs.findBy(where)).map(log => log.info) };
+		} finally {
+			db.subscribers.splice(db.subscribers.indexOf(subscriber), 1);
+			await logs.delete(where);
+			if (operation === 'changed') {
+				await repository.update(reportId, { moderationNote: original.moderationNote });
+			} else {
+				await repository.insert(original);
+			}
+		}
+	}
+
+	const pinned = await observe(async () => {
+		const result = await source.call('update', input, { id: actorId, isModerator: true });
+		await source.drainAudit();
+		return result;
+	});
+	const actual = await observe(async () => {
+		const response = await post('update', input, actors.moderator.token);
+		await drainHttpAppWork(app);
+		return response;
+	});
+	expect(actual.result.status).toBe(pinned.result.status);
+	expect(actual.saved).toEqual(pinned.saved);
+	expect(actual.audit).toEqual(pinned.audit);
+	if (operation === 'changed') {
+		expect(actual.result.status).toBe(204);
+		expect(actual.audit).toEqual([{
+			reportId, before: 'Concurrent note', after: 'New note', report: { ...json(original), moderationNote: 'Concurrent note' },
+		}]);
+	} else {
+		expect(actual.result.status).toBe(500);
+		expect(await actual.result.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR', info: { e: { code: pinned.result.diagnostic } } } });
+		expect(actual.saved).toBeNull();
+		expect(actual.audit).toEqual([]);
+	}
 });
 
 test('keeps a saved note when its detached audit insert fails', async () => {

@@ -111,12 +111,13 @@ export function renderAbuseReport(
 export function createAbuseReportAdministration(ports: {
 	list(input: MiAbuseReportListInput, page: PaginationPlan): Promise<MiAbuseReportRow[]>;
 	find(id: string): Promise<MiAbuseReportRow | null>;
+	findOrFail(id: string): Promise<MiAbuseReportRow>;
 	updateNote(id: string, moderationNote: string | undefined): Promise<void>;
 	users: MiDetailedUserReader;
 	authorizationFacts(id: string, now: number): Promise<AccessFacts>;
 	createdAtFromId(id: string): number;
 	idFromDate(date: number): string;
-	appendAudit(entry: ModerationLogEntry): Promise<void>;
+	appendAudit(entry: Omit<ModerationLogEntry, 'occurredAtMs'>): Promise<void>;
 	auditFailed(error: unknown, reportId: string): void;
 }) {
 	const pending = new Set<Promise<void>>();
@@ -155,10 +156,10 @@ export function createAbuseReportAdministration(ports: {
 		async updateNote(access: AccessRequest, raw: unknown, now: number) {
 			const actorId = await authorize(access, now);
 			const { reportId, moderationNote } = readUpdate(raw);
-			const report = await ports.find(reportId);
-			if (report === null) {
+			if (await ports.find(reportId) === null) {
 				throw new AbuseReportNotFound();
 			}
+			const report = await ports.findOrFail(reportId);
 			await ports.updateNote(reportId, moderationNote);
 
 			if (moderationNote !== undefined && report.moderationNote !== moderationNote) {
@@ -167,7 +168,6 @@ export function createAbuseReportAdministration(ports: {
 					actorId,
 					type: 'updateAbuseReportNote',
 					info: { reportId, report, before: report.moderationNote, after: moderationNote },
-					occurredAtMs: now,
 				}).catch(error => ports.auditFailed(error, reportId));
 				pending.add(audit);
 				void audit.then(() => pending.delete(audit), () => pending.delete(audit));
