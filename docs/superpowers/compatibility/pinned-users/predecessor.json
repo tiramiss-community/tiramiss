@@ -1,0 +1,142 @@
+{
+  "baseline": "9377caf09d1275c72c78436d8dac3e546a721566",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "46606de38cf81261a706a191d5e3174161d654de6c33b316a59771bae77aebe4",
+      "currentSha256": "3e9a755c7261ea41995e22dbbea1fdd8330038fb1a123e9c8928ff893528fd1e",
+      "patches": [
+        {
+          "offset": 1747,
+          "previous": "",
+          "insert": "import { createPinnedUsersHttp } from './pinned-users-http.js';\n"
+        },
+        {
+          "offset": 6412,
+          "previous": "",
+          "insert": "\tconst pinnedUsers = createPinnedUsersHttp(resources, config);\n"
+        },
+        {
+          "offset": 8910,
+          "previous": "",
+          "insert": "\t\t.route('/', pinnedUsers.app)\n"
+        },
+        {
+          "offset": 11123,
+          "previous": "",
+          "insert": "\t\t() => pinnedUsers.idle(),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "9069689ae88748b4a722062fe3953ca720a703020403e6aebf813240e1baf203",
+      "currentSha256": "009a2166d557eea3a63ca8ad841f3a8a5988940afb4013c203585a8f77684cb5",
+      "patches": [
+        {
+          "offset": 3309,
+          "previous": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/create', '/api/admin/announcements/list', '/api/admin/announcements/update', '/api/admin/announcements/delete', '/api/users/relation',\n",
+          "insert": "\t\t'/api/notes/translate', '/api/hashtags/list', '/api/hashtags/search', '/api/hashtags/show', '/api/announcements', '/api/announcements/show', '/api/i/read-announcement', '/api/admin/announcements/create', '/api/admin/announcements/list', '/api/admin/announcements/update', '/api/admin/announcements/delete', '/api/pinned-users', '/api/users/relation',\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "363958278c8ed6490c28c01bbb39b3ba5cc26b7ac87bc3a9daf77478a9b21234",
+      "currentSha256": "05dc7ff5ae1c202aed0a33103648f091335abe46c3c5124a295d3cfd6061b77d",
+      "patches": [
+        {
+          "offset": 614791,
+          "previous": "        \"実 DB/HTTP と設定順の比較。今回は未実行\"\n",
+          "insert": "        \"固定本家の callback と実 HTTP/PG/Redis で設定順・表示・認証/DB 失敗を比較。既存の promo/read も再検証。\"\n"
+        },
+        {
+          "offset": 614945,
+          "previous": "      \"readiness\": \"waiting\",\n      \"readiness_reason\": \"pinned user詳細表示が必要。\",\n",
+          "insert": "      \"readiness\": \"ready\",\n      \"readiness_reason\": \"#297 の共通 reader を利用し #530 の UserDetailedNotMe と promo/read を比較済み。本人固有項目は #338。\",\n"
+        },
+        {
+          "offset": 615987,
+          "previous": "        \"[packages/backend/src/server/api/endpoints/pinned-users.ts:1](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)\"\n",
+          "insert": "        \"[packages/backend/src/server/api/endpoints/pinned-users.ts:1](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)\",\n        \"docs/superpowers/compatibility/pinned-users/README.md\"\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "3e3b101dcc5b7a22f3aecb642d7d9eeb1cef871c41464bd03a82a8f1ac7c53d8",
+      "currentSha256": "5b1369d00070c8aae9715693d695b677ee1a4666700c99064fd0ae177a209eba",
+      "patches": [
+        {
+          "offset": 127303,
+          "previous": "    {\"id\": \"entity:promo_note\", \"kind\": \"entity\", \"name\": \"promo_note\", \"source\": \"packages/backend/src/models/PromoNote.ts\", \"line\": 1, \"domain\": \"discovery\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n    {\"id\": \"entity:promo_read\", \"kind\": \"entity\", \"name\": \"promo_read\", \"source\": \"packages/backend/src/models/PromoRead.ts\", \"line\": 1, \"domain\": \"discovery\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"entity:promo_note\",\"kind\":\"entity\",\"name\":\"promo_note\",\"source\":\"packages/backend/src/models/PromoNote.ts\",\"line\":1,\"domain\":\"discovery\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-upstream/src/models/PromoNote.ts\",\"packages/backend-next/src/platform/database/promo.ts\"],\"verification\":[\"packages/backend-next/test/integration/promo.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"docs/superpowers/compatibility/promo/README.md\",\"docs/superpowers/compatibility/pinned-users/README.md\"],\"note\":\"#542 の管理作成で定義と保存を比較済み。#530 の promo/read は本家同様 PromoNote を照会せず、未プロモーションの Note にも既読を保存する。タイムライン選出は対象外。\",\"evidenceRevision\":\"31835f6209c2d98d87e0f6247a9443a782e68518\"},\n    {\"id\": \"entity:promo_read\", \"kind\": \"entity\", \"name\": \"promo_read\", \"source\": \"packages/backend/src/models/PromoRead.ts\", \"line\": 1, \"domain\": \"discovery\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n"
+        },
+        {
+          "offset": 220381,
+          "previous": "    {\"id\": \"meta-setting:pinnedUsers\", \"kind\": \"meta-setting\", \"name\": \"pinnedUsers\", \"source\": \"packages/backend/src/models/Meta.ts\", \"line\": 71, \"domain\": \"discovery\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"meta-setting:pinnedUsers\",\"kind\":\"meta-setting\",\"name\":\"pinnedUsers\",\"source\":\"packages/backend/src/models/Meta.ts\",\"line\":71,\"domain\":\"discovery\",\"status\":\"partial\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/pinned-users/public.ts\",\"packages/backend-next/src/composition/pinned-users-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/pinned-users.test.ts\",\"docs/superpowers/compatibility/pinned-users/README.md\"],\"note\":\"#530: 保存済み pinnedUsers の読取と metaUpdated による設定変更を実 HTTP/PG/Redis で照合。管理側の設定更新は別担当。\",\"evidenceRevision\":\"31835f6209c2d98d87e0f6247a9443a782e68518\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "2550072aa97304dcad34316891c4c54b60c93c90b327a3c67acb371745682d0f",
+      "currentSha256": "4150c77434ceb8e17c0c4491ae68e1687d24027e75e4619d7b46a649de7b604f",
+      "patches": [
+        {
+          "offset": 494752,
+          "previous": "",
+          "insert": "    \"api:pinned-users\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/pinned-users/public.ts\",\n        \"packages/backend-next/src/composition/pinned-users-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/pinned-users.test.ts\",\n        \"docs/superpowers/compatibility/pinned-users/README.md\"\n      ],\n      \"note\": \"#530: 設定順、重複、不存在、閲覧者別 UserDetailedNotMe、共通の本人向け項目、認証・DB 失敗を固定本家と通常 HTTP/PG/Redis で比較。照会失敗後に他の照会を待つ停止時の回帰を確認。MeDetailed 固有項目は #338。\",\n      \"evidenceRevision\": \"eaecbc06c05fe34b3dbf6eccc7586a6c73b3fb8b\"\n    },\n"
+        },
+        {
+          "offset": 496587,
+          "previous": "      \"note\": \"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.\",\n",
+          "insert": "      \"note\": \"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。\",\n"
+        },
+        {
+          "offset": 498120,
+          "previous": "      \"note\": \"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.\",\n",
+          "insert": "      \"note\": \"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。\",\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "1ababea893027e3065527a2c34ec672c32316d128430027eed3b9321e5c69d9f",
+      "currentSha256": "ac35809a7fce016b083f1b817afea057a42348b9cdd64e8c96ddae54c9985ba4",
+      "patches": [
+        {
+          "offset": 405719,
+          "previous": "    {\"id\":\"api:pinned-users\",\"name\":\"pinned-users\",\"source\":\"packages/backend/src/server/api/endpoints/pinned-users.ts\",\"line\":1,\"registryLine\":364,\"kind\":\"api\",\"domain\":\"discovery\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:promo/read\",\"name\":\"promo/read\",\"source\":\"packages/backend/src/server/api/endpoints/promo/read.ts\",\"line\":1,\"registryLine\":365,\"kind\":\"api\",\"domain\":\"discovery\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/promo/public.ts\",\"packages/backend-next/src/platform/database/promo.ts\",\"packages/backend-next/src/http/promo-api.ts\",\"packages/backend-next/src/composition/promo-http.ts\",\"packages/backend-upstream/src/models/PromoRead.ts\"],\"verification\":[\"packages/backend-next/test/unit/promo-read.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"packages/backend-next/test/integration/migrations.test.ts\",\"docs/superpowers/compatibility/promo-read/source-probe.mjs\",\"docs/superpowers/compatibility/promo-read/observations.json\",\"docs/superpowers/compatibility/promo-read/README.md\",\"docs/superpowers/compatibility/promo-read/current-evidence.json\",\"scripts/promo-read-contract.test.mjs\"],\"note\":\"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.\",\"evidenceRevision\":\"9d2086451d97c05ec0e858abe2be202d912bcd0d\"},\n",
+          "insert": "    {\"id\":\"api:pinned-users\",\"name\":\"pinned-users\",\"source\":\"packages/backend/src/server/api/endpoints/pinned-users.ts\",\"line\":1,\"registryLine\":364,\"kind\":\"api\",\"domain\":\"discovery\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/modules/pinned-users/public.ts\",\"packages/backend-next/src/composition/pinned-users-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/pinned-users.test.ts\",\"docs/superpowers/compatibility/pinned-users/README.md\"],\"note\":\"#530: 設定順、重複、不存在、閲覧者別 UserDetailedNotMe、共通の本人向け項目、認証・DB 失敗を固定本家と通常 HTTP/PG/Redis で比較。照会失敗後に他の照会を待つ停止時の回帰を確認。MeDetailed 固有項目は #338。\",\"evidenceRevision\":\"eaecbc06c05fe34b3dbf6eccc7586a6c73b3fb8b\"},\n    {\"id\":\"api:promo/read\",\"name\":\"promo/read\",\"source\":\"packages/backend/src/server/api/endpoints/promo/read.ts\",\"line\":1,\"registryLine\":365,\"kind\":\"api\",\"domain\":\"discovery\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/promo/public.ts\",\"packages/backend-next/src/platform/database/promo.ts\",\"packages/backend-next/src/http/promo-api.ts\",\"packages/backend-next/src/composition/promo-http.ts\",\"packages/backend-upstream/src/models/PromoRead.ts\"],\"verification\":[\"packages/backend-next/test/unit/promo-read.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"packages/backend-next/test/integration/migrations.test.ts\",\"docs/superpowers/compatibility/promo-read/source-probe.mjs\",\"docs/superpowers/compatibility/promo-read/observations.json\",\"docs/superpowers/compatibility/promo-read/README.md\",\"docs/superpowers/compatibility/promo-read/current-evidence.json\",\"scripts/promo-read-contract.test.mjs\"],\"note\":\"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。\",\"evidenceRevision\":\"9d2086451d97c05ec0e858abe2be202d912bcd0d\"},\n"
+        },
+        {
+          "offset": 593410,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:promo_note\",\"kind\":\"entity\",\"name\":\"promo_note\",\"source\":\"packages/backend/src/models/PromoNote.ts\",\"line\":1,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n    {\"status\":\"verified\",\"id\":\"entity:promo_read\",\"kind\":\"entity\",\"name\":\"promo_read\",\"source\":\"packages/backend/src/models/PromoRead.ts\",\"line\":1,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/promo/public.ts\",\"packages/backend-next/src/platform/database/promo.ts\",\"packages/backend-next/src/http/promo-api.ts\",\"packages/backend-next/src/composition/promo-http.ts\",\"packages/backend-upstream/src/models/PromoRead.ts\"],\"verification\":[\"packages/backend-next/test/unit/promo-read.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"packages/backend-next/test/integration/migrations.test.ts\",\"docs/superpowers/compatibility/promo-read/source-probe.mjs\",\"docs/superpowers/compatibility/promo-read/observations.json\",\"docs/superpowers/compatibility/promo-read/README.md\",\"docs/superpowers/compatibility/promo-read/current-evidence.json\",\"scripts/promo-read-contract.test.mjs\"],\"note\":\"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users/#297 and parent #530/#193/#114 remain unfinished.\",\"evidenceRevision\":\"9d2086451d97c05ec0e858abe2be202d912bcd0d\"},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:promo_note\",\"kind\":\"entity\",\"name\":\"promo_note\",\"source\":\"packages/backend/src/models/PromoNote.ts\",\"line\":1,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-upstream/src/models/PromoNote.ts\",\"packages/backend-next/src/platform/database/promo.ts\"],\"verification\":[\"packages/backend-next/test/integration/promo.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"docs/superpowers/compatibility/promo/README.md\",\"docs/superpowers/compatibility/pinned-users/README.md\"],\"note\":\"#542 の管理作成で定義と保存を比較済み。#530 の promo/read は本家同様 PromoNote を照会せず、未プロモーションの Note にも既読を保存する。タイムライン選出は対象外。\",\"evidenceRevision\":\"31835f6209c2d98d87e0f6247a9443a782e68518\"},\n    {\"status\":\"verified\",\"id\":\"entity:promo_read\",\"kind\":\"entity\",\"name\":\"promo_read\",\"source\":\"packages/backend/src/models/PromoRead.ts\",\"line\":1,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/promo/public.ts\",\"packages/backend-next/src/platform/database/promo.ts\",\"packages/backend-next/src/http/promo-api.ts\",\"packages/backend-next/src/composition/promo-http.ts\",\"packages/backend-upstream/src/models/PromoRead.ts\"],\"verification\":[\"packages/backend-next/test/unit/promo-read.test.ts\",\"packages/backend-next/test/integration/promo-read.test.ts\",\"packages/backend-next/test/integration/migrations.test.ts\",\"docs/superpowers/compatibility/promo-read/source-probe.mjs\",\"docs/superpowers/compatibility/promo-read/observations.json\",\"docs/superpowers/compatibility/promo-read/README.md\",\"docs/superpowers/compatibility/promo-read/current-evidence.json\",\"scripts/promo-read-contract.test.mjs\"],\"note\":\"#530 limited promo/read slice: fixed-source14, ordinary listening HTTP/PG, viewer-specific storage, duplicate unchanged, current suspension/scope, missing Note, DB failure operation/SQLSTATE/constraint, unique key and CASCADE. R4 build/typecheck, unit5350+existing skip1, HTTP/PG/schema42 and root23 PASS. Literal pinned callback/Getter runs with real PG, not full upstream HTTP/auth. Pinned-users の追加比較は #530 の比較記録を参照。親 #193/#114 は別途判定する。\",\"evidenceRevision\":\"9d2086451d97c05ec0e858abe2be202d912bcd0d\"},\n"
+        },
+        {
+          "offset": 793780,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"meta-setting:pinnedUsers\",\"kind\":\"meta-setting\",\"name\":\"pinnedUsers\",\"source\":\"packages/backend/src/models/Meta.ts\",\"line\":71,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"meta-setting:pinnedUsers\",\"kind\":\"meta-setting\",\"name\":\"pinnedUsers\",\"source\":\"packages/backend/src/models/Meta.ts\",\"line\":71,\"domain\":\"discovery\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/pinned-users/public.ts\",\"packages/backend-next/src/composition/pinned-users-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/pinned-users.test.ts\",\"docs/superpowers/compatibility/pinned-users/README.md\"],\"note\":\"#530: 保存済み pinnedUsers の読取と metaUpdated による設定変更を実 HTTP/PG/Redis で照合。管理側の設定更新は別担当。\",\"evidenceRevision\":\"31835f6209c2d98d87e0f6247a9443a782e68518\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "636c5d1da0f2dba51d9ec4a873c645370870004b57dc42f2f122e8240ba992d3",
+      "currentSha256": "e15be474a0f4502e6ea12ce6d37b0566da15f58bda143a64c3c75154ac2de3f4",
+      "patches": [
+        {
+          "offset": 407112,
+          "previous": "| pinned-users | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)  | — |\n",
+          "insert": "| pinned-users | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/pinned-users.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/pinned-users/public.ts) / [pinned-users-http.ts](../../../../packages/backend-next/src/composition/pinned-users-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [pinned-users.test.ts](../../../../packages/backend-next/test/integration/pinned-users.test.ts) / [README.md](../../../../docs/superpowers/compatibility/pinned-users/README.md) / 証跡参照revision: `eaecbc06c05fe34b3dbf6eccc7586a6c73b3fb8b` |\n"
+        },
+        {
+          "offset": 601312,
+          "previous": "| promo_note | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/PromoNote.ts#L1)  | — |\n",
+          "insert": "| promo_note | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/PromoNote.ts#L1)  | [PromoNote.ts](../../../../packages/backend-upstream/src/models/PromoNote.ts) / [promo.ts](../../../../packages/backend-next/src/platform/database/promo.ts) / [promo.test.ts](../../../../packages/backend-next/test/integration/promo.test.ts) / [promo-read.test.ts](../../../../packages/backend-next/test/integration/promo-read.test.ts) / [README.md](../../../../docs/superpowers/compatibility/promo/README.md) / [README.md](../../../../docs/superpowers/compatibility/pinned-users/README.md) / 証跡参照revision: `31835f6209c2d98d87e0f6247a9443a782e68518` |\n"
+        },
+        {
+          "offset": 799765,
+          "previous": "| pinnedUsers | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Meta.ts#L71)  | — |\n",
+          "insert": "| pinnedUsers | [instance公開情報・emoji・announcement](README.md#domain-discovery) / [#193](https://github.com/tiramiss-community/tiramiss/issues/193) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Meta.ts#L71)  | [public.ts](../../../../packages/backend-next/src/modules/pinned-users/public.ts) / [pinned-users-http.ts](../../../../packages/backend-next/src/composition/pinned-users-http.ts) / [pinned-users.test.ts](../../../../packages/backend-next/test/integration/pinned-users.test.ts) / [README.md](../../../../docs/superpowers/compatibility/pinned-users/README.md) / 証跡参照revision: `31835f6209c2d98d87e0f6247a9443a782e68518` |\n"
+        }
+      ]
+    }
+  }
+}
