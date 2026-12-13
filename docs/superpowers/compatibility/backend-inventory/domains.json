@@ -10549,6 +10549,7 @@
       "status": "verified",
       "implementation": [
         "packages/backend-next/src/modules/antenna/read.ts",
+        "packages/backend-next/src/platform/id-codec.ts",
         "packages/backend-next/src/platform/database/antenna-read.ts",
         "packages/backend-next/src/composition/antenna-read-http.ts",
         "packages/backend-next/src/composition/http-app.ts"
@@ -10558,10 +10559,11 @@
         "packages/backend-next/test/helpers/antenna-read-source.ts",
         "packages/backend-next/test/fixtures/antenna-read/manifest.json",
         "docs/superpowers/compatibility/antenna-read/evidence.json",
+        "docs/superpowers/compatibility/antenna-read/cursor-evidence.json",
         "docs/superpowers/compatibility/antenna-read/README.md"
       ],
-      "evidenceRevision": "83b803667789cb726450a80cfe503d9ae00b995a",
-      "note": "#493: 所有者のID・日時カーソルとRedis候補を先に切るページング、可視性・凍結・mute/block・期限内channel muteを固定本家と実HTTP/PG/Redisで比較。空・欠落・Redis失敗・活動保存・internal通知を検証。承認済み差異として休眠復帰は活動列の保存成功後に発行する。"
+      "evidenceRevision": "8de3c59b02b1f82e37d74b5f8cb1bdae0a50f674",
+      "note": "#493: 所有者のID・日時カーソルとRedis候補を先に切るページング、可視性・凍結・mute/block・期限内channel muteを固定本家と実HTTP/PG/Redisで比較。空・欠落・Redis失敗・活動保存・internal通知を検証。承認済み差異として休眠復帰は活動列の保存成功後に発行する。通常投稿と日付カーソルの同一ミリ秒 AIDX 順序と、ULID 日付変換のエラー優先順位を再検証。"
     },
     "api:antennas/remove-note": {
       "status": "verified",
@@ -10576,9 +10578,10 @@
         "packages/backend-next/test/helpers/antenna-read-source.ts",
         "packages/backend-next/test/fixtures/antenna-read/manifest.json",
         "docs/superpowers/compatibility/antenna-read/evidence.json",
+        "docs/superpowers/compatibility/antenna-read/cursor-evidence.json",
         "docs/superpowers/compatibility/antenna-read/README.md"
       ],
-      "evidenceRevision": "83b803667789cb726450a80cfe503d9ae00b995a",
+      "evidenceRevision": "8de3c59b02b1f82e37d74b5f8cb1bdae0a50f674",
       "note": "#493: 所有者のRedis候補を1件除去し、候補が存在しない場合も204。DB Noteを保持し、スコープ・移行制限・削除済アンテナ・Redis失敗を実HTTP/PG/Redisで検証。"
     },
     "api:antennas/show": {
