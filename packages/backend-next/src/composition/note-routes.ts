@@ -12,8 +12,10 @@ import { createNoteDeleter } from '../platform/database/note-deleter.js';
 import { createNoteDeleteRateLimiter } from '../platform/note-delete-rate-limit.js';
 import { createNoteApi } from '../http/note-api.js';
 import { createPublicTimelinesHttp } from './public-timelines-http.js';
+import { createRelatedNotesApi } from '../http/related-notes-api.js';
+import { createRelatedNotesReader } from '../platform/database/related-notes.js';
 import { createNotesListApi } from '../http/notes-list-api.js';
-import { createListNotes } from '../modules/note/public.js';
+import { createListNotes, createRelatedNotes } from '../modules/note/public.js';
 import { createNotesListReader } from '../platform/database/note-list.js';
 import { createNoteCreateApi } from '../http/note-create-api.js';
 import { createNoteRateLimiter } from '../platform/note-rate-limit.js';
@@ -37,6 +39,11 @@ export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeCo
 	const show = createShowNote(reader);
 	const list = createListNotes(createNotesListReader(manager, resources.reactionsRedis,
 		{ ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis), codec.newId);
+	const related = createRelatedNotes({
+		...createRelatedNotesReader(manager, codec.createdAtFromId),
+		settings: () => resources.meta.fetch(),
+		packer: reader,
+	}, codec.newId);
 	const create = createNoteApplication({
 		dataSource: resources.dataSource, roleMaterials: resources.roleMaterials, ids: codec, clock: Date.now,
 		remoteUsers: createRemoteUsers(resources, config),
@@ -71,14 +78,15 @@ export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeCo
 		const notes = await readNotePlan([id], createdReader.readNotes);
 		return renderNote(id, await createdReader.readMaterials(notes, viewerId, now), viewerId, now);
 	});
-	return { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };
+	return { authenticate, deletion, unrenote, show, list, related, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };
 }
 
 export function registerNoteRoutes(app: Hono, resources: RuntimeResources, prepared: ReturnType<typeof prepareNoteRoutes>) {
-	const { authenticate, deletion, unrenote, show, list, create, vote, readCreatedNote } = prepared;
+	const { authenticate, deletion, unrenote, show, list, related, create, vote, readCreatedNote } = prepared;
 	return app
 		.route('/', prepared.pollRecommendation)
 		.route('/', prepared.publicTimelines)
+		.route('/', createRelatedNotesApi({ authenticate, logger: resources.logger }, related))
 		.route('/', createApiEndpoints({ authenticate, endpoints: [createPollVoteEndpoint(vote)], logger: resources.logger }))
 		.route('/', createNotesListApi({ authenticate, listNotes: list.listNotes, logger: resources.logger }))
 		.route('/', createNoteDeleteApi({ authenticate, deleteNote: deletion.deleteNote, logger: resources.logger }))

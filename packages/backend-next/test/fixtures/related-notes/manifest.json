@@ -1,0 +1,55 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "children": {
+      "source": "packages/backend/src/server/api/endpoints/notes/children.ts",
+      "fixture": "children.ts.txt",
+      "sha256": "967ae24e0f5d09efb55c5654c87b1d539de6c0ba21747e78820721694d760c60"
+    },
+    "conversation": {
+      "source": "packages/backend/src/server/api/endpoints/notes/conversation.ts",
+      "fixture": "conversation.ts.txt",
+      "sha256": "558b91b13fc558d55b7e6c7b61426f6a46a36b9606e05d650828aa6ec18bbe16"
+    },
+    "replies": {
+      "source": "packages/backend/src/server/api/endpoints/notes/replies.ts",
+      "fixture": "replies.ts.txt",
+      "sha256": "ea05877c0e3a8bf780263f95d40cf61bb9849b40f3c32a761ec836fad5ed02b5"
+    },
+    "renotes": {
+      "source": "packages/backend/src/server/api/endpoints/notes/renotes.ts",
+      "fixture": "renotes.ts.txt",
+      "sha256": "d72bae089bb09da19b75bca5ff886cc82ecc0a7aa19d928fd7e1b34968bc7487"
+    },
+    "GetterService": {
+      "source": "packages/backend/src/server/api/GetterService.ts",
+      "fixture": "GetterService.ts.txt",
+      "sha256": "8c8864d50e7524b3ff358e2bb4ff5aceda8e3f1e3a7ad8efe1e7ac9c1b4236c7"
+    },
+    "error": {
+      "source": "packages/backend/src/server/api/error.ts",
+      "fixture": "error.ts.txt",
+      "sha256": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638"
+    },
+    "NoteEntityService": {
+      "source": "packages/backend/src/core/entities/NoteEntityService.ts",
+      "fixture": "NoteEntityService.ts.txt",
+      "sha256": "a8ca00a7f5ff1206db352b7f08a82d0efe3e443be15ca5f38e2f696e969dbc00"
+    },
+    "identifiable-error": {
+      "source": "packages/backend/src/misc/identifiable-error.ts",
+      "fixture": "identifiable-error.ts.txt",
+      "sha256": "9631a93b94e9a522164fc08c7a68556414802af9a59414f5353ef5d4b744c1ee"
+    },
+    "should-hide-note-by-time": {
+      "source": "packages/backend/src/misc/should-hide-note-by-time.ts",
+      "fixture": "should-hide-note-by-time.ts.txt",
+      "sha256": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc"
+    },
+    "await-all": {
+      "source": "packages/backend/src/misc/prelude/await-all.ts",
+      "fixture": "await-all.ts.txt",
+      "sha256": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873"
+    }
+  }
+}
