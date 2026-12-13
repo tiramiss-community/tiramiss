@@ -10215,6 +10215,92 @@
       "evidenceRevision": "40e03069b79af61d075404e338fac50b8e2e1750",
       "note": "#309 remaining list APIs: guest/owner/other, explicit userId public-only lookup, public favorite count/viewer state and omissions, remote/unknown errors, private/unknown favorite rejection, duplicate/missing favorite error UUIDs, moved/suspended/scope behavior and delete cascade. Fixed literal source48 and unit48; near unit101 and listening HTTP/PG77 incl old management25, full migration/schema checks PASS. Repository/ID source doubles are explicit; not full upstream HTTP/PG or replica/race measurement. Membership changes/public cloning #312, timelines and parents #187/#114 remain incomplete. Only seven list management/read/favorite APIs complete #309; membership/public cloning and antennas remain outside this slice."
     },
+    "api:clips/list": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clip-management-http.ts",
+        "packages/backend-next/src/modules/clip/read.ts",
+        "packages/backend-next/src/platform/database/clip-read.ts",
+        "packages/backend-next/src/platform/database/clip-management.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/clip-read.test.ts",
+        "packages/backend-next/test/fixtures/clip-read/manifest.json",
+        "scripts/clip-read-contract.test.mjs",
+        "docs/superpowers/compatibility/clip-read/README.md"
+      ],
+      "evidenceRevision": "5db4d8d976d7d9369a7e6339636d7e2a2921b256",
+      "note": "#501: 本人の公開・非公開 Clip、read:account、ID/日時カーソル・limit と描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。"
+    },
+    "api:clips/my-favorites": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clip-management-http.ts",
+        "packages/backend-next/src/modules/clip/read.ts",
+        "packages/backend-next/src/platform/database/clip-read.ts",
+        "packages/backend-next/src/platform/database/clip-management.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/clip-read.test.ts",
+        "packages/backend-next/test/fixtures/clip-read/manifest.json",
+        "scripts/clip-read-contract.test.mjs",
+        "docs/superpowers/compatibility/clip-read/README.md"
+      ],
+      "evidenceRevision": "5db4d8d976d7d9369a7e6339636d7e2a2921b256",
+      "note": "#501: read:clip-favorite、非公開化後に残る favorite、所有者のみ notesCount。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。"
+    },
+    "api:clips/notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clip-management-http.ts",
+        "packages/backend-next/src/modules/clip/read.ts",
+        "packages/backend-next/src/platform/database/clip-read.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts",
+        "packages/backend-next/src/modules/note/pack-note-page.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/clip-read.test.ts",
+        "packages/backend-next/test/fixtures/clip-read/manifest.json",
+        "scripts/clip-read-contract.test.mjs",
+        "docs/superpowers/compatibility/clip-read/README.md"
+      ],
+      "evidenceRevision": "5db4d8d976d7d9369a7e6339636d7e2a2921b256",
+      "note": "#501: 公開/所有条件、ID/日時カーソル・limit・検索、Note 可視性/host/mute/block、凍結作者の例外と参照描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。"
+    },
+    "api:notes/clips": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clip-management-http.ts",
+        "packages/backend-next/src/modules/clip/read.ts",
+        "packages/backend-next/src/platform/database/clip-read.ts",
+        "packages/backend-next/src/platform/database/clip-management.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/clip-read.test.ts",
+        "packages/backend-next/test/fixtures/clip-read/manifest.json",
+        "scripts/clip-read-contract.test.mjs",
+        "docs/superpowers/compatibility/clip-read/README.md"
+      ],
+      "evidenceRevision": "5db4d8d976d7d9369a7e6339636d7e2a2921b256",
+      "note": "#501: Note の存在確認、公開 Clip のみ、削除済み Note のエラー、非公開 Note の所属情報。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。"
+    },
+    "api:users/clips": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/clip-management-http.ts",
+        "packages/backend-next/src/modules/clip/read.ts",
+        "packages/backend-next/src/platform/database/clip-read.ts",
+        "packages/backend-next/src/platform/database/clip-management.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/clip-read.test.ts",
+        "packages/backend-next/test/fixtures/clip-read/manifest.json",
+        "scripts/clip-read-contract.test.mjs",
+        "docs/superpowers/compatibility/clip-read/README.md"
+      ],
+      "evidenceRevision": "5db4d8d976d7d9369a7e6339636d7e2a2921b256",
+      "note": "#501: ゲスト・本人・他人共通の公開条件、ID/日時カーソル・limit、未知 User の空結果。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。"
+    },
     "api:clips/add-note": {
       "status": "verified",
       "implementation": [

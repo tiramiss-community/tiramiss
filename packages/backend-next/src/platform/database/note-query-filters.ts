@@ -8,7 +8,7 @@ import { Brackets } from 'typeorm';
 import type { MiNote } from 'backend-upstream/entities';
 import type { EntityManager, SelectQueryBuilder } from 'typeorm';
 
-export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager: EntityManager, blockedHosts: readonly string[], viewerId: string | null): void {
+export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager: EntityManager, blockedHosts: readonly string[], viewerId: string | null, { excludeSuspended = true }: { excludeSuspended?: boolean } = {}): void {
 	if (blockedHosts.length > 0) {
 		query.setParameter('blockedHosts', blockedHosts.flatMap(host => [host, `%.${host}`]));
 		for (const actor of ['user', 'replyUser', 'renoteUser']) {
@@ -18,9 +18,11 @@ export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager:
 		}
 	}
 
-	query.andWhere('author.isSuspended = FALSE');
-	for (const user of ['replyAuthor', 'renoteAuthor']) {
-		query.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));
+	if (excludeSuspended) {
+		query.andWhere('author.isSuspended = FALSE');
+		for (const user of ['replyAuthor', 'renoteAuthor']) {
+			query.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));
+		}
 	}
 	if (viewerId !== null) {
 		const muted = manager.getRepository(MiMuting).createQueryBuilder('muting').select('muting.muteeId')

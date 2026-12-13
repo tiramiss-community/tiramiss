@@ -5,6 +5,8 @@
 import { MiUser } from 'backend-upstream/entities';
 import { createApiRateLimiter } from '../platform/api-rate-limit.js';
 import { createClipMembershipStore } from '../platform/database/clip-membership.js';
+import { createClipReadStore } from '../platform/database/clip-read.js';
+import { createClipRead } from '../modules/clip/read.js';
 import { ClipMembershipError, createClipMembership } from '../modules/clip/membership.js';
 import { ClipError, createClipManagement } from '../modules/clip/public.js';
 import { createClipUpdates } from '../modules/clip/updates.js';
@@ -18,7 +20,7 @@ import { ipRateActor } from './flash-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger' | 'redis'>, config: RuntimeConfig) {
+export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger' | 'redis' | 'reactionsRedis' | 'meta' | 'actorEmojis'>, config: RuntimeConfig) {
 	const { manager } = resources.dataSource;
 	const ids = createIdCodec(config.id);
 	const pending = new Set<Promise<void>>();
@@ -47,7 +49,12 @@ export function createClipManagementHttp(resources: Pick<RuntimeResources, 'data
 		return evaluatePolicies({ userId, roles: selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now()), basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity });
 	}
 
-	const store = createClipManagementStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });
+	const media = { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId };
+	const store = createClipManagementStore(resources.dataSource, media);
+	const reads = createClipRead({
+		...createClipReadStore(manager, resources.reactionsRedis, media, () => resources.meta.fetch(), resources.actorEmojis),
+		...ids, now: Date.now, readActor, find: store.find, loadMany: store.loadMany,
+	}, ids.newId);
 	const membershipStore = createClipMembershipStore(manager);
 	const consume = createApiRateLimiter(resources.redis);
 
@@ -92,6 +99,15 @@ export function createClipManagementHttp(resources: Pick<RuntimeResources, 'data
 				access: { requireCredential: true, kind: operation === 'favorite' || operation === 'unfavorite' ? 'write:clip-favorite' : 'write:account' },
 				handle: (access: Parameters<typeof membership.execute>[1], input: unknown) => membership.execute(operation, access, input),
 				errors: (error: unknown) => error instanceof ClipMembershipError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' as const : 'client' as const, ...(error.info ? { info: error.info } : {}), ...(error.code === 'RATE_LIMIT_EXCEEDED' ? { status: 429 } : {}) } : undefined,
+			})), ...([
+				{ name: 'clips/list', access: { requireCredential: true, kind: 'read:account' }, handle: reads.owned },
+				{ name: 'clips/my-favorites', access: { requireCredential: true, kind: 'read:clip-favorite' }, handle: reads.favorites },
+				{ name: 'clips/notes', access: { kind: 'read:account' }, handle: reads.notes },
+				{ name: 'notes/clips', access: {}, handle: reads.byNote },
+				{ name: 'users/clips', access: {}, handle: reads.byUser },
+			]).map(endpoint => ({
+				...endpoint,
+				errors: (error: unknown) => error instanceof ClipError ? { code: error.code, id: error.id, message: error.message } : undefined,
 			}))],
 		}),
 		async idle() {

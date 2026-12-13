@@ -1,0 +1,189 @@
+{
+  "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "0fa72ec1fd1e993e7943d65e7a509cc41421f882177e8f2bcb1ea17ab6fc578c",
+      "currentSha256": "3588f61342781d9e05f367759e0fa183ae368b2ba2faed1f4567ac5e8441235c",
+      "patches": [
+        {
+          "offset": 13014,
+          "previous": "",
+          "insert": "**#187 の Clip 閲覧 #501** は公開・所有条件、favorite、カーソル、所属 Note の可視性と検索を通常 HTTP の5入口へ接続した。固定本家との比較には、凍結作者と非公開化後の favorite の扱いを含む。[比較と実測](../superpowers/compatibility/clip-read/README.md)\n\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "ea2a97dd7e4bbe846916ecedc03fbe4223a31ff9ec88773446a1bdaf55b133cc",
+      "currentSha256": "a378060be8b4ef7a9b9a0a86e0dcd64de835e24f38b54ae890f2415b9e304989",
+      "patches": [
+        {
+          "offset": 217540,
+          "previous": "    {\"id\":\"api:clips/list\",\"name\":\"clips/list\",\"source\":\"packages/backend/src/server/api/endpoints/clips/list.ts\",\"line\":1,\"registryLine\":169,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:clips/my-favorites\",\"name\":\"clips/my-favorites\",\"source\":\"packages/backend/src/server/api/endpoints/clips/my-favorites.ts\",\"line\":1,\"registryLine\":170,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:clips/notes\",\"name\":\"clips/notes\",\"source\":\"packages/backend/src/server/api/endpoints/clips/notes.ts\",\"line\":1,\"registryLine\":171,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:clips/list\",\"name\":\"clips/list\",\"source\":\"packages/backend/src/server/api/endpoints/clips/list.ts\",\"line\":1,\"registryLine\":169,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clip-management-http.ts\",\"packages/backend-next/src/modules/clip/read.ts\",\"packages/backend-next/src/platform/database/clip-read.ts\",\"packages/backend-next/src/platform/database/clip-management.ts\"],\"verification\":[\"packages/backend-next/test/integration/clip-read.test.ts\",\"packages/backend-next/test/fixtures/clip-read/manifest.json\",\"scripts/clip-read-contract.test.mjs\",\"docs/superpowers/compatibility/clip-read/README.md\"],\"evidenceRevision\":\"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\"note\":\"#501: 本人の公開・非公開 Clip、read:account、ID/日時カーソル・limit と描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"},\n    {\"id\":\"api:clips/my-favorites\",\"name\":\"clips/my-favorites\",\"source\":\"packages/backend/src/server/api/endpoints/clips/my-favorites.ts\",\"line\":1,\"registryLine\":170,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clip-management-http.ts\",\"packages/backend-next/src/modules/clip/read.ts\",\"packages/backend-next/src/platform/database/clip-read.ts\",\"packages/backend-next/src/platform/database/clip-management.ts\"],\"verification\":[\"packages/backend-next/test/integration/clip-read.test.ts\",\"packages/backend-next/test/fixtures/clip-read/manifest.json\",\"scripts/clip-read-contract.test.mjs\",\"docs/superpowers/compatibility/clip-read/README.md\"],\"evidenceRevision\":\"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\"note\":\"#501: read:clip-favorite、非公開化後に残る favorite、所有者のみ notesCount。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"},\n    {\"id\":\"api:clips/notes\",\"name\":\"clips/notes\",\"source\":\"packages/backend/src/server/api/endpoints/clips/notes.ts\",\"line\":1,\"registryLine\":171,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clip-management-http.ts\",\"packages/backend-next/src/modules/clip/read.ts\",\"packages/backend-next/src/platform/database/clip-read.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\"],\"verification\":[\"packages/backend-next/test/integration/clip-read.test.ts\",\"packages/backend-next/test/fixtures/clip-read/manifest.json\",\"scripts/clip-read-contract.test.mjs\",\"docs/superpowers/compatibility/clip-read/README.md\"],\"evidenceRevision\":\"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\"note\":\"#501: 公開/所有条件、ID/日時カーソル・limit・検索、Note 可視性/host/mute/block、凍結作者の例外と参照描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"},\n"
+        },
+        {
+          "offset": 366101,
+          "previous": "    {\"id\":\"api:notes/clips\",\"name\":\"notes/clips\",\"source\":\"packages/backend/src/server/api/endpoints/notes/clips.ts\",\"line\":1,\"registryLine\":317,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/clips\",\"name\":\"notes/clips\",\"source\":\"packages/backend/src/server/api/endpoints/notes/clips.ts\",\"line\":1,\"registryLine\":317,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clip-management-http.ts\",\"packages/backend-next/src/modules/clip/read.ts\",\"packages/backend-next/src/platform/database/clip-read.ts\",\"packages/backend-next/src/platform/database/clip-management.ts\"],\"verification\":[\"packages/backend-next/test/integration/clip-read.test.ts\",\"packages/backend-next/test/fixtures/clip-read/manifest.json\",\"scripts/clip-read-contract.test.mjs\",\"docs/superpowers/compatibility/clip-read/README.md\"],\"evidenceRevision\":\"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\"note\":\"#501: Note の存在確認、公開 Clip のみ、削除済み Note のエラー、非公開 Note の所属情報。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"},\n"
+        },
+        {
+          "offset": 461790,
+          "previous": "    {\"id\":\"api:users/clips\",\"name\":\"users/clips\",\"source\":\"packages/backend/src/server/api/endpoints/users/clips.ts\",\"line\":1,\"registryLine\":394,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:users/clips\",\"name\":\"users/clips\",\"source\":\"packages/backend/src/server/api/endpoints/users/clips.ts\",\"line\":1,\"registryLine\":394,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/clip-management-http.ts\",\"packages/backend-next/src/modules/clip/read.ts\",\"packages/backend-next/src/platform/database/clip-read.ts\",\"packages/backend-next/src/platform/database/clip-management.ts\"],\"verification\":[\"packages/backend-next/test/integration/clip-read.test.ts\",\"packages/backend-next/test/fixtures/clip-read/manifest.json\",\"scripts/clip-read-contract.test.mjs\",\"docs/superpowers/compatibility/clip-read/README.md\"],\"evidenceRevision\":\"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\"note\":\"#501: ゲスト・本人・他人共通の公開条件、ID/日時カーソル・limit、未知 User の空結果。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "b3fe33990e923dc879414555f4e59a831361887414e09dca4409975f4af92263",
+      "currentSha256": "06f107c91c2221f665d1d7833a5cbab84bb994a5b9a1a45aae9454f177772984",
+      "patches": [
+        {
+          "offset": 218203,
+          "previous": "| clips/list | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/list.ts#L1)  | — |\n| clips/my-favorites | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/my-favorites.ts#L1)  | — |\n| clips/notes | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/notes.ts#L1)  | — |\n",
+          "insert": "| clips/list | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/list.ts#L1)  | [clip-management-http.ts](../../../../packages/backend-next/src/composition/clip-management-http.ts) / [read.ts](../../../../packages/backend-next/src/modules/clip/read.ts) / [clip-read.ts](../../../../packages/backend-next/src/platform/database/clip-read.ts) / [clip-management.ts](../../../../packages/backend-next/src/platform/database/clip-management.ts) / [clip-read.test.ts](../../../../packages/backend-next/test/integration/clip-read.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/clip-read/manifest.json) / [clip-read-contract.test.mjs](../../../../scripts/clip-read-contract.test.mjs) / [README.md](../../../../docs/superpowers/compatibility/clip-read/README.md) / 証跡参照revision: `5db4d8d976d7d9369a7e6339636d7e2a2921b256` |\n| clips/my-favorites | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/my-favorites.ts#L1)  | [clip-management-http.ts](../../../../packages/backend-next/src/composition/clip-management-http.ts) / [read.ts](../../../../packages/backend-next/src/modules/clip/read.ts) / [clip-read.ts](../../../../packages/backend-next/src/platform/database/clip-read.ts) / [clip-management.ts](../../../../packages/backend-next/src/platform/database/clip-management.ts) / [clip-read.test.ts](../../../../packages/backend-next/test/integration/clip-read.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/clip-read/manifest.json) / [clip-read-contract.test.mjs](../../../../scripts/clip-read-contract.test.mjs) / [README.md](../../../../docs/superpowers/compatibility/clip-read/README.md) / 証跡参照revision: `5db4d8d976d7d9369a7e6339636d7e2a2921b256` |\n| clips/notes | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/clips/notes.ts#L1)  | [clip-management-http.ts](../../../../packages/backend-next/src/composition/clip-management-http.ts) / [read.ts](../../../../packages/backend-next/src/modules/clip/read.ts) / [clip-read.ts](../../../../packages/backend-next/src/platform/database/clip-read.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [clip-read.test.ts](../../../../packages/backend-next/test/integration/clip-read.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/clip-read/manifest.json) / [clip-read-contract.test.mjs](../../../../scripts/clip-read-contract.test.mjs) / [README.md](../../../../docs/superpowers/compatibility/clip-read/README.md) / 証跡参照revision: `5db4d8d976d7d9369a7e6339636d7e2a2921b256` |\n"
+        },
+        {
+          "offset": 366358,
+          "previous": "| notes/clips | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/clips.ts#L1)  | — |\n",
+          "insert": "| notes/clips | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/clips.ts#L1)  | [clip-management-http.ts](../../../../packages/backend-next/src/composition/clip-management-http.ts) / [read.ts](../../../../packages/backend-next/src/modules/clip/read.ts) / [clip-read.ts](../../../../packages/backend-next/src/platform/database/clip-read.ts) / [clip-management.ts](../../../../packages/backend-next/src/platform/database/clip-management.ts) / [clip-read.test.ts](../../../../packages/backend-next/test/integration/clip-read.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/clip-read/manifest.json) / [clip-read-contract.test.mjs](../../../../scripts/clip-read-contract.test.mjs) / [README.md](../../../../docs/superpowers/compatibility/clip-read/README.md) / 証跡参照revision: `5db4d8d976d7d9369a7e6339636d7e2a2921b256` |\n"
+        },
+        {
+          "offset": 462487,
+          "previous": "| users/clips | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/users/clips.ts#L1)  | — |\n",
+          "insert": "| users/clips | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/users/clips.ts#L1)  | [clip-management-http.ts](../../../../packages/backend-next/src/composition/clip-management-http.ts) / [read.ts](../../../../packages/backend-next/src/modules/clip/read.ts) / [clip-read.ts](../../../../packages/backend-next/src/platform/database/clip-read.ts) / [clip-management.ts](../../../../packages/backend-next/src/platform/database/clip-management.ts) / [clip-read.test.ts](../../../../packages/backend-next/test/integration/clip-read.test.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/clip-read/manifest.json) / [clip-read-contract.test.mjs](../../../../scripts/clip-read-contract.test.mjs) / [README.md](../../../../docs/superpowers/compatibility/clip-read/README.md) / 証跡参照revision: `5db4d8d976d7d9369a7e6339636d7e2a2921b256` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "22a91034607a44cd6026826443216e2e04c0ea422555b55d4fd7d4d23fd3c1da",
+      "currentSha256": "d65f3e12042a0cd70b617cc1cfe912bc98d158fc24a80a4d81d11f6ad2f53e17",
+      "patches": [
+        {
+          "offset": 706396,
+          "previous": "",
+          "insert": "    \"api:clips/list\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clip-management-http.ts\",\n        \"packages/backend-next/src/modules/clip/read.ts\",\n        \"packages/backend-next/src/platform/database/clip-read.ts\",\n        \"packages/backend-next/src/platform/database/clip-management.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/clip-read.test.ts\",\n        \"packages/backend-next/test/fixtures/clip-read/manifest.json\",\n        \"scripts/clip-read-contract.test.mjs\",\n        \"docs/superpowers/compatibility/clip-read/README.md\"\n      ],\n      \"evidenceRevision\": \"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\n      \"note\": \"#501: 本人の公開・非公開 Clip、read:account、ID/日時カーソル・limit と描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"\n    },\n    \"api:clips/my-favorites\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clip-management-http.ts\",\n        \"packages/backend-next/src/modules/clip/read.ts\",\n        \"packages/backend-next/src/platform/database/clip-read.ts\",\n        \"packages/backend-next/src/platform/database/clip-management.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/clip-read.test.ts\",\n        \"packages/backend-next/test/fixtures/clip-read/manifest.json\",\n        \"scripts/clip-read-contract.test.mjs\",\n        \"docs/superpowers/compatibility/clip-read/README.md\"\n      ],\n      \"evidenceRevision\": \"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\n      \"note\": \"#501: read:clip-favorite、非公開化後に残る favorite、所有者のみ notesCount。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"\n    },\n    \"api:clips/notes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clip-management-http.ts\",\n        \"packages/backend-next/src/modules/clip/read.ts\",\n        \"packages/backend-next/src/platform/database/clip-read.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/clip-read.test.ts\",\n        \"packages/backend-next/test/fixtures/clip-read/manifest.json\",\n        \"scripts/clip-read-contract.test.mjs\",\n        \"docs/superpowers/compatibility/clip-read/README.md\"\n      ],\n      \"evidenceRevision\": \"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\n      \"note\": \"#501: 公開/所有条件、ID/日時カーソル・limit・検索、Note 可視性/host/mute/block、凍結作者の例外と参照描画。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"\n    },\n    \"api:notes/clips\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clip-management-http.ts\",\n        \"packages/backend-next/src/modules/clip/read.ts\",\n        \"packages/backend-next/src/platform/database/clip-read.ts\",\n        \"packages/backend-next/src/platform/database/clip-management.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/clip-read.test.ts\",\n        \"packages/backend-next/test/fixtures/clip-read/manifest.json\",\n        \"scripts/clip-read-contract.test.mjs\",\n        \"docs/superpowers/compatibility/clip-read/README.md\"\n      ],\n      \"evidenceRevision\": \"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\n      \"note\": \"#501: Note の存在確認、公開 Clip のみ、削除済み Note のエラー、非公開 Note の所属情報。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"\n    },\n    \"api:users/clips\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/clip-management-http.ts\",\n        \"packages/backend-next/src/modules/clip/read.ts\",\n        \"packages/backend-next/src/platform/database/clip-read.ts\",\n        \"packages/backend-next/src/platform/database/clip-management.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/clip-read.test.ts\",\n        \"packages/backend-next/test/fixtures/clip-read/manifest.json\",\n        \"scripts/clip-read-contract.test.mjs\",\n        \"docs/superpowers/compatibility/clip-read/README.md\"\n      ],\n      \"evidenceRevision\": \"5db4d8d976d7d9369a7e6339636d7e2a2921b256\",\n      \"note\": \"#501: ゲスト・本人・他人共通の公開条件、ID/日時カーソル・limit、未知 User の空結果。 固定本家 callback と同一 PostgreSQL を用いた実 HTTP 比較。\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/clip-management-http.ts": {
+      "previousSha256": "ed77fe1c2f27aaa09977540a57f2657ee606e30e38d0245bd2d4750723c4a7de",
+      "currentSha256": "acce258c6cf21e0c1a55ad70f53ac9df870239603dbc1cafc1220b5d78295940",
+      "patches": [
+        {
+          "offset": 310,
+          "previous": "",
+          "insert": "import { createClipReadStore } from '../platform/database/clip-read.js';\nimport { createClipRead } from '../modules/clip/read.js';\n"
+        },
+        {
+          "offset": 1304,
+          "previous": "export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger' | 'redis'>, config: RuntimeConfig) {\n",
+          "insert": "export function createClipManagementHttp(resources: Pick<RuntimeResources, 'dataSource' | 'postingStream' | 'logger' | 'redis' | 'reactionsRedis' | 'meta' | 'actorEmojis'>, config: RuntimeConfig) {\n"
+        },
+        {
+          "offset": 2624,
+          "previous": "\tconst store = createClipManagementStore(resources.dataSource, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });\n",
+          "insert": "\tconst media = { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId };\n\tconst store = createClipManagementStore(resources.dataSource, media);\n\tconst reads = createClipRead({\n\t\t...createClipReadStore(manager, resources.reactionsRedis, media, () => resources.meta.fetch(), resources.actorEmojis),\n\t\t...ids, now: Date.now, readActor, find: store.find, loadMany: store.loadMany,\n\t}, ids.newId);\n"
+        },
+        {
+          "offset": 5889,
+          "previous": "",
+          "insert": "\t\t\t})), ...([\n\t\t\t\t{ name: 'clips/list', access: { requireCredential: true, kind: 'read:account' }, handle: reads.owned },\n\t\t\t\t{ name: 'clips/my-favorites', access: { requireCredential: true, kind: 'read:clip-favorite' }, handle: reads.favorites },\n\t\t\t\t{ name: 'clips/notes', access: { kind: 'read:account' }, handle: reads.notes },\n\t\t\t\t{ name: 'notes/clips', access: {}, handle: reads.byNote },\n\t\t\t\t{ name: 'users/clips', access: {}, handle: reads.byUser },\n\t\t\t]).map(endpoint => ({\n\t\t\t\t...endpoint,\n\t\t\t\terrors: (error: unknown) => error instanceof ClipError ? { code: error.code, id: error.id, message: error.message } : undefined,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "76f9fe4a9c33ceb51b1c35ff9e85d40e9bfc5db60a7a68fcdd4af1bed22ca145",
+      "currentSha256": "687fe4e1866644a215ada8aac7ec9e551fc3beacb4edf50fafd4e72c58dd5b8e",
+      "patches": [
+        {
+          "offset": 337,
+          "previous": "",
+          "insert": "export { packNotePage } from './pack-note-page.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/clip-management.ts": {
+      "previousSha256": "5a068f57775f147a1905002a09f7bfb383e3e596befd16b53a3cfa7b8e0bea99",
+      "currentSha256": "94031d5a385981bb621ce831e841157ebc39dfda2ab9e649741392f9e151fa6b",
+      "patches": [
+        {
+          "offset": 200,
+          "previous": "",
+          "insert": "import { In } from 'typeorm';\n"
+        },
+        {
+          "offset": 434,
+          "previous": "import type { ClipPorts } from '../../modules/clip/public.js';\n",
+          "insert": "import type { ClipMaterial, ClipPorts, ClipRow } from '../../modules/clip/public.js';\n"
+        },
+        {
+          "offset": 603,
+          "previous": "export function createClipManagementStore(source: DataSource, media: DriveFileMediaOptions): Pick<ClipPorts, 'count' | 'find' | 'insert' | 'update' | 'delete' | 'load'> {\n",
+          "insert": "export function createClipManagementStore(source: DataSource, media: DriveFileMediaOptions) {\n"
+        },
+        {
+          "offset": 834,
+          "previous": "",
+          "insert": "\tconst memberships = manager.getRepository(MiClipNote);\n\tconst users = manager.getRepository(MiUser);\n\tconst rules = createHostRules(new URL(media.url).host);\n\n\tasync function loadOwners(owners: MiUser[], viewerId: string | null) {\n\t\tconst meta = await readMeta(manager);\n\t\tconst conditions = owners.flatMap(owner => owner.emojis.flatMap(value => {\n\t\t\tconst match = value.match(/^([-\\w]+)(?:@([\\w.-]+))?$/);\n\t\t\tif (!match) {\n\t\t\t\treturn [];\n\t\t\t}\n\t\t\tconst host = rules.emojiHost(match[2], owner.host);\n\t\t\treturn host === null ? [] : [{ host, name: match[1] }];\n\t\t}));\n\t\tconst emojis = conditions.length ? await manager.getRepository(MiEmoji).findBy(conditions) : [];\n\t\tconst emojiUrls = new Map(emojis.map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));\n\t\treturn readNoteAuthors(manager, owners.map(user => user.id), viewerId, meta, media, Date.now(), emojiUrls, true, owners);\n\t}\n\n"
+        },
+        {
+          "offset": 2134,
+          "previous": "\t\t\tconst meta = await readMeta(manager);\n\t\t\tconst owner = await manager.getRepository(MiUser).findOneByOrFail({ id: row.userId });\n\t\t\tconst rules = createHostRules(new URL(media.url).host);\n\t\t\tconst conditions = owner.emojis.flatMap(value => {\n\t\t\t\tconst match = value.match(/^([-\\w]+)(?:@([\\w.-]+))?$/);\n\t\t\t\tif (!match) {\n\t\t\t\t\treturn [];\n\t\t\t\t}\n\t\t\t\tconst host = rules.emojiHost(match[2], owner.host);\n\t\t\t\treturn host === null ? [] : [{ host, name: match[1] }];\n\t\t\t});\n\t\t\tconst emojis = conditions.length ? await manager.getRepository(MiEmoji).findBy(conditions) : [];\n\t\t\tconst emojiUrls = new Map(emojis.map(e => [`${e.name}@${e.host}`, e.publicUrl || e.originalUrl]));\n",
+          "insert": ""
+        },
+        {
+          "offset": 2203,
+          "previous": "\t\t\tconst authors = await readNoteAuthors(manager, [owner.id], null, meta, media, Date.now(), emojiUrls, true, [owner]);\n\t\t\tconst user = authors.get(owner.id)!.view;\n",
+          "insert": "\t\t\tconst authors = await loadOwners([await users.findOneByOrFail({ id: row.userId })], null);\n"
+        },
+        {
+          "offset": 2309,
+          "previous": "\t\t\t\tuser, favoritedCount: await favorites.countBy({ clipId: row.id }),\n",
+          "insert": "\t\t\t\tuser: authors.get(row.userId)!.view, favoritedCount: await favorites.countBy({ clipId: row.id }),\n"
+        },
+        {
+          "offset": 2526,
+          "previous": "\t\t\t\t...(viewerId === row.userId ? { notesCount: await manager.getRepository(MiClipNote).countBy({ clipId: row.id }) } : {}),\n",
+          "insert": "\t\t\t\t...(viewerId === row.userId ? { notesCount: await memberships.countBy({ clipId: row.id }) } : {}),\n"
+        },
+        {
+          "offset": 2640,
+          "previous": "",
+          "insert": "\t\tasync loadMany(rows: readonly ClipRow[], viewerId: string | null): Promise<ReadonlyMap<string, ClipMaterial>> {\n\t\t\tconst ids = rows.map(row => row.id);\n\t\t\tconst ownedIds = rows.filter(row => row.userId === viewerId).map(row => row.id);\n\t\t\tconst owners = await loadOwners(await users.findBy({ id: In(rows.map(row => row.userId)) }), viewerId);\n\t\t\tconst favoriteCounts = new Map((await favorites.createQueryBuilder('favorite')\n\t\t\t\t.select('favorite.clipId', 'clipId').addSelect('COUNT(*)', 'count')\n\t\t\t\t.where({ clipId: In(ids) }).groupBy('favorite.clipId')\n\t\t\t\t.getRawMany<{ clipId: string; count: string }>()).map(row => [row.clipId, Number(row.count)]));\n\t\t\tconst favorited = new Set(viewerId === null ? [] : (await favorites.findBy({ clipId: In(ids), userId: viewerId })).map(row => row.clipId));\n\t\t\tconst noteCounts = new Map(ownedIds.length === 0 ? [] : (await memberships.createQueryBuilder('membership')\n\t\t\t\t.select('membership.clipId', 'clipId').addSelect('COUNT(*)', 'count')\n\t\t\t\t.where({ clipId: In(ownedIds) }).groupBy('membership.clipId')\n\t\t\t\t.getRawMany<{ clipId: string; count: string }>()).map(row => [row.clipId, Number(row.count)]));\n\t\t\treturn new Map(rows.map(row => [row.id, {\n\t\t\t\tuser: owners.get(row.userId)!.view,\n\t\t\t\tfavoritedCount: favoriteCounts.get(row.id) ?? 0,\n\t\t\t\t...(viewerId === null ? {} : { isFavorited: favorited.has(row.id) }),\n\t\t\t\t...(viewerId === row.userId ? { notesCount: noteCounts.get(row.id) ?? 0 } : {}),\n\t\t\t}]));\n\t\t},\n\t} satisfies Pick<ClipPorts, 'count' | 'find' | 'insert' | 'update' | 'delete' | 'load'> & {\n\t\tloadMany(rows: readonly ClipRow[], viewerId: string | null): Promise<ReadonlyMap<string, ClipMaterial>>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-query-filters.ts": {
+      "previousSha256": "cd6bb24cf43fdfda99445f8c679b3fd5082f93119c07e5a84cac0c6bf8e0fcb0",
+      "currentSha256": "910a78a15c706b4f05b77bfd0fd011e3d409ccab2eba8691e10a2f918b344474",
+      "patches": [
+        {
+          "offset": 345,
+          "previous": "export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager: EntityManager, blockedHosts: readonly string[], viewerId: string | null): void {\n",
+          "insert": "export function applyBaseNoteFilters(query: SelectQueryBuilder<MiNote>, manager: EntityManager, blockedHosts: readonly string[], viewerId: string | null, { excludeSuspended = true }: { excludeSuspended?: boolean } = {}): void {\n"
+        },
+        {
+          "offset": 954,
+          "previous": "\tquery.andWhere('author.isSuspended = FALSE');\n\tfor (const user of ['replyAuthor', 'renoteAuthor']) {\n\t\tquery.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));\n",
+          "insert": "\tif (excludeSuspended) {\n\t\tquery.andWhere('author.isSuspended = FALSE');\n\t\tfor (const user of ['replyAuthor', 'renoteAuthor']) {\n\t\t\tquery.andWhere(new Brackets(qb => qb.where(`${user}.id IS NULL`).orWhere(`${user}.isSuspended = FALSE`)));\n\t\t}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "25570673f8c6ecfca6f205a006d3bb778777f0b82c596dde64d66d98c56c5e34",
+      "currentSha256": "df7da11c61d337e6ff22d81c3f2b6b9888f5cf06640861167cae5f8604bbb253",
+      "patches": [
+        {
+          "offset": 2260,
+          "previous": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/email-address/available', '/api/admin/send-email', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n",
+          "insert": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/clips/list', '/api/clips/my-favorites', '/api/clips/notes', '/api/notes/clips', '/api/users/clips', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/email-address/available', '/api/admin/send-email', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n"
+        },
+        {
+          "offset": 9112,
+          "previous": "\t\t'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',\n",
+          "insert": "\t\t'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'clips/list', 'clips/my-favorites', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',\n"
+        }
+      ]
+    }
+  }
+}

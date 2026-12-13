@@ -6,6 +6,7 @@ export { createShowNote, NoteReadError } from './show-note.js';
 export { createListNotes } from './list-notes.js';
 export type { NotesListInput, NotesListReader } from './list-notes.js';
 export { readNotePlan } from './read-plan.js';
+export { packNotePage } from './pack-note-page.js';
 export { renderNote, renderNoteOrNull, renderPinnedNotes, populateEmojis } from './render-note.js';
 export { isVisibleForViewer, hiddenByTime } from './visibility.js';
 export { mergeReactions, normalizeReaction } from './reactions.js';
