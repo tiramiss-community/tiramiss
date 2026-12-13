@@ -7239,9 +7239,10 @@
         "docs/superpowers/compatibility/user-search/source-probe.mjs",
         "docs/superpowers/compatibility/user-search/observations.json",
         "docs/superpowers/compatibility/user-search/README.md",
-        "docs/superpowers/compatibility/user-search/evidence.json"
+        "docs/superpowers/compatibility/user-search/evidence.json",
+        "docs/superpowers/compatibility/user-search/credential-evidence.json"
       ],
-      "evidenceRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+      "evidenceRevision": "ed7f8cc67f80b408d005050bc0111fc5fc262a19",
       "note": "#499: NFKC・User.tags・local/remote・5日を基準とする活動絞り込み・6種の整列・凍結済み対象の除外を固定本家と実HTTP/PGで比較。本人詳細 #338 が残る。"
     },
     "api:users/search": {
@@ -7257,10 +7258,11 @@
         "docs/superpowers/compatibility/user-search/observations.json",
         "docs/superpowers/compatibility/user-search/README.md",
         "docs/superpowers/compatibility/user-search/evidence.json",
-        "docs/superpowers/compatibility/user-search/role-gate-evidence.json"
+        "docs/superpowers/compatibility/user-search/role-gate-evidence.json",
+        "docs/superpowers/compatibility/user-search/credential-evidence.json"
       ],
-      "evidenceRevision": "a6ff0a5ca85b8334b4770a9373f3b021fa1e3ee7",
-      "note": "#499: trim・名前/自己紹介・username・ミュート・offset/limitと重複、canSearchUsers・匿名500を固定本家と実HTTP/PGで比較。非root管理者もポリシー評価失敗で500を返し、rootは評価を省く。新実装は予期しないエラーを共通のINTERNAL_ERRORに変換する。本人詳細 #338 が残る。"
+      "evidenceRevision": "ed7f8cc67f80b408d005050bc0111fc5fc262a19",
+      "note": "#499: trim・名前/自己紹介・username・ミュート・offset/limitと重複、canSearchUsersを固定本家と実HTTP/PGで比較。匿名はユーザー承認により共通の401 CREDENTIAL_REQUIREDを返す（固定本家は500）。非root管理者もポリシー評価失敗で500を返し、rootは評価を省く。新実装は予期しないエラーを共通のINTERNAL_ERRORに変換する。本人詳細 #338 が残る。"
     },
     "api:users/search-by-username-and-host": {
       "status": "partial",
@@ -7274,9 +7276,10 @@
         "docs/superpowers/compatibility/user-search/source-probe.mjs",
         "docs/superpowers/compatibility/user-search/observations.json",
         "docs/superpowers/compatibility/user-search/README.md",
-        "docs/superpowers/compatibility/user-search/evidence.json"
+        "docs/superpowers/compatibility/user-search/evidence.json",
+        "docs/superpowers/compatibility/user-search/credential-evidence.json"
       ],
-      "evidenceRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+      "evidenceRevision": "ed7f8cc67f80b408d005050bc0111fc5fc262a19",
       "note": "#499: 前方一致・フォローと活動時刻の候補順位、packMany固定本家の再取得順、detailを実HTTP/PGで比較。本人詳細 #338 が残る。"
     },
     "api:hashtags/list": {
