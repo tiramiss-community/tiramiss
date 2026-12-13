@@ -1,0 +1,242 @@
+{
+  "baseline": "af5cedf86c5a8c80c58d83bc3eab89b4ca1c3bfe",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "previousSha256": "32ace4eb029fe2b8eed5ae6571b8c4e60f14253a3e75799f30dc6b9121254b50",
+      "currentSha256": "a5749bbba2c98eed79d1dbdceb4b89dbdc1843acd105520c6acf917147b32462",
+      "patches": [
+        {
+          "offset": 80736,
+          "previous": "投稿 note/reply/renote/mention を通常 queue と worker に接続。hook 管理6 API と follow/unfollow/followed/reaction 等は #197 に残る。\n",
+          "insert": "投稿4種の通常配送、利用者フックの設定5 API、利用者のテスト送信を接続した。テストは7種を配送し、reactionは所有確認後に終了する。業務入口からの7種の発火比較は #445 が追跡する。\n"
+        },
+        {
+          "offset": 81262,
+          "previous": "- 本家・実装・検証の範囲: [投稿 webhook 比較](../user-webhook/README.md)。\n",
+          "insert": "- 本家・実装・検証の範囲: [利用者 webhook 比較](../user-webhook/README.md)、[テスト送信](../user-webhook/test-delivery/README.md)。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "f5ae0749242d1e2b75d3e2ce304a4663994768276d91da0697c8b2bf9d368aa3",
+      "currentSha256": "176246d7883ec36c050e4446e4f0ebdff6d64a8a2ef36002772918950de3f4c2",
+      "patches": [
+        {
+          "offset": 509884,
+          "previous": "    {\"id\": \"responsibility:instance-moderation:31\", \"kind\": \"responsibility\", \"name\": \"Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード)\", \"source\": \"packages/backend/src/core/WebhookTestService.ts\", \"line\": 162, \"domain\": \"user-webhook\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:instance-moderation:31\", \"kind\": \"responsibility\", \"name\": \"Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード)\", \"source\": \"packages/backend/src/core/WebhookTestService.ts\", \"line\": 162, \"domain\": \"user-webhook\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\", \"packages/backend-next/src/composition/user-webhook-http.ts\", \"packages/backend-next/src/platform/job-queue/user-webhook.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\", \"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\", \"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\", \"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\", \"scripts/user-webhook-test-delivery-contract.test.mjs\"], \"evidenceRevision\": \"403df3596be0a03204dcce87166f93a478af1d6c\", \"note\": \"#444 は固定 WebhookTestService の17観測を通常HTTP・実PG/Redis・既存workerと外部HTTP fakeで照合。本人の7種のダミーを1試行で配送し、reactionは所有確認後にキューへ入れない。overrideの反映は承認済みのurl/secretに限定。\"},\n"
+        },
+        {
+          "offset": 988700,
+          "previous": "    {\"id\": \"service:WebhookTestService\", \"kind\": \"service\", \"name\": \"WebhookTestService\", \"source\": \"packages/backend/src/core/WebhookTestService.ts\", \"line\": 1, \"domain\": \"user-webhook\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"service:WebhookTestService\", \"kind\": \"service\", \"name\": \"WebhookTestService\", \"source\": \"packages/backend/src/core/WebhookTestService.ts\", \"line\": 1, \"domain\": \"user-webhook\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\", \"packages/backend-next/src/composition/user-webhook-http.ts\", \"packages/backend-next/src/modules/system-webhook/delivery.ts\", \"packages/backend-next/src/composition/system-webhook-admin-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\", \"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\", \"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\", \"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\", \"scripts/user-webhook-test-delivery-contract.test.mjs\", \"docs/superpowers/compatibility/system-webhook/delivery.md\"], \"evidenceRevision\": \"403df3596be0a03204dcce87166f93a478af1d6c\", \"note\": \"利用者7種のテスト配送とreaction非投入は#444、システム5種のテスト配送は#353で固定本家と比較。\"},\n"
+        },
+        {
+          "offset": 1095014,
+          "previous": "    {\"id\": \"user-webhook-event:reaction\", \"kind\": \"user-webhook-event\", \"name\": \"reaction\", \"source\": \"packages/backend/src/models/Webhook.ts\", \"line\": 1, \"domain\": \"user-webhook\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"user-webhook-event:reaction\", \"kind\": \"user-webhook-event\", \"name\": \"reaction\", \"source\": \"packages/backend/src/models/Webhook.ts\", \"line\": 1, \"domain\": \"user-webhook\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"implementation\": [\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\", \"packages/backend-next/src/modules/user-webhook/public.ts\"], \"verification\": [\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\", \"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\", \"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\", \"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\", \"scripts/user-webhook-test-delivery-contract.test.mjs\"], \"evidenceRevision\": \"403df3596be0a03204dcce87166f93a478af1d6c\", \"note\": \"#443の設定値と#444の所有確認後のテスト非投入を確認。固定本家にはreactionのテストpayloadがなく、業務からの発火有無の比較は#445。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "855c8554e3599dab3f592fb3a06a405f484e45bf9cf131e1dedaa74606c2146e",
+      "currentSha256": "6a4dce75f98a88d3f8a794e51469ae1841d6fd34c3896dcd34965a3d8ebf3ba9",
+      "patches": [
+        {
+          "offset": 336529,
+          "previous": "    {\"id\":\"api:i/webhooks/test\",\"name\":\"i/webhooks/test\",\"source\":\"packages/backend/src/server/api/endpoints/i/webhooks/test.ts\",\"line\":1,\"registryLine\":303,\"kind\":\"api\",\"domain\":\"user-webhook\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:i/webhooks/test\",\"name\":\"i/webhooks/test\",\"source\":\"packages/backend/src/server/api/endpoints/i/webhooks/test.ts\",\"line\":1,\"registryLine\":303,\"kind\":\"api\",\"domain\":\"user-webhook\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\",\"packages/backend-next/src/composition/user-webhook-http.ts\",\"packages/backend-next/src/platform/job-queue/user-webhook.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/platform/database/user-webhook-management.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\",\"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\",\"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\",\"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\",\"scripts/user-webhook-test-delivery-contract.test.mjs\"],\"evidenceRevision\":\"403df3596be0a03204dcce87166f93a478af1d6c\",\"note\":\"#444 は固定 WebhookTestService の17観測を通常HTTP・実PG/Redis・既存workerと外部HTTP fakeで照合。本人の7種のダミーを1試行で配送し、reactionは所有確認後にキューへ入れない。overrideの反映は承認済みのurl/secretに限定。\"},\n"
+        },
+        {
+          "offset": 1114820,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:instance-moderation:31\",\"kind\":\"responsibility\",\"name\":\"Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード)\",\"source\":\"packages/backend/src/core/WebhookTestService.ts\",\"line\":162,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:instance-moderation:31\",\"kind\":\"responsibility\",\"name\":\"Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード)\",\"source\":\"packages/backend/src/core/WebhookTestService.ts\",\"line\":162,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\",\"packages/backend-next/src/composition/user-webhook-http.ts\",\"packages/backend-next/src/platform/job-queue/user-webhook.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\",\"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\",\"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\",\"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\",\"scripts/user-webhook-test-delivery-contract.test.mjs\"],\"evidenceRevision\":\"403df3596be0a03204dcce87166f93a478af1d6c\",\"note\":\"#444 は固定 WebhookTestService の17観測を通常HTTP・実PG/Redis・既存workerと外部HTTP fakeで照合。本人の7種のダミーを1試行で配送し、reactionは所有確認後にキューへ入れない。overrideの反映は承認済みのurl/secretに限定。\"},\n"
+        },
+        {
+          "offset": 1606246,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:WebhookTestService\",\"kind\":\"service\",\"name\":\"WebhookTestService\",\"source\":\"packages/backend/src/core/WebhookTestService.ts\",\"line\":1,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"service:WebhookTestService\",\"kind\":\"service\",\"name\":\"WebhookTestService\",\"source\":\"packages/backend/src/core/WebhookTestService.ts\",\"line\":1,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\",\"packages/backend-next/src/composition/user-webhook-http.ts\",\"packages/backend-next/src/modules/system-webhook/delivery.ts\",\"packages/backend-next/src/composition/system-webhook-admin-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\",\"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\",\"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\",\"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\",\"scripts/user-webhook-test-delivery-contract.test.mjs\",\"docs/superpowers/compatibility/system-webhook/delivery.md\"],\"evidenceRevision\":\"403df3596be0a03204dcce87166f93a478af1d6c\",\"note\":\"利用者7種のテスト配送とreaction非投入は#444、システム5種のテスト配送は#353で固定本家と比較。\"},\n"
+        },
+        {
+          "offset": 1762854,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"user-webhook-event:reaction\",\"kind\":\"user-webhook-event\",\"name\":\"reaction\",\"source\":\"packages/backend/src/models/Webhook.ts\",\"line\":1,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"user-webhook-event:reaction\",\"kind\":\"user-webhook-event\",\"name\":\"reaction\",\"source\":\"packages/backend/src/models/Webhook.ts\",\"line\":1,\"domain\":\"user-webhook\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-webhook/test-delivery.ts\",\"packages/backend-next/src/modules/user-webhook/public.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\",\"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\",\"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\",\"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\",\"scripts/user-webhook-test-delivery-contract.test.mjs\"],\"evidenceRevision\":\"403df3596be0a03204dcce87166f93a478af1d6c\",\"note\":\"#443の設定値と#444の所有確認後のテスト非投入を確認。固定本家にはreactionのテストpayloadがなく、業務からの発火有無の比較は#445。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "a9e242fdece540ae266f7d477b241b130b8beb0ae36870604e50e87791406bd4",
+      "currentSha256": "87ce1494351cf8640d7a7c4d03fcfc473a70034de99e18c6c10712233658bf97",
+      "patches": [
+        {
+          "offset": 336608,
+          "previous": "| i/webhooks/test | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/webhooks/test.ts#L1)  | — |\n",
+          "insert": "| i/webhooks/test | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/i/webhooks/test.ts#L1)  | [test-delivery.ts](../../../../packages/backend-next/src/modules/user-webhook/test-delivery.ts) / [user-webhook-http.ts](../../../../packages/backend-next/src/composition/user-webhook-http.ts) / [user-webhook.ts](../../../../packages/backend-next/src/platform/job-queue/user-webhook.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-webhook-management.ts](../../../../packages/backend-next/src/platform/database/user-webhook-management.ts) / [user-webhook-test-delivery.test.ts](../../../../packages/backend-next/test/integration/user-webhook-test-delivery.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/README.md) / [user-webhook-test-delivery-contract.test.mjs](../../../../scripts/user-webhook-test-delivery-contract.test.mjs) / 証跡参照revision: `403df3596be0a03204dcce87166f93a478af1d6c` |\n"
+        },
+        {
+          "offset": 1136763,
+          "previous": "| Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード) | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/WebhookTestService.ts#L162)  | — |\n",
+          "insert": "| Webhookテスト送信(有効/イベント設定を無視、attempts=1、ダミーペイロード) | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/WebhookTestService.ts#L162)  | [test-delivery.ts](../../../../packages/backend-next/src/modules/user-webhook/test-delivery.ts) / [user-webhook-http.ts](../../../../packages/backend-next/src/composition/user-webhook-http.ts) / [user-webhook.ts](../../../../packages/backend-next/src/platform/job-queue/user-webhook.ts) / [user-webhook-test-delivery.test.ts](../../../../packages/backend-next/test/integration/user-webhook-test-delivery.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/README.md) / [user-webhook-test-delivery-contract.test.mjs](../../../../scripts/user-webhook-test-delivery-contract.test.mjs) / 証跡参照revision: `403df3596be0a03204dcce87166f93a478af1d6c` |\n"
+        },
+        {
+          "offset": 1648125,
+          "previous": "| WebhookTestService | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/WebhookTestService.ts#L1)  | — |\n",
+          "insert": "| WebhookTestService | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/WebhookTestService.ts#L1)  | [test-delivery.ts](../../../../packages/backend-next/src/modules/user-webhook/test-delivery.ts) / [user-webhook-http.ts](../../../../packages/backend-next/src/composition/user-webhook-http.ts) / [delivery.ts](../../../../packages/backend-next/src/modules/system-webhook/delivery.ts) / [system-webhook-admin-http.ts](../../../../packages/backend-next/src/composition/system-webhook-admin-http.ts) / [user-webhook-test-delivery.test.ts](../../../../packages/backend-next/test/integration/user-webhook-test-delivery.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/README.md) / [user-webhook-test-delivery-contract.test.mjs](../../../../scripts/user-webhook-test-delivery-contract.test.mjs) / [delivery.md](../../../../docs/superpowers/compatibility/system-webhook/delivery.md) / 証跡参照revision: `403df3596be0a03204dcce87166f93a478af1d6c` |\n"
+        },
+        {
+          "offset": 1804347,
+          "previous": "| reaction | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Webhook.ts#L1)  | — |\n",
+          "insert": "| reaction | [user webhook設定・全イベント配送](README.md#domain-user-webhook) / [#197](https://github.com/tiramiss-community/tiramiss/issues/197) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Webhook.ts#L1)  | [test-delivery.ts](../../../../packages/backend-next/src/modules/user-webhook/test-delivery.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-webhook/public.ts) / [user-webhook-test-delivery.test.ts](../../../../packages/backend-next/test/integration/user-webhook-test-delivery.test.ts) / [source-probe.mjs](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs) / [observations.json](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/observations.json) / [README.md](../../../../docs/superpowers/compatibility/user-webhook/test-delivery/README.md) / [user-webhook-test-delivery-contract.test.mjs](../../../../scripts/user-webhook-test-delivery-contract.test.mjs) / 証跡参照revision: `403df3596be0a03204dcce87166f93a478af1d6c` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "faa2f6544cbbecdc0af9a6b7098fba16340574c0c972ec0cbe6dad161a04d4b4",
+      "currentSha256": "32ad79b3003b7a0b11b24fc0ce7c5d4b541baadf63118e1866d4a7bc3b2d25d0",
+      "patches": [
+        {
+          "offset": 704465,
+          "previous": "",
+          "insert": "    \"api:i/webhooks/test\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/user-webhook/test-delivery.ts\",\n        \"packages/backend-next/src/composition/user-webhook-http.ts\",\n        \"packages/backend-next/src/platform/job-queue/user-webhook.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/platform/database/user-webhook-management.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-webhook-test-delivery.test.ts\",\n        \"docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs\",\n        \"docs/superpowers/compatibility/user-webhook/test-delivery/observations.json\",\n        \"docs/superpowers/compatibility/user-webhook/test-delivery/README.md\",\n        \"scripts/user-webhook-test-delivery-contract.test.mjs\"\n      ],\n      \"evidenceRevision\": \"403df3596be0a03204dcce87166f93a478af1d6c\",\n      \"note\": \"#444 は固定 WebhookTestService の17観測を通常HTTP・実PG/Redis・既存workerと外部HTTP fakeで照合。本人の7種のダミーを1試行で配送し、reactionは所有確認後にキューへ入れない。overrideの反映は承認済みのurl/secretに限定。\"\n    },\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/user-webhook/README.md": {
+      "previousSha256": "623e30670d072ee0b73677506ab8a9a619f0289bcc3888e4839f45b9ba0a50e1",
+      "currentSha256": "c5da963b6209629346261cc30f6eb7a6b56b23ebf38033f0ec114ea3c4ceb3a5",
+      "patches": [
+        {
+          "offset": 6475,
+          "previous": "[#443 利用者設定 CRUD](management/README.md) は通常 HTTP と保存・設定通知を接続した。#444 はテスト送信、#445 は follow 業務など実入口からの発火比較を担当する。固定本家側の観測範囲はメソッド比較で、実依存の送信検証は新バックエンドで行った。\n",
+          "insert": "[#443 利用者設定 CRUD](management/README.md) は通常 HTTP と保存・設定通知を接続した。[#444 テスト送信](test-delivery/README.md) は本人フックの7種テスト配送と reaction 非投入を確認した。#445 は follow 業務など実入口からの発火比較を担当する。固定本家側の観測範囲はメソッド比較で、実依存の送信検証は新バックエンドで行った。\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/user-webhook-http.ts": {
+      "previousSha256": "823340c22f8b4e109023ec82e9041e9cce7fed8af738f9f02a0ef2ea8b0570d9",
+      "currentSha256": "5b2b7b570e33a058e048aa052c8b835c548877b6132f02fc3e58a363977bdb0d",
+      "patches": [
+        {
+          "offset": 350,
+          "previous": "",
+          "insert": "import { createUserWebhookTest } from '../modules/user-webhook/test-delivery.js';\n"
+        },
+        {
+          "offset": 698,
+          "previous": "",
+          "insert": "import { createApiRateLimiter } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 825,
+          "previous": "",
+          "insert": "import type { ApiEndpoint } from '../http/api-endpoint.js';\nimport type { ApiRateLimitInfo } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 1075,
+          "previous": "export function createUserWebhookHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'publishInternalEvent'>, config: Pick<RuntimeConfig, 'id'>) {\n",
+          "insert": "class UserWebhookRateExceeded extends Error {\n\tconstructor(readonly info: ApiRateLimitInfo) {\n\t\tsuper('Rate limit exceeded. Please try again later.');\n\t}\n}\n\nexport function createUserWebhookHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis' | 'publishInternalEvent' | 'enqueueUserWebhookTest'>, config: Pick<RuntimeConfig, 'id'>) {\n"
+        },
+        {
+          "offset": 2537,
+          "previous": "",
+          "insert": "\tconst consume = createApiRateLimiter(resources.redis);\n\tconst testDelivery = createUserWebhookTest({\n\t\tfind: store.find,\n\t\tclock: Date.now,\n\t\tasync readActor(userId) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\t\tconst roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());\n\t\t\tconst { rateLimitFactor } = evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity });\n\t\t\tconst exceeded = await consume({ key: 'i/webhooks/test', duration: 900000, max: 60 }, userId, rateLimitFactor);\n\t\t\tif (exceeded) {\n\t\t\t\tthrow new UserWebhookRateExceeded(exceeded);\n\t\t\t}\n\t\t\treturn { isSuspended: facts.user.isSuspended, isModerator: false, isAdministrator: false };\n\t\t},\n\t\tstartDelivery(target, event) {\n\t\t\tconst work = resources.enqueueUserWebhookTest(target, event, 1).catch(() => {\n\t\t\t\ttry {\n\t\t\t\t\tresources.logger.error('user-webhook.test-enqueue-failed', { webhookId: target.id, type: event.type });\n\t\t\t\t} catch { /* Diagnostics run independently of the response. */ }\n\t\t\t});\n\t\t\tpending.add(work);\n\t\t\tvoid work.then(() => pending.delete(work));\n\t\t},\n\t});\n\n"
+        },
+        {
+          "offset": 3844,
+          "previous": "\t\t\tendpoints: (['create', 'delete', 'list', 'show', 'update'] as const).map(operation => ({\n",
+          "insert": "\t\t\tendpoints: [...(['create', 'delete', 'list', 'show', 'update'] as const).map<ApiEndpoint>(operation => ({\n"
+        },
+        {
+          "offset": 4325,
+          "previous": "\t\t\t})),\n",
+          "insert": "\t\t\t})), {\n\t\t\t\tname: 'i/webhooks/test',\n\t\t\t\taccess: { requireCredential: true, secure: true, kind: 'read:account' },\n\t\t\t\thandle: testDelivery,\n\t\t\t\terrors(error) {\n\t\t\t\t\tif (error instanceof UserWebhookError) {\n\t\t\t\t\t\treturn { code: error.code, id: error.id, message: error.message };\n\t\t\t\t\t}\n\t\t\t\t\tif (error instanceof UserWebhookRateExceeded) {\n\t\t\t\t\t\treturn { code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef', message: error.message, status: 429, info: error.info };\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t}],\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-webhook/public.ts": {
+      "previousSha256": "0a076aa491a72bd0cbd823241793df5134c42c94b0de95fc0aaaeb4e831a3a73",
+      "currentSha256": "d33a9a4fa3591f93159feb48bec85344e67d860457015fb7c722e130310f56f5",
+      "patches": [
+        {
+          "offset": 322,
+          "previous": "const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;\n",
+          "insert": "export const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;\n\nexport const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;\nexport const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;\n\nexport type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];\nexport type UserWebhookEvent =\n\t| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };\n\nexport interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "74ba8023a4ab8fabcd7a30eb2021f76d0a9e3982b6d089333e8d9504baefbeef",
+      "currentSha256": "bb5475846401853042e15ef5c6018d468f8113b4f03f939dae22b4f7c2f81049",
+      "patches": [
+        {
+          "offset": 29536,
+          "previous": "",
+          "insert": "\t\t\tenqueueUserWebhookTest: jobs.enqueueWebhook,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "51c293ceb488667c6d4e4008e231ed98d2b1aafb233a5fda900713fd523b353a",
+      "currentSha256": "31e378e8d21b234dbcc47370b961af6828ac5263f0e7e265ed8cadb58b34a60c",
+      "patches": [
+        {
+          "offset": 3826,
+          "previous": "\tenqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;\n",
+          "insert": "\tenqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent, attempts?: number): Promise<void>;\n"
+        },
+        {
+          "offset": 9203,
+          "previous": "\t\tasync enqueueWebhook(hook, event) {\n",
+          "insert": "\t\tasync enqueueWebhook(hook, event, attempts) {\n"
+        },
+        {
+          "offset": 9274,
+          "previous": "\t\t\tconst { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID());\n",
+          "insert": "\t\t\tconst { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID(), attempts);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/user-webhook.ts": {
+      "previousSha256": "1d68c8c39ab14c8101223557d1df4738511ac121685d93dca3ea73bea1c07cc7",
+      "currentSha256": "e29b12a1e46fc96666d9e0aa48aae00f9f01f48f0263a5f4a6d893f757b0bd1a",
+      "patches": [
+        {
+          "offset": 481,
+          "previous": "",
+          "insert": "import type { UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';\n\nexport { NOTE_WEBHOOK_EVENTS, FOLLOW_WEBHOOK_EVENTS } from '../../modules/user-webhook/public.js';\nexport type { NoteWebhookEvent, UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';\n"
+        },
+        {
+          "offset": 852,
+          "previous": "export const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;\nexport const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;\n\nexport type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];\nexport type UserWebhookEvent =\n\t| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };\nexport interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }\n",
+          "insert": ""
+        },
+        {
+          "offset": 1012,
+          "previous": "export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string) {\n",
+          "insert": "export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string, attempts = 4) {\n"
+        },
+        {
+          "offset": 1326,
+          "previous": "\t\topts: { attempts: 4, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },\n",
+          "insert": "\t\topts: { attempts, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "8e72c3b673eb937ae015784a75901e44317a0bc7041c69902524f9d5cb1bc46a",
+      "currentSha256": "500896d1c7c5622a208e8ff5a1963658d49c9f94d4a6896c7fd5aa4284f7db67",
+      "patches": [
+        {
+          "offset": 1990,
+          "previous": "\t\t'/api/i/pin', '/api/i/unpin', '/api/i/webhooks/create', '/api/i/webhooks/delete', '/api/i/webhooks/list', '/api/i/webhooks/show', '/api/i/webhooks/update',\n",
+          "insert": "\t\t'/api/i/pin', '/api/i/unpin', '/api/i/webhooks/create', '/api/i/webhooks/delete', '/api/i/webhooks/list', '/api/i/webhooks/show', '/api/i/webhooks/update', '/api/i/webhooks/test',\n"
+        },
+        {
+          "offset": 10024,
+          "previous": "",
+          "insert": "\tconst webhookTest = await app.request('/api/i/webhooks/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });\n\texpect(webhookTest.status).toBe(400);\n\texpect(await webhookTest.json()).toHaveProperty('error.code', 'ACCESS_DENIED');\n"
+        }
+      ]
+    }
+  }
+}

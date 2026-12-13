@@ -8,26 +8,22 @@ import { OutboundStatusError } from '../../application/outbound-http.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { OutboundSend } from '../../application/outbound-http.js';
 import type { Logger } from '../logger.js';
+import type { UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';
+
+export { NOTE_WEBHOOK_EVENTS, FOLLOW_WEBHOOK_EVENTS } from '../../modules/user-webhook/public.js';
+export type { NoteWebhookEvent, UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';
 
 export const USER_WEBHOOK_DELIVER = 'userWebhookDeliver';
-export const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;
-export const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;
-
-export type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];
-export type UserWebhookEvent =
-	| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }
-	| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };
-export interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }
 export type StoredUserWebhookJob = UserWebhookEvent & {
 	webhookId: string; userId: string; to: string; secret: string; createdAt: number; eventId: string;
 };
 
-export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string) {
+export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string, attempts = 4) {
 	const data: StoredUserWebhookJob = { ...event, webhookId: hook.id, userId: hook.userId, to: hook.url, secret: hook.secret, createdAt, eventId };
 	return {
 		name: hook.id,
 		data,
-		opts: { attempts: 4, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },
+		opts: { attempts, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },
 	};
 }
 

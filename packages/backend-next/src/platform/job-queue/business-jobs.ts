@@ -61,7 +61,7 @@ export interface BusinessJobProducers {
 	deliverMany(batch: DeliverBatch): Promise<void>;
 	deliverOne(input: DeliverOne): Promise<void>;
 	enqueueSystemWebhook(hook: SystemWebhookTarget, event: SystemWebhookEvent, attempts?: number): Promise<void>;
-	enqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;
+	enqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent, attempts?: number): Promise<void>;
 }
 
 export function createBusinessJobDefinitions(config: BusinessJobConfig): BusinessJobDefinitions {
@@ -156,9 +156,9 @@ export function createBusinessJobProducers(owner: OwnedBusinessJobRuntime, defin
 			const { name, data, opts } = systemWebhookJob(hook, event, Date.now(), randomUUID(), attempts);
 			await owner.runtime.enqueue(definitions.systemWebhook, data, { ...opts, jobName: name });
 		},
-		async enqueueWebhook(hook, event) {
+		async enqueueWebhook(hook, event, attempts) {
 			owner.assertOpen();
-			const { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID());
+			const { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID(), attempts);
 			await owner.runtime.enqueue(definitions.userWebhook, data, { ...opts, jobName: name });
 		},
 	};

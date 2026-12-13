@@ -7,7 +7,17 @@ import { compileInput, requireCredential } from '../access/public.js';
 import type { TransactionRunner } from '../../application/transaction.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 
-const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;
+export const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;
+
+export const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;
+export const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;
+
+export type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];
+export type UserWebhookEvent =
+	| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }
+	| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };
+
+export interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }
 
 interface Settings {
 	name: string;

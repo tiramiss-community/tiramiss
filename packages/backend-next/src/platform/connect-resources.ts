@@ -571,6 +571,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			avatarDecorations, systemWebhooks,
 			enqueueSystemWebhook: createSystemWebhookDelivery({ readActive: systemWebhooks.readActive, enqueue: jobs.enqueueSystemWebhook }),
 			enqueueSystemWebhookTest: jobs.enqueueSystemWebhook,
+			enqueueUserWebhookTest: jobs.enqueueWebhook,
 			publishInternalEvent: async (type: string, body: object): Promise<void> => {
 				await rolePublisher.publish(new URL(config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
 			},

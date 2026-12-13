@@ -10121,6 +10121,25 @@
       "evidenceRevision": "22848f1d6e180b1577c19b8494d225a6a15d6f23",
       "note": "#443 の利用者設定5 APIは固定本家のendpoint/入力検証/insertOneを実PGで実行した28ケースと、通常HTTP・実PG・Redisの応答/保存/通知を照合。本人/スコープ/実効上限、保存拒否時の通知抑止、8設定値、設定変更による配送対象と既存snapshotを検証。テスト送信 #444、7種の全業務入口比較 #445 は後続。"
     },
+    "api:i/webhooks/test": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/user-webhook/test-delivery.ts",
+        "packages/backend-next/src/composition/user-webhook-http.ts",
+        "packages/backend-next/src/platform/job-queue/user-webhook.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/user-webhook-management.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-webhook-test-delivery.test.ts",
+        "docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs",
+        "docs/superpowers/compatibility/user-webhook/test-delivery/observations.json",
+        "docs/superpowers/compatibility/user-webhook/test-delivery/README.md",
+        "scripts/user-webhook-test-delivery-contract.test.mjs"
+      ],
+      "evidenceRevision": "403df3596be0a03204dcce87166f93a478af1d6c",
+      "note": "#444 は固定 WebhookTestService の17観測を通常HTTP・実PG/Redis・既存workerと外部HTTP fakeで照合。本人の7種のダミーを1試行で配送し、reactionは所有確認後にキューへ入れない。overrideの反映は承認済みのurl/secretに限定。"
+    },
     "api:i/webhooks/update": {
       "status": "verified",
       "implementation": [

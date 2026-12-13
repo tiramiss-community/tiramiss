@@ -1,0 +1,26 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "now": "2026-01-01T01:02:03.000Z",
+  "eventId": "01234567-89ab-4cde-8fab-0123456789ab",
+  "server": "http://example.test",
+  "hook": {"id":"hook123","userId":"alice","url":"http://sink.invalid/base","secret":"saved-secret","active":false,"on":["reaction"]},
+  "cases": [
+    {"id":"note","input":{"webhookId":"hook123","type":"note"},"deliveryStatus":204},
+    {"id":"reply","input":{"webhookId":"hook123","type":"reply","override":{"url":"http://sink.invalid/reply"}},"deliveryStatus":204},
+    {"id":"renote","input":{"webhookId":"hook123","type":"renote","override":{"secret":""}},"deliveryStatus":204},
+    {"id":"mention","input":{"webhookId":"hook123","type":"mention","override":{"url":"http://sink.invalid/mention","secret":"mention-secret"}},"deliveryStatus":204},
+    {"id":"follow","input":{"webhookId":"hook123","type":"follow"},"deliveryStatus":204},
+    {"id":"unfollow","input":{"webhookId":"hook123","type":"unfollow","override":{"url":"http://sink.invalid/retry"}},"deliveryStatus":429},
+    {"id":"followed","input":{"webhookId":"hook123","type":"followed","override":{"url":"http://sink.invalid/failure"}},"deliveryStatus":400},
+    {"id":"reaction","input":{"webhookId":"hook123","type":"reaction","override":{"url":"http://sink.invalid/ignored"}}},
+    {"id":"foreign","actor":"bob","input":{"webhookId":"hook123","type":"note"}},
+    {"id":"foreign-reaction","actor":"bob","input":{"webhookId":"hook123","type":"reaction"}},
+    {"id":"unknown","input":{"webhookId":"absent","type":"note"}},
+    {"id":"invalid-id","input":{"webhookId":"invalid-id","type":"note"}},
+    {"id":"missing-event","input":{"webhookId":"hook123"}},
+    {"id":"invalid-event","input":{"webhookId":"hook123","type":"like"}},
+    {"id":"invalid-override","input":{"webhookId":"hook123","type":"note","override":null}},
+    {"id":"invalid-url","input":{"webhookId":"hook123","type":"note","override":{"url":5}}},
+    {"id":"invalid-secret","input":{"webhookId":"hook123","type":"note","override":{"secret":null}}}
+  ]
+}
