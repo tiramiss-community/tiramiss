@@ -171,7 +171,7 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		expect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);
 	}
 	expect(source.getMetadata('MiNoteDraft').tableName).toBe('note_draft');
-	expect(source.entityMetadatas).toHaveLength(69);
+	expect(source.entityMetadatas).toHaveLength(70);
 	const systemWebhook = source.getMetadata(MiSystemWebhook);
 	expect(systemWebhook.tableName).toBe('system_webhook');
 	expect(systemWebhook.columns.find(column => column.propertyName === 'on')).toMatchObject({ isArray: true, length: '128' });
@@ -188,6 +188,9 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(source.getMetadata('MiChannelFollowing').relations.find(value => value.propertyName === 'followee')?.inverseEntityMetadata.tableName).toBe('channel');
 	expect(source.getMetadata('MiBlocking').tableName).toBe('blocking');
 	expect(source.getMetadata('MiUserProfile').tableName).toBe('user_profile');
+	const securityKey = source.getMetadata('MiUserSecurityKey');
+	expect(securityKey.tableName).toBe('user_security_key');
+	expect(securityKey.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');
 	expect(source.getMetadata('MiSystemAccount').tableName).toBe('system_account');
 	expect(source.getMetadata('MiUserKeypair').tableName).toBe('user_keypair');
 	expect(source.getMetadata('MiUserPublickey').tableName).toBe('user_publickey');

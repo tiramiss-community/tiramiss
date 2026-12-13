@@ -418,6 +418,7 @@
 	"src/models/UserNotePining.ts",
 	"src/models/UserProfile.ts",
 	"src/models/UserPublickey.ts",
+	"src/models/UserSecurityKey.ts",
 	"src/models/Webhook.ts",
 	"src/models/util/id.ts",
 	"src/types.ts"

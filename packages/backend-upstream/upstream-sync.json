@@ -46,6 +46,7 @@
 		"src/models/FollowRequest.ts",
 		"src/models/UserNotePining.ts",
 		"src/models/UserMemo.ts",
+		"src/models/UserSecurityKey.ts",
 		"src/models/UserIp.ts",
 		"src/models/PageLike.ts",
 		"src/models/Announcement.ts",

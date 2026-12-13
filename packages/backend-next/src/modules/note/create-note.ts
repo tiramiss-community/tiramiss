@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { normalizeAccount, punyHost, classifyRemoteUser } from '../federation/public.js';
+import { normalizeAccount, classifyRemoteUser, createRemotePerson } from '../federation/public.js';
 import { NoteCreateError } from './create-contract.js';
 import { parseNoteInput } from './create-input.js';
 import { extractNoteContents } from './extract-contents.js';
@@ -259,36 +259,7 @@ export function createCreateNote(dependencies: {
 			}
 			return local;
 		}
-		const plan = await ports.acquireActor(uri, null, dependencies.currentTime, dependencies.newId);
-		let created: ResolvedUser;
-		let hashtagUser = plan.hashtagUser;
-		try {
-			created = await ports.actorTransactions.run(scope => ports.insertActor(scope, plan));
-		} catch (error) {
-			if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
-				const canonical = await ports.readByUri(plan.uri);
-				if (canonical) {
-					created = canonical;
-					hashtagUser = canonical;
-				} else {
-					throw error;
-				}
-			} else {
-				throw error;
-			}
-		}
-		ports.startActorInstanceRegistration(punyHost(uri));
-		ports.updateUsersChart(created, true);
-		ports.startUserHashtags(hashtagUser, plan.user.tags);
-		// A present image can suppress both updates under upstream media policy.
-		if (plan.bothImagesAbsent) {
-			try {
-				await ports.clearActorImages(created.id);
-			} catch (error) {
-				ports.reportActorImageFailure(created.id, error);
-			}
-		}
-		return created;
+		return createRemotePerson(ports, uri, dependencies.currentTime, dependencies.newId);
 	}
 
 	async function resolveMentions(author: NoteCreateAuthor, mentions: MentionToken[]): Promise<string[]> {

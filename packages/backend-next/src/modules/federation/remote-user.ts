@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { toPuny } from './host.js';
+import { punyHost, toPuny } from './host.js';
 import type { StartUserHashtags } from './user-hashtags.js';
 import type { TransactionRunner } from '../../application/transaction.js';
 import type { RemoteActorCreateScope, RemoteActorPlan } from './remote-actor.js';
@@ -73,4 +73,38 @@ export function selectWebfingerSelf(finger: {
 		throw new Error('self link not found');
 	}
 	return self.href;
+}
+
+/** Acquire and register a previously unresolved actor through the shared transaction. */
+export async function createRemotePerson(ports: RemoteUserPorts, uri: string, clock: () => number, newId: (now: number) => string): Promise<ResolvedUser> {
+	const plan = await ports.acquireActor(uri, null, clock, newId);
+	let created: ResolvedUser;
+	let hashtagUser = plan.hashtagUser;
+	try {
+		created = await ports.actorTransactions.run(scope => ports.insertActor(scope, plan));
+	} catch (error) {
+		if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+			const canonical = await ports.readByUri(plan.uri);
+			if (canonical) {
+				created = canonical;
+				hashtagUser = canonical;
+			} else {
+				throw error;
+			}
+		} else {
+			throw error;
+		}
+	}
+	ports.startActorInstanceRegistration(punyHost(uri));
+	ports.updateUsersChart(created, true);
+	ports.startUserHashtags(hashtagUser, plan.user.tags);
+	// A present image can suppress both updates under upstream media policy.
+	if (plan.bothImagesAbsent) {
+		try {
+			await ports.clearActorImages(created.id);
+		} catch (error) {
+			ports.reportActorImageFailure(created.id, error);
+		}
+	}
+	return created;
 }
