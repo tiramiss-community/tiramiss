@@ -26,6 +26,7 @@ import { createSystemWebhookAdminHttp } from './system-webhook-admin-http.js';
 import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.js';
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
+import { createUserSearchHttp } from './user-search-http.js';
 import { createAnnouncementsHttp } from './announcements-http.js';
 import { createPublicStatusHttp } from './public-status-http.js';
 import { createPublicEmojisHttp } from './public-emojis-http.js';
@@ -105,6 +106,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const adminEmojis = createAdminEmojisHttp(resources, config);
 	const moderationLogs = createModerationLogsHttp(resources, config);
+	const userSearch = createUserSearchHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
 		app.use('*', accessLog.middleware);
@@ -126,6 +128,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
+		.route('/', userSearch.app)
 		.route('/', userPins.app)
 		.route('/', userWebhooks.app)
 		.route('/', chatRooms.app)
@@ -205,6 +208,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		registerHttpAppWork(app, idle);
 	}
 	registerHttpAppWork(app, drafts.idle);
+	registerHttpAppWork(app, userSearch.idle);
 	registerNoteRoutes(app, resources, note);
 	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));

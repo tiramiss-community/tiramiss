@@ -1,0 +1,33 @@
+# 利用者検索とタグ利用者一覧 #499
+
+親 [#186](https://github.com/tiramiss-community/tiramiss/issues/186) の `users/search`、`users/search-by-username-and-host`、`hashtags/users` を通常 HTTP へ接続する。候補は既存 PostgreSQL の User・UserProfile・Following・Muting から読み、`UserLite` と #297 の `UserDetailed` 共通材料を再利用する。
+
+## 固定本家で観測した契約
+
+| 入口 | 選定・整列 | 入口ごとの除外 |
+| --- | --- | --- |
+| `users/search` | trim 後の表示名部分一致、単独 `@` 付きなら username 前方一致、ローカル username 形式なら username 部分一致。名前の結果が `limit` 未満の場合だけ、自己紹介を別ページとして連結する。両ページとも最終活動時刻の降順、NULL は最後。 | 凍結済み対象、30 日以上更新されていない対象、閲覧者のミュート行が残る対象を除外する。最終活動時刻 NULL は含む。名前は User.host、自己紹介は UserProfile.userHost で origin を判定する。ログイン済み閲覧者の `canSearchUsers` を検査し、root と管理者は通過する。 |
+| `users/search-by-username-and-host` | username と host は大文字小文字を区別しない前方一致。trim はなく、設定の hostname と `.` はローカルを指す。既定は `limit: 10`、`detail: true`。候補内は usernameLower 昇順。ログイン済みでは follow 済み active → follow 済み inactive → 未 follow active → 未 follow inactive、匿名では active → inactive の順に候補枠を割り当てる。 | 凍結済み対象を除外する。ログイン済みでは NULL 時刻を持つ follow 済み対象は inactive、NULL 時刻を持つ未 follow 対象は除外。匿名では NULL 時刻も active。ミュートによる候補除外はこの入口では行わない。 |
+| `hashtags/users` | NFKC と小文字化したタグで User.tags を照合する。既定は `origin: local` と `state: all`。ID・フォロワー数・最終活動時刻の 3 列に `+` 降順、`-` 昇順を選べる。 | 凍結済み対象を除外する。`state: alive` は 5 日より新しい最終活動時刻を持つ対象に限る。User.host で origin を判定する。常に `UserDetailed` を返す。 |
+
+名前と自己紹介では同じ offset と limit を独立して使う。固定本家と同じく、両方に一致した利用者 ID は重複し、応答の総件数は limit を超え得る。補完検索の応答は候補選定後の `findBy` 順であり、HTTP 応答の順位順は保証されない。タグのページの同順位に追加の順序は設けない。負の offset は PostgreSQL の `2201X` となり、HTTP 500 で返る。タグの入力ガードは固定本家から引き継ぎ、SQL には引き続き値をバインドする。
+
+固定本家は匿名の `users/search` を role policy 判定まで進め、`null.id` の参照で HTTP 500 とエラーメッセージを返す。調査時点の互換挙動としてその応答を再現した。補完検索・タグ一覧は匿名でも利用できる。全入口で検索候補の凍結済み対象は除外する。任意資格の入口のため、凍結済みの閲覧者そのものには資格必須入口の凍結エラーを適用しない。
+
+## 比較の再実行
+
+[コーパス](corpus.json) は3入口の入力、User/Profile と関係の fixture を固定する。[source probe](source-probe.mjs) は固定 SHA `8e07cf085adf7009583d234a208e30436f020e26` からメソッド、endpoint callback、Ajv schema、共通 gate の前半とエラー送信を抽出し、実 TypeORM と専用 PostgreSQL で実行する。候補 ID の順序、重複、選んだ pack schema、エラーを [観測結果](observations.json) に保存する。source 比較で Role 読取・認証の結果と最終 pack の描画にはテスト用の実装を渡す。Nest 全体の listening HTTP 測定は範囲外である。
+
+新実装の実 HTTP 比較では同入力の ID 順と選んだ pack schema を照合し、実トークン・実 role 割当で資格と role policy を検査する。本人と他者の description、他者に対する閲覧者の follow 表示、Bearer と本文の優先順、保存行の不変も確認する。比較入力のハッシュ、実測結果、共有ファイルの履歴は [検証記録](evidence.json) と [共有入力の差分](predecessor.json) を参照する。
+
+```sh
+export BACKEND_NEXT_TEST_DB_PORT=24991 BACKEND_NEXT_TEST_REDIS_PORT=24992
+docker compose -p b751search -f packages/backend-next/compose.test.yml up -d --wait postgres redis
+pnpm --filter backend-next... build
+node docs/superpowers/compatibility/user-search/source-probe.mjs --check
+pnpm --filter backend-next test test/unit/composition/http-app.test.ts
+pnpm --filter backend-next test:integration test/integration/user-search.test.ts test/integration/user-detail.test.ts test/integration/hashtag-catalog.test.ts
+docker compose -p b751search -f packages/backend-next/compose.test.yml down
+```
+
+本人の詳細表示で #297 の共通項目を返す。MeDetailed の本人専用フィールド全体は #338 の担当に残る。検索候補の作成や連合先アカウントの発見を新たに行う処理はなく、既存表示 reader の動作を引き継ぐ。hashtag trend #496 と親 #186 全体の進捗は個別に追跡する。

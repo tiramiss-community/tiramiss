@@ -1,0 +1,72 @@
+{
+  "issue": 499,
+  "baseRevision": "9377caf09d1275c72c78436d8dac3e546a721566",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "environment": {
+    "node": "26.4.0",
+    "pnpm": "12.9.1",
+    "postgresql": "18.6",
+    "redis": "8.10.2",
+    "compose": "b751search",
+    "postgresPort": 24991,
+    "redisPort": 24992
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/http-app.ts": "d2de80151a4363d1505eb60363b15e0da00f103364d4ed8faae7163df4edc414",
+    "packages/backend-next/src/composition/user-search-http.ts": "77ccdf72cdc8b9af3d2fe63084c872f91a43494dd91c1d9190e913162f601f83",
+    "packages/backend-next/src/http/api-endpoint.ts": "6eebb5155d58e4f8a83a28141a85d6b9f22d32ceead0085f9e1c6c61fedc52e3",
+    "packages/backend-next/src/modules/search/users.ts": "a02536996e84f16789fc847f45b8522fd95f07022888b9b0902bbd40311626ff",
+    "packages/backend-next/src/platform/database/user-search.ts": "b7056061b17bd6784abfaaa7cbf46ab0ca06d02385934d3c0287d257ef05ce66",
+    "packages/backend-next/test/integration/user-search.test.ts": "4ef81a4de02e69dd205afc8895dc59e43ddf536fa6af832f7f2cec6060366a03",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "9147a69047df5a0288be956c4c05b87ee369733798b38de0cc7dd80e2ab5ef7d",
+    "docs/superpowers/compatibility/user-search/corpus.json": "2dec1d280671117a598097325d6dff810f26ed6667143bbc2e5a00d8a9febed8",
+    "docs/superpowers/compatibility/user-search/fixtures.mjs": "fbadbfeecfff7cc1ddc1a456b2f5ef1ef9e9e5c2e32da3300a7c3dc3ee4a0ef6",
+    "docs/superpowers/compatibility/user-search/fixtures.d.mts": "53f403b1bcdb508d6949429dd000ab666b70671ba5a6285ea9bd45eef80d0ce7",
+    "docs/superpowers/compatibility/user-search/source-probe.mjs": "d1b2dd234f1b230b2123e08da3373996e4c3ac3c18ac06d68d8428bcc5d93644",
+    "docs/superpowers/compatibility/user-search/observations.json": "45994791ad042e925418b2610b51ea68f25aaccbbd705926e8695293d59d975a",
+    "docs/superpowers/compatibility/user-search/predecessor.json": "e1a127a53d117a6a946ab8a273ebb9a728eb2418119e660483782946064d0519",
+    "scripts/compatibility-inputs/user-search.json": "79f3dd02240ba540ffec488cc2a38d7b8221a34872cd66fa99f4c33928d2f24f"
+  },
+  "runs": [
+    {
+      "name": "upstream-sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "exitCode": 0,
+      "logSha256": "2d7bb16b710671d4c0f14a14848435b5d8713fbe8fb834516aa9065677f0e6bb"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "exitCode": 0,
+      "logSha256": "badb926d13b20eb7fdcc519de439a4828ec67af0b480bce0cd31c9f345108f76"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "exitCode": 0,
+      "logSha256": "dad1f6b7fdb3713b11586f331be9df847ea782601f3e9bea9735cb28f6dc54e5"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/hashtag-catalog.test.ts",
+      "exitCode": 0,
+      "logSha256": "657920621a5ea0f004a77ad142186b50872fe181ea864ae1262f0f1002e7354c",
+      "passed": 35
+    },
+    {
+      "name": "http-pg-redis",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-search.test.ts test/integration/user-detail.test.ts test/integration/hashtag-catalog.test.ts",
+      "exitCode": 0,
+      "logSha256": "68d1783a6f7886f84d6712794156fdaa0cb89e69efd34e561dcc5e651de96e5b",
+      "passed": 137,
+      "userSearchPassed": 64
+    },
+    {
+      "name": "pinned-source-pg",
+      "command": "node docs/superpowers/compatibility/user-search/source-probe.mjs --check",
+      "exitCode": 0,
+      "logSha256": "0283faf7893eb82514b56d29cfcf8c4d6531fb947c76e6c7cfcc8fddc739f755",
+      "passed": 60
+    }
+  ]
+}
