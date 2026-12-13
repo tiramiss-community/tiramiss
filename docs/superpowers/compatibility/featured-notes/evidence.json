@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "implementationRevision": "f046b6d73ea18743b2d63571aba05d414f1e8186",
+  "implementationRevision": "122d09698fa405702961bb121ccfaa408f517a09",
   "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
   "runs": {
     "typecheck": "PASS",
@@ -17,15 +17,15 @@
   "inputs": {
     "packages/backend-next/src/composition/featured-notes-http.ts": "58aa2f3558c1f8e37d560b5649e7cecebdfa9b3fd850eb476c63d08b52c1a7b9",
     "packages/backend-next/src/composition/note-routes.ts": "e9b6c42bddac91128c5b966aad1ea5b93db5ddb85234247c8d4f60c53ee2fbb2",
-    "packages/backend-next/src/http/featured-notes-api.ts": "c11ca95ec09fd96996f66fdb14b860ceef0688369bb403965f7a4db6c45772c6",
-    "packages/backend-next/src/modules/note/featured-notes.ts": "6f199b62fa949ffba9fbbd95ba457bb6842c2a0661d004bc7897f001dfd012a9",
+    "packages/backend-next/src/http/featured-notes-api.ts": "ed1217370e48dcd792adb7808173d4fec2bd162e46117fc7ee82a3847ec95b97",
+    "packages/backend-next/src/modules/note/featured-notes.ts": "27c1b87001d3a0d947b06d000d4b584c4ad713910c29778244df330ddf0bd09f",
     "packages/backend-next/src/modules/note/pack-many-reactions.ts": "3f5aa1236b8517bab2d23a210933da57fff0d4de2fe6653bcc95793fba6f2070",
     "packages/backend-next/src/modules/note/pack-note-page.ts": "9d626a8136c1c776feb19596b15070dd4be6627c0f610c4654a90a90e719ae94",
-    "packages/backend-next/src/modules/note/public.ts": "8b210636e939ea9e0230ee852cf48a1f713fa6238c9bbcbb9a2d73df964f5bcb",
-    "packages/backend-next/src/platform/database/featured-notes.ts": "3f7939dc31d914311aad600c13ededf2c8429679485730e452241903d63d69a8",
+    "packages/backend-next/src/modules/note/public.ts": "e92f3d0e4d0f4f489d0a344f045c7f4728da27e5fe570dacc5605c72b5503dd5",
+    "packages/backend-next/src/platform/database/featured-notes.ts": "28bb5ab350122179ae1ed1bf1d578bb92cc9d2445098fd50fb553d8dbeed87e1",
     "packages/backend-next/src/platform/database/joined-note-page.ts": "7e84aaacd96dd467376364f6ec52a6d9706ab04b1499236935c1ddd849228d0d",
     "packages/backend-next/src/platform/database/note-query-filters.ts": "cd6bb24cf43fdfda99445f8c679b3fd5082f93119c07e5a84cac0c6bf8e0fcb0",
-    "packages/backend-next/src/platform/featured-ranking.ts": "a11dbc2921d1d27025c22d61e6a391c117d777bc75bf9d7a80b862d39ebfa5fe",
+    "packages/backend-next/src/platform/featured-ranking.ts": "2dbbd8443cc532d8772d6121e7c267f83efb007e8d4ce3f699fcdeb04fef8af6",
     "packages/backend-next/test/fixtures/featured-notes/FeaturedService.ts.txt": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d",
     "packages/backend-next/test/fixtures/featured-notes/featured.ts.txt": "f985bbbf9df6934e6ca9f7e326e156578baaa3a177944d886c7fba11c8ae864e",
     "packages/backend-next/test/fixtures/featured-notes/manifest.json": "d113acc380563a6a82eb4d7500a7565ea339db979fd8e28c896562795ac28267",
