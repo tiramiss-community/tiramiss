@@ -27,6 +27,9 @@ test('featured note source fixtures match the pinned Misskey commit', () => {
 		assert.equal(sha(read(fixtureRoot + fixture)), sha256, source);
 		assert.equal(sha(execFileSync('git', ['show', `${manifest.upstreamCommit}:${source}`], { cwd: root })), sha256, source);
 	}
+	for (const [path, expected] of Object.entries(evidence.sourceChecks)) {
+		assert.equal(sha(execFileSync('git', ['show', `${evidence.upstreamCommit}:${path}`], { cwd: root })), expected, path);
+	}
 });
 
 test('featured note comparison inputs and ledger preserve their recorded scope', () => {

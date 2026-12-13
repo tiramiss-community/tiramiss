@@ -25360,7 +25360,7 @@
       "issueNumber": 494,
       "stateObserved": "OPEN",
       "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-      "implementationBaseline": "8b47b0154421b222fb28a4d8056c4e99f051d8b6",
+      "implementationBaseline": "f046b6d73ea18743b2d63571aba05d414f1e8186",
       "application": "現在の選定では、この実装・比較結果を元の棚卸しに重ねる。",
       "readiness": "ready",
       "readiness_reason": "#483で導入した投稿候補の基礎条件を利用し、notes/featured と global/channel/user の読取りを実装・比較した。ユーザー別 HTTP と channel timeline は #506。",

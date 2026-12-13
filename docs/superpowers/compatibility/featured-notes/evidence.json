@@ -1,6 +1,6 @@
 {
   "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
-  "implementationRevision": "8b47b0154421b222fb28a4d8056c4e99f051d8b6",
+  "implementationRevision": "f046b6d73ea18743b2d63571aba05d414f1e8186",
   "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
   "runs": {
     "typecheck": "PASS",
@@ -31,10 +31,15 @@
     "packages/backend-next/test/fixtures/featured-notes/manifest.json": "d113acc380563a6a82eb4d7500a7565ea339db979fd8e28c896562795ac28267",
     "packages/backend-next/test/fixtures/public-timelines/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
     "packages/backend-next/test/fixtures/public-timelines/is-user-related.ts.txt": "710d017de9ad4a73ee2b47641414558ba79cb0ff58d67c2a245db3717321cb98",
-    "packages/backend-next/test/helpers/featured-notes-source.ts": "afe23f2647989b48391173dd1f1cf238311cfab26703eb2d3f367bbe835e137d",
-    "packages/backend-next/test/integration/featured-notes.test.ts": "ec0f39058024d1f7eb6d5d48d6866d008f507e5a8d7ad0d3040d52988b86392c",
+    "packages/backend-next/test/helpers/featured-notes-source.ts": "99175a8f5a4d3e75d7bc0004584365f3bb7582a83a5ab41fd326573423bc94e0",
+    "packages/backend-next/test/integration/featured-notes.test.ts": "cf486037eb26f62db279a99126a38bb2a1ed13ebba8fa303f5d6253e7434a20b",
     "packages/backend-next/test/integration/note-featured.test.ts": "629c00505dce6c7ccf0afa9e1d562067cb67e30537561113c12aaa5526253b7b",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "a56aef11ee8f9f65d6c335d02519e49faaec9978311e610d3b76e20aa7b64d98",
     "packages/backend-next/test/unit/note/featured.test.ts": "25d97652a6e5d96c28d4a2ba372179bcc794839940068b53ef70a6ab3bf1a784"
+  },
+  "sourceChecks": {
+    "packages/backend/src/core/CacheService.ts": "60a490a1233f8459b1a074953aab19ec0c7d30740127a7f7f893eab8a95f7e49",
+    "packages/backend/src/misc/cache.ts": "99ea27bbf1287bbc6b2fc08fb7ce083395f30cdca7d6f5d9aca6048d5d9ef95c",
+    "packages/backend/src/server/api/AuthenticateService.ts": "0c60e4f91e7bd0efd877a0ecce0a9dde88615c3003033354716f3665724a389f"
   }
 }
