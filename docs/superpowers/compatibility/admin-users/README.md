@@ -36,3 +36,4 @@ node scripts/backend-contract-inventory.mjs --check
 - PASS: 同期差分なし、同期テスト 5 件、依存順 build・型検査、設定・Role 単体 273 件。
 - PASS: PostgreSQL 18 / Redis 8 と通常の listening HTTP で 105 件。内訳は管理ユーザー 47 件、既存の migration/schema 6 件と、共通ユーザー詳細・監査ログの近傍回帰 52 件。
 - PASS: 変更ファイルの lint、SPDX、locale safety。
+- PASS: 実 PostgreSQL / Redis の既存 Role HTTP 60 件。
