@@ -37,13 +37,19 @@ const memberships = () => resources.dataSource.getRepository(MiChatRoomMembershi
 const invitations = () => resources.dataSource.getRepository(MiChatRoomInvitation);
 const messages = () => resources.dataSource.getRepository(MiChatMessage);
 const audit = () => resources.dataSource.getRepository(MiModerationLog);
+const auditFailures: unknown[] = [];
 const unread = (userId: string, roomId: string) => `newRoomChatMessageExists:${userId}:${roomId}`;
 const inbox = (userId: string) => `newChatMessagesExists:${userId}`;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
 	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('chat-rooms'));
+	resources = await connectResources(database.config, createTestLogger('chat-rooms', line => {
+		const entry = JSON.parse(line);
+		if (entry.event === 'chat.room-delete-audit-failed') {
+			auditFailures.push(entry);
+		}
+	}));
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({
 		id, username: id, usernameLower: id, token, movedToUri: id === 'moved' ? 'https://example.org/users/moved' : null,
 		isSuspended: id === 'suspended',
@@ -258,13 +264,15 @@ test('show uses viewer membership, mute and even ignored invitations, and distin
 
 test('moderator delete cascades related rows, clears only member and owner unread state, and records the snapshot', async () => {
 	const roomId = ids.newId(time);
+	const ownerId = 'roomowner';
+	await resources.dataSource.getRepository(MiUser).insert({ id: ownerId, username: 'room_author', usernameLower: 'room_author' });
 
 	async function seed() {
-		await rooms().insert({ id: roomId, ownerId: 'owner', name: 'Moderated room', description: 'description', isArchived: true });
+		await rooms().insert({ id: roomId, ownerId, name: 'Moderated room', description: 'description', isArchived: true });
 		await invitations().insert({ id: 'deleteinvite', roomId, userId: 'invitee' });
 		await memberships().insert({ id: 'deletemember', roomId, userId: 'member', isMuted: true });
-		await messages().insert({ id: 'deletemessage', toRoomId: roomId, fromUserId: 'owner', text: 'room message' });
-		for (const userId of ['member', 'owner', 'invitee']) {
+		await messages().insert({ id: 'deletemessage', toRoomId: roomId, fromUserId: ownerId, text: 'room message' });
+		for (const userId of ['member', ownerId, 'invitee']) {
 			await resources.redis.set(unread(userId, roomId), '1');
 			await resources.redis.sadd(inbox(userId), `room:${roomId}`, 'room:other');
 		}
@@ -276,7 +284,7 @@ test('moderator delete cascades related rows, clears only member and owner unrea
 			members: await memberships().countBy({ roomId }),
 			invites: await invitations().countBy({ roomId }),
 			messages: await messages().countBy({ toRoomId: roomId }),
-			unread: await Promise.all(['member', 'owner', 'invitee'].map(async userId => ({
+			unread: await Promise.all(['member', ownerId, 'invitee'].map(async userId => ({
 				flag: await resources.redis.get(unread(userId, roomId)), rooms: (await resources.redis.smembers(inbox(userId))).sort(),
 			}))),
 		};
@@ -435,11 +443,15 @@ test('a rejected database deletion leaves the room and members, while audit fail
 		CREATE TRIGGER reject_chat_room_audit BEFORE INSERT ON moderation_log
 		FOR EACH ROW EXECUTE FUNCTION reject_chat_room_change();
 	`);
+	const failureCount = auditFailures.length;
 	try {
 		expect((await call('delete', { roomId: auditFailureRoom }, tokens.mod)).status).toBe(204);
 		await drainHttpAppWork(app);
 		expect(await rooms().existsBy({ id: auditFailureRoom })).toBe(false);
 		expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before + 1);
+		expect(auditFailures.slice(failureCount)).toMatchObject([{
+			event: 'chat.room-delete-audit-failed', level: 'error', error: { code: 'P0001' },
+		}]);
 	} finally {
 		await ds.query('DROP TRIGGER reject_chat_room_audit ON moderation_log');
 		await ds.query('DROP FUNCTION reject_chat_room_change()');

@@ -97,7 +97,7 @@ for (const [index, [operation, input, selected, scenario]] of cases.entries()) {
 				if (scenario === 'owner-lookup-failure') {
 					throw new Error('owner unavailable');
 				}
-				return 'alice';
+				return 'gallery_author';
 			};
 			const ownedFiles = async (ids: string[], userId: string) => ids.filter(id => id === 'file' && userId === 'alice');
 			const files = (ids: string[]) => ids.filter(id => id === 'file').map(id => ({ id }));

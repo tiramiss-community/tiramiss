@@ -22,11 +22,20 @@ let server: Server;
 let url: string;
 const tokens = { alice: 'alicetoken123456', bob: 'bobtoken12345678', moderator: 'moderatortoken12' };
 const posts = () => resources.dataSource.getRepository(MiGalleryPost);
+const auditFailures: unknown[] = [];
 beforeAll(async () => {
 	database = await createTestDatabase();
 	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('gallery'));
-	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
+	resources = await connectResources(database.config, createTestLogger('gallery', line => {
+		const entry = JSON.parse(line);
+		if (entry.event === 'gallery.audit-failed') {
+			auditFailures.push(entry);
+		}
+	}));
+	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => {
+		const username = id === 'alice' ? 'gallery_author' : id;
+		return { id, username, usernameLower: username, token };
+	}));
 	await resources.dataSource.getRepository(MiRole).insert({ id: 'modrole', name: 'moderator', description: '', updatedAt: new Date(), lastUsedAt: new Date(), isModerator: true });
 	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: 'modassign', userId: 'moderator', roleId: 'modrole' });
 	await resources.dataSource.getRepository(MiAccessToken).insert([
@@ -157,7 +166,7 @@ test('delete errors and moderator audit snapshot, like cascade, owner has no aud
 	expect(await likes.count()).toBe(0);
 	expect((await audits.find()).map(({ userId, type, info }) => ({ userId, type, info }))).toStrictEqual([{
 		userId: 'moderator', type: 'deleteGalleryPost',
-		info: { postId: 'post', postUserId: 'alice', postUserUsername: 'alice', post: JSON.parse(JSON.stringify(post)) },
+		info: { postId: 'post', postUserId: 'alice', postUserUsername: 'gallery_author', post: JSON.parse(JSON.stringify(post)) },
 	}]);
 	for (const owner of ['alice', 'moderator'] as const) {
 		await reset();
@@ -238,12 +247,16 @@ test('delete failure retains post/likes; audit failure retains committed deletio
 	}
 	await resources.dataSource.query('CREATE FUNCTION reject_gallery_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION \'audit unavailable\'; END $$');
 	await resources.dataSource.query('CREATE TRIGGER reject_gallery_audit BEFORE INSERT ON moderation_log FOR EACH ROW EXECUTE FUNCTION reject_gallery_audit()');
+	const failureCount = auditFailures.length;
 	try {
 		expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(204);
 		await drainHttpAppWork(app);
 		expect(await posts().count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
+		expect(auditFailures.slice(failureCount)).toMatchObject([{
+			event: 'gallery.audit-failed', level: 'error', error: { code: 'P0001' },
+		}]);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_gallery_audit ON moderation_log');
 		await resources.dataSource.query('DROP FUNCTION reject_gallery_audit()');

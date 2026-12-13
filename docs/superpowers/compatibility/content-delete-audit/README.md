@@ -11,7 +11,7 @@
 | `gallery/posts/delete` | 本人の削除は発行なし。モデレーターが他人の投稿を削除したときは `deleteGalleryPost` を1行記録。`postId`・`postUserId`・`postUserUsername`・削除前の `post` の全保存列を比較。保存済みの添付 ID の順序と欠損した参照も含む | `NO_SUCH_POST`／`ACCESS_DENIED` |
 | `pages/delete` | 本人の削除は発行なし。モデレーターが他人のページを削除したときは `deletePage` を1行記録。`pageId`・`pageUserId`・`pageUserUsername`・ロック取得時の `page` 全体を比較 | `NO_SUCH_PAGE`／`ACCESS_DENIED` |
 
-保存された各行の `userId` は削除を実行したアカウント。拒否はいずれも HTTP 400 で監査行が生じず、保存済みの削除対象が維持されることを各削除テストで確認した。元のルーム所有者、投稿者、Page 作者の情報は実行者とは独立して検査する。
+保存された各行の `userId` は削除を実行したアカウント。拒否はいずれも HTTP 400 で監査行が生じず、保存済みの削除対象が維持されることを各削除テストで確認した。保存された所有者の ID とユーザー名は4操作とも別の値を使い、実行者と区別して検査する。ルームは固定本家の実 PG と同じ所有者を使い、Gallery は固定 callback の作者照会にも同じユーザー名を渡した。Play と Page は既存の固定観測を再実行し、別値のケースは新実装の通常 HTTP と実 PG で個別に検査した。
 
 ## PostgreSQL 障害時の状態
 
@@ -19,7 +19,7 @@
 | --- | --- |
 | 削除文の拒否（4操作） | 500。対象行、関連行または Page の参照件数を保持し、監査行は増えない。ルームでは削除前に実行した Redis の未読消去が反映される。固定本家のルーム削除にも同じトリガーを適用して照合した |
 | 作者の削除後照会の失敗（Play・Gallery） | 500。コンテンツの削除は確定済みで監査なし。Gallery では Like の削除も確認した。Play は固定本家の `delete-fail-owner`、Gallery は固定 callback の owner lookup 障害と照合した |
-| 非待機の監査 INSERT の拒否（ルーム・Play・Gallery） | 204。削除は確定し、失敗した監査行は保存されない。新実装は失敗を記録し、開始済み処理を HTTP の終了処理で待つ |
+| 非待機の監査 INSERT の拒否（ルーム・Play・Gallery） | 204。削除は確定し、失敗した監査行は保存されない。新実装の診断は、HTTP 終了処理と共通の `drainHttpAppWork` を呼んだ後に確認した。ルームと Gallery はイベント名と PostgreSQL エラーコード `P0001`、Play はイベント名を検査した |
 | Page の参照件数更新または監査 INSERT の拒否 | 500。Page・件数・監査は同じトランザクションでロールバックする。固定本家は監査の別接続を待たず、件数失敗時には監査だけ残り得る。監査のみ失敗した場合は本家では Page の削除と件数更新が確定する。[#340 の比較と UF-002](../page-write/README.md#固定本家との差) |
 
 固定本家のルームは削除後にもモデレーター資格を照会する。資格が処理中に変わるケースは #429 の比較範囲外で、今回も静的なロールで検証した。Redis パイプラインのコマンド単位の失敗時は、新実装では削除前に HTTP 500 となる既存の動作を確認した。[#429 の既知境界](../chat-rooms/README.md)
@@ -50,6 +50,6 @@ node scripts/check-shipping.mjs
 docker compose -p b745-550 -f packages/backend-next/compose.test.yml down
 ```
 
-通常 HTTP・PG・Redis の4ファイル99件（ルーム12、Play 38、Gallery 13、Page 36）、Gallery 固定 callback の17件、Play 固定 source の37ケースが成功した。ルーム8個と Gallery 6個の fixture は固定 Git オブジェクトのバイト列およびそれぞれの manifest SHA256 と照合した。Page の実行は固定 source から観測を再生成して既存 JSON と照合した。
+通常 HTTP・PG・Redis の4ファイル101件（ルーム12、Play 39、Gallery 13、Page 37）、Gallery 固定 callback の17件、Play 固定 source の37ケースが成功した。ルーム8個と Gallery 6個の fixture は固定 Git オブジェクトのバイト列およびそれぞれの manifest SHA256 と照合した。Page の実行は固定 source から観測を再生成して既存 JSON と照合した。
 
 #194 の残る監査ログは各子 Issue が所有する。ユーザー向けの挙動変更はない。
