@@ -362,14 +362,33 @@ test('separately valid roots still pack when their combined graph exceeds the No
 	await db.getRepository(MiUser).insert({ id: owner, username: 'many-pins', usernameLower: 'many-pins' });
 	await db.getRepository(MiUserProfile).insert({ userId: owner });
 	await db.getRepository(MiNote).insert(notes);
-	await db.getRepository(MiNote).update(notes[0].id, { reactions: { '👍': 1 }, reactionAndUserPairCache: [`${follower}/👍`] });
 	await db.getRepository(MiNote).update(notes[255].id, { renoteId: notes[0].id, renoteUserId: owner });
 	const pins = db.getRepository(MiUserNotePining);
 	const rows = notes.map((note, index) => ({ id: id(150 + index), userId: owner, noteId: note.id }));
 	await pins.insert(rows.slice(0, 256));
 	await expect(reader.readOne(owner, follower, now)).resolves.toMatchObject({ pinnedNoteIds: rows.slice(0, 256).reverse().map(pin => pin.noteId) });
 	await pins.insert(rows[256]);
-	const result = await reader.readOne(owner, follower, now);
-	expect(result.pinnedNoteIds).toEqual(rows.reverse().map(pin => pin.noteId));
-	expect(result.pinnedNotes.find(note => note.id === notes[255].id)?.renote).toMatchObject({ id: notes[0].id, myReaction: '👍' });
+	const reaction = ':party@remote.test:';
+	const deltasKey = `reactionsBufferDeltas:${notes[0].id}`;
+	const pairsKey = `reactionsBufferPairs:${notes[0].id}`;
+	await db.getRepository(MiMeta).update({ id: 'singleton' }, { enableReactionsBuffering: true });
+	try {
+		await resources.reactionsRedis.hset(deltasKey, reaction, 1);
+		await resources.reactionsRedis.zadd(pairsKey, 1, `${follower}/${reaction}`);
+		const result = await reader.readOne(owner, follower, now);
+		expect(result.pinnedNoteIds).toEqual(rows.reverse().map(pin => pin.noteId));
+		const direct = result.pinnedNotes.find(note => note.id === notes[0].id);
+		const quoted = result.pinnedNotes.find(note => note.id === notes[255].id)?.renote;
+		const expected = {
+			id: notes[0].id,
+			myReaction: reaction,
+			reactions: { [reaction]: 1 },
+			reactionEmojis: { 'party@remote.test': 'https://remote.test/party.png' },
+		};
+		expect(direct).toMatchObject(expected);
+		expect(quoted).toMatchObject(expected);
+	} finally {
+		await resources.reactionsRedis.del(deltasKey, pairsKey);
+		await db.getRepository(MiMeta).update({ id: 'singleton' }, { enableReactionsBuffering: false });
+	}
 });

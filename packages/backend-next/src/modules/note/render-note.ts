@@ -37,6 +37,7 @@ export function renderPinnedNotes(
 		const pending = materials.buffered.get(id);
 		return pending ? [[id, pending] as const] : [];
 	})));
+	const emojiUrls = new Map(batches.flatMap(({ materials }) => [...materials.emojiUrls]));
 	const reactionHints = new Map<string, string>();
 	for (const { ids, materials } of batches) {
 		for (const id of ids) {
@@ -59,7 +60,7 @@ export function renderPinnedNotes(
 		}
 	}
 	return batches.flatMap(({ ids, materials }) => {
-		const pinnedMaterials = { ...materials, buffered };
+		const pinnedMaterials = { ...materials, buffered, emojiUrls };
 		return ids.flatMap(id => materials.notes.has(id) ? [{ id, view: renderNote(id, pinnedMaterials, viewerId, now, true, { reactionHints }) }] : []);
 	});
 }
