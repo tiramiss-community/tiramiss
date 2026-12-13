@@ -15,20 +15,20 @@ import { createAdminUsersSource } from '../helpers/admin-users-source.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { Server } from 'node:http';
-import type { AdminUsersEndpoint } from '../helpers/admin-users-source.js';
+import type { MiAdminUsersEndpoint } from '../helpers/admin-users-source.js';
 
 const paths = {
 	'find-by-email': 'admin/accounts/find-by-email',
 	'get-user-ips': 'admin/get-user-ips',
 	'show-user': 'admin/show-user',
 	'show-users': 'admin/show-users',
-} satisfies Record<AdminUsersEndpoint, string>;
+} satisfies Record<MiAdminUsersEndpoint, string>;
 const scopes = {
 	'find-by-email': 'read:admin:account',
 	'get-user-ips': 'read:admin:user-ips',
 	'show-user': 'read:admin:show-user',
 	'show-users': 'read:admin:show-user',
-} satisfies Record<AdminUsersEndpoint, string>;
+} satisfies Record<MiAdminUsersEndpoint, string>;
 const clock = Date.now();
 const email = 'Reader+Mixed@example.test';
 const access: Record<string, { token: string; actorId: string | null; permissions?: string[] }> = {};
@@ -132,7 +132,7 @@ beforeAll(async () => {
 
 	for (const [index, name] of Object.keys(paths).entries()) {
 		const token = `access-admin-users-${name}`;
-		const scope = scopes[name as AdminUsersEndpoint];
+		const scope = scopes[name as MiAdminUsersEndpoint];
 		const actorId = name.startsWith('show-') ? actors.moderator.id : actors.administrator.id;
 		access[name] = { token, actorId, permissions: [scope] };
 		await db.getRepository(MiAccessToken).insert({ id: id(300 + index), userId: actorId, token, hash: `hash-${token}`, permission: [scope] });
@@ -153,7 +153,7 @@ afterAll(async () => {
 	await database?.close();
 });
 
-function post(name: AdminUsersEndpoint, input: object, token: string) {
+function post(name: MiAdminUsersEndpoint, input: object, token: string) {
 	return fetch(`${url}/${paths[name]}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -171,7 +171,7 @@ const selfOnlyFields = [
 	'achievements', 'loggedInDays', 'policies',
 ];
 
-async function compare(name: AdminUsersEndpoint, input: object, viewer = 'root') {
+async function compare(name: MiAdminUsersEndpoint, input: object, viewer = 'root') {
 	const { actorId, token, permissions } = access[viewer];
 	const expected = await compareSource(name, input, actorId, permissions);
 	const response = await post(name, input, token);
@@ -194,7 +194,7 @@ async function compare(name: AdminUsersEndpoint, input: object, viewer = 'root')
 	return body;
 }
 
-test.each(Object.keys(paths) as AdminUsersEndpoint[])('%s authenticates real native and delegated tokens before schema validation', async name => {
+test.each(Object.keys(paths) as MiAdminUsersEndpoint[])('%s authenticates real native and delegated tokens before schema validation', async name => {
 	const adminOnly = name === 'find-by-email' || name === 'get-user-ips';
 	for (const viewer of ['guest', 'ordinary', 'expired', 'suspended', 'wrongScope', ...(adminOnly ? ['moderator'] : [])]) {
 		await compare(name, { limit: 0 }, viewer);

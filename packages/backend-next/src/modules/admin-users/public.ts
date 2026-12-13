@@ -11,7 +11,7 @@ import type { MiDetailedUserReader } from '../user-detail/public.js';
 
 export class EmailUserNotFound extends Error {}
 
-export interface AdminUserListInput {
+export interface MiAdminUserListInput {
 	limit: number;
 	offset: number;
 	sort?: '+follower' | '-follower' | '+createdAt' | '-createdAt' | '+updatedAt' | '-updatedAt' | '+lastActiveDate' | '-lastActiveDate';
@@ -31,7 +31,7 @@ const readUser = compileInput<{ userId: string }>({
 	properties: { userId: { type: 'string', format: 'misskey:id' } },
 	required: ['userId'],
 });
-const readList = compileInput<AdminUserListInput>({
+const readList = compileInput<MiAdminUserListInput>({
 	type: 'object',
 	properties: {
 		limit: { type: 'integer', minimum: 1, maximum: 100, default: 10 },
@@ -71,7 +71,7 @@ interface AdminUsersPorts {
 	readRoleFacts(userId: string): Promise<RoleAuthorizationFacts & { roles: readonly RoleDefinition[] }>;
 	findByEmail(email: string): Promise<string | null>;
 	readDetails(userId: string): Promise<AdminUserDetails | null>;
-	listIds(input: AdminUserListInput, now: number): Promise<string[]>;
+	listIds(input: MiAdminUserListInput, now: number): Promise<string[]>;
 	readIps(userId: string): Promise<{ ip: string; createdAt: Date }[]>;
 	readSignins(userId: string): Promise<{ id: string; userId: string; ip: string; headers: Record<string, unknown>; success: boolean }[]>;
 	readRoleDisplay(roles: readonly RoleDefinition[], now: number): Promise<RoleShowData[]>;

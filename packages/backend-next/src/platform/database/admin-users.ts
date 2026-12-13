@@ -5,7 +5,7 @@
 
 import { MiRole, MiRoleAssignment, MiSignin, MiUser, MiUserIp, MiUserProfile } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
-import type { AdminUserListInput } from '../../modules/admin-users/public.js';
+import type { MiAdminUserListInput } from '../../modules/admin-users/public.js';
 
 const listOrder = {
 	'+follower': ['user.followersCount', 'DESC'],
@@ -72,7 +72,7 @@ export function createAdminUserStore(manager: EntityManager) {
 			const rows = await manager.getRepository(MiSignin).findBy({ userId });
 			return rows.map(({ id, userId, ip, headers, success }) => ({ id, userId, ip, headers, success }));
 		},
-		async listIds(input: AdminUserListInput, now: number) {
+		async listIds(input: MiAdminUserListInput, now: number) {
 			const query = users.createQueryBuilder('user').select('user.id');
 			switch (input.state) {
 				case 'available':

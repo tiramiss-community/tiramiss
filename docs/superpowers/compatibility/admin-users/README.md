@@ -40,3 +40,9 @@ node scripts/backend-contract-inventory.mjs --check
 - PASS: hashtag catalog・監査ログ取得・Role・対応表の近傍契約 47 件。共有ファイル 13 件を変更前のバイト列へ復元し、実測入力 33 件を実装コミットの SHA-256 と照合した。
 
 実測入力と件数は [evidence.json](evidence.json) に保存した。[predecessor.json](predecessor.json) は既存の実測記録を再検査するときに #534 の差分を巻き戻す。
+
+## PR #751 レビュー追記
+
+公開型を `MiAdminUserListInput` と `MiAdminUsersEndpoint` に改名した。変更した 4 ファイルを [型名変更の差分記録](type-prefix-predecessor.json) から実測入力へ復元し、生成される JavaScript が一致することを確認した。
+
+PASS — 型検査、HTTP composition 27 件、管理ユーザー HTTP/PG 47 件、近傍の証跡検査 7 件、対応表検査。

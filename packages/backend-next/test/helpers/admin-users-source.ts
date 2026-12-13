@@ -18,7 +18,7 @@ import accessManifest from '../fixtures/admin-emojis/manifest.json' with { type:
 import moderationManifest from '../fixtures/moderation-logs/manifest.json' with { type: 'json' };
 import type { EntityManager } from 'typeorm';
 
-export type AdminUsersEndpoint = 'find-by-email' | 'get-user-ips' | 'show-user' | 'show-users';
+export type MiAdminUsersEndpoint = 'find-by-email' | 'get-user-ips' | 'show-user' | 'show-users';
 
 function source(directory: string, name: string, sha256: string) {
 	const bytes = readFileSync(new URL(`../fixtures/${directory}/${name}.ts.txt`, import.meta.url));
@@ -49,7 +49,7 @@ const authorize = compile(`async function(ep, user, token) { ${access} }`, { Api
 const ajv = new Ajv({ useDefaults: true });
 ajv.addFormat('misskey:id', /^[a-zA-Z0-9]+$/);
 
-function compileEndpoint(name: AdminUsersEndpoint) {
+function compileEndpoint(name: MiAdminUsersEndpoint) {
 	const text = literal(name);
 	const paramStart = text.indexOf('export const paramDef');
 	const handlerStart = text.indexOf('\n\nasync (', paramStart);
@@ -111,7 +111,7 @@ export async function createAdminUsersSource(manager: EntityManager, config: { u
 		signinsRepository: manager.getRepository(MiSignin),
 	};
 
-	return async (name: AdminUsersEndpoint, input: object, actorId: string | null, permissions?: string[]) => {
+	return async (name: MiAdminUsersEndpoint, input: object, actorId: string | null, permissions?: string[]) => {
 		const { meta: endpointMeta, validate, run } = compileEndpoint(name);
 		const actor = actorId === null ? null : await usersRepository.findOneByOrFail({ id: actorId });
 		const params = structuredClone(input);
