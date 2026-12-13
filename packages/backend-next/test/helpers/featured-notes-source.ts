@@ -80,10 +80,14 @@ export function createFeaturedSourceApp(manager: EntityManager, redis: Redis, me
 	app.on(featured.meta.allowGet ? ['GET', 'POST'] : ['POST'], '/api/notes/featured', async context => {
 		const get = context.req.method === 'GET';
 		const input = get ? context.req.query() : await context.req.json();
-		const token = context.req.header('Authorization')?.slice('Bearer '.length) ?? input.i;
-		const viewer = token?.length ? await users.findOneBy({ token }) : null;
+		const authorization = context.req.header('Authorization');
+		const token = authorization?.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : input?.i;
 		context.header('Cache-Control', 'private, max-age=0, must-revalidate');
-		if (token?.length && !viewer) {
+		if (token != null && typeof token !== 'string') {
+			return context.body(null, 400);
+		}
+		const viewer = token == null ? null : await users.findOneBy({ token });
+		if (token != null && viewer === null) {
 			return context.json({ error: { code: 'AUTHENTICATION_FAILED' } }, 401);
 		}
 		try {

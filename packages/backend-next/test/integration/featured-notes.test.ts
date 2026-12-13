@@ -189,6 +189,7 @@ test('public GET and POST apply cursor, ID order, default limit, and response ca
 		[{ untilId: null }, undefined, 400, 'INVALID_PARAM'],
 		['?limit=bad', undefined, 400, 'INVALID_PARAM'],
 		[{}, 'wrong-token', 401, 'AUTHENTICATION_FAILED'],
+		[{ i: '' }, undefined, 401, 'AUTHENTICATION_FAILED'],
 	] as const) {
 		for (const server of [sourceServer, nextServer]) {
 			const response = await request(server, input, userToken);
