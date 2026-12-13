@@ -199,6 +199,7 @@ export async function loadConfig(
 			}
 			return value;
 		}),
+		maxFileSize: optional(source.maxFileSize, value => number(value, 'maxFileSize')),
 		disableHsts: optional(source.disableHsts, value => {
 			if (typeof value !== 'boolean') {
 				throw new DiagnosticError('INVALID_CONFIG', { field: 'disableHsts' });

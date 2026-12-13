@@ -3723,6 +3723,78 @@
       ],
       "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
     },
+    "api:admin/accounts/find-by-email": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-users/public.ts",
+        "packages/backend-next/src/platform/database/admin-users.ts",
+        "packages/backend-next/src/composition/admin-users-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/user-detail.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-users.test.ts",
+        "packages/backend-next/test/helpers/admin-users-source.ts",
+        "packages/backend-next/test/fixtures/admin-users/manifest.json",
+        "docs/superpowers/compatibility/admin-users/README.md"
+      ],
+      "note": "#534: 管理者と委譲scope、メール完全一致、匿名の UserDetailedNotMe、不一致の USER_NOT_FOUND を固定sourceと実HTTP/PGで比較。",
+      "evidenceRevision": "7e35c58e58d87ba3dff73445b46d0b0abe5ee032"
+    },
+    "api:admin/get-user-ips": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-users/public.ts",
+        "packages/backend-next/src/platform/database/admin-users.ts",
+        "packages/backend-next/src/composition/admin-users-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-users.test.ts",
+        "packages/backend-next/test/helpers/admin-users-source.ts",
+        "packages/backend-next/test/fixtures/admin-users/manifest.json",
+        "docs/superpowers/compatibility/admin-users/README.md"
+      ],
+      "note": "#534: 管理者と委譲scope、対象分離、降順30件・保存日時・空配列を固定sourceと実HTTP/PGで比較。",
+      "evidenceRevision": "7e35c58e58d87ba3dff73445b46d0b0abe5ee032"
+    },
+    "api:admin/show-user": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-users/public.ts",
+        "packages/backend-next/src/platform/database/admin-users.ts",
+        "packages/backend-next/src/composition/admin-users-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/platform/database/role-show.ts",
+        "packages/backend-upstream/src/models/Signin.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-users.test.ts",
+        "packages/backend-next/test/helpers/admin-users-source.ts",
+        "packages/backend-next/test/fixtures/admin-users/manifest.json",
+        "docs/superpowers/compatibility/admin-users/README.md"
+      ],
+      "note": "#534: モデレーター以上と委譲scope、管理者対象制限、プロフィール設定・signin・実効ポリシー・ロール、不存在を固定sourceと実HTTP/PGで比較。",
+      "evidenceRevision": "7e35c58e58d87ba3dff73445b46d0b0abe5ee032"
+    },
+    "api:admin/show-users": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/admin-users/public.ts",
+        "packages/backend-next/src/platform/database/admin-users.ts",
+        "packages/backend-next/src/composition/admin-users-http.ts",
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/user-detail.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-users.test.ts",
+        "packages/backend-next/test/helpers/admin-users-source.ts",
+        "packages/backend-next/test/fixtures/admin-users/manifest.json",
+        "docs/superpowers/compatibility/admin-users/README.md"
+      ],
+      "note": "#534: モデレーター以上と委譲scope、状態・由来・検索・ソート・ページングと閲覧者別の共通詳細を固定sourceと実HTTP/PGで比較。本人専用項目は #338。",
+      "evidenceRevision": "7e35c58e58d87ba3dff73445b46d0b0abe5ee032"
+    },
     "api:admin/show-moderation-logs": {
       "status": "verified",
       "implementation": [

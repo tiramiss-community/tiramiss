@@ -53,6 +53,7 @@ export interface RuntimeConfig {
 	logging?: import('./logging.js').LoggingConfig;
 	deactivateAntennaThreshold?: number;
 	enableIpRateLimit?: boolean;
+	maxFileSize?: number;
 	disableHsts?: boolean;
 	trustProxy?: boolean | number | string | string[];
 	fulltextSearch?: { provider?: string };

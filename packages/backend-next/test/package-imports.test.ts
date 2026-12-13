@@ -6,7 +6,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { expect, expectTypeOf, test } from 'vitest';
 import { DataSource } from 'typeorm';
-import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
+import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
 import type { MiNote } from 'backend-upstream/entities';
 
 test('loads copied entities without eagerly loading migration dependencies', async () => {
@@ -171,7 +171,14 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		expect(unique.map(index => index.columns.map(column => column.propertyName))).toEqual([columns]);
 	}
 	expect(source.getMetadata('MiNoteDraft').tableName).toBe('note_draft');
-	expect(source.entityMetadatas).toHaveLength(70);
+	const signin = source.getMetadata(MiSignin);
+	expect(signin.tableName).toBe('signin');
+	expect(signin.indices.some(index => index.columns.map(column => column.propertyName).join(',') === 'userId')).toBe(true);
+	expect(signin.columns.find(column => column.propertyName === 'headers')?.type).toBe('jsonb');
+	expect(signin.relations.map(relation => [
+		relation.propertyName, relation.inverseEntityMetadata.tableName, relation.onDelete,
+	])).toEqual([['user', 'user', 'CASCADE']]);
+	expect(source.entityMetadatas).toHaveLength(71);
 	const systemWebhook = source.getMetadata(MiSystemWebhook);
 	expect(systemWebhook.tableName).toBe('system_webhook');
 	expect(systemWebhook.columns.find(column => column.propertyName === 'on')).toMatchObject({ isArray: true, length: '128' });

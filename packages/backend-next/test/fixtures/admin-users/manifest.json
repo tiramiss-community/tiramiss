@@ -1,0 +1,173 @@
+{
+  "commit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "find-by-email": {
+      "path": "packages/backend/src/server/api/endpoints/admin/accounts/find-by-email.ts",
+      "ranges": [
+        [
+          16,
+          16
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          20,
+          26
+        ],
+        [
+          34,
+          40
+        ],
+        [
+          50,
+          65
+        ]
+      ],
+      "sha256": "dd6ddc31073b74582d2f8b1321ddec27c60e0f95559cc9f263fc562141e8c02e"
+    },
+    "get-user-ips": {
+      "path": "packages/backend/src/server/api/endpoints/admin/get-user-ips.ts",
+      "ranges": [
+        [
+          15,
+          15
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          39,
+          45
+        ],
+        [
+          55,
+          66
+        ]
+      ],
+      "sha256": "0c077da46be1a9f81c6c327b079f38fdf507824506c7470d5d6cf3926eedb91e"
+    },
+    "show-user": {
+      "path": "packages/backend/src/server/api/endpoints/admin/show-user.ts",
+      "ranges": [
+        [
+          18,
+          18
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          186,
+          192
+        ],
+        [
+          210,
+          263
+        ]
+      ],
+      "sha256": "b2cf18bd1deee055b5dcecca16f594a34c2de8fd627ec685dacc4dc573729b6e"
+    },
+    "show-users": {
+      "path": "packages/backend/src/server/api/endpoints/admin/show-users.ts",
+      "ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          32,
+          49
+        ],
+        [
+          60,
+          118
+        ]
+      ],
+      "sha256": "5a74b65e7b90d2042255f7195f6bbb3f80f3b9f6d2709eb9c59524bff169d144"
+    },
+    "role-service": {
+      "path": "packages/backend/src/core/RoleService.ts",
+      "ranges": [
+        [
+          78,
+          124
+        ],
+        [
+          240,
+          327
+        ],
+        [
+          335,
+          342
+        ],
+        [
+          344,
+          352
+        ],
+        [
+          357,
+          374
+        ],
+        [
+          376,
+          456
+        ],
+        [
+          458,
+          462
+        ],
+        [
+          464,
+          468
+        ],
+        [
+          485,
+          521
+        ],
+        [
+          537,
+          547
+        ]
+      ],
+      "sha256": "59f8b3d4b85007cd5546c07957ba1691f59351ee5e4073f364786af744a7ddda"
+    },
+    "role-entity": {
+      "path": "packages/backend/src/core/entities/RoleEntityService.ts",
+      "ranges": [
+        [
+          31,
+          77
+        ],
+        [
+          79,
+          85
+        ]
+      ],
+      "sha256": "01258261eea24a23856fb6be98302f089e094b44b6158a10d0518d3aba408dc4"
+    }
+  }
+}

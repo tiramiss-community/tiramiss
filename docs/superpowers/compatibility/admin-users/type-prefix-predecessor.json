@@ -1,0 +1,104 @@
+{
+  "baseline": "efb5deafd108eda789e65b0f112cfd75592c8085",
+  "files": {
+    "packages/backend-next/src/modules/admin-users/public.ts": {
+      "previousSha256": "abd956bbed0820208d86a22de6fea87afee7e9ef5c75541e4ebe0e6b7a4dfe9d",
+      "currentSha256": "af957b7b6363f8ef423e5c19b40886c24245631f6056f5bc628bc6c99b1e2329",
+      "patches": [
+        {
+          "offset": 562,
+          "previous": "export interface AdminUserListInput {\n",
+          "insert": "export interface MiAdminUserListInput {\n"
+        },
+        {
+          "offset": 1267,
+          "previous": "const readList = compileInput<AdminUserListInput>({\n",
+          "insert": "const readList = compileInput<MiAdminUserListInput>({\n"
+        },
+        {
+          "offset": 2833,
+          "previous": "\tlistIds(input: AdminUserListInput, now: number): Promise<string[]>;\n",
+          "insert": "\tlistIds(input: MiAdminUserListInput, now: number): Promise<string[]>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/admin-users.ts": {
+      "previousSha256": "aba655a084ad178514e21448b6c727ec04f0fc89b18837ca6aead65025c94489",
+      "currentSha256": "a3a652f69ef2f5f051584875e59b1e89934ab8f8af9242e1837e9a467accb276",
+      "patches": [
+        {
+          "offset": 263,
+          "previous": "import type { AdminUserListInput } from '../../modules/admin-users/public.js';\n",
+          "insert": "import type { MiAdminUserListInput } from '../../modules/admin-users/public.js';\n"
+        },
+        {
+          "offset": 3026,
+          "previous": "\t\tasync listIds(input: AdminUserListInput, now: number) {\n",
+          "insert": "\t\tasync listIds(input: MiAdminUserListInput, now: number) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/admin-users-source.ts": {
+      "previousSha256": "08942ef3bf5f54bb9163184a592511a04d68e01138cf2dae84a3708b8a320dae",
+      "currentSha256": "f97afbc7404d79d5964a5d9c2d27456d9ecbe96c880aa22b532b2fdef543b317",
+      "patches": [
+        {
+          "offset": 921,
+          "previous": "export type AdminUsersEndpoint = 'find-by-email' | 'get-user-ips' | 'show-user' | 'show-users';\n",
+          "insert": "export type MiAdminUsersEndpoint = 'find-by-email' | 'get-user-ips' | 'show-user' | 'show-users';\n"
+        },
+        {
+          "offset": 2337,
+          "previous": "function compileEndpoint(name: AdminUsersEndpoint) {\n",
+          "insert": "function compileEndpoint(name: MiAdminUsersEndpoint) {\n"
+        },
+        {
+          "offset": 6330,
+          "previous": "\treturn async (name: AdminUsersEndpoint, input: object, actorId: string | null, permissions?: string[]) => {\n",
+          "insert": "\treturn async (name: MiAdminUsersEndpoint, input: object, actorId: string | null, permissions?: string[]) => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/admin-users.test.ts": {
+      "previousSha256": "2b68c301cdf381913afbf3406103748c60da7f8378a89a5e759d9900295a2db2",
+      "currentSha256": "f78ba5ce8e296941a8965f32005f1c7cca8e69fb8b0169e11979b19194c1b461",
+      "patches": [
+        {
+          "offset": 1004,
+          "previous": "import type { AdminUsersEndpoint } from '../helpers/admin-users-source.js';\n",
+          "insert": "import type { MiAdminUsersEndpoint } from '../helpers/admin-users-source.js';\n"
+        },
+        {
+          "offset": 1256,
+          "previous": "} satisfies Record<AdminUsersEndpoint, string>;\n",
+          "insert": "} satisfies Record<MiAdminUsersEndpoint, string>;\n"
+        },
+        {
+          "offset": 1480,
+          "previous": "} satisfies Record<AdminUsersEndpoint, string>;\n",
+          "insert": "} satisfies Record<MiAdminUsersEndpoint, string>;\n"
+        },
+        {
+          "offset": 6673,
+          "previous": "\t\tconst scope = scopes[name as AdminUsersEndpoint];\n",
+          "insert": "\t\tconst scope = scopes[name as MiAdminUsersEndpoint];\n"
+        },
+        {
+          "offset": 7617,
+          "previous": "function post(name: AdminUsersEndpoint, input: object, token: string) {\n",
+          "insert": "function post(name: MiAdminUsersEndpoint, input: object, token: string) {\n"
+        },
+        {
+          "offset": 8719,
+          "previous": "async function compare(name: AdminUsersEndpoint, input: object, viewer = 'root') {\n",
+          "insert": "async function compare(name: MiAdminUsersEndpoint, input: object, viewer = 'root') {\n"
+        },
+        {
+          "offset": 9537,
+          "previous": "test.each(Object.keys(paths) as AdminUsersEndpoint[])('%s authenticates real native and delegated tokens before schema validation', async name => {\n",
+          "insert": "test.each(Object.keys(paths) as MiAdminUsersEndpoint[])('%s authenticates real native and delegated tokens before schema validation', async name => {\n"
+        }
+      ]
+    }
+  }
+}

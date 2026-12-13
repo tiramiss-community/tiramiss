@@ -44,6 +44,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/users/:id', '/:acct{@[^/]*}', '/users/:user{[^/]*}/publickey',
 		'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata',
 		'/api/admin/show-moderation-logs',
+		'/api/admin/accounts/find-by-email', '/api/admin/get-user-ips', '/api/admin/show-user', '/api/admin/show-users',
 		'/api/federation/instances', '/api/federation/show-instance', '/api/federation/stats', '/api/v1/instance/peers',
 		'/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',
 		'/users/:id/collections/featured', '/notes/:id', '/users/:id/followers', '/users/:id/following',

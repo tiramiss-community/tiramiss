@@ -92,6 +92,13 @@ test('rejects unknown ID methods at startup', async () => {
 	await expect(loadConfig({ configFile: await config('id: unknown'), env: { DATABASE_DB: 'test', DATABASE_USER: 'tester' } })).rejects.toThrow();
 });
 
+test('loads the upstream byte limit used for effective file-size policy', async () => {
+	const env = { DATABASE_DB: 'test', DATABASE_USER: 'tester' };
+	const configured = await loadConfig({ configFile: await config('maxFileSize: 12583936'), env });
+	expect(configured.maxFileSize).toBe(12583936);
+	const defaults = await loadConfig({ configFile: await config('maxFileSize: null'), env });
+	expect(defaults.maxFileSize).toBeUndefined();
+});
 test('preserves dedicated reaction Redis and media settings used for existing note attachments', async () => {
 	const value = await loadConfig({ configFile: await config(`mediaProxy: https://media.test/
 videoThumbnailGenerator: https://video.test/

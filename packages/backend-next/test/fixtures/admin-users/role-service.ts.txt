@@ -1,0 +1,318 @@
+export const DEFAULT_POLICIES: RolePolicies = {
+	gtlAvailable: true,
+	ltlAvailable: true,
+	canPublicNote: true,
+	mentionLimit: 20,
+	canInvite: false,
+	inviteLimit: 0,
+	inviteLimitCycle: 60 * 24 * 7,
+	inviteExpirationTime: 0,
+	canManageCustomEmojis: false,
+	canManageAvatarDecorations: false,
+	canSearchNotes: false,
+	canSearchUsers: true,
+	canUseTranslator: true,
+	canHideAds: false,
+	canCreateChannel: true,
+	driveCapacityMb: 100,
+	maxFileSizeMb: 30,
+	alwaysMarkNsfw: false,
+	canUpdateBioMedia: true,
+	pinLimit: 5,
+	antennaLimit: 5,
+	wordMuteLimit: 200,
+	webhookLimit: 3,
+	clipLimit: 10,
+	noteEachClipsLimit: 200,
+	userListLimit: 10,
+	userEachUserListsLimit: 50,
+	rateLimitFactor: 1,
+	avatarDecorationLimit: 1,
+	canImportAntennas: false,
+	canImportBlocking: false,
+	canImportFollowing: false,
+	canImportMuting: false,
+	canImportUserLists: false,
+	chatAvailability: 'available',
+	uploadableFileTypes: [
+		'text/*',
+		'application/json',
+		'image/*',
+		'video/*',
+		'audio/*',
+	],
+	noteDraftLimit: 10,
+	scheduledNoteLimit: 1,
+	watermarkAvailable: true,
+};
+
+@bindThis
+	private evalCond(user: MiUser, roles: MiRole[], value: RoleCondFormulaValue): boolean {
+		try {
+			switch (value.type) {
+				// ～かつ～
+				case 'and': {
+					return value.values.every(v => this.evalCond(user, roles, v));
+				}
+				// ～または～
+				case 'or': {
+					return value.values.some(v => this.evalCond(user, roles, v));
+				}
+				// ～ではない
+				case 'not': {
+					return !this.evalCond(user, roles, value.value);
+				}
+				// マニュアルロールがアサインされている
+				case 'roleAssignedTo': {
+					return roles.some(r => r.id === value.roleId);
+				}
+				// ローカルユーザのみ
+				case 'isLocal': {
+					return this.userEntityService.isLocalUser(user);
+				}
+				// リモートユーザのみ
+				case 'isRemote': {
+					return this.userEntityService.isRemoteUser(user);
+				}
+				// サスペンド済みユーザである
+				case 'isSuspended': {
+					return user.isSuspended;
+				}
+				// 鍵アカウントユーザである
+				case 'isLocked': {
+					return user.isLocked;
+				}
+				// botユーザである
+				case 'isBot': {
+					return user.isBot;
+				}
+				// 猫である
+				case 'isCat': {
+					return user.isCat;
+				}
+				// 「ユーザを見つけやすくする」が有効なアカウント
+				case 'isExplorable': {
+					return user.isExplorable;
+				}
+				// ユーザが作成されてから指定期間経過した
+				case 'createdLessThan': {
+					return this.idService.parse(user.id).date.getTime() > (Date.now() - (value.sec * 1000));
+				}
+				// ユーザが作成されてから指定期間経っていない
+				case 'createdMoreThan': {
+					return this.idService.parse(user.id).date.getTime() < (Date.now() - (value.sec * 1000));
+				}
+				// フォロワー数が指定値以下
+				case 'followersLessThanOrEq': {
+					return user.followersCount <= value.value;
+				}
+				// フォロワー数が指定値以上
+				case 'followersMoreThanOrEq': {
+					return user.followersCount >= value.value;
+				}
+				// フォロー数が指定値以下
+				case 'followingLessThanOrEq': {
+					return user.followingCount <= value.value;
+				}
+				// フォロー数が指定値以上
+				case 'followingMoreThanOrEq': {
+					return user.followingCount >= value.value;
+				}
+				// ノート数が指定値以下
+				case 'notesLessThanOrEq': {
+					return user.notesCount <= value.value;
+				}
+				// ノート数が指定値以上
+				case 'notesMoreThanOrEq': {
+					return user.notesCount >= value.value;
+				}
+				default:
+					return false;
+			}
+		} catch (_) {
+			// TODO: log error
+			return false;
+		}
+	}
+
+@bindThis
+	public async getUserAssigns(userId: MiUser['id']) {
+		const now = Date.now();
+		let assigns = await this.roleAssignmentByUserIdCache.fetch(userId, () => this.roleAssignmentsRepository.findBy({ userId }));
+		// 期限切れのロールを除外
+		assigns = assigns.filter(a => a.expiresAt == null || (a.expiresAt.getTime() > now));
+		return assigns;
+	}
+
+@bindThis
+	public async getUserRoles(userId: MiUser['id']) {
+		const roles = await this.rolesCache.fetch(() => this.rolesRepository.findBy({}));
+		const assigns = await this.getUserAssigns(userId);
+		const assignedRoles = roles.filter(r => assigns.map(x => x.roleId).includes(r.id));
+		const user = roles.some(r => r.target === 'conditional') ? await this.cacheService.findUserById(userId) : null;
+		const matchedCondRoles = roles.filter(r => r.target === 'conditional' && this.evalCond(user!, assignedRoles, r.condFormula));
+		return [...assignedRoles, ...matchedCondRoles];
+	}
+
+@bindThis
+	public async getUserBadgeRoles(userId: MiUser['id']) {
+		const now = Date.now();
+		let assigns = await this.roleAssignmentByUserIdCache.fetch(userId, () => this.roleAssignmentsRepository.findBy({ userId }));
+		// 期限切れのロールを除外
+		assigns = assigns.filter(a => a.expiresAt == null || (a.expiresAt.getTime() > now));
+		const roles = await this.rolesCache.fetch(() => this.rolesRepository.findBy({}));
+		const assignedRoles = roles.filter(r => assigns.map(x => x.roleId).includes(r.id));
+		const assignedBadgeRoles = assignedRoles.filter(r => r.asBadge);
+		const badgeCondRoles = roles.filter(r => r.asBadge && (r.target === 'conditional'));
+		if (badgeCondRoles.length > 0) {
+			const user = roles.some(r => r.target === 'conditional') ? await this.cacheService.findUserById(userId) : null;
+			const matchedBadgeCondRoles = badgeCondRoles.filter(r => this.evalCond(user!, assignedRoles, r.condFormula));
+			return [...assignedBadgeRoles, ...matchedBadgeCondRoles];
+		} else {
+			return assignedBadgeRoles;
+		}
+	}
+
+@bindThis
+	public async getUserPolicies(userId: MiUser['id'] | null): Promise<RolePolicies> {
+		const basePolicies = { ...DEFAULT_POLICIES, ...this.meta.policies };
+
+		if (userId == null) return basePolicies;
+
+		const roles = await this.getUserRoles(userId);
+
+		function calc<T extends keyof RolePolicies>(name: T, aggregate: (values: RolePolicies[T][]) => RolePolicies[T]) {
+			if (roles.length === 0) return aggregate([basePolicies[name]]);
+
+			const policies = roles.map(role => role.policies[name] ?? { priority: 0, useDefault: true });
+
+			const p2 = policies.filter(policy => policy.priority === 2);
+			if (p2.length > 0) return aggregate(p2.map(policy => policy.useDefault ? basePolicies[name] : policy.value));
+
+			const p1 = policies.filter(policy => policy.priority === 1);
+			if (p1.length > 0) return aggregate(p1.map(policy => policy.useDefault ? basePolicies[name] : policy.value));
+
+			return aggregate(policies.map(policy => policy.useDefault ? basePolicies[name] : policy.value));
+		}
+
+		function aggregateChatAvailability(vs: RolePolicies['chatAvailability'][]) {
+			if (vs.some(v => v === 'available')) return 'available';
+			if (vs.some(v => v === 'readonly')) return 'readonly';
+			return 'unavailable';
+		}
+
+		const serverMaxFileSizeMb = Math.floor(this.config.maxFileSize / (1024 * 1024));
+
+		return {
+			gtlAvailable: calc('gtlAvailable', vs => vs.some(v => v === true)),
+			ltlAvailable: calc('ltlAvailable', vs => vs.some(v => v === true)),
+			canPublicNote: calc('canPublicNote', vs => vs.some(v => v === true)),
+			mentionLimit: calc('mentionLimit', vs => Math.max(...vs)),
+			canInvite: calc('canInvite', vs => vs.some(v => v === true)),
+			inviteLimit: calc('inviteLimit', vs => Math.max(...vs)),
+			inviteLimitCycle: calc('inviteLimitCycle', vs => Math.max(...vs)),
+			inviteExpirationTime: calc('inviteExpirationTime', vs => Math.max(...vs)),
+			canManageCustomEmojis: calc('canManageCustomEmojis', vs => vs.some(v => v === true)),
+			canManageAvatarDecorations: calc('canManageAvatarDecorations', vs => vs.some(v => v === true)),
+			canSearchNotes: calc('canSearchNotes', vs => vs.some(v => v === true)),
+			canSearchUsers: calc('canSearchUsers', vs => vs.some(v => v === true)),
+			canUseTranslator: calc('canUseTranslator', vs => vs.some(v => v === true)),
+			canHideAds: calc('canHideAds', vs => vs.some(v => v === true)),
+			canCreateChannel: calc('canCreateChannel', vs => vs.some(v => v === true)),
+			driveCapacityMb: calc('driveCapacityMb', vs => Math.max(...vs)),
+			maxFileSizeMb: calc('maxFileSizeMb', vs => Math.min(serverMaxFileSizeMb, Math.max(...vs))),
+			alwaysMarkNsfw: calc('alwaysMarkNsfw', vs => vs.some(v => v === true)),
+			canUpdateBioMedia: calc('canUpdateBioMedia', vs => vs.some(v => v === true)),
+			pinLimit: calc('pinLimit', vs => Math.max(...vs)),
+			antennaLimit: calc('antennaLimit', vs => Math.max(...vs)),
+			wordMuteLimit: calc('wordMuteLimit', vs => Math.max(...vs)),
+			webhookLimit: calc('webhookLimit', vs => Math.max(...vs)),
+			clipLimit: calc('clipLimit', vs => Math.max(...vs)),
+			noteEachClipsLimit: calc('noteEachClipsLimit', vs => Math.max(...vs)),
+			userListLimit: calc('userListLimit', vs => Math.max(...vs)),
+			userEachUserListsLimit: calc('userEachUserListsLimit', vs => Math.max(...vs)),
+			rateLimitFactor: calc('rateLimitFactor', vs => Math.max(...vs)),
+			avatarDecorationLimit: calc('avatarDecorationLimit', vs => Math.max(...vs)),
+			canImportAntennas: calc('canImportAntennas', vs => vs.some(v => v === true)),
+			canImportBlocking: calc('canImportBlocking', vs => vs.some(v => v === true)),
+			canImportFollowing: calc('canImportFollowing', vs => vs.some(v => v === true)),
+			canImportMuting: calc('canImportMuting', vs => vs.some(v => v === true)),
+			canImportUserLists: calc('canImportUserLists', vs => vs.some(v => v === true)),
+			chatAvailability: calc('chatAvailability', aggregateChatAvailability),
+			uploadableFileTypes: calc('uploadableFileTypes', vs => {
+				const set = new Set<string>();
+				for (const v of vs) {
+					for (const type of v) {
+						if (type.trim() === '') continue;
+						set.add(type.trim());
+					}
+				}
+				return [...set];
+			}),
+			noteDraftLimit: calc('noteDraftLimit', vs => Math.max(...vs)),
+			scheduledNoteLimit: calc('scheduledNoteLimit', vs => Math.max(...vs)),
+			watermarkAvailable: calc('watermarkAvailable', vs => vs.some(v => v === true)),
+		};
+	}
+
+@bindThis
+	public async isModerator(user: { id: MiUser['id'] } | null): Promise<boolean> {
+		if (user == null) return false;
+		return (this.meta.rootUserId === user.id) || (await this.getUserRoles(user.id)).some(r => r.isModerator || r.isAdministrator);
+	}
+
+@bindThis
+	public async isAdministrator(user: { id: MiUser['id'] } | null): Promise<boolean> {
+		if (user == null) return false;
+		return (this.meta.rootUserId === user.id) || (await this.getUserRoles(user.id)).some(r => r.isAdministrator);
+	}
+
+@bindThis
+	public async getModeratorIds(opts?: {
+		includeAdmins?: boolean,
+		includeRoot?: boolean,
+		excludeExpire?: boolean,
+	}): Promise<MiUser['id'][]> {
+		const includeAdmins = opts?.includeAdmins ?? true;
+		const includeRoot = opts?.includeRoot ?? false;
+		const excludeExpire = opts?.excludeExpire ?? false;
+
+		const roles = await this.rolesCache.fetch(() => this.rolesRepository.findBy({}));
+		const moderatorRoles = includeAdmins
+			? roles.filter(r => r.isModerator || r.isAdministrator)
+			: roles.filter(r => r.isModerator);
+
+		const assigns = moderatorRoles.length > 0
+			? await this.roleAssignmentsRepository.findBy({ roleId: In(moderatorRoles.map(r => r.id)) })
+			: [];
+
+		// Setを経由して重複を除去（ユーザIDは重複する可能性があるので）
+		const now = Date.now();
+		const resultSet = new Set(
+			assigns
+				.filter(it =>
+					(excludeExpire)
+						? (it.expiresAt == null || it.expiresAt.getTime() > now)
+						: true,
+				)
+				.map(a => a.userId),
+		);
+
+		if (includeRoot && this.meta.rootUserId) {
+			resultSet.add(this.meta.rootUserId);
+		}
+
+		return [...resultSet].sort((x, y) => x.localeCompare(y));
+	}
+
+@bindThis
+	public async getAdministratorIds(): Promise<MiUser['id'][]> {
+		const roles = await this.rolesCache.fetch(() => this.rolesRepository.findBy({}));
+		const administratorRoles = roles.filter(r => r.isAdministrator);
+		const assigns = administratorRoles.length > 0 ? await this.roleAssignmentsRepository.findBy({
+			roleId: In(administratorRoles.map(r => r.id)),
+		}) : [];
+		// TODO: isRootなアカウントも含める
+		// Setを経由して重複を除去（ユーザIDは重複する可能性があるので）
+		return [...new Set(assigns.map(a => a.userId))].sort((x, y) => x.localeCompare(y));
+	}
