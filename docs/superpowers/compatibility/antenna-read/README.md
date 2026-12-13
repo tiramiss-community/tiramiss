@@ -40,3 +40,9 @@ docker compose -p backend-next-493 -f packages/backend-next/compose.test.yml dow
 日付は所有アンテナの照会前に ID へ変換する。ULID が表現できない負日付と削除済みアンテナを同時に指定すると、固定本家・新実装とも内部エラーになる。同じ境界に ID も指定すると日付の変換が不要になり、両方ともアンテナ不存在を返す。
 
 追補では新規アンテナ結合13件を含む5ファイル101件、ID codec とアンテナ近傍の単体7ファイル382件を確認した。固定本家 ID probe 138ケースの再採取、ビルド、型検査、shipping も PASS。[追補の入力ハッシュ](cursor-evidence.json)
+
+## 活動更新のトランザクション追補
+
+閲覧の UseCase が共有の `TransactionRunner` で所有行をロックし、活動列を更新する。休眠から復帰した場合にだけ、トランザクションの正常終了後にその更新時点のスナップショットを発行する。HTTP の組み立ては非同期処理を終了待機へ登録し、失敗を診断へ記録する。
+
+PostgreSQL の遅延制約トリガーで COMMIT を拒否し、活動列がロールバックされ、Redis に復帰通知が出ず、閲覧が 200 を返すことを確認した。並行設定更新と休眠復帰、通常の候補取得・除去、既存 producer の追試を含む結合3ファイル75件、近傍単体4ファイル223件、型検査、ビルド、shipping が PASS。[追補の測定入力](activity-transaction-evidence.json)
