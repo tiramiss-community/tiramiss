@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { normalizeAccount, punyHost, classifyRemoteUser } from '../federation/public.js';
+import { normalizeAccount, classifyRemoteUser, recoverRemoteActorConflict, completeRemoteActorRegistration } from '../federation/public.js';
 import { NoteCreateError } from './create-contract.js';
 import { parseNoteInput } from './create-input.js';
 import { extractNoteContents } from './extract-contents.js';
@@ -215,7 +215,7 @@ export function createCreateNote(dependencies: {
 	}
 
 	async function resolveMention(input: Account): Promise<ResolvedUser> {
-		const ports = dependencies.remoteUsers;
+		const { actorTransactions, ...ports } = dependencies.remoteUsers;
 		const account = normalizeAccount(input, ports.selfHost);
 		const user = await ports.readByAccount(account);
 		if (account.host === null) {
@@ -263,31 +263,13 @@ export function createCreateNote(dependencies: {
 		let created: ResolvedUser;
 		let hashtagUser = plan.hashtagUser;
 		try {
-			created = await ports.actorTransactions.run(scope => ports.insertActor(scope, plan));
+			created = await actorTransactions.run(scope => ports.insertActor(scope, plan));
 		} catch (error) {
-			if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
-				const canonical = await ports.readByUri(plan.uri);
-				if (canonical) {
-					created = canonical;
-					hashtagUser = canonical;
-				} else {
-					throw error;
-				}
-			} else {
-				throw error;
-			}
+			const canonical = await recoverRemoteActorConflict(error, plan.uri, ports.readByUri);
+			created = canonical;
+			hashtagUser = canonical;
 		}
-		ports.startActorInstanceRegistration(punyHost(uri));
-		ports.updateUsersChart(created, true);
-		ports.startUserHashtags(hashtagUser, plan.user.tags);
-		// A present image can suppress both updates under upstream media policy.
-		if (plan.bothImagesAbsent) {
-			try {
-				await ports.clearActorImages(created.id);
-			} catch (error) {
-				ports.reportActorImageFailure(created.id, error);
-			}
-		}
+		await completeRemoteActorRegistration(ports, uri, plan, created, hashtagUser);
 		return created;
 	}
 

@@ -28,25 +28,25 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 			const meta = await readMeta(manager);
 			return { authorRequiresSignin: author.requireSigninToViewContents, ugcVisibilityForVisitor: meta.ugcVisibilityForVisitor };
 		},
-		async readMaterials(notes, viewerId, now, extra): Promise<NoteViewMaterials> {
+		async readMaterials(notes, viewerId, now, extra, reactionNoteIds): Promise<NoteViewMaterials> {
 			const rows = [...notes.values()];
-			const ids = [...notes.keys()];
+			const reactionIds = reactionNoteIds ? [...new Set(reactionNoteIds)].filter(id => notes.has(id)) : [...notes.keys()];
 			const userIds = [...new Set([...rows.map(n => n.userId), ...(extra ? [extra.userId] : [])])];
 			const fileIds = [...new Set([...rows.flatMap(n => n.fileIds), ...(extra?.fileIds ?? [])])];
 			const channelIds = [...new Set([...rows.flatMap(n => n.channelId ? [n.channelId] : []), ...(extra?.channelIds ?? [])])];
 			const pollIds = rows.filter(n => n.hasPoll).map(n => n.id);
 			const meta = await readMeta(manager);
 			const buffered = new Map<string, { deltas: Record<string, number>; pairs: string[] }>();
-			if (meta.enableReactionsBuffering && ids.length > 0) {
+			if (meta.enableReactionsBuffering && reactionIds.length > 0) {
 				const pipeline = redis.pipeline();
-				for (const id of ids) {
+				for (const id of reactionIds) {
 					pipeline.hgetall(`reactionsBufferDeltas:${id}`).zrange(`reactionsBufferPairs:${id}`, 0, -1);
 				}
 				const result = await pipeline.exec();
 				if (!result || result.some(([error]) => error !== null)) {
 					throw new Error('NOTE_REACTIONS_UNAVAILABLE');
 				}
-				for (const [index, id] of ids.entries()) {
+				for (const [index, id] of reactionIds.entries()) {
 					buffered.set(id, { deltas: Object.fromEntries(Object.entries(result[index * 2][1] as Record<string, string>).map(([k, v]) => [k, parseInt(v, 10)])), pairs: result[index * 2 + 1][1] as string[] });
 				}
 			}
@@ -56,7 +56,7 @@ export function createNoteReader(manager: EntityManager, redis: Redis, options: 
 				channelIds.length ? manager.getRepository(MiChannel).findBy({ id: In(channelIds) }) : [],
 				pollIds.length ? manager.getRepository(MiPoll).findBy({ noteId: In(pollIds) }) : [],
 				viewerId && pollIds.length ? manager.getRepository(MiPollVote).findBy({ noteId: In(pollIds), userId: viewerId }) : [],
-				viewerId && ids.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(ids), userId: viewerId }) : [],
+				viewerId && reactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(reactionIds), userId: viewerId }) : [],
 				viewerId && userIds.length ? manager.getRepository(MiFollowing).findBy({ followeeId: In(userIds), followerId: viewerId }) : [],
 			]);
 			// 作者の絵文字材料も全authorを集めて一度に取得する。

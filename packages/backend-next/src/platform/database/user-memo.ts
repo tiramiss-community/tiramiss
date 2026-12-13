@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { Any } from 'typeorm';
 import { MiUser, MiUserMemo } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { UserMemoPorts, UserMemoReader } from '../../modules/user-memo/public.js';
@@ -36,6 +37,16 @@ export function createUserMemoReader(manager: EntityManager): UserMemoReader {
 				return null;
 			}
 			return (await memos.findOne({ where: { userId: viewerId, targetUserId }, select: { memo: true } }))?.memo ?? null;
+		},
+		async readMany(viewerId, targetUserIds) {
+			if (viewerId === null || targetUserIds.length === 0) {
+				return new Map();
+			}
+			const rows = await memos.find({
+				where: { userId: viewerId, targetUserId: Any([...targetUserIds]) },
+				select: { targetUserId: true, memo: true },
+			});
+			return new Map(rows.map(row => [row.targetUserId, row.memo]));
 		},
 	};
 }

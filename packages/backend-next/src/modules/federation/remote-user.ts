@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { toPuny } from './host.js';
-import type { StartUserHashtags } from './user-hashtags.js';
+import { punyHost, toPuny } from './host.js';
+import type { StartUserHashtags, UserHashtagSnapshot } from './user-hashtags.js';
 import type { TransactionRunner } from '../../application/transaction.js';
 import type { RemoteActorCreateScope, RemoteActorPlan } from './remote-actor.js';
 
@@ -73,4 +73,39 @@ export function selectWebfingerSelf(finger: {
 		throw new Error('self link not found');
 	}
 	return self.href;
+}
+
+export async function recoverRemoteActorConflict(
+	error: unknown,
+	uri: string,
+	readByUri: RemoteUserPorts['readByUri'],
+): Promise<RemoteUserFacts> {
+	if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+		const canonical = await readByUri(uri);
+		if (canonical) {
+			return canonical;
+		}
+	}
+	throw error;
+}
+
+/** Apply post-registration effects after the caller commits or recovers an existing actor. */
+export async function completeRemoteActorRegistration(
+	ports: Pick<RemoteUserPorts, 'startActorInstanceRegistration' | 'updateUsersChart' | 'startUserHashtags' | 'clearActorImages' | 'reportActorImageFailure'>,
+	uri: string,
+	plan: RemoteActorPlan,
+	created: ResolvedUser,
+	hashtagUser: UserHashtagSnapshot,
+): Promise<void> {
+	ports.startActorInstanceRegistration(punyHost(uri));
+	ports.updateUsersChart(created, true);
+	ports.startUserHashtags(hashtagUser, plan.user.tags);
+	// A present image can suppress both updates under upstream media policy.
+	if (plan.bothImagesAbsent) {
+		try {
+			await ports.clearActorImages(created.id);
+		} catch (error) {
+			ports.reportActorImageFailure(created.id, error);
+		}
+	}
 }

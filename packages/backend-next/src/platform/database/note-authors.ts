@@ -4,36 +4,32 @@
  */
 import { onlineStatus } from '../../modules/public-status/public.js';
 import { In } from 'typeorm';
-import { MiUser, MiRole, MiRoleAssignment, MiAvatarDecoration, MiInstance } from 'backend-upstream/entities';
+import { MiUser, MiAvatarDecoration, MiInstance } from 'backend-upstream/entities';
 import { evaluateCondition, evaluatePrivileges, selectApplicableRoles } from '../../modules/role/public.js';
 import { populateEmojis } from '../../modules/note/public.js';
-import { roleDefinition } from './role-mapping.js';
+import { readUserRoleMaterials, userRoleFacts } from './user-role-facts.js';
+import type { MiUserRoleMaterials } from './user-role-facts.js';
 import type { EntityManager } from 'typeorm';
 import type { MiMeta } from 'backend-upstream/entities';
 import type { AuthorFacts, NoteViewMaterials } from '../../modules/note/public.js';
 
 export async function readNoteAuthors(manager: EntityManager, ids: readonly string[], viewerId: string | null, meta: MiMeta,
-	options: { url: string; createdAtFromId(id: string): number }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {
+	options: { url: string; createdAtFromId(id: string): number; roleMaterials?: MiUserRoleMaterials }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {
 	const userIds = [...new Set([...ids, ...(viewerId ? [viewerId] : [])])];
 	const selected = new Map(selectedUsers.map(user => [user.id, user]));
 	const missing = userIds.filter(id => !selected.has(id) || refreshUserIds.includes(id));
 	const users = [...new Map([...selectedUsers.filter(user => userIds.includes(user.id)), ...(missing.length ? await manager.getRepository(MiUser).findBy({ id: In(missing) }) : [])].map(user => [user.id, user])).values()];
-	const roles = (await manager.getRepository(MiRole).find()).map(roleDefinition);
-	const assignments = (await manager.getRepository(MiRoleAssignment).findBy({ userId: In(userIds) })).map(row => ({
-		id: row.id, userId: row.userId, roleId: row.roleId, expiresAtMs: row.expiresAt?.getTime() ?? null,
-	}));
+	const { roles, assignmentsByUser } = options.roleMaterials ?? await readUserRoleMaterials(manager, userIds);
 	const decorationIds = [...new Set(users.flatMap(user => user.avatarDecorations.map(d => d.id)))];
 	const hosts = [...new Set(users.flatMap(user => user.host ? [user.host] : []))];
 	const decorations = new Map((decorationIds.length ? await manager.getRepository(MiAvatarDecoration).findBy({ id: In(decorationIds) }) : []).map(row => [row.id, row.url]));
 	const instances = new Map((hosts.length ? await manager.getRepository(MiInstance).findBy({ host: In(hosts) }) : []).map(row => [row.host, row]));
-	const facts = (user: MiUser) => ({ userId: user.id, host: user.host, createdAtMs: options.createdAtFromId(user.id),
-		isSuspended: user.isSuspended, isLocked: user.isLocked, isBot: user.isBot, isCat: user.isCat, isExplorable: user.isExplorable,
-		followersCount: user.followersCount, followingCount: user.followingCount, notesCount: user.notesCount });
+	const facts = (user: MiUser) => userRoleFacts(user, options.createdAtFromId);
 	const viewer = users.find(user => user.id === viewerId);
-	const moderator = viewer ? evaluatePrivileges(viewer.id, meta.rootUserId, selectApplicableRoles(roles, assignments, facts(viewer), now)).isModerator : false;
+	const moderator = viewer ? evaluatePrivileges(viewer.id, meta.rootUserId, selectApplicableRoles(roles, assignmentsByUser.get(viewer.id) ?? [], facts(viewer), now)).isModerator : false;
 	const localHost = new URL(options.url).host;
 	return new Map<string, AuthorFacts>(users.filter(user => ids.includes(user.id)).map(user => {
-		const assignedIds = new Set(assignments.filter(a => a.userId === user.id && (a.expiresAtMs === null || a.expiresAtMs > now)).map(a => a.roleId));
+		const assignedIds = new Set((assignmentsByUser.get(user.id) ?? []).filter(a => a.expiresAtMs === null || a.expiresAtMs > now).map(a => a.roleId));
 		const assigned = roles.filter(role => assignedIds.has(role.id));
 		// Badge条件はasBadgeのロールだけを評価し、本家同様に手動/条件付きの重複を保持する。
 		const badges = [...assigned.filter(r => r.asBadge), ...roles.filter(r => r.asBadge && r.target === 'conditional' && evaluateCondition(r.condFormula, facts(user), assigned, now))];

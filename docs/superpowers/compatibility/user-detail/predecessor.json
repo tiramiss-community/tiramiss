@@ -1,0 +1,421 @@
+{
+  "baseline": "c3693de95f7d6f16207d12e4a3a9948552cfc7ef",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "81f19035d0104c72cb1bacf2534e3c7087efb0afb7c6e43ce811d83772d8e29e",
+      "currentSha256": "c513c23cb2cf388463042e7961e3a29c43ec3da84c678c4174982e94d335e762",
+      "patches": [
+        {
+          "offset": 9618,
+          "previous": "",
+          "insert": "\n#297 の共通詳細表示は固定本家比較まで実装した。後続は `readOne` と `readMany` を利用できる。本人に到達する入口は #338 の本人専用出力も必要で、`users/show` と PV は各担当で接続する。[検証範囲](../superpowers/compatibility/user-detail/README.md)\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "previousSha256": "ff195dfbb7a87b261874964762945f1fe8f31570e2988a6a8e7e502cccf4760c",
+      "currentSha256": "81f57fa74c0495871433001d0794f46da94c7cbb5be5ade90a8a4b91cb06b7ac",
+      "patches": [
+        {
+          "offset": 45557,
+          "previous": "| [ユーザー・設定・クライアントregistry](#domain-accounts) | 未実装 | [#180](https://github.com/tiramiss-community/tiramiss/issues/180) |\n",
+          "insert": "| [ユーザー・設定・クライアントregistry](#domain-accounts) | 部分実装 | [#180](https://github.com/tiramiss-community/tiramiss/issues/180) |\n"
+        },
+        {
+          "offset": 57053,
+          "previous": "- 新実装: 未実装。\n- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。\n",
+          "insert": "- 新実装: UserDetailedの共通表示を単体・一括の読取から利用できる。本人専用出力（#338）、`users/show` と PV は各後続Issue。\n- 検証根拠: [#297 の固定本家・実PG・remote fake比較](../user-detail/README.md)。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "9bba111d34320a7bf35848d358d546f2a653a4532f7a55fa18df8418352657b1",
+      "currentSha256": "d5e6a87c1646d79f1f3f0c4cd31fa807d63d8834765542c68054325b8af0f986",
+      "patches": [
+        {
+          "offset": 460830,
+          "previous": "    {\"id\":\"capability:accounts\",\"name\":\"ユーザー・設定・クライアントregistry（保存・副作用・共通能力）\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":1,\"domain\":\"accounts\",\"kind\":\"capability\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"capability:accounts\",\"name\":\"ユーザー・設定・クライアントregistry（保存・副作用・共通能力）\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":1,\"domain\":\"accounts\",\"kind\":\"capability\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 共通詳細表示と既存の限定機能を収録。プロフィール更新、本人専用設定や各入口の残範囲は親 #180。\"},\n"
+        },
+        {
+          "offset": 600385,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:user\",\"kind\":\"entity\",\"name\":\"user\",\"source\":\"packages/backend/src/models/User.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:user\",\"kind\":\"entity\",\"name\":\"user\",\"source\":\"packages/backend/src/models/User.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 詳細表示と閲覧条件に必要な列を利用。作成・設定・削除等は各担当Issue。\"},\n"
+        },
+        {
+          "offset": 610246,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:user_profile\",\"kind\":\"entity\",\"name\":\"user_profile\",\"source\":\"packages/backend/src/models/UserProfile.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:user_profile\",\"kind\":\"entity\",\"name\":\"user_profile\",\"source\":\"packages/backend/src/models/UserProfile.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 共通表示に必要な列だけを読み取る。更新や本人専用・秘密情報は後続。\"},\n"
+        },
+        {
+          "offset": 611202,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:user_security_key\",\"kind\":\"entity\",\"name\":\"user_security_key\",\"source\":\"packages/backend/src/models/UserSecurityKey.ts\",\"line\":1,\"domain\":\"identity\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"entity:user_security_key\",\"kind\":\"entity\",\"name\":\"user_security_key\",\"source\":\"packages/backend/src/models/UserSecurityKey.ts\",\"line\":1,\"domain\":\"identity\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\",\"packages/backend-upstream/src/models/UserSecurityKey.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 本家定義を同期し、閲覧権限と二要素認証を満たす対象のキー有無を一括照会。登録・削除・認証は #179。\"},\n"
+        },
+        {
+          "offset": 912618,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:UserEntityService\",\"kind\":\"packer\",\"name\":\"UserEntityService\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"packer:UserEntityService\",\"kind\":\"packer\",\"name\":\"UserEntityService\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":1,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: UserLiteを再利用し、UserDetailedの共通部分を比較。本人専用出力は #338、users/show と PV は後続。\"},\n"
+        },
+        {
+          "offset": 1282436,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:14\",\"kind\":\"responsibility\",\"name\":\"ユーザーpackのスキーマ別フィールド段階出力\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":405,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:15\",\"kind\":\"responsibility\",\"name\":\"ユーザーの閲覧者別フォロー関係(UserRelation)算出\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":169,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:16\",\"kind\":\"responsibility\",\"name\":\"フォロー/フォロワー数の公開範囲制御\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":465,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:17\",\"kind\":\"responsibility\",\"name\":\"オンライン状態の算出\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":374,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"references\":[\"packages/backend/src/const.ts\"]},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:18\",\"kind\":\"responsibility\",\"name\":\"アバターのidenticon/システムアカウントアイコン解決\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":386,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"responsibility:packers:14\",\"kind\":\"responsibility\",\"name\":\"ユーザーpackのスキーマ別フィールド段階出力\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":405,\"domain\":\"accounts\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 閲覧者に応じた共通詳細表示とMFA情報。本人専用出力は #338。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:15\",\"kind\":\"responsibility\",\"name\":\"ユーザーの閲覧者別フォロー関係(UserRelation)算出\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":169,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 閲覧者と対象 ID の集合で各方向の関係を取得し、共通詳細表示へ接続。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:16\",\"kind\":\"responsibility\",\"name\":\"フォロー/フォロワー数の公開範囲制御\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":465,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 匿名・フォロー中・moderator・本人の件数と公開範囲を照合。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:17\",\"kind\":\"responsibility\",\"name\":\"オンライン状態の算出\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":374,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"references\":[\"packages/backend/src/const.ts\"],\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 既存UserLiteのオンライン状態を利用。詳細表示の比較では活動時刻未設定を照合。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:18\",\"kind\":\"responsibility\",\"name\":\"アバターのidenticon/システムアカウントアイコン解決\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":386,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 既存UserLiteのidenticonを利用し、ローカルシステムユーザーのアイコンとremote fallbackを照合。\"},\n"
+        },
+        {
+          "offset": 1286983,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:21\",\"kind\":\"responsibility\",\"name\":\"ユーザー出力の権限由来項目(ロール/バッジ/サイレンス/チャット可否)\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":427,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:22\",\"kind\":\"responsibility\",\"name\":\"ユーザーのリモート参照解決(movedTo/alsoKnownAs/instance)\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":506,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:23\",\"kind\":\"responsibility\",\"name\":\"ピン留めノート/ページとメモの取得\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":442,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"responsibility:packers:21\",\"kind\":\"responsibility\",\"name\":\"ユーザー出力の権限由来項目(ロール/バッジ/サイレンス/チャット可否)\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":427,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 既存 Role/policy の材料を共通詳細表示へ接続。公開/非公開、badge、付与期限と一括時の Role クエリを照合。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:22\",\"kind\":\"responsibility\",\"name\":\"ユーザーのリモート参照解決(movedTo/alsoKnownAs/instance)\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":506,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: 保存済み alias と movedTo の解決、remote instance を照合。各呼び出し元が actor 登録トランザクションを所有し、Profile 保存失敗時の rollback と登録後処理が実行されないことを確認。\"},\n    {\"status\":\"partial\",\"id\":\"responsibility:packers:23\",\"kind\":\"responsibility\",\"name\":\"ピン留めノート/ページとメモの取得\",\"source\":\"packages/backend/src/core/entities/UserEntityService.ts\",\"line\":442,\"domain\":\"accounts\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/modules/user-detail/public.ts\",\"packages/backend-next/src/platform/database/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-detail.test.ts\",\"docs/superpowers/compatibility/user-detail/README.md\"],\"evidenceRevision\":\"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\"note\":\"#297: ピン順、匿名一括の空配列、閲覧者別リアクション、Page UserLite と閲覧者・対象 ID で一括取得する memo を照合。単独のピンが Note 読取上限を超過した場合は詳細取得全体が失敗する承認済み差異あり。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "c34b90217b53135c832e71006c8a1c5ddd93ac632c92bfc2a51229bfd4afb34b",
+      "currentSha256": "4ea5cd5894d9ac5e0274eb76f6b720a5eca38503a44a7765ed907a5058c0265f",
+      "patches": [
+        {
+          "offset": 461734,
+          "previous": "| ユーザー・設定・クライアントregistry（保存・副作用・共通能力） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L1)  | — |\n",
+          "insert": "| ユーザー・設定・クライアントregistry（保存・副作用・共通能力） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L1)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 611030,
+          "previous": "| user | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/User.ts#L1)  | — |\n",
+          "insert": "| user | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/User.ts#L1)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 620215,
+          "previous": "| user_profile | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserProfile.ts#L1)  | — |\n",
+          "insert": "| user_profile | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserProfile.ts#L1)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 621440,
+          "previous": "| user_security_key | [ログイン・認証情報・アプリ認可](README.md#domain-identity) / [#179](https://github.com/tiramiss-community/tiramiss/issues/179) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserSecurityKey.ts#L1)  | — |\n",
+          "insert": "| user_security_key | [ログイン・認証情報・アプリ認可](README.md#domain-identity) / [#179](https://github.com/tiramiss-community/tiramiss/issues/179) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/UserSecurityKey.ts#L1)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [UserSecurityKey.ts](../../../../packages/backend-upstream/src/models/UserSecurityKey.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 917563,
+          "previous": "| UserEntityService | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L1)  | — |\n",
+          "insert": "| UserEntityService | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L1)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 1315006,
+          "previous": "| ユーザーpackのスキーマ別フィールド段階出力 | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L405)  | — |\n| ユーザーの閲覧者別フォロー関係(UserRelation)算出（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L169)  | — |\n| フォロー/フォロワー数の公開範囲制御（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L465)  | — |\n| オンライン状態の算出（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L374) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/const.ts) | — |\n| アバターのidenticon/システムアカウントアイコン解決（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L386)  | — |\n",
+          "insert": "| ユーザーpackのスキーマ別フィールド段階出力 | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L405)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| ユーザーの閲覧者別フォロー関係(UserRelation)算出（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L169)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| フォロー/フォロワー数の公開範囲制御（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L465)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| オンライン状態の算出（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L374) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/const.ts) | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| アバターのidenticon/システムアカウントアイコン解決（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L386)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        },
+        {
+          "offset": 1320440,
+          "previous": "| ユーザー出力の権限由来項目(ロール/バッジ/サイレンス/チャット可否)（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L427)  | — |\n| ユーザーのリモート参照解決(movedTo/alsoKnownAs/instance)（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L506)  | — |\n| ピン留めノート/ページとメモの取得（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L442)  | — |\n",
+          "insert": "| ユーザー出力の権限由来項目(ロール/バッジ/サイレンス/チャット可否)（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L427)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| ユーザーのリモート参照解決(movedTo/alsoKnownAs/instance)（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L506)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n| ピン留めノート/ページとメモの取得（監査: 曖昧） | [ユーザー・設定・クライアントregistry](README.md#domain-accounts) / [#180](https://github.com/tiramiss-community/tiramiss/issues/180) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/UserEntityService.ts#L442)  | [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [public.ts](../../../../packages/backend-next/src/modules/user-detail/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/platform/database/user-detail.ts) / [user-detail.test.ts](../../../../packages/backend-next/test/integration/user-detail.test.ts) / [README.md](../../../../docs/superpowers/compatibility/user-detail/README.md) / 証跡参照revision: `cc3aaf551b12cc4766e40e0ac4874be0f1550b29` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "2ea0d363e1ab904211ebf3f8ca28c6d4a6a8bc165b49227518a588a74cf736ba",
+      "currentSha256": "1a9835fa39f09adc0835638cdcb3d073b12a2ebdbfdebfdec6a2329485b19a9f",
+      "patches": [
+        {
+          "offset": 411568,
+          "previous": "",
+          "insert": "    \"capability:accounts\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 共通詳細表示と既存の限定機能を収録。プロフィール更新、本人専用設定や各入口の残範囲は親 #180。\"\n    },\n    \"entity:user\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 詳細表示と閲覧条件に必要な列を利用。作成・設定・削除等は各担当Issue。\"\n    },\n    \"entity:user_profile\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 共通表示に必要な列だけを読み取る。更新や本人専用・秘密情報は後続。\"\n    },\n    \"entity:user_security_key\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\",\n        \"packages/backend-upstream/src/models/UserSecurityKey.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 本家定義を同期し、閲覧権限と二要素認証を満たす対象のキー有無を一括照会。登録・削除・認証は #179。\"\n    },\n    \"packer:UserEntityService\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: UserLiteを再利用し、UserDetailedの共通部分を比較。本人専用出力は #338、users/show と PV は後続。\"\n    },\n    \"responsibility:packers:14\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 閲覧者に応じた共通詳細表示とMFA情報。本人専用出力は #338。\"\n    },\n    \"responsibility:packers:15\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 閲覧者と対象 ID の集合で各方向の関係を取得し、共通詳細表示へ接続。\"\n    },\n    \"responsibility:packers:16\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 匿名・フォロー中・moderator・本人の件数と公開範囲を照合。\"\n    },\n    \"responsibility:packers:17\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 既存UserLiteのオンライン状態を利用。詳細表示の比較では活動時刻未設定を照合。\"\n    },\n    \"responsibility:packers:18\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 既存UserLiteのidenticonを利用し、ローカルシステムユーザーのアイコンとremote fallbackを照合。\"\n    },\n    \"responsibility:packers:21\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 既存 Role/policy の材料を共通詳細表示へ接続。公開/非公開、badge、付与期限と一括時の Role クエリを照合。\"\n    },\n    \"responsibility:packers:22\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: 保存済み alias と movedTo の解決、remote instance を照合。各呼び出し元が actor 登録トランザクションを所有し、Profile 保存失敗時の rollback と登録後処理が実行されないことを確認。\"\n    },\n    \"responsibility:packers:23\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/modules/user-detail/public.ts\",\n        \"packages/backend-next/src/platform/database/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-detail.test.ts\",\n        \"docs/superpowers/compatibility/user-detail/README.md\"\n      ],\n      \"evidenceRevision\": \"cc3aaf551b12cc4766e40e0ac4874be0f1550b29\",\n      \"note\": \"#297: ピン順、匿名一括の空配列、閲覧者別リアクション、Page UserLite と閲覧者・対象 ID で一括取得する memo を照合。単独のピンが Note 読取上限を超過した場合は詳細取得全体が失敗する承認済み差異あり。\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/federation/public.ts": {
+      "previousSha256": "a3eb9b81cb4944ad4d28c3b577f8b4af1d9633cf15659949a0d50d13013d7d99",
+      "currentSha256": "c506595f881c9a498d061de97316b2891f9f7a13a2433884f18109fdcfd69f13",
+      "patches": [
+        {
+          "offset": 2359,
+          "previous": "export { normalizeAccount, classifyRemoteUser, webfingerUrl, selectWebfingerSelf } from './remote-user.js';\n",
+          "insert": "export { normalizeAccount, classifyRemoteUser, recoverRemoteActorConflict, completeRemoteActorRegistration, webfingerUrl, selectWebfingerSelf } from './remote-user.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/federation/remote-user.ts": {
+      "previousSha256": "a4bc4a9ace1e443e538bd2656746df5fcc9b85304678d304dfd7a74ebea60a88",
+      "currentSha256": "d6a7f4162ca8ecff464a5c9a72da1d90fad1c97542fe05bc08b249536d8f5e4d",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { toPuny } from './host.js';\nimport type { StartUserHashtags } from './user-hashtags.js';\n",
+          "insert": "import { punyHost, toPuny } from './host.js';\nimport type { StartUserHashtags, UserHashtagSnapshot } from './user-hashtags.js';\n"
+        },
+        {
+          "offset": 3080,
+          "previous": "",
+          "insert": "\nexport async function recoverRemoteActorConflict(\n\terror: unknown,\n\turi: string,\n\treadByUri: RemoteUserPorts['readByUri'],\n): Promise<RemoteUserFacts> {\n\tif (error && typeof error === 'object' && 'code' in error && error.code === '23505') {\n\t\tconst canonical = await readByUri(uri);\n\t\tif (canonical) {\n\t\t\treturn canonical;\n\t\t}\n\t}\n\tthrow error;\n}\n\n/** Apply post-registration effects after the caller commits or recovers an existing actor. */\nexport async function completeRemoteActorRegistration(\n\tports: Pick<RemoteUserPorts, 'startActorInstanceRegistration' | 'updateUsersChart' | 'startUserHashtags' | 'clearActorImages' | 'reportActorImageFailure'>,\n\turi: string,\n\tplan: RemoteActorPlan,\n\tcreated: ResolvedUser,\n\thashtagUser: UserHashtagSnapshot,\n): Promise<void> {\n\tports.startActorInstanceRegistration(punyHost(uri));\n\tports.updateUsersChart(created, true);\n\tports.startUserHashtags(hashtagUser, plan.user.tags);\n\t// A present image can suppress both updates under upstream media policy.\n\tif (plan.bothImagesAbsent) {\n\t\ttry {\n\t\t\tawait ports.clearActorImages(created.id);\n\t\t} catch (error) {\n\t\t\tports.reportActorImageFailure(created.id, error);\n\t\t}\n\t}\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/create-note.ts": {
+      "previousSha256": "693e2d76757d28e5db3ae888240e804d862506c703bafe3b099823884e0dbdcc",
+      "currentSha256": "dd0a99b6aae924dc11ab1baed40850d3d440fe6308e8a28405810a641b177d66",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "import { normalizeAccount, punyHost, classifyRemoteUser } from '../federation/public.js';\n",
+          "insert": "import { normalizeAccount, classifyRemoteUser, recoverRemoteActorConflict, completeRemoteActorRegistration } from '../federation/public.js';\n"
+        },
+        {
+          "offset": 10185,
+          "previous": "\t\tconst ports = dependencies.remoteUsers;\n",
+          "insert": "\t\tconst { actorTransactions, ...ports } = dependencies.remoteUsers;\n"
+        },
+        {
+          "offset": 11689,
+          "previous": "\t\t\tcreated = await ports.actorTransactions.run(scope => ports.insertActor(scope, plan));\n",
+          "insert": "\t\t\tcreated = await actorTransactions.run(scope => ports.insertActor(scope, plan));\n"
+        },
+        {
+          "offset": 11792,
+          "previous": "\t\t\tif (error && typeof error === 'object' && 'code' in error && error.code === '23505') {\n\t\t\t\tconst canonical = await ports.readByUri(plan.uri);\n\t\t\t\tif (canonical) {\n\t\t\t\t\tcreated = canonical;\n\t\t\t\t\thashtagUser = canonical;\n\t\t\t\t} else {\n\t\t\t\t\tthrow error;\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tthrow error;\n\t\t\t}\n",
+          "insert": "\t\t\tconst canonical = await recoverRemoteActorConflict(error, plan.uri, ports.readByUri);\n\t\t\tcreated = canonical;\n\t\t\thashtagUser = canonical;\n"
+        },
+        {
+          "offset": 11937,
+          "previous": "\t\tports.startActorInstanceRegistration(punyHost(uri));\n\t\tports.updateUsersChart(created, true);\n\t\tports.startUserHashtags(hashtagUser, plan.user.tags);\n\t\t// A present image can suppress both updates under upstream media policy.\n\t\tif (plan.bothImagesAbsent) {\n\t\t\ttry {\n\t\t\t\tawait ports.clearActorImages(created.id);\n\t\t\t} catch (error) {\n\t\t\t\tports.reportActorImageFailure(created.id, error);\n\t\t\t}\n\t\t}\n",
+          "insert": "\t\tawait completeRemoteActorRegistration(ports, uri, plan, created, hashtagUser);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/model.ts": {
+      "previousSha256": "5f7343b42cc6764c3c0f9a083b90abbaa3ff94eb2a3f0eee76c367532c04c23f",
+      "currentSha256": "4b2d4504df5d3a9f8faa094bc90b942d9a7fdf154b7fc935674d3e6d4e73ba34",
+      "patches": [
+        {
+          "offset": 2005,
+          "previous": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }): Promise<NoteViewMaterials>;\n",
+          "insert": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }, reactionNoteIds?: readonly string[]): Promise<NoteViewMaterials>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "344670d75b2b077053b1cbf7d328bca967d26d226f77ae16efea5be65cedcca8",
+      "currentSha256": "e243c6ada501126eb03a983d74dc6ddfc57f65919e9f68478e6089fe491449f7",
+      "patches": [
+        {
+          "offset": 337,
+          "previous": "export { renderNote, renderNoteOrNull, populateEmojis } from './render-note.js';\n",
+          "insert": "export { renderNote, renderNoteOrNull, renderPinnedNotes, populateEmojis } from './render-note.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/render-note.ts": {
+      "previousSha256": "8b5895281bbfbffef4a9e7d24c098804734f216a0dca976ad65b12e35a5f6be8",
+      "currentSha256": "a758be66f35da8f37a2514fe002a8167f03d692fe7942233e552f2f8d91f2553",
+      "patches": [
+        {
+          "offset": 1036,
+          "previous": "export function renderNote(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail = true, options: { skipHide?: boolean; withReactionAndUserPairCache?: boolean } = {}): JsonObject {\n",
+          "insert": "export function renderPinnedNotes(\n\tbatches: readonly { ids: readonly string[]; materials: NoteViewMaterials }[],\n\tviewerId: string | null,\n\tnow: number,\n\toldestRecentId: string,\n) {\n\t// The pin query joins each root Note only. Keep the same root hints across\n\t// batches so a quote sees its target's hint if that Note is also pinned.\n\tconst buffered = new Map(batches.flatMap(({ ids, materials }) => ids.flatMap(id => {\n\t\tconst pending = materials.buffered.get(id);\n\t\treturn pending ? [[id, pending] as const] : [];\n\t})));\n\tconst emojiUrls = new Map(batches.flatMap(({ materials }) => [...materials.emojiUrls]));\n\tconst reactionHints = new Map<string, string>();\n\tfor (const { ids, materials } of batches) {\n\t\tfor (const id of ids) {\n\t\t\tconst note = materials.notes.get(id);\n\t\t\tif (!note || viewerId === null || id >= oldestRecentId) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconst pending = buffered.get(id);\n\t\t\tconst reactionCount = [...Object.values(note.reactions), ...Object.values(pending?.deltas ?? {})].reduce((sum, count) => sum + count, 0);\n\t\t\tif (reactionCount === 0) {\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tconst pairs = pending?.pairs ?? [];\n\t\t\tconst reaction = reactionCount <= note.reactionPairs.length + pairs.length\n\t\t\t\t? (pairs.find(pair => pair.split('/')[0] === viewerId) ?? note.reactionPairs.find(pair => pair.startsWith(viewerId)))?.split('/')[1]\n\t\t\t\t: materials.myReactions.get(id);\n\t\t\tif (reaction) {\n\t\t\t\treactionHints.set(id, reaction);\n\t\t\t}\n\t\t}\n\t}\n\treturn batches.flatMap(({ ids, materials }) => {\n\t\tconst pinnedMaterials = { ...materials, buffered, emojiUrls };\n\t\treturn ids.flatMap(id => materials.notes.has(id) ? [{ id, view: renderNote(id, pinnedMaterials, viewerId, now, true, { reactionHints }) }] : []);\n\t});\n}\n\nexport function renderNote(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail = true, options: { skipHide?: boolean; withReactionAndUserPairCache?: boolean; reactionHints?: ReadonlyMap<string, string> } = {}): JsonObject {\n"
+        },
+        {
+          "offset": 3505,
+          "previous": "\tconst reaction = viewerId && reactionCount > 0\n",
+          "insert": "\tconst reaction = options.reactionHints ? options.reactionHints.get(id) : viewerId && reactionCount > 0\n"
+        },
+        {
+          "offset": 5820,
+          "previous": "\t\t\t...(reaction ? { myReaction: normalizeReaction(reaction) } : {}) } : {}),\n",
+          "insert": "\t\t\t...(reaction && reactionCount > 0 ? { myReaction: normalizeReaction(reaction) } : {}) } : {}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-memo/public.ts": {
+      "previousSha256": "27553ac9f5505f15b79c3506b187059c00fe0d25cd8ce737f883feaa6b6a4ac7",
+      "currentSha256": "2e52670abe7b3f4b8af94cb9e62d9404e6531ddc6f5313358c6562febba8bbd6",
+      "patches": [
+        {
+          "offset": 348,
+          "previous": "/** Private read material for a future detailed-user reader; viewer identity is explicit on every read. */\n",
+          "insert": "/** Private detail materials. Each read is scoped to the viewer. */\n"
+        },
+        {
+          "offset": 528,
+          "previous": "",
+          "insert": "\treadMany(viewerId: string | null, targetUserIds: readonly string[]): Promise<ReadonlyMap<string, string>>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-relation/public.ts": {
+      "previousSha256": "d5f1e1ac0318889913eb9dd9c5077d901604d541c56e5811ae7c4330482c6d15",
+      "currentSha256": "e90b7631954ecb44f7e5cd6f9ba18ababc5e254df42eb199828009480c8e944f",
+      "patches": [
+        {
+          "offset": 1053,
+          "previous": "\tread(viewerId: string): Promise<UserRelationMaterials>;\n",
+          "insert": "\tread(viewerId: string, targetIds?: readonly string[]): Promise<UserRelationMaterials>;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-authors.ts": {
+      "previousSha256": "191d853ffdc9616cc516b9aa365dc923e7b47c4be906ba83b0c3c83246691e38",
+      "currentSha256": "2bbbd60e207c7301f4de9eb06d3c557c69705316cea5ef999e2abe94985874de",
+      "patches": [
+        {
+          "offset": 203,
+          "previous": "import { MiUser, MiRole, MiRoleAssignment, MiAvatarDecoration, MiInstance } from 'backend-upstream/entities';\n",
+          "insert": "import { MiUser, MiAvatarDecoration, MiInstance } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 459,
+          "previous": "import { roleDefinition } from './role-mapping.js';\n",
+          "insert": "import { readUserRoleMaterials, userRoleFacts } from './user-role-facts.js';\nimport type { MiUserRoleMaterials } from './user-role-facts.js';\n"
+        },
+        {
+          "offset": 914,
+          "previous": "\toptions: { url: string; createdAtFromId(id: string): number }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {\n",
+          "insert": "\toptions: { url: string; createdAtFromId(id: string): number; roleMaterials?: MiUserRoleMaterials }, now: number, emojiUrls: NoteViewMaterials['emojiUrls'], keepEmptyEmojiUrls = false, selectedUsers: readonly MiUser[] = [], refreshUserIds: readonly string[] = []) {\n"
+        },
+        {
+          "offset": 1635,
+          "previous": "\tconst roles = (await manager.getRepository(MiRole).find()).map(roleDefinition);\n\tconst assignments = (await manager.getRepository(MiRoleAssignment).findBy({ userId: In(userIds) })).map(row => ({\n\t\tid: row.id, userId: row.userId, roleId: row.roleId, expiresAtMs: row.expiresAt?.getTime() ?? null,\n\t}));\n",
+          "insert": "\tconst { roles, assignmentsByUser } = options.roleMaterials ?? await readUserRoleMaterials(manager, userIds);\n"
+        },
+        {
+          "offset": 2246,
+          "previous": "\tconst facts = (user: MiUser) => ({ userId: user.id, host: user.host, createdAtMs: options.createdAtFromId(user.id),\n\t\tisSuspended: user.isSuspended, isLocked: user.isLocked, isBot: user.isBot, isCat: user.isCat, isExplorable: user.isExplorable,\n\t\tfollowersCount: user.followersCount, followingCount: user.followingCount, notesCount: user.notesCount });\n",
+          "insert": "\tconst facts = (user: MiUser) => userRoleFacts(user, options.createdAtFromId);\n"
+        },
+        {
+          "offset": 2383,
+          "previous": "\tconst moderator = viewer ? evaluatePrivileges(viewer.id, meta.rootUserId, selectApplicableRoles(roles, assignments, facts(viewer), now)).isModerator : false;\n",
+          "insert": "\tconst moderator = viewer ? evaluatePrivileges(viewer.id, meta.rootUserId, selectApplicableRoles(roles, assignmentsByUser.get(viewer.id) ?? [], facts(viewer), now)).isModerator : false;\n"
+        },
+        {
+          "offset": 2710,
+          "previous": "\t\tconst assignedIds = new Set(assignments.filter(a => a.userId === user.id && (a.expiresAtMs === null || a.expiresAtMs > now)).map(a => a.roleId));\n",
+          "insert": "\t\tconst assignedIds = new Set((assignmentsByUser.get(user.id) ?? []).filter(a => a.expiresAtMs === null || a.expiresAtMs > now).map(a => a.roleId));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-reader.ts": {
+      "previousSha256": "58c997ddb0119cac90589122996a84f46956466e4ce3c6e631eae58e8916a98d",
+      "currentSha256": "8a0a877a8dd6133eb69c8dfb969ff47a58a142c7537a261accd53057a21e55d5",
+      "patches": [
+        {
+          "offset": 1595,
+          "previous": "\t\tasync readMaterials(notes, viewerId, now, extra): Promise<NoteViewMaterials> {\n",
+          "insert": "\t\tasync readMaterials(notes, viewerId, now, extra, reactionNoteIds): Promise<NoteViewMaterials> {\n"
+        },
+        {
+          "offset": 1730,
+          "previous": "\t\t\tconst ids = [...notes.keys()];\n",
+          "insert": "\t\t\tconst reactionIds = reactionNoteIds ? [...new Set(reactionNoteIds)].filter(id => notes.has(id)) : [...notes.keys()];\n"
+        },
+        {
+          "offset": 2362,
+          "previous": "\t\t\tif (meta.enableReactionsBuffering && ids.length > 0) {\n",
+          "insert": "\t\t\tif (meta.enableReactionsBuffering && reactionIds.length > 0) {\n"
+        },
+        {
+          "offset": 2467,
+          "previous": "\t\t\t\tfor (const id of ids) {\n",
+          "insert": "\t\t\t\tfor (const id of reactionIds) {\n"
+        },
+        {
+          "offset": 2770,
+          "previous": "\t\t\t\tfor (const [index, id] of ids.entries()) {\n",
+          "insert": "\t\t\t\tfor (const [index, id] of reactionIds.entries()) {\n"
+        },
+        {
+          "offset": 3612,
+          "previous": "\t\t\t\tviewerId && ids.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(ids), userId: viewerId }) : [],\n",
+          "insert": "\t\t\t\tviewerId && reactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(reactionIds), userId: viewerId }) : [],\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/user-memo.ts": {
+      "previousSha256": "2f63000d60295ba543b8d2579814eb83b4785db62f7629b72e9ab955d706f24f",
+      "currentSha256": "33e92f9b78edcd4434fde57e61ddb33cfeb043b0d0a46db2b1c411267686061d",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { Any } from 'typeorm';\n"
+        },
+        {
+          "offset": 1524,
+          "previous": "",
+          "insert": "\t\tasync readMany(viewerId, targetUserIds) {\n\t\t\tif (viewerId === null || targetUserIds.length === 0) {\n\t\t\t\treturn new Map();\n\t\t\t}\n\t\t\tconst rows = await memos.find({\n\t\t\t\twhere: { userId: viewerId, targetUserId: Any([...targetUserIds]) },\n\t\t\t\tselect: { targetUserId: true, memo: true },\n\t\t\t});\n\t\t\treturn new Map(rows.map(row => [row.targetUserId, row.memo]));\n\t\t},\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/user-relation.ts": {
+      "previousSha256": "1291468ea55cf7424ca0714fc60b1dbb9d56d5b99b64386815ec5364e3b04111",
+      "currentSha256": "a8678428d697b8a13bff6a92191fdff46b875d9992b9848b7d6546c15fb19ee3",
+      "patches": [
+        {
+          "offset": 103,
+          "previous": "",
+          "insert": "import { Any } from 'typeorm';\n"
+        },
+        {
+          "offset": 501,
+          "previous": "\t\tasync read(viewerId) {\n",
+          "insert": "\t\tasync read(viewerId, targetIds) {\n\t\t\tconst target = targetIds ? Any([...targetIds]) : undefined;\n\t\t\tconst targetWhere = (key: string) => target ? { [key]: target } : {};\n"
+        },
+        {
+          "offset": 801,
+          "previous": "\t\t\t\tmanager.getRepository(MiFollowing).findBy({ followerId: viewerId }),\n\t\t\t\tmanager.getRepository(MiFollowing).find({ where: { followeeId: viewerId }, select: { followerId: true } }),\n\t\t\t\tmanager.getRepository(MiFollowRequest).find({ where: { followerId: viewerId }, select: { followeeId: true } }),\n\t\t\t\tmanager.getRepository(MiFollowRequest).find({ where: { followeeId: viewerId }, select: { followerId: true } }),\n\t\t\t\tmanager.getRepository(MiBlocking).find({ where: { blockerId: viewerId }, select: { blockeeId: true } }),\n\t\t\t\tmanager.getRepository(MiBlocking).find({ where: { blockeeId: viewerId }, select: { blockerId: true } }),\n\t\t\t\tmanager.getRepository(MiMuting).find({ where: { muterId: viewerId }, select: { muteeId: true } }),\n\t\t\t\tmanager.getRepository(MiRenoteMuting).find({ where: { muterId: viewerId }, select: { muteeId: true } }),\n",
+          "insert": "\t\t\t\tmanager.getRepository(MiFollowing).findBy({ followerId: viewerId, ...targetWhere('followeeId') }),\n\t\t\t\tmanager.getRepository(MiFollowing).find({ where: { followeeId: viewerId, ...targetWhere('followerId') }, select: { followerId: true } }),\n\t\t\t\tmanager.getRepository(MiFollowRequest).find({ where: { followerId: viewerId, ...targetWhere('followeeId') }, select: { followeeId: true } }),\n\t\t\t\tmanager.getRepository(MiFollowRequest).find({ where: { followeeId: viewerId, ...targetWhere('followerId') }, select: { followerId: true } }),\n\t\t\t\tmanager.getRepository(MiBlocking).find({ where: { blockerId: viewerId, ...targetWhere('blockeeId') }, select: { blockeeId: true } }),\n\t\t\t\tmanager.getRepository(MiBlocking).find({ where: { blockeeId: viewerId, ...targetWhere('blockerId') }, select: { blockerId: true } }),\n\t\t\t\tmanager.getRepository(MiMuting).find({ where: { muterId: viewerId, ...targetWhere('muteeId') }, select: { muteeId: true } }),\n\t\t\t\tmanager.getRepository(MiRenoteMuting).find({ where: { muterId: viewerId, ...targetWhere('muteeId') }, select: { muteeId: true } }),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "22f1edf4589052afbeb37d916ebb1f430494e1cd6efc834e5349c0605228dd4f",
+      "currentSha256": "7b39a2953f9b6037e9f481a77b52588b2f462ffe48f9c15ce14ae4af0efcc318",
+      "patches": [
+        {
+          "offset": 11777,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(69);\n",
+          "insert": "\texpect(source.entityMetadatas).toHaveLength(70);\n"
+        },
+        {
+          "offset": 13518,
+          "previous": "",
+          "insert": "\tconst securityKey = source.getMetadata('MiUserSecurityKey');\n\texpect(securityKey.tableName).toBe('user_security_key');\n\texpect(securityKey.relations.find(value => value.propertyName === 'user')?.inverseEntityMetadata.tableName).toBe('user');\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "a5b3c33f17bb61dfa54643b0b03e4fbe0e4289d9440e34c3c9ffb6f4854b2d01",
+      "currentSha256": "6635a1d3932a2c57e6cd610a2a0a8f3592aef05a8e747cfb86b30c8703002355",
+      "patches": [
+        {
+          "offset": 18787,
+          "previous": "",
+          "insert": "\t\"src/models/UserSecurityKey.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "3d15374a81e0dc7409eb4571c8e09fdef6d251fcf2ff4490ebf1017d073c7c74",
+      "currentSha256": "db0a596f6cbef67b3a0c89cd2db447763e788afcb531e3c6c81c70a89a7fe988",
+      "patches": [
+        {
+          "offset": 2637,
+          "previous": "",
+          "insert": "import { MiUserSecurityKey } from '../src/models/UserSecurityKey.js';\n"
+        },
+        {
+          "offset": 4359,
+          "previous": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval];\n",
+          "insert": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "4adce10e63913693fa68db3add25de2eaf74def3cc267ae4234752f0874e8046",
+      "currentSha256": "3985a774bdff37b120a54dfb6504a6ecd63c4cdafca2ad7f6c4864d6e97cbbf4",
+      "patches": [
+        {
+          "offset": 1381,
+          "previous": "",
+          "insert": "\t\t\"src/models/UserSecurityKey.ts\",\n"
+        }
+      ]
+    }
+  }
+}
