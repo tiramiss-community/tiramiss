@@ -1,0 +1,21 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "endpoint": {
+      "path": "packages/backend/src/server/api/endpoints/admin/show-moderation-logs.ts",
+      "sha256": "fef6086cc8b9ddc31f591fcd34dbb835ccc787e7426e2e4ab28affc899c833f0"
+    },
+    "packer": {
+      "path": "packages/backend/src/core/entities/ModerationLogEntityService.ts",
+      "sha256": "e71803e75f233d1157037d898d3831193e13e8ef863a6780a868b2b03833401f"
+    },
+    "sqlLikeEscape": {
+      "path": "packages/backend/src/misc/sql-like-escape.ts",
+      "sha256": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253"
+    },
+    "awaitAll": {
+      "path": "packages/backend/src/misc/prelude/await-all.ts",
+      "sha256": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873"
+    }
+  }
+}
