@@ -1,0 +1,20 @@
+{
+  "baselines": [
+    "0df0e8956a06a2194852ca7641ec6b05bad3a4f5",
+    "5dcd21d7f8cfbeeb7c8ef07c4e2c50110d0e987f"
+  ],
+  "mergedWith": "ac2c4278025d230a28600a35edeced5c4312176d",
+  "files": {
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "64c39b9c0c25ae792070397d4976f382577bef81f30ca57293d247a6674b41c5",
+      "currentSha256": "6ce0775d106f4c721c925a8db87106a69e5bea0ee3c702820bcd9364177353d9",
+      "patches": [
+        {
+          "offset": 389,
+          "previous": "",
+          "insert": "export { packJoinedNotePage } from './joined-note-page.js';\nexport type { JoinedNotePage } from './joined-note-page.js';\n"
+        }
+      ]
+    }
+  }
+}
