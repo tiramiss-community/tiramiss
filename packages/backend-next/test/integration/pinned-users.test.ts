@@ -5,6 +5,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { setTimeout } from 'node:timers/promises';
 import { Redis } from 'ioredis';
 import ts from 'typescript';
 import { IsNull } from 'typeorm';
@@ -210,6 +211,52 @@ test.each(['user', 'user_profile'] as const)('fixed callback and HTTP both fail 
 	expect((await request({})).status).toBe(200);
 });
 
+test('HTTP shutdown waits for a pending account lookup after another lookup fails', async () => {
+	const repository = resources.dataSource.getRepository(MiUser);
+	const findOne = repository.findOne.bind(repository);
+	const accepted = Promise.withResolvers<void>();
+	const failed = Promise.withResolvers<void>();
+	const allowFailure = Promise.withResolvers<void>();
+	const release = Promise.withResolvers<void>();
+	const lookup = vi.spyOn(repository, 'findOne').mockImplementation(async options => {
+		const where = options.where;
+		if (where && !Array.isArray(where) && where.usernameLower === 'alice' && where.host === 'REMOTE.TEST') {
+			await allowFailure.promise;
+			failed.resolve();
+			throw new Error('One pinned account lookup failed');
+		}
+		if (where && !Array.isArray(where) && where.usernameLower === 'missing') {
+			accepted.resolve();
+			await release.promise;
+		}
+		return findOne(options);
+	});
+	const listener = await listenHttp(app, { port: 0 });
+	const port = (listener.address() as { port: number }).port;
+	const response = fetch(`http://127.0.0.1:${port}/api/pinned-users`, {
+		method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+	});
+	let closing: Promise<void> | undefined;
+	try {
+		await accepted.promise;
+		closing = closeHttp(listener);
+		allowFailure.resolve();
+		await failed.promise;
+		expect(await Promise.race([closing.then(() => 'closed'), setTimeout(100, 'waiting')])).toBe('waiting');
+
+		release.resolve();
+		const result = await response;
+		expect(result.status).toBe(500);
+		expect(await result.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
+		await closing;
+	} finally {
+		allowFailure.resolve();
+		release.resolve();
+		await Promise.allSettled([response, closing ?? closeHttp(listener)]);
+		lookup.mockRestore();
+	}
+});
+
 test('Meta changes are observed through Redis for a missing-only and an empty configuration', async () => {
 	const metas = resources.dataSource.getRepository(MiMeta);
 	const topic = new URL(database.config.url).host;
@@ -223,5 +270,15 @@ test('Meta changes are observed through Redis for a missing-only and an empty co
 		const response = await request({});
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual(await source({}, null));
+
+		await resources.dataSource.query('ALTER TABLE user_profile RENAME TO user_profile_pinned_unavailable');
+		try {
+			const noMatches = await request({});
+			expect(noMatches.status).toBe(200);
+			expect(await noMatches.json()).toEqual([]);
+			await expect(source({}, null)).rejects.toMatchObject({ code: '42P01' });
+		} finally {
+			await resources.dataSource.query('ALTER TABLE user_profile_pinned_unavailable RENAME TO user_profile');
+		}
 	}
 });

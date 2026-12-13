@@ -9,6 +9,7 @@ import { createUserDetailReader } from './user-detail.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createPinnedUsers } from '../modules/pinned-users/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
+import { settleAll } from '../platform/settle-all.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RuntimeResources } from './create-runtime.js';
 
@@ -18,13 +19,13 @@ export function createPinnedUsersHttp(resources: RuntimeResources, config: Runti
 	const repository = manager.getRepository(MiUser);
 	const application = createPinnedUsers({
 		readAccounts: async () => (await resources.meta.fetch()).pinnedUsers,
-		async findUserId(usernameLower, host) {
+		findUserIds: accounts => settleAll(accounts.map(async ({ usernameLower, host }) => {
 			const user = await repository.findOne({
 				where: { usernameLower, host: host ?? IsNull() },
 				select: { id: true },
 			});
 			return user?.id ?? null;
-		},
+		})),
 		users,
 	});
 	const app = createApiEndpoints({
