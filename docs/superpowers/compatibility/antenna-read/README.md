@@ -32,3 +32,11 @@ node scripts/backend-contract-inventory.mjs --check
 node scripts/check-shipping.mjs --base 5c3943e075
 docker compose -p backend-next-493 -f packages/backend-next/compose.test.yml down
 ```
+
+## カーソル境界のレビュー追補
+
+同一ミリ秒に通常の `notes/create` で作成した AIDX Note と、同じ接頭辞でカウンターが最大の候補を置いた。日付の `untilDate` は作成済み Note のみを返し、`sinceDate` はカウンターが最大の候補のみを返す。同じミリ秒にアンテナ側のカーソルが生成されても、投稿側と同じプロセスのノード ID・連番を参照する。固定本家の AID と AIDX はそれぞれ独立したプロセス内カウンターを使う。別々の codec の生成を交互に実行する単体検証で、方式ごとの連番と AIDX のノード ID 共有を確認した。[固定本家 AID](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/misc/id/aid.ts)・[固定本家 AIDX](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/misc/id/aidx.ts)
+
+日付は所有アンテナの照会前に ID へ変換する。ULID が表現できない負日付と削除済みアンテナを同時に指定すると、固定本家・新実装とも内部エラーになる。同じ境界に ID も指定すると日付の変換が不要になり、両方ともアンテナ不存在を返す。
+
+追補では新規アンテナ結合13件を含む5ファイル101件、ID codec とアンテナ近傍の単体7ファイル382件を確認した。固定本家 ID probe 138ケースの再採取、ビルド、型検査、shipping も PASS。[追補の入力ハッシュ](cursor-evidence.json)
