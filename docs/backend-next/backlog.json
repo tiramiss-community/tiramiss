@@ -25338,12 +25338,12 @@
       "issueNumber": 493,
       "stateObserved": "OPEN",
       "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
-      "implementationBaseline": "dbdad18d5b1f34ee68f83024883bb87340e75cdb",
+      "implementationBaseline": "cac1ec51c2f407d7a8346a9443da381bbbd222b4",
       "application": "現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。",
       "readiness": "ready",
       "readiness_reason": "#483の基本Note filter・描画と#314のアンテナ管理を利用し、アンテナ閲覧・候補除去の実装と比較を完了した。",
       "validation": [
-        "固定本家の endpoint、QueryService と fanout 操作を、実 HTTP・PostgreSQL・Redis で比較。活動保存・通知、既存 producer への反映、同一ミリ秒の AIDX カーソルと ULID エラー順を含む新規結合 13 件。"
+        "固定本家の endpoint、QueryService と fanout 操作を、実 HTTP・PostgreSQL・Redis で比較。活動保存・通知、COMMIT 拒否時の通知抑止、既存 producer への反映、同一ミリ秒の AIDX カーソルと ULID エラー順を含む新規結合 14 件。"
       ],
       "audit": "docs/superpowers/compatibility/antenna-read/README.md",
       "evidence": [

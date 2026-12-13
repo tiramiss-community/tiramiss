@@ -1,0 +1,84 @@
+{
+  "baseline": "223dac2f238641da2ad04daf74608b6b4970aa05",
+  "files": {
+    "packages/backend-next/src/composition/antenna-read-http.ts": {
+      "previousSha256": "294c11aa56f0439da3521b8952488beb8fb0882a3ac6e51ace1ce1c3995f8a2f",
+      "currentSha256": "405ba95196a56c26faba0fca951966733b61640da74943dd1051fa6658ead032",
+      "patches": [
+        {
+          "offset": 343,
+          "previous": "import { createAntennaReadStore, markAntennaUsed } from '../platform/database/antenna-read.js';\n",
+          "insert": "import { createAntennaActivityTransactions, createAntennaReadStore } from '../platform/database/antenna-read.js';\n"
+        },
+        {
+          "offset": 1562,
+          "previous": "\t\tmarkUsed(id, userId, time) {\n\t\t\tconst work = markAntennaUsed(manager, id, userId, time).then(async row => {\n\t\t\t\tif (row) {\n\t\t\t\t\tawait resources.publishInternalEvent('antennaUpdated', row);\n\t\t\t\t}\n\t\t\t}).catch(error => {\n",
+          "insert": "\t\tactivityTransactions: createAntennaActivityTransactions(resources.dataSource),\n\t\tpublishActivation: row => resources.publishInternalEvent('antennaUpdated', row),\n\t\ttrackActivity(activity) {\n\t\t\tconst work = activity.catch(error => {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/antenna/read.ts": {
+      "previousSha256": "96658d43761b38e318393d4f7ac18a0a8b3f116842eac3ef606287b691042c01",
+      "currentSha256": "85a4695c934dd39c2245a5827b97dfb4e29ed73f8f9f618ae18c94d880bc3555",
+      "patches": [
+        {
+          "offset": 357,
+          "previous": "",
+          "insert": "import type { TransactionRunner } from '../../application/transaction.js';\nimport type { AntennaRow } from './public.js';\n"
+        },
+        {
+          "offset": 1294,
+          "previous": "",
+          "insert": "type AntennaActivitySnapshot = AntennaRow & { expression: string | null };\ntype ActiveAntennaState = { isActive: true; lastUsedAt: Date };\n\nexport interface AntennaActivityScope {\n\tlockOwned(antennaId: string, userId: string): Promise<AntennaActivitySnapshot | null>;\n\tupdateActivity(antennaId: string, userId: string, activity: ActiveAntennaState): Promise<void>;\n}\n\n"
+        },
+        {
+          "offset": 1851,
+          "previous": "\tmarkUsed(antennaId: string, userId: string, time: number): void;\n",
+          "insert": "\tactivityTransactions: TransactionRunner<AntennaActivityScope>;\n\tpublishActivation(antenna: AntennaActivitySnapshot): Promise<void>;\n\ttrackActivity(work: Promise<void>): void;\n"
+        },
+        {
+          "offset": 2343,
+          "previous": "",
+          "insert": "\tasync function markUsed(antennaId: string, userId: string, time: number): Promise<void> {\n\t\tconst activated = await ports.activityTransactions.run(async scope => {\n\t\t\tconst antenna = await scope.lockOwned(antennaId, userId);\n\t\t\tif (antenna === null) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tconst activity = { isActive: true, lastUsedAt: new Date(Math.max(time, antenna.lastUsedAt.getTime())) } as const;\n\t\t\tawait scope.updateActivity(antennaId, userId, activity);\n\t\t\tif (!antenna.isActive) {\n\t\t\t\treturn { ...antenna, ...activity };\n\t\t\t}\n\t\t});\n\n\t\tif (activated) {\n\t\t\tawait ports.publishActivation(activated);\n\t\t}\n\t}\n\n"
+        },
+        {
+          "offset": 4239,
+          "previous": "\t\tports.markUsed(antennaId, userId, ports.now());\n",
+          "insert": "\t\tports.trackActivity(markUsed(antennaId, userId, ports.now()));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/antenna-read.ts": {
+      "previousSha256": "3ce8052f30aac40bd4a546f28d61d21b202a1fc03177f7cd7baefd97f43cc54e",
+      "currentSha256": "fa6ef88f2427d2a06d2c1fbd23d97a4667b1b62661afa2fae0314b646e43b1cb",
+      "patches": [
+        {
+          "offset": 378,
+          "previous": "",
+          "insert": "import { createTransactionRunner } from './transaction-runner.js';\n"
+        },
+        {
+          "offset": 566,
+          "previous": "import type { AntennaReadPorts } from '../../modules/antenna/read.js';\nimport type { EntityManager } from 'typeorm';\n",
+          "insert": "import type { AntennaActivityScope, AntennaReadPorts } from '../../modules/antenna/read.js';\nimport type { DataSource, EntityManager } from 'typeorm';\n"
+        },
+        {
+          "offset": 3035,
+          "previous": "export function markAntennaUsed(manager: EntityManager, antennaId: string, userId: string, now: number): Promise<MiAntenna | undefined> {\n\treturn manager.transaction(async transaction => {\n\t\tconst antennas = transaction.getRepository(MiAntenna);\n\t\tconst row = await antennas.findOne({ where: { id: antennaId, userId }, lock: { mode: 'pessimistic_write' } });\n\t\tif (row === null) {\n\t\t\treturn;\n\t\t}\n\t\tconst lastUsedAt = new Date(Math.max(now, row.lastUsedAt.getTime()));\n\t\tawait antennas.update({ id: antennaId, userId }, { isActive: true, lastUsedAt });\n\t\tif (!row.isActive) {\n\t\t\treturn { ...row, isActive: true, lastUsedAt };\n\t\t}\n",
+          "insert": "export function createAntennaActivityTransactions(source: DataSource) {\n\treturn createTransactionRunner<AntennaActivityScope>(source, (manager, { assertActive }) => {\n\t\tconst antennas = manager.getRepository(MiAntenna);\n\t\treturn {\n\t\t\tasync lockOwned(id, userId) {\n\t\t\t\tassertActive();\n\t\t\t\tconst row = await antennas.findOne({ where: { id, userId }, lock: { mode: 'pessimistic_write' } });\n\t\t\t\treturn row && { ...row };\n\t\t\t},\n\t\t\tasync updateActivity(id, userId, activity) {\n\t\t\t\tassertActive();\n\t\t\t\tawait antennas.update({ id, userId }, activity);\n\t\t\t},\n\t\t};\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/antenna-read.test.ts": {
+      "previousSha256": "356ba738ff4fa961c9a0161f922bd5b04d11e4ddf837e43760d1b5eacd6848b8",
+      "currentSha256": "1f05b5a0812c913b920d8b83b1480ae14b93f9eb42ca653e3f253e492d28b497",
+      "patches": [
+        {
+          "offset": 23522,
+          "previous": "",
+          "insert": "\ntest('a rejected activity commit rolls back reactivation and suppresses publication', async () => {\n\tawait antennas().update(antennaId, { isActive: false, lastUsedAt });\n\tawait flushEvents();\n\tevents.length = 0;\n\tawait db().query(`CREATE FUNCTION antenna_read_test_reject_commit() RETURNS trigger LANGUAGE plpgsql AS $$\n\t\tBEGIN\n\t\t\tRAISE EXCEPTION 'antenna activity commit rejected';\n\t\tEND;\n\t$$`);\n\ttry {\n\t\tawait db().query(`CREATE CONSTRAINT TRIGGER antenna_read_test_commit AFTER UPDATE ON antenna\n\t\t\tDEFERRABLE INITIALLY DEFERRED FOR EACH ROW\n\t\t\tWHEN (NEW.\"isActive\" AND NOT OLD.\"isActive\")\n\t\t\tEXECUTE FUNCTION antenna_read_test_reject_commit()`);\n\t\ttry {\n\t\t\texpect(await request(next, 'notes', { antennaId })).toEqual({ status: 200, body: [] });\n\t\t\tawait drainHttpAppWork(app);\n\t\t\tawait flushEvents();\n\t\t\texpect(events.some(event => event.type === 'antennaUpdated')).toBe(false);\n\t\t\texpect(await antennas().findOneByOrFail({ id: antennaId })).toMatchObject({ isActive: false, lastUsedAt });\n\t\t} finally {\n\t\t\tawait db().query('DROP TRIGGER antenna_read_test_commit ON antenna');\n\t\t}\n\t} finally {\n\t\tawait db().query('DROP FUNCTION antenna_read_test_reject_commit()');\n\t}\n});\n"
+        }
+      ]
+    }
+  }
+}
