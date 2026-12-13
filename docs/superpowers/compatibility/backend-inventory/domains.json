@@ -6311,7 +6311,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 共通詳細表示と既存の限定機能を収録。プロフィール更新、本人専用設定や各入口の残範囲は親 #180。"
     },
     "entity:user": {
@@ -6325,7 +6325,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 詳細表示と閲覧条件に必要な列を利用。作成・設定・削除等は各担当Issue。"
     },
     "entity:user_profile": {
@@ -6339,7 +6339,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 共通表示に必要な列だけを読み取る。更新や本人専用・秘密情報は後続。"
     },
     "entity:user_security_key": {
@@ -6354,7 +6354,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 本家定義を同期し、キー有無を照会。登録・削除・認証は #179。"
     },
     "packer:UserEntityService": {
@@ -6368,7 +6368,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: UserLiteを再利用し、UserDetailedの共通部分を比較。本人専用出力は #338、users/show と PV は後続。"
     },
     "responsibility:packers:14": {
@@ -6382,7 +6382,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 閲覧者に応じた共通詳細表示とMFA情報。本人専用出力は #338。"
     },
     "responsibility:packers:15": {
@@ -6396,7 +6396,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 閲覧者別の関係を共通詳細表示へ接続。"
     },
     "responsibility:packers:16": {
@@ -6410,7 +6410,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 匿名・フォロー中・moderator・本人の件数と公開範囲を照合。"
     },
     "responsibility:packers:17": {
@@ -6424,7 +6424,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 既存UserLiteのオンライン状態を利用。詳細表示の比較では活動時刻未設定を照合。"
     },
     "responsibility:packers:18": {
@@ -6438,7 +6438,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 既存UserLiteのidenticonを利用し、ローカルシステムユーザーのアイコンとremote fallbackを照合。"
     },
     "responsibility:packers:21": {
@@ -6452,8 +6452,8 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
-      "note": "#297: 既存 Role/policy の材料を共通詳細表示へ接続。公開/非公開、badge、付与期限を照合。"
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
+      "note": "#297: 既存 Role/policy の材料を共通詳細表示へ接続。公開/非公開、badge、付与期限と一括時の Role クエリを照合。"
     },
     "responsibility:packers:22": {
       "status": "partial",
@@ -6466,7 +6466,7 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
       "note": "#297: 保存済み alias と movedTo の解決、remote instance を照合。"
     },
     "responsibility:packers:23": {
@@ -6480,8 +6480,8 @@
         "packages/backend-next/test/integration/user-detail.test.ts",
         "docs/superpowers/compatibility/user-detail/README.md"
       ],
-      "evidenceRevision": "fae1e5b52986ae6c28cf28beb8ead626b710c0ee",
-      "note": "#297: ピン順、匿名一括の空配列、Page UserLite と閲覧者別 memo を照合。"
+      "evidenceRevision": "9ba886a97a3b6603af0d01a94405835bbc1a804a",
+      "note": "#297: ピン順、匿名一括の空配列、閲覧者別リアクション、Page UserLite と memo を照合。単独のピンが Note 読取上限を超過した場合は詳細取得全体が失敗する承認済み差異あり。"
     },
     "api:users/update-memo": {
       "status": "verified",
