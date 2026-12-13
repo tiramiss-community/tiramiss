@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { createUserMuteHttp } from './user-mute.js';
+import { createUserMuteListHttp } from './user-mute-list-http.js';
 import { createChannelMuteHttp } from './channel-mute.js';
 import { createChannelMuteListHttp } from './channel-mute-list-http.js';
 import { Hono } from 'hono';
@@ -88,6 +89,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const userWebhooks = createUserWebhookHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const userPins = createUserPinsHttp(resources, config);
+	const userMuteList = createUserMuteListHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
 	const fileMutations = createDriveFileMutationsHttp(resources, config);
 	const reversi = createReversiHttp(resources, config);
@@ -141,6 +143,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createChannelMuteHttp(resources))
 		.route('/', createChannelMuteListHttp(resources, config))
 		.route('/', createUserMuteHttp(resources))
+		.route('/', userMuteList.app)
 		.route('/', createDriveFilesHttp(resources, config))
 		.route('/', fileMutations.app)
 		.route('/', pages.app)
@@ -180,6 +183,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => antennaManagement.idle(),
 		userWebhooks.idle,
 		userPins.idle,
+		userMuteList.idle,
 		() => registry.idle(),
 		() => flash.idle(),
 		() => folders.idle(),

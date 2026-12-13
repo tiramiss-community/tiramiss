@@ -1,0 +1,78 @@
+{
+  "baseline": "e0d55a2143cc3486a9827ef27f1f807b0a184ae5",
+  "files": {
+    "packages/backend-next/src/modules/user-mute/list.ts": {
+      "previousSha256": "fb1feec0ea9dd2938c74663b52c635228338b7052d516a79999b61560e08bf83",
+      "currentSha256": "8c2da1c55b054726ccd9b7a51944781b787acf846984b339ecf668d8a4bdc4ff",
+      "patches": [
+        {
+          "offset": 516,
+          "previous": "export interface UserMuteListRow {\n",
+          "insert": "export interface MiUserMuteListRow {\n"
+        },
+        {
+          "offset": 613,
+          "previous": "export interface UserMuteListPorts {\n",
+          "insert": "export interface MiUserMuteListPorts {\n"
+        },
+        {
+          "offset": 702,
+          "previous": "\treadPage(kind: MuteKind, userId: string, pagination: PaginationPlan, limit: number): Promise<UserMuteListRow[]>;\n\treadMute(kind: MuteKind, id: string): Promise<UserMuteListRow>;\n",
+          "insert": "\treadPage(kind: MuteKind, userId: string, pagination: PaginationPlan, limit: number): Promise<MiUserMuteListRow[]>;\n\treadMute(kind: MuteKind, id: string): Promise<MiUserMuteListRow>;\n"
+        },
+        {
+          "offset": 1360,
+          "previous": "export function createUserMuteList(ports: UserMuteListPorts) {\n\tasync function pack(kind: MuteKind, source: UserMuteListRow | string, viewerId: string | null, now: number, packedMutee?: MiDetailedUser) {\n",
+          "insert": "function renderUserMute(kind: MuteKind, row: MiUserMuteListRow, mutee: MiDetailedUser, createdAtMs: number) {\n\treturn {\n\t\tid: row.id,\n\t\tcreatedAt: new Date(createdAtMs).toISOString(),\n\t\t...(kind === 'mute' ? { expiresAt: row.expiresAt?.toISOString() ?? null } : {}),\n\t\tmuteeId: row.muteeId,\n\t\tmutee,\n\t};\n}\n\nexport function createUserMuteList(ports: MiUserMuteListPorts) {\n\tasync function pack(kind: MuteKind, source: MiUserMuteListRow | string, viewerId: string | null, now: number, packedMutee?: MiDetailedUser) {\n"
+        },
+        {
+          "offset": 1963,
+          "previous": "\t\treturn {\n\t\t\tid: row.id,\n\t\t\tcreatedAt: new Date(ports.createdAtFromId(row.id)).toISOString(),\n\t\t\t...(kind === 'mute' ? { expiresAt: row.expiresAt?.toISOString() ?? null } : {}),\n\t\t\tmuteeId: row.muteeId,\n\t\t\tmutee: packedMutee ?? await ports.users.readOne(row.muteeId, viewerId, now),\n\t\t};\n",
+          "insert": "\t\tconst createdAtMs = ports.createdAtFromId(row.id);\n\t\tconst mutee = packedMutee ?? await ports.users.readOne(row.muteeId, viewerId, now);\n\t\treturn renderUserMute(kind, row, mutee, createdAtMs);\n"
+        },
+        {
+          "offset": 2162,
+          "previous": "\tasync function packMany(kind: MuteKind, rows: readonly UserMuteListRow[], viewerId: string, now: number) {\n",
+          "insert": "\tasync function packMany(kind: MuteKind, rows: readonly MiUserMuteListRow[], viewerId: string, now: number) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/user-mute-list.ts": {
+      "previousSha256": "f71d15c70bbc97b08835b8b1d7fb1b4136f445e2ceed6eb14cb6d09164b3e220",
+      "currentSha256": "083ad58fd50baa9551a8e733bd0e8bddd3da81c1b8b2b490843cd46fdb2e38af",
+      "patches": [
+        {
+          "offset": 220,
+          "previous": "import type { UserMuteListPorts } from '../../modules/user-mute/list.js';\n",
+          "insert": "import type { MiUserMuteListPorts } from '../../modules/user-mute/list.js';\n"
+        },
+        {
+          "offset": 364,
+          "previous": "export function createUserMuteListStore(manager: EntityManager): Pick<UserMuteListPorts, 'readPage' | 'readMute'> {\n",
+          "insert": "export function createUserMuteListStore(manager: EntityManager): Pick<MiUserMuteListPorts, 'readPage' | 'readMute'> {\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/integration/user-mute-list.test.ts": {
+      "previousSha256": "2150528799ca72183fb60540b11278e3be7711f0b3ca0f2e7f195975d04ecc54",
+      "currentSha256": "d65105b5ec725cf8bf4c4ffa03efcca1668537a7bc97738741989bd4340f216c",
+      "patches": [
+        {
+          "offset": 15014,
+          "previous": "\tconst packer = createUserMuteList({\n",
+          "insert": "\tconst ports = {\n"
+        },
+        {
+          "offset": 15168,
+          "previous": "\t});\n",
+          "insert": "\t};\n\tconst packer = createUserMuteList(ports);\n"
+        },
+        {
+          "offset": 15972,
+          "previous": "\texpect(json(await packer.pack(kind, rows[1], other, now, hint))).toEqual(json(await pinned.pack(rows[1], { id: other }, { packedMutee: sourceHint })));\n\texpect(json(await packer.packMany(kind, rows, viewer, now))).toEqual(json(await pinned.packMany(rows, { id: viewer })));\n",
+          "insert": "\tconst expectedHint = json(await pinned.pack(rows[1], { id: other }, { packedMutee: sourceHint }));\n\tconst packerWithUnavailableReader = createUserMuteList({ ...ports, users: {\n\t\t...users, async readOne() {\n\t\t\tthrow new Error('detailed user lookup unavailable');\n\t\t},\n\t} });\n\texpect(json(await packerWithUnavailableReader.pack(kind, rowIds[0], other, now, hint))).toEqual(expectedHint);\n\n\tconst expectedBatch = json(await pinned.packMany(rows, { id: viewer }));\n\texpect(json(await packer.packMany(kind, rows, viewer, now))).toEqual(expectedBatch);\n\tconst packerWithMissingBatchUser = createUserMuteList({ ...ports, users: {\n\t\t...users,\n\t\treadMany: (userIds, viewerId, now) => users.readMany(userIds.filter(id => id !== targets[0]), viewerId, now),\n\t} });\n\texpect(json(await packerWithMissingBatchUser.packMany(kind, rows, viewer, now))).toEqual(expectedBatch);\n"
+        }
+      ]
+    }
+  }
+}

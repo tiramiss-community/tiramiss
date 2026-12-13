@@ -1,0 +1,131 @@
+{
+  "baseline": "af5cedf86c5a8c80c58d83bc3eab89b4ca1c3bfe",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "f5ae0749242d1e2b75d3e2ce304a4663994768276d91da0697c8b2bf9d368aa3",
+      "currentSha256": "fcd11eb674102c2a975661502dca01870e8a09460ccc580a32c59557e6ce6604",
+      "patches": [
+        {
+          "offset": 332187,
+          "previous": "    {\"id\": \"packer:MutingEntityService\", \"kind\": \"packer\", \"name\": \"MutingEntityService\", \"source\": \"packages/backend/src/core/entities/MutingEntityService.ts\", \"line\": 1, \"domain\": \"social\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"packer:MutingEntityService\",\"kind\":\"packer\",\"name\":\"MutingEntityService\",\"source\":\"packages/backend/src/core/entities/MutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        },
+        {
+          "offset": 336056,
+          "previous": "    {\"id\": \"packer:RenoteMutingEntityService\", \"kind\": \"packer\", \"name\": \"RenoteMutingEntityService\", \"source\": \"packages/backend/src/core/entities/RenoteMutingEntityService.ts\", \"line\": 1, \"domain\": \"social\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"packer:RenoteMutingEntityService\",\"kind\":\"packer\",\"name\":\"RenoteMutingEntityService\",\"source\":\"packages/backend/src/core/entities/RenoteMutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "855c8554e3599dab3f592fb3a06a405f484e45bf9cf131e1dedaa74606c2146e",
+      "currentSha256": "b6c8d02f9fad10a40631196c0848d8ce44982b35cc46ef9d1420eb45dd5dd0ec",
+      "patches": [
+        {
+          "offset": 348478,
+          "previous": "    {\"id\":\"api:mute/list\",\"name\":\"mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/mute/list.ts\",\"line\":1,\"registryLine\":313,\"kind\":\"api\",\"domain\":\"social\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:mute/list\",\"name\":\"mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/mute/list.ts\",\"line\":1,\"registryLine\":313,\"kind\":\"api\",\"domain\":\"social\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        },
+        {
+          "offset": 408497,
+          "previous": "    {\"id\":\"api:renote-mute/list\",\"name\":\"renote-mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/renote-mute/list.ts\",\"line\":1,\"registryLine\":368,\"kind\":\"api\",\"domain\":\"social\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:renote-mute/list\",\"name\":\"renote-mute/list\",\"source\":\"packages/backend/src/server/api/endpoints/renote-mute/list.ts\",\"line\":1,\"registryLine\":368,\"kind\":\"api\",\"domain\":\"social\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        },
+        {
+          "offset": 908975,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:MutingEntityService\",\"kind\":\"packer\",\"name\":\"MutingEntityService\",\"source\":\"packages/backend/src/core/entities/MutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"packer:MutingEntityService\",\"kind\":\"packer\",\"name\":\"MutingEntityService\",\"source\":\"packages/backend/src/core/entities/MutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        },
+        {
+          "offset": 916070,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:RenoteMutingEntityService\",\"kind\":\"packer\",\"name\":\"RenoteMutingEntityService\",\"source\":\"packages/backend/src/core/entities/RenoteMutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"packer:RenoteMutingEntityService\",\"kind\":\"packer\",\"name\":\"RenoteMutingEntityService\",\"source\":\"packages/backend/src/core/entities/RenoteMutingEntityService.ts\",\"line\":1,\"domain\":\"social\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/user-mute/list.ts\",\"packages/backend-next/src/platform/database/user-mute-list.ts\",\"packages/backend-next/src/composition/user-mute-list-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/user-mute-list.test.ts\",\"packages/backend-next/test/helpers/user-mute-list-source.ts\",\"docs/superpowers/compatibility/user-mute-list/README.md\"],\"evidenceRevision\":\"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\"note\":\"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "a9e242fdece540ae266f7d477b241b130b8beb0ae36870604e50e87791406bd4",
+      "currentSha256": "5b4cdf90299c3f42c3e9a22ce50c1b4a171993b61a7ed075bfd6558fd991f444",
+      "patches": [
+        {
+          "offset": 347989,
+          "previous": "| mute/list | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/mute/list.ts#L1)  | — |\n",
+          "insert": "| mute/list | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/mute/list.ts#L1)  | [list.ts](../../../../packages/backend-next/src/modules/user-mute/list.ts) / [user-mute-list.ts](../../../../packages/backend-next/src/platform/database/user-mute-list.ts) / [user-mute-list-http.ts](../../../../packages/backend-next/src/composition/user-mute-list-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-mute-list.test.ts](../../../../packages/backend-next/test/integration/user-mute-list.test.ts) / [user-mute-list-source.ts](../../../../packages/backend-next/test/helpers/user-mute-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/user-mute-list/README.md) / 証跡参照revision: `5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2` |\n"
+        },
+        {
+          "offset": 410588,
+          "previous": "| renote-mute/list | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/renote-mute/list.ts#L1)  | — |\n",
+          "insert": "| renote-mute/list | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/renote-mute/list.ts#L1)  | [list.ts](../../../../packages/backend-next/src/modules/user-mute/list.ts) / [user-mute-list.ts](../../../../packages/backend-next/src/platform/database/user-mute-list.ts) / [user-mute-list-http.ts](../../../../packages/backend-next/src/composition/user-mute-list-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-mute-list.test.ts](../../../../packages/backend-next/test/integration/user-mute-list.test.ts) / [user-mute-list-source.ts](../../../../packages/backend-next/test/helpers/user-mute-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/user-mute-list/README.md) / 証跡参照revision: `5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2` |\n"
+        },
+        {
+          "offset": 914314,
+          "previous": "| MutingEntityService | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/MutingEntityService.ts#L1)  | — |\n",
+          "insert": "| MutingEntityService | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/MutingEntityService.ts#L1)  | [list.ts](../../../../packages/backend-next/src/modules/user-mute/list.ts) / [user-mute-list.ts](../../../../packages/backend-next/src/platform/database/user-mute-list.ts) / [user-mute-list-http.ts](../../../../packages/backend-next/src/composition/user-mute-list-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-mute-list.test.ts](../../../../packages/backend-next/test/integration/user-mute-list.test.ts) / [user-mute-list-source.ts](../../../../packages/backend-next/test/helpers/user-mute-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/user-mute-list/README.md) / 証跡参照revision: `5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2` |\n"
+        },
+        {
+          "offset": 921176,
+          "previous": "| RenoteMutingEntityService | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/RenoteMutingEntityService.ts#L1)  | — |\n",
+          "insert": "| RenoteMutingEntityService | [follow・block・mute・関係管理](README.md#domain-social) / [#182](https://github.com/tiramiss-community/tiramiss/issues/182) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/RenoteMutingEntityService.ts#L1)  | [list.ts](../../../../packages/backend-next/src/modules/user-mute/list.ts) / [user-mute-list.ts](../../../../packages/backend-next/src/platform/database/user-mute-list.ts) / [user-mute-list-http.ts](../../../../packages/backend-next/src/composition/user-mute-list-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-mute-list.test.ts](../../../../packages/backend-next/test/integration/user-mute-list.test.ts) / [user-mute-list-source.ts](../../../../packages/backend-next/test/helpers/user-mute-list-source.ts) / [README.md](../../../../docs/superpowers/compatibility/user-mute-list/README.md) / 証跡参照revision: `5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "faa2f6544cbbecdc0af9a6b7098fba16340574c0c972ec0cbe6dad161a04d4b4",
+      "currentSha256": "14f14feeefaa2bafd1d3f00d971f7785a97466445f793c09b93bc78be1983f77",
+      "patches": [
+        {
+          "offset": 422205,
+          "previous": "",
+          "insert": "    \"api:mute/list\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/user-mute/list.ts\",\n        \"packages/backend-next/src/platform/database/user-mute-list.ts\",\n        \"packages/backend-next/src/composition/user-mute-list-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-mute-list.test.ts\",\n        \"packages/backend-next/test/helpers/user-mute-list-source.ts\",\n        \"docs/superpowers/compatibility/user-mute-list/README.md\"\n      ],\n      \"evidenceRevision\": \"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\n      \"note\": \"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"\n    },\n"
+        },
+        {
+          "offset": 426479,
+          "previous": "",
+          "insert": "    },\n    \"api:renote-mute/list\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/user-mute/list.ts\",\n        \"packages/backend-next/src/platform/database/user-mute-list.ts\",\n        \"packages/backend-next/src/composition/user-mute-list-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/user-mute-list.test.ts\",\n        \"packages/backend-next/test/helpers/user-mute-list-source.ts\",\n        \"docs/superpowers/compatibility/user-mute-list/README.md\"\n      ],\n      \"evidenceRevision\": \"5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2\",\n      \"note\": \"#418: 固定本家の両一覧callback・ページング・pack/packMany・UserDetailed関係読取を実PGで実行し、通常HTTPと比較。保存済み期限切れ行・複数ページ・空・read:mutes・閲覧者と対象の非公開情報の分離を確認。新規8件、近傍結合64件、composition単体27件。固定比較の対象は保存済みローカルユーザー。本家full HTTP・親#182は別範囲。\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "19096ca393a3d97b65e30084dcdfaae63da4905f52d2f63fbbab56ac8ad62432",
+      "currentSha256": "01a27ea77ceab344a9926ce6a027405b44ef442d4e3e03d88cb93e58ea69973c",
+      "patches": [
+        {
+          "offset": 156,
+          "previous": "",
+          "insert": "import { createUserMuteListHttp } from './user-mute-list-http.js';\n"
+        },
+        {
+          "offset": 5737,
+          "previous": "",
+          "insert": "\tconst userMuteList = createUserMuteListHttp(resources, config);\n"
+        },
+        {
+          "offset": 8846,
+          "previous": "",
+          "insert": "\t\t.route('/', userMuteList.app)\n"
+        },
+        {
+          "offset": 10594,
+          "previous": "",
+          "insert": "\t\tuserMuteList.idle,\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "8e72c3b673eb937ae015784a75901e44317a0bc7041c69902524f9d5cb1bc46a",
+      "currentSha256": "af638077c14c909186ae60008c9b8125bf10449fc1e6b931881c447faff3b379",
+      "patches": [
+        {
+          "offset": 3704,
+          "previous": "\t\t'/api/mute/create', '/api/mute/delete', '/api/renote-mute/create', '/api/renote-mute/delete',\n",
+          "insert": "\t\t'/api/mute/create', '/api/mute/delete', '/api/renote-mute/create', '/api/renote-mute/delete', '/api/mute/list', '/api/renote-mute/list',\n"
+        },
+        {
+          "offset": 9653,
+          "previous": "\t\t'channels/mute/create', 'channels/mute/delete', 'mute/create', 'mute/delete', 'renote-mute/create', 'renote-mute/delete',\n",
+          "insert": "\t\t'channels/mute/create', 'channels/mute/delete', 'mute/create', 'mute/delete', 'renote-mute/create', 'renote-mute/delete', 'mute/list', 'renote-mute/list',\n"
+        }
+      ]
+    }
+  }
+}
