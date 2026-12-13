@@ -1,0 +1,1188 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "manifest": [
+    {
+      "path": "packages/backend/src/misc/safe-for-sql.ts",
+      "sha256": "916358a46144e73cb3b9048e277693c132802d40b8b2705c6a00509860152e3d"
+    },
+    {
+      "path": "packages/backend/src/misc/normalize-for-search.ts",
+      "sha256": "cf40aaf03e5a13d69abd4966256c2cb44ee29c7b7bd038b04271e35ffb150ca6"
+    },
+    {
+      "path": "packages/backend/src/misc/sql-like-escape.ts",
+      "sha256": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253"
+    },
+    {
+      "path": "packages/backend/src/core/UserSearchService.ts",
+      "sha256": "b101bbaa91c4eb5db4af44d2607f2b69ec79c32188ecc822984aca19a4c90f56"
+    },
+    {
+      "path": "packages/backend/src/core/entities/UserEntityService.ts",
+      "sha256": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464"
+    },
+    {
+      "path": "packages/backend/src/models/User.ts",
+      "sha256": "e72ed54a927cc873976bbfd7add8decd14f9596718cc6eb978c7cff1bc641f0e"
+    },
+    {
+      "path": "packages/backend/src/server/api/ApiCallService.ts",
+      "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
+    },
+    {
+      "path": "packages/backend/src/core/RoleService.ts",
+      "sha256": "d92aab8651aa6682176998e34cbf95552e9863a98e240373ef518f7eecff93b3"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/search.ts",
+      "sha256": "df110b8fb35f6d2fbdfd9e2bad782631cab21f33229714324d467e9f26931013"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/users/search-by-username-and-host.ts",
+      "sha256": "db002036eb42bc4f47b3e847dad8ec6891e89676ecd6f8c9f18dc42fc3512788"
+    },
+    {
+      "path": "packages/backend/src/server/api/endpoints/hashtags/users.ts",
+      "sha256": "3c487f602dc840a726cdd496dda279a0b59f7d7065c90e25bc290869a6c11172"
+    }
+  ],
+  "corpusSha256": "6e577b0dea8f8f7c3bddfac0cfe92d94b3370d63014b3991fe5c57f2b7f0d5ce",
+  "cases": [
+    {
+      "id": "trim-case-name",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "full-default-detail",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": true
+        },
+        {
+          "id": "9a00000014",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "matching-name-plus-description-duplicates",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "profile-page-uses-original-limit-offset",
+      "result": [
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "name-full-page-stops-before-profile",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "local-user-origin",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "remote-user-origin",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "profile-host-origin-uses-denormalized-field",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": false
+        },
+        {
+          "id": "9a00000012",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "literal-wildcard-and-slash",
+      "result": [
+        {
+          "id": "9a00000011",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "at-prefix",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        },
+        {
+          "id": "9a00000011",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "eligible-username-substring",
+      "result": [
+        {
+          "id": "9a00000012",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "invalid-username-uses-only-display-and-profile",
+      "result": []
+    },
+    {
+      "id": "at-sign-alone",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000019",
+          "detail": false
+        },
+        {
+          "id": "9a00000020",
+          "detail": false
+        },
+        {
+          "id": "9a00000021",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "empty-query-searches-all-nonnull-names",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000019",
+          "detail": false
+        },
+        {
+          "id": "9a00000020",
+          "detail": false
+        },
+        {
+          "id": "9a00000021",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "offset-negative-database-error",
+      "error": {
+        "phase": "query",
+        "status": 500,
+        "body": {
+          "code": "INTERNAL_ERROR"
+        },
+        "cause": "2201X"
+      }
+    },
+    {
+      "id": "limit-too-large",
+      "error": {
+        "phase": "validation",
+        "status": 400,
+        "body": {
+          "code": "INVALID_PARAM"
+        }
+      }
+    },
+    {
+      "id": "full-self-shared-detail",
+      "result": [
+        {
+          "id": "9a00000001",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "full-query-is-required",
+      "error": {
+        "phase": "validation",
+        "status": 400,
+        "body": {
+          "code": "INVALID_PARAM"
+        }
+      }
+    },
+    {
+      "id": "full-anonymous-role-gate",
+      "error": {
+        "phase": "gate",
+        "status": 500,
+        "body": {
+          "message": "Cannot read properties of null (reading 'id')"
+        }
+      }
+    },
+    {
+      "id": "full-role-denial",
+      "error": {
+        "phase": "gate",
+        "status": 403,
+        "body": {
+          "message": "You are not assigned to a required role.",
+          "code": "ROLE_PERMISSION_DENIED",
+          "id": "7f86f06f-7e15-4057-8561-f4b6d4ac755a",
+          "kind": "permission"
+        }
+      }
+    },
+    {
+      "id": "full-administrator-bypass",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000014",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "full-root-bypass",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000014",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "full-administrator-policy-evaluation-fails",
+      "error": {
+        "phase": "gate",
+        "status": 500,
+        "body": {
+          "message": "v is not iterable"
+        }
+      }
+    },
+    {
+      "id": "full-root-skips-malformed-policy",
+      "result": []
+    },
+    {
+      "id": "full-suspended-viewer",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000014",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "guest-active-or-null",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "guest-inactive-comes-after-active",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000004",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000007",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        },
+        {
+          "id": "9a00000011",
+          "detail": false
+        },
+        {
+          "id": "9a00000015",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "viewer-following-active-first",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "viewer-inactive-followed-before-unfollowed",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "viewer-excludes-inactive-null-non-followed",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000004",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000007",
+          "detail": false
+        },
+        {
+          "id": "9a00000009",
+          "detail": false
+        },
+        {
+          "id": "9a00000011",
+          "detail": false
+        },
+        {
+          "id": "9a00000015",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-has-no-mute-filter",
+      "result": [
+        {
+          "id": "9a00000007",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "short-host-prefix",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": false
+        },
+        {
+          "id": "9a00000007",
+          "detail": false
+        },
+        {
+          "id": "9a00000015",
+          "detail": false
+        },
+        {
+          "id": "9a00000017",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-local-config-host",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000019",
+          "detail": false
+        },
+        {
+          "id": "9a00000020",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-local-config-host-exact-before-lowercase",
+      "result": []
+    },
+    {
+      "id": "short-local-dot",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": false
+        },
+        {
+          "id": "9a00000004",
+          "detail": false
+        },
+        {
+          "id": "9a00000005",
+          "detail": false
+        },
+        {
+          "id": "9a00000006",
+          "detail": false
+        },
+        {
+          "id": "9a00000008",
+          "detail": false
+        },
+        {
+          "id": "9a00000011",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-host-literal-underscore",
+      "result": []
+    },
+    {
+      "id": "short-explicit-null-and-empty",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000019",
+          "detail": false
+        },
+        {
+          "id": "9a00000020",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-whitespace-is-not-trimmed",
+      "result": []
+    },
+    {
+      "id": "short-null-host-is-valid",
+      "result": [
+        {
+          "id": "9a00000014",
+          "detail": false
+        },
+        {
+          "id": "9a00000020",
+          "detail": false
+        }
+      ]
+    },
+    {
+      "id": "short-absent-both-invalid",
+      "error": {
+        "phase": "validation",
+        "status": 400,
+        "body": {
+          "code": "INVALID_PARAM"
+        }
+      }
+    },
+    {
+      "id": "short-invalid-username-beside-valid-host",
+      "error": {
+        "phase": "query",
+        "status": 500,
+        "body": {
+          "code": "INTERNAL_ERROR"
+        },
+        "cause": "params.username.toLowerCase is not a function"
+      }
+    },
+    {
+      "id": "tag-nfkc-default-origin",
+      "result": [
+        {
+          "id": "9a00000013",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-combined",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000013",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-remote",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-alive-only",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-expired-and-null-allowed",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000013",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-order--follower",
+      "result": [
+        {
+          "id": "9a00000007",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-order-+createdAt",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        },
+        {
+          "id": "9a00000013",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-order--createdAt",
+      "result": [
+        {
+          "id": "9a00000002",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000004",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000006",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        },
+        {
+          "id": "9a00000008",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000013",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-order-+updatedAt",
+      "result": [
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        },
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-order--updatedAt",
+      "result": [
+        {
+          "id": "9a00000015",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-paginate",
+      "result": [
+        {
+          "id": "9a00000013",
+          "detail": true
+        },
+        {
+          "id": "9a00000005",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-muted-is-visible",
+      "result": [
+        {
+          "id": "9a00000016",
+          "detail": true
+        },
+        {
+          "id": "9a00000003",
+          "detail": true
+        },
+        {
+          "id": "9a00000009",
+          "detail": true
+        },
+        {
+          "id": "9a00000015",
+          "detail": true
+        },
+        {
+          "id": "9a00000007",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-nonexistent",
+      "result": []
+    },
+    {
+      "id": "tag-empty",
+      "result": []
+    },
+    {
+      "id": "tag-underscore-literal",
+      "result": [
+        {
+          "id": "9a00000012",
+          "detail": true
+        },
+        {
+          "id": "9a00000011",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-no-trimming",
+      "result": []
+    },
+    {
+      "id": "tag-fullwidth-percent-guard",
+      "error": {
+        "phase": "query",
+        "status": 500,
+        "body": {
+          "code": "INTERNAL_ERROR"
+        },
+        "cause": "Injection"
+      }
+    },
+    {
+      "id": "tag-letter-x",
+      "result": [
+        {
+          "id": "9a00000017",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-number-zero",
+      "result": [
+        {
+          "id": "9a00000018",
+          "detail": true
+        }
+      ]
+    },
+    {
+      "id": "tag-negative-offset",
+      "error": {
+        "phase": "query",
+        "status": 500,
+        "body": {
+          "code": "INTERNAL_ERROR"
+        },
+        "cause": "2201X"
+      }
+    },
+    {
+      "id": "tag-missing-sort-is-invalid",
+      "error": {
+        "phase": "validation",
+        "status": 400,
+        "body": {
+          "code": "INVALID_PARAM"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "baseline": "9377caf09d1275c72c78436d8dac3e546a721566",
+  "files": {
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "93da9378da460dfa4a696bc9420cbedeea90ec2f8d983c6c5a8a965976d2d64a",
+      "currentSha256": "3a31922099ca2388cb7d7f2c60a0476705c7f7deb63a1ac73906df2f970966b8",
+      "patches": [
+        {
+          "offset": 3912,
+          "previous": "",
+          "insert": "| [UF-044](packages/backend/src/server/api/ApiCallService.md) | `server/api/ApiCallService.ts`・`users/search.ts` | 利用者全文検索の匿名呼び出しが入力検証前に 500 になる | 引き継いだ（#499） | 未報告 |\n| [UF-045](packages/backend/src/core/UserSearchService.md) | `core/UserSearchService.ts`・`core/entities/UserEntityService.ts` | 補完検索の応答順序が候補順位を失う | 引き継いだ（#499） | 未報告 |\n| [UF-046](packages/backend/src/core/UserSearchService.md#uf-046-全文検索の名前と自己紹介の結果に重複がある) | `core/UserSearchService.ts` | 全文検索の名前と自己紹介の結果に重複がある | 引き継いだ（#499） | 未報告 |\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "46606de38cf81261a706a191d5e3174161d654de6c33b316a59771bae77aebe4",
+      "currentSha256": "d2de80151a4363d1505eb60363b15e0da00f103364d4ed8faae7163df4edc414",
+      "patches": [
+        {
+          "offset": 1680,
+          "previous": "",
+          "insert": "import { createUserSearchHttp } from './user-search-http.js';\n"
+        },
+        {
+          "offset": 6822,
+          "previous": "",
+          "insert": "\tconst userSearch = createUserSearchHttp(resources, config);\n"
+        },
+        {
+          "offset": 8273,
+          "previous": "",
+          "insert": "\t\t.route('/', userSearch.app)\n"
+        },
+        {
+          "offset": 11393,
+          "previous": "",
+          "insert": "\tregisterHttpAppWork(app, userSearch.idle);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/api-endpoint.ts": {
+      "previousSha256": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
+      "currentSha256": "6eebb5155d58e4f8a83a28141a85d6b9f22d32ceead0085f9e1c6c61fedc52e3",
+      "patches": [
+        {
+          "offset": 1583,
+          "previous": "\terrors?(error: unknown): ApiErrorBody | undefined;\n",
+          "insert": "\terrors?(error: unknown): ApiErrorBody | Response | undefined;\n"
+        },
+        {
+          "offset": 4393,
+          "previous": "\t\t\t\t\treturn apiErrorResponse(known);\n",
+          "insert": "\t\t\t\t\treturn known instanceof Response ? known : apiErrorResponse(known);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "9069689ae88748b4a722062fe3953ca720a703020403e6aebf813240e1baf203",
+      "currentSha256": "9147a69047df5a0288be956c4c05b87ee369733798b38de0cc7dd80e2ab5ef7d",
+      "patches": [
+        {
+          "offset": 1990,
+          "previous": "",
+          "insert": "\t\t'/api/users/search', '/api/users/search-by-username-and-host', '/api/hashtags/users',\n"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,876 @@
+{
+  "rows": [
+    {
+      "id": "9a00000001",
+      "username": "reader",
+      "daysOld": 2,
+      "followersCount": 91,
+      "host": null,
+      "name": "Reader",
+      "tag": "own",
+      "description": "own profile",
+      "suspended": false,
+      "token": "reader0123456789",
+      "profileHost": null
+    },
+    {
+      "id": "9a00000002",
+      "username": "given_b",
+      "daysOld": 1,
+      "followersCount": 27,
+      "host": null,
+      "name": "Find me",
+      "tag": "topic",
+      "description": "Find me as well",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000003",
+      "username": "given_a",
+      "daysOld": 2,
+      "followersCount": 40,
+      "host": "remote.test",
+      "name": "Find me",
+      "tag": "topic",
+      "description": "only remote",
+      "suspended": false,
+      "token": null,
+      "profileHost": "remote.test"
+    },
+    {
+      "id": "9a00000004",
+      "username": "given_c",
+      "daysOld": 40,
+      "followersCount": 18,
+      "host": null,
+      "name": "Find me",
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000005",
+      "username": "given_d",
+      "daysOld": null,
+      "followersCount": 56,
+      "host": null,
+      "name": "Find me",
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000006",
+      "username": "given_e",
+      "daysOld": 3,
+      "followersCount": 34,
+      "host": null,
+      "name": "Find me",
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000007",
+      "username": "given_f",
+      "daysOld": 4,
+      "followersCount": 6,
+      "host": "remote.test",
+      "name": "Hidden result",
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": "remote.test"
+    },
+    {
+      "id": "9a00000008",
+      "username": "given_g",
+      "daysOld": null,
+      "followersCount": 23,
+      "host": null,
+      "name": null,
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000009",
+      "username": "given_h",
+      "daysOld": 8,
+      "followersCount": 24,
+      "host": "elsewhere.test",
+      "name": null,
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": false,
+      "token": null,
+      "profileHost": "elsewhere.test"
+    },
+    {
+      "id": "9a00000010",
+      "username": "given_i",
+      "daysOld": 5,
+      "followersCount": 29,
+      "host": null,
+      "name": "Find me",
+      "tag": "topic",
+      "description": "Find me",
+      "suspended": true,
+      "token": "suspended0123456",
+      "profileHost": null
+    },
+    {
+      "id": "9a00000011",
+      "username": "given_j",
+      "daysOld": 9,
+      "followersCount": 31,
+      "host": null,
+      "name": "under_score % \\",
+      "tag": "_",
+      "description": "scope",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000012",
+      "username": "namegiven",
+      "daysOld": 11,
+      "followersCount": 81,
+      "host": null,
+      "name": null,
+      "tag": "_",
+      "description": "profile-origin",
+      "suspended": false,
+      "token": null,
+      "profileHost": "remote.test"
+    },
+    {
+      "id": "9a00000013",
+      "username": "givenk",
+      "daysOld": 19,
+      "followersCount": 84,
+      "host": null,
+      "name": "solo",
+      "tag": "topic",
+      "description": "given_",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000014",
+      "username": "case",
+      "daysOld": 29,
+      "followersCount": 82,
+      "host": null,
+      "name": "cAsE",
+      "tag": "case",
+      "description": "caSe",
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000015",
+      "username": "given_z",
+      "daysOld": 45,
+      "followersCount": 11,
+      "host": "remote.test",
+      "name": "old remote",
+      "tag": "topic",
+      "description": null,
+      "suspended": false,
+      "token": null,
+      "profileHost": "remote.test"
+    },
+    {
+      "id": "9a00000016",
+      "username": "givensolo",
+      "daysOld": 6,
+      "followersCount": 211,
+      "host": "prefix.remote.test",
+      "name": "hello",
+      "tag": "topic",
+      "description": "profile-origin",
+      "suspended": false,
+      "token": null,
+      "profileHost": "elsewhere.test"
+    },
+    {
+      "id": "9a00000017",
+      "username": "wanna",
+      "daysOld": 7,
+      "followersCount": 41,
+      "host": "remote.test",
+      "name": null,
+      "tag": "x",
+      "description": null,
+      "suspended": false,
+      "token": null,
+      "profileHost": "remote.test"
+    },
+    {
+      "id": "9a00000018",
+      "username": "ignored",
+      "daysOld": 31,
+      "followersCount": 43,
+      "host": null,
+      "name": null,
+      "tag": "0",
+      "description": null,
+      "suspended": false,
+      "token": null,
+      "profileHost": null
+    },
+    {
+      "id": "9a00000019",
+      "username": "deny",
+      "daysOld": 1.2,
+      "followersCount": 31,
+      "host": null,
+      "name": "Deny",
+      "tag": "own",
+      "description": null,
+      "suspended": false,
+      "token": "deny012345678901",
+      "profileHost": null
+    },
+    {
+      "id": "9a00000020",
+      "username": "administrator",
+      "daysOld": 1.4,
+      "followersCount": 32,
+      "host": null,
+      "name": "Admin",
+      "tag": "own",
+      "description": null,
+      "suspended": false,
+      "token": "admin01234567890",
+      "profileHost": null
+    },
+    {
+      "id": "9a00000021",
+      "username": "root",
+      "daysOld": 1.6,
+      "followersCount": 33,
+      "host": null,
+      "name": "Root",
+      "tag": "own",
+      "description": null,
+      "suspended": false,
+      "token": "root012345678901",
+      "profileHost": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "trim-case-name",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "  fInD mE\n",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-default-detail",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "case"
+      }
+    },
+    {
+      "id": "matching-name-plus-description-duplicates",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "limit": 9,
+        "detail": false
+      }
+    },
+    {
+      "id": "profile-page-uses-original-limit-offset",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "limit": 3,
+        "offset": 2,
+        "origin": "local",
+        "detail": false
+      }
+    },
+    {
+      "id": "name-full-page-stops-before-profile",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "limit": 2,
+        "detail": false
+      }
+    },
+    {
+      "id": "local-user-origin",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "origin": "local",
+        "detail": false
+      }
+    },
+    {
+      "id": "remote-user-origin",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "origin": "remote",
+        "detail": false
+      }
+    },
+    {
+      "id": "profile-host-origin-uses-denormalized-field",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "profile-origin",
+        "origin": "remote",
+        "detail": false
+      }
+    },
+    {
+      "id": "literal-wildcard-and-slash",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "% \\",
+        "detail": false
+      }
+    },
+    {
+      "id": "at-prefix",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "@GIVEN_",
+        "detail": false
+      }
+    },
+    {
+      "id": "eligible-username-substring",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "NAMEG",
+        "detail": false
+      }
+    },
+    {
+      "id": "invalid-username-uses-only-display-and-profile",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "name-g",
+        "detail": false
+      }
+    },
+    {
+      "id": "at-sign-alone",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "@",
+        "limit": 5,
+        "detail": false
+      }
+    },
+    {
+      "id": "empty-query-searches-all-nonnull-names",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "   ",
+        "limit": 4,
+        "detail": false
+      }
+    },
+    {
+      "id": "offset-negative-database-error",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "offset": -1
+      }
+    },
+    {
+      "id": "limit-too-large",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Find me",
+        "limit": 101
+      }
+    },
+    {
+      "id": "full-self-shared-detail",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {
+        "query": "Reader"
+      }
+    },
+    {
+      "id": "full-query-is-required",
+      "endpoint": "users/search",
+      "viewer": 1,
+      "input": {}
+    },
+    {
+      "id": "full-anonymous-role-gate",
+      "endpoint": "users/search",
+      "viewer": null,
+      "input": {
+        "query": "reader"
+      }
+    },
+    {
+      "id": "full-role-denial",
+      "endpoint": "users/search",
+      "viewer": 19,
+      "input": {
+        "query": "case",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-administrator-bypass",
+      "endpoint": "users/search",
+      "viewer": 20,
+      "input": {
+        "query": "case",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-root-bypass",
+      "endpoint": "users/search",
+      "viewer": 21,
+      "input": {
+        "query": "case",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-administrator-policy-evaluation-fails",
+      "endpoint": "users/search",
+      "viewer": 20,
+      "metaPolicies": {
+        "uploadableFileTypes": 42
+      },
+      "input": {
+        "query": "no-match",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-root-skips-malformed-policy",
+      "endpoint": "users/search",
+      "viewer": 21,
+      "metaPolicies": {
+        "uploadableFileTypes": 42
+      },
+      "input": {
+        "query": "no-match",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-suspended-viewer",
+      "endpoint": "users/search",
+      "viewer": 10,
+      "input": {
+        "query": "case",
+        "detail": false
+      }
+    },
+    {
+      "id": "guest-active-or-null",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "username": "GiVEN_",
+        "limit": 4,
+        "detail": false
+      }
+    },
+    {
+      "id": "guest-inactive-comes-after-active",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "username": "given_",
+        "limit": 10,
+        "detail": false
+      }
+    },
+    {
+      "id": "viewer-following-active-first",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": 1,
+      "input": {
+        "username": "given_",
+        "limit": 1,
+        "detail": false
+      }
+    },
+    {
+      "id": "viewer-inactive-followed-before-unfollowed",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": 1,
+      "input": {
+        "username": "given_",
+        "limit": 4
+      }
+    },
+    {
+      "id": "viewer-excludes-inactive-null-non-followed",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": 1,
+      "input": {
+        "username": "given_",
+        "limit": 10,
+        "detail": false
+      }
+    },
+    {
+      "id": "short-has-no-mute-filter",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": 1,
+      "input": {
+        "username": "given_f"
+      }
+    },
+    {
+      "id": "short-host-prefix",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": "REMOTE",
+        "detail": false
+      }
+    },
+    {
+      "id": "short-local-config-host",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": "example.test",
+        "limit": 4,
+        "detail": false
+      }
+    },
+    {
+      "id": "short-local-config-host-exact-before-lowercase",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": "EXAMPLE.TEST",
+        "limit": 4,
+        "detail": false
+      }
+    },
+    {
+      "id": "short-local-dot",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": ".",
+        "username": "given_",
+        "detail": false
+      }
+    },
+    {
+      "id": "short-host-literal-underscore",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": "remote_",
+        "detail": false
+      }
+    },
+    {
+      "id": "short-explicit-null-and-empty",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "username": null,
+        "host": "",
+        "limit": 3,
+        "detail": false
+      }
+    },
+    {
+      "id": "short-whitespace-is-not-trimmed",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "username": " given_ ",
+        "detail": false
+      }
+    },
+    {
+      "id": "short-null-host-is-valid",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "host": null,
+        "limit": 2,
+        "detail": false
+      }
+    },
+    {
+      "id": "short-absent-both-invalid",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {}
+    },
+    {
+      "id": "short-invalid-username-beside-valid-host",
+      "endpoint": "users/search-by-username-and-host",
+      "viewer": null,
+      "input": {
+        "username": 5,
+        "host": "remote",
+        "detail": false
+      }
+    },
+    {
+      "id": "tag-nfkc-default-origin",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "ＴＯＰＩＣ",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-combined",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "origin": "combined"
+      }
+    },
+    {
+      "id": "tag-remote",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "origin": "remote"
+      }
+    },
+    {
+      "id": "tag-alive-only",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "origin": "combined",
+        "state": "alive"
+      }
+    },
+    {
+      "id": "tag-expired-and-null-allowed",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "origin": "combined",
+        "state": "all"
+      }
+    },
+    {
+      "id": "tag-order--follower",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "-follower",
+        "origin": "combined",
+        "limit": 9
+      }
+    },
+    {
+      "id": "tag-order-+createdAt",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+createdAt",
+        "origin": "combined",
+        "limit": 9
+      }
+    },
+    {
+      "id": "tag-order--createdAt",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "-createdAt",
+        "origin": "combined",
+        "limit": 9
+      }
+    },
+    {
+      "id": "tag-order-+updatedAt",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+updatedAt",
+        "origin": "remote",
+        "limit": 8
+      }
+    },
+    {
+      "id": "tag-order--updatedAt",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "-updatedAt",
+        "origin": "remote",
+        "limit": 8
+      }
+    },
+    {
+      "id": "tag-paginate",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "limit": 3,
+        "offset": 1,
+        "origin": "combined"
+      }
+    },
+    {
+      "id": "tag-muted-is-visible",
+      "endpoint": "hashtags/users",
+      "viewer": 1,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "origin": "remote"
+      }
+    },
+    {
+      "id": "tag-nonexistent",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "purple",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-empty",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-underscore-literal",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "_",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-no-trimming",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": " topic ",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-fullwidth-percent-guard",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "％",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-letter-x",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "x",
+        "sort": "+follower",
+        "origin": "combined"
+      }
+    },
+    {
+      "id": "tag-number-zero",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "0",
+        "sort": "+follower"
+      }
+    },
+    {
+      "id": "tag-negative-offset",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": "+follower",
+        "offset": -1
+      }
+    },
+    {
+      "id": "tag-missing-sort-is-invalid",
+      "endpoint": "hashtags/users",
+      "viewer": null,
+      "input": {
+        "tag": "topic",
+        "sort": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "issue": 499,
+  "previousVerificationRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "environment": {
+    "node": "26.4.0",
+    "pnpm": "12.9.1",
+    "postgresql": "18.6",
+    "redis": "8.10.2",
+    "compose": "b751search",
+    "postgresPort": 24991,
+    "redisPort": 24992
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/user-search-http.ts": "bbde004eecacca55866063188eb7b1edceadb83004ae860c96aa10d520a05cf5",
+    "packages/backend-next/test/integration/user-search.test.ts": "b51220a9603849401b77e9a6b693709eac2efba3fbd49f029053a7dfd3f5f308",
+    "docs/superpowers/compatibility/user-search/corpus.json": "6e577b0dea8f8f7c3bddfac0cfe92d94b3370d63014b3991fe5c57f2b7f0d5ce",
+    "docs/superpowers/compatibility/user-search/fixtures.mjs": "fbadbfeecfff7cc1ddc1a456b2f5ef1ef9e9e5c2e32da3300a7c3dc3ee4a0ef6",
+    "docs/superpowers/compatibility/user-search/source-probe.mjs": "daba2e49fde296bbb6a6040b44a56d280ea5e88661c3eea2d03ba06f4db66021",
+    "docs/superpowers/compatibility/user-search/observations.json": "4a356ea35cab963f1821c65fb9cf3b1074f38ef20bc4128e091f0452d61fb3c1"
+  },
+  "runs": [
+    {
+      "name": "regression-before-fix",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-search.test.ts -t 'policy evaluation fails before'",
+      "exitCode": 1,
+      "logSha256": "d337f65eaade98afaa75bc8baa3718eb5fe468561c1b605b76e8ca83e7fa3468",
+      "failed": 1,
+      "observedHttpStatus": 200,
+      "expectedHttpStatus": 500
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next build",
+      "exitCode": 0,
+      "logSha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next typecheck",
+      "exitCode": 0,
+      "logSha256": "7f96aaabe6df7a354a3e4d7514375171e219ae2de91268b52d91875e0a026aa4"
+    },
+    {
+      "name": "listening-http-pg-redis",
+      "command": "pnpm --filter backend-next test:integration test/integration/user-search.test.ts",
+      "exitCode": 0,
+      "logSha256": "a39d9fb384dfe7f3208f2f5136520aafe520567738b2014b00278e92689c0e67",
+      "passed": 65
+    },
+    {
+      "name": "pinned-source-pg",
+      "command": "node docs/superpowers/compatibility/user-search/source-probe.mjs --check",
+      "exitCode": 0,
+      "logSha256": "5426b153e4c99246e94de5c0aea23d9ed2334e2d155c097c5c2d9f639b45ea35",
+      "passed": 62
+    }
+  ]
+}

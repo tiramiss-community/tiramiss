@@ -42,6 +42,9 @@
 
 | ID | 本家のファイル | 要約 | 新実装 | 本家への報告 |
 | --- | --- | --- | --- | --- |
+| [UF-044](packages/backend/src/server/api/ApiCallService.md) | `server/api/ApiCallService.ts`・`users/search.ts` | 利用者全文検索の匿名呼び出しが入力検証前に 500 になる | ユーザー承認により共通の資格エラーへ変更（#499） | 未報告 |
+| [UF-045](packages/backend/src/core/UserSearchService.md) | `core/UserSearchService.ts`・`core/entities/UserEntityService.ts` | 補完検索の応答順序が候補順位を失う | 引き継いだ（#499） | 未報告 |
+| [UF-046](packages/backend/src/core/UserSearchService.md#uf-046-全文検索の名前と自己紹介の結果に重複がある) | `core/UserSearchService.ts` | 全文検索の名前と自己紹介の結果に重複がある | 引き継いだ（#499） | 未報告 |
 | [UF-042](packages/backend/src/server/api/endpoints/federation/instances.md) | `server/api/endpoints/federation/instances.ts` | pubSub の順序で followingCount が上書きされる | 引き継いだ（#361） | 未報告 |
 | [UF-033](packages/backend/src/server/api/endpoints/antennas/create.md) | `server/api/endpoints/antennas/create.ts` | 同時作成の件数確認と保存が直列化されない（source読解） | 引き継いだ（#314） | 未報告 |
 | [UF-034](packages/backend/src/models/_.md) | `models/_.ts`・`antennas/create.ts`・`antennas/update.ts` | 保存直後の再読込がreplica遅延の影響を受ける（source読解） | 引き継いだ（#314） | 未報告 |

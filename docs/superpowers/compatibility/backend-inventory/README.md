@@ -422,9 +422,9 @@ Note/User/タグ検索・タグ一覧/トレンド等の入力・cursor・可視
 - 正本/保存: Note/User/Hashtag / MeilisearchまたはDB検索。
 - 副作用: 検索結果と公開範囲・検索記録/制限。
 - 本家: [SearchService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/SearchService.ts)、[HashtagService.ts](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/HashtagService.ts)。
-- 新実装: #174/#172のMeilisearch settings/登録/解除producerを部分実装。検索API・User/タグ検索・hashtag更新・再構築は未完了。
-- 検証根拠: [検索比較資料](../note/search/README.md)。固定source256+8ケース、新実装240行直接照合、実Meiliを使うapp.request/PG/Redis結合と実HTTP子/SDK/gatewayのprocess試験。
-- 既知差異: detached拒否を安全なログへ記録し、既存の開始済み要求drain/終了期限へ接続。engine task適用は待機しない。
+- 新実装: #174/#172のMeilisearch settings/登録/解除producerを部分実装。利用者検索とタグ利用者一覧の3入口は #499 で通常 HTTP に接続済み。タグ trend・他の検索入口・検索索引の再構築は各担当 Issue で追跡する。
+- 検証根拠: [検索比較資料](../note/search/README.md)。固定source256+8ケース、新実装240行直接照合、実Meiliを使うapp.request/PG/Redis結合と実HTTP子/SDK/gatewayのprocess試験。利用者検索は [#499 の固定本家62件・通常 HTTP/PG/Redis 比較](../user-search/README.md) を参照。
+- 既知差異: detached拒否を安全なログへ記録し、既存の開始済み要求drain/終了期限へ接続。engine task適用は待機しない。匿名の `users/search` は利用者承認済みの共通401 `CREDENTIAL_REQUIRED` を返す。[#499 の比較記録](../user-search/README.md#匿名検索の承認済み差異)
 
 <a id="domain-collections"></a>
 
