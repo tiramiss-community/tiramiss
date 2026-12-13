@@ -309,11 +309,20 @@ test('fixed Note packMany hints govern reactions of pinned roots and nested quot
 				expect(actual.pinnedNotes[0].renote).toMatchObject({ id: nested, reactionCount: 1 });
 				expect(actual.pinnedNotes[0].renote).not.toHaveProperty('myReaction');
 				expect(actual.pinnedNotes[3]).not.toHaveProperty('myReaction');
+				const key = `reactionsBufferDeltas:${nested}`;
+				await resources.reactionsRedis.set(key, 'not a hash');
+				await expect(reader.readOne(owner, follower, now)).resolves.toEqual(actual);
+				await resources.reactionsRedis.del(key);
+				await resources.reactionsRedis.hset(key, pending.get(nested)!.deltas);
 				await pins.insert({ id: id(133), userId: owner, noteId: nested });
+			} else {
+				await resources.reactionsRedis.set(`reactionsBufferDeltas:${nested}`, 'not a hash');
+				await expect(reader.readOne(owner, follower, now)).rejects.toThrow('NOTE_REACTIONS_UNAVAILABLE');
 			}
 		}
 	} finally {
 		await db.getRepository(MiMeta).update({ id: 'singleton' }, { enableReactionsBuffering: false });
+		await resources.reactionsRedis.del(...[old, nested].flatMap(id => [`reactionsBufferDeltas:${id}`, `reactionsBufferPairs:${id}`]));
 	}
 });
 

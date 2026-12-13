@@ -51,7 +51,7 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 			const first = await readPinBatches(ids.slice(0, middle), viewerId, now);
 			return first.concat(await readPinBatches(ids.slice(middle), viewerId, now));
 		}
-		return [{ ids, materials: await options.notes.readMaterials(notes, viewerId, now) }];
+		return [{ ids, materials: await options.notes.readMaterials(notes, viewerId, now, undefined, ids) }];
 	}
 
 	async function readPins(ids: string[], viewerId: string | null, now: number): Promise<DetailedUserMaterials['pinnedNotes']> {
