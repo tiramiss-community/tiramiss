@@ -5,10 +5,10 @@
 
 import { MiMuting, MiRenoteMuting } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
-import type { UserMuteListPorts } from '../../modules/user-mute/list.js';
+import type { MiUserMuteListPorts } from '../../modules/user-mute/list.js';
 import type { MuteKind } from '../../modules/user-mute/public.js';
 
-export function createUserMuteListStore(manager: EntityManager): Pick<UserMuteListPorts, 'readPage' | 'readMute'> {
+export function createUserMuteListStore(manager: EntityManager): Pick<MiUserMuteListPorts, 'readPage' | 'readMute'> {
 	const repository = (kind: MuteKind) => manager.getRepository<MiMuting | MiRenoteMuting>(kind === 'mute' ? MiMuting : MiRenoteMuting);
 
 	return {

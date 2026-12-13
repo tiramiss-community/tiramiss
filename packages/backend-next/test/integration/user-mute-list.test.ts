@@ -275,10 +275,11 @@ test.each(kinds)('%s enforces native/scoped credential and validates input after
 test.each(kinds)('%s pack supports saved IDs, eager rows, viewer context and ordered batches', async kind => {
 	const manager = resources.dataSource.manager;
 	const store = createUserMuteListStore(manager);
-	const packer = createUserMuteList({
+	const ports = {
 		...store, users, readActor: createUserRelationStore(manager).readActor,
 		idFromDate: ids.newId, createdAtFromId: ids.createdAtFromId,
-	});
+	};
+	const packer = createUserMuteList(ports);
 	const pinned = source(kind).packer;
 	const rowIds = kind === 'mute' ? muteIds : renoteIds;
 	const repository = manager.getRepository<MiMuting | MiRenoteMuting>(kind === 'mute' ? MiMuting : MiRenoteMuting);
@@ -289,8 +290,21 @@ test.each(kinds)('%s pack supports saved IDs, eager rows, viewer context and ord
 	expect(json(await packer.pack(kind, rows[1], viewer, now))).toEqual(json(await pinned.pack(rows[1], { id: viewer })));
 	const hint = await users.readOne(targets[0], other, now);
 	const sourceHint = await sourceUsers.pack(targets[0], { id: other }, { schema: 'UserDetailedNotMe' });
-	expect(json(await packer.pack(kind, rows[1], other, now, hint))).toEqual(json(await pinned.pack(rows[1], { id: other }, { packedMutee: sourceHint })));
-	expect(json(await packer.packMany(kind, rows, viewer, now))).toEqual(json(await pinned.packMany(rows, { id: viewer })));
+	const expectedHint = json(await pinned.pack(rows[1], { id: other }, { packedMutee: sourceHint }));
+	const packerWithUnavailableReader = createUserMuteList({ ...ports, users: {
+		...users, async readOne() {
+			throw new Error('detailed user lookup unavailable');
+		},
+	} });
+	expect(json(await packerWithUnavailableReader.pack(kind, rowIds[0], other, now, hint))).toEqual(expectedHint);
+
+	const expectedBatch = json(await pinned.packMany(rows, { id: viewer }));
+	expect(json(await packer.packMany(kind, rows, viewer, now))).toEqual(expectedBatch);
+	const packerWithMissingBatchUser = createUserMuteList({ ...ports, users: {
+		...users,
+		readMany: (userIds, viewerId, now) => users.readMany(userIds.filter(id => id !== targets[0]), viewerId, now),
+	} });
+	expect(json(await packerWithMissingBatchUser.packMany(kind, rows, viewer, now))).toEqual(expectedBatch);
 	await expect(packer.pack(kind, 'missing', viewer, now)).rejects.toThrow();
 	await expect(pinned.pack('missing', { id: viewer })).rejects.toThrow();
 });

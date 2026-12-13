@@ -1,0 +1,17 @@
+{
+  "pullRequest": 748,
+  "previousVerification": "docs/superpowers/compatibility/user-mute-list/verification.json",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "change": "名前を MiUserMuteListRow / MiUserMuteListPorts に統一し、取得済みの行・ユーザー詳細・ID作成時刻を同期変換する。単件の既取得ヒントはユーザー再読取を省略し、一覧の一括読取で欠損したユーザーは単件取得にフォールバックする。",
+  "tests": {
+    "build": "PASS",
+    "typecheck": "PASS",
+    "realHttpPostgresAndPacker": 8,
+    "shipping": "PASS"
+  },
+  "changedInputs": {
+    "packages/backend-next/src/modules/user-mute/list.ts": "8c2da1c55b054726ccd9b7a51944781b787acf846984b339ecf668d8a4bdc4ff",
+    "packages/backend-next/src/platform/database/user-mute-list.ts": "083ad58fd50baa9551a8e733bd0e8bddd3da81c1b8b2b490843cd46fdb2e38af",
+    "packages/backend-next/test/integration/user-mute-list.test.ts": "d65105b5ec725cf8bf4c4ffa03efcca1668537a7bc97738741989bd4340f216c"
+  }
+}
