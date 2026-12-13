@@ -46,7 +46,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 		'/api/admin/federation/update-instance', '/api/admin/federation/refresh-remote-instance-metadata',
 		'/api/admin/show-moderation-logs',
 		'/api/admin/accounts/find-by-email', '/api/admin/get-user-ips', '/api/admin/show-user', '/api/admin/show-users',
-		'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report',
+		'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report', '/api/admin/forward-abuse-user-report',
 		'/api/federation/instances', '/api/federation/show-instance', '/api/federation/stats', '/api/v1/instance/peers',
 		'/api/admin/get-index-stats', '/api/admin/get-table-stats', '/api/admin/server-info', '/url', '/.well-known/*', '/.well-known/host-meta', '/.well-known/host-meta.json', '/.well-known/webfinger', '/.well-known/nodeinfo', '/nodeinfo/2.1', '/nodeinfo/2.0',
 		'/users/:id/collections/featured', '/notes/:id', '/users/:id/followers', '/users/:id/following',
@@ -69,7 +69,7 @@ test('composed app retains Role, Actor, Note, optional queue and unknown route b
 	]);
 	for (const path of [
 		'notes/drafts/create', 'notes/drafts/update', 'notes/drafts/delete', 'notes/drafts/count', 'notes/drafts/list',
-		'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report',
+		'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report', 'admin/forward-abuse-user-report',
 		'i/webhooks/create', 'i/webhooks/delete', 'i/webhooks/list', 'i/webhooks/show', 'i/webhooks/update',
 		'chat/rooms/create', 'chat/rooms/update', 'chat/rooms/delete', 'chat/rooms/show', 'chat/rooms/owned',
 		'clips/create', 'clips/update', 'clips/delete', 'clips/add-note', 'clips/remove-note', 'clips/favorite', 'clips/unfavorite', 'antennas/create', 'antennas/update', 'antennas/delete', 'antennas/show', 'antennas/list', 'users/lists/create', 'users/lists/update', 'users/lists/delete', 'users/lists/favorite', 'users/lists/unfavorite',

@@ -1,0 +1,5 @@
+class ApRequestCreator {
+	static createDigest(body: string) {
+		return `SHA-256=${crypto.createHash('sha256').update(body).digest('base64')}`;
+	}
+}

@@ -3,15 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { createHash } from 'node:crypto';
+import * as crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
-import { MiAbuseUserReport, MiModerationLog } from 'backend-upstream/entities';
+import { MiAbuseUserReport, MiModerationLog, MiSystemAccount, MiUser } from 'backend-upstream/entities';
 import ts from 'typescript';
+import forward from '../fixtures/abuse-report-forward/manifest.json' with { type: 'json' };
+import retention from '../fixtures/retention/manifest.json' with { type: 'json' };
 import manifest from '../fixtures/abuse-reports/manifest.json' with { type: 'json' };
 import shared from '../fixtures/admin-emojis/manifest.json' with { type: 'json' };
 import audit from '../fixtures/moderation-logs/manifest.json' with { type: 'json' };
 import models from '../fixtures/ad-admin/manifest.json' with { type: 'json' };
+import type { Queue } from 'bullmq';
 import type { EntityManager } from 'typeorm';
 import type { createIdCodec } from '../../src/platform/id-codec.js';
 import type { MiAbuseReportFacts } from '../../src/modules/abuse-reports/public.js';
@@ -33,7 +36,7 @@ interface SourceActor {
 
 function read(directory: string, name: string, sha256: string) {
 	const bytes = readFileSync(new URL(`../fixtures/${directory}/${name}.ts.txt`, import.meta.url));
-	if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+	if (crypto.createHash('sha256').update(bytes).digest('hex') !== sha256) {
 		throw new Error(`Pinned abuse report source drift: ${name}`);
 	}
 	return ts.createSourceFile(`${name}.ts`, bytes.toString(), ts.ScriptTarget.Latest, true);
@@ -56,14 +59,13 @@ function declaration(file: ts.SourceFile, name: string) {
 function attachMethods(file: ts.SourceFile, names: string[], bindings: Record<string, unknown>, receiver: object) {
 	const methods = file.statements.find(ts.isClassDeclaration)!.members.filter(ts.isMethodDeclaration);
 	return Object.assign(receiver, evaluate(`{ ${names.map(name => methods.find(method => method.name.getText() === name)!
-		.getText().replaceAll('@bindThis', '').replace(/^\s*(public |private )/m, '')).join(',\n')} }`, bindings));
+		.getText().replaceAll('@bindThis', '').replace(/^\s*(public |private |static )/m, '')).join(',\n')} }`, bindings));
 }
 
 const ajv = new Ajv({ useDefaults: true });
 ajv.addFormat('misskey:id', /^[a-zA-Z0-9]+$/);
 
-function createEndpoint(name: 'list' | 'update') {
-	const file = literal(name);
+function createEndpoint(file: ts.SourceFile) {
 	const constructor = file.statements.find(ts.isClassDeclaration)!.members.find(ts.isConstructorDeclaration)!;
 	const call = constructor.body!.statements.find(ts.isExpressionStatement)!.expression as ts.CallExpression;
 	const meta = evaluate(declaration(file, 'meta'));
@@ -112,9 +114,7 @@ export function createAbuseReportsSource(
 		},
 	});
 	const dependencies = { abuseUserReportsRepository, queryService, abuseUserReportEntityService, abuseReportService };
-	const access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();
-	const authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });
-	const endpoints = { list: createEndpoint('list'), update: createEndpoint('update') };
+	const endpoints = { list: createEndpoint(literal('list')), update: createEndpoint(literal('update')) };
 	return {
 		notifications,
 		save: (facts: MiAbuseReportFacts[]): Promise<unknown> => abuseReportService.report(facts),
@@ -124,28 +124,92 @@ export function createAbuseReportsSource(
 		},
 		async call(name: keyof typeof endpoints, input: object, actor: SourceActor | null) {
 			const endpoint = endpoints[name];
-			const params = structuredClone(input);
-			try {
-				await authorize.call({
-					meta: { rootUserId: rootId },
-					roleService: { getUserRoles: async () => [actor] },
-				}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);
-				if (!endpoint.validate(params)) {
-					const { schemaPath: param, message: reason } = endpoint.validate.errors![0];
-					return { status: 400, body: { error: {
-						message: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',
-						id: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },
-					} } };
-				}
-				const body: unknown = await endpoint.run.call(dependencies, params, actor);
-				return { status: body === undefined ? 204 : 200, body };
-			} catch (error) {
-				if (error instanceof SourceApiError) {
-					const { httpStatusCode, kind = 'client', ...fields } = error.detail;
-					return { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };
-				}
-				return { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };
-			}
+			return callEndpoint(endpoint, input, actor, rootId, dependencies);
+		},
+	};
+}
+
+async function callEndpoint(endpoint: ReturnType<typeof createEndpoint>, input: object, actor: SourceActor | null, rootId: string, dependencies: object) {
+	const access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();
+	const authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });
+
+	const params = structuredClone(input);
+	try {
+		await authorize.call({
+			meta: { rootUserId: rootId },
+			roleService: { getUserRoles: async () => [actor] },
+		}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);
+		if (!endpoint.validate(params)) {
+			const { schemaPath: param, message: reason } = endpoint.validate.errors![0];
+			return { status: 400, body: { error: {
+				message: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',
+				id: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },
+			} } };
+		}
+		const body: unknown = await endpoint.run.call(dependencies, params, actor);
+		return { status: body === undefined ? 204 : 200, body };
+	} catch (error) {
+		if (error instanceof SourceApiError) {
+			const { httpStatusCode, kind = 'client', ...fields } = error.detail;
+			return { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };
+		}
+		return { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };
+	}
+}
+
+export function createAbuseForwardSource(manager: EntityManager, selfUrl: string, rootId: string, queue: Queue) {
+	const readForward = (name: keyof typeof forward.files) => read('abuse-report-forward', name, forward.files[name].sha256);
+	const endpoint = createEndpoint(readForward('endpoint'));
+	const localUri = (id: string) => `${selfUrl}/users/${id}`;
+	const contexts = readForward('context');
+	const CONTEXT = evaluate(`(() => {
+		const context_iris = ${declaration(contexts, 'context_iris')};
+		const extension_context_definition = ${declaration(contexts, 'extension_context_definition')};
+		return ${declaration(contexts, 'CONTEXT')};
+	})()`);
+	const apRendererService = attachMethods(readForward('renderer'), ['renderFlag', 'addContext'], { CONTEXT, randomUUID: crypto.randomUUID }, {
+		config: { url: selfUrl },
+		userEntityService: { genLocalUserUri: localUri },
+	});
+	const ApRequestCreator = attachMethods(readForward('request'), ['createDigest'], { crypto }, {});
+	const enqueues: Promise<void>[] = [];
+	const enqueueFailures: unknown[] = [];
+	const queueService = attachMethods(read('retention', 'queue', retention.files.queue.sha256), ['deliver'], { ApRequestCreator }, {
+		config: {},
+		deliverQueue: {
+			add: (...args: Parameters<Queue['add']>) => {
+				const work = queue.add(...args);
+				enqueues.push(work.then(() => {}, error => {
+					enqueueFailures.push(error);
+				}));
+				return work;
+			},
+		},
+	});
+	const systemAccountService = attachMethods(readForward('actor'), ['fetch'], {}, {
+		cache: new Map(),
+		systemAccountsRepository: manager.getRepository(MiSystemAccount),
+		createCorrespondingUser: () => {
+			throw new Error('Source needs a seeded system actor');
+		},
+	});
+	const audits: Promise<void>[] = [];
+	const idService = { gen: () => crypto.randomUUID().replaceAll('-', '').slice(0, 20) };
+	const audit = attachMethods(literal('audit'), ['log'], {}, { moderationLogsRepository: manager.getRepository(MiModerationLog), idService });
+	const abuseUserReportsRepository = manager.getRepository(MiAbuseUserReport);
+	const abuseReportService = attachMethods(literal('service'), ['forward'], {}, {
+		abuseUserReportsRepository,
+		usersRepository: manager.getRepository(MiUser),
+		systemAccountService,
+		apRendererService,
+		queueService,
+		moderationLogService: { log: (...args: unknown[]) => audits.push(audit.log(...args)) },
+	});
+	return {
+		enqueueFailures,
+		call: (input: object, actor: SourceActor | null) => callEndpoint(endpoint, input, actor, rootId, { abuseUserReportsRepository, abuseReportService }),
+		async drain() {
+			await Promise.all([...enqueues.splice(0), ...audits.splice(0)]);
 		},
 	};
 }

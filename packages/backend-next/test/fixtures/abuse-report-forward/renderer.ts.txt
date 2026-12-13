@@ -1,0 +1,20 @@
+class ApRendererService {
+	@bindThis
+	public renderFlag(user: MiLocalUser, object: IObject | string, content: string): IFlag {
+		return {
+			type: 'Flag',
+			actor: this.userEntityService.genLocalUserUri(user.id),
+			content,
+			object,
+		};
+	}
+
+	@bindThis
+	public addContext<T extends IObject>(x: T): T & { '@context': any; id: string; } {
+		if (typeof x === 'object' && x.id == null) {
+			x.id = `${this.config.url}/${randomUUID()}`;
+		}
+
+		return Object.assign({ '@context': CONTEXT }, x as T & { id: string });
+	}
+}

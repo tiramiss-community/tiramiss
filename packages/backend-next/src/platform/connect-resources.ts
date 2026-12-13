@@ -592,6 +592,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			notePostDelete,
 			pollVoteEffects,
 			deliverPinnedChange,
+			enqueueAbuseReportDelivery: jobs.deliverOne,
 			postingNotifications,
 			postingStream,
 			noteAntennas: antennas,
