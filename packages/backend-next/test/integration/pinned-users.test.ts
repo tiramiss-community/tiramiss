@@ -23,6 +23,7 @@ import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createTestDatabase } from '../helpers/database.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
+import { deferred } from '../helpers/remote-peer.js';
 import type { Server } from 'node:http';
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -214,10 +215,10 @@ test.each(['user', 'user_profile'] as const)('fixed callback and HTTP both fail 
 test('HTTP shutdown waits for a pending account lookup after another lookup fails', async () => {
 	const repository = resources.dataSource.getRepository(MiUser);
 	const findOne = repository.findOne.bind(repository);
-	const accepted = Promise.withResolvers<void>();
-	const failed = Promise.withResolvers<void>();
-	const allowFailure = Promise.withResolvers<void>();
-	const release = Promise.withResolvers<void>();
+	const accepted = deferred();
+	const failed = deferred();
+	const allowFailure = deferred();
+	const release = deferred();
 	const lookup = vi.spyOn(repository, 'findOne').mockImplementation(async options => {
 		const where = options.where;
 		if (where && !Array.isArray(where) && where.usernameLower === 'alice' && where.host === 'REMOTE.TEST') {
