@@ -10952,6 +10952,21 @@
       "evidenceRevision": "31daee95abf09ceb1951d7f7f33c663eb43a0856",
       "note": "#503: follow/unfollow/followed HTTP with write/read:channels, duplicate/missing/moved errors, storage-before-internal event, idempotent unfollow, followeeId pagination and compact viewer rendering. Redis30m/memory1m follow refresh/unfollow delete and next-post TL candidate reads are connected to real writers. Fixed literal source5 mutation/error comparisons, subscriber comparison and real HTTP/PG/Redis15 (8 followed QueryService comparisons); near units89 and existing channel management/mute integrations55 PASS. No full upstream server, replica or existing WS 10-second facts claim. Service list joinUser/joinBannerFile callers and remaining relation cache stay with #300/stream; parents #187/#114 incomplete."
     },
+    "api:admin/send-email": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/account-email-http.ts",
+        "packages/backend-next/src/modules/account-email/admin-send.ts",
+        "packages/backend-next/src/composition/account-email.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/admin-send-email.test.ts",
+        "docs/superpowers/compatibility/admin-send-email/README.md",
+        "docs/superpowers/compatibility/admin-send-email/source-probe.mjs"
+      ],
+      "note": "#545: listening HTTP and fake SMTP match fixed Fastify endpoint, auth and mail sender with repository/cache and role fixtures. Covers credentials, roles and scope, input rejection, disabled mail, MIME delivery, and one attempt on SMTP rejection. Scope excludes the full upstream instance and production SMTP.",
+      "evidenceRevision": "799c7524233ab50ff4ce98fccdb103ba56bf7663"
+    },
     "api:email-address/available": {
       "status": "verified",
       "implementation": [

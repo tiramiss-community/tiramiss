@@ -1,0 +1,47 @@
+{
+  "baseline": "08f8313dffd18cc0b9b03d421e65015f29e27e5f",
+  "files": {
+    "packages/backend-next/test/integration/admin-send-email.test.ts": {
+      "previousSha256": "38b7159d3aa15a8be0ea55af41a0d4b54b4e415ca3aa889549b41726ea3bc3cd",
+      "currentSha256": "6829efa75d64aaa83819d7c865b3bab6879479788797c23ed9cec850103ed307",
+      "patches": [
+        {
+          "offset": 2894,
+          "previous": "\tif (server) {\n\t\tawait closeHttp(server);\n",
+          "insert": "\tconst errors: unknown[] = [];\n\tconst cleanup = [\n\t\t() => server ? closeHttp(server) : undefined,\n\t\t() => app ? drainHttpAppWork(app) : undefined,\n\t\t() => certificate?.restore(),\n\t\t() => resources?.close(),\n\t\t() => database?.close(),\n\t];\n\tfor (const release of cleanup) {\n\t\ttry {\n\t\t\tawait release();\n\t\t} catch (error) {\n\t\t\terrors.push(error);\n\t\t}\n"
+        },
+        {
+          "offset": 3244,
+          "previous": "\tif (app) {\n\t\tawait drainHttpAppWork(app);\n",
+          "insert": "\tif (errors.length > 0) {\n\t\tthrow new AggregateError(errors, 'Admin email test cleanup failed');\n"
+        },
+        {
+          "offset": 3344,
+          "previous": "\tcertificate?.restore();\n\tawait resources?.close();\n\tawait database?.close();\n",
+          "insert": ""
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/admin-send-email/verification.json": {
+      "previousSha256": "d2170e2880f5502f09bde56ff7aa86a0dc5d39d45b708208d802b39c181ad571",
+      "currentSha256": "0edb920e1728fc2b6c6543ed304ab8536a0895f048ef102867a269e944786627",
+      "patches": [
+        {
+          "offset": 2,
+          "previous": "  \"implementationRevision\": \"8366af00b51f619b4e5d6518c682cd2287d5fdc9\",\n",
+          "insert": "  \"implementationRevision\": \"799c7524233ab50ff4ce98fccdb103ba56bf7663\",\n"
+        },
+        {
+          "offset": 2580,
+          "previous": "    \"packages/backend-next/test/integration/admin-send-email.test.ts\": \"38b7159d3aa15a8be0ea55af41a0d4b54b4e415ca3aa889549b41726ea3bc3cd\",\n",
+          "insert": "    \"packages/backend-next/test/integration/admin-send-email.test.ts\": \"6829efa75d64aaa83819d7c865b3bab6879479788797c23ed9cec850103ed307\",\n"
+        },
+        {
+          "offset": 3129,
+          "previous": "    \"inventory\": \"PASS\"\n",
+          "insert": "    \"inventory\": \"PASS\",\n    \"teardownFaultInjection\": \"PASS\"\n  },\n  \"supersedesReceiptRevision\": \"2d460fa2bc8271be7e1be0bcfb0bbeb0cf14694a\",\n  \"teardownFaultInjection\": {\n    \"individualFailures\": 5,\n    \"combinedFailures\": 1,\n    \"scope\": \"Extracted afterAll callback, with each cleanup step replaced by a fixture.\"\n"
+        }
+      ]
+    }
+  }
+}

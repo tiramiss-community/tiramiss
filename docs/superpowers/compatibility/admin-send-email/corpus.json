@@ -1,0 +1,175 @@
+[
+  {
+    "id": "guest",
+    "actor": null,
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "invalid-token",
+    "actor": "invalid",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "ordinary-before-scope",
+    "actor": "ordinaryNoScope",
+    "input": {}
+  },
+  {
+    "id": "expired-moderator",
+    "actor": "expired",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "suspension-before-input",
+    "actor": "suspended",
+    "input": {}
+  },
+  {
+    "id": "token-without-scope",
+    "actor": "readScope",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "app-permissions-override-token",
+    "actor": "appRead",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "missing-recipient",
+    "actor": "moderator",
+    "input": {
+      "subject": "subject",
+      "text": "message"
+    }
+  },
+  {
+    "id": "missing-subject",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "text": "message"
+    }
+  },
+  {
+    "id": "missing-text",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "subject"
+    }
+  },
+  {
+    "id": "wrong-recipient-type",
+    "actor": "moderator",
+    "input": {
+      "to": [
+        "recipient@example.test"
+      ],
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "wrong-subject-type",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": null,
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "wrong-text-type",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": 42
+    }
+  },
+  {
+    "id": "get-disallowed",
+    "actor": "moderator",
+    "input": null,
+    "method": "GET"
+  },
+  {
+    "id": "disabled-accepts-arbitrary-strings",
+    "actor": "moderator",
+    "input": {
+      "to": "not an address",
+      "subject": "",
+      "text": ""
+    },
+    "disabled": true
+  },
+  {
+    "id": "root-native",
+    "actor": "root",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "administrator-native",
+    "actor": "administrator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    }
+  },
+  {
+    "id": "moderator-native",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+      "ignored": 123
+    }
+  },
+  {
+    "id": "moderator-scoped-bearer-overrides-body",
+    "actor": "mailScope",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+      "i": "invalid"
+    },
+    "bearer": true
+  },
+  {
+    "id": "smtp-rejects-recipient",
+    "actor": "moderator",
+    "input": {
+      "to": "recipient@example.test",
+      "subject": "A<&\" title",
+      "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>"
+    },
+    "rejectRecipient": true
+  }
+]

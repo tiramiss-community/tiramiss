@@ -1,0 +1,53 @@
+{
+  "implementationRevision": "799c7524233ab50ff4ce98fccdb103ba56bf7663",
+  "baseRevision": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "runs": {
+    "fixedHttpSmtp": 20,
+    "backendNextHttpSmtp": 20,
+    "accountEmailIntegration": 51,
+    "httpCompositionUnit": 27
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/admin-send-email/README.md": "e95c3a2d9073ed7af9d4c667d233d6f93a26e3276706f84c849937d0396c6d24",
+    "docs/superpowers/compatibility/admin-send-email/corpus.json": "fb88ee97aaad8b8b075dafe67e37a380028c47b22a117c8a457685d0030b590c",
+    "docs/superpowers/compatibility/admin-send-email/observations.json": "e16c36a16bcbc23bbf9606292bd4996ab083ff0b56a45c5d83d4cc09fc1fa622",
+    "docs/superpowers/compatibility/admin-send-email/source-probe.mjs": "c695d683d6672f41bcc2fad25713a305deb06078ea16ffe1f4833baa1b283deb",
+    "packages/backend-next/src/composition/account-email-http.ts": "f7ae656b250b749290551a5566aec3488e3ea328198fabc4f60fb6d7f9dec16b",
+    "packages/backend-next/src/composition/account-email.ts": "5256bc2c34981a677c0fa4f316c90d8fef82324c95138c2d776509a00d7aac3f",
+    "packages/backend-next/src/composition/http-app.ts": "301f8dde7772141893266aa51e690466d44d7dda7d158b486c85a157f5beebf5",
+    "packages/backend-next/src/http/api-endpoint.ts": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
+    "packages/backend-next/src/http/api-error.ts": "6d34984ac183c2ba5839a9e252a6ade2e2eeb93ae574c3f534aef85e23b1bd07",
+    "packages/backend-next/src/http/api-request.ts": "d3d76bd84e7d96a7ee16137e8993b14f24a4620d6ed66f6895788781a635621a",
+    "packages/backend-next/src/modules/account-email/admin-send.ts": "1b48f52cf9697c8122380ac8700f04f4909c150bc14e0d6de5584b53be003d2a",
+    "packages/backend-next/src/modules/account-email/public.ts": "cc36b4b8dff6bcb09920e951ec5f463479eeca95799740d42c107246836b0379",
+    "packages/backend-next/src/platform/database/authenticate.ts": "194de0f8efcb89e793d264ac7d0d7712d538c53f30eb4d970e127c202127ddc9",
+    "packages/backend-next/src/platform/database/role-authorization-facts.ts": "734b2f24132f39afdc84f915cd43d8f6c76523da9ce5d79f88ebf7ab1528e5da",
+    "packages/backend-next/src/platform/email/deliver.ts": "c8f9df65e2c669fb8e8fa456653f5a913c3ac3509ea4777cd11972824863fece",
+    "packages/backend-next/test/helpers/email-fakes.ts": "84268f7e3d47ed37ac8557d60468da198f340f68bc8de95d871abfa3d5f2f6e3",
+    "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
+    "packages/backend-next/test/integration/admin-send-email.test.ts": "6829efa75d64aaa83819d7c865b3bab6879479788797c23ed9cec850103ed307",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "848768b1f50ff398242aebe3f4e54bec45c6514518771645d2d8bb707692c862"
+  },
+  "environment": {
+    "node": "26.4.0",
+    "pnpm": "12.9.1",
+    "compose": "backend-next-b757-545",
+    "postgresPort": 55545,
+    "redisPort": 56545
+  },
+  "checks": {
+    "upstreamSync": "PASS",
+    "build": "PASS",
+    "typecheck": "PASS",
+    "shipping": "PASS",
+    "inventory": "PASS",
+    "teardownFaultInjection": "PASS"
+  },
+  "supersedesReceiptRevision": "2d460fa2bc8271be7e1be0bcfb0bbeb0cf14694a",
+  "teardownFaultInjection": {
+    "individualFailures": 5,
+    "combinedFailures": 1,
+    "scope": "Extracted afterAll callback, with each cleanup step replaced by a fixture."
+  }
+}

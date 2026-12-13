@@ -1,0 +1,368 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sourceHashes": {
+    "decorators.ts": "207c53166f496fb50e49b765b02ca7334cf7f817343222901a9646442a225f21",
+    "server/api/error.ts": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "misc/token.ts": "64fe95da85dc1bfc4cf21f61ae758a45523df14fb1e67732e2e4b1834396cea1",
+    "server/api/AuthenticateService.ts": "0c60e4f91e7bd0efd877a0ecce0a9dde88615c3003033354716f3665724a389f",
+    "server/api/ApiCallService.ts": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283",
+    "misc/escape-html.ts": "35236da6de026b969f0af3f27d873d1d81d8678fb60ab3cdfdf8c0d04cca67df",
+    "core/EmailService.ts": "279c803454554396e323917129b82e5ee344c3607db044463a664b2e21e1f841",
+    "server/api/endpoint-base.ts": "d53001d531f0e8a05cabfa22eca8e42d620fe07e0281c896e1adce6e48381728",
+    "server/api/endpoints/admin/send-email.ts": "1a16e159860f48eca7c3d6f4ca119edf49cf6f532eef312430ea8f1f6bb29de9",
+    "server/api/ApiServerService.ts": "99b599f42431a18eca5740df054804a27bb9b0b5206d3a39ae93d683410342a0"
+  },
+  "observations": [
+    {
+      "id": "guest",
+      "status": 401,
+      "authenticate": "Bearer realm=\"Misskey\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Credential required.",
+          "code": "CREDENTIAL_REQUIRED",
+          "id": "1384574d-a912-4b81-8601-c7b1c4085df1",
+          "kind": "client"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "invalid-token",
+      "status": 401,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_token\", error_description=\"Authentication failed. Please ensure your token is correct.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Authentication failed. Please ensure your token is correct.",
+          "code": "AUTHENTICATION_FAILED",
+          "id": "b0a7f5f8-dc2f-4171-b91f-de88ad238e14",
+          "kind": "client"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "ordinary-before-scope",
+      "status": 403,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "You are not assigned to a moderator role.",
+          "code": "ROLE_PERMISSION_DENIED",
+          "id": "d33d5333-db36-423d-a8f9-1a2b9549da41",
+          "kind": "permission"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "expired-moderator",
+      "status": 403,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "You are not assigned to a moderator role.",
+          "code": "ROLE_PERMISSION_DENIED",
+          "id": "d33d5333-db36-423d-a8f9-1a2b9549da41",
+          "kind": "permission"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "suspension-before-input",
+      "status": 403,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Your account has been suspended.",
+          "code": "YOUR_ACCOUNT_SUSPENDED",
+          "id": "a8c724b3-6e9c-4b46-b1a8-bc3ed6258370",
+          "kind": "permission"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "token-without-scope",
+      "status": 403,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"insufficient_scope\", error_description=\"Your app does not have the necessary permissions to use this endpoint.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Your app does not have the necessary permissions to use this endpoint.",
+          "code": "PERMISSION_DENIED",
+          "id": "1370e5b7-d4eb-4566-bb1d-7748ee6a1838",
+          "kind": "permission"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "app-permissions-override-token",
+      "status": 403,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"insufficient_scope\", error_description=\"Your app does not have the necessary permissions to use this endpoint.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Your app does not have the necessary permissions to use this endpoint.",
+          "code": "PERMISSION_DENIED",
+          "id": "1370e5b7-d4eb-4566-bb1d-7748ee6a1838",
+          "kind": "permission"
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "missing-recipient",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/required",
+            "reason": "must have required property 'to'"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "missing-subject",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/required",
+            "reason": "must have required property 'subject'"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "missing-text",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/required",
+            "reason": "must have required property 'text'"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "wrong-recipient-type",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/properties/to/type",
+            "reason": "must be string"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "wrong-subject-type",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/properties/subject/type",
+            "reason": "must be string"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "wrong-text-type",
+      "status": 400,
+      "authenticate": "Bearer realm=\"Misskey\", error=\"invalid_request\", error_description=\"Invalid param.\"",
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Invalid param.",
+          "code": "INVALID_PARAM",
+          "id": "3d81ceae-475f-4600-b2a8-2bc116157532",
+          "kind": "client",
+          "info": {
+            "param": "#/properties/text/type",
+            "reason": "must be string"
+          }
+        }
+      },
+      "smtp": []
+    },
+    {
+      "id": "get-disallowed",
+      "status": 405,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": []
+    },
+    {
+      "id": "disabled-accepts-arbitrary-strings",
+      "status": 204,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": []
+    },
+    {
+      "id": "root-native",
+      "status": 204,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "administrator-native",
+      "status": 204,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "moderator-native",
+      "status": 204,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "moderator-scoped-bearer-overrides-body",
+      "status": 204,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": null,
+      "smtp": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>",
+        {
+          "from": "From: sender@example.test",
+          "to": "To: recipient@example.test",
+          "subject": "Subject: =?UTF-8?Q?A=3C=26=22_title?=",
+          "text": "<p><strong>hello</strong><script>remove-me</script><a href=\"javascript:void(0)\">link</a></p>",
+          "htmlSha256": "3d548c90a3a4861bc889e41a4f6248e957e6158aa359bca4c39a98ecfa4f0083",
+          "sanitized": true
+        }
+      ]
+    },
+    {
+      "id": "smtp-rejects-recipient",
+      "status": 500,
+      "authenticate": null,
+      "cacheControl": "private, max-age=0, must-revalidate",
+      "body": {
+        "error": {
+          "message": "Internal error occurred. Please contact us if the error persists.",
+          "code": "INTERNAL_ERROR",
+          "id": "5d37dbcb-891e-41ca-a3d6-e690c97775ac",
+          "kind": "server",
+          "info": {
+            "e": {
+              "message": "Can't send mail - all recipients were rejected: 550 Invalid recipient",
+              "code": "Error",
+              "id": "<uuid>"
+            }
+          }
+        }
+      },
+      "smtp": [
+        {
+          "connection": "clear"
+        },
+        "MAIL FROM:<sender@example.test>",
+        "RCPT TO:<recipient@example.test>"
+      ]
+    }
+  ]
+}
