@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { DiagnosticError } from './diagnostic-error.js';
-import type { FeaturedNoteScope, FeaturedNoteScore, ReadFeaturedRanking } from '../modules/note/public.js';
+import type { MiFeaturedNoteScope, FeaturedNoteScore, MiFeaturedRankingReader } from '../modules/note/public.js';
 import type { Redis } from 'ioredis';
 
 const epoch = Date.parse('2023-01-01T00:00:00Z');
 
-function rankingWindow(scope: FeaturedNoteScope, now: number) {
+function rankingWindow(scope: MiFeaturedNoteScope, now: number) {
 	const range = scope.kind === 'user' ? 604800000 : 259200000;
 	const name = scope.kind === 'global' ? 'featuredGlobalNotesRanking'
 		: scope.kind === 'channel' ? `featuredInChannelNotesRanking:${scope.channelId}`
@@ -17,7 +17,7 @@ function rankingWindow(scope: FeaturedNoteScope, now: number) {
 }
 
 export function createFeaturedRanking(redis: Redis, currentTime: () => number) {
-	const read: ReadFeaturedRanking = async (scope, threshold) => {
+	const read: MiFeaturedRankingReader = async (scope, threshold) => {
 		const { name, window } = rankingWindow(scope, currentTime());
 		const results = await redis.pipeline()
 			.zrange(`${name}:${window}`, 0, threshold, 'REV')

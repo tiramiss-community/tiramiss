@@ -24,7 +24,7 @@ export type { NoteCreatedSnapshot } from './create-contract.js';
 export { planNoteTimelines, sampleTimelineFollowers } from './timeline-plan.js';
 export type { TimelineNote, TimelineMaterials, PlannedTimeline } from './timeline-plan.js';
 export { createFeaturedNotes } from './featured-notes.js';
-export type { FeaturedNoteScope, FeaturedNotesInput, FeaturedNotesPorts, ReadFeaturedRanking } from './featured-notes.js';
+export type { MiFeaturedNoteScope, MiFeaturedNotesInput, MiFeaturedNotesPorts, MiFeaturedRankingReader } from './featured-notes.js';
 export { planRenoteFeatured } from './featured-plan.js';
 export type { FeaturedNoteScore } from './featured-plan.js';
 export { planNoteHashtags, canRankHashtag } from './hashtag-plan.js';

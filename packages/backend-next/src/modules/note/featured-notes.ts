@@ -6,25 +6,25 @@
 import { packNotePage } from './pack-note-page.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
 
-export type FeaturedNoteScope =
+export type MiFeaturedNoteScope =
 	| { kind: 'global' }
 	| { kind: 'channel'; channelId: string }
 	| { kind: 'user'; userId: string };
 
-export type ReadFeaturedRanking = (scope: FeaturedNoteScope, threshold: number) => Promise<string[]>;
+export type MiFeaturedRankingReader = (scope: MiFeaturedNoteScope, threshold: number) => Promise<string[]>;
 
-export interface FeaturedNotesInput {
+export interface MiFeaturedNotesInput {
 	limit: number;
 	untilId?: string;
 	channelId?: string | null;
 }
 
-interface FeaturedNoteSettings {
+interface MiFeaturedNoteSettings {
 	ugcVisibilityForVisitor: 'none' | 'local' | 'all';
 	blockedHosts: readonly string[];
 }
 
-interface FeaturedNoteCandidate {
+interface MiFeaturedNoteCandidate {
 	note: NoteFacts;
 	replyUserId: string | null;
 	renoteUserId: string | null;
@@ -32,19 +32,19 @@ interface FeaturedNoteCandidate {
 	joinedRenote: NoteFacts | null;
 }
 
-export interface FeaturedNotesPorts {
-	ranking: ReadFeaturedRanking;
-	settings(): Promise<FeaturedNoteSettings>;
+export interface MiFeaturedNotesPorts {
+	ranking: MiFeaturedRankingReader;
+	settings(): Promise<MiFeaturedNoteSettings>;
 	mutedOrBlocking(viewerId: string): Promise<ReadonlySet<string>>;
-	readCandidates(ids: readonly string[], settings: FeaturedNoteSettings, guest: boolean): Promise<{
-		candidates: FeaturedNoteCandidate[];
+	readCandidates(ids: readonly string[], settings: MiFeaturedNoteSettings, guest: boolean): Promise<{
+		candidates: MiFeaturedNoteCandidate[];
 		reader: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
 	}>;
 }
 
 const globalCacheMs = 30 * 60 * 1000;
 
-export function createFeaturedNotes(ports: FeaturedNotesPorts, clock: () => number, idFromDate: (date: number) => string) {
+export function createFeaturedNotes(ports: MiFeaturedNotesPorts, clock: () => number, idFromDate: (date: number) => string) {
 	let globalCache: { ids: string[]; fetchedAt: number } | undefined;
 
 	async function readGlobalRanking() {
@@ -57,7 +57,7 @@ export function createFeaturedNotes(ports: FeaturedNotesPorts, clock: () => numb
 		return ids;
 	}
 
-	return async (input: FeaturedNotesInput, viewerId: string | null) => {
+	return async (input: MiFeaturedNotesInput, viewerId: string | null) => {
 		const ids = input.channelId
 			? await ports.ranking({ kind: 'channel', channelId: input.channelId }, 50)
 			: await readGlobalRanking();

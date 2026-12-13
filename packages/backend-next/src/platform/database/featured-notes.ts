@@ -6,14 +6,14 @@
 import { MiBlocking, MiNote } from 'backend-upstream/entities';
 import { applyBaseNoteFilters } from './note-query-filters.js';
 import { prepareJoinedNotePage } from './joined-note-page.js';
-import type { FeaturedNotesPorts } from '../../modules/note/public.js';
+import type { MiFeaturedNotesPorts } from '../../modules/note/public.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 
 export function createFeaturedNoteReader(manager: EntityManager, redis: Redis, options: NoteMediaOptions, actorEmojis: ActorEmojiCache,
-	muted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<FeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> {
+	muted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<MiFeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> {
 	const notes = manager.getRepository(MiNote);
 	const blockings = manager.getRepository(MiBlocking);
 

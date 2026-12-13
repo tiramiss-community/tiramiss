@@ -10,6 +10,8 @@
 | HTTP の選択 | `untilId` は排他的。閲覧者の mute と相手からの block は、作者・直接の返信先・直接の Renote 先を判定する。直接の作者関係の blocked-host と凍結、ゲストの UGC 設定を適用する。投稿 ID の降順で並べ、最後に `limit` を適用する。 |
 | Redis 失敗 | 型不一致のコマンドは該当窓を空として扱う。ioredis の切断済み接続で両コマンドがエラー結果になる場合は、両実装とも空配列を HTTP 200 で返す。pipeline の Promise 自体が reject すればエラーが HTTP 層へ伝わる。 |
 
+2026-10-15 の基本設計では、必要な Redis 操作の失敗を処理エラーとし、DB への縮退運転を設けない。featured 読み取りでは、pipeline が reject すると処理が失敗する。pipeline が個別コマンドのエラーを結果として返す場合は、固定本家との比較で確認した挙動に従い、該当窓を空として扱う。両窓が空でも global の取得結果は30分キャッシュする。PostgreSQL は取得済みの候補 ID を解決するために使う。[基本設計 第9節](../../specs/2026-10-15-misskey-backend-redesign-design.md#9-キャッシュ付きrepositoryと派生データ)
+
 固定側の回帰試験は、コミットから抽出した `FeaturedService`、`notes/featured`、`QueryService` と `isUserRelated` を専用 PostgreSQL と Redis を使って実行する。両側に localhost の HTTP listener を起動し、成功時の Note ID 列・順序・キャッシュヘッダーと、認証・入力エラーの status / code を比較した。固定側の HTTP shell、token 解決、関係キャッシュ、Note ID の pack 射影はテスト用。POST の空文字列 `i` は匿名へ切り替わらず、両側とも 401 `AUTHENTICATION_FAILED` を返す。固定本家では null / 未指定だけが匿名になる。[固定本家の認証処理](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/AuthenticateService.ts#L44-L69)
 
 新実装の Note 変換には既存 packMany reaction 選択と描画を使い、直接の Renote と引用先も確認した。Renote の試験は通常の `notes/create` から処理を開始し、書込み先と +5、新しい `notes/featured` の結果および per-user reader を確認した。

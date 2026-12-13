@@ -6,9 +6,9 @@
 import { createApiEndpoints } from './api-endpoint.js';
 import { compileInput } from '../modules/access/public.js';
 import type { ApiEndpointsOptions } from './api-endpoint.js';
-import type { createFeaturedNotes, FeaturedNotesInput } from '../modules/note/public.js';
+import type { createFeaturedNotes, MiFeaturedNotesInput } from '../modules/note/public.js';
 
-const input = compileInput<FeaturedNotesInput>({
+const input = compileInput<MiFeaturedNotesInput>({
 	type: 'object',
 	properties: {
 		limit: { type: 'integer', minimum: 1, maximum: 100, default: 10 },
