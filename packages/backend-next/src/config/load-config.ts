@@ -192,6 +192,7 @@ export async function loadConfig(
 		id,
 		logging: parseLoggingConfig(source.logging),
 		pidFile: optional(source.pidFile, value => text(value, 'pidFile', true)),
+		proxySmtp: optional(source.proxySmtp, value => text(value, 'proxySmtp', true)),
 		deactivateAntennaThreshold: source.deactivateAntennaThreshold == null ? 7 * 86400000 : number(source.deactivateAntennaThreshold, 'deactivateAntennaThreshold'),
 		enableIpRateLimit: optional(source.enableIpRateLimit, value => {
 			if (typeof value !== 'boolean') {

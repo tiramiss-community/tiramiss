@@ -1,0 +1,476 @@
+{
+  "validation": [
+    {
+      "id": "missing-field",
+      "input": {}
+    },
+    {
+      "id": "non-string",
+      "input": {
+        "emailAddress": 42
+      }
+    },
+    {
+      "id": "invalid-format",
+      "input": {
+        "emailAddress": "a@-domain.test"
+      },
+      "provider": "verify"
+    },
+    {
+      "id": "verified-exact",
+      "input": {
+        "emailAddress": "used@example.test"
+      },
+      "provider": "verify"
+    },
+    {
+      "id": "verified-other-case",
+      "input": {
+        "emailAddress": "USED@example.test"
+      }
+    },
+    {
+      "id": "unverified-profile",
+      "input": {
+        "emailAddress": "unverified@example.test"
+      }
+    },
+    {
+      "id": "plain-domain",
+      "input": {
+        "emailAddress": "ok@localhost"
+      }
+    },
+    {
+      "id": "active-disabled",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "settings": {
+        "enableVerifymailApi": true
+      }
+    },
+    {
+      "id": "banned-domain",
+      "input": {
+        "emailAddress": "a@blocked.test"
+      }
+    },
+    {
+      "id": "banned-subdomain",
+      "input": {
+        "emailAddress": "a@Sub.BLOCKED.TEST"
+      }
+    },
+    {
+      "id": "different-domain-suffix",
+      "input": {
+        "emailAddress": "a@unblocked.test"
+      }
+    },
+    {
+      "id": "stored-domain-case",
+      "input": {
+        "emailAddress": "a@UPPER.test"
+      }
+    },
+    {
+      "id": "verify-success",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "ok@example.test",
+          "deliverable_email": true,
+          "mx": true
+        }
+      }
+    },
+    {
+      "id": "verify-precedence",
+      "input": {
+        "emailAddress": "x+tag@example.test"
+      },
+      "provider": "both",
+      "response": {
+        "json": {
+          "email_address": "x+tag@example.test"
+        }
+      }
+    },
+    {
+      "id": "verify-empty-configured-key",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "settings": {
+        "verifymailAuthKey": ""
+      },
+      "response": {
+        "json": {
+          "email_address": "ok@example.test"
+        }
+      }
+    },
+    {
+      "id": "verify-message-only",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "message": "rejected"
+        }
+      }
+    },
+    {
+      "id": "verify-missing-email",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "mx": true
+        }
+      }
+    },
+    {
+      "id": "verify-smtp-before-disposable",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "ok@example.test",
+          "deliverable_email": false,
+          "disposable": true,
+          "mx": false
+        }
+      }
+    },
+    {
+      "id": "verify-disposable-before-mx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "ok@example.test",
+          "disposable": true,
+          "mx": false
+        }
+      }
+    },
+    {
+      "id": "verify-mx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "ok@example.test",
+          "mx": false
+        }
+      }
+    },
+    {
+      "id": "verify-error-before-ban",
+      "input": {
+        "emailAddress": "x@blocked.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "x@blocked.test",
+          "mx": false
+        }
+      }
+    },
+    {
+      "id": "verify-success-then-ban",
+      "input": {
+        "emailAddress": "x@blocked.test"
+      },
+      "provider": "verify",
+      "response": {
+        "json": {
+          "email_address": "x@blocked.test"
+        }
+      }
+    },
+    {
+      "id": "verify-non-2xx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "status": 503
+      }
+    },
+    {
+      "id": "verify-invalid-json",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "invalidJson": true
+      }
+    },
+    {
+      "id": "verify-disconnected",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "verify",
+      "response": {
+        "disconnect": true
+      }
+    },
+    {
+      "id": "true-selected-after-missing-verify-key",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "both",
+      "settings": {
+        "verifymailAuthKey": null
+      },
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": true
+        }
+      }
+    },
+    {
+      "id": "true-empty-configured-key",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "settings": {
+        "truemailAuthKey": ""
+      },
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": true
+        }
+      }
+    },
+    {
+      "id": "true-missing-email",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "success": true
+        }
+      }
+    },
+    {
+      "id": "true-regex-before-smtp",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": false,
+          "errors": {
+            "regex": "rejected",
+            "smtp": "rejected"
+          }
+        }
+      }
+    },
+    {
+      "id": "true-smtp-before-mx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": false,
+          "errors": {
+            "smtp": "rejected",
+            "mx": "rejected"
+          }
+        }
+      }
+    },
+    {
+      "id": "true-mx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": false,
+          "errors": {
+            "mx": "rejected"
+          }
+        }
+      }
+    },
+    {
+      "id": "true-blacklist",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": false
+        }
+      }
+    },
+    {
+      "id": "true-unknown-list-match",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "json": {
+          "email": "ok@example.test",
+          "success": false,
+          "errors": {
+            "list_match": "not-recognized"
+          }
+        }
+      }
+    },
+    {
+      "id": "true-non-2xx",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "status": 503
+      }
+    },
+    {
+      "id": "true-invalid-json",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "invalidJson": true
+      }
+    },
+    {
+      "id": "true-disconnected",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "response": {
+        "disconnect": true
+      }
+    },
+    {
+      "id": "fallback-after-missing-true-url",
+      "input": {
+        "emailAddress": "ok@example.test"
+      },
+      "provider": "true",
+      "settings": {
+        "truemailInstance": ""
+      }
+    },
+    {
+      "id": "fallback-regex",
+      "input": {
+        "emailAddress": "ok@localhost"
+      },
+      "provider": "fallback"
+    },
+    {
+      "id": "fallback-disposable",
+      "input": {
+        "emailAddress": "ok@mailinator.com"
+      },
+      "provider": "fallback"
+    },
+    {
+      "id": "fallback-mx",
+      "input": {
+        "emailAddress": "ok@does-not-resolve.invalid"
+      },
+      "provider": "fallback"
+    },
+    {
+      "id": "fallback-success-no-typo",
+      "input": {
+        "emailAddress": "ok@fixture.club"
+      },
+      "provider": "fallback"
+    }
+  ],
+  "smtp": [
+    {
+      "id": "disabled",
+      "disabled": true
+    },
+    {
+      "id": "clear-default-from"
+    },
+    {
+      "id": "clear-empty-user-ignore-starttls",
+      "tls": "starttls",
+      "emptyUser": true
+    },
+    {
+      "id": "clear-auth-name-icon",
+      "auth": true,
+      "name": "Fixture Mail",
+      "icon": "https://example.test/icon.png"
+    },
+    {
+      "id": "auth-starttls-logo-first",
+      "tls": "starttls",
+      "auth": true,
+      "icon": "https://example.test/icon.png",
+      "logo": "https://example.test/logo.png"
+    },
+    {
+      "id": "implicit-tls",
+      "tls": "implicit"
+    },
+    {
+      "id": "http-connect-auth",
+      "proxy": "connect",
+      "auth": true
+    },
+    {
+      "id": "socks-rejection",
+      "proxy": "socks"
+    },
+    {
+      "id": "recipient-rejection",
+      "rejectRecipient": true
+    }
+  ]
+}

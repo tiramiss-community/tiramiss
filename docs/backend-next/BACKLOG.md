@@ -45,6 +45,8 @@ S1–S5は従来の領域分類を維持する。独立領域・運用も同じ�
 
 ## 先行条件の前線と完了までの経路
 
+**#179 のメール #334** は公開メールアドレス検証と SMTP 送信サービスを実装・比較した。後続の登録・認証・管理メール入口はこのサービスを利用できる。[比較と検証範囲](../superpowers/compatibility/account-email/README.md)
+
 **#184 の投票 #346** は通常 HTTP、投票保存、stream、ActivityPub 送信まで実装した。保存後の描画と投票終了対象、通常配送の再試行を検証した。受信投票の担当は #195。[比較と検証範囲](../superpowers/compatibility/poll-vote/README.md)
 
 **#185 の公開タイムライン #483** は LTL の fanout・DB fallback と GTL の DB 読み取りを通常 HTTP に接続した。候補順、欠落と部分取得、閲覧者と関連 Note の filter、Redis 失敗を検証した。home・hybrid・投稿一覧は #491、list・Role は #492、WS は #456/#458、active-users chart は #200 で追跡する。[比較と実測](../superpowers/compatibility/public-timelines/README.md)
