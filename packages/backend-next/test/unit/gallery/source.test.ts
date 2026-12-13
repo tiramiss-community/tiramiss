@@ -64,13 +64,19 @@ const cases = [
 	['create', { title: 'new', fileIds: ['foreign', 'file', 'missing'] }], ['create', { title: 'new', fileIds: ['foreign'] }], ['create', { title: 'new', fileIds: ['file'], description: null, isSensitive: true }],
 	['update', { postId: 'post' }], ['update', { postId: 'post', description: null, fileIds: ['file', 'missing'] }], ['update', { postId: 'post', title: 'changed' }, 'bob'], ['update', { postId: 'missing' }],
 	['show', { postId: 'post' }, null], ['show', { postId: 'post' }, 'bob'], ['show', { postId: 'missing' }], ['delete', { postId: 'post' }], ['delete', { postId: 'post' }, 'moderator'], ['delete', { postId: 'post' }, 'bob'], ['delete', { postId: 'missing' }],
+	['delete', { postId: 'post' }, 'moderator', 'moderator-owner'],
+	['delete', { postId: 'post' }, 'moderator', 'delete-failure'],
+	['delete', { postId: 'post' }, 'moderator', 'owner-lookup-failure'],
 ] as const;
-for (const [index, [operation, input, selected]] of cases.entries()) {
+for (const [index, [operation, input, selected, scenario]] of cases.entries()) {
 	test(`literal source endpoint, packer, persistence and audit ${index}: ${operation}`, async () => {
 		const actor = selected === undefined ? 'alice' : selected;
 
 		async function observe(upstream: boolean) {
 			let rows = [structuredClone(initial)];
+			if (scenario === 'moderator-owner') {
+				rows[0].userId = 'moderator';
+			}
 			const audits: unknown[] = [];
 			const find = async (id: string) => rows.find(row => row.id === id) ?? null;
 			const insert = async (value: any) => {
@@ -82,7 +88,16 @@ for (const [index, [operation, input, selected]] of cases.entries()) {
 				rows = rows.map(row => row.id === id && row.userId === userId ? { ...row, ...Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined)) } : row);
 			};
 			const remove = async (id: string) => {
+				if (scenario === 'delete-failure') {
+					throw new Error('delete unavailable');
+				}
 				rows = rows.filter(row => row.id !== id);
+			};
+			const ownerUsername = async () => {
+				if (scenario === 'owner-lookup-failure') {
+					throw new Error('owner unavailable');
+				}
+				return 'gallery_author';
 			};
 			const ownedFiles = async (ids: string[], userId: string) => ids.filter(id => id === 'file' && userId === 'alice');
 			const files = (ids: string[]) => ids.filter(id => id === 'file').map(id => ({ id }));
@@ -102,10 +117,10 @@ for (const [index, [operation, input, selected]] of cases.entries()) {
 							return row;
 						}, update: ({ id, userId }: any, change: any) => update(id, userId, change), delete: remove };
 					const packContext = { galleryPostsRepository: posts, idService: { parse: () => ({ date: new Date(0) }) }, userEntityService: { pack: async (id: string) => ({ id }) }, driveFileEntityService: { packManyByIds: async (ids: string[]) => files(ids) }, galleryLikesRepository: { exists: async ({ where }: any) => where.userId === 'bob' } };
-					result = await endpoint.run.call({ galleryPostsRepository: posts, driveFilesRepository: { findOneBy: async ({ id, userId }: any) => id === 'file' && userId === 'alice' ? { id } : null }, galleryPostEntityService: { pack: (row: GalleryRow, me: any) => pack.call(packContext, row, me) }, idService: { gen: () => 'newpost' }, roleService: { isModerator: async () => actor === 'moderator' }, usersRepository: { findOneByOrFail: async () => ({ username: 'alice' }) }, moderationLogService: { log: (_me: any, type: string, info: object) => audits.push({ type, info }) } }, ps, actor ? { id: actor } : null);
+					result = await endpoint.run.call({ galleryPostsRepository: posts, driveFilesRepository: { findOneBy: async ({ id, userId }: any) => id === 'file' && userId === 'alice' ? { id } : null }, galleryPostEntityService: { pack: (row: GalleryRow, me: any) => pack.call(packContext, row, me) }, idService: { gen: () => 'newpost' }, roleService: { isModerator: async () => actor === 'moderator' }, usersRepository: { findOneByOrFail: async () => ({ username: await ownerUsername() }) }, moderationLogService: { log: (me: { id: string }, type: string, info: object) => audits.push({ actorId: me.id, type, info }) } }, ps, actor ? { id: actor } : null);
 				} else {
-					const application = createGallery({ find, insert, update, delete: remove, ownedFiles, load: async (row, viewer) => ({ user: { id: row.userId }, files: files(row.fileIds), ...(viewer ? { isLiked: viewer === 'bob' } : {}) }), readActor: async () => ({ isSuspended: false, isModerator: actor === 'moderator', isAdministrator: false, movedToUri: null, rateLimitFactor: 1 }), limit: async () => { }, newId: () => 'newpost', now: () => 1000, createdAtFromId: () => 0, ownerUsername: async () => 'alice', audit: ({ type, info }) => {
-							audits.push({ type, info });
+					const application = createGallery({ find, insert, update, delete: remove, ownedFiles, load: async (row, viewer) => ({ user: { id: row.userId }, files: files(row.fileIds), ...(viewer ? { isLiked: viewer === 'bob' } : {}) }), readActor: async () => ({ isSuspended: false, isModerator: actor === 'moderator', isAdministrator: false, movedToUri: null, rateLimitFactor: 1 }), limit: async () => { }, newId: () => 'newpost', now: () => 1000, createdAtFromId: () => 0, ownerUsername, audit: ({ actorId, type, info }) => {
+							audits.push({ actorId, type, info });
 						} });
 					result = await application[operation](createAccessRequest({ requireCredential: operation !== 'show', ...(operation !== 'show' ? { kind: 'write:gallery' } : {}) }, actor ? { userId: actor, native: true } : null), structuredClone(input), 0);
 				}

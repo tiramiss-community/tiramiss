@@ -768,3 +768,7 @@ health mount、GET /healthz/、ready、依存疎通、HealthServerServiceの5行
 実装 `ab238cf01abfa1ecf90096b972b087e8c4a14a3e` の `resyncCharts` job と schedule だけを検証済みへ更新する。[固定本家12観測・実PG/Redis/listening HTTP49・通常process2と残責任](../chart-resync/README.md)で、先頭Driveの保存なし、Notes→既存Usersの順番、現在totalのみの更新、片側確定失敗/retryと終了待機を確認した。
 
 Drive追加/削除からのchart更新、tick/cleanと他scheduler清掃は残る。Drive4契約・2監査行のpartialを保持し、#477/#478/#200/#114を完了とはしない。global実装revision・他行の判定・担当・正式な順序・過去receiptは変更しない。
+
+## #550 コンテンツ削除の監査ログ
+
+ルーム・Play・Gallery・Page の4監査ログを、実行者・削除前の対象・拒否と保存失敗まで照合し `verified` とする。ルーム所有者の識別項目と Page の監査トランザクションは、それぞれ #429 と #340 の比較境界を引き継ぐ。実際の削除 API と固定本家側の実行範囲は[比較結果](../content-delete-audit/README.md)を参照。

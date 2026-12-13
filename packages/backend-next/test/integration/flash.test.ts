@@ -172,6 +172,23 @@ test('audit failure leaves moderator deletion committed and is drained at HTTP s
 	}
 });
 
+test('moderator deletion records the Flash author ID and distinct username', async () => {
+	await reset();
+	const source = resources.dataSource;
+	const flashes = source.getRepository(MiFlash);
+	await source.getRepository(MiUser).insert({ id: 'flashowner', username: 'flash_author', usernameLower: 'flash_author' });
+	await flashes.update('flash', { userId: 'flashowner' });
+
+	expect((await request('delete', { flashId: 'flash' }, tokens.moderator)).status).toBe(204);
+	await drainHttpAppWork(app);
+	expect(await flashes.existsBy({ id: 'flash' })).toBe(false);
+	const logs = await source.getRepository(MiModerationLog).find();
+	expect(logs).toMatchObject([{
+		userId: 'moderator', type: 'deleteFlash',
+		info: { flashId: 'flash', flashUserId: 'flashowner', flashUserUsername: 'flash_author', flash: { userId: 'flashowner' } },
+	}]);
+});
+
 test('a rendering failure after create retains the inserted row', async () => {
 	await reset();
 	await resources.dataSource.query('ALTER TABLE emoji RENAME TO emoji_unavailable');

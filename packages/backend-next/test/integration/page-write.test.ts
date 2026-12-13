@@ -227,6 +227,20 @@ for (const item of corpus.cases) {
 	});
 }
 
+test('moderator deletion records the Page author ID and distinct username', async () => {
+	const source = resources.dataSource;
+	const pages = source.getRepository(MiPage);
+	await source.getRepository(MiUser).insert({ id: 'pageowner', username: 'page_author', usernameLower: 'page_author' });
+	await pages.update('pagea', { userId: 'pageowner' });
+
+	expect((await request('delete', { pageId: 'pagea' }, 'moderator')).status).toBe(204);
+	expect(await pages.existsBy({ id: 'pagea' })).toBe(false);
+	expect((await state()).audits).toMatchObject([{
+		userId: 'moderator', type: 'deletePage',
+		info: { pageId: 'pagea', pageUserId: 'pageowner', pageUserUsername: 'page_author', page: { userId: 'pageowner' } },
+	}]);
+});
+
 test('write:pages tokens enforce scope, freeze and move precedence without preventing a moved owner deleting', async () => {
 	await error(await request('create', createPayload, null), 401, 'CREDENTIAL_REQUIRED');
 	await error(await request('create', {}, 'readPages'), 403, 'PERMISSION_DENIED');

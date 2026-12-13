@@ -37,13 +37,19 @@ const memberships = () => resources.dataSource.getRepository(MiChatRoomMembershi
 const invitations = () => resources.dataSource.getRepository(MiChatRoomInvitation);
 const messages = () => resources.dataSource.getRepository(MiChatMessage);
 const audit = () => resources.dataSource.getRepository(MiModerationLog);
+const auditFailures: unknown[] = [];
 const unread = (userId: string, roomId: string) => `newRoomChatMessageExists:${userId}:${roomId}`;
 const inbox = (userId: string) => `newChatMessagesExists:${userId}`;
 
 beforeAll(async () => {
 	database = await createTestDatabase();
 	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('chat-rooms'));
+	resources = await connectResources(database.config, createTestLogger('chat-rooms', line => {
+		const entry = JSON.parse(line);
+		if (entry.event === 'chat.room-delete-audit-failed') {
+			auditFailures.push(entry);
+		}
+	}));
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({
 		id, username: id, usernameLower: id, token, movedToUri: id === 'moved' ? 'https://example.org/users/moved' : null,
 		isSuspended: id === 'suspended',
@@ -103,7 +109,7 @@ function call(operation: Operation, input: object, token: string | null = tokens
 }
 
 function oracle(id: string) {
-	const moderationLogService = { log: vi.fn() };
+	const moderationLogService = { log: vi.fn<(actor: { id: string }, type: string, info: { roomId: string; room: MiChatRoom & { owner: MiUser } }) => void>() };
 	const ownerView = (user: string | { id: string }, viewer?: { id: string }) => {
 		const userId = typeof user === 'string' ? user : user.id;
 		return {
@@ -151,6 +157,12 @@ function oracle(id: string) {
 			return endpoint.run.call(context, params, { id: userId });
 		},
 	};
+}
+
+function expectedRoomAudit([actor, type, info]: Parameters<ReturnType<typeof oracle>['moderationLogService']['log']>) {
+	const { owner, ...savedRoom } = info.room;
+	const { id, username, host } = owner;
+	return { actorId: actor.id, type, info: { ...info, room: { ...savedRoom, owner: { id, username, host } } } };
 }
 
 async function assertRoomError(operation: 'show' | 'update' | 'delete', roomId: string, viewer: keyof typeof tokens) {
@@ -238,21 +250,29 @@ test('show uses viewer membership, mute and even ignored invitations, and distin
 	await assertRoomError('show', roomId, 'stranger');
 	await assertRoomError('update', roomId, 'member');
 	await assertRoomError('update', roomId, 'mod');
+	const auditCount = await audit().count();
 	await assertRoomError('delete', roomId, 'invitee');
 	for (const operation of ['show', 'update', 'delete'] as const) {
 		await assertRoomError(operation, 'absent', 'owner');
 	}
+	await drainHttpAppWork(app);
+	expect(await audit().count()).toBe(auditCount);
+	expect(await rooms().existsBy({ id: roomId })).toBe(true);
+	expect(await memberships().existsBy({ id: 'showmember' })).toBe(true);
+	expect(await invitations().existsBy({ id: 'showinvite' })).toBe(true);
 });
 
 test('moderator delete cascades related rows, clears only member and owner unread state, and records the snapshot', async () => {
 	const roomId = ids.newId(time);
+	const ownerId = 'roomowner';
+	await resources.dataSource.getRepository(MiUser).insert({ id: ownerId, username: 'room_author', usernameLower: 'room_author' });
 
 	async function seed() {
-		await rooms().insert({ id: roomId, ownerId: 'owner', name: 'Moderated room', description: 'description', isArchived: true });
+		await rooms().insert({ id: roomId, ownerId, name: 'Moderated room', description: 'description', isArchived: true });
 		await invitations().insert({ id: 'deleteinvite', roomId, userId: 'invitee' });
 		await memberships().insert({ id: 'deletemember', roomId, userId: 'member', isMuted: true });
-		await messages().insert({ id: 'deletemessage', toRoomId: roomId, fromUserId: 'owner', text: 'room message' });
-		for (const userId of ['member', 'owner', 'invitee']) {
+		await messages().insert({ id: 'deletemessage', toRoomId: roomId, fromUserId: ownerId, text: 'room message' });
+		for (const userId of ['member', ownerId, 'invitee']) {
 			await resources.redis.set(unread(userId, roomId), '1');
 			await resources.redis.sadd(inbox(userId), `room:${roomId}`, 'room:other');
 		}
@@ -264,7 +284,7 @@ test('moderator delete cascades related rows, clears only member and owner unrea
 			members: await memberships().countBy({ roomId }),
 			invites: await invitations().countBy({ roomId }),
 			messages: await messages().countBy({ toRoomId: roomId }),
-			unread: await Promise.all(['member', 'owner', 'invitee'].map(async userId => ({
+			unread: await Promise.all(['member', ownerId, 'invitee'].map(async userId => ({
 				flag: await resources.redis.get(unread(userId, roomId)), rooms: (await resources.redis.smembers(inbox(userId))).sort(),
 			}))),
 		};
@@ -289,27 +309,33 @@ test('moderator delete cascades related rows, clears only member and owner unrea
 	});
 	await drainHttpAppWork(app);
 	expect(source.moderationLogService.log).toHaveBeenCalledTimes(1);
-	const [actor, type, info] = source.moderationLogService.log.mock.calls[0];
-	const log = await audit().findOneByOrFail({ type: 'deleteChatRoom', userId: 'mod' });
-	expect({ actorId: log.userId, type: log.type }).toEqual({ actorId: actor.id, type });
-	expect(log.info).toEqual({
-		roomId: info.roomId,
-		room: { id: info.room.id, name: info.room.name, description: info.room.description, isArchived: info.room.isArchived, ownerId: info.room.ownerId,
-										owner: { id: info.room.owner.id, username: info.room.owner.username, host: info.room.owner.host } },
-	});
+	const logs = await audit().find();
+	expect(logs.map(log => ({ actorId: log.userId, type: log.type, info: log.info }))).toStrictEqual(
+		source.moderationLogService.log.mock.calls.map(expectedRoomAudit),
+	);
 	expect(await (await call('show', { roomId })).json()).toHaveProperty('error.code', 'NO_SUCH_ROOM');
 });
 
 test('owner delete succeeds without an audit and a moderator deleting their own room still records one', async () => {
-	const [ownerRoom, moderatorRoom] = [ids.newId(time), ids.newId(time)];
-	await rooms().insert([{ id: ownerRoom, ownerId: 'owner', name: 'owner' }, { id: moderatorRoom, ownerId: 'mod', name: 'moderator' }]);
-	const startCount = await audit().countBy({ type: 'deleteChatRoom' });
-	expect((await call('delete', { roomId: ownerRoom })).status).toBe(204);
-	await drainHttpAppWork(app);
-	expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(startCount);
-	expect((await call('delete', { roomId: moderatorRoom }, tokens.mod)).status).toBe(204);
-	await drainHttpAppWork(app);
-	expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(startCount + 1);
+	for (const ownerId of ['owner', 'mod'] as const) {
+		const roomId = ids.newId(time);
+		const row = { id: roomId, ownerId, name: 'Own room' };
+		const source = oracle(roomId);
+		await rooms().insert(row);
+		await expect(source.call('delete', { roomId }, ownerId)).resolves.toBeUndefined();
+		expect(await rooms().existsBy({ id: roomId })).toBe(false);
+
+		await rooms().insert(row);
+		const previousLogs = await audit().find();
+		expect((await call('delete', { roomId }, tokens[ownerId])).status).toBe(204);
+		await drainHttpAppWork(app);
+		expect(await rooms().existsBy({ id: roomId })).toBe(false);
+		const newLogs = (await audit().find()).filter(log => !previousLogs.some(previous => previous.id === log.id));
+		expect(source.moderationLogService.log).toHaveBeenCalledTimes(ownerId === 'mod' ? 1 : 0);
+		expect(newLogs.map(log => ({ actorId: log.userId, type: log.type, info: log.info }))).toStrictEqual(
+			source.moderationLogService.log.mock.calls.map(expectedRoomAudit),
+		);
+	}
 });
 
 test('HTTP authentication, scope, moved and invalid input gates preserve endpoint precedence', async () => {
@@ -390,6 +416,16 @@ test('a rejected database deletion leaves the room and members, while audit fail
 		FOR EACH ROW EXECUTE FUNCTION reject_chat_room_change();
 	`);
 	try {
+		const source = oracle(roomId);
+		await expect(source.call('delete', { roomId }, 'mod')).rejects.toMatchObject({ code: 'P0001' });
+		expect(source.moderationLogService.log).not.toHaveBeenCalled();
+		expect(await rooms().existsBy({ id: roomId })).toBe(true);
+		expect(await memberships().existsBy({ id: 'failuremember' })).toBe(true);
+		expect(await resources.redis.get(unread('member', roomId))).toBeNull();
+		expect(await resources.redis.sismember(inbox('member'), `room:${roomId}`)).toBe(0);
+		await resources.redis.set(unread('member', roomId), '1');
+		await resources.redis.sadd(inbox('member'), `room:${roomId}`);
+
 		expect((await call('delete', { roomId }, tokens.mod)).status).toBe(500);
 		await drainHttpAppWork(app);
 		expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before);
@@ -407,11 +443,15 @@ test('a rejected database deletion leaves the room and members, while audit fail
 		CREATE TRIGGER reject_chat_room_audit BEFORE INSERT ON moderation_log
 		FOR EACH ROW EXECUTE FUNCTION reject_chat_room_change();
 	`);
+	const failureCount = auditFailures.length;
 	try {
 		expect((await call('delete', { roomId: auditFailureRoom }, tokens.mod)).status).toBe(204);
 		await drainHttpAppWork(app);
 		expect(await rooms().existsBy({ id: auditFailureRoom })).toBe(false);
 		expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before + 1);
+		expect(auditFailures.slice(failureCount)).toMatchObject([{
+			event: 'chat.room-delete-audit-failed', level: 'error', error: { code: 'P0001' },
+		}]);
 	} finally {
 		await ds.query('DROP TRIGGER reject_chat_room_audit ON moderation_log');
 		await ds.query('DROP FUNCTION reject_chat_room_change()');

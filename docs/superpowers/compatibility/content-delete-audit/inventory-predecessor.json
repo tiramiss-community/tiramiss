@@ -1,0 +1,39 @@
+{
+  "baseRevision": "c3693de95f7d6f16207d12e4a3a9948552cfc7ef",
+  "purpose": "Preserve historical progress references and domain definitions for the content deletion audit.",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "currentSha256": "d0b3d1a8ae731c7c7ebf5450d82270f39d4a7e6c3d363af4f16dfd4a562bfd76",
+      "previousSha256": "81f19035d0104c72cb1bacf2534e3c7087efb0afb7c6e43ce811d83772d8e29e",
+      "patches": [
+        {
+          "offset": 17992,
+          "previous": "",
+          "insert": "\n## コンテンツ削除の監査ログ #550 の検証（2026-12-13）\n\n親 #194 のうち、#429・#423・#425・#340 の削除 API による4監査ログを検証した。所有者とモデレーターの発行条件・保存した snapshot・拒否と保存失敗を[固定本家との比較結果](../superpowers/compatibility/content-delete-audit/README.md)に記録。監査ログ取得や他の管理操作は #194 の各子 Issue で追跡する。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "currentSha256": "b3785745ed0622d89178f25902f01fd606018d86a7d27be9a88b1a2e55857096",
+      "previousSha256": "ff195dfbb7a87b261874964762945f1fe8f31570e2988a6a8e7e502cccf4760c",
+      "patches": [
+        {
+          "offset": 100485,
+          "previous": "",
+          "insert": "\n## #550 コンテンツ削除の監査ログ\n\nルーム・Play・Gallery・Page の4監査ログを、実行者・削除前の対象・拒否と保存失敗まで照合し `verified` とする。ルーム所有者の識別項目と Page の監査トランザクションは、それぞれ #429 と #340 の比較境界を引き継ぐ。実際の削除 API と固定本家側の実行範囲は[比較結果](../content-delete-audit/README.md)を参照。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "currentSha256": "5d8846d0aea6c8d0228b9ee0f342824b5a55b0e50c93a866b4572f0ed3b10e56",
+      "previousSha256": "2ea0d363e1ab904211ebf3f8ca28c6d4a6a8bc165b49227518a588a74cf736ba",
+      "patches": [
+        {
+          "offset": 338822,
+          "previous": "    \"moderation-log-type:deleteFlash\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/flash/public.ts\",\n        \"packages/backend-next/src/platform/database/flash.ts\",\n        \"packages/backend-next/src/composition/flash-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/modules/audit/public.ts\",\n        \"packages/backend-next/src/platform/database/moderation-log.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/unit/flash/crud.test.ts\",\n        \"packages/backend-next/test/integration/flash.test.ts\",\n        \"packages/backend-next/test/package-imports.test.ts\",\n        \"docs/superpowers/compatibility/flash/corpus.json\",\n        \"docs/superpowers/compatibility/flash/observations.json\",\n        \"docs/superpowers/compatibility/flash/source-probe.mjs\",\n        \"docs/superpowers/compatibility/flash/verification.json\",\n        \"docs/superpowers/compatibility/flash/README.md\",\n        \"scripts/flash-contract.test.mjs\",\n        \"packages/backend-next/test/unit/config.test.ts\",\n        \"packages/backend-next/test/unit/http/api-endpoint.test.ts\",\n        \"docs/superpowers/compatibility/flash/guest-gate-component.json\"\n      ],\n      \"evidenceRevision\": \"2265ea58345dd42ed8a08a5e758df717dfa69460\",\n      \"note\": \"#423: 通常HTTPへPlay create/update/delete/showを接続。固定本家4endpoint/Flash pack/監査の実コード37CRUDケースとCustomEmojiService2ケース・IP hash7・guest quota4・clock3、実HTTP/PG38件・近傍Page21件・migration/schema6件、単体6064件/195files(既存optional1skip)を検証。本人更新、moderator他者削除、移行済み順序、visibility表示とprivate show、匿名/createのisLiked省略・認証済みlike読取、permissions保存/応答省略、DB長さ制約と保存/削除/表示/監査/作者lookup失敗後の状態、rate10/300、既存作者のqualified/空URL絵文字を確認。監査は非待機のまま診断しHTTP終了でdrainする差異を明示。本家full Nest/PG・UserLite全体とcache鮮度・Play実行/一覧/検索/like更新/packMany、#191/#114全体は未完了。 R2: 独立レビュー後、固定ApiCallServiceの匿名rate/credential順・getIpHash・miRepository.insertOneを抽出実行。optional guest hookをFlash create/updateだけに接続し、IP制限既定有効/無効・proxy trust・IPv6 /64・無効tokenの先行拒否とnative別枠、DB補正済み行の応答・再読取失敗後の保存保持、gate/lookup/delete待機後の書込/監査時刻を実PG/Redisで確認。R1はbyte-exact archiveとして保持し再測定へ付け替えない。\"\n    },\n",
+          "insert": ""
+        }
+      ]
+    }
+  }
+}
