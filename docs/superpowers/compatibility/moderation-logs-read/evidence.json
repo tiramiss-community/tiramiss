@@ -1,0 +1,38 @@
+{
+  "issue": 532,
+  "implementationRevision": "520ac5c2aa09a2c5c6750b572806b1d87167a2fa",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "integrationTests": 37,
+  "neighborIntegrationTests": 19,
+  "compositionTests": 27,
+  "inputs": {
+    "docs/superpowers/compatibility/moderation-logs-read/README.md": "a10c6f0af3a255d718be9016b377445c57139ffc7c371ddb94d86692e8e52a12",
+    "packages/backend-next/src/composition/http-app.ts": "a7f366de732929e38e93af105e6f523350e00fd777cddf3a71fe03e5637acc91",
+    "packages/backend-next/src/composition/moderation-logs-http.ts": "32484c9ff8dae5c60e76f0e571ecb0da867c865a3f10404da722b2f31d761ae9",
+    "packages/backend-next/src/composition/user-detail.ts": "f4f4a0e6d80e5af4369d96e8848f88a8f4f966b2bf40182fcdfcef57e4685b7b",
+    "packages/backend-next/src/modules/audit/read.ts": "d523cfc788b898f0853a916e4c7063eeadd1094462c73dee96f5d4df129e5048",
+    "packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+    "packages/backend-next/src/modules/user-detail/public.ts": "0a2c8990b18a3ebe213cf1da6c32cbeacb704736690dbbda161aadc6c8615d8c",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "083d5c0c6c40350d64347f39fc98de01be92061dc333871a7566e2fe024afaa7",
+    "packages/backend-next/src/platform/database/user-detail.ts": "dbfdd1c9ea5462d5ae486bb64a754d92e493428e8cf4d85c62e3b606962da2cc",
+    "packages/backend-next/test/fixtures/admin-emojis/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/admin-emojis/access.ts.txt": "4692823e5f9edb979d38e065d0f399af316e712caedce702a38ae5db8fbd8248",
+    "packages/backend-next/test/fixtures/admin-emojis/manifest.json": "19094c9de14860b32f654130a45670c72c59597bf9f98a20ff80271e65a7bd03",
+    "packages/backend-next/test/fixtures/moderation-logs/awaitAll.ts.txt": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873",
+    "packages/backend-next/test/fixtures/moderation-logs/endpoint.ts.txt": "fef6086cc8b9ddc31f591fcd34dbb835ccc787e7426e2e4ab28affc899c833f0",
+    "packages/backend-next/test/fixtures/moderation-logs/manifest.json": "3eb19426e841d8c349e0b888de656a1ae7837147e9d83555e3168e7a5a5a01ed",
+    "packages/backend-next/test/fixtures/moderation-logs/packer.ts.txt": "e71803e75f233d1157037d898d3831193e13e8ef863a6780a868b2b03833401f",
+    "packages/backend-next/test/fixtures/moderation-logs/sqlLikeEscape.ts.txt": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/helpers/moderation-logs-source.ts": "86daee4d9b7c09683f984eef59d767d53ebbdab0f94bfd3fa880832004ee4851",
+    "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
+    "packages/backend-next/test/integration/moderation-log.test.ts": "469da2fa4f486b0c63c32d0dcc2fce180f3c956f860faeb4c1f90240f423ff73",
+    "packages/backend-next/test/integration/moderation-logs-read.test.ts": "ba976b0065eedefb6771f0c7b9ff50e0c397a26c7551060b78df94c1aacfc722",
+    "packages/backend-next/test/integration/user-detail.test.ts": "de22c3fcd0aefd939c5cf6031a8ab148cbc0d6ad535280b8528ea2cb333bb66f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "e098245591efe2fd8c01567e33405961eb49667b62424f07252c02fac030b8fd"
+  },
+  "verifiedIds": [
+    "api:admin/show-moderation-logs",
+    "packer:ModerationLogEntityService"
+  ]
+}

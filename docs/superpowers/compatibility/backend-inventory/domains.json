@@ -3723,6 +3723,23 @@
       ],
       "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
     },
+    "api:admin/show-moderation-logs": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/audit/read.ts",
+        "packages/backend-next/src/platform/database/moderation-log.ts",
+        "packages/backend-next/src/composition/moderation-logs-http.ts",
+        "packages/backend-next/src/composition/user-detail.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/moderation-logs-read.test.ts",
+        "packages/backend-next/test/helpers/moderation-logs-source.ts",
+        "docs/superpowers/compatibility/moderation-logs-read/README.md"
+      ],
+      "note": "#532: admin-only read with delegated scope, exact type and actor filters, escaped JSONB search, cursor precedence, anonymous UserDetailedNotMe, preserved info, missing data and DB failure with unchanged audit rows. Fixed callbacks and packers over PG with explicit role facts and nested doubles, integration 37 plus 19 adjacent tests. Other #194 operations retain their owners.",
+      "evidenceRevision": "520ac5c2aa09a2c5c6750b572806b1d87167a2fa"
+    },
     "api:admin/get-index-stats": {
       "status": "verified",
       "implementation": [
