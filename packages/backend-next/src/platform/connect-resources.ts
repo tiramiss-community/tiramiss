@@ -22,9 +22,9 @@ import { RESYNC_CHARTS, resyncChartsSchedule, resyncChartsJob } from './job-queu
 import { createNoteChartCounts } from './database/note-chart-counts.js';
 import { createUserChartCounts } from './database/user-chart-counts.js';
 import { startNoteChartFlush } from './note-chart-flush.js';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createHealthCheck } from './health.js';
-import { MiInstance, MiWebhook } from 'backend-upstream/entities';
+import { MiInstance, MiUser, MiWebhook } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { createPushSubscriptionCache } from './push-subscription-cache.js';
 import { createPushRegistrationStore } from './database/push-registration.js';
@@ -46,7 +46,7 @@ import { createPostingSearch } from '../composition/posting-search.js';
 import { createPostingRoleTimelines } from '../composition/posting-role-timelines.js';
 import { createPostingNotifications } from '../composition/posting-notifications.js';
 import { createFederationKeys } from '../composition/federation-keys.js';
-import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote } from '../modules/federation/public.js';
+import { createDeliverCreatedNote, createDeliverToRelays, createDeliverDeletedNote, createDeliverPinnedChange } from '../modules/federation/public.js';
 import { createPreviewFetcher } from './url-preview.js';
 import { createRemoteEmojiRepository } from './database/remote-emojis.js';
 import { createUserHashtagWriter } from './database/user-hashtags.js';
@@ -383,6 +383,12 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			enqueue: jobs.deliverOne,
 		});
 		const recipients = createDeliveryRecipientReader(dataSource.manager);
+		const deliverPinnedChange = createDeliverPinnedChange({
+			readActor: id => dataSource.getRepository(MiUser).findOneOrFail({ where: { id }, select: { id: true, host: true } }),
+			readFollowerInboxes: recipients.readFollowerInboxes,
+			deliverToRelays, enqueue: jobs.deliverMany,
+			selfUrl: config.url, newActivityId: randomUUID,
+		});
 		const postingSearch = createPostingSearch(dataSource.manager, config, logger);
 		scope.defer(postingSearch.close);
 		const postingStream = createPostingStream(rolePublisher, config.url);
@@ -564,6 +570,7 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 			actorInstanceRegistration,
 			notePostSave,
 			notePostDelete,
+			deliverPinnedChange,
 			postingNotifications,
 			postingStream,
 			noteAntennas: antennas,

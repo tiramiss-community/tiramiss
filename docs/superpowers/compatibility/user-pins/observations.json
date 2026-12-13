@@ -1,0 +1,876 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "inputs": {
+    "server/api/error.ts": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "core/NotePiningService.ts": "c19492f5493cdfd6f2f63e1f2c622f847d929dc5352d8c206dc5a605d44fcacd",
+    "core/activitypub/ApRendererService.ts": "8e4bcdcb5d062ffb707b0e038e5e1f62f0afca2ac4ddaa44c10e1b21bcbf1098",
+    "core/activitypub/misc/contexts.ts": "ad16ce93794fec1c0229745f602188ded4edf712e69d5c12e5ee3e1f68b00bd3",
+    "core/activitypub/ApDeliverManagerService.ts": "2cfa9b70611de655c3e7c8e70f8bbffbfd5c2eb8ccc842b35a0e9d96dec0c009",
+    "core/RelayService.ts": "e6e7bf5ea6b9f34ab87add5d83870640864cf2cf2fa39f7689075fdb4781d1d6",
+    "server/api/endpoints/i/pin.ts": "25eaef2ea4887de254c87ba15a22b4ff49db4308f14ad226b8198c7ed02fc97e",
+    "server/api/endpoints/i/unpin.ts": "d7f2bba3c8ab6ed84e824b6f0d98c53f1ef502dd386a89f08acac70ac0f68d95"
+  },
+  "context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://w3id.org/security/v1",
+    {
+      "Key": "sec:Key",
+      "manuallyApprovesFollowers": "as:manuallyApprovesFollowers",
+      "sensitive": "as:sensitive",
+      "Hashtag": "as:Hashtag",
+      "quoteUrl": "as:quoteUrl",
+      "toot": "http://joinmastodon.org/ns#",
+      "Emoji": "toot:Emoji",
+      "featured": "toot:featured",
+      "discoverable": "toot:discoverable",
+      "schema": "http://schema.org#",
+      "PropertyValue": "schema:PropertyValue",
+      "value": "schema:value",
+      "misskey": "https://misskey-hub.net/ns#",
+      "_misskey_content": "misskey:_misskey_content",
+      "_misskey_quote": "misskey:_misskey_quote",
+      "_misskey_reaction": "misskey:_misskey_reaction",
+      "_misskey_votes": "misskey:_misskey_votes",
+      "_misskey_summary": "misskey:_misskey_summary",
+      "_misskey_followedMessage": "misskey:_misskey_followedMessage",
+      "_misskey_requireSigninToViewContents": "misskey:_misskey_requireSigninToViewContents",
+      "_misskey_makeNotesFollowersOnlyBefore": "misskey:_misskey_makeNotesFollowersOnlyBefore",
+      "_misskey_makeNotesHiddenBefore": "misskey:_misskey_makeNotesHiddenBefore",
+      "_misskey_license": "misskey:_misskey_license",
+      "freeText": {
+        "@id": "misskey:freeText",
+        "@type": "schema:text"
+      },
+      "isCat": "misskey:isCat",
+      "vcard": "http://www.w3.org/2006/vcard/ns#"
+    }
+  ],
+  "endpointMeta": {
+    "pin": {
+      "tags": [
+        "account",
+        "notes"
+      ],
+      "requireCredential": true,
+      "prohibitMoved": true,
+      "kind": "write:account",
+      "errors": {
+        "noSuchNote": {
+          "message": "No such note.",
+          "code": "NO_SUCH_NOTE",
+          "id": "56734f8b-3928-431e-bf80-6ff87df40cb3"
+        },
+        "pinLimitExceeded": {
+          "message": "You can not pin notes any more.",
+          "code": "PIN_LIMIT_EXCEEDED",
+          "id": "72dab508-c64d-498f-8740-a8eec1ba385a"
+        },
+        "alreadyPinned": {
+          "message": "That note has already been pinned.",
+          "code": "ALREADY_PINNED",
+          "id": "8b18c2b7-68fe-4edb-9892-c0cbaeb6c913"
+        }
+      },
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "ref": "MeDetailed"
+      }
+    },
+    "unpin": {
+      "tags": [
+        "account",
+        "notes"
+      ],
+      "requireCredential": true,
+      "kind": "write:account",
+      "errors": {
+        "noSuchNote": {
+          "message": "No such note.",
+          "code": "NO_SUCH_NOTE",
+          "id": "454170ce-9d63-4a43-9da1-ea10afe81e21"
+        }
+      },
+      "res": {
+        "type": "object",
+        "optional": false,
+        "nullable": false,
+        "ref": "MeDetailed"
+      }
+    }
+  },
+  "cases": {
+    "add-public": {
+      "input": {
+        "name": "add-public"
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "add-home": {
+      "input": {
+        "name": "add-home",
+        "note": {
+          "visibility": "home"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "add-followers": {
+      "input": {
+        "name": "add-followers",
+        "note": {
+          "visibility": "followers"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-specified": {
+      "input": {
+        "name": "add-specified",
+        "note": {
+          "visibility": "specified"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-local-only": {
+      "input": {
+        "name": "add-local-only",
+        "note": {
+          "localOnly": true
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-remote": {
+      "input": {
+        "name": "add-remote",
+        "host": "remote.test"
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-foreign": {
+      "input": {
+        "name": "add-foreign",
+        "note": {
+          "userId": "other"
+        }
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "NO_SUCH_NOTE",
+            "id": "56734f8b-3928-431e-bf80-6ff87df40cb3",
+            "kind": "client",
+            "message": "No such note."
+          }
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "add-unknown": {
+      "input": {
+        "name": "add-unknown",
+        "missing": true,
+        "limit": 0
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "NO_SUCH_NOTE",
+            "id": "56734f8b-3928-431e-bf80-6ff87df40cb3",
+            "kind": "client",
+            "message": "No such note."
+          }
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "add-duplicate": {
+      "input": {
+        "name": "add-duplicate",
+        "initial": [
+          "note"
+        ]
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "ALREADY_PINNED",
+            "id": "8b18c2b7-68fe-4edb-9892-c0cbaeb6c913",
+            "kind": "client",
+            "message": "That note has already been pinned."
+          }
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-duplicate-at-limit": {
+      "input": {
+        "name": "add-duplicate-at-limit",
+        "initial": [
+          "note"
+        ],
+        "limit": 1
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "PIN_LIMIT_EXCEEDED",
+            "id": "72dab508-c64d-498f-8740-a8eec1ba385a",
+            "kind": "client",
+            "message": "You can not pin notes any more."
+          }
+        },
+        "saved": [
+          "note"
+        ],
+        "activities": []
+      }
+    },
+    "add-other-at-limit": {
+      "input": {
+        "name": "add-other-at-limit",
+        "initial": [
+          "othernote"
+        ],
+        "limit": 1
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "PIN_LIMIT_EXCEEDED",
+            "id": "72dab508-c64d-498f-8740-a8eec1ba385a",
+            "kind": "client",
+            "message": "You can not pin notes any more."
+          }
+        },
+        "saved": [
+          "othernote"
+        ],
+        "activities": []
+      }
+    },
+    "add-zero-limit": {
+      "input": {
+        "name": "add-zero-limit",
+        "limit": 0
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "PIN_LIMIT_EXCEEDED",
+            "id": "72dab508-c64d-498f-8740-a8eec1ba385a",
+            "kind": "client",
+            "message": "You can not pin notes any more."
+          }
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "add-invalid-id": {
+      "input": {
+        "name": "add-invalid-id",
+        "input": {
+          "noteId": "a-b"
+        }
+      },
+      "observation": {
+        "error": "INVALID_PARAM"
+      }
+    },
+    "add-absent-id": {
+      "input": {
+        "name": "add-absent-id",
+        "input": {}
+      },
+      "observation": {
+        "error": "INVALID_PARAM"
+      }
+    },
+    "remove-public": {
+      "input": {
+        "name": "remove-public",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ]
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "remove-home": {
+      "input": {
+        "name": "remove-home",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "note": {
+          "visibility": "home"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "remove-unpinned": {
+      "input": {
+        "name": "remove-unpinned",
+        "operation": "unpin"
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "remove-local-only": {
+      "input": {
+        "name": "remove-local-only",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "note": {
+          "localOnly": true
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-followers": {
+      "input": {
+        "name": "remove-followers",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "note": {
+          "visibility": "followers"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-specified": {
+      "input": {
+        "name": "remove-specified",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "note": {
+          "visibility": "specified"
+        }
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-remote": {
+      "input": {
+        "name": "remove-remote",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "host": "remote.test"
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": []
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-foreign": {
+      "input": {
+        "name": "remove-foreign",
+        "operation": "unpin",
+        "note": {
+          "userId": "other"
+        }
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "NO_SUCH_NOTE",
+            "id": "454170ce-9d63-4a43-9da1-ea10afe81e21",
+            "kind": "client",
+            "message": "No such note."
+          }
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-unknown": {
+      "input": {
+        "name": "remove-unknown",
+        "operation": "unpin",
+        "missing": true
+      },
+      "observation": {
+        "response": {
+          "error": {
+            "code": "NO_SUCH_NOTE",
+            "id": "454170ce-9d63-4a43-9da1-ea10afe81e21",
+            "kind": "client",
+            "message": "No such note."
+          }
+        },
+        "saved": [],
+        "activities": []
+      }
+    },
+    "remove-before-commit": {
+      "input": {
+        "name": "remove-before-commit",
+        "operation": "unpin",
+        "initial": [
+          "note"
+        ],
+        "pauseDelete": true
+      },
+      "observation": {
+        "response": {
+          "id": "author",
+          "pinnedNoteIds": [
+            "note"
+          ]
+        },
+        "saved": [],
+        "beforeRelease": [
+          "followers",
+          "relay",
+          "pack"
+        ],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Remove",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    },
+    "parallel-over-limit": {
+      "input": {
+        "name": "parallel-over-limit",
+        "parallel": true,
+        "limit": 1
+      },
+      "observation": {
+        "response": [
+          {
+            "id": "author",
+            "pinnedNoteIds": [
+              "othernote",
+              "note"
+            ]
+          },
+          {
+            "id": "author",
+            "pinnedNoteIds": [
+              "othernote",
+              "note"
+            ]
+          }
+        ],
+        "saved": [
+          "othernote",
+          "note"
+        ],
+        "activities": [
+          {
+            "to": "/inbox/accepted",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid",
+              "to": [
+                "https://www.w3.org/ns/activitystreams#Public"
+              ],
+              "signature": "$relay-signature"
+            }
+          },
+          {
+            "to": "/inbox/individual",
+            "shared": false,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          },
+          {
+            "to": "/inbox/shared",
+            "shared": true,
+            "content": {
+              "@context": "$context",
+              "type": "Add",
+              "actor": "https://example.test/users/author",
+              "target": "https://example.test/users/author/collections/featured",
+              "object": "https://example.test/notes/note",
+              "id": "https://example.test/uuid"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
