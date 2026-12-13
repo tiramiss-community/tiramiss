@@ -10,7 +10,7 @@ import { applyBaseNoteFilters } from './note-query-filters.js';
 import { noteFactsFromRow } from './note-reader.js';
 import type { MiNote } from 'backend-upstream/entities';
 import type { EntityManager, SelectQueryBuilder } from 'typeorm';
-import type { ListRoleTimelinePorts } from '../../modules/note/list-role-timelines.js';
+import type { MiListRoleTimelinePorts } from '../../modules/note/list-role-timelines.js';
 
 async function excludeMutedChannels(query: SelectQueryBuilder<MiNote>, manager: EntityManager, viewerId: string, now: number, fields: readonly ('channelId' | 'renoteChannelId')[]) {
 	const mutedChannels = await readActiveMutedChannels(manager, viewerId, now);
@@ -23,7 +23,7 @@ async function excludeMutedChannels(query: SelectQueryBuilder<MiNote>, manager: 
 	}
 }
 
-export function createListRoleTimelineStore(manager: EntityManager, createdAtFromId: (id: string) => number): Pick<ListRoleTimelinePorts, 'readActor' | 'ownsList' | 'readPublicRole' | 'readListDb' | 'readRoleNotes'> {
+export function createListRoleTimelineStore(manager: EntityManager, createdAtFromId: (id: string) => number): Pick<MiListRoleTimelinePorts, 'readActor' | 'ownsList' | 'readPublicRole' | 'readListDb' | 'readRoleNotes'> {
 	return {
 		readActor: id => manager.getRepository(MiUser).findOneOrFail({ where: { id }, select: { isSuspended: true } }),
 		ownsList: (id, userId) => manager.getRepository(MiUserList).existsBy({ id, userId }),

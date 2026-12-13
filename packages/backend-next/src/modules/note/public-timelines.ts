@@ -7,7 +7,7 @@ import { planPagination } from '../shared/pagination.js';
 import { readFanoutTimeline } from './fanout-timeline.js';
 import { packNotePage } from './pack-note-page.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
-import type { FanoutTimelinePolicy, FanoutTimelinePorts } from './fanout-timeline.js';
+import type { MiFanoutTimelinePolicy, MiFanoutTimelinePorts } from './fanout-timeline.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
 
 export type PublicTimeline = 'local' | 'global';
@@ -22,12 +22,12 @@ export interface PublicTimelineInput extends PaginationInput {
 
 type LocalTimelineList = 'localTimeline' | 'localTimelineWithFiles' | 'localTimelineWithReplies' | `localTimelineWithReplyTo:${string}`;
 
-interface Policy extends FanoutTimelinePolicy {
+interface Policy extends MiFanoutTimelinePolicy {
 	enableFanoutTimeline: boolean;
 	enableFanoutTimelineDbFallback: boolean;
 }
 
-export interface PublicTimelinePorts extends FanoutTimelinePorts {
+export interface PublicTimelinePorts extends MiFanoutTimelinePorts {
 	policies(viewerId: string | null, now: number): Promise<{ ltlAvailable: boolean; gtlAvailable: boolean }>;
 	settings(): Promise<Policy>;
 	readDb(timeline: PublicTimeline, input: PublicTimelineInput, page: PaginationPlan, policy: Policy, viewerId: string | null): Promise<NoteFacts[]>;

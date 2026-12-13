@@ -9,14 +9,14 @@ import { readFanoutTimeline } from './fanout-timeline.js';
 import { packNotePage } from './pack-note-page.js';
 import type { AccessRequest } from '../access/public.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
-import type { FanoutTimelinePolicy, FanoutTimelinePorts } from './fanout-timeline.js';
+import type { MiFanoutTimelinePolicy, MiFanoutTimelinePorts } from './fanout-timeline.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
 
-export interface TimelinePageInput extends PaginationInput {
+export interface MiTimelinePageInput extends PaginationInput {
 	limit: number;
 }
 
-export interface ListTimelineInput extends TimelinePageInput {
+export interface MiListTimelineInput extends MiTimelinePageInput {
 	listId: string;
 	allowPartial: boolean;
 	includeMyRenotes: boolean;
@@ -26,28 +26,28 @@ export interface ListTimelineInput extends TimelinePageInput {
 	withRenotes: boolean;
 }
 
-export interface RoleTimelineInput extends TimelinePageInput {
+export interface MiRoleTimelineInput extends MiTimelinePageInput {
 	roleId: string;
 }
 
-export interface ListRoleTimelinePorts extends FanoutTimelinePorts {
+export interface MiListRoleTimelinePorts extends MiFanoutTimelinePorts {
 	readActor(userId: string): Promise<{ isSuspended: boolean }>;
 	ownsList(listId: string, viewerId: string): Promise<boolean>;
 	readPublicRole(roleId: string): Promise<{ isExplorable: boolean } | null>;
 	readRoleIds(roleId: string): Promise<string[]>;
-	settings(): Promise<FanoutTimelinePolicy & { enableFanoutTimeline: boolean; enableFanoutTimelineDbFallback: boolean }>;
-	readListDb(input: ListTimelineInput, page: PaginationPlan, limit: number, viewerId: string, blockedHosts: readonly string[], now: number): Promise<NoteFacts[]>;
+	settings(): Promise<MiFanoutTimelinePolicy & { enableFanoutTimeline: boolean; enableFanoutTimelineDbFallback: boolean }>;
+	readListDb(input: MiListTimelineInput, page: PaginationPlan, limit: number, viewerId: string, blockedHosts: readonly string[], now: number): Promise<NoteFacts[]>;
 	readRoleNotes(ids: readonly string[], viewerId: string, blockedHosts: readonly string[], now: number): Promise<NoteFacts[]>;
 	packer: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
 }
 
-export class ListRoleTimelineError extends Error {
+export class MiListRoleTimelineError extends Error {
 	constructor(readonly code: 'NO_SUCH_LIST' | 'NO_SUCH_ROLE') {
 		super(code);
 	}
 }
 
-export function createListRoleTimelines(ports: ListRoleTimelinePorts, idFromDate: (time: number) => string) {
+export function createListRoleTimelines(ports: MiListRoleTimelinePorts, idFromDate: (time: number) => string) {
 	async function authorize(access: AccessRequest) {
 		const { userId } = requireCredential(access.credential);
 		const actor = await ports.readActor(userId);
@@ -55,7 +55,7 @@ export function createListRoleTimelines(ports: ListRoleTimelinePorts, idFromDate
 		return userId;
 	}
 
-	function pagination(input: TimelinePageInput) {
+	function pagination(input: MiTimelinePageInput) {
 		return planPagination({
 			sinceId: input.sinceId ?? (input.sinceDate ? idFromDate(input.sinceDate) : undefined),
 			untilId: input.untilId ?? (input.untilDate ? idFromDate(input.untilDate) : undefined),
@@ -63,12 +63,12 @@ export function createListRoleTimelines(ports: ListRoleTimelinePorts, idFromDate
 	}
 
 	return {
-		async list(access: AccessRequest, parse: () => ListTimelineInput, now: number) {
+		async list(access: AccessRequest, parse: () => MiListTimelineInput, now: number) {
 			const viewerId = await authorize(access);
 			const input = parse();
 			const page = pagination(input);
 			if (!await ports.ownsList(input.listId, viewerId)) {
-				throw new ListRoleTimelineError('NO_SUCH_LIST');
+				throw new MiListRoleTimelineError('NO_SUCH_LIST');
 			}
 			const settings = await ports.settings();
 			// Producer selection and FanoutTimelineEndpointService govern cached entries. The Renote inclusion flags are SQL filters.
@@ -82,13 +82,13 @@ export function createListRoleTimelines(ports: ListRoleTimelinePorts, idFromDate
 				: await readDb(page, input.limit);
 			return packNotePage(roots, ports.packer, viewerId, now, { olderThanId: idFromDate(now - 2000) });
 		},
-		async role(access: AccessRequest, parse: () => RoleTimelineInput, now: number) {
+		async role(access: AccessRequest, parse: () => MiRoleTimelineInput, now: number) {
 			const viewerId = await authorize(access);
 			const input = parse();
 			const page = pagination(input);
 			const role = await ports.readPublicRole(input.roleId);
 			if (role === null) {
-				throw new ListRoleTimelineError('NO_SUCH_ROLE');
+				throw new MiListRoleTimelineError('NO_SUCH_ROLE');
 			}
 			if (!role.isExplorable) {
 				return [];

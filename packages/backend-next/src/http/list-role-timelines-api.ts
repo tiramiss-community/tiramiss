@@ -5,9 +5,9 @@
 
 import { createApiEndpoints } from './api-endpoint.js';
 import { compileInput } from '../modules/access/public.js';
-import { ListRoleTimelineError } from '../modules/note/list-role-timelines.js';
+import { MiListRoleTimelineError } from '../modules/note/list-role-timelines.js';
 import type { ApiEndpointsOptions } from './api-endpoint.js';
-import type { createListRoleTimelines, ListTimelineInput, RoleTimelineInput } from '../modules/note/list-role-timelines.js';
+import type { createListRoleTimelines, MiListTimelineInput, MiRoleTimelineInput } from '../modules/note/list-role-timelines.js';
 
 const id = { type: 'string', format: 'misskey:id' };
 const pagination = {
@@ -17,7 +17,7 @@ const pagination = {
 	sinceDate: { type: 'integer' },
 	untilDate: { type: 'integer' },
 };
-const listInput = compileInput<ListTimelineInput>({
+const listInput = compileInput<MiListTimelineInput>({
 	type: 'object',
 	properties: {
 		...pagination,
@@ -31,7 +31,7 @@ const listInput = compileInput<ListTimelineInput>({
 	},
 	required: ['listId'],
 });
-const roleInput = compileInput<RoleTimelineInput>({
+const roleInput = compileInput<MiRoleTimelineInput>({
 	type: 'object',
 	properties: { ...pagination, roleId: id },
 	required: ['roleId'],
@@ -43,7 +43,7 @@ const errors = {
 
 export function createListRoleTimelinesApi(options: Omit<ApiEndpointsOptions, 'endpoints'>, timelines: ReturnType<typeof createListRoleTimelines>) {
 	const access = { requireCredential: true, kind: 'read:account' };
-	const toApiError = (error: unknown) => error instanceof ListRoleTimelineError ? errors[error.code] : undefined;
+	const toApiError = (error: unknown) => error instanceof MiListRoleTimelineError ? errors[error.code] : undefined;
 	return createApiEndpoints({ ...options, endpoints: [
 		{
 			name: 'notes/user-list-timeline', access,

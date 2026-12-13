@@ -1,0 +1,153 @@
+{
+  "baseline": "0dcf5d18c25ee45d55455fe1da0b30c13dc97b50",
+  "files": {
+    "packages/backend-next/src/http/list-role-timelines-api.ts": {
+      "previousSha256": "4400f13b4451d71420c34d58e1fddff05ef6f7917c2b64f80acecc771f3323b2",
+      "currentSha256": "118769e9a05fd60f2fbe1c36d20c13fbd02c9a4f2e78ce0ce21e3d3f820c82ac",
+      "patches": [
+        {
+          "offset": 229,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 403,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 424,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 764,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1242,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1869,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/list-role-timelines.ts": {
+      "previousSha256": "e3d644b89f551ecd13a00c39966b608e4fbf571e503e99a512e21576c2084005",
+      "currentSha256": "f816428e97beb0364fe25801289d20d96dc5014a728ea484629da915bac2afed",
+      "patches": [
+        {
+          "offset": 482,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 506,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 639,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 721,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 749,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 968,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 996,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1055,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1087,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1383,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1504,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1854,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 2025,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 2374,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 2684,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 2896,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 3843,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 4081,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/list-role-timeline-store.ts": {
+      "previousSha256": "6367946e16351c79436aae277acb00d8f4791bcc1b8a3644c27a367fa5c31d69",
+      "currentSha256": "4b371c829ed7bb53dbf732f877c27b24eb5733b975737d9f56a5222ef6394e95",
+      "patches": [
+        {
+          "offset": 614,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1299,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    }
+  }
+}
