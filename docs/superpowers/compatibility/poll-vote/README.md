@@ -24,4 +24,8 @@ pnpm --filter backend-next test:integration test/integration/poll-vote.test.ts t
 
 再読込経路の修正前に測定したコミットは `3241e3e0f673f7ff2cc8ef7ff0504f294c61fea2`。本家メソッドとの比較 21 件と HTTP 構成の 27 件が PASS。実依存は投票 7 件・poll-ended 13 件・推薦 15 件の計 35 件が PASS。推薦の同一 PG / 固定本家比較は `BACKEND_NEXT_UPSTREAM_PATH` を指定して実行した。typecheck・build・shipping も PASS。
 
-ストレージ定義と pollEnded 実装は既存の本家同期・通常 worker を利用する。表示と Question 再読込には既存の Note/AP 描画を使う。投票行の再読込、Question Update の Note・作者・描画材料・follower 宛先は通常 Repository の routing に従う。レプリカ遅延により投票行の再読込が失敗したり、Question に加算前の票数が載ったりする。故障注入で通常経路の失敗境界を確認した。投票経路で物理レプリカの遅延は測定していない。[UF-034](../../../backend-next/upstream-findings/packages/backend/src/models/_.md)block は PG の現行行を問い合わせるため、本家キャッシュとは伝播時点が異なりうる。inbox の投票受付とその内部 `PollService.vote` の呼び出し元は #195 に残る。投票推薦の担当は #489。親 #184 のその他の更新・副作用は各子 Issue を参照する。
+通常 Repository の再読込を復元したコミットは `a7fca74d07cecab0f2a96031437da84bae4b3c93`。本家メソッドとの比較 23 件と HTTP 構成の 27 件、実依存の投票 9 件・poll-ended 13 件・推薦 15 件の計 37 件が PASS。ローカル・リモート両 poll で再読込失敗後の行残存、票数不変、stream・配送なしを確認した。typecheck・build・shipping も PASS。
+
+ストレージ定義と pollEnded 実装は既存の本家同期・通常 worker を利用する。表示と Question 再読込には既存の Note/AP 描画を使う。投票行の再読込、Question Update の Note・作者・描画材料・follower 宛先は通常 Repository の routing に従う。レプリカ遅延により投票行の再読込が失敗したり、Question に加算前の票数が載ったりする。故障注入で通常経路の失敗境界を確認した。投票経路で物理レプリカの遅延は測定していない。[UF-034](../../../backend-next/upstream-findings/packages/backend/src/models/_.md)
+
+block は PG の現行行を問い合わせるため、本家キャッシュとは伝播時点が異なりうる。inbox の投票受付とその内部 `PollService.vote` の呼び出し元は #195 に残る。投票推薦の担当は #489。親 #184 のその他の更新・副作用は各子 Issue を参照する。

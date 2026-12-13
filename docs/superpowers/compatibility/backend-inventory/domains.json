@@ -2904,10 +2904,10 @@
         "docs/superpowers/compatibility/poll-vote/README.md"
       ],
       "differences": [
-        "block は PG の現行行から読み取り、本家キャッシュとは伝播時点が異なりうる。固定本家メソッドの比較と新実装の実 HTTP/PG/Redis/配送worker の試験を実施。"
+        "block は PG の現行行から読み取り、本家キャッシュとは伝播時点が異なりうる。通常 Repository で投票行の再読込と Question 材料取得を行うため、レプリカ遅延は本家同様に影響する。固定本家メソッドと新実装の実 HTTP/PG/Redis/配送worker を比較。"
       ],
-      "note": "#346: 認可・可視性・期限・重複、投票行を先に保存する加算境界と stream・ActivityPub の通常送信を検証。inbox と pollEnded の実装は既存担当。",
-      "evidenceRevision": "3241e3e0f673f7ff2cc8ef7ff0504f294c61fea2"
+      "note": "#346: 認可・可視性・期限・重複、投票行保存→識別子で通常再読込→加算という失敗境界と stream・ActivityPub の通常送信を検証。inbox と pollEnded の実装は既存担当。",
+      "evidenceRevision": "a7fca74d07cecab0f2a96031437da84bae4b3c93"
     },
     "api:notes/show": {
       "status": "verified",
