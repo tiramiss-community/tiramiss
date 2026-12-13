@@ -1,0 +1,75 @@
+{
+  "baseline": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f83441ccd0596136bdcefc84025c9c44146f200f10fe0e176e2580f90ae7a012",
+      "currentSha256": "56bb7b484f428dfc3b3d05907fbce06d71af59f5933a93ad1e8e2201bd4bd97e",
+      "patches": [
+        {
+          "offset": 132684,
+          "previous": "    {\"id\":\"api:admin/send-email\",\"name\":\"admin/send-email\",\"source\":\"packages/backend/src/server/api/endpoints/admin/send-email.ts\",\"line\":1,\"registryLine\":95,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/send-email\",\"name\":\"admin/send-email\",\"source\":\"packages/backend/src/server/api/endpoints/admin/send-email.ts\",\"line\":1,\"registryLine\":95,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/account-email-http.ts\",\"packages/backend-next/src/modules/account-email/admin-send.ts\",\"packages/backend-next/src/composition/account-email.ts\"],\"verification\":[\"packages/backend-next/test/integration/admin-send-email.test.ts\",\"docs/superpowers/compatibility/admin-send-email/README.md\",\"docs/superpowers/compatibility/admin-send-email/source-probe.mjs\"],\"note\":\"#545: listening HTTP and fake SMTP match fixed Fastify endpoint, auth and mail sender with repository/cache and role fixtures. Covers credentials, roles and scope, input rejection, disabled mail, MIME delivery, and one attempt on SMTP rejection. Scope excludes the full upstream instance and production SMTP.\",\"evidenceRevision\":\"8366af00b51f619b4e5d6518c682cd2287d5fdc9\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "beceb9922403ae5ad4239cdcd8f6ae58a6096150beb37b8ef87de8186cfd6821",
+      "currentSha256": "a7dda5cddd1536dd379de91014fe3ffb0b93c745b66e3ca730f7ea76a9562aa8",
+      "patches": [
+        {
+          "offset": 134024,
+          "previous": "| admin/send-email | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/send-email.ts#L1)  | — |\n",
+          "insert": "| admin/send-email | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/send-email.ts#L1)  | [account-email-http.ts](../../../../packages/backend-next/src/composition/account-email-http.ts) / [admin-send.ts](../../../../packages/backend-next/src/modules/account-email/admin-send.ts) / [account-email.ts](../../../../packages/backend-next/src/composition/account-email.ts) / [admin-send-email.test.ts](../../../../packages/backend-next/test/integration/admin-send-email.test.ts) / [README.md](../../../../docs/superpowers/compatibility/admin-send-email/README.md) / [source-probe.mjs](../../../../docs/superpowers/compatibility/admin-send-email/source-probe.mjs) / 証跡参照revision: `8366af00b51f619b4e5d6518c682cd2287d5fdc9` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "6a425a8d6f67b123c18a31cded34971ac0ba3cab089809728fd84dfd95915a76",
+      "currentSha256": "ad0b3eef6aab05a98373a09b41a6c61a58fd38ffa70f6528a4ae869e51ad9968",
+      "patches": [
+        {
+          "offset": 766893,
+          "previous": "",
+          "insert": "    \"api:admin/send-email\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/account-email-http.ts\",\n        \"packages/backend-next/src/modules/account-email/admin-send.ts\",\n        \"packages/backend-next/src/composition/account-email.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-send-email.test.ts\",\n        \"docs/superpowers/compatibility/admin-send-email/README.md\",\n        \"docs/superpowers/compatibility/admin-send-email/source-probe.mjs\"\n      ],\n      \"note\": \"#545: listening HTTP and fake SMTP match fixed Fastify endpoint, auth and mail sender with repository/cache and role fixtures. Covers credentials, roles and scope, input rejection, disabled mail, MIME delivery, and one attempt on SMTP rejection. Scope excludes the full upstream instance and production SMTP.\",\n      \"evidenceRevision\": \"8366af00b51f619b4e5d6518c682cd2287d5fdc9\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/account-email-http.ts": {
+      "previousSha256": "37cef185ea208741f1e0c1daf208e550ad7ae353a9ef7a2878030c8d01103067",
+      "currentSha256": "f7ae656b250b749290551a5566aec3488e3ea328198fabc4f60fb6d7f9dec16b",
+      "patches": [
+        {
+          "offset": 166,
+          "previous": "",
+          "insert": "import { createAdminSendEmail } from '../modules/account-email/admin-send.js';\nimport { roleAccessFacts } from '../modules/role/public.js';\nimport { readRoleAuthorizationFacts } from '../platform/database/role-authorization-facts.js';\nimport { createIdCodec } from '../platform/id-codec.js';\n"
+        },
+        {
+          "offset": 1088,
+          "previous": "",
+          "insert": "\tconst ids = createIdCodec(config.id);\n\tconst sendEmail = createAdminSendEmail({\n\t\tsendEmail: email.sendEmail,\n\t\tasync readActor(userId, now) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(resources.dataSource.manager, userId, ids.createdAtFromId);\n\t\t\treturn roleAccessFacts(userId, facts, now);\n\t\t},\n\t});\n"
+        },
+        {
+          "offset": 1737,
+          "previous": "",
+          "insert": "\t\t}, {\n\t\t\tname: 'admin/send-email',\n\t\t\taccess: { requireCredential: true, requireModerator: true, kind: 'write:admin:send-email' },\n\t\t\thandle: (access, input) => sendEmail(access, input, Date.now()),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "056e9839122e95112e4bc1def8dafa66dd22ec2c59c09fc7389f4622741285a7",
+      "currentSha256": "848768b1f50ff398242aebe3f4e54bec45c6514518771645d2d8bb707692c862",
+      "patches": [
+        {
+          "offset": 2260,
+          "previous": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/email-address/available', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n",
+          "insert": "\t\t'/api/chat/rooms/create', '/api/chat/rooms/update', '/api/chat/rooms/delete', '/api/chat/rooms/show', '/api/chat/rooms/owned', '/api/clips/create', '/api/clips/update', '/api/clips/delete', '/api/clips/show', '/api/clips/add-note', '/api/clips/remove-note', '/api/clips/favorite', '/api/clips/unfavorite', '/api/antennas/create', '/api/antennas/update', '/api/antennas/delete', '/api/antennas/show', '/api/antennas/list', '/api/users/lists/create', '/api/users/lists/update', '/api/users/lists/delete', '/api/users/lists/show', '/api/users/lists/list', '/api/users/lists/favorite', '/api/users/lists/unfavorite', '/api/bubble-game/register', '/api/bubble-game/ranking', '/api/sw/register', '/api/sw/show-registration', '/api/sw/update-registration', '/api/sw/unregister', '/api/email-address/available', '/api/admin/send-email', '/api/invite/create', '/api/invite/delete', '/api/invite/limit', '/api/invite/list', '/api/admin/invite/create', '/api/admin/invite/list', '/api/admin/promo/create', '/api/promo/read', '/api/reversi/games', '/api/reversi/show-game', '/api/reversi/verify', '/api/reversi/match', '/api/reversi/cancel-match', '/api/reversi/invitations',\n"
+        },
+        {
+          "offset": 9171,
+          "previous": "\t\t'reversi/surrender', 'admin/announcements/create', 'admin/announcements/list', 'admin/announcements/update', 'admin/announcements/delete',\n",
+          "insert": "\t\t'admin/send-email', 'reversi/surrender', 'admin/announcements/create', 'admin/announcements/list', 'admin/announcements/update', 'admin/announcements/delete',\n"
+        }
+      ]
+    }
+  }
+}
