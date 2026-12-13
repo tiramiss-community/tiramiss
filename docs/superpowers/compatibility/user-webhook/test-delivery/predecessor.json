@@ -1,0 +1,126 @@
+{
+  "baseline": "af5cedf86c5a8c80c58d83bc3eab89b4ca1c3bfe",
+  "files": {
+    "docs/superpowers/compatibility/user-webhook/README.md": {
+      "previousSha256": "623e30670d072ee0b73677506ab8a9a619f0289bcc3888e4839f45b9ba0a50e1",
+      "currentSha256": "c5da963b6209629346261cc30f6eb7a6b56b23ebf38033f0ec114ea3c4ceb3a5",
+      "patches": [
+        {
+          "offset": 6475,
+          "previous": "[#443 利用者設定 CRUD](management/README.md) は通常 HTTP と保存・設定通知を接続した。#444 はテスト送信、#445 は follow 業務など実入口からの発火比較を担当する。固定本家側の観測範囲はメソッド比較で、実依存の送信検証は新バックエンドで行った。\n",
+          "insert": "[#443 利用者設定 CRUD](management/README.md) は通常 HTTP と保存・設定通知を接続した。[#444 テスト送信](test-delivery/README.md) は本人フックの7種テスト配送と reaction 非投入を確認した。#445 は follow 業務など実入口からの発火比較を担当する。固定本家側の観測範囲はメソッド比較で、実依存の送信検証は新バックエンドで行った。\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/user-webhook-http.ts": {
+      "previousSha256": "823340c22f8b4e109023ec82e9041e9cce7fed8af738f9f02a0ef2ea8b0570d9",
+      "currentSha256": "5b2b7b570e33a058e048aa052c8b835c548877b6132f02fc3e58a363977bdb0d",
+      "patches": [
+        {
+          "offset": 350,
+          "previous": "",
+          "insert": "import { createUserWebhookTest } from '../modules/user-webhook/test-delivery.js';\n"
+        },
+        {
+          "offset": 698,
+          "previous": "",
+          "insert": "import { createApiRateLimiter } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 825,
+          "previous": "",
+          "insert": "import type { ApiEndpoint } from '../http/api-endpoint.js';\nimport type { ApiRateLimitInfo } from '../platform/api-rate-limit.js';\n"
+        },
+        {
+          "offset": 1075,
+          "previous": "export function createUserWebhookHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'publishInternalEvent'>, config: Pick<RuntimeConfig, 'id'>) {\n",
+          "insert": "class UserWebhookRateExceeded extends Error {\n\tconstructor(readonly info: ApiRateLimitInfo) {\n\t\tsuper('Rate limit exceeded. Please try again later.');\n\t}\n}\n\nexport function createUserWebhookHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis' | 'publishInternalEvent' | 'enqueueUserWebhookTest'>, config: Pick<RuntimeConfig, 'id'>) {\n"
+        },
+        {
+          "offset": 2537,
+          "previous": "",
+          "insert": "\tconst consume = createApiRateLimiter(resources.redis);\n\tconst testDelivery = createUserWebhookTest({\n\t\tfind: store.find,\n\t\tclock: Date.now,\n\t\tasync readActor(userId) {\n\t\t\tconst facts = await readRoleAuthorizationFacts(manager, userId, ids.createdAtFromId);\n\t\t\tconst roles = selectApplicableRoles(facts.roles, facts.assignments, facts.user, Date.now());\n\t\t\tconst { rateLimitFactor } = evaluatePolicies({ userId, roles, basePolicies: facts.instance.basePolicies, uploadLimitBytes: Infinity });\n\t\t\tconst exceeded = await consume({ key: 'i/webhooks/test', duration: 900000, max: 60 }, userId, rateLimitFactor);\n\t\t\tif (exceeded) {\n\t\t\t\tthrow new UserWebhookRateExceeded(exceeded);\n\t\t\t}\n\t\t\treturn { isSuspended: facts.user.isSuspended, isModerator: false, isAdministrator: false };\n\t\t},\n\t\tstartDelivery(target, event) {\n\t\t\tconst work = resources.enqueueUserWebhookTest(target, event, 1).catch(() => {\n\t\t\t\ttry {\n\t\t\t\t\tresources.logger.error('user-webhook.test-enqueue-failed', { webhookId: target.id, type: event.type });\n\t\t\t\t} catch { /* Diagnostics run independently of the response. */ }\n\t\t\t});\n\t\t\tpending.add(work);\n\t\t\tvoid work.then(() => pending.delete(work));\n\t\t},\n\t});\n\n"
+        },
+        {
+          "offset": 3844,
+          "previous": "\t\t\tendpoints: (['create', 'delete', 'list', 'show', 'update'] as const).map(operation => ({\n",
+          "insert": "\t\t\tendpoints: [...(['create', 'delete', 'list', 'show', 'update'] as const).map<ApiEndpoint>(operation => ({\n"
+        },
+        {
+          "offset": 4325,
+          "previous": "\t\t\t})),\n",
+          "insert": "\t\t\t})), {\n\t\t\t\tname: 'i/webhooks/test',\n\t\t\t\taccess: { requireCredential: true, secure: true, kind: 'read:account' },\n\t\t\t\thandle: testDelivery,\n\t\t\t\terrors(error) {\n\t\t\t\t\tif (error instanceof UserWebhookError) {\n\t\t\t\t\t\treturn { code: error.code, id: error.id, message: error.message };\n\t\t\t\t\t}\n\t\t\t\t\tif (error instanceof UserWebhookRateExceeded) {\n\t\t\t\t\t\treturn { code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef', message: error.message, status: 429, info: error.info };\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t}],\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/user-webhook/public.ts": {
+      "previousSha256": "0a076aa491a72bd0cbd823241793df5134c42c94b0de95fc0aaaeb4e831a3a73",
+      "currentSha256": "d33a9a4fa3591f93159feb48bec85344e67d860457015fb7c722e130310f56f5",
+      "patches": [
+        {
+          "offset": 322,
+          "previous": "const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;\n",
+          "insert": "export const webhookEvents = ['mention', 'unfollow', 'follow', 'followed', 'note', 'reply', 'renote', 'reaction'] as const;\n\nexport const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;\nexport const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;\n\nexport type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];\nexport type UserWebhookEvent =\n\t| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };\n\nexport interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "74ba8023a4ab8fabcd7a30eb2021f76d0a9e3982b6d089333e8d9504baefbeef",
+      "currentSha256": "bb5475846401853042e15ef5c6018d468f8113b4f03f939dae22b4f7c2f81049",
+      "patches": [
+        {
+          "offset": 29536,
+          "previous": "",
+          "insert": "\t\t\tenqueueUserWebhookTest: jobs.enqueueWebhook,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": {
+      "previousSha256": "51c293ceb488667c6d4e4008e231ed98d2b1aafb233a5fda900713fd523b353a",
+      "currentSha256": "31e378e8d21b234dbcc47370b961af6828ac5263f0e7e265ed8cadb58b34a60c",
+      "patches": [
+        {
+          "offset": 3826,
+          "previous": "\tenqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent): Promise<void>;\n",
+          "insert": "\tenqueueWebhook(hook: UserWebhookTarget, event: UserWebhookEvent, attempts?: number): Promise<void>;\n"
+        },
+        {
+          "offset": 9203,
+          "previous": "\t\tasync enqueueWebhook(hook, event) {\n",
+          "insert": "\t\tasync enqueueWebhook(hook, event, attempts) {\n"
+        },
+        {
+          "offset": 9274,
+          "previous": "\t\t\tconst { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID());\n",
+          "insert": "\t\t\tconst { name, data, opts } = userWebhookJob(hook, event, Date.now(), randomUUID(), attempts);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/job-queue/user-webhook.ts": {
+      "previousSha256": "1d68c8c39ab14c8101223557d1df4738511ac121685d93dca3ea73bea1c07cc7",
+      "currentSha256": "e29b12a1e46fc96666d9e0aa48aae00f9f01f48f0263a5f4a6d893f757b0bd1a",
+      "patches": [
+        {
+          "offset": 481,
+          "previous": "",
+          "insert": "import type { UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';\n\nexport { NOTE_WEBHOOK_EVENTS, FOLLOW_WEBHOOK_EVENTS } from '../../modules/user-webhook/public.js';\nexport type { NoteWebhookEvent, UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';\n"
+        },
+        {
+          "offset": 852,
+          "previous": "export const NOTE_WEBHOOK_EVENTS = ['note', 'reply', 'renote', 'mention'] as const;\nexport const FOLLOW_WEBHOOK_EVENTS = ['follow', 'unfollow', 'followed'] as const;\n\nexport type NoteWebhookEvent = typeof NOTE_WEBHOOK_EVENTS[number];\nexport type UserWebhookEvent =\n\t| { type: NoteWebhookEvent; content: { note: Record<string, unknown> } }\n\t| { type: typeof FOLLOW_WEBHOOK_EVENTS[number]; content: { user: Record<string, unknown> } };\nexport interface UserWebhookTarget { id: string; userId: string; url: string; secret: string }\n",
+          "insert": ""
+        },
+        {
+          "offset": 1012,
+          "previous": "export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string) {\n",
+          "insert": "export function userWebhookJob(hook: UserWebhookTarget, event: UserWebhookEvent, createdAt: number, eventId: string, attempts = 4) {\n"
+        },
+        {
+          "offset": 1326,
+          "previous": "\t\topts: { attempts: 4, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },\n",
+          "insert": "\t\topts: { attempts, backoff: { type: 'custom' as const }, removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } },\n"
+        }
+      ]
+    }
+  }
+}
