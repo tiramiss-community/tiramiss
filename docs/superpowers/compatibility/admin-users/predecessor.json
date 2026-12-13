@@ -218,6 +218,17 @@
           "insert": "\t\t\"src/models/ChatApproval.ts\",\n\t\t\"src/models/Signin.ts\"\n"
         }
       ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "9069689ae88748b4a722062fe3953ca720a703020403e6aebf813240e1baf203",
+      "currentSha256": "1e4797e4d37c7f5b9c04d160ad0518638c3c9ef29fd9e1be15d007d4887095c0",
+      "patches": [
+        {
+          "offset": 5608,
+          "previous": "",
+          "insert": "\t\t'/api/admin/accounts/find-by-email', '/api/admin/get-user-ips', '/api/admin/show-user', '/api/admin/show-users',\n"
+        }
+      ]
     }
   }
 }
