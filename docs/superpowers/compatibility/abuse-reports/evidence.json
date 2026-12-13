@@ -1,19 +1,19 @@
 {
   "issue": 349,
-  "implementationRevision": "36a88296f5008eb6c3f5da45ed37d344345d6b70",
+  "implementationRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7",
   "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
   "upstreamSyncTests": 5,
   "unitTests": 28,
   "integrationTests": {
-    "abuseReports": 31,
+    "abuseReports": 34,
     "migrationSchema": 6
   },
   "inputs": {
-    "packages/backend-next/src/composition/abuse-reports-http.ts": "1663a9c90f2d4e07dc5257f55d6e4b78e9046b953b18c8865511e1c7139d3642",
+    "packages/backend-next/src/composition/abuse-reports-http.ts": "658f610fd9686aa647f250af283536a7cadb98b0de5e050880770663a39eca6e",
     "packages/backend-next/src/composition/http-app.ts": "1ea2f83ec43a0341c42b7f026fe1c6431930439a378859cf29163247f6c99aef",
-    "packages/backend-next/src/modules/abuse-reports/public.ts": "ad16361ef913e29d86f57e8f4b2858f4b4eb6d19091809265c862fa26cfa85e7",
+    "packages/backend-next/src/modules/abuse-reports/public.ts": "2b2d4e1c67f0e4830c8d515bfe1c88ad8692642213f6279a439b092153294eef",
     "packages/backend-next/src/modules/audit/public.ts": "9f4ca8c126b2de623046dfc4750b97c34785ee4f4e40fe89056f791814a0eae5",
-    "packages/backend-next/src/platform/database/abuse-reports.ts": "b5cdf1b4158a71f1e5e08fe12187d8df3239915d038eebe3d69d6a4cec1b8473",
+    "packages/backend-next/src/platform/database/abuse-reports.ts": "140d227f3ce6d7d6f42483fcfa8428b85ff30fc65c9e937f83ffaec3dbc05543",
     "packages/backend-next/test/fixtures/abuse-reports/audit.ts.txt": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678",
     "packages/backend-next/test/fixtures/abuse-reports/list.ts.txt": "b30b57f2a1e7c309abb079aa5852440d517eafd5da27fb7c2a7d87138fc6d25b",
     "packages/backend-next/test/fixtures/abuse-reports/manifest.json": "4f20d72f90204f09a48b8e9b784ebc977fe1b4f334fafe7c78c34b20117c97fe",
@@ -32,7 +32,7 @@
     "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
     "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
     "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
-    "packages/backend-next/test/integration/abuse-reports.test.ts": "1e2cb344be1c46e23ab42cf324771d2a141ce53dba65a165aa96bc96e8b9405c",
+    "packages/backend-next/test/integration/abuse-reports.test.ts": "0b0ba858e5f33e3fd5031d6e109d0564b21bd49fddd2801b11a6be86b874a48b",
     "packages/backend-next/test/integration/migrations.test.ts": "f8efced9f611657153030691735f59c30746ebba40297e5429edc22f0044149f",
     "packages/backend-next/test/package-imports.test.ts": "1ff82f5ad89483a0422664000d251e07c68b21303f39aa2193fccf771c208ef5",
     "packages/backend-next/test/unit/composition/http-app.test.ts": "93bdcf21c100190a996ef95fe5a6c4fbbc191bc274c58803cb579aa7dc990786",
@@ -52,5 +52,10 @@
   ],
   "partialIds": [
     "service:AbuseReportService"
+  ],
+  "reviewRegressionTests": [
+    "audit ID time and sinceDate exclude request entry during a blocked UPDATE",
+    "a changed row between lookups supplies the latest before value and audit snapshot",
+    "a deleted row between lookups fails internally and writes no audit"
   ]
 }

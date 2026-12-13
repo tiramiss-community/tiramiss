@@ -3737,8 +3737,8 @@
         "packages/backend-next/test/fixtures/abuse-reports/manifest.json",
         "docs/superpowers/compatibility/abuse-reports/README.md"
       ],
-      "note": "#349: モデレーター認可・本家 write scope・未知/省略/変更なし/空文字・応答から独立した差分ログを固定 callback と実 HTTP/PG で比較。",
-      "evidenceRevision": "36a88296f5008eb6c3f5da45ed37d344345d6b70"
+      "note": "#349: モデレーター認可・本家 write scope・未知/省略/変更なし/空文字・応答から独立した差分ログ、再検索間の更新・削除と遅延 UPDATE 後の監査 ID を固定 callback と実 HTTP/PG で比較。",
+      "evidenceRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7"
     },
     "api:admin/abuse-user-reports": {
       "status": "verified",
@@ -3755,7 +3755,7 @@
         "docs/superpowers/compatibility/abuse-reports/README.md"
       ],
       "note": "#349: モデレーター認可・委譲 scope・一覧条件・排他的 ID/日時ページングと匿名 UserDetailedNotMe を固定 callback・実 PostgreSQL・通常 HTTP で比較。",
-      "evidenceRevision": "36a88296f5008eb6c3f5da45ed37d344345d6b70"
+      "evidenceRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7"
     },
     "api:admin/accounts/find-by-email": {
       "status": "verified",
