@@ -213,6 +213,29 @@ test('concurrent votes from distinct voters each increment the persisted tally',
 	expect(rows.map(({ userId }) => userId).sort()).toEqual([author, viewer].sort());
 });
 
+test.each([false, true])('a vote re-read failure keeps the row without tally or effects (remote=%s)', async remote => {
+	const uri = remote ? 'https://remote.test/notes/reread' : null;
+	const noteId = await seedNote(remote ? { userId: owner, userHost: 'remote.test', uri, localOnly: false } : { localOnly: false });
+	const db = resources.dataSource;
+	const votes = db.getRepository(MiPollVote);
+	const find = vi.spyOn(votes, 'findOneOrFail').mockRejectedValueOnce(new Error('vote row missing from read target'));
+	try {
+		const response = await vote(noteId, 1);
+		expect(response.status).toBe(500);
+		expect(await response.json()).toHaveProperty('error.code', 'INTERNAL_ERROR');
+		const [row] = await votes.findBy({ noteId });
+		expect(row).toMatchObject({ userId: viewer, choice: 1 });
+		expect(find).toHaveBeenCalledWith({ where: { id: row.id } });
+		expect((await db.getRepository(MiPoll).findOneByOrFail({ noteId })).votes).toEqual([0, 0]);
+		await resources.pollVoteEffects.idle();
+		expect(voted(noteId)).toHaveLength(0);
+		expect((await queue.getJobs()).some(job => job.data.content.includes(uri ?? noteId))).toBe(false);
+		expect(await (await vote(noteId, 1)).json()).toHaveProperty('error.code', 'ALREADY_VOTED');
+	} finally {
+		find.mockRestore();
+	}
+});
+
 test('a tally failure keeps the vote row and initiates neither stream nor federation', async () => {
 	const noteId = await seedNote({ localOnly: false }, { votes: [2147483647, 0] });
 	const response = await vote(noteId, 0);

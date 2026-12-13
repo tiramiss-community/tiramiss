@@ -33,12 +33,12 @@ export interface PollVotePorts {
 	isBlocked(userId: string, authorId: string): Promise<boolean>;
 	readPoll(noteId: string): Promise<{ choices: string[]; multiple: boolean; expiresAt: Date | null }>;
 	readChoices(noteId: string, userId: string): Promise<number[]>;
-	insertVote(vote: PollVoteRow): Promise<void>;
+	insertVote(vote: PollVoteRow): Promise<PollVoteRow>;
 	incrementVotes(noteId: string, choice: number): Promise<void>;
 	readOwner(userId: string): Promise<PollVoteOwner>;
 	newId(now: number): string;
-	publishVote(note: PollVoteNote, vote: PollVoteRow): void;
-	deliverRemoteVote(note: PollVoteNote, vote: PollVoteRow, name: string, owner: PollVoteOwner): void;
+	publishVote(note: PollVoteNote, vote: Pick<PollVoteRow, 'choice' | 'userId'>): void;
+	deliverRemoteVote(note: PollVoteNote, vote: Pick<PollVoteRow, 'id' | 'userId'>, name: string | undefined, owner: PollVoteOwner): void;
 	deliverQuestionUpdate(noteId: string): void;
 }
 
@@ -98,8 +98,7 @@ export function createPollVote(ports: PollVotePorts) {
 		if (poll.expiresAt !== null && poll.expiresAt.getTime() < now) {
 			throw new PollVoteError('ALREADY_EXPIRED');
 		}
-		const name = poll.choices[choice];
-		if (name == null) {
+		if (poll.choices[choice] == null) {
 			throw new PollVoteError('INVALID_CHOICE');
 		}
 		const choices = await ports.readChoices(noteId, userId);
@@ -107,15 +106,14 @@ export function createPollVote(ports: PollVotePorts) {
 			throw new PollVoteError('ALREADY_VOTED');
 		}
 
-		// Upstream commits the vote first. A failed tally update leaves the vote row and starts no effects.
-		const vote = { id: ports.newId(now), noteId, userId, choice };
-		await ports.insertVote(vote);
+		// Upstream commits the vote first. A failed re-read or tally leaves the vote row and starts no effects.
+		const vote = await ports.insertVote({ id: ports.newId(now), noteId, userId, choice });
 		await ports.incrementVotes(noteId, choice);
-		ports.publishVote(note, vote);
+		ports.publishVote(note, { choice, userId });
 
 		if (note.userHost !== null) {
 			const owner = await ports.readOwner(note.userId);
-			ports.deliverRemoteVote(note, vote, name, owner);
+			ports.deliverRemoteVote(note, { id: vote.id, userId }, poll.choices[vote.choice], owner);
 		}
 		ports.deliverQuestionUpdate(note.id);
 	};

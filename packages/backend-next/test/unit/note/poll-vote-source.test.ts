@@ -38,12 +38,25 @@ function compile<T>(code: string, globals = {}): T {
 	return vm.runInNewContext(js, { Date: Clock, ...globals }) as T;
 }
 
-function method<T>(file: ts.SourceFile, name: string): T {
-	const declaration = file.statements.find(ts.isClassDeclaration)!;
-	const member = declaration.members.find((node): node is ts.MethodDeclaration => ts.isMethodDeclaration(node) && node.name.getText(file) === name)!;
+function compileMethod<T>(file: ts.SourceFile, member: ts.MethodDeclaration): T {
 	const parameters = member.parameters.map(parameter => parameter.name.getText(file)).join(', ');
 	const async = member.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword) ? 'async ' : '';
 	return compile<T>(`(${async}function(${parameters}) ${member.body!.getText(file)})`);
+}
+
+function method<T>(file: ts.SourceFile, name: string): T {
+	const declaration = file.statements.find(ts.isClassDeclaration)!;
+	const member = declaration.members.find((node): node is ts.MethodDeclaration => ts.isMethodDeclaration(node) && node.name.getText(file) === name)!;
+	return compileMethod<T>(file, member);
+}
+
+function insertOneMethod() {
+	const file = source('models/_');
+	const repository = file.statements.filter(ts.isVariableStatement).flatMap(statement => [...statement.declarationList.declarations])
+		.find(declaration => declaration.name.getText(file) === 'miRepository')!.initializer as ts.SatisfiesExpression;
+	const member = (repository.expression as ts.ObjectLiteralExpression).properties.find((node): node is ts.MethodDeclaration =>
+		ts.isMethodDeclaration(node) && node.name.getText(file) === 'insertOne')!;
+	return compileMethod<SourceMethod<[PollVoteRow], Promise<PollVoteRow>>>(file, member);
 }
 
 type Context = Record<string, unknown>;
@@ -79,7 +92,7 @@ function observationError(error: unknown): { code: string; id: string } | { mess
 }
 
 describe('fixed upstream vote source', () => {
-	type VoteScenario = { note?: Partial<PollVoteNote> | null; following?: boolean; expired?: number; choice?: number; blocked?: boolean; multiple?: boolean; votes?: number[]; fail?: 'tally' | 'owner' };
+	type VoteScenario = { note?: Partial<PollVoteNote> | null; following?: boolean; expired?: number; choice?: number; blocked?: boolean; multiple?: boolean; votes?: number[]; persistedChoice?: number; fail?: 're-read' | 'tally' | 'owner' };
 	const cases: [string, VoteScenario][] = [
 		['missing note', { note: null }],
 		['invisible before checking poll', { note: { visibility: 'specified', hasPoll: false } }],
@@ -97,6 +110,8 @@ describe('fixed upstream vote source', () => {
 		['rejects repeated multiple choice', { multiple: true, votes: [0] }],
 		['accepts a new multiple choice', { multiple: true, votes: [1] }],
 		['remote vote bypasses localOnly update restriction', { note: { userHost: 'remote.test', localOnly: true, uri: noteUri }, choice: 1 }],
+		['federates the saved choice and streams the requested choice', { note: { userHost: 'remote.test', uri: noteUri }, choice: 1, persistedChoice: 0 }],
+		['does not tally or start effects after failed vote re-read', { note: { userHost: 'remote.test', uri: noteUri }, fail: 're-read' }],
 		['does not start effects after failed tally', { fail: 'tally' }],
 		['remote owner lookup can fail after stream', { note: { userHost: 'remote.test', uri: noteUri }, fail: 'owner' }],
 	];
@@ -111,10 +126,25 @@ describe('fixed upstream vote source', () => {
 		const user = { id: 'viewer', host: null };
 		const sourceTrace: unknown[] = [];
 		const nextTrace: unknown[] = [];
-		const append = (trace: unknown[]) => async (row: PollVoteRow) => {
-			trace.push(['insert', row]);
-			return row;
+		const repository = (trace: unknown[]) => {
+			let stored: PollVoteRow;
+			return {
+				async insert(row: PollVoteRow) {
+					trace.push(['insert', row]);
+					stored = { ...row, choice: scenario.persistedChoice ?? row.choice };
+					return { identifiers: [{ id: row.id }] };
+				},
+				async findOneOrFail({ where }: { where: { id: string } }) {
+					trace.push(['re-read', where]);
+					if (scenario.fail === 're-read') {
+						throw new Error('vote lookup failed');
+					}
+					return stored;
+				},
+			};
 		};
+		const sourceVotes = repository(sourceTrace);
+		const nextVotes = repository(nextTrace);
 		const tally = (trace: unknown[]) => async (choice: number, noteId: string) => {
 			trace.push(['tally', choice, noteId]);
 			if (scenario.fail === 'tally') {
@@ -144,7 +174,7 @@ describe('fixed upstream vote source', () => {
 			},
 			userBlockingService: { checkBlocked: () => scenario.blocked ?? false },
 			pollsRepository: { findOneByOrFail: () => poll, query: (_sql: string, [index, noteId]: [number, string]) => tally(sourceTrace)(index, noteId) },
-			pollVotesRepository: { findBy: () => (scenario.votes ?? []).map(choice => ({ choice })), insertOne: append(sourceTrace) },
+			pollVotesRepository: { ...sourceVotes, findBy: () => (scenario.votes ?? []).map(choice => ({ choice })), insertOne: insertOneMethod() },
 			usersRepository: { findOneByOrFail: readOwner },
 			idService: { gen: (timestamp: number) => `vote-${timestamp}` },
 			globalEventService: { publishNoteStream: (_note: unknown, type: string, body: object) => sourceTrace.push([type, body]) },
@@ -164,8 +194,9 @@ describe('fixed upstream vote source', () => {
 			isBlocked: async () => scenario.blocked ?? false,
 			readPoll: async () => poll,
 			readChoices: async () => scenario.votes ?? [],
-			insertVote: async row => {
-				await append(nextTrace)(row);
+			async insertVote(row) {
+				const result = await nextVotes.insert(row);
+				return nextVotes.findOneOrFail({ where: result.identifiers[0] });
 			},
 			incrementVotes: (noteId, choice) => tally(nextTrace)(choice + 1, noteId),
 			readOwner,
@@ -224,9 +255,8 @@ describe('fixed upstream vote source', () => {
 			poll: { choices: ['a', 'b'], multiple: false, votes: [1, 0], expiresAtMs: null },
 		};
 		await createDeliverQuestionUpdate({
-			readNote: async () => note,
+			readNote: async () => ({ ...note, readMaterials: async () => materials }),
 			readAuthor: async () => ({ host }),
-			readMaterials: async () => materials,
 			readFollowerInboxes: async () => [],
 			deliverToRelays: async (_user, activity) => record('relay', activity),
 			enqueue: async ({ activity }) => record('followers', activity),

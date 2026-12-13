@@ -29,7 +29,9 @@ export function createPollVoteStore(manager: EntityManager) {
 			return rows.map(row => row.choice);
 		},
 		async insertVote(vote) {
-			await votes.insert(vote);
+			const result = await votes.insert(vote);
+			// insertOne's ordinary read can miss a committed row when the replica lags.
+			return await votes.findOneOrFail({ where: result.identifiers[0] });
 		},
 		async incrementVotes(noteId, choice) {
 			// Updating the array element in PostgreSQL preserves concurrent increments from different voters.

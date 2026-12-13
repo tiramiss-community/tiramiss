@@ -81,7 +81,7 @@ import { signRsaSignature2017 } from './jsonld-signature.js';
 import { createNotePostSave, createNotePostSaveWork } from './note-post-save.js';
 import { createNotePostSaveCounts } from './database/note-post-save-counts.js';
 import { readFromPrimary } from './database/primary-read.js';
-import { createNoteActivityReader } from './database/note-activity.js';
+import { createNoteActivityMaterialsReader, createNoteActivityReader } from './database/note-activity.js';
 import { createDeliveryRecipientReader } from './database/delivery-recipients.js';
 import { createIdCodec } from './id-codec.js';
 import { openInternalEvents, roleMaterialTopic } from './internal-events.js';
@@ -393,10 +393,13 @@ export async function connectResources(config: RuntimeConfig, logger: Logger) {
 		const postingSearch = createPostingSearch(dataSource.manager, config, logger);
 		scope.defer(postingSearch.close);
 		const postingStream = createPostingStream(rolePublisher, config.url);
+		const readQuestionMaterials = createNoteActivityMaterialsReader(dataSource.manager, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId });
 		const deliverQuestionUpdate = createDeliverQuestionUpdate({
-			readNote: id => readFromPrimary(dataSource, manager => manager.getRepository(MiNote).findOne({ where: { id }, select: { userId: true, localOnly: true } })),
-			readAuthor: id => readFromPrimary(dataSource, manager => manager.getRepository(MiUser).findOneOrFail({ where: { id }, select: { id: true, host: true } })),
-			readMaterials: noteId => readFromPrimary(dataSource, manager => createNoteActivityReader(manager, { ...config.noteMedia, url: config.url, createdAtFromId: createIdCodec(config.id).createdAtFromId })(noteId)),
+			async readNote(id) {
+				const note = await dataSource.getRepository(MiNote).findOneBy({ id });
+				return note && { userId: note.userId, localOnly: note.localOnly, readMaterials: () => readQuestionMaterials(note) };
+			},
+			readAuthor: id => dataSource.getRepository(MiUser).findOne({ where: { id }, select: { id: true, host: true } }),
 			readFollowerInboxes: recipients.readFollowerInboxes,
 			deliverToRelays,
 			enqueue: jobs.deliverMany,

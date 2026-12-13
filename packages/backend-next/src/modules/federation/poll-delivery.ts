@@ -11,7 +11,7 @@ import type { FollowerInbox } from './deliver-recipients.js';
 import type { NoteActivityMaterials } from './note-activity.js';
 
 export function renderVote(input: {
-	userId: string; voteId: string; ownerUri: string | null; noteUri: string | null; name: string;
+	userId: string; voteId: string; ownerUri: string | null; noteUri: string | null; name: string | undefined;
 }, selfUrl: string, now: number) {
 	const actor = `${selfUrl}/users/${input.userId}`;
 	const id = `${actor}#votes/${input.voteId}`;
@@ -28,9 +28,8 @@ export function renderVote(input: {
 }
 
 export function createDeliverQuestionUpdate(ports: {
-	readNote(noteId: string): Promise<{ userId: string; localOnly: boolean } | null>;
-	readAuthor(userId: string): Promise<{ host: string | null }>;
-	readMaterials(noteId: string): Promise<NoteActivityMaterials | null>;
+	readNote(noteId: string): Promise<{ userId: string; localOnly: boolean; readMaterials(): Promise<NoteActivityMaterials> } | null>;
+	readAuthor(userId: string): Promise<{ host: string | null } | null>;
 	readFollowerInboxes(userId: string): Promise<FollowerInbox[]>;
 	deliverToRelays(user: { id: string }, activity: Record<string, unknown>): Promise<void>;
 	enqueue(batch: DeliverBatch): Promise<void>;
@@ -42,13 +41,17 @@ export function createDeliverQuestionUpdate(ports: {
 		if (note === null) {
 			throw new Error('note not found');
 		}
-		if (note.localOnly || (await ports.readAuthor(note.userId)).host !== null) {
+		if (note.localOnly) {
 			return;
 		}
-		const materials = await ports.readMaterials(noteId);
-		if (materials === null) {
+		const author = await ports.readAuthor(note.userId);
+		if (author === null) {
 			throw new Error('note not found');
 		}
+		if (author.host !== null) {
+			return;
+		}
+		const materials = await note.readMaterials();
 
 		const object = renderApNote(materials, { selfUrl: ports.selfUrl, now: ports.currentTime() }, false);
 		const user = { id: note.userId };
