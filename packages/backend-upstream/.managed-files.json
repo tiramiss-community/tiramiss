@@ -404,6 +404,7 @@
 	"src/models/ReversiGame.ts",
 	"src/models/Role.ts",
 	"src/models/RoleAssignment.ts",
+	"src/models/Signin.ts",
 	"src/models/SwSubscription.ts",
 	"src/models/SystemAccount.ts",
 	"src/models/SystemWebhook.ts",

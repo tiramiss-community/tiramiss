@@ -59,6 +59,7 @@ import { createDriveFilesHttp } from './drive-files-http.js';
 import { createDriveFoldersHttp } from './drive-folders-http.js';
 import { registerHttpAppWork } from './http-app-work.js';
 import { createInstanceAdminHttp } from './instance-admin-http.js';
+import { createAdminUsersHttp } from './admin-users-http.js';
 import { createModerationLogsHttp } from './moderation-logs-http.js';
 import { createInstanceReadHttp } from './instance-read-http.js';
 import { createUrlPreviewHttp } from './url-preview-http.js';
@@ -104,6 +105,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const systemWebhookAdmin = createSystemWebhookAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const adminEmojis = createAdminEmojisHttp(resources, config);
+	const adminUsers = createAdminUsersHttp(resources, config);
 	const moderationLogs = createModerationLogsHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
@@ -159,6 +161,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
 		.route('/', moderationLogs.app)
+		.route('/', adminUsers.app)
 		.route('/', createInstanceReadHttp(resources, config))
 		.route('/', createAdminStatsHttp(resources, config))
 		.route('/', createUrlPreviewHttp(resources))
@@ -198,6 +201,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => avatarDecorationAdmin.idle(),
 		adminEmojis.idle,
 		moderationLogs.idle,
+		adminUsers.idle,
 		() => adAdmin.idle(),
 		() => adminInvites.idle(),
 		() => ipLog.close(),

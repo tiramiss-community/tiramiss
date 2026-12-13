@@ -1,0 +1,26 @@
+requireCredential: true
+
+requireAdmin: true
+
+kind: 'read:admin:user-ips'
+
+export const paramDef = {
+	type: 'object',
+	properties: {
+		userId: { type: 'string', format: 'misskey:id' },
+	},
+	required: ['userId'],
+} as const;
+
+async (ps, me) => {
+			const ips = await this.userIpsRepository.find({
+				where: { userId: ps.userId },
+				order: { id: 'DESC' },
+				take: 30,
+			});
+
+			return ips.map(x => ({
+				ip: x.ip,
+				createdAt: x.createdAt.toISOString(),
+			}));
+		}

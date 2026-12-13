@@ -72,7 +72,8 @@
 		"src/models/ChatRoomMembership.ts",
 		"src/models/ChatRoomInvitation.ts",
 		"src/models/ChatMessage.ts",
-		"src/models/ChatApproval.ts"
+		"src/models/ChatApproval.ts",
+		"src/models/Signin.ts"
 	],
 	"migrationDirectory": "migration",
 	"externalDependencies": [

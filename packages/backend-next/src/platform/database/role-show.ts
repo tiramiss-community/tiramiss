@@ -8,20 +8,20 @@ import { createRoleMaterialReader } from './role-materials.js';
 import { roleDefinition } from './role-mapping.js';
 import type { EntityManager } from 'typeorm';
 import type { MiRole as RoleRow } from 'backend-upstream/entities';
-import type { UserRoleFacts } from '../../modules/role/public.js';
+import type { RoleDefinition, UserRoleFacts } from '../../modules/role/public.js';
 import type { RoleShowData } from '../../modules/role/public.js';
 
 export function createRoleShowReader(manager: EntityManager, createdAtFromId: (id: string) => number) {
 	const material = createRoleMaterialReader(manager);
-	const present = (row: RoleRow, assignedCount: number): RoleShowData => ({ role: roleDefinition(row), createdAtMs: createdAtFromId(row.id), assignedCount });
+	const present = (role: RoleDefinition, assignedCount: number): RoleShowData => ({ role, createdAtMs: createdAtFromId(role.id), assignedCount });
 	const pack = async (row: RoleRow, atMs: number): Promise<RoleShowData> => {
 		const assignedCount = await manager.getRepository(MiRoleAssignment).createQueryBuilder('assignment')
 			.where('assignment.roleId = :roleId', { roleId: row.id })
 			.andWhere('(assignment.expiresAt IS NULL OR assignment.expiresAt > :at)', { at: new Date(atMs) })
 			.getCount();
-		return present(row, assignedCount);
+		return present(roleDefinition(row), assignedCount);
 	};
-	const packMany = async (rows: RoleRow[], atMs: number): Promise<RoleShowData[]> => {
+	const packDefinitions = async (rows: readonly RoleDefinition[], atMs: number): Promise<RoleShowData[]> => {
 		if (rows.length === 0) {
 			return [];
 		}
@@ -34,11 +34,14 @@ export function createRoleShowReader(manager: EntityManager, createdAtFromId: (i
 		return rows.map(row => present(row, byRole.get(row.id) ?? 0));
 	};
 	return {
+		packDefinitions,
 		async listAdmin(atMs: number): Promise<RoleShowData[]> {
-			return packMany(await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } }), atMs);
+			const rows = await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } });
+			return packDefinitions(rows.map(roleDefinition), atMs);
 		},
 		async listPublic(atMs: number): Promise<RoleShowData[]> {
-			return packMany(await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true }), atMs);
+			const rows = await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true });
+			return packDefinitions(rows.map(roleDefinition), atMs);
 		},
 		async readPublic(roleId: string, atMs: number): Promise<RoleShowData | null> {
 			const row = await manager.getRepository(MiRole).findOneBy({ id: roleId, isPublic: true });
