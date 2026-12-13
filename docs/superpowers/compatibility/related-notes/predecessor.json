@@ -1,9 +1,78 @@
 {
   "baseline": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
   "files": {
+    "docs/superpowers/compatibility/backend-inventory/README.md": {
+      "previousSha256": "075b4c4f83f04ec54cec7e536c8888429004a7cc8cbacd1b39cace061a25cf47",
+      "currentSha256": "9637fbd8238d1c0bdd0290a565354e64056ff1708ccb04b7cd35f4b8c6a272e3",
+      "patches": [
+        {
+          "offset": 46684,
+          "previous": "| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 未実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |\n",
+          "insert": "| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 部分実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |\n"
+        },
+        {
+          "offset": 62265,
+          "previous": "- 新実装: 未実装。\n- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。\n- 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。\n",
+          "insert": "- 関連参照 4 API は #484 の通常 HTTP で利用できる。[固定本家と実 HTTP／PG の選択・可視性・失敗比較](../related-notes/README.md)。\n- 既知差異: 投稿ごとの参照描画上限と、会話の循環検出時の応答を比較記録に記載した。\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f83441ccd0596136bdcefc84025c9c44146f200f10fe0e176e2580f90ae7a012",
+      "currentSha256": "66ee2380e6cee0aaec115fc5e8f31bf8242ab29997e335a373a759de1f6d94e1",
+      "patches": [
+        {
+          "offset": 359844,
+          "previous": "    {\"id\":\"api:notes/children\",\"name\":\"notes/children\",\"source\":\"packages/backend/src/server/api/endpoints/notes/children.ts\",\"line\":1,\"registryLine\":316,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/children\",\"name\":\"notes/children\",\"source\":\"packages/backend/src/server/api/endpoints/notes/children.ts\",\"line\":1,\"registryLine\":316,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\",\"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\"packages/backend-next/src/platform/database/joined-note-page.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\"note\":\"#484: 直接返信と本文・添付・投票付き引用、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"},\n"
+        },
+        {
+          "offset": 361327,
+          "previous": "    {\"id\":\"api:notes/conversation\",\"name\":\"notes/conversation\",\"source\":\"packages/backend/src/server/api/endpoints/notes/conversation.ts\",\"line\":1,\"registryLine\":318,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/conversation\",\"name\":\"notes/conversation\",\"source\":\"packages/backend/src/server/api/endpoints/notes/conversation.ts\",\"line\":1,\"registryLine\":318,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-many-reactions.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\"note\":\"#484: 最寄り祖先順・offset/limit・描画時の非表示、消失時の打切りと対象不存在を比較。循環を検出した場合は500。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 JOINのない祖先のpackMany描画を照合。\"},\n"
+        },
+        {
+          "offset": 390708,
+          "previous": "    {\"id\":\"api:notes/renotes\",\"name\":\"notes/renotes\",\"source\":\"packages/backend/src/server/api/endpoints/notes/renotes.ts\",\"line\":1,\"registryLine\":338,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:notes/replies\",\"name\":\"notes/replies\",\"source\":\"packages/backend/src/server/api/endpoints/notes/replies.ts\",\"line\":1,\"registryLine\":339,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/renotes\",\"name\":\"notes/renotes\",\"source\":\"packages/backend/src/server/api/endpoints/notes/renotes.ts\",\"line\":1,\"registryLine\":338,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\",\"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\"packages/backend-next/src/platform/database/joined-note-page.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\"note\":\"#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"},\n    {\"id\":\"api:notes/replies\",\"name\":\"notes/replies\",\"source\":\"packages/backend/src/server/api/endpoints/notes/replies.ts\",\"line\":1,\"registryLine\":339,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\",\"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\"packages/backend-next/src/platform/database/joined-note-page.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\"note\":\"#484: 直接返信、ID・日付カーソル、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "beceb9922403ae5ad4239cdcd8f6ae58a6096150beb37b8ef87de8186cfd6821",
+      "currentSha256": "913f04ccc52012a93e0264db6f54b8d8b92d4bd82e067371d43c636046ffe376",
+      "patches": [
+        {
+          "offset": 359681,
+          "previous": "| notes/children | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/children.ts#L1)  | — |\n",
+          "insert": "| notes/children | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/children.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [pack-many-reactions.ts](../../../../packages/backend-next/src/modules/note/pack-many-reactions.ts) / [joined-note-page.ts](../../../../packages/backend-next/src/platform/database/joined-note-page.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97` |\n"
+        },
+        {
+          "offset": 361462,
+          "previous": "| notes/conversation | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/conversation.ts#L1)  | — |\n",
+          "insert": "| notes/conversation | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/conversation.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [pack-many-reactions.ts](../../../../packages/backend-next/src/modules/note/pack-many-reactions.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97` |\n"
+        },
+        {
+          "offset": 392986,
+          "previous": "| notes/renotes | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/renotes.ts#L1)  | — |\n| notes/replies | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/replies.ts#L1)  | — |\n",
+          "insert": "| notes/renotes | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/renotes.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [pack-many-reactions.ts](../../../../packages/backend-next/src/modules/note/pack-many-reactions.ts) / [joined-note-page.ts](../../../../packages/backend-next/src/platform/database/joined-note-page.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97` |\n| notes/replies | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/replies.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [pack-many-reactions.ts](../../../../packages/backend-next/src/modules/note/pack-many-reactions.ts) / [joined-note-page.ts](../../../../packages/backend-next/src/platform/database/joined-note-page.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "6a425a8d6f67b123c18a31cded34971ac0ba3cab089809728fd84dfd95915a76",
+      "currentSha256": "281a2745e2ace4a89d9aea499d1b60f520d2c745c06b15deda4eabbccff22772",
+      "patches": [
+        {
+          "offset": 148034,
+          "previous": "",
+          "insert": "    },\n    \"api:notes/children\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\",\n        \"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\n        \"packages/backend-next/src/platform/database/joined-note-page.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\n      \"note\": \"#484: 直接返信と本文・添付・投票付き引用、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"\n    },\n    \"api:notes/conversation\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-many-reactions.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\n      \"note\": \"#484: 最寄り祖先順・offset/limit・描画時の非表示、消失時の打切りと対象不存在を比較。循環を検出した場合は500。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 JOINのない祖先のpackMany描画を照合。\"\n    },\n    \"api:notes/replies\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\",\n        \"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\n        \"packages/backend-next/src/platform/database/joined-note-page.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\n      \"note\": \"#484: 直接返信、ID・日付カーソル、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"\n    },\n    \"api:notes/renotes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\",\n        \"packages/backend-next/src/modules/note/pack-many-reactions.ts\",\n        \"packages/backend-next/src/platform/database/joined-note-page.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97\",\n      \"note\": \"#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。\"\n"
+        }
+      ]
+    },
     "packages/backend-next/src/composition/note-routes.ts": {
       "previousSha256": "c0fcf1f0f2c4e992a60f142b8d16722ff045aa032644709409a67c1ac1e043eb",
-      "currentSha256": "5a2be4f5b6681fc92b51a3104beff05e973218f6e6f0e3bd7dc75b88db2d6ab8",
+      "currentSha256": "0093a1605fcc4440840fd35378384f73e1d13009d494ea07700211b95a2aa83b",
       "patches": [
         {
           "offset": 775,
@@ -16,24 +85,45 @@
           "insert": "import { createListNotes, createRelatedNotes } from '../modules/note/public.js';\n"
         },
         {
-          "offset": 2733,
-          "previous": "",
-          "insert": "\tconst related = createRelatedNotes({\n\t\t...createRelatedNotesReader(manager, codec.createdAtFromId),\n\t\tsettings: () => resources.meta.fetch(),\n\t\tpacker: reader,\n\t}, codec.newId);\n"
+          "offset": 2312,
+          "previous": "\tconst reader = createNoteReader(manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis);\n",
+          "insert": "\tconst mediaOptions = { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId };\n\tconst reader = createNoteReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis);\n"
         },
         {
-          "offset": 4983,
+          "offset": 2560,
+          "previous": "\tconst list = createListNotes(createNotesListReader(manager, resources.reactionsRedis,\n\t\t{ ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis), codec.newId);\n",
+          "insert": "\tconst list = createListNotes(createNotesListReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis), codec.newId);\n\tconst related = createRelatedNotes({\n\t\t...createRelatedNotesReader(manager, resources.reactionsRedis, mediaOptions, resources.actorEmojis),\n\t\tsettings: () => resources.meta.fetch(),\n\t\tpacker: reader,\n\t}, codec.newId);\n"
+        },
+        {
+          "offset": 4989,
           "previous": "\treturn { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };\n",
           "insert": "\treturn { authenticate, deletion, unrenote, show, list, related, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };\n"
         },
         {
-          "offset": 5363,
+          "offset": 5369,
           "previous": "\tconst { authenticate, deletion, unrenote, show, list, create, vote, readCreatedNote } = prepared;\n",
           "insert": "\tconst { authenticate, deletion, unrenote, show, list, related, create, vote, readCreatedNote } = prepared;\n"
         },
         {
-          "offset": 5566,
+          "offset": 5572,
           "previous": "",
           "insert": "\t\t.route('/', createRelatedNotesApi({ authenticate, logger: resources.logger }, related))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/model.ts": {
+      "previousSha256": "4b2d4504df5d3a9f8faa094bc90b942d9a7fdf154b7fc935674d3e6d4e73ba34",
+      "currentSha256": "ca246eea876cf8bc3ae996dd8d0239532162322faae947adbd4834007456ea58",
+      "patches": [
+        {
+          "offset": 1800,
+          "previous": "",
+          "insert": "interface NoteReactionReadPlan {\n\tbufferedIds: readonly string[];\n\tselectViewerIds(buffered: NoteViewMaterials['buffered']): readonly string[];\n}\n\n"
+        },
+        {
+          "offset": 2152,
+          "previous": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }, reactionNoteIds?: readonly string[]): Promise<NoteViewMaterials>;\n",
+          "insert": "\treadMaterials(notes: ReadonlyMap<string, NoteFacts>, viewerId: string | null, now: number, extra?: { userId: string; fileIds: readonly string[]; channelIds: readonly string[] }, reactionRead?: readonly string[] | NoteReactionReadPlan): Promise<NoteViewMaterials>;\n"
         }
       ]
     },
@@ -61,6 +151,48 @@
           "offset": 2549,
           "previous": "",
           "insert": "export { createRelatedNotes, RelatedNoteNotFound } from './related-notes.js';\nexport type { RelatedNotesInput, RelatedNotesPorts } from './related-notes.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-list.ts": {
+      "previousSha256": "64fa9bcaaf81d5c85be703b04f13d24a3ff41815d1d7ff4a34ba630abde24d24",
+      "currentSha256": "0c958b461645fdcbb48916954b09b92c015d47e2a490a2579ece4ec848357230",
+      "patches": [
+        {
+          "offset": 193,
+          "previous": "import { createNoteReader, noteFactsFromRow } from './note-reader.js';\n",
+          "insert": "import { prepareJoinedNotePage } from './joined-note-page.js';\n"
+        },
+        {
+          "offset": 2261,
+          "previous": "\t\tconst rows = await query.getMany();\n\t\tconst roots = rows.map(note => noteFactsFromRow(note, options.createdAtFromId));\n\t\tconst selected = new Map(roots.map(note => [note.id, note]));\n\t\tconst absent = new Set<string>();\n\t\tfor (const row of rows) {\n\t\t\tfor (const [id, related] of [[row.replyId, row.reply], [row.renoteId, row.renote]] as const) {\n\t\t\t\tif (related) {\n\t\t\t\t\tselected.set(related.id, noteFactsFromRow(related, options.createdAtFromId));\n\t\t\t\t} else if (id) {\n\t\t\t\t\tabsent.add(id);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tconst selectedUsers = [...new Map(rows.flatMap(row => [row.user, row.reply?.user, row.renote?.user].flatMap(user => user ? [[user.id, user] as const] : []))).values()];\n\t\t// packMany appends ID-loaded reference authors after joined root authors.\n\t\tconst refreshUserIds = rows.flatMap(row => [row.replyUserId, row.renoteUserId].filter((id): id is string => id !== null));\n\t\tconst reader = createNoteReader(manager, redis, options, actorEmojis, selectedUsers, refreshUserIds);\n\t\treturn { roots, reader: {\n\t\t\treadMaterials: reader.readMaterials,\n\t\t\tasync readNotes(ids) {\n\t\t\t\tconst missing = ids.filter(id => !selected.has(id) && !absent.has(id));\n\t\t\t\treturn [\n\t\t\t\t\t...ids.flatMap(id => selected.has(id) ? [selected.get(id)!] : []),\n\t\t\t\t\t...(missing.length ? await reader.readNotes(missing) : []),\n\t\t\t\t];\n\t\t\t},\n\t\t} };\n",
+          "insert": "\t\treturn prepareJoinedNotePage(await query.getMany(), manager, redis, options, actorEmojis);\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-reader.ts": {
+      "previousSha256": "8a0a877a8dd6133eb69c8dfb969ff47a58a142c7537a261accd53057a21e55d5",
+      "currentSha256": "511f2313be417cb7daaea5b6bfb39a9774c41ab97b0a42b8c4c8f13f57f86efb",
+      "patches": [
+        {
+          "offset": 1595,
+          "previous": "\t\tasync readMaterials(notes, viewerId, now, extra, reactionNoteIds): Promise<NoteViewMaterials> {\n",
+          "insert": "\t\tasync readMaterials(notes, viewerId, now, extra, reactionRead): Promise<NoteViewMaterials> {\n"
+        },
+        {
+          "offset": 1727,
+          "previous": "\t\t\tconst reactionIds = reactionNoteIds ? [...new Set(reactionNoteIds)].filter(id => notes.has(id)) : [...notes.keys()];\n",
+          "insert": "\t\t\tconst reactionIds = reactionRead\n\t\t\t\t? [...new Set('bufferedIds' in reactionRead ? reactionRead.bufferedIds : reactionRead)].filter(id => notes.has(id))\n\t\t\t\t: [...notes.keys()];\n"
+        },
+        {
+          "offset": 3096,
+          "previous": "",
+          "insert": "\t\t\tconst viewerReactionIds = viewerId && reactionRead && 'selectViewerIds' in reactionRead\n\t\t\t\t? [...reactionRead.selectViewerIds(buffered)] : reactionIds;\n"
+        },
+        {
+          "offset": 3826,
+          "previous": "\t\t\t\tviewerId && reactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(reactionIds), userId: viewerId }) : [],\n",
+          "insert": "\t\t\t\tviewerId && viewerReactionIds.length ? manager.getRepository(MiNoteReaction).findBy({ noteId: In(viewerReactionIds), userId: viewerId }) : [],\n"
         }
       ]
     },
@@ -108,75 +240,6 @@
           "offset": 8102,
           "previous": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n",
           "insert": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/children', '/api/notes/conversation', '/api/notes/replies', '/api/notes/renotes', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n"
-        }
-      ]
-    },
-    "docs/superpowers/compatibility/backend-inventory/README.md": {
-      "previousSha256": "075b4c4f83f04ec54cec7e536c8888429004a7cc8cbacd1b39cace061a25cf47",
-      "currentSha256": "9637fbd8238d1c0bdd0290a565354e64056ff1708ccb04b7cd35f4b8c6a272e3",
-      "patches": [
-        {
-          "offset": 46684,
-          "previous": "| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 未実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |\n",
-          "insert": "| [投稿周辺参照・下書き・予約](#domain-notes-extra) | 部分実装 | [#183](https://github.com/tiramiss-community/tiramiss/issues/183) / #127 |\n"
-        },
-        {
-          "offset": 62265,
-          "previous": "- 新実装: 未実装。\n- 検証根拠: 未接続。担当 Issue で固定本家との比較 fixture と受け入れを追加。\n- 既知差異: この棚卸しで新たな差異は採用していない。実装時の差異は個別に記録する。\n",
-          "insert": "- 関連参照 4 API は #484 の通常 HTTP で利用できる。[固定本家と実 HTTP／PG の選択・可視性・失敗比較](../related-notes/README.md)。\n- 既知差異: 投稿ごとの参照描画上限と、会話の循環検出時の応答を比較記録に記載した。\n"
-        }
-      ]
-    },
-    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
-      "previousSha256": "f83441ccd0596136bdcefc84025c9c44146f200f10fe0e176e2580f90ae7a012",
-      "currentSha256": "e6820b1505494255468739205ac7926a94a08515d40dc64d936509738dc2c88d",
-      "patches": [
-        {
-          "offset": 359844,
-          "previous": "    {\"id\":\"api:notes/children\",\"name\":\"notes/children\",\"source\":\"packages/backend/src/server/api/endpoints/notes/children.ts\",\"line\":1,\"registryLine\":316,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
-          "insert": "    {\"id\":\"api:notes/children\",\"name\":\"notes/children\",\"source\":\"packages/backend/src/server/api/endpoints/notes/children.ts\",\"line\":1,\"registryLine\":316,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\"note\":\"#484: 直接返信と本文・添付・投票付き引用、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"},\n"
-        },
-        {
-          "offset": 361153,
-          "previous": "    {\"id\":\"api:notes/conversation\",\"name\":\"notes/conversation\",\"source\":\"packages/backend/src/server/api/endpoints/notes/conversation.ts\",\"line\":1,\"registryLine\":318,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
-          "insert": "    {\"id\":\"api:notes/conversation\",\"name\":\"notes/conversation\",\"source\":\"packages/backend/src/server/api/endpoints/notes/conversation.ts\",\"line\":1,\"registryLine\":318,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\"note\":\"#484: 最寄り祖先順・offset/limit・描画時の非表示、消失時の打切りと対象不存在を比較。循環を検出した場合は500。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"},\n"
-        },
-        {
-          "offset": 390421,
-          "previous": "    {\"id\":\"api:notes/renotes\",\"name\":\"notes/renotes\",\"source\":\"packages/backend/src/server/api/endpoints/notes/renotes.ts\",\"line\":1,\"registryLine\":338,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:notes/replies\",\"name\":\"notes/replies\",\"source\":\"packages/backend/src/server/api/endpoints/notes/replies.ts\",\"line\":1,\"registryLine\":339,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"not_implemented\"},\n",
-          "insert": "    {\"id\":\"api:notes/renotes\",\"name\":\"notes/renotes\",\"source\":\"packages/backend/src/server/api/endpoints/notes/renotes.ts\",\"line\":1,\"registryLine\":338,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\"note\":\"#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"},\n    {\"id\":\"api:notes/replies\",\"name\":\"notes/replies\",\"source\":\"packages/backend/src/server/api/endpoints/notes/replies.ts\",\"line\":1,\"registryLine\":339,\"kind\":\"api\",\"domain\":\"notes-extra\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/note-routes.ts\",\"packages/backend-next/src/http/related-notes-api.ts\",\"packages/backend-next/src/modules/note/related-notes.ts\",\"packages/backend-next/src/modules/note/pack-note-page.ts\",\"packages/backend-next/src/platform/database/related-notes.ts\",\"packages/backend-next/src/platform/database/note-query-filters.ts\"],\"verification\":[\"packages/backend-next/test/integration/related-notes.test.ts\",\"packages/backend-next/test/helpers/related-notes-source.ts\",\"packages/backend-next/test/fixtures/related-notes/manifest.json\"],\"evidenceRevision\":\"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\"note\":\"#484: 直接返信、ID・日付カーソル、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"},\n"
-        }
-      ]
-    },
-    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
-      "previousSha256": "beceb9922403ae5ad4239cdcd8f6ae58a6096150beb37b8ef87de8186cfd6821",
-      "currentSha256": "9b51eaa045311e777ada557b95da9588c6f4d1f7723fe148872a65c3af1d65b9",
-      "patches": [
-        {
-          "offset": 359681,
-          "previous": "| notes/children | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/children.ts#L1)  | — |\n",
-          "insert": "| notes/children | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/children.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `ba245b8aa8a23351ec2354ecd5525bd4f996d5ab` |\n"
-        },
-        {
-          "offset": 361259,
-          "previous": "| notes/conversation | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/conversation.ts#L1)  | — |\n",
-          "insert": "| notes/conversation | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/conversation.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `ba245b8aa8a23351ec2354ecd5525bd4f996d5ab` |\n"
-        },
-        {
-          "offset": 392681,
-          "previous": "| notes/renotes | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/renotes.ts#L1)  | — |\n| notes/replies | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/replies.ts#L1)  | — |\n",
-          "insert": "| notes/renotes | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/renotes.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `ba245b8aa8a23351ec2354ecd5525bd4f996d5ab` |\n| notes/replies | [投稿周辺参照・下書き・予約](README.md#domain-notes-extra) / [#183](https://github.com/tiramiss-community/tiramiss/issues/183) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/replies.ts#L1)  | [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [related-notes-api.ts](../../../../packages/backend-next/src/http/related-notes-api.ts) / [related-notes.ts](../../../../packages/backend-next/src/modules/note/related-notes.ts) / [pack-note-page.ts](../../../../packages/backend-next/src/modules/note/pack-note-page.ts) / [related-notes.ts](../../../../packages/backend-next/src/platform/database/related-notes.ts) / [note-query-filters.ts](../../../../packages/backend-next/src/platform/database/note-query-filters.ts) / [related-notes.test.ts](../../../../packages/backend-next/test/integration/related-notes.test.ts) / [related-notes-source.ts](../../../../packages/backend-next/test/helpers/related-notes-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/related-notes/manifest.json) / 証跡参照revision: `ba245b8aa8a23351ec2354ecd5525bd4f996d5ab` |\n"
-        }
-      ]
-    },
-    "docs/superpowers/compatibility/backend-inventory/domains.json": {
-      "previousSha256": "6a425a8d6f67b123c18a31cded34971ac0ba3cab089809728fd84dfd95915a76",
-      "currentSha256": "9b830053e6f24552e24bf8d0dbbf46e473356cf460759f9b47112a732fab018c",
-      "patches": [
-        {
-          "offset": 148034,
-          "previous": "",
-          "insert": "    },\n    \"api:notes/children\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\n      \"note\": \"#484: 直接返信と本文・添付・投票付き引用、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"\n    },\n    \"api:notes/conversation\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\n      \"note\": \"#484: 最寄り祖先順・offset/limit・描画時の非表示、消失時の打切りと対象不存在を比較。循環を検出した場合は500。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"\n    },\n    \"api:notes/replies\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\n      \"note\": \"#484: 直接返信、ID・日付カーソル、候補可視性・mute/block、削除後も残る参照IDを比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"\n    },\n    \"api:notes/renotes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/note-routes.ts\",\n        \"packages/backend-next/src/http/related-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/related-notes.ts\",\n        \"packages/backend-next/src/modules/note/pack-note-page.ts\",\n        \"packages/backend-next/src/platform/database/related-notes.ts\",\n        \"packages/backend-next/src/platform/database/note-query-filters.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/related-notes.test.ts\",\n        \"packages/backend-next/test/helpers/related-notes-source.ts\",\n        \"packages/backend-next/test/fixtures/related-notes/manifest.json\"\n      ],\n      \"evidenceRevision\": \"ba245b8aa8a23351ec2354ecd5525bd4f996d5ab\",\n      \"note\": \"#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。\"\n"
         }
       ]
     }
