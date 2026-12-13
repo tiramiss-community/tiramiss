@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { Brackets } from 'typeorm';
-import { MiBlocking, MiFollowing, MiMuting, MiNote, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
+import { MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
 import { compileInput } from '../../src/modules/access/public.js';
 import type { MiMeta } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
@@ -83,8 +83,17 @@ const { FanoutTimelineEndpointService } = load('FanoutTimelineEndpointService', 
 const { default: Local } = load('local-timeline') as { default: Constructor<Endpoint> };
 const { default: Global } = load('global-timeline') as { default: Constructor<Endpoint> };
 const utility = loadUtility();
+const { ChannelMutingService } = load('ChannelMutingService', {
+	RedisKVCache: class {
+		readonly fetch: (id: string) => Promise<Set<string>>;
 
-export function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta, channels: { fetch(id: string): Promise<ReadonlySet<string>> }) {
+		constructor(_redis: unknown, _key: string, options: { fetcher: (id: string) => Promise<Set<string>> }) {
+			this.fetch = options.fetcher;
+		}
+	},
+}) as { ChannelMutingService: Constructor };
+
+export function createPublicTimelineSource(manager: EntityManager, redis: Redis, idFromDate: (date: number) => string, meta: MiMeta) {
 	const id = { gen: idFromDate };
 	const notes = manager.getRepository(MiNote);
 	const profile = manager.getRepository(MiUserProfile);
@@ -98,10 +107,9 @@ export function createPublicTimelineSource(manager: EntityManager, redis: Redis,
 	const pack = { packMany: (rows: MiNote[]) => rows.map(row => row.id) };
 	const role = { getUserPolicies: () => ({ ltlAvailable: true, gtlAvailable: true, ...meta.policies }) };
 	const chart = { read() {} };
-	const channel = {
-		mutingChannelsCache: channels,
-		list: async ({ requestUserId }: { requestUserId: string }) => [...await channels.fetch(requestUserId)].map(id => ({ id })),
-	};
+	const channel = new ChannelMutingService(
+		null, { on() {} }, manager.getRepository(MiChannel), manager.getRepository(MiChannelMuting), id, null,
+	);
 	const fanout = new FanoutTimelineEndpointService(notes, meta, pack, {
 		userMutingsCache: { fetch: async (id: string) => new Set((await mutings.findBy({ muterId: id })).map(row => row.muteeId)) },
 		renoteMutingsCache: { fetch: async (id: string) => new Set((await renoteMutings.findBy({ muterId: id })).map(row => row.muteeId)) },

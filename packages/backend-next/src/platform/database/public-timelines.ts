@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { MiBlocking, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
-import { Brackets } from 'typeorm';
+import { MiBlocking, MiChannelMuting, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
+import { Brackets, IsNull, MoreThan } from 'typeorm';
 import { noteFactsFromRow } from './note-reader.js';
 import { settleAll } from '../settle-all.js';
 import type { PublicTimelinePorts } from '../../modules/note/public.js';
@@ -16,7 +16,7 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 	muted: IdSetReader;
 	renoteMuted: IdSetReader;
 	channels: IdSetReader;
-}): Pick<PublicTimelinePorts, 'readDb' | 'readCandidates' | 'viewerFilters'> {
+}, now: () => number): Pick<PublicTimelinePorts, 'readDb' | 'readCandidates' | 'viewerFilters'> {
 	const notes = manager.getRepository(MiNote);
 	const profiles = manager.getRepository(MiUserProfile);
 	const blockings = manager.getRepository(MiBlocking);
@@ -83,7 +83,11 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 					.orWhere(`note.userId NOT IN (${mutedRenotes.getQuery()})`)));
 				query.setParameter('viewerId', viewerId);
 				if (timeline === 'local') {
-					const mutedChannels = [...await caches.channels.fetch(viewerId)];
+					// LTL's database path lists active mutes. The fanout cache retains expired rows until cleanup.
+					const mutedChannels = (await manager.getRepository(MiChannelMuting).find({
+						where: [{ userId: viewerId, expiresAt: IsNull() }, { userId: viewerId, expiresAt: MoreThan(new Date(now())) }],
+						select: { channelId: true },
+					})).map(row => row.channelId);
 					if (mutedChannels.length > 0) {
 						query.andWhere(new Brackets(qb => qb.where('note.renoteChannelId IS NULL')
 							.orWhere('note.renoteChannelId NOT IN (:...mutedChannels)', { mutedChannels })));

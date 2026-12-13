@@ -4,44 +4,61 @@
  */
 import type { NoteFacts } from './model.js';
 
+type NoteReadRoot = { id: string; detail: boolean };
+
+function scope(frontier: NoteReadRoot[]) {
+	return { frontier, visited: new Set<string>(), expanded: new Set<string>() };
+}
+
 export async function readNotePlan(
-	roots: readonly (string | { id: string; detail: boolean })[],
+	roots: readonly (string | NoteReadRoot)[],
 	read: (ids: readonly string[]) => Promise<NoteFacts[]>,
-	budget = { maxDepth: 64, maxNotes: 256 },
+	{ maxDepth = 64, maxNotes = 256, perRoot = false }: { maxDepth?: number; maxNotes?: number; perRoot?: boolean } = {},
 ): Promise<Map<string, NoteFacts>> {
 	const notes = new Map<string, NoteFacts>();
 	const fetched = new Set<string>();
-	const expanded = new Set<string>();
 	const normalizedRoots = roots.map(root => typeof root === 'string' ? { id: root, detail: true } : root);
-	let frontier = normalizedRoots;
-	while (frontier.length > 0) {
-		const missing = [...new Set(frontier.map(x => x.id))].filter(id => !fetched.has(id));
-		if (fetched.size + missing.length > budget.maxNotes) {
-			throw new Error('NOTE_READ_BUDGET');
+	// Each root can own its budget while the entire page shares the same batched fetches.
+	const scopes = perRoot ? normalizedRoots.map(root => scope([root])) : [scope(normalizedRoots)];
+	while (scopes.some(current => current.frontier.length > 0)) {
+		const missing = new Set<string>();
+		for (const current of scopes) {
+			for (const { id } of current.frontier) {
+				current.visited.add(id);
+				if (!fetched.has(id)) {
+					missing.add(id);
+				}
+			}
+			if (current.visited.size > maxNotes) {
+				throw new Error('NOTE_READ_BUDGET');
+			}
 		}
-		if (missing.length > 0) {
+		if (missing.size > 0) {
 			for (const id of missing) {
 				fetched.add(id);
 			}
-			for (const note of await read(missing)) {
+			for (const note of await read([...missing])) {
 				notes.set(note.id, note);
 			}
 		}
-		const next: typeof frontier = [];
-		for (const { id, detail } of frontier) {
-			const note = notes.get(id);
-			if (!note || !detail || expanded.has(id)) {
-				continue;
+
+		for (const current of scopes) {
+			const next: NoteReadRoot[] = [];
+			for (const { id, detail } of current.frontier) {
+				const note = notes.get(id);
+				if (!note || !detail || current.expanded.has(id)) {
+					continue;
+				}
+				current.expanded.add(id);
+				if (note.replyId) {
+					next.push({ id: note.replyId, detail: false });
+				}
+				if (note.renoteId) {
+					next.push({ id: note.renoteId, detail: true });
+				}
 			}
-			expanded.add(id);
-			if (note.replyId) {
-				next.push({ id: note.replyId, detail: false });
-			}
-			if (note.renoteId) {
-				next.push({ id: note.renoteId, detail: true });
-			}
+			current.frontier = next;
 		}
-		frontier = next;
 	}
 
 	const heights = new Map<string, number>();
@@ -58,13 +75,13 @@ export async function readNotePlan(
 			return cached;
 		}
 		visiting.add(id);
-		if (visiting.size > budget.maxDepth) {
+		if (visiting.size > maxDepth) {
 			throw new Error('NOTE_READ_BUDGET');
 		}
 		const note = notes.get(id)!;
 		const value = 1 + Math.max(note.replyId && notes.has(note.replyId) ? 1 : 0, note.renoteId ? height(note.renoteId) : 0);
 		visiting.delete(id);
-		if (value > budget.maxDepth) {
+		if (value > maxDepth) {
 			throw new Error('NOTE_READ_BUDGET');
 		}
 		heights.set(id, value);

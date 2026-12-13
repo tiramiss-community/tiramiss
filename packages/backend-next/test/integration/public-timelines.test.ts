@@ -63,11 +63,11 @@ async function request(timeline: 'local' | 'global', input: unknown, authenticat
 }
 
 async function compare(timeline: 'local' | 'global', input: unknown, authenticated: boolean, expected?: string[]) {
-	const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, await resources.meta.fetch(), resources.channelMuting.cache);
+	const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, await resources.meta.fetch());
 	const observed = await source[timeline].handle(structuredClone(input), authenticated ? users.viewer : null);
 	const response = await request(timeline, input, authenticated);
 	expect(response.status, JSON.stringify(await response.clone().json())).toBe(200);
-	const notes = await response.json() as { id: string }[];
+	const notes = await response.json() as { id: string; reply?: { id: string }; renote?: { id: string } }[];
 	expect(notes.map(row => row.id)).toEqual(observed);
 	if (expected) {
 		expect(observed).toEqual(expected);
@@ -198,7 +198,7 @@ test('empty and broken Redis respect the fallback setting; GTL never reads fanou
 	await settings({ enableFanoutTimelineDbFallback: true });
 	await compare('local', { limit: 2 }, true);
 	await resources.timelinesRedis.set('list:localTimeline', 'wrong type');
-	const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, await resources.meta.fetch(), resources.channelMuting.cache);
+	const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, await resources.meta.fetch());
 	await expect(source.local.handle({}, users.viewer)).rejects.toThrow();
 	const failed = await request('local', {}, true);
 	expect(failed.status).toBe(500);
@@ -213,7 +213,7 @@ test('role denial precedes LTL option conflict and inputs preserve endpoint-spec
 	await settings({ policies: { ltlAvailable: false, gtlAvailable: false } });
 	for (const timeline of ['local', 'global'] as const) {
 		const meta = await resources.meta.fetch();
-		const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, meta, resources.channelMuting.cache);
+		const source = createPublicTimelineSource(db(), resources.timelinesRedis, codec.newId, meta);
 		const response = await request(timeline, invalid, false);
 		expect(response.status).toBe(400);
 		const { code, id, message } = (await response.json()).error;
@@ -226,4 +226,63 @@ test('role denial precedes LTL option conflict and inputs preserve endpoint-spec
 	await compare('global', { ...invalid, allowPartial: 'true' }, false);
 	const invalidCredential = await app.request('/api/notes/local-timeline', { method: 'POST', body: JSON.stringify({ i: 'not-the-token' }) });
 	expect((await invalidCredential.json()).error.code).toBe('AUTHENTICATION_FAILED');
+});
+
+test('LTL DB and partial fallback ignore expired channel mutes while fanout retains them until cleanup', async () => {
+	const clock = Date.now();
+	const mutedNotes: string[] = [];
+	for (const [key, expiresAt] of [
+		['expired', new Date(clock - 86400000)], ['active', new Date(clock + 86400000)], ['permanent', null],
+	] as const) {
+		const channelId = id();
+		await db().getRepository(MiChannel).insert({ id: channelId, userId: users.owner, name: key });
+		await db().getRepository(MiChannelMuting).insert({ id: id(), userId: users.viewer, channelId, expiresAt });
+		await note(`channel-${key}`, 'owner', { channelId });
+		await note(`quote-${key}`, 'owner', { renoteId: ids[`channel-${key}`] });
+		mutedNotes.push(ids[`quote-${key}`]);
+	}
+	await note('unmuted-quote', 'owner', { renoteId: ids.older });
+	await resources.channelMuting.cache.refresh(users.viewer);
+
+	await settings({ enableFanoutTimeline: false });
+	await compare('local', { limit: 2 }, true, [ids['unmuted-quote'], ids['quote-expired']]);
+
+	await settings({ enableFanoutTimeline: true, enableFanoutTimelineDbFallback: true });
+	await lists({ localTimeline: [ids['unmuted-quote']] });
+	await compare('local', { limit: 2 }, true, [ids['unmuted-quote'], ids['quote-expired']]);
+
+	await settings({ enableFanoutTimelineDbFallback: false });
+	await lists({ localTimeline: [ids['unmuted-quote'], ...mutedNotes] });
+	await compare('local', { limit: 10 }, true, [ids['unmuted-quote']]);
+});
+
+test('a full page keeps 100 independent reply and renote pairs', async () => {
+	const rows = db().getRepository(MiNote);
+	const timestamp = at + 86400000;
+	const fixture = Array.from({ length: 100 }, (_, i) => ({
+		id: codec.newId(timestamp + 3 * i),
+		replyId: codec.newId(timestamp + 3 * i + 1),
+		renoteId: codec.newId(timestamp + 3 * i + 2),
+	}));
+	await rows.insert(fixture.flatMap(({ replyId, renoteId }) => [
+		{ id: replyId, userId: users.owner, visibility: 'home', text: 'reply target' },
+		{ id: renoteId, userId: users.owner, visibility: 'home', text: 'renote target' },
+	]));
+	await rows.insert(fixture.map(row => ({
+		...row, userId: users.owner, replyUserId: users.owner, renoteUserId: users.owner, visibility: 'public', text: 'reply and renote',
+	})));
+	const expected = [...fixture].reverse();
+	const ids = expected.map(row => row.id);
+	const page = { sinceId: codec.newId(timestamp - 1), untilId: codec.newId(timestamp + 300), limit: 100 };
+
+	await settings({ enableFanoutTimeline: false });
+	for (const kind of ['local', 'global'] as const) {
+		const packed = await compare(kind, page, true, ids);
+		expect(packed.map(({ id, reply, renote }) => ({ id, replyId: reply?.id, renoteId: renote?.id }))).toEqual(expected);
+	}
+
+	await settings({ enableFanoutTimeline: true, enableFanoutTimelineDbFallback: false });
+	await lists({ localTimeline: ids });
+	const packed = await compare('local', { limit: 100 }, true, ids);
+	expect(packed.map(({ id, reply, renote }) => ({ id, replyId: reply?.id, renoteId: renote?.id }))).toEqual(expected);
 });

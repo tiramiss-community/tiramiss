@@ -181,7 +181,7 @@ export function createPublicTimelines(ports: PublicTimelinePorts, idFromDate: (d
 				...missing.flatMap(id => selected.has(id) ? [selected.get(id)!] : []),
 				...await ports.packer.readNotes(references),
 			];
-		});
+		}, { perRoot: true });
 		const materials = await ports.packer.readMaterials(notes, viewerId, now);
 		return ids.map(id => renderNote(id, materials, viewerId, now));
 	};

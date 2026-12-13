@@ -22,7 +22,7 @@ export function createPublicTimelinesHttp(resources: RuntimeResources, config: R
 			muted: { fetch: id => resources.userMuting.muted.fetch(id) },
 			renoteMuted: { fetch: id => resources.userMuting.renoteMuted.fetch(id) },
 			channels: { fetch: id => resources.channelMuting.cache.fetch(id) },
-		}),
+		}, Date.now),
 		packer: createNoteReader(manager, resources.reactionsRedis, { ...config.noteMedia, url: config.url, createdAtFromId: codec.createdAtFromId }, resources.actorEmojis),
 		policies: (viewer, now) => readStreamingTimelinePolicies(manager, viewer, codec.createdAtFromId, now),
 		settings: () => resources.meta.fetch(),
