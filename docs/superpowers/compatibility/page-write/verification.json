@@ -1,0 +1,94 @@
+{
+  "baseRevision": "69e77a8fa39effb20274ce29b680841fa4ad3f6d",
+  "implementationRevision": "1891f32894eaaa53d05b597b218678ba355c8669",
+  "upstreamRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "environment": {
+    "node": "v26.13.1",
+    "pnpm": "12.9.1",
+    "postgres": "18",
+    "redis": "8",
+    "BACKEND_NEXT_TEST_DB_PORT": 55340,
+    "BACKEND_NEXT_TEST_REDIS_PORT": 56340,
+    "BACKEND_NEXT_UPSTREAM_PATH": "/tmp/b742-340"
+  },
+  "upstreamFullServerMeasured": false,
+  "sourceCases": 31,
+  "pageWriteHttpCases": 36,
+  "inputs": {
+    "docs/superpowers/compatibility/page-write/corpus.json": "5b5ec0654ac9c678140c502085420a312a8d9e19e332b1bace0a1b6e3bae1666",
+    "docs/superpowers/compatibility/page-write/observations.json": "91c1ac8e9cd463166940b8faaa6c70701b66022deac64639af32179e90569049",
+    "docs/superpowers/compatibility/page-write/source-probe.mjs": "9d0d9f8fe9065669e087eaf4c485e1b1462f5daa94417f176b2f4890c744d784",
+    "packages/backend-next/src/composition/http-app.ts": "d05c724cdd3b13a790290112f320ab900ff482ac9effe6d8e7927183cc729007",
+    "packages/backend-next/src/composition/pages-http.ts": "c526ed015cd6d378ee8959e295e6406fc3a06d44b9686bcc37ca7fad8fd093f6",
+    "packages/backend-next/src/http/page-write-api.ts": "64918146ddcfef94ebe4d9bb699f802939187087eb00b383a9335664f8f3e4c2",
+    "packages/backend-next/src/modules/audit/public.ts": "3ff28924a700739afb7b01feb6ab0c950ba39722a1446cce5cb74271a04b55fb",
+    "packages/backend-next/src/modules/page/public.ts": "124704c0117b558f05c98f07d439e79fefeb00ec057e913a8722d1f93fbb2964",
+    "packages/backend-next/src/modules/page/read.ts": "3caaab1325c173b263d737f19c37eb85e4e5a554841e6613398990a6342f7a8e",
+    "packages/backend-next/src/modules/page/write.ts": "be98bee954b28548946451d14ef13b83ed6aa8b4308f61bf278b7ac13a89785f",
+    "packages/backend-next/src/platform/database/moderation-log.ts": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+    "packages/backend-next/src/platform/database/page-write.ts": "9afc03bc98828e36a98ae41180a1c453adbec224a327b9ee28abc849811518fa",
+    "packages/backend-next/src/platform/database/pages.ts": "7834cc42ed1e20d67a6467a9ea97e14b75b1a9f7a94478de86a2dc4246c521fa",
+    "packages/backend-next/src/platform/database/transaction-runner.ts": "24bb674adcb5c7bdd48e35ba1e412c25be45ef6a40348be2ac19668224a0922d",
+    "packages/backend-next/test/integration/page-write.test.ts": "e46754c8400852d5cf35c7357a3d3cc93e45e5bc5d00b408bf0ec6b47e5203da",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "3d6869c381cd267e4d3a8b1605ae677598defc49b841df75f488b11ca64e157a",
+    "scripts/page-write-contract.test.mjs": "51b7829783a2cd0e8df6f73736bc035bf5692b8b6e0a7c1f2b3d4b7437ceb941"
+  },
+  "runs": [
+    {
+      "name": "sync",
+      "command": "pnpm --filter backend-upstream sync:check",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-sync.log",
+      "logSha256": "1ee9e0445cafd0cedbd7128f57730aac4c83b7b9a8a6fb97320a009f31d5b8cd"
+    },
+    {
+      "name": "build",
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-build.log",
+      "logSha256": "c40afd32d0641ca72b3de59a81f849d5eb1a32ec2dbbc748816ba08d37dea2bb"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-typecheck.log",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm --filter backend-next test test/unit/page test/unit/composition/http-app.test.ts",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-unit.log",
+      "logSha256": "a213e7fd1785afd0db5dba8e96c35e38a4e68e27100695be05cddc63645dadf0",
+      "passed": 44,
+      "files": 6
+    },
+    {
+      "name": "integration",
+      "command": "pnpm --filter backend-next test:integration test/integration/page-write.test.ts test/integration/page-likes.test.ts test/integration/page-read.test.ts",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-integration.log",
+      "logSha256": "6f5455e98fe8f519ec1f1803bd5afb55f36ed7a47e42a00d5c857c207239acf0",
+      "passed": 121,
+      "files": 3
+    },
+    {
+      "name": "space",
+      "command": "pnpm --filter backend-next test:integration test/integration/page-write.test.ts",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-space.log",
+      "logSha256": "6b8f130550517acc26b690055722ea1f26dff652d638b90110162fcf59c85538",
+      "passed": 36,
+      "files": 1,
+      "upstreamCheckout": "/tmp/page write-final-JYxv9O"
+    },
+    {
+      "name": "shipping",
+      "command": "node scripts/check-shipping.mjs --base 69e77a8fa3",
+      "status": "PASS",
+      "log": "docs/superpowers/compatibility/page-write/logs/pr744-shipping.log",
+      "logSha256": "446c11a3f1ba0688f3c075fd549f8934c5f8576d50ddd482b5e4f66ce7114bca"
+    }
+  ]
+}

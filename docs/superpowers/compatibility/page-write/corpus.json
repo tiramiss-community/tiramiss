@@ -1,0 +1,853 @@
+{
+  "page": {
+    "id": "pagea",
+    "userId": "alice",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "title": "Original",
+    "name": "first",
+    "summary": "original summary",
+    "content": [
+      {
+        "type": "note",
+        "note": "notea"
+      },
+      {
+        "type": "section",
+        "children": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "type": "note",
+            "note": "noteb"
+          }
+        ]
+      }
+    ],
+    "variables": [
+      {
+        "id": "existing"
+      }
+    ],
+    "script": "print",
+    "eyeCatchingImageId": "cover",
+    "font": "serif",
+    "alignCenter": true,
+    "hideTitleWhenPinned": true,
+    "visibility": "specified",
+    "visibleUserIds": [
+      "bob"
+    ],
+    "likedCount": 0
+  },
+  "counts": {
+    "notea": 3,
+    "noteb": 1,
+    "notec": 0
+  },
+  "cases": [
+    {
+      "id": "create-nested-counts",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "new",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      }
+    },
+    {
+      "id": "create-owned-eye-image",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "new",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1",
+        "eyeCatchingImageId": "cover",
+        "summary": "new summary",
+        "font": "serif",
+        "alignCenter": true,
+        "hideTitleWhenPinned": true
+      }
+    },
+    {
+      "id": "create-other-owner-name",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "first",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "create-duplicate-name",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "first",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      }
+    },
+    {
+      "id": "create-file-before-name",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "first",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1",
+        "eyeCatchingImageId": "foreigncover"
+      }
+    },
+    {
+      "id": "create-invalid-name",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "bad%name",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      }
+    },
+    {
+      "id": "create-row-failure",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "new",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      },
+      "fail": "pageInsert"
+    },
+    {
+      "id": "create-count-failure",
+      "operation": "create",
+      "input": {
+        "title": "New Page",
+        "name": "new",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "variables": [
+          {
+            "type": "note",
+            "note": "notea"
+          },
+          {
+            "value": {
+              "array": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "script": "<: 1"
+      },
+      "fail": "noteUpdate"
+    },
+    {
+      "id": "update-nested-delta",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ],
+        "summary": null,
+        "eyeCatchingImageId": null,
+        "script": ""
+      }
+    },
+    {
+      "id": "update-omitted-fields",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "name": "first",
+        "title": "Changed"
+      }
+    },
+    {
+      "id": "update-empty-content",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "content": []
+      }
+    },
+    {
+      "id": "update-unknown",
+      "operation": "update",
+      "input": {
+        "pageId": "unknownpage"
+      }
+    },
+    {
+      "id": "update-other-owner",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "update-moderator-is-not-owner",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "moderator"
+    },
+    {
+      "id": "update-duplicate-name",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "name": "taken"
+      }
+    },
+    {
+      "id": "update-file-before-lookup",
+      "operation": "update",
+      "input": {
+        "pageId": "unknownpage",
+        "eyeCatchingImageId": "foreigncover"
+      }
+    },
+    {
+      "id": "update-row-failure",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ]
+      },
+      "fail": "pageUpdate"
+    },
+    {
+      "id": "update-count-failure-after-decrement",
+      "operation": "update",
+      "input": {
+        "pageId": "pagea",
+        "content": [
+          {
+            "type": "section",
+            "children": [
+              {
+                "type": "note",
+                "note": "noteb"
+              },
+              {
+                "type": "section",
+                "children": [
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "notec"
+                  },
+                  {
+                    "type": "note",
+                    "note": "unknownnote"
+                  },
+                  {},
+                  {
+                    "type": "note",
+                    "note": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "unrelated",
+            "children": [
+              {
+                "type": "note",
+                "note": "notea"
+              }
+            ]
+          }
+        ]
+      },
+      "fail": "noteIncrement"
+    },
+    {
+      "id": "delete-unknown",
+      "operation": "delete",
+      "input": {
+        "pageId": "unknownpage"
+      }
+    },
+    {
+      "id": "delete-other-owner",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "bob"
+    },
+    {
+      "id": "delete-owner",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      }
+    },
+    {
+      "id": "delete-moderator-audit",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "moderator"
+    },
+    {
+      "id": "delete-owner-count-failure",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "fail": "noteUpdate"
+    },
+    {
+      "id": "delete-moderator-row-failure",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "moderator",
+      "fail": "pageDelete"
+    },
+    {
+      "id": "delete-moderator-count-failure",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "moderator",
+      "fail": "noteUpdate"
+    },
+    {
+      "id": "delete-moderator-audit-failure",
+      "operation": "delete",
+      "input": {
+        "pageId": "pagea"
+      },
+      "actor": "moderator",
+      "fail": "auditInsert"
+    }
+  ]
+}

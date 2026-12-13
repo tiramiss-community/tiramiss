@@ -1,0 +1,24 @@
+$ vitest run --config vitest.integration.config.ts test/integration/page-write.test.ts
+
+ RUN  v5.0.3 /tmp/page write-final-JYxv9O/packages/backend-next
+
+(node:136) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"2fe94242-d47f-4cb7-a35e-f6bb67169f39","timestamp":"2026-12-12T23:56:59.385Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/create","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"9b779407-af4a-4b49-9ba4-609a545caf7f","timestamp":"2026-12-12T23:56:59.412Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"4fd73a32-2320-4180-ad82-70a13f788c3f","timestamp":"2026-12-12T23:56:59.613Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/update","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"4aac37df-834c-430c-be9c-cef3eec6547f","timestamp":"2026-12-12T23:56:59.640Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"048c8739-d0ed-4e47-9c8b-4765e09febc6","timestamp":"2026-12-12T23:56:59.761Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"41492181-44c0-4f21-837f-0c3e70ec5a24","timestamp":"2026-12-12T23:56:59.784Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"c43d2a04-7f69-48c0-8f00-f17968043c7a","timestamp":"2026-12-12T23:56:59.811Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/delete","error":{"code":"P0001","name":"QueryFailedError"},"errorId":"54818ec8-61f2-4346-9362-e4f94ccd744c","timestamp":"2026-12-12T23:56:59.838Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+{"endpoint":"pages/create","error":{"code":"23505","name":"QueryFailedError"},"errorId":"1976274c-69ba-4270-822b-ac6291d0fd9d","timestamp":"2026-12-12T23:57:00.178Z","level":"error","event":"api.failed","process":"page-write","pid":136}
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  08:56:48
+   Duration  15.35s (tests 62%, transform 28%, import 10%)
+
+  Transform  transforming modules took 4.21s · 28% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
