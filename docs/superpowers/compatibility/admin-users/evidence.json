@@ -1,0 +1,56 @@
+{
+  "issue": 534,
+  "implementationRevision": "7e35c58e58d87ba3dff73445b46d0b0abe5ee032",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamSyncTests": 5,
+  "unitTests": 273,
+  "integrationTests": {
+    "adminUsers": 47,
+    "migrations": 6,
+    "neighborIntegration": 52,
+    "roleHttp": 60
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/admin-users-http.ts": "df3257fcfb127fbc3a7c01c6d9a749b00afb5f0ed8017b9e1e31e9498df4d138",
+    "packages/backend-next/src/composition/http-app.ts": "4d1f2a12ee01640f0760b4db1b6e38ee72e77504e4fb1c8635e08a91914679cd",
+    "packages/backend-next/src/config/load-config.ts": "8be2f7f9c5a9076792b16f43612e48754f12177bb217517dbec226a872e7f04e",
+    "packages/backend-next/src/config/types.ts": "24de2b804fbee341c3fc52a3b6bcda977afbc5ad6536f494ac5fdd389616f09e",
+    "packages/backend-next/src/modules/admin-users/public.ts": "abd956bbed0820208d86a22de6fea87afee7e9ef5c75541e4ebe0e6b7a4dfe9d",
+    "packages/backend-next/src/modules/role/applicable-roles.ts": "e672c35a6017a0522d60140a1872ee1ba681d867ceca94966d8c80ec7f9ab27f",
+    "packages/backend-next/src/platform/database/admin-users.ts": "aba655a084ad178514e21448b6c727ec04f0fc89b18837ca6aead65025c94489",
+    "packages/backend-next/src/platform/database/role-authorization-facts.ts": "734b2f24132f39afdc84f915cd43d8f6c76523da9ce5d79f88ebf7ab1528e5da",
+    "packages/backend-next/src/platform/database/role-show.ts": "c7f5f08624928c11b7dacb48bc7435f29963db31cf36525cf9cf2952a7ae9768",
+    "packages/backend-next/test/fixtures/admin-emojis/access.ts.txt": "4692823e5f9edb979d38e065d0f399af316e712caedce702a38ae5db8fbd8248",
+    "packages/backend-next/test/fixtures/admin-emojis/manifest.json": "19094c9de14860b32f654130a45670c72c59597bf9f98a20ff80271e65a7bd03",
+    "packages/backend-next/test/fixtures/admin-users/find-by-email.ts.txt": "dd6ddc31073b74582d2f8b1321ddec27c60e0f95559cc9f263fc562141e8c02e",
+    "packages/backend-next/test/fixtures/admin-users/get-user-ips.ts.txt": "0c077da46be1a9f81c6c327b079f38fdf507824506c7470d5d6cf3926eedb91e",
+    "packages/backend-next/test/fixtures/admin-users/manifest.json": "04579b2fb4a3ec3f5caa4f08f3904905b62b5c0aaea988206849f383a12be4bc",
+    "packages/backend-next/test/fixtures/admin-users/role-entity.ts.txt": "01258261eea24a23856fb6be98302f089e094b44b6158a10d0518d3aba408dc4",
+    "packages/backend-next/test/fixtures/admin-users/role-service.ts.txt": "59f8b3d4b85007cd5546c07957ba1691f59351ee5e4073f364786af744a7ddda",
+    "packages/backend-next/test/fixtures/admin-users/show-user.ts.txt": "b2cf18bd1deee055b5dcecca16f594a34c2de8fd627ec685dacc4dc573729b6e",
+    "packages/backend-next/test/fixtures/admin-users/show-users.ts.txt": "5a74b65e7b90d2042255f7195f6bbb3f80f3b9f6d2709eb9c59524bff169d144",
+    "packages/backend-next/test/fixtures/moderation-logs/manifest.json": "3eb19426e841d8c349e0b888de656a1ae7837147e9d83555e3168e7a5a5a01ed",
+    "packages/backend-next/test/fixtures/moderation-logs/sqlLikeEscape.ts.txt": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/helpers/admin-users-source.ts": "08942ef3bf5f54bb9163184a592511a04d68e01138cf2dae84a3708b8a320dae",
+    "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
+    "packages/backend-next/test/integration/admin-users.test.ts": "2b68c301cdf381913afbf3406103748c60da7f8378a89a5e759d9900295a2db2",
+    "packages/backend-next/test/integration/migrations.test.ts": "f8efced9f611657153030691735f59c30746ebba40297e5429edc22f0044149f",
+    "packages/backend-next/test/integration/moderation-logs-read.test.ts": "ba976b0065eedefb6771f0c7b9ff50e0c397a26c7551060b78df94c1aacfc722",
+    "packages/backend-next/test/integration/role-http.test.ts": "d0590dd87ce522e204fa455aef6dbd474ba07a3fb7420d9d0b756507d9363c50",
+    "packages/backend-next/test/integration/user-detail.test.ts": "de22c3fcd0aefd939c5cf6031a8ab148cbc0d6ad535280b8528ea2cb333bb66f",
+    "packages/backend-next/test/unit/config.test.ts": "08129401df520579d6e04bb8e0f0db419bcaae8eec539675efcdf413935c782a",
+    "packages/backend-upstream/.managed-files.json": "b69f38a0299d5df46a3631ef00a92ea239b58fbfd40d88cbe500970c1c540bb9",
+    "packages/backend-upstream/exports/entities.ts": "eb99cef556af877460b625d3c1453c34d5f4e7f8249b0a0ca0558c54df31fd73",
+    "packages/backend-upstream/src/models/Signin.ts": "2bbb9cbd8ceb4209a6045a49c0829649ab65f472d5c4ef79b918c95a91e116b4",
+    "packages/backend-upstream/upstream-sync.json": "ca27d1d4d346b21815cdccdac08de55c522010af771b97828fa1d9a37d291040"
+  },
+  "verifiedIds": [
+    "api:admin/accounts/find-by-email",
+    "api:admin/get-user-ips",
+    "api:admin/show-user"
+  ],
+  "partialIds": [
+    "api:admin/show-users"
+  ]
+}

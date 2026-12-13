@@ -37,3 +37,6 @@ node scripts/backend-contract-inventory.mjs --check
 - PASS: PostgreSQL 18 / Redis 8 と通常の listening HTTP で 105 件。内訳は管理ユーザー 47 件、既存の migration/schema 6 件と、共通ユーザー詳細・監査ログの近傍回帰 52 件。
 - PASS: 変更ファイルの lint、SPDX、locale safety。
 - PASS: 実 PostgreSQL / Redis の既存 Role HTTP 60 件。
+- PASS: hashtag catalog・監査ログ取得・Role・対応表の近傍契約 47 件。共有ファイル 13 件を変更前のバイト列へ復元し、実測入力 33 件を実装コミットの SHA-256 と照合した。
+
+実測入力と件数は [evidence.json](evidence.json) に保存した。[predecessor.json](predecessor.json) は既存の実測記録を再検査するときに #534 の差分を巻き戻す。

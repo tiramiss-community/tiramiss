@@ -1,0 +1,223 @@
+{
+  "baseline": "9377caf09d1275c72c78436d8dac3e546a721566",
+  "files": {
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "1ababea893027e3065527a2c34ec672c32316d128430027eed3b9321e5c69d9f",
+      "currentSha256": "311e73372f5e689a2d354749d8cffece581fc05042d4c130372f2a87a3bf4bec",
+      "patches": [
+        {
+          "offset": 53451,
+          "previous": "    {\"id\":\"api:admin/accounts/find-by-email\",\"name\":\"admin/accounts/find-by-email\",\"source\":\"packages/backend/src/server/api/endpoints/admin/accounts/find-by-email.ts\",\"line\":1,\"registryLine\":21,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/accounts/find-by-email\",\"name\":\"admin/accounts/find-by-email\",\"source\":\"packages/backend/src/server/api/endpoints/admin/accounts/find-by-email.ts\",\"line\":1,\"registryLine\":21,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/admin-users/public.ts\",\"packages/backend-next/src/platform/database/admin-users.ts\",\"packages/backend-next/src/composition/admin-users-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/admin-users.test.ts\",\"packages/backend-next/test/helpers/admin-users-source.ts\",\"packages/backend-next/test/fixtures/admin-users/manifest.json\",\"docs/superpowers/compatibility/admin-users/README.md\"],\"note\":\"#534: 管理者と委譲scope、メール完全一致、匿名の UserDetailedNotMe、不一致の USER_NOT_FOUND を固定sourceと実HTTP/PGで比較。\",\"evidenceRevision\":\"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"},\n"
+        },
+        {
+          "offset": 94179,
+          "previous": "    {\"id\":\"api:admin/get-user-ips\",\"name\":\"admin/get-user-ips\",\"source\":\"packages/backend/src/server/api/endpoints/admin/get-user-ips.ts\",\"line\":1,\"registryLine\":62,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/get-user-ips\",\"name\":\"admin/get-user-ips\",\"source\":\"packages/backend/src/server/api/endpoints/admin/get-user-ips.ts\",\"line\":1,\"registryLine\":62,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/admin-users/public.ts\",\"packages/backend-next/src/platform/database/admin-users.ts\",\"packages/backend-next/src/composition/admin-users-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/admin-users.test.ts\",\"packages/backend-next/test/helpers/admin-users-source.ts\",\"packages/backend-next/test/fixtures/admin-users/manifest.json\",\"docs/superpowers/compatibility/admin-users/README.md\"],\"note\":\"#534: 管理者と委譲scope、対象分離、降順30件・保存日時・空配列を固定sourceと実HTTP/PGで比較。\",\"evidenceRevision\":\"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"},\n"
+        },
+        {
+          "offset": 134792,
+          "previous": "    {\"id\":\"api:admin/show-user\",\"name\":\"admin/show-user\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-user.ts\",\"line\":1,\"registryLine\":98,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:admin/show-users\",\"name\":\"admin/show-users\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-users.ts\",\"line\":1,\"registryLine\":99,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/show-user\",\"name\":\"admin/show-user\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-user.ts\",\"line\":1,\"registryLine\":98,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/admin-users/public.ts\",\"packages/backend-next/src/platform/database/admin-users.ts\",\"packages/backend-next/src/composition/admin-users-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/platform/database/role-show.ts\",\"packages/backend-upstream/src/models/Signin.ts\"],\"verification\":[\"packages/backend-next/test/integration/admin-users.test.ts\",\"packages/backend-next/test/helpers/admin-users-source.ts\",\"packages/backend-next/test/fixtures/admin-users/manifest.json\",\"docs/superpowers/compatibility/admin-users/README.md\"],\"note\":\"#534: モデレーター以上と委譲scope、管理者対象制限、プロフィール設定・signin・実効ポリシー・ロール、不存在を固定sourceと実HTTP/PGで比較。\",\"evidenceRevision\":\"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"},\n    {\"id\":\"api:admin/show-users\",\"name\":\"admin/show-users\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-users.ts\",\"line\":1,\"registryLine\":99,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"partial\",\"implementation\":[\"packages/backend-next/src/modules/admin-users/public.ts\",\"packages/backend-next/src/platform/database/admin-users.ts\",\"packages/backend-next/src/composition/admin-users-http.ts\",\"packages/backend-next/src/composition/http-app.ts\",\"packages/backend-next/src/composition/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/admin-users.test.ts\",\"packages/backend-next/test/helpers/admin-users-source.ts\",\"packages/backend-next/test/fixtures/admin-users/manifest.json\",\"docs/superpowers/compatibility/admin-users/README.md\"],\"note\":\"#534: モデレーター以上と委譲scope、状態・由来・検索・ソート・ページングと閲覧者別の共通詳細を固定sourceと実HTTP/PGで比較。本人専用項目は #338。\",\"evidenceRevision\":\"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "636c5d1da0f2dba51d9ec4a873c645370870004b57dc42f2f122e8240ba992d3",
+      "currentSha256": "2de4fff720424909eaa15d0dff4782a52c395eeedad5a25d74faa9439ae46f33",
+      "patches": [
+        {
+          "offset": 58865,
+          "previous": "| admin/accounts/find-by-email | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/accounts/find-by-email.ts#L1)  | — |\n",
+          "insert": "| admin/accounts/find-by-email | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/accounts/find-by-email.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/admin-users/public.ts) / [admin-users.ts](../../../../packages/backend-next/src/platform/database/admin-users.ts) / [admin-users-http.ts](../../../../packages/backend-next/src/composition/admin-users-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [admin-users.test.ts](../../../../packages/backend-next/test/integration/admin-users.test.ts) / [admin-users-source.ts](../../../../packages/backend-next/test/helpers/admin-users-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/admin-users/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/admin-users/README.md) / 証跡参照revision: `7e35c58e58d87ba3dff73445b46d0b0abe5ee032` |\n"
+        },
+        {
+          "offset": 98507,
+          "previous": "| admin/get-user-ips | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/get-user-ips.ts#L1)  | — |\n",
+          "insert": "| admin/get-user-ips | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/get-user-ips.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/admin-users/public.ts) / [admin-users.ts](../../../../packages/backend-next/src/platform/database/admin-users.ts) / [admin-users-http.ts](../../../../packages/backend-next/src/composition/admin-users-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [admin-users.test.ts](../../../../packages/backend-next/test/integration/admin-users.test.ts) / [admin-users-source.ts](../../../../packages/backend-next/test/helpers/admin-users-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/admin-users/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/admin-users/README.md) / 証跡参照revision: `7e35c58e58d87ba3dff73445b46d0b0abe5ee032` |\n"
+        },
+        {
+          "offset": 136072,
+          "previous": "| admin/show-user | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-user.ts#L1)  | — |\n| admin/show-users | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-users.ts#L1)  | — |\n",
+          "insert": "| admin/show-user | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-user.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/admin-users/public.ts) / [admin-users.ts](../../../../packages/backend-next/src/platform/database/admin-users.ts) / [admin-users-http.ts](../../../../packages/backend-next/src/composition/admin-users-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [role-show.ts](../../../../packages/backend-next/src/platform/database/role-show.ts) / [Signin.ts](../../../../packages/backend-upstream/src/models/Signin.ts) / [admin-users.test.ts](../../../../packages/backend-next/test/integration/admin-users.test.ts) / [admin-users-source.ts](../../../../packages/backend-next/test/helpers/admin-users-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/admin-users/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/admin-users/README.md) / 証跡参照revision: `7e35c58e58d87ba3dff73445b46d0b0abe5ee032` |\n| admin/show-users | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-users.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/admin-users/public.ts) / [admin-users.ts](../../../../packages/backend-next/src/platform/database/admin-users.ts) / [admin-users-http.ts](../../../../packages/backend-next/src/composition/admin-users-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [admin-users.test.ts](../../../../packages/backend-next/test/integration/admin-users.test.ts) / [admin-users-source.ts](../../../../packages/backend-next/test/helpers/admin-users-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/admin-users/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/admin-users/README.md) / 証跡参照revision: `7e35c58e58d87ba3dff73445b46d0b0abe5ee032` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "2550072aa97304dcad34316891c4c54b60c93c90b327a3c67acb371745682d0f",
+      "currentSha256": "a5c1f9f3fb6f95875ea03cbf0fb2183f7869205151494d7fd945f0d9f50d02d3",
+      "patches": [
+        {
+          "offset": 211471,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/accounts/find-by-email\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/admin-users/public.ts\",\n        \"packages/backend-next/src/platform/database/admin-users.ts\",\n        \"packages/backend-next/src/composition/admin-users-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-users.test.ts\",\n        \"packages/backend-next/test/helpers/admin-users-source.ts\",\n        \"packages/backend-next/test/fixtures/admin-users/manifest.json\",\n        \"docs/superpowers/compatibility/admin-users/README.md\"\n      ],\n      \"note\": \"#534: 管理者と委譲scope、メール完全一致、匿名の UserDetailedNotMe、不一致の USER_NOT_FOUND を固定sourceと実HTTP/PGで比較。\",\n      \"evidenceRevision\": \"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"\n    },\n    \"api:admin/get-user-ips\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/admin-users/public.ts\",\n        \"packages/backend-next/src/platform/database/admin-users.ts\",\n        \"packages/backend-next/src/composition/admin-users-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-users.test.ts\",\n        \"packages/backend-next/test/helpers/admin-users-source.ts\",\n        \"packages/backend-next/test/fixtures/admin-users/manifest.json\",\n        \"docs/superpowers/compatibility/admin-users/README.md\"\n      ],\n      \"note\": \"#534: 管理者と委譲scope、対象分離、降順30件・保存日時・空配列を固定sourceと実HTTP/PGで比較。\",\n      \"evidenceRevision\": \"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"\n    },\n    \"api:admin/show-user\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/admin-users/public.ts\",\n        \"packages/backend-next/src/platform/database/admin-users.ts\",\n        \"packages/backend-next/src/composition/admin-users-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/platform/database/role-show.ts\",\n        \"packages/backend-upstream/src/models/Signin.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-users.test.ts\",\n        \"packages/backend-next/test/helpers/admin-users-source.ts\",\n        \"packages/backend-next/test/fixtures/admin-users/manifest.json\",\n        \"docs/superpowers/compatibility/admin-users/README.md\"\n      ],\n      \"note\": \"#534: モデレーター以上と委譲scope、管理者対象制限、プロフィール設定・signin・実効ポリシー・ロール、不存在を固定sourceと実HTTP/PGで比較。\",\n      \"evidenceRevision\": \"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"\n    },\n    \"api:admin/show-users\": {\n      \"status\": \"partial\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/admin-users/public.ts\",\n        \"packages/backend-next/src/platform/database/admin-users.ts\",\n        \"packages/backend-next/src/composition/admin-users-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\",\n        \"packages/backend-next/src/composition/user-detail.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/admin-users.test.ts\",\n        \"packages/backend-next/test/helpers/admin-users-source.ts\",\n        \"packages/backend-next/test/fixtures/admin-users/manifest.json\",\n        \"docs/superpowers/compatibility/admin-users/README.md\"\n      ],\n      \"note\": \"#534: モデレーター以上と委譲scope、状態・由来・検索・ソート・ページングと閲覧者別の共通詳細を固定sourceと実HTTP/PGで比較。本人専用項目は #338。\",\n      \"evidenceRevision\": \"7e35c58e58d87ba3dff73445b46d0b0abe5ee032\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "46606de38cf81261a706a191d5e3174161d654de6c33b316a59771bae77aebe4",
+      "currentSha256": "4d1f2a12ee01640f0760b4db1b6e38ee72e77504e4fb1c8635e08a91914679cd",
+      "patches": [
+        {
+          "offset": 3801,
+          "previous": "",
+          "insert": "import { createAdminUsersHttp } from './admin-users-http.js';\n"
+        },
+        {
+          "offset": 6753,
+          "previous": "",
+          "insert": "\tconst adminUsers = createAdminUsersHttp(resources, config);\n"
+        },
+        {
+          "offset": 9707,
+          "previous": "",
+          "insert": "\t\t.route('/', adminUsers.app)\n"
+        },
+        {
+          "offset": 11234,
+          "previous": "",
+          "insert": "\t\tadminUsers.idle,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/load-config.ts": {
+      "previousSha256": "135e8dea764a3865b580aaa2fcdcfa469454750bf88ae35fa40416feb552521c",
+      "currentSha256": "8be2f7f9c5a9076792b16f43612e48754f12177bb217517dbec226a872e7f04e",
+      "patches": [
+        {
+          "offset": 8766,
+          "previous": "",
+          "insert": "\t\tmaxFileSize: optional(source.maxFileSize, value => number(value, 'maxFileSize')),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/config/types.ts": {
+      "previousSha256": "07a93951c4d58394a4d7c7dd9ef8604731fb83038b4eb0ec2452d03f595f63f5",
+      "currentSha256": "24de2b804fbee341c3fc52a3b6bcda977afbc5ad6536f494ac5fdd389616f09e",
+      "patches": [
+        {
+          "offset": 1645,
+          "previous": "",
+          "insert": "\tmaxFileSize?: number;\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/role/applicable-roles.ts": {
+      "previousSha256": "df866421035a4e364d63c0dae30b94d6646c19ccffd736fb816e4715df62b4e4",
+      "currentSha256": "e672c35a6017a0522d60140a1872ee1ba681d867ceca94966d8c80ec7f9ab27f",
+      "patches": [
+        {
+          "offset": 237,
+          "previous": "export function selectAssignedRoles(roles: readonly EvaluationRole[], assignments: readonly RoleAssignment[], userId: string, atMs: number): readonly EvaluationRole[] {\n",
+          "insert": "export function selectAssignedRoles<T extends EvaluationRole>(roles: readonly T[], assignments: readonly RoleAssignment[], userId: string, atMs: number): readonly T[] {\n"
+        },
+        {
+          "offset": 672,
+          "previous": "export function selectApplicableRoles(roles: readonly EvaluationRole[], assignments: readonly RoleAssignment[], user: UserRoleFacts, atMs: number): readonly EvaluationRole[] {\n",
+          "insert": "export function selectApplicableRoles<T extends EvaluationRole>(roles: readonly T[], assignments: readonly RoleAssignment[], user: UserRoleFacts, atMs: number): readonly T[] {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/role-authorization-facts.ts": {
+      "previousSha256": "492e7620d6c59024a79acd451526bcc56046878ba10fcd46e861b21087448fd1",
+      "currentSha256": "734b2f24132f39afdc84f915cd43d8f6c76523da9ce5d79f88ebf7ab1528e5da",
+      "patches": [
+        {
+          "offset": 227,
+          "previous": "import type { RoleAuthorizationFacts } from '../../modules/role/public.js';\n",
+          "insert": "import type { RoleAuthorizationFacts, RoleDefinition } from '../../modules/role/public.js';\n"
+        },
+        {
+          "offset": 616,
+          "previous": "): Promise<RoleAuthorizationFacts> {\n",
+          "insert": "): Promise<RoleAuthorizationFacts & { roles: readonly RoleDefinition[] }> {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/role-show.ts": {
+      "previousSha256": "538e7888c1476f85ddd9ba9f6ac280a41023967c57ed9702f65b586cb6088261",
+      "currentSha256": "c7f5f08624928c11b7dacb48bc7435f29963db31cf36525cf9cf2952a7ae9768",
+      "patches": [
+        {
+          "offset": 469,
+          "previous": "import type { UserRoleFacts } from '../../modules/role/public.js';\n",
+          "insert": "import type { RoleDefinition, UserRoleFacts } from '../../modules/role/public.js';\n"
+        },
+        {
+          "offset": 776,
+          "previous": "\tconst present = (row: RoleRow, assignedCount: number): RoleShowData => ({ role: roleDefinition(row), createdAtMs: createdAtFromId(row.id), assignedCount });\n",
+          "insert": "\tconst present = (role: RoleDefinition, assignedCount: number): RoleShowData => ({ role, createdAtMs: createdAtFromId(role.id), assignedCount });\n"
+        },
+        {
+          "offset": 1280,
+          "previous": "\t\treturn present(row, assignedCount);\n",
+          "insert": "\t\treturn present(roleDefinition(row), assignedCount);\n"
+        },
+        {
+          "offset": 1338,
+          "previous": "\tconst packMany = async (rows: RoleRow[], atMs: number): Promise<RoleShowData[]> => {\n",
+          "insert": "\tconst packDefinitions = async (rows: readonly RoleDefinition[], atMs: number): Promise<RoleShowData[]> => {\n"
+        },
+        {
+          "offset": 2086,
+          "previous": "",
+          "insert": "\t\tpackDefinitions,\n"
+        },
+        {
+          "offset": 2164,
+          "previous": "\t\t\treturn packMany(await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } }), atMs);\n",
+          "insert": "\t\t\tconst rows = await manager.getRepository(MiRole).find({ order: { lastUsedAt: 'DESC' } });\n\t\t\treturn packDefinitions(rows.map(roleDefinition), atMs);\n"
+        },
+        {
+          "offset": 2381,
+          "previous": "\t\t\treturn packMany(await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true }), atMs);\n",
+          "insert": "\t\t\tconst rows = await manager.getRepository(MiRole).findBy({ isPublic: true, isExplorable: true });\n\t\t\treturn packDefinitions(rows.map(roleDefinition), atMs);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/config.test.ts": {
+      "previousSha256": "3a76528854ef326185b6eee0288407f745d21fa795a87346ce4878b79e17347f",
+      "currentSha256": "08129401df520579d6e04bb8e0f0db419bcaae8eec539675efcdf413935c782a",
+      "patches": [
+        {
+          "offset": 4125,
+          "previous": "",
+          "insert": "test('loads the upstream byte limit used for effective file-size policy', async () => {\n\tconst env = { DATABASE_DB: 'test', DATABASE_USER: 'tester' };\n\tconst configured = await loadConfig({ configFile: await config('maxFileSize: 12583936'), env });\n\texpect(configured.maxFileSize).toBe(12583936);\n\tconst defaults = await loadConfig({ configFile: await config('maxFileSize: null'), env });\n\texpect(defaults.maxFileSize).toBeUndefined();\n});\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "6635a1d3932a2c57e6cd610a2a0a8f3592aef05a8e747cfb86b30c8703002355",
+      "currentSha256": "b69f38a0299d5df46a3631ef00a92ea239b58fbfd40d88cbe500970c1c540bb9",
+      "patches": [
+        {
+          "offset": 18360,
+          "previous": "",
+          "insert": "\t\"src/models/Signin.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "db0a596f6cbef67b3a0c89cd2db447763e788afcb531e3c6c81c70a89a7fe988",
+      "currentSha256": "eb99cef556af877460b625d3c1453c34d5f4e7f8249b0a0ca0558c54df31fd73",
+      "patches": [
+        {
+          "offset": 4359,
+          "previous": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval];\n",
+          "insert": "import { MiSignin } from '../src/models/Signin.js';\nexport { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "3985a774bdff37b120a54dfb6504a6ecd63c4cdafca2ad7f6c4864d6e97cbbf4",
+      "currentSha256": "ca27d1d4d346b21815cdccdac08de55c522010af771b97828fa1d9a37d291040",
+      "patches": [
+        {
+          "offset": 2210,
+          "previous": "\t\t\"src/models/ChatApproval.ts\"\n",
+          "insert": "\t\t\"src/models/ChatApproval.ts\",\n\t\t\"src/models/Signin.ts\"\n"
+        }
+      ]
+    }
+  }
+}
