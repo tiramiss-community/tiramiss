@@ -25,7 +25,46 @@ export function populateEmojis(names: readonly string[], host: string | null, ma
 	}));
 }
 
-export function renderNote(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail = true, options: { skipHide?: boolean; withReactionAndUserPairCache?: boolean } = {}): JsonObject {
+export function renderPinnedNotes(
+	batches: readonly { ids: readonly string[]; materials: NoteViewMaterials }[],
+	viewerId: string | null,
+	now: number,
+	oldestRecentId: string,
+) {
+	// The pin query joins each root Note only. Keep the same root hints across
+	// batches so a quote sees its target's hint if that Note is also pinned.
+	const buffered = new Map(batches.flatMap(({ ids, materials }) => ids.flatMap(id => {
+		const pending = materials.buffered.get(id);
+		return pending ? [[id, pending] as const] : [];
+	})));
+	const reactionHints = new Map<string, string>();
+	for (const { ids, materials } of batches) {
+		for (const id of ids) {
+			const note = materials.notes.get(id);
+			if (!note || viewerId === null || id >= oldestRecentId) {
+				continue;
+			}
+			const pending = buffered.get(id);
+			const reactionCount = [...Object.values(note.reactions), ...Object.values(pending?.deltas ?? {})].reduce((sum, count) => sum + count, 0);
+			if (reactionCount === 0) {
+				continue;
+			}
+			const pairs = pending?.pairs ?? [];
+			const reaction = reactionCount <= note.reactionPairs.length + pairs.length
+				? (pairs.find(pair => pair.split('/')[0] === viewerId) ?? note.reactionPairs.find(pair => pair.startsWith(viewerId)))?.split('/')[1]
+				: materials.myReactions.get(id);
+			if (reaction) {
+				reactionHints.set(id, reaction);
+			}
+		}
+	}
+	return batches.flatMap(({ ids, materials }) => {
+		const pinnedMaterials = { ...materials, buffered };
+		return ids.flatMap(id => materials.notes.has(id) ? [{ id, view: renderNote(id, pinnedMaterials, viewerId, now, true, { reactionHints }) }] : []);
+	});
+}
+
+export function renderNote(id: string, materials: NoteViewMaterials, viewerId: string | null, now: number, detail = true, options: { skipHide?: boolean; withReactionAndUserPairCache?: boolean; reactionHints?: ReadonlyMap<string, string> } = {}): JsonObject {
 	const note = materials.notes.get(id);
 	if (!note) {
 		throw new NoteMaterialMissing('NOTE_MISSING');
@@ -38,7 +77,7 @@ export function renderNote(id: string, materials: NoteViewMaterials, viewerId: s
 	const reactions = mergeReactions(note.reactions, buffered?.deltas ?? {});
 	const reactionCount = Object.values(reactions).reduce((a, b) => a + b, 0);
 	const pairs = [...note.reactionPairs, ...(buffered?.pairs ?? [])];
-	const reaction = viewerId && reactionCount > 0
+	const reaction = options.reactionHints ? options.reactionHints.get(id) : viewerId && reactionCount > 0
 		? reactionCount <= pairs.length
 			? pairs.find(pair => pair.startsWith(viewerId))?.split('/')[1]
 			: note.createdAtMs + 2000 > now ? undefined : materials.myReactions.get(id)
@@ -63,7 +102,7 @@ export function renderNote(id: string, materials: NoteViewMaterials, viewerId: s
 		...(note.mentions.length > 0 ? { mentions: [...note.mentions] } : {}),
 		...(note.hasPoll ? { hasPoll: true } : {}), ...(note.uri !== null ? { uri: note.uri } : {}), ...(note.url !== null ? { url: note.url } : {}),
 		...(detail ? { clippedCount: note.clippedCount, ...(reply !== undefined ? { reply } : {}), ...(renote !== undefined ? { renote } : {}),
-			...(reaction ? { myReaction: normalizeReaction(reaction) } : {}) } : {}),
+			...(reaction && reactionCount > 0 ? { myReaction: normalizeReaction(reaction) } : {}) } : {}),
 	};
 	if (detail && note.hasPoll) {
 		const poll = materials.polls.get(id);

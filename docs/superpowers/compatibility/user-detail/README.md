@@ -6,6 +6,12 @@ UserLite を既存の Note 作者読取から組み立て、UserDetailed の Pro
 
 `alsoKnownAs` は保存済み URI を照会し、見つからない個別参照を落とす。空や未設定の配列は `null`、設定された参照が全件見つからない場合は `[]` になる。`movedTo` は既存の actor 取得・登録を利用し、解決失敗は `null` にする。MFA は本家の `user_security_key` Entity を同期し、既存migrationが作成したテーブルのキー有無だけを取得する。
 
+## 照合した境界
+
+- 一括取得では、対象と閲覧者の User、Meta、Role 定義、Role 割り当てを共有する。ピンや Page を持たない 2 人・12 人の実 PG 検証では、これらのテーブルへの SELECT は各 1 回。割り当ての条件には対象と閲覧者の全 ID が入る。
+- ピン留め Note のリアクションは固定本家の `NoteEntityService.packMany` と `populateMyReaction` を実行して比較した。作成 2 秒以内の pin、保存済みリアクション、Redis 内の差分優先、引用先がピンにも入っている場合と入っていない場合を照合した。固定メソッドの切り出し範囲は 28–49、236–274、476–565 行。
+- ユーザー承認により、ピン留め Note は既存の Note API と同じ 64 階層・256 件の上限を適用する。1 件のピン留めとその参照がどちらかを超過すると `NOTE_READ_BUDGET` で詳細取得全体が失敗する。単独では収まる複数のピンは、分割して全件を返す。実 PG の保存済みデータで 64/65 階層と、合計 257 件のピンを検証する。固定本家のピン留めでは、`NoteEntityService.pack` が引用先を再帰的に展開し、新実装と同じ上限判定はない。[固定本家の引用先展開](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/NoteEntityService.ts#L443-L449)
+
 ## 再実行
 
 専用 PostgreSQL / Redis / Meilisearch を起動してからリポジトリルートで実行する。

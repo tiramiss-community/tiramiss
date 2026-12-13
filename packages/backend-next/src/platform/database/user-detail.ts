@@ -5,23 +5,25 @@
 
 import { Any } from 'typeorm';
 import { MiUser, MiUserProfile, MiUserNotePining, MiUserSecurityKey } from 'backend-upstream/entities';
-import { readNotePlan, renderNote } from '../../modules/note/public.js';
+import { readNotePlan, renderPinnedNotes } from '../../modules/note/public.js';
 import { roleAccessFacts } from '../../modules/role/public.js';
+import { AuthenticationFailed } from '../../modules/access/public.js';
 import { userRelationsFromMaterials } from '../../modules/user-relation/public.js';
 import { readNoteAuthors } from './note-authors.js';
 import { createUserRelationStore } from './user-relation.js';
 import { createUserMemoReader } from './user-memo.js';
-import { readRoleAuthorizationFacts } from './role-authorization-facts.js';
+import { readUserRoleMaterials, userRoleFacts } from './user-role-facts.js';
 import { readMeta } from './meta.js';
 import { settleAll } from '../settle-all.js';
 import type { EntityManager } from 'typeorm';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
-import type { NoteFacts, NoteFactsReader } from '../../modules/note/public.js';
+import type { NoteFacts, NoteFactsReader, NoteViewMaterials } from '../../modules/note/public.js';
 import type { DetailedUserMaterials } from '../../modules/user-detail/public.js';
 
 export function createDetailedUserStore(manager: EntityManager, options: {
 	url: string;
 	createdAtFromId(id: string): number;
+	newId(now: number): string;
 	emojis: Pick<ActorEmojiCache, 'remote'>;
 	notes: NoteFactsReader;
 	readPage(pageId: string, viewerId: string | null, now: number): Promise<DetailedUserMaterials['pinnedPage']>;
@@ -34,38 +36,44 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 	const memos = createUserMemoReader(manager);
 	const keys = manager.getRepository(MiUserSecurityKey);
 	const host = new URL(options.url).host;
-	const roleFacts = (id: string) => readRoleAuthorizationFacts(manager, id, options.createdAtFromId);
+
+	async function readPinBatches(ids: string[], viewerId: string | null, now: number): Promise<{ ids: string[]; materials: NoteViewMaterials }[]> {
+		let notes: Map<string, NoteFacts>;
+		try {
+			notes = await readNotePlan(ids, options.notes.readNotes);
+		} catch (error) {
+			// Separate valid roots can exceed the Note graph budget together.
+			// A root that exceeds the budget on its own fails the entire read.
+			if (!(error instanceof Error) || error.message !== 'NOTE_READ_BUDGET' || ids.length === 1) {
+				throw error;
+			}
+			const middle = Math.ceil(ids.length / 2);
+			const first = await readPinBatches(ids.slice(0, middle), viewerId, now);
+			return first.concat(await readPinBatches(ids.slice(middle), viewerId, now));
+		}
+		return [{ ids, materials: await options.notes.readMaterials(notes, viewerId, now) }];
+	}
 
 	async function readPins(ids: string[], viewerId: string | null, now: number): Promise<DetailedUserMaterials['pinnedNotes']> {
 		if (ids.length === 0) {
 			return [];
 		}
-		let notes: Map<string, NoteFacts>;
-		try {
-			notes = await readNotePlan(ids, options.notes.readNotes);
-		} catch (error) {
-			// Several valid roots can exceed the shared Note graph budget together.
-			if (!(error instanceof Error) || error.message !== 'NOTE_READ_BUDGET' || ids.length === 1) {
-				throw error;
-			}
-			const middle = Math.ceil(ids.length / 2);
-			const first = await readPins(ids.slice(0, middle), viewerId, now);
-			return first.concat(await readPins(ids.slice(middle), viewerId, now));
-		}
-		const materials = await options.notes.readMaterials(notes, viewerId, now);
-		return ids.flatMap(id => notes.has(id) ? [{ id, view: renderNote(id, materials, viewerId, now) }] : []);
+		const oldestRecentId = viewerId === null ? '' : options.newId(now - 2000);
+		return renderPinnedNotes(await readPinBatches(ids, viewerId, now), viewerId, now, oldestRecentId);
 	}
 
-	async function read(users: MiUser[], viewerId: string | null, now: number, many: boolean): Promise<DetailedUserMaterials[]> {
+	async function read(users: MiUser[], viewer: MiUser | null, now: number, many: boolean): Promise<DetailedUserMaterials[]> {
 		if (users.length === 0) {
 			return [];
 		}
 		const ids = users.map(user => user.id);
-		const [meta, emojiUrls, related, viewerRole, profileRows, pins] = await settleAll([
+		const viewerId = viewer?.id ?? null;
+		const roleUserIds = [...new Set(viewer ? [...ids, viewer.id] : ids)];
+		const [meta, emojiUrls, related, roleMaterials, profileRows, pins] = await settleAll([
 			readMeta(manager),
 			options.emojis.remote(users, host),
 			viewerId !== null && ids.some(id => id !== viewerId) ? relation.read(viewerId) : null,
-			viewerId === null ? null : roleFacts(viewerId),
+			readUserRoleMaterials(manager, roleUserIds),
 			profiles.find({
 				where: { userId: Any(ids) },
 				select: {
@@ -88,9 +96,17 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 			userPins.push(pin.noteId);
 			pinsByUser.set(pin.userId, userPins);
 		}
-		const viewerIsModerator = viewerRole !== null && roleAccessFacts(viewerRole.user.userId, viewerRole, now).isModerator;
+		const instance = { rootUserId: meta.rootUserId, basePolicies: meta.policies };
+		const roleFacts = (user: MiUser): DetailedUserMaterials['roleFacts'] => ({
+			user: userRoleFacts(user, options.createdAtFromId),
+			instance,
+			roles: roleMaterials.roles,
+			assignments: roleMaterials.assignmentsByUser.get(user.id) ?? [],
+		});
+		const viewerIsModerator = viewer !== null && roleAccessFacts(viewer.id, roleFacts(viewer), now).isModerator;
 		const relations = related === null ? null : userRelationsFromMaterials(ids, related);
-		const lite = await readNoteAuthors(manager, ids, viewerId, meta, options, now, emojiUrls, true, users);
+		const selected = viewer && !ids.includes(viewer.id) ? [...users, viewer] : users;
+		const lite = await readNoteAuthors(manager, ids, viewerId, meta, { ...options, roleMaterials }, now, emojiUrls, true, selected);
 
 		return settleAll(users.map(async user => {
 			const profile = userProfiles.get(user.id);
@@ -99,8 +115,7 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 			}
 			const self = user.id === viewerId;
 			const aliases = user.alsoKnownAs ?? [];
-			const [targetRole, memo, pinnedNotes, pinnedPage, securityKeys, movedTo, resolvedAliases] = await settleAll([
-				self ? viewerRole! : roleFacts(user.id),
+			const [memo, pinnedNotes, pinnedPage, securityKeys, movedTo, resolvedAliases] = await settleAll([
 				memos.read(viewerId, user.id),
 				readPins(pinsByUser.get(user.id) ?? [], viewerId, now),
 				profile.pinnedPageId ? options.readPage(profile.pinnedPageId, viewerId, now) : null,
@@ -120,7 +135,7 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 					chatScope: user.chatScope,
 				},
 				profile: { ...profile },
-				roleFacts: targetRole,
+				roleFacts: roleFacts(user),
 				relation: self ? undefined : relations?.get(user.id),
 				viewerId,
 				viewerIsModerator,
@@ -137,19 +152,30 @@ export function createDetailedUserStore(manager: EntityManager, options: {
 	return {
 		async readOne(id: string, viewerId: string | null, now: number) {
 			const user = await users.findOneByOrFail({ id });
-			const [materials] = await read([user], viewerId, now, false);
+			const viewer = viewerId === id ? user : viewerId === null ? null : await users.findOneBy({ id: viewerId });
+			if (viewerId !== null && viewer === null) {
+				throw new AuthenticationFailed();
+			}
+			const [materials] = await read([user], viewer, now, false);
 			return materials;
 		},
 		async readMany(ids: readonly string[], viewerId: string | null, now: number) {
 			if (ids.length === 0) {
 				return [];
 			}
-			const rows = await users.findBy({ id: Any([...ids]) });
+			const requested = [...new Set(ids)];
+			const userIds = viewerId && !requested.includes(viewerId) ? [...requested, viewerId] : requested;
+			const rows = await users.findBy({ id: Any(userIds) });
 			const byId = new Map(rows.map(user => [user.id, user]));
-			return read([...new Set(ids)].flatMap(id => {
+			const selected = requested.flatMap(id => {
 				const user = byId.get(id);
 				return user ? [user] : [];
-			}), viewerId, now, true);
+			});
+			const viewer = viewerId === null ? null : byId.get(viewerId) ?? null;
+			if (selected.length > 0 && viewerId !== null && viewer === null) {
+				throw new AuthenticationFailed();
+			}
+			return read(selected, viewer, now, true);
 		},
 	};
 }

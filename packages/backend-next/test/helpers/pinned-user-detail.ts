@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import type { MiNote } from 'backend-upstream/entities';
 import { In } from 'typeorm';
 
 // Same complete, byte-verified UserEntityService source used by the feed comparator.
@@ -32,5 +33,20 @@ export function createPinnedUserDetail(bindings: Record<string, unknown>) {
 	return Object.assign(instance, bindings) as {
 		pack(id: string, viewer: { id: string } | null, options: { schema: string }): Promise<Record<string, unknown>>;
 		packMany(ids: string[], viewer: { id: string } | null, options: { schema: string }): Promise<Record<string, unknown>[]>;
+	};
+}
+
+const noteSource = readFileSync(new URL('../fixtures/user-detail/NoteEntityService.packMany.ts.txt', import.meta.url), 'utf8');
+
+export function createPinnedNoteHints(bindings: Record<string, unknown>, now: number) {
+	if (createHash('sha256').update(noteSource).digest('hex') !== '7daadfdde54bb7e2e777a705a72746ab9d47f8a5df05b94a3c311b6eb0570bc6') {
+		throw Error('Fixed NoteEntityService pin methods changed');
+	}
+	const classStart = noteSource.indexOf('\tpublic async populateMyReaction');
+	const code = noteSource.slice(0, classStart) + 'class NoteEntityService {\n' + noteSource.slice(classStart) + '}';
+	const js = ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+	const instance = new Function('In', 'Date', `${js}\nreturn new NoteEntityService();`)(In, { now: () => now });
+	return Object.assign(instance, bindings) as {
+		packMany(notes: MiNote[], viewer: { id: string }, options: { detail: boolean }): Promise<unknown[]>;
 	};
 }

@@ -4,7 +4,7 @@
  */
 import { MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
-import type { RoleAuthorizationFacts, RoleDefinition } from '../../modules/role/public.js';
+import type { RoleAuthorizationFacts } from '../../modules/role/public.js';
 import { AuthenticationFailed } from '../../modules/access/public.js';
 import { roleDefinition } from './role-mapping.js';
 import { readMeta } from './meta.js';
@@ -13,7 +13,7 @@ export async function readRoleAuthorizationFacts(
 	manager: EntityManager,
 	actorId: string,
 	createdAtFromId: (id: string) => number,
-): Promise<RoleAuthorizationFacts & { roles: readonly RoleDefinition[] }> {
+): Promise<RoleAuthorizationFacts> {
 	const user = await manager.getRepository(MiUser).findOneBy({ id: actorId });
 	if (user === null) {
 		// トークンの照合後にユーザーが消えた場合は、照合の失敗と同じ扱いにする。

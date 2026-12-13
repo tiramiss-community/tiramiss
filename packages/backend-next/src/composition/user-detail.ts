@@ -38,6 +38,7 @@ export function createUserDetailReader(resources: RuntimeResources, config: Runt
 	const store = createDetailedUserStore(manager, {
 		url: config.url,
 		createdAtFromId: ids.createdAtFromId,
+		newId: ids.newId,
 		emojis: resources.actorEmojis,
 		notes: createNoteReader(manager, resources.reactionsRedis, media, resources.actorEmojis),
 		fetchPerson,

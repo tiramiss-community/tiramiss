@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import {
-	MiAvatarDecoration, MiBlocking, MiEmoji, MiFollowing, MiFollowRequest, MiInstance, MiMeta, MiMuting, MiNote,
+	MiAvatarDecoration, MiBlocking, MiEmoji, MiFollowing, MiFollowRequest, MiInstance, MiMeta, MiMuting, MiNote, MiNoteReaction,
 	MiPage, MiPageLike, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile, MiUserSecurityKey,
 } from 'backend-upstream/entities';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
@@ -17,7 +17,7 @@ import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { plainActor, startRemotePeer } from '../helpers/remote-peer.js';
 import { createTestDatabase } from '../helpers/database.js';
-import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
+import { createPinnedUserDetail, createPinnedNoteHints } from '../helpers/pinned-user-detail.js';
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let resources: Awaited<ReturnType<typeof connectResources>>;
@@ -203,4 +203,164 @@ test('movedTo acquires a new remote actor, aliases only read persisted users, an
 	expect(await users.existsBy({ uri: neverFetch })).toBe(false);
 	await users.update(remote, { movedToUri: `${peer.origin}/users/missing`, alsoKnownAs: [] });
 	await expect(reader.readOne(remote, null, now)).resolves.toMatchObject({ movedTo: null, alsoKnownAs: null });
+});
+
+test('detail batch shares User, Meta, Role definitions and the viewer plus target assignment query', async () => {
+	const db = resources.dataSource;
+	const targets = Array.from({ length: 12 }, (_, index) => ({ id: id(100 + index), username: `batch-${index}`, usernameLower: `batch-${index}` }));
+	await db.getRepository(MiUser).insert(targets);
+	await db.getRepository(MiUserProfile).insert(targets.map(user => ({ userId: user.id })));
+	await db.getRepository(MiRoleAssignment).insert([
+		{ id: id(114), roleId: publicRole, userId: targets[0].id },
+		{ id: id(115), roleId: publicRole, userId: targets.at(-1)!.id },
+	]);
+	const queries = vi.spyOn(db.logger, 'logQuery');
+	try {
+		for (const page of [targets.slice(0, 2), targets]) {
+			queries.mockClear();
+			const ids = page.map(user => user.id);
+			const views = await reader.readMany(ids, moderator, now);
+			expect(views.map(view => view.id)).toEqual(ids);
+			expect(views.map(view => view.roles.map(role => role.id))).toEqual(ids.map(id => id === targets[0].id || id === targets.at(-1)!.id ? [publicRole] : []));
+			for (const table of ['user', 'meta', 'role', 'role_assignment']) {
+				const reads = queries.mock.calls.filter(([sql]) => sql.includes(`FROM "${table}"`));
+				expect(reads, table).toHaveLength(1);
+				if (table === 'role_assignment') {
+					expect(reads[0][1]).toEqual([[...ids, moderator]]);
+				}
+			}
+		}
+	} finally {
+		queries.mockRestore();
+	}
+});
+
+test('fixed Note packMany hints govern reactions of pinned roots and nested quotes', async () => {
+	const db = resources.dataSource;
+	const owner = id(120);
+	const recent = codec.newId(now - 500);
+	const [old, quote, nested, recorded] = [121, 122, 123, 124].map(index => codec.newId(now - 10000 + index));
+	const noteRepo = db.getRepository(MiNote);
+	const reactionRepo = db.getRepository(MiNoteReaction);
+	const pins = db.getRepository(MiUserNotePining);
+	await db.getRepository(MiUser).insert({ id: owner, username: 'reaction-pins', usernameLower: 'reaction-pins' });
+	await db.getRepository(MiUserProfile).insert({ userId: owner });
+	await db.getRepository(MiMeta).update({ id: 'singleton' }, { enableReactionsBuffering: true });
+	const note = { userId: owner, visibility: 'public' as const, reactions: { '👍': 1 }, reactionAndUserPairCache: [`${follower}/👍`] };
+	await noteRepo.insert([
+		{ ...note, id: nested, text: 'quote target' },
+		{ ...note, id: recent, text: 'recent' },
+		{ ...note, id: old, text: 'old' },
+		{ ...note, id: recorded, text: 'database', reactionAndUserPairCache: [] },
+		{ id: quote, text: 'quote', userId: owner, renoteId: nested, renoteUserId: owner, visibility: 'public' },
+	]);
+	await reactionRepo.insert({ id: id(125), userId: follower, noteId: recorded, reaction: '👍' });
+	const sortedRoots = [quote, recorded, old, recent];
+	await pins.insert(sortedRoots.map((noteId, index) => ({ id: id(132 - index), userId: owner, noteId })));
+	const pending = new Map<string, { pairs: string[][]; deltas: Record<string, number> }>([
+		[old, { pairs: [[follower, '❤']], deltas: { '❤': 1, '👍': -1 } }],
+		[nested, { pairs: [[follower, '😆']], deltas: { '😆': 1, '👍': -1 } }],
+	]);
+	for (const [noteId, { pairs, deltas }] of pending) {
+		await resources.reactionsRedis.hset(`reactionsBufferDeltas:${noteId}`, deltas);
+		await resources.reactionsRedis.zadd(`reactionsBufferPairs:${noteId}`, 1, pairs[0].join('/'));
+	}
+	type Hints = { myReactions: Map<string, string>; bufferedReactions: typeof pending };
+	const mergeReactions = (stored: MiNote['reactions'], deltas: Record<string, number>) => {
+		const merged = { ...stored };
+		for (const [reaction, delta] of Object.entries(deltas)) {
+			merged[reaction] = (merged[reaction] ?? 0) + delta;
+		}
+		return merged;
+	};
+	const upstream = createPinnedNoteHints({
+		meta: { enableReactionsBuffering: true },
+		idService: { gen: codec.newId },
+		reactionsBufferingService: { getMany: async (ids: string[]) => new Map(ids.flatMap(id => pending.has(id) ? [[id, pending.get(id)!]] : [])), mergeReactions },
+		customEmojiService: { prefetchEmojis: async () => {} },
+		userEntityService: { packMany: async () => [] },
+		aggregateNoteEmojis: () => [],
+		noteReactionsRepository: reactionRepo,
+		async pack(this: { populateMyReaction(note: MiNote, viewerId: string, hints: Hints): Promise<string | undefined> },
+			note: MiNote, viewer: { id: string }, options: { _hint_: Hints }): Promise<unknown> {
+			const hints = options._hint_;
+			const reactions = mergeReactions(note.reactions, hints.bufferedReactions.get(note.id)?.deltas ?? {});
+			const reactionCount = Object.values(reactions).reduce((sum, count) => sum + count, 0);
+			return {
+				id: note.id, reactionCount,
+				myReaction: await this.populateMyReaction(note, viewer.id, hints),
+				renote: note.renoteId ? await upstreamPack(await noteRepo.findOneByOrFail({ id: note.renoteId }), viewer, options) : undefined,
+			};
+		},
+		reactionService: { convertLegacyReaction: (value: string) => value },
+	}, now);
+	const upstreamPack = (upstream as unknown as { pack: (note: MiNote, viewer: { id: string }, options: { _hint_: Hints }) => Promise<unknown> }).pack.bind(upstream);
+	type ReactionView = { id: string; reactionCount: number; myReaction?: string; renote?: ReactionView };
+	const project = (note: ReactionView): ReactionView => ({
+		id: note.id, reactionCount: note.reactionCount, myReaction: note.myReaction, renote: note.renote ? project(note.renote) : undefined,
+	});
+	try {
+		for (const roots of [sortedRoots, [nested, ...sortedRoots]]) {
+			const rows = await Promise.all(roots.map(id => noteRepo.findOneByOrFail({ id })));
+			const source = await upstream.packMany(rows, { id: follower }, { detail: true });
+			const actual = await reader.readOne(owner, follower, now);
+			expect(actual.pinnedNotes.map(row => project(row as ReactionView))).toEqual(source);
+			if (roots === sortedRoots) {
+				expect(actual.pinnedNotes[0].renote).toMatchObject({ id: nested, reactionCount: 1 });
+				expect(actual.pinnedNotes[0].renote).not.toHaveProperty('myReaction');
+				expect(actual.pinnedNotes[3]).not.toHaveProperty('myReaction');
+				await pins.insert({ id: id(133), userId: owner, noteId: nested });
+			}
+		}
+	} finally {
+		await db.getRepository(MiMeta).update({ id: 'singleton' }, { enableReactionsBuffering: false });
+	}
+});
+
+test('a persisted 64-deep pin works and a 65-deep pin fails the whole detail read', async () => {
+	const db = resources.dataSource;
+	const owner = id(140);
+	const chain = Array.from({ length: 65 }, (_, index) => codec.newId(now - 20000 + index));
+	await db.getRepository(MiUser).insert({ id: owner, username: 'deep-pins', usernameLower: 'deep-pins' });
+	await db.getRepository(MiUserProfile).insert({ userId: owner });
+	await db.getRepository(MiNote).insert(chain.map((id, index) => ({
+		id,
+		userId: owner,
+		visibility: 'public',
+		text: `note ${index}`,
+		...(index > 0 ? { renoteId: chain[index - 1], renoteUserId: owner } : {}),
+	})));
+	const pins = db.getRepository(MiUserNotePining);
+	const pinId = id(141);
+	await pins.insert({ id: pinId, userId: owner, noteId: chain[63] });
+	const atLimit = await reader.readOne(owner, follower, now);
+	const visibleIds: string[] = [];
+	for (let note = atLimit.pinnedNotes[0]; note; note = note.renote as typeof note) {
+		visibleIds.push(String(note.id));
+	}
+	expect(visibleIds).toEqual(chain.slice(0, 64).reverse());
+	await pins.update(pinId, { noteId: chain[64] });
+	await expect(reader.readOne(owner, follower, now)).rejects.toThrow('NOTE_READ_BUDGET');
+	await expect(reader.readMany([local, owner], follower, now)).rejects.toThrow('NOTE_READ_BUDGET');
+});
+
+test('separately valid roots still pack when their combined graph exceeds the Note limit', async () => {
+	const db = resources.dataSource;
+	const owner = id(142);
+	const notes = Array.from({ length: 257 }, (_, index) => ({
+		id: codec.newId(now - 30000 + index), userId: owner, text: `pin ${index}`, visibility: 'public' as const,
+	}));
+	await db.getRepository(MiUser).insert({ id: owner, username: 'many-pins', usernameLower: 'many-pins' });
+	await db.getRepository(MiUserProfile).insert({ userId: owner });
+	await db.getRepository(MiNote).insert(notes);
+	await db.getRepository(MiNote).update(notes[0].id, { reactions: { '👍': 1 }, reactionAndUserPairCache: [`${follower}/👍`] });
+	await db.getRepository(MiNote).update(notes[255].id, { renoteId: notes[0].id, renoteUserId: owner });
+	const pins = db.getRepository(MiUserNotePining);
+	const rows = notes.map((note, index) => ({ id: id(150 + index), userId: owner, noteId: note.id }));
+	await pins.insert(rows.slice(0, 256));
+	await expect(reader.readOne(owner, follower, now)).resolves.toMatchObject({ pinnedNoteIds: rows.slice(0, 256).reverse().map(pin => pin.noteId) });
+	await pins.insert(rows[256]);
+	const result = await reader.readOne(owner, follower, now);
+	expect(result.pinnedNoteIds).toEqual(rows.reverse().map(pin => pin.noteId));
+	expect(result.pinnedNotes.find(note => note.id === notes[255].id)?.renote).toMatchObject({ id: notes[0].id, myReaction: '👍' });
 });
