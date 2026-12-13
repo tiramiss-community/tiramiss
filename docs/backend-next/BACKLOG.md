@@ -82,6 +82,8 @@ flowchart LR
 
 図は主要経路の抜粋。2026-11-14 snapshotの全749葉依存はJSONと各作業Issueに残す。GitHub Relationships用の544辺は当時の推移縮約であり、要件削除ではない。現在の#361補正は冒頭と`currentCorrections`を参照し、公開済みRelationshipsへの反映とは区別する。親子関係は所属を示す。最終 #139 は元の契約から対象版の全機能・配布物と #135 の未対応なし判定を要するため、GitHubの依存登録50件上限に合わせて既存領域親をgateとする例外がある。通常の作業を親全体待ちに戻す規則ではない。当時の統合グラフの機械検査は360 node・循環0であり、実機能の同等性を証明しない。
 
+**#187 の channel TL・ユーザー featured #506** は二つの公開 API を通常 HTTP に接続した。channel 投稿と Renote から読取りへの反映、候補の選択と不可視の扱いを固定本家と比較した。[比較と実測](../superpowers/compatibility/channel-note-views/README.md)
+
 **#187 の Clip 閲覧 #501** は公開・所有条件、favorite、カーソル、所属 Note の可視性と検索を通常 HTTP の5入口へ接続した。固定本家との比較には、凍結作者と非公開化後の favorite の扱いを含む。[比較と実測](../superpowers/compatibility/clip-read/README.md)
 
 ## 同一PRで届ける12組
