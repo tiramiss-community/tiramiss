@@ -7,7 +7,7 @@ import { MiClip, MiClipFavorite, MiClipNote, MiFollowing, MiNote } from 'backend
 import { Brackets, In } from 'typeorm';
 import { prepareJoinedNotePage } from './joined-note-page.js';
 import { applyBaseNoteFilters } from './note-query-filters.js';
-import type { ClipReadPorts } from '../../modules/clip/read.js';
+import type { MiClipReadPorts } from '../../modules/clip/read.js';
 import type { PaginationPlan } from '../../modules/shared/pagination.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
@@ -28,7 +28,7 @@ function applyPage<T extends ObjectLiteral>(query: SelectQueryBuilder<T>, page: 
 export function createClipReadStore(manager: EntityManager, redis: Redis, options: NoteMediaOptions,
 	settings: () => Promise<{ ugcVisibilityForVisitor: 'none' | 'local' | 'all'; blockedHosts: readonly string[] }>,
 	actorEmojis: Pick<ActorEmojiCache, 'remote'>,
-): Pick<ClipReadPorts, 'findPage' | 'findFavorites' | 'noteExists' | 'findPublicClipsForNote' | 'readClipNotes'> {
+): Pick<MiClipReadPorts, 'findPage' | 'findFavorites' | 'noteExists' | 'findPublicClipsForNote' | 'readClipNotes'> {
 	const clips = manager.getRepository(MiClip);
 	const favorites = manager.getRepository(MiClipFavorite);
 	const memberships = manager.getRepository(MiClipNote);

@@ -12,22 +12,22 @@ import type { NoteFacts, NoteFactsReader } from '../note/public.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 import type { ClipPorts, ClipRow, ClipMaterial } from './public.js';
 
-interface ClipPage extends PaginationInput {
+interface MiClipPage extends PaginationInput {
 	limit: number;
 }
 
-interface ClipNotePage extends ClipPage {
+interface MiClipNotePage extends MiClipPage {
 	clipId: string;
 	search?: string | null;
 }
 
-export interface ClipReadPorts extends Pick<ClipPorts, 'find' | 'readActor' | 'createdAtFromId' | 'now'> {
+export interface MiClipReadPorts extends Pick<ClipPorts, 'find' | 'readActor' | 'createdAtFromId' | 'now'> {
 	findPage(userId: string, publicOnly: boolean, limit: number, page: PaginationPlan): Promise<ClipRow[]>;
 	findFavorites(userId: string): Promise<ClipRow[]>;
 	noteExists(id: string): Promise<boolean>;
 	findPublicClipsForNote(noteId: string): Promise<ClipRow[]>;
 	loadMany(rows: readonly ClipRow[], viewerId: string | null): Promise<ReadonlyMap<string, ClipMaterial>>;
-	readClipNotes(input: ClipNotePage, page: PaginationPlan, viewerId: string | null): Promise<{
+	readClipNotes(input: MiClipNotePage, page: PaginationPlan, viewerId: string | null): Promise<{
 		rows: { note: NoteFacts; hasJoinedReply: boolean; joinedRenote: NoteFacts | null }[];
 		reader: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
 	}>;
@@ -38,17 +38,17 @@ const pagination = {
 	limit: { type: 'integer', minimum: 1, maximum: 100, default: 10 },
 	sinceId: identifier, untilId: identifier, sinceDate: { type: 'integer' }, untilDate: { type: 'integer' },
 };
-const ownInput = compileInput<ClipPage>({ type: 'object', properties: pagination });
+const ownInput = compileInput<MiClipPage>({ type: 'object', properties: pagination });
 const favoritesInput = compileInput({ type: 'object', properties: {} });
-const userInput = compileInput<ClipPage & { userId: string }>({ type: 'object', properties: { ...pagination, userId: identifier }, required: ['userId'] });
+const userInput = compileInput<MiClipPage & { userId: string }>({ type: 'object', properties: { ...pagination, userId: identifier }, required: ['userId'] });
 const noteInput = compileInput<{ noteId: string }>({ type: 'object', properties: { noteId: identifier }, required: ['noteId'] });
-const clipNotesInput = compileInput<ClipNotePage>({
+const clipNotesInput = compileInput<MiClipNotePage>({
 	type: 'object',
 	properties: { ...pagination, clipId: identifier, search: { type: 'string', minLength: 1, maxLength: 100, nullable: true } },
 	required: ['clipId'],
 });
 
-export function createClipRead(ports: ClipReadPorts, idFromDate: (date: number) => string) {
+export function createClipRead(ports: MiClipReadPorts, idFromDate: (date: number) => string) {
 	async function authorize(access: AccessRequest) {
 		const actor = requireCredential(access.credential);
 		access.authorize(await ports.readActor(actor.userId));

@@ -35,3 +35,5 @@ docker compose -p tira-760-501 -f packages/backend-next/compose.test.yml down
 ```
 
 `predecessor.json` は既存変更ファイルの完全一致する差分を記録し、過去の契約比較へその時点のファイルを渡す。固定本家 fixture は空行も含めて source ファイルのバイト列を保持する。
+
+PR #761 のレビュー追補で、Clip 閲覧の3型を `MiClipPage`、`MiClipNotePage`、`MiClipReadPorts` に改名した。変更した2モジュールで TypeScript が生成する JavaScript は改名前とバイト単位で一致した。型検査、近傍単体102件、契約23件、台帳検査を再実行し、すべて PASS。HTTP/PG の件数は実装時の記録。
