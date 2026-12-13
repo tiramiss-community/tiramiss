@@ -2862,6 +2862,42 @@
       "note": "#305: ID/日時優先順位・昇降順・exclusive境界・limit、notes固有条件、guest UGCと認証時もguest packingを通常HTTPへ接続。joined snapshot・参照作者のID補完/fallbackは4barrierで確認。親#185と投稿partialは未完了。",
       "evidenceRevision": "435f3741d57b9bb91a1958dcf4c0014df780bee5"
     },
+    "api:notes/global-timeline": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/public-timelines-http.ts",
+        "packages/backend-next/src/http/public-timelines-api.ts",
+        "packages/backend-next/src/modules/note/public-timelines.ts",
+        "packages/backend-next/src/platform/database/public-timelines.ts",
+        "packages/backend-next/src/platform/timeline-list-reader.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/public-timelines.test.ts",
+        "packages/backend-next/test/helpers/public-timelines-source.ts",
+        "packages/backend-next/test/fixtures/public-timelines/manifest.json"
+      ],
+      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9",
+      "note": "#483: candidate ID/order and endpoint exceptions match fixed QueryService through normal HTTP and PostgreSQL. GTL remains DB-only. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
+    },
+    "api:notes/local-timeline": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/public-timelines-http.ts",
+        "packages/backend-next/src/http/public-timelines-api.ts",
+        "packages/backend-next/src/modules/note/public-timelines.ts",
+        "packages/backend-next/src/platform/database/public-timelines.ts",
+        "packages/backend-next/src/platform/timeline-list-reader.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/public-timelines.test.ts",
+        "packages/backend-next/test/helpers/public-timelines-source.ts",
+        "packages/backend-next/test/fixtures/public-timelines/manifest.json"
+      ],
+      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9",
+      "note": "#483: normal HTTP compares fixed local endpoint selection across fanout, disabled fanout and conditional fallback on real PG/Redis. Redis command failures produce HTTP 500. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
+    },
     "api:notes/polls/recommendation": {
       "status": "verified",
       "implementation": [
@@ -3105,7 +3141,12 @@
         "packages/backend-next/src/modules/note/antenna-plan.ts",
         "packages/backend-next/src/platform/database/note-antennas.ts",
         "packages/backend-next/src/platform/note-antennas.ts",
-        "packages/backend-next/src/composition/posting-antennas.ts"
+        "packages/backend-next/src/composition/posting-antennas.ts",
+        "packages/backend-next/src/composition/public-timelines-http.ts",
+        "packages/backend-next/src/http/public-timelines-api.ts",
+        "packages/backend-next/src/modules/note/public-timelines.ts",
+        "packages/backend-next/src/platform/database/public-timelines.ts",
+        "packages/backend-next/src/platform/timeline-list-reader.ts"
       ],
       "verification": [
         "packages/backend-next/test/unit/note/timeline-plan.test.ts",
@@ -3133,9 +3174,13 @@
         "packages/backend-next/test/processes/note-antennas.test.ts",
         "docs/superpowers/compatibility/note/antenna/reference-antenna.mjs",
         "docs/superpowers/compatibility/note/antenna/source-observations.json",
-        "docs/superpowers/compatibility/note/antenna/README.md"
+        "docs/superpowers/compatibility/note/antenna/README.md",
+        "packages/backend-next/test/integration/public-timelines.test.ts",
+        "packages/backend-next/test/helpers/public-timelines-source.ts",
+        "packages/backend-next/test/fixtures/public-timelines/manifest.json"
       ],
-      "note": "home/local/user/list/channelのRedis書込と休眠判定、Role TL、Renote featured、note hashtagに、antennaの照合/active一覧/internal受信/TL/raw publicationを接続。閲覧API #185、検索/hashtag API #186、featured取得 #185・reaction側 #184、Role/antenna WS #189、再構築 #132/#133 は未完了。"
+      "note": "home/local/user/list/channelのRedis書込と休眠判定、Role TL、Renote featured、note hashtagに、antennaの照合/active一覧/internal受信/TL/raw publicationを接続。閲覧API #185、検索/hashtag API #186、featured取得 #185・reaction側 #184、Role/antenna WS #189、再構築 #132/#133 は未完了。 #483でLTL/GTLのHTTP候補取得・PG/Redis比較を追加。他閲覧入口は#185の残りに従う。",
+      "evidenceRevision": "e8e5fc6919b8ee19e7fabe592786b12fd9f68af9"
     },
     "processor:UserWebhookDeliver": {
       "status": "partial",

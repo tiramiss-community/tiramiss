@@ -19,6 +19,10 @@
 
 比較は実ファイル・cache/range/条件付き取得・不正/欠落pathとfake Viteによるもので、本家full server、HTML、共通header、WebSocket proxy、HTTPS fake、製品配布・切替を証明しない。固定本家assetの35件を新packageへ複製し、SPDX必須コメントだけの差をmanifestへ明示する。親 #196/#114、既存の正式な対応順・保留と他領域は維持する。
 
+## #483 LTL・GTL の公開 HTTP
+
+LTL の fanout・DB fallback と GTL の DB 選択、閲覧者と関連 Note の filter を通常 HTTP へ接続した。[固定メソッドと実 HTTP／PG／Redis の候補・順序・失敗比較](../public-timelines/README.md)。#185 の公開タイムライン HTTP の成果として記録し、他の閲覧 API・WS と active-users chart #200 は既存の担当で追跡する。
+
 ## #477 Drive chart の保存済み履歴公開（2026-12-04）
 
 実装 `4566812367a1fadf155a24013d43cf75926f59b4` の通常 GET/POST と inherited hour/day 表を、Drive/per-user-drive の4契約・2監査行の `partial` とする。[固定本家192件・実listening HTTP/PG・入力と限界](../drive-charts/README.md)を根拠に、空期間の累積値と利用者分離、既存行・migration履歴の不変を確認した。
