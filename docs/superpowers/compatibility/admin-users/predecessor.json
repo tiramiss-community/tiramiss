@@ -229,6 +229,22 @@
           "insert": "\t\t'/api/admin/accounts/find-by-email', '/api/admin/get-user-ips', '/api/admin/show-user', '/api/admin/show-users',\n"
         }
       ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "7b39a2953f9b6037e9f481a77b52588b2f462ffe48f9c15ce14ae4af0efcc318",
+      "currentSha256": "1f58075e67b3478af36fe263cc108e4dd940a892cf0bbf47bf8f4e28b319db1c",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';\n",
+          "insert": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 11787,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(70);\n",
+          "insert": "\tconst signin = source.getMetadata(MiSignin);\n\texpect(signin.tableName).toBe('signin');\n\texpect(signin.indices.some(index => index.columns.map(column => column.propertyName).join(',') === 'userId')).toBe(true);\n\texpect(signin.columns.find(column => column.propertyName === 'headers')?.type).toBe('jsonb');\n\texpect(signin.relations.map(relation => [\n\t\trelation.propertyName, relation.inverseEntityMetadata.tableName, relation.onDelete,\n\t])).toEqual([['user', 'user', 'CASCADE']]);\n\texpect(source.entityMetadatas).toHaveLength(71);\n"
+        }
+      ]
     }
   }
 }
