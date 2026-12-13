@@ -7322,6 +7322,24 @@
       "evidenceRevision": "ae37f95aa52d978d47b665433d06c66018a34825",
       "note": "#295: fixed literal Role list/show/packer and UserDetailed role projection compare against migrated PostgreSQL and listening HTTP; public/private/unknown/explorable, native/scoped authorization, input shape, policy defaults/unknown keys, expiry equality/counts and stable user display ordering covered. Existing pure roleResponse is shared; UserDetailed8-field materials and DB reader are provided, full UserDetailed #297 and roles/notes/member lists remain separate. Source9, near-unit148, real integration17, existing acceptance65 pass; full upstream application/authentication is not measured. Shared proof followup does not rewrite historical receipts."
     },
+    "api:roles/notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note/list-role-timelines.ts",
+        "packages/backend-next/src/platform/database/list-role-timeline-store.ts",
+        "packages/backend-next/src/http/list-role-timelines-api.ts",
+        "packages/backend-next/src/composition/list-role-timelines-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/list-role-timelines.test.ts",
+        "packages/backend-next/test/helpers/list-role-timelines-source.ts",
+        "packages/backend-next/test/fixtures/list-role-timelines/manifest.json",
+        "docs/superpowers/compatibility/list-role-timelines/README.md"
+      ],
+      "evidenceRevision": "f9892e29b652af81b87f500d89ad7f4878548c7e",
+      "note": "#492: 公開・探索条件、Redis 制限後の PG filter、欠落・非公開 Note と降順応答を固定本家と実依存付き HTTP で比較。"
+    },
     "api:roles/show": {
       "status": "verified",
       "implementation": [
@@ -8817,6 +8835,24 @@
       ],
       "evidenceRevision": "83103610156681772bca6e40dfe0a0f4514a12f5",
       "note": "#481: favorite/thread muteの更新・保存後読取り材料・通知consumer反映・作者実績を実装/比較済み。#488 unrenote/#489 poll recommendationの既存成果も維持。reaction/投票更新・buffer・AP/通知等の親#184残範囲、favorite一覧#487は未完了。"
+    },
+    "api:notes/user-list-timeline": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/note/list-role-timelines.ts",
+        "packages/backend-next/src/platform/database/list-role-timeline-store.ts",
+        "packages/backend-next/src/http/list-role-timelines-api.ts",
+        "packages/backend-next/src/composition/list-role-timelines-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/list-role-timelines.test.ts",
+        "packages/backend-next/test/helpers/list-role-timelines-source.ts",
+        "packages/backend-next/test/fixtures/list-role-timelines/manifest.json",
+        "docs/superpowers/compatibility/list-role-timelines/README.md"
+      ],
+      "evidenceRevision": "f9892e29b652af81b87f500d89ad7f4878548c7e",
+      "note": "#492: 所有者・メンバーの返信設定・可視性・fanout/DB fallback・カーソル・候補補充を固定本家と実依存付き HTTP で比較。active-users read は #200。"
     },
     "api:notes/unrenote": {
       "status": "verified",

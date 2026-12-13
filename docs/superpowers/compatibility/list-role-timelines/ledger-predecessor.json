@@ -1,0 +1,96 @@
+{
+  "baseline": "f9892e29b652af81b87f500d89ad7f4878548c7e",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "64c6183f315267750cd8210b50a903413c2afe95a4ff6a761dfe952132920bfe",
+      "currentSha256": "ec5d72e5805f5b8b64b41d63574bf47436d60a6bf32bf4d9092fedc6fd5eec5e",
+      "patches": [
+        {
+          "offset": 9422,
+          "previous": "",
+          "insert": "\n**#185 のリスト・Role TL #492** は所有者のリストと公開・探索可能な Role のタイムラインを通常 HTTP に接続した。DB 経路・既存 Redis 候補・投稿時 trim とカーソルを比較した。[比較と実測](../superpowers/compatibility/list-role-timelines/README.md)\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "8ef1e9fc9b0340696ceec125241ec5493c74b3453775bc3096f99df4ee11b0a0",
+      "currentSha256": "d8be3d2b14dfb1be3f41f802d435d888c9d665b5ffe87e1c869c77b9f98582e6",
+      "patches": [
+        {
+          "offset": 1130893,
+          "previous": "",
+          "insert": "      \"date\": \"2026-12-14\",\n      \"kind\": \"implementation-and-readiness-correction\",\n      \"key\": \"185-list-role-timelines\",\n      \"issueNumber\": 492,\n      \"stateObserved\": \"OPEN\",\n      \"sourceRevision\": \"8e07cf085adf7009583d234a208e30436f020e26\",\n      \"implementationBaseline\": \"428651dfa03560e0e202614125e8d167dda0b513\",\n      \"application\": \"現在の選定では、この実装と比較結果を元の棚卸しに重ねる。\",\n      \"readiness\": \"ready\",\n      \"readiness_reason\": \"#483のfanout読取りを共用し、リスト・Roleタイムラインを通常HTTPに接続した。\",\n      \"validation\": [\n        \"固定本家 endpoint と NoteEntityService を実 PostgreSQL・Redis と通常 HTTP で比較した新規11件、関連結合43件（新規11件を含む）、近傍単体52件。\"\n      ],\n      \"audit\": \"docs/superpowers/compatibility/list-role-timelines/README.md\",\n      \"evidence\": [\n        \"packages/backend-next/test/integration/list-role-timelines.test.ts\",\n        \"docs/superpowers/compatibility/list-role-timelines/evidence.json\"\n      ]\n    },\n    {\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "5cabb337e0d9a40227ca3e8f0dec4d7eec833754747fe46ffb57b0ecd905aa24",
+      "currentSha256": "6f6bcf2fca9cdfed11153dfaaa753b01bc0157e4b5c04379f23b2fb3945590e2",
+      "patches": [
+        {
+          "offset": 222398,
+          "previous": "    {\"id\": \"meta-setting:perUserListTimelineCacheMax\", \"kind\": \"meta-setting\", \"name\": \"perUserListTimelineCacheMax\", \"source\": \"packages/backend/src/models/Meta.ts\", \"line\": 622, \"domain\": \"timeline\", \"status\": \"partial\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/note/timeline-plan.ts\", \"packages/backend-next/src/composition/posting-timelines.ts\", \"packages/backend-next/src/platform/database/note-timelines.ts\"], \"verification\": [\"packages/backend-next/test/unit/note/timeline-plan.test.ts\", \"packages/backend-next/test/unit/note/timeline-cache.test.ts\", \"packages/backend-next/test/integration/note-timelines.test.ts\", \"packages/backend-next/test/processes/note-timelines.test.ts\", \"docs/superpowers/compatibility/note/timeline/reference-timeline.mjs\"], \"note\": \"#174第1sliceの投稿時TL更新で現在のMetaを参照。閲覧API・他producerは未移植。\"},\n",
+          "insert": "    {\"id\": \"meta-setting:perUserListTimelineCacheMax\", \"kind\": \"meta-setting\", \"name\": \"perUserListTimelineCacheMax\", \"source\": \"packages/backend/src/models/Meta.ts\", \"line\": 622, \"domain\": \"timeline\", \"status\": \"partial\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/note/timeline-plan.ts\", \"packages/backend-next/src/composition/posting-timelines.ts\", \"packages/backend-next/src/platform/database/note-timelines.ts\", \"packages/backend-next/src/composition/list-role-timelines-http.ts\"], \"verification\": [\"packages/backend-next/test/unit/note/timeline-plan.test.ts\", \"packages/backend-next/test/unit/note/timeline-cache.test.ts\", \"packages/backend-next/test/integration/note-timelines.test.ts\", \"packages/backend-next/test/processes/note-timelines.test.ts\", \"docs/superpowers/compatibility/note/timeline/reference-timeline.mjs\", \"packages/backend-next/test/integration/list-role-timelines.test.ts\", \"docs/superpowers/compatibility/list-role-timelines/README.md\"], \"note\": \"#174 の投稿時 trim を #492 の通常 HTTP 読取りと統合して照合。Meta の管理 API は別担当。\", \"evidenceRevision\": \"f9892e29b652af81b87f500d89ad7f4878548c7e\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "9fd1098908ed9ba849a04c5a7aeb5b9d34b562123f9698b28a73be6de32cbf93",
+      "currentSha256": "8aa34cd6fc0951c9fa5077e116a11473b6fc78344c7aef6f97811dee538aac70",
+      "patches": [
+        {
+          "offset": 413436,
+          "previous": "    {\"id\":\"api:notes/user-list-timeline\",\"name\":\"notes/user-list-timeline\",\"source\":\"packages/backend/src/server/api/endpoints/notes/user-list-timeline.ts\",\"line\":1,\"registryLine\":350,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:notes/user-list-timeline\",\"name\":\"notes/user-list-timeline\",\"source\":\"packages/backend/src/server/api/endpoints/notes/user-list-timeline.ts\",\"line\":1,\"registryLine\":350,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/note/list-role-timelines.ts\",\"packages/backend-next/src/platform/database/list-role-timeline-store.ts\",\"packages/backend-next/src/http/list-role-timelines-api.ts\",\"packages/backend-next/src/composition/list-role-timelines-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/list-role-timelines.test.ts\",\"packages/backend-next/test/helpers/list-role-timelines-source.ts\",\"packages/backend-next/test/fixtures/list-role-timelines/manifest.json\",\"docs/superpowers/compatibility/list-role-timelines/README.md\"],\"evidenceRevision\":\"f9892e29b652af81b87f500d89ad7f4878548c7e\",\"note\":\"#492: 所有者・メンバーの返信設定・可視性・fanout/DB fallback・カーソル・候補補充を固定本家と実依存付き HTTP で比較。active-users read は #200。\"},\n"
+        },
+        {
+          "offset": 454211,
+          "previous": "    {\"id\":\"api:roles/notes\",\"name\":\"roles/notes\",\"source\":\"packages/backend/src/server/api/endpoints/roles/notes.ts\",\"line\":1,\"registryLine\":381,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:roles/notes\",\"name\":\"roles/notes\",\"source\":\"packages/backend/src/server/api/endpoints/roles/notes.ts\",\"line\":1,\"registryLine\":381,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/note/list-role-timelines.ts\",\"packages/backend-next/src/platform/database/list-role-timeline-store.ts\",\"packages/backend-next/src/http/list-role-timelines-api.ts\",\"packages/backend-next/src/composition/list-role-timelines-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/list-role-timelines.test.ts\",\"packages/backend-next/test/helpers/list-role-timelines-source.ts\",\"packages/backend-next/test/fixtures/list-role-timelines/manifest.json\",\"docs/superpowers/compatibility/list-role-timelines/README.md\"],\"evidenceRevision\":\"f9892e29b652af81b87f500d89ad7f4878548c7e\",\"note\":\"#492: 公開・探索条件、Redis 制限後の PG filter、欠落・非公開 Note と降順応答を固定本家と実依存付き HTTP で比較。\"},\n"
+        },
+        {
+          "offset": 826084,
+          "previous": "    {\"status\":\"partial\",\"id\":\"meta-setting:perUserListTimelineCacheMax\",\"kind\":\"meta-setting\",\"name\":\"perUserListTimelineCacheMax\",\"source\":\"packages/backend/src/models/Meta.ts\",\"line\":622,\"domain\":\"timeline\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/note/timeline-plan.ts\",\"packages/backend-next/src/composition/posting-timelines.ts\",\"packages/backend-next/src/platform/database/note-timelines.ts\"],\"verification\":[\"packages/backend-next/test/unit/note/timeline-plan.test.ts\",\"packages/backend-next/test/unit/note/timeline-cache.test.ts\",\"packages/backend-next/test/integration/note-timelines.test.ts\",\"packages/backend-next/test/processes/note-timelines.test.ts\",\"docs/superpowers/compatibility/note/timeline/reference-timeline.mjs\"],\"note\":\"#174第1sliceの投稿時TL更新で現在のMetaを参照。閲覧API・他producerは未移植。\"},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"meta-setting:perUserListTimelineCacheMax\",\"kind\":\"meta-setting\",\"name\":\"perUserListTimelineCacheMax\",\"source\":\"packages/backend/src/models/Meta.ts\",\"line\":622,\"domain\":\"timeline\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/note/timeline-plan.ts\",\"packages/backend-next/src/composition/posting-timelines.ts\",\"packages/backend-next/src/platform/database/note-timelines.ts\",\"packages/backend-next/src/composition/list-role-timelines-http.ts\"],\"verification\":[\"packages/backend-next/test/unit/note/timeline-plan.test.ts\",\"packages/backend-next/test/unit/note/timeline-cache.test.ts\",\"packages/backend-next/test/integration/note-timelines.test.ts\",\"packages/backend-next/test/processes/note-timelines.test.ts\",\"docs/superpowers/compatibility/note/timeline/reference-timeline.mjs\",\"packages/backend-next/test/integration/list-role-timelines.test.ts\",\"docs/superpowers/compatibility/list-role-timelines/README.md\"],\"note\":\"#174 の投稿時 trim を #492 の通常 HTTP 読取りと統合して照合。Meta の管理 API は別担当。\",\"evidenceRevision\":\"f9892e29b652af81b87f500d89ad7f4878548c7e\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "f8424a49ec633468e189c1d43c4713908c7781cc350179380d981c8274671523",
+      "currentSha256": "057923556bbfcf95a67ccc39a92d429132f4bf59454ffcf631606072f3323e38",
+      "patches": [
+        {
+          "offset": 415569,
+          "previous": "| notes/user-list-timeline | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/user-list-timeline.ts#L1)  | — |\n",
+          "insert": "| notes/user-list-timeline | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/notes/user-list-timeline.ts#L1)  | [list-role-timelines.ts](../../../../packages/backend-next/src/modules/note/list-role-timelines.ts) / [list-role-timeline-store.ts](../../../../packages/backend-next/src/platform/database/list-role-timeline-store.ts) / [list-role-timelines-api.ts](../../../../packages/backend-next/src/http/list-role-timelines-api.ts) / [list-role-timelines-http.ts](../../../../packages/backend-next/src/composition/list-role-timelines-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [list-role-timelines.test.ts](../../../../packages/backend-next/test/integration/list-role-timelines.test.ts) / [list-role-timelines-source.ts](../../../../packages/backend-next/test/helpers/list-role-timelines-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/list-role-timelines/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/list-role-timelines/README.md) / 証跡参照revision: `f9892e29b652af81b87f500d89ad7f4878548c7e` |\n"
+        },
+        {
+          "offset": 453640,
+          "previous": "| roles/notes | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/roles/notes.ts#L1)  | — |\n",
+          "insert": "| roles/notes | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/roles/notes.ts#L1)  | [list-role-timelines.ts](../../../../packages/backend-next/src/modules/note/list-role-timelines.ts) / [list-role-timeline-store.ts](../../../../packages/backend-next/src/platform/database/list-role-timeline-store.ts) / [list-role-timelines-api.ts](../../../../packages/backend-next/src/http/list-role-timelines-api.ts) / [list-role-timelines-http.ts](../../../../packages/backend-next/src/composition/list-role-timelines-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [list-role-timelines.test.ts](../../../../packages/backend-next/test/integration/list-role-timelines.test.ts) / [list-role-timelines-source.ts](../../../../packages/backend-next/test/helpers/list-role-timelines-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/list-role-timelines/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/list-role-timelines/README.md) / 証跡参照revision: `f9892e29b652af81b87f500d89ad7f4878548c7e` |\n"
+        },
+        {
+          "offset": 832494,
+          "previous": "| perUserListTimelineCacheMax（監査: 曖昧） | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Meta.ts#L622)  | [timeline-plan.ts](../../../../packages/backend-next/src/modules/note/timeline-plan.ts) / [posting-timelines.ts](../../../../packages/backend-next/src/composition/posting-timelines.ts) / [note-timelines.ts](../../../../packages/backend-next/src/platform/database/note-timelines.ts) / [timeline-plan.test.ts](../../../../packages/backend-next/test/unit/note/timeline-plan.test.ts) / [timeline-cache.test.ts](../../../../packages/backend-next/test/unit/note/timeline-cache.test.ts) / [note-timelines.test.ts](../../../../packages/backend-next/test/integration/note-timelines.test.ts) / [note-timelines.test.ts](../../../../packages/backend-next/test/processes/note-timelines.test.ts) / [reference-timeline.mjs](../../../../docs/superpowers/compatibility/note/timeline/reference-timeline.mjs) |\n",
+          "insert": "| perUserListTimelineCacheMax（監査: 曖昧） | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/Meta.ts#L622)  | [timeline-plan.ts](../../../../packages/backend-next/src/modules/note/timeline-plan.ts) / [posting-timelines.ts](../../../../packages/backend-next/src/composition/posting-timelines.ts) / [note-timelines.ts](../../../../packages/backend-next/src/platform/database/note-timelines.ts) / [list-role-timelines-http.ts](../../../../packages/backend-next/src/composition/list-role-timelines-http.ts) / [timeline-plan.test.ts](../../../../packages/backend-next/test/unit/note/timeline-plan.test.ts) / [timeline-cache.test.ts](../../../../packages/backend-next/test/unit/note/timeline-cache.test.ts) / [note-timelines.test.ts](../../../../packages/backend-next/test/integration/note-timelines.test.ts) / [note-timelines.test.ts](../../../../packages/backend-next/test/processes/note-timelines.test.ts) / [reference-timeline.mjs](../../../../docs/superpowers/compatibility/note/timeline/reference-timeline.mjs) / [list-role-timelines.test.ts](../../../../packages/backend-next/test/integration/list-role-timelines.test.ts) / [README.md](../../../../docs/superpowers/compatibility/list-role-timelines/README.md) / 証跡参照revision: `f9892e29b652af81b87f500d89ad7f4878548c7e` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "0293d2621f8d059ef453002679ceae445f106af36bfccf88807cb575ce7f005b",
+      "currentSha256": "90b3de2c29a49a20c1f02d04a0feddf6f80f524c0103bdd5fa0627b9fdf06abe",
+      "patches": [
+        {
+          "offset": 478848,
+          "previous": "",
+          "insert": "    \"api:roles/notes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/note/list-role-timelines.ts\",\n        \"packages/backend-next/src/platform/database/list-role-timeline-store.ts\",\n        \"packages/backend-next/src/http/list-role-timelines-api.ts\",\n        \"packages/backend-next/src/composition/list-role-timelines-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/list-role-timelines.test.ts\",\n        \"packages/backend-next/test/helpers/list-role-timelines-source.ts\",\n        \"packages/backend-next/test/fixtures/list-role-timelines/manifest.json\",\n        \"docs/superpowers/compatibility/list-role-timelines/README.md\"\n      ],\n      \"evidenceRevision\": \"f9892e29b652af81b87f500d89ad7f4878548c7e\",\n      \"note\": \"#492: 公開・探索条件、Redis 制限後の PG filter、欠落・非公開 Note と降順応答を固定本家と実依存付き HTTP で比較。\"\n    },\n"
+        },
+        {
+          "offset": 595963,
+          "previous": "",
+          "insert": "    },\n    \"api:notes/user-list-timeline\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/note/list-role-timelines.ts\",\n        \"packages/backend-next/src/platform/database/list-role-timeline-store.ts\",\n        \"packages/backend-next/src/http/list-role-timelines-api.ts\",\n        \"packages/backend-next/src/composition/list-role-timelines-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/list-role-timelines.test.ts\",\n        \"packages/backend-next/test/helpers/list-role-timelines-source.ts\",\n        \"packages/backend-next/test/fixtures/list-role-timelines/manifest.json\",\n        \"docs/superpowers/compatibility/list-role-timelines/README.md\"\n      ],\n      \"evidenceRevision\": \"f9892e29b652af81b87f500d89ad7f4878548c7e\",\n      \"note\": \"#492: 所有者・メンバーの返信設定・可視性・fanout/DB fallback・カーソル・候補補充を固定本家と実依存付き HTTP で比較。active-users read は #200。\"\n"
+        }
+      ]
+    }
+  }
+}
