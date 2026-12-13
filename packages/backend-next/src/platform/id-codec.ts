@@ -10,11 +10,11 @@ export type IdMethod = typeof idMethods[number];
 
 const epoch = 946684800000;
 const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const aidxNodeId = randomInt(36 ** 4).toString(36).padStart(4, '0');
+let aidCounter = randomBytes(2).readUInt16LE(0);
+let aidxCounter = 0;
 
 export function createIdCodec(method: IdMethod) {
-	const nodeId = randomInt(36 ** 4).toString(36).padStart(4, '0');
-	let counter = randomInt(36 ** 4);
-
 	return {
 		createdAtFromId(id: string): number {
 			switch (method) {
@@ -28,10 +28,13 @@ export function createIdCodec(method: IdMethod) {
 		},
 		newId(atMs?: number): string {
 			const time = !atMs || atMs > Date.now() ? Date.now() : atMs;
-			counter++;
 			switch (method) {
-				case 'aid': return Math.max(0, time - epoch).toString(36).padStart(8, '0') + counter.toString(36).padStart(2, '0').slice(-2);
-				case 'aidx': return Math.max(0, time - epoch).toString(36).padStart(8, '0').slice(-8) + nodeId + counter.toString(36).padStart(4, '0').slice(-4);
+				case 'aid':
+					aidCounter++;
+					return Math.max(0, time - epoch).toString(36).padStart(8, '0') + aidCounter.toString(36).padStart(2, '0').slice(-2);
+				case 'aidx':
+					aidxCounter++;
+					return Math.max(0, time - epoch).toString(36).padStart(8, '0').slice(-8) + aidxNodeId + aidxCounter.toString(36).padStart(4, '0').slice(-4);
 				// The upstream formats keep a single zero prefix for pre-epoch input.
 				case 'meid': return (time <= 0 ? '0' : (time + 0x800000000000).toString(16).padStart(12, '0')) + randomBytes(6).toString('hex');
 				case 'meidg': return 'g' + (time <= 0 ? '0' : time.toString(16).padStart(11, '0')) + randomBytes(6).toString('hex');

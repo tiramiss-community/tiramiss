@@ -383,3 +383,47 @@ test('the existing antenna producer receives the reactivation and delivers a lat
 	await resources.notePostSave.idle();
 	expect(await resources.timelinesRedis.lrange(key(inactive), 0, -1)).toEqual([createdNote.id]);
 });
+
+test('a Date cursor shares the AIDX sequence of a Note created in the same millisecond', async () => {
+	const boundaryAntenna = newId();
+	await antennas().insert({
+		id: boundaryAntenna, userId: actors.owner, name: 'Date boundary', src: 'all', withFile: false, lastUsedAt,
+	});
+	const { port } = next.address() as { port: number };
+	const created = await fetch(`http://127.0.0.1:${port}/api/notes/create`, {
+		method: 'POST', headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ i: tokenFor('writer'), text: 'same-millisecond-cursor', localOnly: true }),
+	});
+	expect(created.status, await created.clone().text()).toBe(200);
+	const { createdNote } = await created.json();
+	await resources.notePostSave.idle();
+
+	const newestSameMillisecond = `${createdNote.id.slice(0, -4)}zzzz`;
+	await notes().insert({ id: newestSameMillisecond, userId: actors.writer, visibility: 'public', text: 'Same-millisecond upper bound' });
+	await resources.timelinesRedis.rpush(key(boundaryAntenna), createdNote.id, newestSameMillisecond);
+	const date = ids.createdAtFromId(createdNote.id);
+	expect(new Date(date).toISOString()).toBe(createdNote.createdAt);
+	const until = await request(next, 'notes', { antennaId: boundaryAntenna, untilDate: date });
+	const since = await request(next, 'notes', { antennaId: boundaryAntenna, sinceDate: date });
+	expect(until).toMatchObject({ status: 200, body: [{ id: createdNote.id }] });
+	expect(since).toMatchObject({ status: 200, body: [{ id: newestSameMillisecond }] });
+});
+
+test('an unrepresentable ULID cursor fails before looking up a missing antenna', async () => {
+	const config = { ...database.config, id: 'ulid' as const };
+	const ulidApp = createBackendHttpApp(resources, config);
+	const pinned = createAntennaReadSource(db(), createIdCodec('ulid'), await resources.meta.fetch(), resources.reactionsRedis, resources.timelinesRedis, () => {});
+	for (const server of [pinned, ulidApp]) {
+		const call = (params: object) => server.request('/api/antennas/notes', {
+			method: 'POST', headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ i: tokenFor('owner'), antennaId: deletedAntenna, sinceDate: -1, ...params }),
+		});
+		const invalidDate = await call({});
+		expect(invalidDate.status).toBe(500);
+		expect(await invalidDate.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
+
+		const withId = await call({ sinceId: newId() });
+		expect(withId.status).toBe(400);
+		expect(await withId.json()).toMatchObject({ error: { code: 'NO_SUCH_ANTENNA' } });
+	}
+});

@@ -72,11 +72,11 @@ export function createAntennaRead(ports: AntennaReadPorts) {
 		}
 
 		const { antennaId, limit, sinceId, untilId, sinceDate, untilDate } = notesInput(raw);
-		await requireOwned(antennaId, userId);
 		const page = planPagination({
 			untilId: untilId ?? (untilDate ? ports.newId(untilDate) : undefined),
 			sinceId: sinceId ?? (sinceDate ? ports.newId(sinceDate) : undefined),
 		}, ports.newId);
+		await requireOwned(antennaId, userId);
 		ports.markUsed(antennaId, userId, ports.now());
 		const compare = (a: string, b: string) => {
 			const result = a === b ? 0 : a < b ? -1 : 1;
