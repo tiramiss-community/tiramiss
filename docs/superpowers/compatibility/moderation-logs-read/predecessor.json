@@ -3,12 +3,12 @@
   "files": {
     "docs/backend-next/BACKLOG.md": {
       "previousSha256": "8065c8ba679bb9ff4fddf13634c1cd3598b705332c0b9ea90c62a39e9963c1e2",
-      "currentSha256": "a7350bf65d9137fefe67734ff753a945dd795fdd7baf1bade865e2f70403f453",
+      "currentSha256": "421c2f95310585700851265c18fe7adacf7220774bdcb45dc3bf2b4affcdb253",
       "patches": [
         {
           "offset": 18602,
           "previous": "",
-          "insert": "## 管理者向け監査ログ取得 #532 の実装・検証（2026-12-13）\n\n親 #194 の監査読み取りを通常 HTTP に接続した。認可、絞り込みとページ境界、匿名向け詳細表示、監査ログの非変更を[固定本家との比較と実 HTTP/PG 結果](../superpowers/compatibility/moderation-logs-read/README.md)に記録した。管理操作とログ追記の残作業は親 #194 の各子 Issue が追跡する。\n\n"
+          "insert": "## 管理者向け監査ログ取得 #532 の実装・検証（2026-12-13）\n\n親 #194 の監査読み取りを通常 HTTP に接続した。認可、絞り込みとページ境界、匿名向け詳細表示、監査ログの非変更を[固定本家との比較と実 HTTP/PG 結果](../superpowers/compatibility/moderation-logs-read/README.md)に記録した。管理操作とログ追記の残作業は親 #194 の各子 Issue が追跡する。\n\n独立レビューでは、ロール表だけが読めない場合の共通認可の差異も確認した。固定本家では root の不正入力は 400、空の一覧は 200、凍結ユーザーは 403 になる。新実装は認可前にロール情報を取得するため、いずれも 500 になる。\n\n"
         }
       ]
     },

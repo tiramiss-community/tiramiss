@@ -119,6 +119,8 @@ inventoryの `implementationCommit` 記録後のdevelop追従はmerge、PRの最
 
 親 #194 の監査読み取りを通常 HTTP に接続した。認可、絞り込みとページ境界、匿名向け詳細表示、監査ログの非変更を[固定本家との比較と実 HTTP/PG 結果](../superpowers/compatibility/moderation-logs-read/README.md)に記録した。管理操作とログ追記の残作業は親 #194 の各子 Issue が追跡する。
 
+独立レビューでは、ロール表だけが読めない場合の共通認可の差異も確認した。固定本家では root の不正入力は 400、空の一覧は 200、凍結ユーザーは 403 になる。新実装は認可前にロール情報を取得するため、いずれも 500 になる。
+
 ## コンテンツ削除の監査ログ #550 の検証（2026-12-13）
 
 親 #194 のうち、#429・#423・#425・#340 の削除 API による4監査ログを検証した。所有者とモデレーターの発行条件・保存した snapshot・拒否と保存失敗を[固定本家との比較結果](../superpowers/compatibility/content-delete-audit/README.md)に記録。監査ログ取得や他の管理操作は #194 の各子 Issue で追跡する。
