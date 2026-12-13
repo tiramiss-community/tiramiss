@@ -1,0 +1,75 @@
+{
+  "proofRevision": "eaecbc06c05fe34b3dbf6eccc7586a6c73b3fb8b",
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "priorReceipt": "verification.json",
+  "inputs": {
+    "packages/backend-next/src/composition/pinned-users-http.ts": "3a82e0a90738f873a925ffc0efcfe37335f224de57a800c1615ab99d672afb68",
+    "packages/backend-next/src/modules/pinned-users/public.ts": "14384a27fdb75e9dd71ed645ef3fb3343b017ed8d15c8bf4d5f30bf978963f23",
+    "packages/backend-next/test/integration/pinned-users.test.ts": "ac12725e91e049b445642833c8c4d1a6cb09a26f156ee18203a8fa8d88743244",
+    "packages/backend-next/test/helpers/remote-peer.ts": "81652b0995f060199ebc2f6825405e1977f7dce71c248601b94b2c14fb8aac84"
+  },
+  "runs": [
+    {
+      "command": "node_modules/.bin/vitest run --config vitest.integration.config.ts test/integration/pinned-users.test.ts",
+      "status": "FAIL",
+      "logSha256": "2e53390f4117f247c0e7a08a509fe14444ab32e54baf0a2d325c317bcd4c3af7",
+      "cwd": "packages/backend-next",
+      "failed": 1,
+      "passed": 9,
+      "reason": "HTTP shutdown completed before the pending account lookup was released."
+    },
+    {
+      "command": "pnpm --filter backend-next test:integration test/integration/pinned-users.test.ts test/integration/promo-read.test.ts test/integration/promo.test.ts test/integration/user-detail.test.ts test/integration/migrations.test.ts",
+      "status": "PASS",
+      "logSha256": "aa3ea2a9eeac6d16f95c3147002f77883ef54a26da1c47d1b02cbefe985f1062",
+      "passed": 67,
+      "scope": "Runtime fix before the test helper was switched to the existing deferred helper."
+    },
+    {
+      "command": "node_modules/.bin/vitest run --config vitest.integration.config.ts test/integration/pinned-users.test.ts",
+      "status": "PASS",
+      "logSha256": "37138b1fa5606c0df6040851268787bb31f80281d288f8e93f370cb2c6f23d94",
+      "cwd": "packages/backend-next",
+      "passed": 10
+    },
+    {
+      "command": "pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/promo-read.test.ts test/unit/promo.test.ts",
+      "status": "PASS",
+      "logSha256": "1ec1bf63036746e486ebb6319f21dead6e5283549e8356c95b101b650a3368ff",
+      "passed": 59
+    },
+    {
+      "command": "pnpm --filter backend-next... build",
+      "status": "PASS",
+      "logSha256": "c40afd32d0641ca72b3de59a81f849d5eb1a32ec2dbbc748816ba08d37dea2bb"
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "FAIL",
+      "logSha256": "d755f0c2f78619c16716e80913c6757db55fa9bc2b07ad679edaead43b3d2877",
+      "reason": "Test used Promise.withResolvers, which is absent in the configured TypeScript library."
+    },
+    {
+      "command": "pnpm --filter backend-next... typecheck",
+      "status": "PASS",
+      "logSha256": "910522f205da827acb8f04af801c6324c27cbd98a2af950432c105067b9734e1"
+    },
+    {
+      "command": "node scripts/check-shipping.mjs --base 9377caf09d",
+      "status": "PASS",
+      "logSha256": "3364f6c6b9ff9cd6d3d17c40d5a8c8390b9d783dc76cb5e557682ecebc778141"
+    }
+  ],
+  "catalogRuns": [
+    {
+      "command": "node scripts/backend-contract-inventory.mjs --write && node scripts/backend-contract-inventory.mjs --check",
+      "status": "PASS",
+      "logSha256": "e78e3d2cd6697d42aeb13b482b07c86add0f8c2af477f45b25c72f902162f8c3"
+    },
+    {
+      "command": "node --test scripts/backend-contract-inventory.test.mjs scripts/promo-read-contract.test.mjs scripts/parallel-inputs-contract.test.mjs",
+      "status": "PASS",
+      "logSha256": "601264dcd661d09bed78e63f8051c31d77b8f76f23f64a4b32f3094b7a8bc550"
+    }
+  ]
+}
