@@ -1,0 +1,329 @@
+{
+  "baseline": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
+  "files": {
+    "packages/backend-next/src/composition/abuse-reports-http.ts": {
+      "previousSha256": "658f610fd9686aa647f250af283536a7cadb98b0de5e050880770663a39eca6e",
+      "currentSha256": "5e4255e9c3619d6c18f3f5542395a3951e684e4167199af3165dce1f951b96a3",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "",
+          "insert": "import { randomUUID } from 'node:crypto';\n"
+        },
+        {
+          "offset": 1283,
+          "previous": "",
+          "insert": "\t\treadSystemActor: () => resources.federationKeys.ensureSystemAccount('actor'),\n\t\tenqueueDelivery: input => resources.enqueueAbuseReportDelivery(input),\n\t\tdeliveryFailed: (error, reportId) => resources.logger.error('abuse-report.delivery-enqueue-failed', { error, reportId }),\n\t\tselfUrl: config.url,\n\t\tnewActivityId: randomUUID,\n"
+        },
+        {
+          "offset": 2878,
+          "previous": "",
+          "insert": "\t\t}, {\n\t\t\tname: 'admin/forward-abuse-user-report',\n\t\t\taccess: { requireCredential: true, requireModerator: true, kind: 'write:admin:resolve-abuse-user-report' },\n\t\t\thandle: (access, input) => administration.forward(access, input, Date.now()),\n\t\t\terrors: error => error instanceof AbuseReportNotFound ? {\n\t\t\t\tmessage: 'No such abuse report.',\n\t\t\t\tcode: 'NO_SUCH_ABUSE_REPORT',\n\t\t\t\tid: '8763e21b-d9bc-40be-acf6-54c1a6986493',\n\t\t\t\tkind: 'server',\n\t\t\t\tstatus: 404,\n\t\t\t} : undefined,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/abuse-reports/public.ts": {
+      "previousSha256": "2b2d4e1c67f0e4830c8d515bfe1c88ad8692642213f6279a439b092153294eef",
+      "currentSha256": "098d154450cef6ad1e3eb07a6e091bbeaddaff4d2c473a0f90c65c960ab9dfd4",
+      "patches": [
+        {
+          "offset": 175,
+          "previous": "",
+          "insert": "import { apContext } from '../federation/public.js';\n"
+        },
+        {
+          "offset": 419,
+          "previous": "",
+          "insert": "import type { DeliverOne } from '../federation/public.js';\n"
+        },
+        {
+          "offset": 2913,
+          "previous": "",
+          "insert": "const readForward = compileInput<{ reportId: string }>({\n\ttype: 'object',\n\tproperties: { reportId: { type: 'string', format: 'misskey:id' } },\n\trequired: ['reportId'],\n});\n\nfunction renderFlag(actorId: string, object: string | null, content: string, selfUrl: string, activityId: string) {\n\treturn {\n\t\t'@context': apContext,\n\t\ttype: 'Flag',\n\t\tactor: `${selfUrl}/users/${actorId}`,\n\t\tcontent,\n\t\tobject,\n\t\tid: `${selfUrl}/${activityId}`,\n\t};\n}\n\n"
+        },
+        {
+          "offset": 4319,
+          "previous": "",
+          "insert": "\tmarkForwarded(id: string): Promise<void>;\n\treadForwardTarget(id: string): Promise<{ uri: string | null; inbox: string | null }>;\n\treadSystemActor(): Promise<{ id: string }>;\n\tenqueueDelivery(request: DeliverOne): Promise<void>;\n\tdeliveryFailed(error: unknown, reportId: string): void;\n\tselfUrl: string;\n\tnewActivityId(): string;\n"
+        },
+        {
+          "offset": 5000,
+          "previous": "",
+          "insert": "\n\tfunction track(work: Promise<void>) {\n\t\tpending.add(work);\n\t\tvoid work.then(() => pending.delete(work), () => pending.delete(work));\n\t}\n\n\tasync function requireReport(reportId: string) {\n\t\tif (await ports.find(reportId) === null) {\n\t\t\tthrow new AbuseReportNotFound();\n\t\t}\n\t\treturn ports.findOrFail(reportId);\n\t}\n"
+        },
+        {
+          "offset": 6718,
+          "previous": "\t\t\tif (await ports.find(reportId) === null) {\n\t\t\t\tthrow new AbuseReportNotFound();\n\t\t\t}\n\t\t\tconst report = await ports.findOrFail(reportId);\n",
+          "insert": "\t\t\tconst report = await requireReport(reportId);\n"
+        },
+        {
+          "offset": 6984,
+          "previous": "\t\t\t\tconst audit = ports.appendAudit({\n",
+          "insert": "\t\t\t\ttrack(ports.appendAudit({\n"
+        },
+        {
+          "offset": 7151,
+          "previous": "\t\t\t\t}).catch(error => ports.auditFailed(error, reportId));\n\t\t\t\tpending.add(audit);\n\t\t\t\tvoid audit.then(() => pending.delete(audit), () => pending.delete(audit));\n",
+          "insert": "\t\t\t\t}).catch(error => ports.auditFailed(error, reportId)));\n"
+        },
+        {
+          "offset": 7216,
+          "previous": "",
+          "insert": "\t\t},\n\t\tasync forward(access: AccessRequest, raw: unknown, now: number) {\n\t\t\tconst actorId = await authorize(access, now);\n\t\t\tconst { reportId } = readForward(raw);\n\t\t\tconst report = await requireReport(reportId);\n\t\t\tif (report.targetUserHost === null) {\n\t\t\t\tthrow new Error('The target user host is null.');\n\t\t\t}\n\t\t\tif (report.forwarded) {\n\t\t\t\tthrow new Error('The report has already been forwarded.');\n\t\t\t}\n\n\t\t\t// The committed flag survives failures during actor lookup, rendering or delivery.\n\t\t\tawait ports.markForwarded(report.id);\n\t\t\tconst { id: systemActorId } = await ports.readSystemActor();\n\t\t\tconst { uri, inbox } = await ports.readForwardTarget(report.targetUserId);\n\t\t\tconst activity = renderFlag(systemActorId, uri, report.comment, ports.selfUrl, ports.newActivityId());\n\n\t\t\ttrack(ports.enqueueDelivery({\n\t\t\t\tuser: { id: systemActorId }, activity, to: inbox, isSharedInbox: false,\n\t\t\t}).catch(error => ports.deliveryFailed(error, reportId)));\n\t\t\ttrack(ports.appendAudit({\n\t\t\t\tactorId,\n\t\t\t\ttype: 'forwardAbuseReport',\n\t\t\t\tinfo: { reportId: report.id, report },\n\t\t\t}).catch(error => ports.auditFailed(error, reportId)));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "9f4ca8c126b2de623046dfc4750b97c34785ee4f4e40fe89056f791814a0eae5",
+      "currentSha256": "6e5bacefc7297821cf5e166565d6f66f24af93309914680ef0244f168492fec3",
+      "patches": [
+        {
+          "offset": 1660,
+          "previous": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji' | 'updateAbuseReportNote';\n",
+          "insert": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji' | 'updateAbuseReportNote' | 'forwardAbuseReport';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "bb5475846401853042e15ef5c6018d468f8113b4f03f939dae22b4f7c2f81049",
+      "currentSha256": "7980225db688a4113ddc2b5917eab9218faf55b219a9d44ca851966f5214b4e0",
+      "patches": [
+        {
+          "offset": 30117,
+          "previous": "",
+          "insert": "\t\t\tenqueueAbuseReportDelivery: jobs.deliverOne,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/abuse-reports.ts": {
+      "previousSha256": "140d227f3ce6d7d6f42483fcfa8428b85ff30fc65c9e937f83ffaec3dbc05543",
+      "currentSha256": "fc5b57e747c1b8a894ff32de06d9967bd86b0cbf74a1e586df174d0bbe7ba9a6",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { MiAbuseUserReport } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAbuseUserReport, MiUser } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 974,
+          "previous": "",
+          "insert": "\t\tasync markForwarded(id: string) {\n\t\t\tawait repository.update(id, { forwarded: true });\n\t\t},\n\t\treadForwardTarget: (id: string) => manager.getRepository(MiUser).findOneOrFail({\n\t\t\twhere: { id },\n\t\t\tselect: { uri: true, inbox: true },\n\t\t}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/abuse-reports-source.ts": {
+      "previousSha256": "fe6dbac0928824e0395baec2df73ee7f3c7153d955cf991c4d6b9058f2a6b232",
+      "currentSha256": "487033a27c07952f2f80f8f87dd42b97f97fb6afe701fa7cb0c0bba09ec9bba4",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { createHash } from 'node:crypto';\n",
+          "insert": "import * as crypto from 'node:crypto';\n"
+        },
+        {
+          "offset": 210,
+          "previous": "import { MiAbuseUserReport, MiModerationLog } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAbuseUserReport, MiModerationLog, MiSystemAccount, MiUser } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 344,
+          "previous": "",
+          "insert": "import forward from '../fixtures/abuse-report-forward/manifest.json' with { type: 'json' };\nimport retention from '../fixtures/retention/manifest.json' with { type: 'json' };\n"
+        },
+        {
+          "offset": 852,
+          "previous": "",
+          "insert": "import type { Queue } from 'bullmq';\n"
+        },
+        {
+          "offset": 1604,
+          "previous": "\tif (createHash('sha256').update(bytes).digest('hex') !== sha256) {\n",
+          "insert": "\tif (crypto.createHash('sha256').update(bytes).digest('hex') !== sha256) {\n"
+        },
+        {
+          "offset": 2860,
+          "previous": "\t\t.getText().replaceAll('@bindThis', '').replace(/^\\s*(public |private )/m, '')).join(',\\n')} }`, bindings));\n",
+          "insert": "\t\t.getText().replaceAll('@bindThis', '').replace(/^\\s*(public |private |static )/m, '')).join(',\\n')} }`, bindings));\n"
+        },
+        {
+          "offset": 3073,
+          "previous": "function createEndpoint(name: 'list' | 'update') {\n\tconst file = literal(name);\n",
+          "insert": "function createEndpoint(file: ts.SourceFile) {\n"
+        },
+        {
+          "offset": 5652,
+          "previous": "\tconst access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();\n\tconst authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });\n\tconst endpoints = { list: createEndpoint('list'), update: createEndpoint('update') };\n",
+          "insert": "\tconst endpoints = { list: createEndpoint(literal('list')), update: createEndpoint(literal('update')) };\n"
+        },
+        {
+          "offset": 6154,
+          "previous": "\t\t\tconst params = structuredClone(input);\n\t\t\ttry {\n\t\t\t\tawait authorize.call({\n\t\t\t\t\tmeta: { rootUserId: rootId },\n\t\t\t\t\troleService: { getUserRoles: async () => [actor] },\n\t\t\t\t}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);\n\t\t\t\tif (!endpoint.validate(params)) {\n\t\t\t\t\tconst { schemaPath: param, message: reason } = endpoint.validate.errors![0];\n\t\t\t\t\treturn { status: 400, body: { error: {\n\t\t\t\t\t\tmessage: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',\n\t\t\t\t\t\tid: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },\n\t\t\t\t\t} } };\n\t\t\t\t}\n\t\t\t\tconst body: unknown = await endpoint.run.call(dependencies, params, actor);\n\t\t\t\treturn { status: body === undefined ? 204 : 200, body };\n\t\t\t} catch (error) {\n\t\t\t\tif (error instanceof SourceApiError) {\n\t\t\t\t\tconst { httpStatusCode, kind = 'client', ...fields } = error.detail;\n\t\t\t\t\treturn { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };\n\t\t\t\t}\n\t\t\t\treturn { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };\n\t\t\t}\n",
+          "insert": "\t\t\treturn callEndpoint(endpoint, input, actor, rootId, dependencies);\n"
+        },
+        {
+          "offset": 6235,
+          "previous": "",
+          "insert": "\nasync function callEndpoint(endpoint: ReturnType<typeof createEndpoint>, input: object, actor: SourceActor | null, rootId: string, dependencies: object) {\n\tconst access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();\n\tconst authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });\n\n\tconst params = structuredClone(input);\n\ttry {\n\t\tawait authorize.call({\n\t\t\tmeta: { rootUserId: rootId },\n\t\t\troleService: { getUserRoles: async () => [actor] },\n\t\t}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);\n\t\tif (!endpoint.validate(params)) {\n\t\t\tconst { schemaPath: param, message: reason } = endpoint.validate.errors![0];\n\t\t\treturn { status: 400, body: { error: {\n\t\t\t\tmessage: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',\n\t\t\t\tid: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },\n\t\t\t} } };\n\t\t}\n\t\tconst body: unknown = await endpoint.run.call(dependencies, params, actor);\n\t\treturn { status: body === undefined ? 204 : 200, body };\n\t} catch (error) {\n\t\tif (error instanceof SourceApiError) {\n\t\t\tconst { httpStatusCode, kind = 'client', ...fields } = error.detail;\n\t\t\treturn { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };\n\t\t}\n\t\treturn { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };\n\t}\n}\n\nexport function createAbuseForwardSource(manager: EntityManager, selfUrl: string, rootId: string, queue: Queue) {\n\tconst readForward = (name: keyof typeof forward.files) => read('abuse-report-forward', name, forward.files[name].sha256);\n\tconst endpoint = createEndpoint(readForward('endpoint'));\n\tconst localUri = (id: string) => `${selfUrl}/users/${id}`;\n\tconst contexts = readForward('context');\n\tconst CONTEXT = evaluate(`(() => {\n\t\tconst context_iris = ${declaration(contexts, 'context_iris')};\n\t\tconst extension_context_definition = ${declaration(contexts, 'extension_context_definition')};\n\t\treturn ${declaration(contexts, 'CONTEXT')};\n\t})()`);\n\tconst apRendererService = attachMethods(readForward('renderer'), ['renderFlag', 'addContext'], { CONTEXT, randomUUID: crypto.randomUUID }, {\n\t\tconfig: { url: selfUrl },\n\t\tuserEntityService: { genLocalUserUri: localUri },\n\t});\n\tconst ApRequestCreator = attachMethods(readForward('request'), ['createDigest'], { crypto }, {});\n\tconst enqueues: Promise<void>[] = [];\n\tconst enqueueFailures: unknown[] = [];\n\tconst queueService = attachMethods(read('retention', 'queue', retention.files.queue.sha256), ['deliver'], { ApRequestCreator }, {\n\t\tconfig: {},\n\t\tdeliverQueue: {\n\t\t\tadd: (...args: Parameters<Queue['add']>) => {\n\t\t\t\tconst work = queue.add(...args);\n\t\t\t\tenqueues.push(work.then(() => {}, error => {\n\t\t\t\t\tenqueueFailures.push(error);\n\t\t\t\t}));\n\t\t\t\treturn work;\n\t\t\t},\n\t\t},\n\t});\n\tconst systemAccountService = attachMethods(readForward('actor'), ['fetch'], {}, {\n\t\tcache: new Map(),\n\t\tsystemAccountsRepository: manager.getRepository(MiSystemAccount),\n\t\tcreateCorrespondingUser: () => {\n\t\t\tthrow new Error('Source needs a seeded system actor');\n\t\t},\n\t});\n\tconst audits: Promise<void>[] = [];\n\tconst idService = { gen: () => crypto.randomUUID().replaceAll('-', '').slice(0, 20) };\n\tconst audit = attachMethods(literal('audit'), ['log'], {}, { moderationLogsRepository: manager.getRepository(MiModerationLog), idService });\n\tconst abuseUserReportsRepository = manager.getRepository(MiAbuseUserReport);\n\tconst abuseReportService = attachMethods(literal('service'), ['forward'], {}, {\n\t\tabuseUserReportsRepository,\n\t\tusersRepository: manager.getRepository(MiUser),\n\t\tsystemAccountService,\n\t\tapRendererService,\n\t\tqueueService,\n\t\tmoderationLogService: { log: (...args: unknown[]) => audits.push(audit.log(...args)) },\n\t});\n\treturn {\n\t\tenqueueFailures,\n\t\tcall: (input: object, actor: SourceActor | null) => callEndpoint(endpoint, input, actor, rootId, { abuseUserReportsRepository, abuseReportService }),\n\t\tasync drain() {\n\t\t\tawait Promise.all([...enqueues.splice(0), ...audits.splice(0)]);\n\t\t},\n\t};\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "056e9839122e95112e4bc1def8dafa66dd22ec2c59c09fc7389f4622741285a7",
+      "currentSha256": "078101ec74682baec97bc9cc3895694d60a26b90ed4ca99f32dcb54af6b53538",
+      "patches": [
+        {
+          "offset": 5864,
+          "previous": "\t\t'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report',\n",
+          "insert": "\t\t'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report', '/api/admin/forward-abuse-user-report',\n"
+        },
+        {
+          "offset": 8551,
+          "previous": "\t\t'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report',\n",
+          "insert": "\t\t'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report', 'admin/forward-abuse-user-report',\n"
+        }
+      ]
+    },
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "e0ff47ab807da17e01ceb6888f8d14f60a8d05fbef09e876b8854770a4e04628",
+      "currentSha256": "0fa72ec1fd1e993e7943d65e7a509cc41421f882177e8f2bcb1ea17ab6fc578c",
+      "patches": [
+        {
+          "offset": 1226,
+          "previous": "",
+          "insert": "\n**2026-12-13の #536** では、#349 の保存済み通報をシステム actor から個別 inbox へ転送する通常 HTTP を実装した。forwarded の保存、Flag と監査、投入失敗と通常の配送 retry を固定本家の処理と実 DB／Redis／fake AP で確認した。[比較範囲と検証](../superpowers/compatibility/abuse-report-forward/README.md)\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "5f12b9367dd6772539ce70fe94ca7f6c4bbbf0f8e19ebaf75f186f6fcb193fd0",
+      "currentSha256": "70a7b2d6d89551419375da53f9b1b32064d4ebca2475c02a610d599b43721ae1",
+      "patches": [
+        {
+          "offset": 1130903,
+          "previous": "",
+          "insert": "    },\n    {\n      \"date\": \"2026-12-13\",\n      \"kind\": \"implementation-and-readiness-correction\",\n      \"key\": \"194-report-forward\",\n      \"issueNumber\": 536,\n      \"stateObserved\": \"OPEN\",\n      \"sourceRevision\": \"8e07cf085adf7009583d234a208e30436f020e26\",\n      \"implementationBaseline\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\",\n      \"application\": \"現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。\",\n      \"readiness\": \"ready\",\n      \"readiness_reason\": \"#349 の通報保存と既存のシステム actor・配送 worker を使い、転送 API と固定本家比較を実施した。\",\n      \"validation\": [\n        \"直接比較18件と既存通報・配送キュー42件。実HTTP/PG/Redis、認可優先順、同時転送、fake AP、通常配送retry、保存後のactor読取と投入失敗。\"\n      ],\n      \"audit\": \"docs/superpowers/compatibility/abuse-report-forward/README.md\",\n      \"evidence\": [\n        \"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\n        \"docs/superpowers/compatibility/abuse-report-forward/evidence.json\"\n      ]\n"
+        }
+      ]
+    },
+    "docs/backend-next/upstream-findings/README.md": {
+      "previousSha256": "9b0dfdce66ab94cd77f323576d69cdc04164d0b4c6c851a0725390261de27e8e",
+      "currentSha256": "3200d89511c058297ec1a71f76bcbf87d4deec06f8224ac182c2ee65d5c5f52e",
+      "patches": [
+        {
+          "offset": 3912,
+          "previous": "",
+          "insert": "| [UF-047](packages/backend/src/core/AbuseReportService.md#uf-047-転送の保存後に配送依頼が失敗すると再操作を拒否する) | `core/AbuseReportService.ts` | actor 取得・配送依頼より先に転送済みを保存する | 引き継いだ（投入失敗は診断、#536） | 未報告 |\n| [UF-048](packages/backend/src/core/AbuseReportService.md#uf-048-同時に転送すると複数のジョブが生じ得る) | `core/AbuseReportService.ts` | 転送済みの判定と保存が直列化されず、複数の配送ジョブが生じるケースを再現（実 PG / Redis） | 引き継いだ（#536） | 未報告 |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "1ff6f29788bbfc56edf7704909c81c58141a123b4a38a47977af0891350154fe",
+      "currentSha256": "2d1f5dff8de899770038cf9521f70208bb267cb462b721811511ae883217a388",
+      "patches": [
+        {
+          "offset": 20876,
+          "previous": "    {\"id\": \"ap-render:renderFlag\", \"kind\": \"ap-render\", \"name\": \"renderFlag\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 202, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"ap-render:renderFlag\", \"kind\": \"ap-render\", \"name\": \"renderFlag\", \"source\": \"packages/backend/src/core/activitypub/ApRendererService.ts\", \"line\": 202, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#536: Flag の context・個別 actor/target URI・本文・ID を固定 renderFlag/addContext と比較。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/modules/federation/ap-context.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-report-forward.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\", \"docs/superpowers/compatibility/abuse-report-forward/README.md\"], \"evidenceRevision\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 38169,
+          "previous": "    {\"id\": \"ap-send-site:AbuseReportService.forward -> deliver\", \"kind\": \"ap-send-site\", \"name\": \"AbuseReportService.forward -> deliver\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 144, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"ap-send-site:AbuseReportService.forward -> deliver\", \"kind\": \"ap-send-site\", \"name\": \"AbuseReportService.forward -> deliver\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 144, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#536: 実 Redis で個別 inbox と投入失敗を比較し、通常 worker と fake AP で同じ本文の retry を確認。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/connect-resources.ts\", \"packages/backend-next/src/platform/job-queue/business-jobs.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-report-forward.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\", \"docs/superpowers/compatibility/abuse-report-forward/README.md\"], \"evidenceRevision\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 280273,
+          "previous": "    {\"id\": \"moderation-log-type:forwardAbuseReport\", \"kind\": \"moderation-log-type\", \"name\": \"forwardAbuseReport\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"moderation-log-type:forwardAbuseReport\", \"kind\": \"moderation-log-type\", \"name\": \"forwardAbuseReport\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#536: 固定監査 method と実 PostgreSQL で actor と変更前の通報行を比較。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/modules/audit/public.ts\", \"packages/backend-next/src/platform/database/moderation-log.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-report-forward.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\", \"docs/superpowers/compatibility/abuse-report-forward/README.md\"], \"evidenceRevision\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 513721,
+          "previous": "    {\"id\": \"responsibility:instance-moderation:23\", \"kind\": \"responsibility\", \"name\": \"通報のリモート転送(Flagアクティビティ配送)\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 121, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:instance-moderation:23\", \"kind\": \"responsibility\", \"name\": \"通報のリモート転送(Flagアクティビティ配送)\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 121, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#536: 固定 source と実 HTTP/PG/Redis で転送可否・保存境界・通常配送を比較。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\", \"packages/backend-next/src/platform/connect-resources.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-report-forward.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\", \"docs/superpowers/compatibility/abuse-report-forward/README.md\"], \"evidenceRevision\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 906412,
+          "previous": "    {\"id\": \"service:AbuseReportService\", \"kind\": \"service\", \"name\": \"AbuseReportService\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。通知 #355/#356、解決 #447、転送 #536 の実装は各子作業に残る。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\", \"packages/backend-next/src/composition/abuse-reports-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n",
+          "insert": "    {\"id\": \"service:AbuseReportService\", \"kind\": \"service\", \"name\": \"AbuseReportService\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。転送は #536 の個別契約で検証。通知 #355/#356 と解決 #447 を追跡する。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\", \"packages/backend-next/src/composition/abuse-reports-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "f83441ccd0596136bdcefc84025c9c44146f200f10fe0e176e2580f90ae7a012",
+      "currentSha256": "b8b88fb33b15ad0a046f7eed89ec968e6abaed05e5e8be0c29e8c513a58af0e2",
+      "patches": [
+        {
+          "offset": 22882,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"ap-render:renderFlag\",\"kind\":\"ap-render\",\"name\":\"renderFlag\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":202,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"ap-render:renderFlag\",\"kind\":\"ap-render\",\"name\":\"renderFlag\",\"source\":\"packages/backend/src/core/activitypub/ApRendererService.ts\",\"line\":202,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#536: Flag の context・個別 actor/target URI・本文・ID を固定 renderFlag/addContext と比較。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/modules/federation/ap-context.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\"docs/superpowers/compatibility/abuse-report-forward/README.md\"],\"evidenceRevision\":\"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 39665,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"ap-send-site:AbuseReportService.forward -> deliver\",\"kind\":\"ap-send-site\",\"name\":\"AbuseReportService.forward -> deliver\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":144,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"ap-send-site:AbuseReportService.forward -> deliver\",\"kind\":\"ap-send-site\",\"name\":\"AbuseReportService.forward -> deliver\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":144,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#536: 実 Redis で個別 inbox と投入失敗を比較し、通常 worker と fake AP で同じ本文の retry を確認。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/connect-resources.ts\",\"packages/backend-next/src/platform/job-queue/business-jobs.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\"docs/superpowers/compatibility/abuse-report-forward/README.md\"],\"evidenceRevision\":\"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 93044,
+          "previous": "    {\"id\":\"api:admin/forward-abuse-user-report\",\"name\":\"admin/forward-abuse-user-report\",\"source\":\"packages/backend/src/server/api/endpoints/admin/forward-abuse-user-report.ts\",\"line\":1,\"registryLine\":59,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/forward-abuse-user-report\",\"name\":\"admin/forward-abuse-user-report\",\"source\":\"packages/backend/src/server/api/endpoints/admin/forward-abuse-user-report.ts\",\"line\":1,\"registryLine\":59,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"note\":\"#536: 通常 HTTP と固定 endpoint で認可・拒否・forwarded 保存・投入後の結果を比較。\",\"implementation\":[\"packages/backend-next/src/composition/abuse-reports-http.ts\",\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\"docs/superpowers/compatibility/abuse-report-forward/README.md\"],\"evidenceRevision\":\"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 876941,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:forwardAbuseReport\",\"kind\":\"moderation-log-type\",\"name\":\"forwardAbuseReport\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:forwardAbuseReport\",\"kind\":\"moderation-log-type\",\"name\":\"forwardAbuseReport\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#536: 固定監査 method と実 PostgreSQL で actor と変更前の通報行を比較。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/modules/audit/public.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\"docs/superpowers/compatibility/abuse-report-forward/README.md\"],\"evidenceRevision\":\"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 1143373,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:instance-moderation:23\",\"kind\":\"responsibility\",\"name\":\"通報のリモート転送(Flagアクティビティ配送)\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":121,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:instance-moderation:23\",\"kind\":\"responsibility\",\"name\":\"通報のリモート転送(Flagアクティビティ配送)\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":121,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#536: 固定 source と実 HTTP/PG/Redis で転送可否・保存境界・通常配送を比較。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/platform/connect-resources.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\"docs/superpowers/compatibility/abuse-report-forward/README.md\"],\"evidenceRevision\":\"5a2934ac14298b6b4a834cc9499588b42154f7e6\"},\n"
+        },
+        {
+          "offset": 1551684,
+          "previous": "    {\"status\":\"partial\",\"id\":\"service:AbuseReportService\",\"kind\":\"service\",\"name\":\"AbuseReportService\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。通知 #355/#356、解決 #447、転送 #536 の実装は各子作業に残る。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"service:AbuseReportService\",\"kind\":\"service\",\"name\":\"AbuseReportService\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。転送は #536 の個別契約で検証。通知 #355/#356 と解決 #447 を追跡する。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "beceb9922403ae5ad4239cdcd8f6ae58a6096150beb37b8ef87de8186cfd6821",
+      "currentSha256": "ca2bfe3c95e0bf38d7754c1d778d369d3a73429dea1f5112750dfe978bd6b6b7",
+      "patches": [
+        {
+          "offset": 26259,
+          "previous": "| renderFlag | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L202)  | — |\n",
+          "insert": "| renderFlag | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/activitypub/ApRendererService.ts#L202)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [ap-context.ts](../../../../packages/backend-next/src/modules/federation/ap-context.ts) / [abuse-report-forward.test.ts](../../../../packages/backend-next/test/integration/abuse-report-forward.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-report-forward/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-report-forward/README.md) / 証跡参照revision: `5a2934ac14298b6b4a834cc9499588b42154f7e6` |\n"
+        },
+        {
+          "offset": 43154,
+          "previous": "| AbuseReportService.forward -> deliver | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L144)  | — |\n",
+          "insert": "| AbuseReportService.forward -> deliver | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L144)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [business-jobs.ts](../../../../packages/backend-next/src/platform/job-queue/business-jobs.ts) / [abuse-report-forward.test.ts](../../../../packages/backend-next/test/integration/abuse-report-forward.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-report-forward/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-report-forward/README.md) / 証跡参照revision: `5a2934ac14298b6b4a834cc9499588b42154f7e6` |\n"
+        },
+        {
+          "offset": 97657,
+          "previous": "| admin/forward-abuse-user-report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/forward-abuse-user-report.ts#L1)  | — |\n",
+          "insert": "| admin/forward-abuse-user-report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/forward-abuse-user-report.ts#L1)  | [abuse-reports-http.ts](../../../../packages/backend-next/src/composition/abuse-reports-http.ts) / [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [abuse-report-forward.test.ts](../../../../packages/backend-next/test/integration/abuse-report-forward.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-report-forward/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-report-forward/README.md) / 証跡参照revision: `5a2934ac14298b6b4a834cc9499588b42154f7e6` |\n"
+        },
+        {
+          "offset": 881522,
+          "previous": "| forwardAbuseReport | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| forwardAbuseReport | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [public.ts](../../../../packages/backend-next/src/modules/audit/public.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [abuse-report-forward.test.ts](../../../../packages/backend-next/test/integration/abuse-report-forward.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-report-forward/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-report-forward/README.md) / 証跡参照revision: `5a2934ac14298b6b4a834cc9499588b42154f7e6` |\n"
+        },
+        {
+          "offset": 1162282,
+          "previous": "| 通報のリモート転送(Flagアクティビティ配送) | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L121)  | — |\n",
+          "insert": "| 通報のリモート転送(Flagアクティビティ配送) | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L121)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [connect-resources.ts](../../../../packages/backend-next/src/platform/connect-resources.ts) / [abuse-report-forward.test.ts](../../../../packages/backend-next/test/integration/abuse-report-forward.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-report-forward/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-report-forward/README.md) / 証跡参照revision: `5a2934ac14298b6b4a834cc9499588b42154f7e6` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "6a425a8d6f67b123c18a31cded34971ac0ba3cab089809728fd84dfd95915a76",
+      "currentSha256": "794c4ad8638634d7799999ef847c33f673a6f9c556da54c66f4337bff6effcbd",
+      "patches": [
+        {
+          "offset": 214570,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/forward-abuse-user-report\": {\n      \"status\": \"verified\",\n      \"note\": \"#536: 通常 HTTP と固定 endpoint で認可・拒否・forwarded 保存・投入後の結果を比較。\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/abuse-reports-http.ts\",\n        \"packages/backend-next/src/modules/abuse-reports/public.ts\",\n        \"packages/backend-next/src/platform/database/abuse-reports.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/abuse-report-forward.test.ts\",\n        \"packages/backend-next/test/helpers/abuse-reports-source.ts\",\n        \"packages/backend-next/test/fixtures/abuse-report-forward/manifest.json\",\n        \"docs/superpowers/compatibility/abuse-report-forward/README.md\"\n      ],\n      \"evidenceRevision\": \"5a2934ac14298b6b4a834cc9499588b42154f7e6\"\n"
+        }
+      ]
+    }
+  }
+}

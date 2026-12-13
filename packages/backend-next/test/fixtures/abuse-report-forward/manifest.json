@@ -1,0 +1,48 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "endpoint": {
+      "path": "packages/backend/src/server/api/endpoints/admin/forward-abuse-user-report.ts",
+      "sha256": "45eebfcd17d25442a49adfdd2a0bf4089aae1756c8eca86ea955300cc20dbc6f",
+      "sourceSha256": "45eebfcd17d25442a49adfdd2a0bf4089aae1756c8eca86ea955300cc20dbc6f"
+    },
+    "renderer": {
+      "path": "packages/backend/src/core/activitypub/ApRendererService.ts",
+      "sha256": "85cf57e237b2c98ea44d9de7f9335dcfcb814064bfa69ae1a0369d231c2415d8",
+      "class": "ApRendererService",
+      "methods": [
+        "renderFlag",
+        "addContext"
+      ],
+      "sourceSha256": "8e4bcdcb5d062ffb707b0e038e5e1f62f0afca2ac4ddaa44c10e1b21bcbf1098"
+    },
+    "request": {
+      "path": "packages/backend/src/core/activitypub/ApRequestService.ts",
+      "sha256": "6e3153ff5d8863250d8fe73a322761f9a176794df0133d87277784f7ecd6588e",
+      "class": "ApRequestCreator",
+      "methods": [
+        "createDigest"
+      ],
+      "sourceSha256": "7ad7451ea2652fee5da830309b006b5b778066eea6e10ad94cfa50729e4c9b02"
+    },
+    "context": {
+      "path": "packages/backend/src/core/activitypub/misc/contexts.ts",
+      "sha256": "3f0ea4bfac4d82f1c06e8e3c0966c8c03f64afa14d02b60fc04554e06150457e",
+      "declarations": [
+        "context_iris",
+        "extension_context_definition",
+        "CONTEXT"
+      ],
+      "sourceSha256": "ad16ce93794fec1c0229745f602188ded4edf712e69d5c12e5ee3e1f68b00bd3"
+    },
+    "actor": {
+      "path": "packages/backend/src/core/SystemAccountService.ts",
+      "sha256": "d46a1694388cb907149aadbca75ae8d16a3fa5ab359932c3c00e46a31b8088f5",
+      "class": "SystemAccountService",
+      "methods": [
+        "fetch"
+      ],
+      "sourceSha256": "3bdfcf7be276aadd318718e19a7d1df87ec97bce5985d0819a22b94a442d2687"
+    }
+  }
+}

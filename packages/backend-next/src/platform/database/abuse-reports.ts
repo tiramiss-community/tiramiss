@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { MiAbuseUserReport } from 'backend-upstream/entities';
+import { MiAbuseUserReport, MiUser } from 'backend-upstream/entities';
 import { IsNull, Not } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { MiAbuseReportFacts, MiAbuseReportListInput } from '../../modules/abuse-reports/public.js';
@@ -21,6 +21,13 @@ export function createAbuseReportStore(manager: EntityManager) {
 		async updateNote(id: string, moderationNote: string | undefined) {
 			await repository.update(id, { moderationNote });
 		},
+		async markForwarded(id: string) {
+			await repository.update(id, { forwarded: true });
+		},
+		readForwardTarget: (id: string) => manager.getRepository(MiUser).findOneOrFail({
+			where: { id },
+			select: { uri: true, inbox: true },
+		}),
 		async list(input: MiAbuseReportListInput, page: PaginationPlan) {
 			const query = repository.createQueryBuilder('report');
 			if (page.sinceId) {

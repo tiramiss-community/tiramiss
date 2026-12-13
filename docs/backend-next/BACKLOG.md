@@ -6,6 +6,8 @@ source baseline は PR #271 マージ後の [`110ef5d3af7bb7263337876c2f38be1652
 
 **2026-12-13の #349** では、通報保存、管理一覧、モデレーションノート更新を実装し、固定本家と実 HTTP／PostgreSQL で比較した。共有ユーザー詳細とカーソルの先行要件は利用できる。通知・解決・転送は #194 の別作業で追う。[比較範囲と検証](../superpowers/compatibility/abuse-reports/README.md)
 
+**2026-12-13の #536** では、#349 の保存済み通報をシステム actor から個別 inbox へ転送する通常 HTTP を実装した。forwarded の保存、Flag と監査、投入失敗と通常の配送 retry を固定本家の処理と実 DB／Redis／fake AP で確認した。[比較範囲と検証](../superpowers/compatibility/abuse-report-forward/README.md)
+
 **2026-12-03の#528補正**: bubble-game の登録・ランキングは通常HTTPへ実装し、固定本家literal sourceと実PG/Redis/HTTPの28件を比較した。GET/cache/scope/rateの既存契約を利用できるため、元snapshotのwaiting理由は現在の着手待ち条件として扱わない。[比較範囲と検証](../superpowers/compatibility/bubble-game/README.md)と `currentCorrections` を重ねる。公開・CI/Webレビュー・mergeは別工程であり、#528のIssue閉鎖と親#192/#114の完了を示さない。
 
 **2026-11-15の選定訂正**: #361はwaiting。usersと両relation入口がUserDetailedNotMeを要求し、followingは本人followeeにも到達するため、共通詳細表示#297と本人分岐#338が必要である。[根拠と入口別の依存](instance-read-361-readiness.md)と、`backlog.json`末尾の`currentCorrections`を現在の選定では元snapshotへ重ねる。元のunits/parents/counts/nativeDependenciesは2026-11-14の履歴を保持する。この1件だけの補正ではready68/waiting248・葉依存751となるが、全Issueの現在状態の再集計ではない。

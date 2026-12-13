@@ -42,6 +42,8 @@
 
 | ID | 本家のファイル | 要約 | 新実装 | 本家への報告 |
 | --- | --- | --- | --- | --- |
+| [UF-047](packages/backend/src/core/AbuseReportService.md#uf-047-転送の保存後に配送依頼が失敗すると再操作を拒否する) | `core/AbuseReportService.ts` | actor 取得・配送依頼より先に転送済みを保存する | 引き継いだ（投入失敗は診断、#536） | 未報告 |
+| [UF-048](packages/backend/src/core/AbuseReportService.md#uf-048-同時に転送すると複数のジョブが生じ得る) | `core/AbuseReportService.ts` | 転送済みの判定と保存が直列化されず、複数の配送ジョブが生じるケースを再現（実 PG / Redis） | 引き継いだ（#536） | 未報告 |
 | [UF-044](packages/backend/src/server/api/ApiCallService.md) | `server/api/ApiCallService.ts`・`users/search.ts` | 利用者全文検索の匿名呼び出しが入力検証前に 500 になる | ユーザー承認により共通の資格エラーへ変更（#499） | 未報告 |
 | [UF-045](packages/backend/src/core/UserSearchService.md) | `core/UserSearchService.ts`・`core/entities/UserEntityService.ts` | 補完検索の応答順序が候補順位を失う | 引き継いだ（#499） | 未報告 |
 | [UF-046](packages/backend/src/core/UserSearchService.md#uf-046-全文検索の名前と自己紹介の結果に重複がある) | `core/UserSearchService.ts` | 全文検索の名前と自己紹介の結果に重複がある | 引き継いだ（#499） | 未報告 |

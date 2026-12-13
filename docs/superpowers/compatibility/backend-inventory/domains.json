@@ -3768,6 +3768,22 @@
       ],
       "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
     },
+    "api:admin/forward-abuse-user-report": {
+      "status": "verified",
+      "note": "#536: 通常 HTTP と固定 endpoint で認可・拒否・forwarded 保存・投入後の結果を比較。",
+      "implementation": [
+        "packages/backend-next/src/composition/abuse-reports-http.ts",
+        "packages/backend-next/src/modules/abuse-reports/public.ts",
+        "packages/backend-next/src/platform/database/abuse-reports.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/abuse-report-forward.test.ts",
+        "packages/backend-next/test/helpers/abuse-reports-source.ts",
+        "packages/backend-next/test/fixtures/abuse-report-forward/manifest.json",
+        "docs/superpowers/compatibility/abuse-report-forward/README.md"
+      ],
+      "evidenceRevision": "5a2934ac14298b6b4a834cc9499588b42154f7e6"
+    },
     "api:admin/update-abuse-user-report": {
       "status": "verified",
       "implementation": [
