@@ -7227,6 +7227,57 @@
       "note": "#459で公開hashtag channelを標準registryへ登録。OR of AND・NFKC query・可視性・匿名・mute/block・reply/renote・本文hide/反応補完・不正query拒否と切断を固定本家40観測と新実装の実HTTP投稿/PG/Redis/WSで検証。本家full server比較ではない。hashtag集計producer・他channel・#186/#189全体と投稿完成は範囲外。 #460でselection三channelの固定75観測/実接続と合わせて既存hashtag40観測・実HTTP/WSを再実行した。",
       "evidenceRevision": "37d644d2e086cd045a835fce0a4b6d9f05788b97"
     },
+    "api:hashtags/users": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/search/users.ts",
+        "packages/backend-next/src/platform/database/user-search.ts",
+        "packages/backend-next/src/composition/user-search-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-search.test.ts",
+        "docs/superpowers/compatibility/user-search/source-probe.mjs",
+        "docs/superpowers/compatibility/user-search/observations.json",
+        "docs/superpowers/compatibility/user-search/README.md",
+        "docs/superpowers/compatibility/user-search/evidence.json"
+      ],
+      "evidenceRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+      "note": "#499: NFKC・User.tags・local/remote・5日境界・6種の整列・凍結済み対象の除外を固定本家と実HTTP/PGで比較。本人詳細 #338 が残る。"
+    },
+    "api:users/search": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/search/users.ts",
+        "packages/backend-next/src/platform/database/user-search.ts",
+        "packages/backend-next/src/composition/user-search-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-search.test.ts",
+        "docs/superpowers/compatibility/user-search/source-probe.mjs",
+        "docs/superpowers/compatibility/user-search/observations.json",
+        "docs/superpowers/compatibility/user-search/README.md",
+        "docs/superpowers/compatibility/user-search/evidence.json"
+      ],
+      "evidenceRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+      "note": "#499: trim・名前/自己紹介・username・ミュート・offset/limitと重複、canSearchUsers・匿名500を固定本家と実HTTP/PGで比較。本人詳細 #338 が残る。"
+    },
+    "api:users/search-by-username-and-host": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/modules/search/users.ts",
+        "packages/backend-next/src/platform/database/user-search.ts",
+        "packages/backend-next/src/composition/user-search-http.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/user-search.test.ts",
+        "docs/superpowers/compatibility/user-search/source-probe.mjs",
+        "docs/superpowers/compatibility/user-search/observations.json",
+        "docs/superpowers/compatibility/user-search/README.md",
+        "docs/superpowers/compatibility/user-search/evidence.json"
+      ],
+      "evidenceRevision": "3cba6f766d995c8f090bb476a4b8e807107f009b",
+      "note": "#499: 前方一致・フォローと活動時刻の候補順位、packMany固定本家の再取得順、detailを実HTTP/PGで比較。本人詳細 #338 が残る。"
+    },
     "api:hashtags/list": {
       "status": "verified",
       "implementation": [
