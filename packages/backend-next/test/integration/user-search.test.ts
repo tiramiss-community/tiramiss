@@ -76,8 +76,11 @@ function post(endpoint: string, input: object, bearer?: string) {
 }
 
 for (const observation of observations.cases) {
+	const item = corpus.cases.find(candidate => candidate.id === observation.id)!;
+	if (item.metaPolicies) {
+		continue;
+	}
 	test(`listening HTTP matches fixed-source PostgreSQL: ${observation.id}`, async () => {
-		const item = corpus.cases.find(candidate => candidate.id === observation.id)!;
 		const viewer = item.viewer === null ? null : rows.users[item.viewer - 1];
 		const response = await post(item.endpoint, item.input, viewer?.token ?? undefined);
 		const body = await response.json();
@@ -95,6 +98,35 @@ for (const observation of observations.cases) {
 		}
 	});
 }
+
+test('policy evaluation fails before the non-root administrator bypass and root still proceeds', async () => {
+	const cases = corpus.cases.filter(item => item.metaPolicies !== undefined);
+	const meta = resources.dataSource.getRepository(MiMeta);
+	const stored = await meta.findOneByOrFail({ id: 'singleton' });
+	const setPolicies = async (policies: object) => {
+		await meta.createQueryBuilder().update().set({ policies: () => 'CAST(:policies AS jsonb)' })
+			.where('id = :id', { id: stored.id }).setParameter('policies', JSON.stringify(policies)).execute();
+	};
+
+	try {
+		for (const item of cases) {
+			await setPolicies(item.metaPolicies!);
+			const source = observations.cases.find(observation => observation.id === item.id)!;
+			const response = await post(item.endpoint, item.input, rows.users[item.viewer! - 1].token!);
+			const body = await response.json();
+			if (source.error) {
+				expect(source.error).toMatchObject({ phase: 'gate', status: 500, body: { message: 'v is not iterable' } });
+				expect(response.status).toBe(source.error.status);
+				expect(body.error).toMatchObject({ code: 'INTERNAL_ERROR', kind: 'server', info: { e: { code: 'TypeError' } } });
+			} else {
+				expect(response.status).toBe(200);
+				expect(body).toEqual(source.result);
+			}
+		}
+	} finally {
+		await setPolicies(stored.policies);
+	}
+});
 
 test('detailed results reuse the same profile and viewer relation as other UserDetailed consumers', async () => {
 	const viewer = rows.users[0];

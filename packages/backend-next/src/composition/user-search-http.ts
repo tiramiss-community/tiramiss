@@ -44,8 +44,8 @@ export function createUserSearchHttp(resources: RuntimeResources, config: Runtim
 				return true;
 			}
 			const applicable = selectApplicableRoles(roles, assignments, user, now);
-			return applicable.some(role => role.isAdministrator)
-				|| evaluatePolicies({ userId, roles: applicable, basePolicies: instance.basePolicies, uploadLimitBytes: Infinity }).canSearchUsers;
+			const policies = evaluatePolicies({ userId, roles: applicable, basePolicies: instance.basePolicies, uploadLimitBytes: Infinity });
+			return policies.canSearchUsers || applicable.some(role => role.isAdministrator);
 		},
 	});
 

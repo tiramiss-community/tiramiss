@@ -478,6 +478,30 @@
       }
     },
     {
+      "id": "full-administrator-policy-evaluation-fails",
+      "endpoint": "users/search",
+      "viewer": 20,
+      "metaPolicies": {
+        "uploadableFileTypes": 42
+      },
+      "input": {
+        "query": "no-match",
+        "detail": false
+      }
+    },
+    {
+      "id": "full-root-skips-malformed-policy",
+      "endpoint": "users/search",
+      "viewer": 21,
+      "metaPolicies": {
+        "uploadableFileTypes": 42
+      },
+      "input": {
+        "query": "no-match",
+        "detail": false
+      }
+    },
+    {
       "id": "full-suspended-viewer",
       "endpoint": "users/search",
       "viewer": 10,

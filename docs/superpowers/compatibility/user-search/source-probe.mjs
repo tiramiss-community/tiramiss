@@ -78,6 +78,9 @@ assert.ok(cast > 0);
 const gate = functionBody(callSource, call, `{${call.body.statements.slice(0, cast).map(node => node.getText(callSource)).join('\n')}}`);
 const sendError = functionBody(callSource, method(callSource, '#sendApiError'));
 const send = functionBody(callSource, method(callSource, 'send'));
+const roleSource = source('core/RoleService.ts');
+globals.DEFAULT_POLICIES = declaration(roleSource, 'DEFAULT_POLICIES');
+const getUserPolicies = functionBody(roleSource, method(roleSource, 'getUserPolicies'));
 
 const endpoints = {};
 for (const name of ['users/search', 'users/search-by-username-and-host', 'hashtags/users']) {
@@ -126,13 +129,24 @@ try {
 		send,
 		meta: { rootUserId: rows.users[20].id },
 		roleService: {
-			getUserPolicies: async userId => ({ canSearchUsers: ![rows.users[18].id, rows.users[19].id, rows.users[20].id].includes(userId) }),
-			getUserRoles: async userId => [{ isAdministrator: userId === rows.users[19].id }],
+			meta: { policies: {} },
+			config: { maxFileSize: Infinity },
+			getUserPolicies,
+			getUserRoles: async userId => {
+				if (![rows.users[18].id, rows.users[19].id, rows.users[20].id].includes(userId)) {
+					return [];
+				}
+				return [{
+					isAdministrator: userId === rows.users[19].id,
+					policies: { canSearchUsers: { useDefault: false, priority: 10, value: false } },
+				}];
+			},
 		},
 	};
 	for (const item of corpus.cases) {
 		const endpoint = endpoints[item.endpoint];
 		const me = item.viewer === null ? null : rows.users[item.viewer - 1];
+		gateService.roleService.meta.policies = item.metaPolicies ?? {};
 		let phase = 'gate';
 		try {
 			await gate.call(gateService, endpoint, me, null, item.input, null, {});

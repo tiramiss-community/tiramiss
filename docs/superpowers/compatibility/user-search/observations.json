@@ -30,6 +30,10 @@
       "sha256": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283"
     },
     {
+      "path": "packages/backend/src/core/RoleService.ts",
+      "sha256": "d92aab8651aa6682176998e34cbf95552e9863a98e240373ef518f7eecff93b3"
+    },
+    {
       "path": "packages/backend/src/server/api/endpoints/users/search.ts",
       "sha256": "df110b8fb35f6d2fbdfd9e2bad782631cab21f33229714324d467e9f26931013"
     },
@@ -42,7 +46,7 @@
       "sha256": "3c487f602dc840a726cdd496dda279a0b59f7d7065c90e25bc290869a6c11172"
     }
   ],
-  "corpusSha256": "2dec1d280671117a598097325d6dff810f26ed6667143bbc2e5a00d8a9febed8",
+  "corpusSha256": "6e577b0dea8f8f7c3bddfac0cfe92d94b3370d63014b3991fe5c57f2b7f0d5ce",
   "cases": [
     {
       "id": "trim-case-name",
@@ -417,6 +421,20 @@
           "detail": false
         }
       ]
+    },
+    {
+      "id": "full-administrator-policy-evaluation-fails",
+      "error": {
+        "phase": "gate",
+        "status": 500,
+        "body": {
+          "message": "v is not iterable"
+        }
+      }
+    },
+    {
+      "id": "full-root-skips-malformed-policy",
+      "result": []
     },
     {
       "id": "full-suspended-viewer",
