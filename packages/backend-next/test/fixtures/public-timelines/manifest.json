@@ -1,0 +1,55 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "local-timeline": {
+      "path": "packages/backend/src/server/api/endpoints/notes/local-timeline.ts",
+      "fixture": "local-timeline.ts.txt",
+      "sha256": "4f037d2e6f65603f7ec5471ea9ee02009dad48bb467e556ecfc452ea6e53c1b4"
+    },
+    "global-timeline": {
+      "path": "packages/backend/src/server/api/endpoints/notes/global-timeline.ts",
+      "fixture": "global-timeline.ts.txt",
+      "sha256": "d3342ee47dd80192d494e37bffc422183df384e7638e32173d489c15fdefacb2"
+    },
+    "FanoutTimelineEndpointService": {
+      "path": "packages/backend/src/core/FanoutTimelineEndpointService.ts",
+      "fixture": "FanoutTimelineEndpointService.ts.txt",
+      "sha256": "6f85d582cba7b0c1e045d7934a9f54a2e10cdd7e4b699ff8138e63bbdb35b7d1"
+    },
+    "FanoutTimelineService": {
+      "path": "packages/backend/src/core/FanoutTimelineService.ts",
+      "fixture": "FanoutTimelineService.ts.txt",
+      "sha256": "37fc7805136aaeb059e4ee862a3bd09ec084fc4598ceb73740d0e4bb9f92dff3"
+    },
+    "QueryService": {
+      "path": "packages/backend/src/core/QueryService.ts",
+      "fixture": "QueryService.ts.txt",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    "UtilityService": {
+      "path": "packages/backend/src/core/UtilityService.ts",
+      "fixture": "UtilityService.ts.txt",
+      "sha256": "99f8779e002fc2c0aa2cd203613d31fcc87e7eaeb797ef65aae6c5175b62e331"
+    },
+    "is-user-related": {
+      "path": "packages/backend/src/misc/is-user-related.ts",
+      "fixture": "is-user-related.ts.txt",
+      "sha256": "710d017de9ad4a73ee2b47641414558ba79cb0ff58d67c2a245db3717321cb98"
+    },
+    "is-instance-muted": {
+      "path": "packages/backend/src/misc/is-instance-muted.ts",
+      "fixture": "is-instance-muted.ts.txt",
+      "sha256": "d543ac5f5154c766ee23055d51c50732812cc522f27755900896ba00e0e47206"
+    },
+    "is-channel-related": {
+      "path": "packages/backend/src/misc/is-channel-related.ts",
+      "fixture": "is-channel-related.ts.txt",
+      "sha256": "446c0df86168a65992bd348ad827271407dcd8a327f70b5f4725ceddc03238cd"
+    },
+    "is-renote": {
+      "path": "packages/backend/src/misc/is-renote.ts",
+      "fixture": "is-renote.ts.txt",
+      "sha256": "94e81166e0dded8b2298000e2f9e1f8692754859f22c54791ac0f3f1d5b99607"
+    }
+  }
+}

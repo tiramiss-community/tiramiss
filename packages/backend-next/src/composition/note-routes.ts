@@ -11,6 +11,7 @@ import { createPollVoteStore } from '../platform/database/poll-vote.js';
 import { createNoteDeleter } from '../platform/database/note-deleter.js';
 import { createNoteDeleteRateLimiter } from '../platform/note-delete-rate-limit.js';
 import { createNoteApi } from '../http/note-api.js';
+import { createPublicTimelinesHttp } from './public-timelines-http.js';
 import { createNotesListApi } from '../http/notes-list-api.js';
 import { createListNotes } from '../modules/note/public.js';
 import { createNotesListReader } from '../platform/database/note-list.js';
@@ -70,13 +71,14 @@ export function prepareNoteRoutes(resources: RuntimeResources, config: RuntimeCo
 		const notes = await readNotePlan([id], createdReader.readNotes);
 		return renderNote(id, await createdReader.readMaterials(notes, viewerId, now), viewerId, now);
 	});
-	return { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config) };
+	return { authenticate, deletion, unrenote, show, list, create, vote, reader, readCreatedNote, pollRecommendation: createPollRecommendationHttp(resources, config), publicTimelines: createPublicTimelinesHttp(resources, config, authenticate) };
 }
 
 export function registerNoteRoutes(app: Hono, resources: RuntimeResources, prepared: ReturnType<typeof prepareNoteRoutes>) {
 	const { authenticate, deletion, unrenote, show, list, create, vote, readCreatedNote } = prepared;
 	return app
 		.route('/', prepared.pollRecommendation)
+		.route('/', prepared.publicTimelines)
 		.route('/', createApiEndpoints({ authenticate, endpoints: [createPollVoteEndpoint(vote)], logger: resources.logger }))
 		.route('/', createNotesListApi({ authenticate, listNotes: list.listNotes, logger: resources.logger }))
 		.route('/', createNoteDeleteApi({ authenticate, deleteNote: deletion.deleteNote, logger: resources.logger }))
