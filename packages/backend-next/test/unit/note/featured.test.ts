@@ -150,3 +150,48 @@ test.each([[[new Error('wrongtype'), null], [null, 1]], [[null, '5'], [new Error
 	const { redis } = recorder(result as [Error | null, unknown][] | null);
 	await expect(createFeaturedRanking(redis, () => 1794054896000).add({ kind: 'global', noteId: 'note' })).rejects.toMatchObject({ code: 'NOTE_FEATURED_REDIS_FAILED' });
 });
+
+test('two-window ranking keeps the first occurrence and uses inclusive reverse ranges', async () => {
+	const epoch = Date.UTC(2023, 0, 1);
+	const week = 604800000;
+	let now = epoch + week - 1;
+	const commands: [string, number, number, string][] = [];
+	const pipeline = {
+		zrange(key: string, start: number, stop: number, order: string) {
+			commands.push([key, start, stop, order]);
+			return this;
+		},
+		async exec() {
+			return [[null, ['new', 'shared']], [null, ['shared', 'old']]];
+		},
+	};
+	const ranking = createFeaturedRanking({ pipeline: () => pipeline } as unknown as Redis, () => now);
+	const user = { kind: 'user', userId: 'test' } as const;
+	expect(await ranking.read(user, 50)).toEqual(['new', 'shared', 'old']);
+	now++;
+	expect(await ranking.read(user, 50)).toEqual(['new', 'shared', 'old']);
+	expect(commands).toEqual([
+		['featuredPerUserNotesRanking:test:0', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:-1', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:1', 0, 50, 'REV'],
+		['featuredPerUserNotesRanking:test:0', 0, 50, 'REV'],
+	]);
+});
+
+test.each([
+	{ name: 'no pipeline result', result: null },
+	{ name: 'missing window', result: [[null, ['current']]] },
+	{ name: 'missing command reply', result: [[null, ['current']], [null, undefined]] },
+	{ name: 'invalid command reply', result: [[null, ['current']], [null, [123]]] },
+])('reading refuses $name', async ({ result }) => {
+	const pipeline = {
+		zrange() {
+			return this;
+		},
+		async exec() {
+			return result;
+		},
+	};
+	const ranking = createFeaturedRanking({ pipeline: () => pipeline } as unknown as Redis, () => Date.UTC(2026, 0, 1));
+	await expect(ranking.read({ kind: 'global' }, 100)).rejects.toMatchObject({ code: 'NOTE_FEATURED_RANKING_READ_FAILED' });
+});

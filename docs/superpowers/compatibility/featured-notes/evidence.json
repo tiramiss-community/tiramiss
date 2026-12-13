@@ -1,0 +1,51 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "implementationRevision": "69b99e10d9d76abb0e81ed7605289ee366038000",
+  "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
+  "runs": {
+    "typecheck": "PASS",
+    "unit": 83,
+    "integration": 22,
+    "newComparisons": 11,
+    "shipping": "PASS"
+  },
+  "statuses": {
+    "api:notes/featured": "verified",
+    "responsibility:notes-core:40": "partial",
+    "service:FeaturedService": "partial"
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/featured-notes-http.ts": "58aa2f3558c1f8e37d560b5649e7cecebdfa9b3fd850eb476c63d08b52c1a7b9",
+    "packages/backend-next/src/composition/note-routes.ts": "e9b6c42bddac91128c5b966aad1ea5b93db5ddb85234247c8d4f60c53ee2fbb2",
+    "packages/backend-next/src/http/featured-notes-api.ts": "ed1217370e48dcd792adb7808173d4fec2bd162e46117fc7ee82a3847ec95b97",
+    "packages/backend-next/src/modules/note/featured-notes.ts": "27c1b87001d3a0d947b06d000d4b584c4ad713910c29778244df330ddf0bd09f",
+    "packages/backend-next/src/modules/note/pack-many-reactions.ts": "3f5aa1236b8517bab2d23a210933da57fff0d4de2fe6653bcc95793fba6f2070",
+    "packages/backend-next/src/modules/note/pack-note-page.ts": "9d626a8136c1c776feb19596b15070dd4be6627c0f610c4654a90a90e719ae94",
+    "packages/backend-next/src/modules/note/public.ts": "e92f3d0e4d0f4f489d0a344f045c7f4728da27e5fe570dacc5605c72b5503dd5",
+    "packages/backend-next/src/platform/database/featured-notes.ts": "28bb5ab350122179ae1ed1bf1d578bb92cc9d2445098fd50fb553d8dbeed87e1",
+    "packages/backend-next/src/platform/database/joined-note-page.ts": "7e84aaacd96dd467376364f6ec52a6d9706ab04b1499236935c1ddd849228d0d",
+    "packages/backend-next/src/platform/database/note-query-filters.ts": "cd6bb24cf43fdfda99445f8c679b3fd5082f93119c07e5a84cac0c6bf8e0fcb0",
+    "packages/backend-next/src/platform/featured-ranking.ts": "6838e62ac5e6cd2959f7366f7134d0332dbea160e0babac3002033cce1793411",
+    "packages/backend-next/test/fixtures/featured-notes/FeaturedService.ts.txt": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d",
+    "packages/backend-next/test/fixtures/featured-notes/featured.ts.txt": "f985bbbf9df6934e6ca9f7e326e156578baaa3a177944d886c7fba11c8ae864e",
+    "packages/backend-next/test/fixtures/featured-notes/manifest.json": "d113acc380563a6a82eb4d7500a7565ea339db979fd8e28c896562795ac28267",
+    "packages/backend-next/test/fixtures/public-timelines/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/public-timelines/is-user-related.ts.txt": "710d017de9ad4a73ee2b47641414558ba79cb0ff58d67c2a245db3717321cb98",
+    "packages/backend-next/test/helpers/featured-notes-source.ts": "99175a8f5a4d3e75d7bc0004584365f3bb7582a83a5ab41fd326573423bc94e0",
+    "packages/backend-next/test/integration/featured-notes.test.ts": "3f9e5f3e67f4a06dc3ebd53b29bc791a5b05a0f433fb1eaf75b81d439f83928b",
+    "packages/backend-next/test/integration/note-featured.test.ts": "629c00505dce6c7ccf0afa9e1d562067cb67e30537561113c12aaa5526253b7b",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "a56aef11ee8f9f65d6c335d02519e49faaec9978311e610d3b76e20aa7b64d98",
+    "packages/backend-next/test/unit/note/featured.test.ts": "9d4f6261922fdcc04572e1f841484afc814fe8e1c37d8789eea8b284e150b107"
+  },
+  "sourceChecks": {
+    "packages/backend/src/core/CacheService.ts": "60a490a1233f8459b1a074953aab19ec0c7d30740127a7f7f893eab8a95f7e49",
+    "packages/backend/src/misc/cache.ts": "99ea27bbf1287bbc6b2fc08fb7ce083395f30cdca7d6f5d9aca6048d5d9ef95c",
+    "packages/backend/src/server/api/AuthenticateService.ts": "0c60e4f91e7bd0efd877a0ecce0a9dde88615c3003033354716f3665724a389f"
+  },
+  "approvedDifference": {
+    "date": "2026-12-13",
+    "review": "https://github.com/tiramiss-community/tiramiss/pull/760",
+    "fixedUpstream": "Command errors omit the affected window. Global partial or empty results are cached for 30 minutes.",
+    "backendNext": "Both ranking windows must succeed. Failed reads return INTERNAL_ERROR and never enter the cache."
+  }
+}

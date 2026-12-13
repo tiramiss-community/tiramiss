@@ -55,6 +55,8 @@ S1–S5は従来の領域分類を維持する。独立領域・運用も同じ�
 
 **#185 の公開タイムライン #483** は LTL の fanout・DB fallback と GTL の DB 読み取りを通常 HTTP に接続した。候補順、欠落と部分取得、閲覧者と関連 Note の filter、Redis 失敗を検証した。home・hybrid・投稿一覧は #491、list・Role は #492、WS は #456/#458、active-users chart は #200 で追跡する。[比較と実測](../superpowers/compatibility/public-timelines/README.md)
 
+**#185 の featured #494** は `notes/featured` を通常 HTTP に接続した。global・channel・user の2-window選択、閲覧条件、Renote 投稿からの反映を固定本家と比較した。ユーザー別 HTTP と channel timeline は #506 で追跡する。[比較と実測](../superpowers/compatibility/featured-notes/README.md)
+
 1. **現在の成果を利用する前線**: 投稿本体の証跡照合、API note gate、Page読取、関係読取、通知型、stream registry、Driveのfolder/file参照・画像処理、独立公開API・CLI/配布手順を各ready単位で進める。共通基盤という一括作業で業務コードを隠さない。
 2. **利用者付きの接続**: Page表示→User詳細→follow/request/block、Drive upload/delete→URL取込→remote media、通知→Web Push、registry→各領域channel、chart保存方式→12系列・producer・定期処理へ進める。必要な境界だけを先行させる。
 3. **公開投稿から受信へ**: remote media→remote Note＋remote featured＋object lockを同一PRで公開actorから接続する。cache・Move・chart等の残actor機能も揃えて投稿比較を完了し、その後inbox中核・各受信activityへ進む。公開actorの完成をHTTP inbox全体待ちにはしない。

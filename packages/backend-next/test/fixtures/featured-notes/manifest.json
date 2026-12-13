@@ -1,0 +1,25 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "FeaturedService": {
+      "source": "packages/backend/src/core/FeaturedService.ts",
+      "fixture": "FeaturedService.ts.txt",
+      "sha256": "323bdef42dad0be4399b31aeb17bfaf13538f6ad2dc510a5c7e83a5072912a7d"
+    },
+    "featured": {
+      "source": "packages/backend/src/server/api/endpoints/notes/featured.ts",
+      "fixture": "featured.ts.txt",
+      "sha256": "f985bbbf9df6934e6ca9f7e326e156578baaa3a177944d886c7fba11c8ae864e"
+    },
+    "QueryService": {
+      "source": "packages/backend/src/core/QueryService.ts",
+      "fixture": "../public-timelines/QueryService.ts.txt",
+      "sha256": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357"
+    },
+    "is-user-related": {
+      "source": "packages/backend/src/misc/is-user-related.ts",
+      "fixture": "../public-timelines/is-user-related.ts.txt",
+      "sha256": "710d017de9ad4a73ee2b47641414558ba79cb0ff58d67c2a245db3717321cb98"
+    }
+  }
+}
