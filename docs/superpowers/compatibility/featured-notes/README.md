@@ -8,9 +8,9 @@
 | 重複と順序 | 本家は重複 ID の点数を平均し、Map のキーを挿入順で返す。先に現在窓の ID を入れ、直前窓で初めて出た ID を後ろに加える。平均点が ID 列に影響しないため、新 reader は ID のみを取得し、同じ順序で重複を除く。 |
 | HTTP の候補取得 | global は各窓最大101件、channel は最大51件。global の候補 ID は空でも30分キャッシュし、channel は毎回 Redis から読む。欠落した投稿は読み飛ばし、DB で候補を補充しない。 |
 | HTTP の選択 | `untilId` は排他的。閲覧者の mute と相手からの block は、作者・直接の返信先・直接の Renote 先を判定する。直接の作者関係の blocked-host と凍結、ゲストの UGC 設定を適用する。投稿 ID の降順で並べ、最後に `limit` を適用する。 |
-| Redis 失敗 | 型不一致のコマンドは該当窓を空として扱う。ioredis の切断済み接続で両コマンドがエラー結果になる場合は、両実装とも空配列を HTTP 200 で返す。pipeline の Promise 自体が reject すればエラーが HTTP 層へ伝わる。 |
+| Redis 失敗 | 型不一致や切断済み接続で個別コマンドにエラーが返ると、成功した窓の候補だけを HTTP 200 で返す。global はこの部分結果や空結果も30分キャッシュする。 |
 
-2026-10-15 の基本設計では、必要な Redis 操作の失敗を処理エラーとし、DB への縮退運転を設けない。featured 読み取りでは、pipeline が reject すると処理が失敗する。pipeline が個別コマンドのエラーを結果として返す場合は、固定本家との比較で確認した挙動に従い、該当窓を空として扱う。両窓が空でも global の取得結果は30分キャッシュする。PostgreSQL は取得済みの候補 ID を解決するために使う。[基本設計 第9節](../../specs/2026-10-15-misskey-backend-redesign-design.md#9-キャッシュ付きrepositoryと派生データ)
+2026-12-13 のユーザー承認に基づく本家との差異として、新実装は両窓の読み取り成功を必要とする。個別コマンドが1件でも失敗した場合、結果欠落・不正な応答形式の場合、pipeline が reject した場合は、HTTP 500 `INTERNAL_ERROR` を返す。失敗時の部分結果や空配列はキャッシュせず、次の呼び出しで Redis を再取得する。正常に取得した空の global 結果は従来どおり30分キャッシュする。PostgreSQL は取得済みの候補 ID を解決するために使う。実 Redis では片窓・両窓の型不一致と切断済み接続を確認し、データ修復直後に新実装が完全な候補を返す時点で、固定本家は30分キャッシュの部分結果または空結果を返すことも確認した。[基本設計 第9節](../../specs/2026-10-15-misskey-backend-redesign-design.md#9-キャッシュ付きrepositoryと派生データ)・[PR #760](https://github.com/tiramiss-community/tiramiss/pull/760)
 
 固定側の回帰試験は、コミットから抽出した `FeaturedService`、`notes/featured`、`QueryService` と `isUserRelated` を専用 PostgreSQL と Redis を使って実行する。両側に localhost の HTTP listener を起動し、成功時の Note ID 列・順序・キャッシュヘッダーと、認証・入力エラーの status / code を比較した。固定側の HTTP shell、token 解決、関係キャッシュ、Note ID の pack 射影はテスト用。POST の空文字列 `i` は匿名へ切り替わらず、両側とも 401 `AUTHENTICATION_FAILED` を返す。固定本家では null / 未指定だけが匿名になる。[固定本家の認証処理](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/AuthenticateService.ts#L44-L69)
 
@@ -30,4 +30,4 @@ node --test scripts/featured-notes-contract.test.mjs
 node scripts/check-shipping.mjs
 ```
 
-型検査、単体2ファイル79件、結合2ファイル20件、shipping は PASS。結合の9件は #494 の固定ソース比較と producer-to-read 検証、11件は既存 Renote producer の回帰検証。結合実行で既存の PostgreSQL ドライバーの deprecation warning が出た。
+型検査、単体2ファイル83件、結合2ファイル22件、shipping は PASS。結合の11件は #494 の固定ソース比較と producer-to-read 検証、11件は既存 Renote producer の回帰検証。結合実行で既存の PostgreSQL ドライバーの deprecation warning が出た。

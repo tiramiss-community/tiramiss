@@ -23,9 +23,22 @@ export function createFeaturedRanking(redis: Redis, currentTime: () => number) {
 			.zrange(`${name}:${window}`, 0, threshold, 'REV')
 			.zrange(`${name}:${window - 1}`, 0, threshold, 'REV')
 			.exec();
-		// FeaturedService returns the Map's keys in insertion order. Averaging affects only its discarded values.
-		// Redis command errors omit that window. A rejected pipeline still fails the request.
-		return [...new Set(results?.flatMap(([, ids]) => Array.isArray(ids) ? ids as string[] : []) ?? [])];
+		if (results?.length !== 2) {
+			throw new DiagnosticError('NOTE_FEATURED_RANKING_READ_FAILED', { name, window });
+		}
+
+		// FeaturedService keeps the first occurrence of each ID. Both windows must load before the API can cache the result.
+		const ranking = new Set<string>();
+		for (const [index, result] of results.entries()) {
+			const [error, ids] = result ?? [];
+			if (error || !Array.isArray(ids) || !ids.every(id => typeof id === 'string')) {
+				throw new DiagnosticError('NOTE_FEATURED_RANKING_READ_FAILED', { name, window: window - index, error });
+			}
+			for (const id of ids) {
+				ranking.add(id);
+			}
+		}
+		return [...ranking];
 	};
 
 	return {

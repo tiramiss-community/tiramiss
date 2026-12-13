@@ -255,14 +255,52 @@ test('an empty global cache also expires after 30 minutes; channel results stay 
 	await compare({}, []);
 });
 
-test('Redis WRONGTYPE and closed transport omit failed windows', async () => {
+test.each([false, true])('global Redis failure (partial candidates: %s) returns an error and retries after recovery', async partial => {
+	const previous = await addNote('previous window');
+	const current = await addNote('current window');
+	const sourceIds = partial ? [previous] : [];
+	await resources.redis.set(key(global, 3), 'wrong type');
+	if (partial) {
+		await resources.redis.zadd(key(global, 3, -1), 1, previous);
+	} else {
+		await resources.redis.set(key(global, 3, -1), 'wrong type');
+	}
+
+	expect(await request(sourceServer, '?limit=2')).toMatchObject({ status: 200, cache: 'public, max-age=3600', body: sourceIds });
+	for (let attempt = 0; attempt < 2; attempt++) {
+		expect(await request(nextServer, '?limit=2')).toMatchObject({
+			status: 500, cache: 'private, max-age=0, must-revalidate', body: { error: { code: 'INTERNAL_ERROR' } },
+		});
+	}
+
+	await resources.redis.del(key(global, 3), key(global, 3, -1));
+	await resources.redis.zadd(key(global, 3), 1, current);
+	await resources.redis.zadd(key(global, 3, -1), 1, previous);
+	expect(await request(sourceServer)).toMatchObject({ status: 200, body: sourceIds });
+	const recovered = await request(nextServer);
+	expect(recovered).toMatchObject({ status: 200, body: [{ id: current }, { id: previous }] });
+	vi.setSystemTime(boundary + 30 * 60 * 1000);
+	await compare({}, [current, previous]);
+});
+
+test('channel WRONGTYPE and closed transport fail while fixed upstream omits the affected windows', async () => {
 	const live = await addNote('healthy window');
 	await resources.redis.set(key(channel, 3), 'wrong type');
 	await resources.redis.zadd(key(channel, 3, -1), 1, live);
+	expect(await request(sourceServer, { channelId })).toMatchObject({ status: 200, body: [live] });
+	expect(await request(nextServer, { channelId })).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
+	await resources.redis.del(key(channel, 3));
 	await compare({ channelId }, [live]);
-	await resources.redis.del(key(channel, 3, -1));
-	await resources.redis.set(key(channel, 3, -1), 'wrong type');
-	await compare({ channelId }, []);
+
+	const scope = { kind: 'user', userId: users.owner } as const;
+	await resources.redis.set(key(perUser, 7, -1), 'wrong type');
+	await resources.redis.zadd(key(perUser, 7), 1, live);
+	const sourceRanking = createFeaturedSourceRanking(resources.redis);
+	const ranking = createFeaturedRanking(resources.redis, Date.now);
+	expect(await sourceRanking.getPerUserNotesRanking(scope.userId, 50)).toEqual([live]);
+	await expect(ranking.read(scope, 50)).rejects.toMatchObject({ code: 'NOTE_FEATURED_RANKING_READ_FAILED' });
+	await resources.redis.del(key(perUser, 7, -1));
+	expect(await ranking.read(scope, 50)).toEqual([live]);
 
 	const disconnected = resources.redis.duplicate({ lazyConnect: true });
 	await disconnected.connect();
@@ -274,9 +312,8 @@ test('Redis WRONGTYPE and closed transport omit failed windows', async () => {
 		await listen(createBackendHttpApp({ ...resources, redis: disconnected }, database.config).fetch),
 	];
 	try {
-		for (const server of servers) {
-			expect(await request(server, { channelId })).toMatchObject({ status: 200, body: [] });
-		}
+		expect(await request(servers[0], { channelId })).toMatchObject({ status: 200, body: [] });
+		expect(await request(servers[1], { channelId })).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
 	} finally {
 		await Promise.all(servers.map(close));
 	}

@@ -177,3 +177,21 @@ test('two-window ranking keeps the first occurrence and uses inclusive reverse r
 		['featuredPerUserNotesRanking:test:0', 0, 50, 'REV'],
 	]);
 });
+
+test.each([
+	{ name: 'no pipeline result', result: null },
+	{ name: 'missing window', result: [[null, ['current']]] },
+	{ name: 'missing command reply', result: [[null, ['current']], [null, undefined]] },
+	{ name: 'invalid command reply', result: [[null, ['current']], [null, [123]]] },
+])('reading refuses $name', async ({ result }) => {
+	const pipeline = {
+		zrange() {
+			return this;
+		},
+		async exec() {
+			return result;
+		},
+	};
+	const ranking = createFeaturedRanking({ pipeline: () => pipeline } as unknown as Redis, () => Date.UTC(2026, 0, 1));
+	await expect(ranking.read({ kind: 'global' }, 100)).rejects.toMatchObject({ code: 'NOTE_FEATURED_RANKING_READ_FAILED' });
+});
