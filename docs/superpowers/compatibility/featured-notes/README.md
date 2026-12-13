@@ -1,0 +1,27 @@
+# Featured ノートの読み取り（#494）
+
+通常 HTTP の GET / POST `notes/featured` で global と channel の候補を読める。channel と user を選べるランキング reader は、後続の #506 の構成から利用できる。比較元は Misskey `8e07cf085adf7009583d234a208e30436f020e26`。[固定ソースと SHA-256](../../../../packages/backend-next/test/fixtures/featured-notes/manifest.json)
+
+| 対象 | 固定本家で確認した契約 |
+| --- | --- |
+| ランキング | global / channel は3日、user は7日。2023-01-01 00:00 UTC を起点とする現在窓と直前窓で、各窓の逆順位 0 から threshold までを両端込みで読む。 |
+| 重複と順序 | 本家は重複 ID の点数を平均し、Map のキーを挿入順で返す。先に現在窓の ID を入れ、直前窓で初めて出た ID を後ろに加える。平均点が ID 列に影響しないため、新 reader は ID のみを取得し、同じ順序で重複を除く。 |
+| HTTP の候補取得 | global は各窓最大101件、channel は最大51件。global の候補 ID は空でも30分キャッシュし、channel は毎回 Redis から読む。欠落した投稿は読み飛ばし、DB で候補を補充しない。 |
+| HTTP の選択 | `untilId` は排他的。閲覧者の mute と相手からの block は、作者・直接の返信先・直接の Renote 先を判定する。直接の作者関係の blocked-host と凍結、ゲストの UGC 設定を適用する。投稿 ID の降順で並べ、最後に `limit` を適用する。 |
+| Redis 失敗 | 型不一致のコマンドは該当窓を空として扱う。ioredis の切断済み接続で両コマンドがエラー結果になる場合は、両実装とも空配列を HTTP 200 で返す。pipeline の Promise 自体が reject すればエラーが HTTP 層へ伝わる。 |
+
+固定側の回帰試験は、コミットから抽出した `FeaturedService`、`notes/featured`、`QueryService` と `isUserRelated` を専用 PostgreSQL と Redis を使って実行する。両側に localhost の HTTP listener を起動し、成功時の Note ID 列・順序・キャッシュヘッダーと、認証・入力エラーの status / code を比較した。固定側の HTTP shell、token 解決、関係キャッシュ、Note ID の pack 射影はテスト用。新実装の Note 変換には既存 packMany reaction 選択と描画を使い、直接の Renote と引用先も確認した。Renote の試験は通常の `notes/create` から処理を開始し、書込み先と +5、新しい `notes/featured` の結果および per-user reader を確認した。
+
+#506 はユーザー別 featured の HTTP と channel timeline を担当する。残るランキング作業は reaction 加点、gallery、hashtag 読み取り、再構築。固定 Nest サーバー全体、Note JSON 全項目、キャッシュの多重プロセスでの鮮度は比較の範囲外。
+
+専用 Compose の PostgreSQL と Redis を使用する。並行実行では `BACKEND_NEXT_TEST_DB_PORT` と `BACKEND_NEXT_TEST_REDIS_PORT` を割り当てる。
+
+```sh
+pnpm --filter backend-next typecheck
+pnpm --filter backend-next test test/unit/composition/http-app.test.ts test/unit/note/featured.test.ts
+pnpm --filter backend-next test:integration test/integration/featured-notes.test.ts test/integration/note-featured.test.ts
+node --test scripts/featured-notes-contract.test.mjs
+node scripts/check-shipping.mjs
+```
+
+型検査、単体2ファイル79件、結合2ファイル20件、shipping は PASS。結合の9件は #494 の固定ソース比較と producer-to-read 検証、11件は既存 Renote producer の回帰検証。結合実行で既存の PostgreSQL ドライバーの deprecation warning が出た。

@@ -2940,6 +2940,25 @@
       "evidenceRevision": "62a47a2afc5dcbb54b29ff5ecc2c63e0fd72bb97",
       "note": "#484: 純粋Renoteと引用、ID・日付カーソル、候補可視性・mute/block、対象不存在を比較。 固定処理の射影と実HTTP/PGを比較。描画は投稿ごとのD7参照上限を適用する。 選択時のNoteと作者を保持する。"
     },
+    "api:notes/featured": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/featured-notes-http.ts",
+        "packages/backend-next/src/http/featured-notes-api.ts",
+        "packages/backend-next/src/modules/note/featured-notes.ts",
+        "packages/backend-next/src/platform/database/featured-notes.ts",
+        "packages/backend-next/src/platform/featured-ranking.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/featured-notes.test.ts",
+        "packages/backend-next/test/helpers/featured-notes-source.ts",
+        "packages/backend-next/test/fixtures/featured-notes/manifest.json",
+        "packages/backend-next/test/unit/note/featured.test.ts"
+      ],
+      "evidenceRevision": "8b47b0154421b222fb28a4d8056c4e99f051d8b6",
+      "note": "#494: GET/POST, the two-window candidates and cache, filters, candidate limits, and Redis error results compared using fixed FeaturedService and endpoint logic with listening HTTP, PostgreSQL, and Redis. Renote producer is connected. The fixed packer projects Note IDs. Per-user HTTP remains #506."
+    },
     "api:notes/global-timeline": {
       "status": "verified",
       "implementation": [
