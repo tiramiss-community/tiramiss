@@ -1,0 +1,185 @@
+{
+  "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "0fa72ec1fd1e993e7943d65e7a509cc41421f882177e8f2bcb1ea17ab6fc578c",
+      "currentSha256": "595a16ce73a4812f712a0183628c39bd9d33459708532aeab943e4b18f9c3cd3",
+      "patches": [
+        {
+          "offset": 9130,
+          "previous": "",
+          "insert": "\n**#185 のアンテナ閲覧 #493** は所有者のカーソル付き閲覧と Redis 候補除去を通常 HTTP に接続した。休眠復帰の内部通知は活動保存の成功後に発行する。[固定本家との差異と実測](../superpowers/compatibility/antenna-read/README.md)\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "70a7b2d6d89551419375da53f9b1b32064d4ebca2475c02a610d599b43721ae1",
+      "currentSha256": "edee4b721cc513814548ef79a33ec0a1d75f039206ad66d1503c10c5a5864c3a",
+      "patches": [
+        {
+          "offset": 1127910,
+          "previous": "",
+          "insert": "      \"date\": \"2026-12-13\",\n      \"kind\": \"implementation-and-readiness-correction\",\n      \"key\": \"185-antenna-read\",\n      \"issueNumber\": 493,\n      \"stateObserved\": \"OPEN\",\n      \"sourceRevision\": \"8e07cf085adf7009583d234a208e30436f020e26\",\n      \"implementationBaseline\": \"cac1ec51c2f407d7a8346a9443da381bbbd222b4\",\n      \"application\": \"現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。\",\n      \"readiness\": \"ready\",\n      \"readiness_reason\": \"#483の基本Note filter・描画と#314のアンテナ管理を利用し、アンテナ閲覧・候補除去の実装と比較を完了した。\",\n      \"validation\": [\n        \"固定本家の endpoint、QueryService と fanout 操作を、実 HTTP・PostgreSQL・Redis で比較。活動保存・通知、COMMIT 拒否時の通知抑止、既存 producer への反映、同一ミリ秒の AIDX カーソルと ULID エラー順を含む新規結合 14 件。\"\n      ],\n      \"audit\": \"docs/superpowers/compatibility/antenna-read/README.md\",\n      \"evidence\": [\n        \"packages/backend-next/test/integration/antenna-read.test.ts\",\n        \"docs/superpowers/compatibility/antenna-read/evidence.json\"\n      ]\n    },\n    {\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "ea2a97dd7e4bbe846916ecedc03fbe4223a31ff9ec88773446a1bdaf55b133cc",
+      "currentSha256": "877ae5ce4526ec1a371b4387e64bab5f55eed1103fe16e175ab1d10d3c19759a",
+      "patches": [
+        {
+          "offset": 157190,
+          "previous": "    {\"id\":\"api:antennas/notes\",\"name\":\"antennas/notes\",\"source\":\"packages/backend/src/server/api/endpoints/antennas/notes.ts\",\"line\":1,\"registryLine\":120,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"not_implemented\"},\n    {\"id\":\"api:antennas/remove-note\",\"name\":\"antennas/remove-note\",\"source\":\"packages/backend/src/server/api/endpoints/antennas/remove-note.ts\",\"line\":1,\"registryLine\":121,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:antennas/notes\",\"name\":\"antennas/notes\",\"source\":\"packages/backend/src/server/api/endpoints/antennas/notes.ts\",\"line\":1,\"registryLine\":120,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/antenna/read.ts\",\"packages/backend-next/src/platform/id-codec.ts\",\"packages/backend-next/src/platform/database/antenna-read.ts\",\"packages/backend-next/src/composition/antenna-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/antenna-read.test.ts\",\"packages/backend-next/test/helpers/antenna-read-source.ts\",\"packages/backend-next/test/fixtures/antenna-read/manifest.json\",\"docs/superpowers/compatibility/antenna-read/evidence.json\",\"docs/superpowers/compatibility/antenna-read/cursor-evidence.json\",\"docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json\",\"docs/superpowers/compatibility/antenna-read/README.md\"],\"evidenceRevision\":\"c56f7d52a9b6794c936dbc67780129f1e167afed\",\"note\":\"#493: 所有者のID・日時カーソルとRedis候補を先に切るページング、可視性・凍結・mute/block・期限内channel muteを固定本家と実HTTP/PG/Redisで比較。空・欠落・Redis失敗・活動保存・internal通知を検証。承認済み差異として休眠復帰はUseCaseが活動列の保存成功後に発行する。PostgreSQLの遅延制約によるCOMMIT拒否時はロールバックし発行しないことを確認。通常投稿と日付カーソルの同一ミリ秒 AIDX 順序と、ULID 日付変換のエラー優先順位を再検証。\"},\n    {\"id\":\"api:antennas/remove-note\",\"name\":\"antennas/remove-note\",\"source\":\"packages/backend/src/server/api/endpoints/antennas/remove-note.ts\",\"line\":1,\"registryLine\":121,\"kind\":\"api\",\"domain\":\"timeline\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/antenna/read.ts\",\"packages/backend-next/src/platform/database/antenna-read.ts\",\"packages/backend-next/src/composition/antenna-read-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/antenna-read.test.ts\",\"packages/backend-next/test/helpers/antenna-read-source.ts\",\"packages/backend-next/test/fixtures/antenna-read/manifest.json\",\"docs/superpowers/compatibility/antenna-read/evidence.json\",\"docs/superpowers/compatibility/antenna-read/cursor-evidence.json\",\"docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json\",\"docs/superpowers/compatibility/antenna-read/README.md\"],\"evidenceRevision\":\"c56f7d52a9b6794c936dbc67780129f1e167afed\",\"note\":\"#493: 所有者のRedis候補を1件除去し、候補が存在しない場合も204。DB Noteを保持し、スコープ・移行制限・削除済アンテナ・Redis失敗を実HTTP/PG/Redisで検証。\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "b3fe33990e923dc879414555f4e59a831361887414e09dca4409975f4af92263",
+      "currentSha256": "6cc8b36c808fd5e1370d19fa45956cbff7b5ac27f39502b76bbd67137db3ccfa",
+      "patches": [
+        {
+          "offset": 159923,
+          "previous": "| antennas/notes | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/antennas/notes.ts#L1)  | — |\n| antennas/remove-note | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/antennas/remove-note.ts#L1)  | — |\n",
+          "insert": "| antennas/notes | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/antennas/notes.ts#L1)  | [read.ts](../../../../packages/backend-next/src/modules/antenna/read.ts) / [id-codec.ts](../../../../packages/backend-next/src/platform/id-codec.ts) / [antenna-read.ts](../../../../packages/backend-next/src/platform/database/antenna-read.ts) / [antenna-read-http.ts](../../../../packages/backend-next/src/composition/antenna-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [antenna-read.test.ts](../../../../packages/backend-next/test/integration/antenna-read.test.ts) / [antenna-read-source.ts](../../../../packages/backend-next/test/helpers/antenna-read-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/antenna-read/manifest.json) / [evidence.json](../../../../docs/superpowers/compatibility/antenna-read/evidence.json) / [cursor-evidence.json](../../../../docs/superpowers/compatibility/antenna-read/cursor-evidence.json) / [activity-transaction-evidence.json](../../../../docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json) / [README.md](../../../../docs/superpowers/compatibility/antenna-read/README.md) / 証跡参照revision: `c56f7d52a9b6794c936dbc67780129f1e167afed` |\n| antennas/remove-note | [TL・アンテナ・一覧閲覧](README.md#domain-timeline) / [#185](https://github.com/tiramiss-community/tiramiss/issues/185) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/antennas/remove-note.ts#L1)  | [read.ts](../../../../packages/backend-next/src/modules/antenna/read.ts) / [antenna-read.ts](../../../../packages/backend-next/src/platform/database/antenna-read.ts) / [antenna-read-http.ts](../../../../packages/backend-next/src/composition/antenna-read-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [antenna-read.test.ts](../../../../packages/backend-next/test/integration/antenna-read.test.ts) / [antenna-read-source.ts](../../../../packages/backend-next/test/helpers/antenna-read-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/antenna-read/manifest.json) / [evidence.json](../../../../docs/superpowers/compatibility/antenna-read/evidence.json) / [cursor-evidence.json](../../../../docs/superpowers/compatibility/antenna-read/cursor-evidence.json) / [activity-transaction-evidence.json](../../../../docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json) / [README.md](../../../../docs/superpowers/compatibility/antenna-read/README.md) / 証跡参照revision: `c56f7d52a9b6794c936dbc67780129f1e167afed` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "22a91034607a44cd6026826443216e2e04c0ea422555b55d4fd7d4d23fd3c1da",
+      "currentSha256": "35cf1cff35ff482412b538935591acf0c69bc43f57693a45ee3759454aa13783",
+      "patches": [
+        {
+          "offset": 734285,
+          "previous": "",
+          "insert": "    \"api:antennas/notes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/antenna/read.ts\",\n        \"packages/backend-next/src/platform/id-codec.ts\",\n        \"packages/backend-next/src/platform/database/antenna-read.ts\",\n        \"packages/backend-next/src/composition/antenna-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/antenna-read.test.ts\",\n        \"packages/backend-next/test/helpers/antenna-read-source.ts\",\n        \"packages/backend-next/test/fixtures/antenna-read/manifest.json\",\n        \"docs/superpowers/compatibility/antenna-read/evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/cursor-evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/README.md\"\n      ],\n      \"evidenceRevision\": \"c56f7d52a9b6794c936dbc67780129f1e167afed\",\n      \"note\": \"#493: 所有者のID・日時カーソルとRedis候補を先に切るページング、可視性・凍結・mute/block・期限内channel muteを固定本家と実HTTP/PG/Redisで比較。空・欠落・Redis失敗・活動保存・internal通知を検証。承認済み差異として休眠復帰はUseCaseが活動列の保存成功後に発行する。PostgreSQLの遅延制約によるCOMMIT拒否時はロールバックし発行しないことを確認。通常投稿と日付カーソルの同一ミリ秒 AIDX 順序と、ULID 日付変換のエラー優先順位を再検証。\"\n    },\n    \"api:antennas/remove-note\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/antenna/read.ts\",\n        \"packages/backend-next/src/platform/database/antenna-read.ts\",\n        \"packages/backend-next/src/composition/antenna-read-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/antenna-read.test.ts\",\n        \"packages/backend-next/test/helpers/antenna-read-source.ts\",\n        \"packages/backend-next/test/fixtures/antenna-read/manifest.json\",\n        \"docs/superpowers/compatibility/antenna-read/evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/cursor-evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json\",\n        \"docs/superpowers/compatibility/antenna-read/README.md\"\n      ],\n      \"evidenceRevision\": \"c56f7d52a9b6794c936dbc67780129f1e167afed\",\n      \"note\": \"#493: 所有者のRedis候補を1件除去し、候補が存在しない場合も204。DB Noteを保持し、スコープ・移行制限・削除済アンテナ・Redis失敗を実HTTP/PG/Redisで検証。\"\n    },\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "301f8dde7772141893266aa51e690466d44d7dda7d158b486c85a157f5beebf5",
+      "currentSha256": "da3c154f3a41771abf80b51e8a08109b7cc985f6319947137088099c4c80d511",
+      "patches": [
+        {
+          "offset": 2982,
+          "previous": "",
+          "insert": "import { createAntennaReadHttp } from './antenna-read-http.js';\n"
+        },
+        {
+          "offset": 6013,
+          "previous": "",
+          "insert": "\tconst antennaRead = createAntennaReadHttp(resources, config, note.authenticate);\n"
+        },
+        {
+          "offset": 8532,
+          "previous": "",
+          "insert": "\t\t.route('/', antennaRead.app)\n"
+        },
+        {
+          "offset": 11656,
+          "previous": "",
+          "insert": "\t\t() => antennaRead.idle(),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/id-codec.ts": {
+      "previousSha256": "c89fec1028aef8d92776d0017f316938cf5f1af259b4d0e699e9c5995677e8cb",
+      "currentSha256": "3518e979491bd0ebee44b9b1b49b49ad5279d61e5620e2d68bac47c9b97207c6",
+      "patches": [
+        {
+          "offset": 406,
+          "previous": "",
+          "insert": "const aidxNodeId = randomInt(36 ** 4).toString(36).padStart(4, '0');\nlet aidCounter = randomBytes(2).readUInt16LE(0);\nlet aidxCounter = 0;\n"
+        },
+        {
+          "offset": 596,
+          "previous": "\tconst nodeId = randomInt(36 ** 4).toString(36).padStart(4, '0');\n\tlet counter = randomInt(36 ** 4);\n\n",
+          "insert": ""
+        },
+        {
+          "offset": 1181,
+          "previous": "\t\t\tcounter++;\n",
+          "insert": ""
+        },
+        {
+          "offset": 1202,
+          "previous": "\t\t\t\tcase 'aid': return Math.max(0, time - epoch).toString(36).padStart(8, '0') + counter.toString(36).padStart(2, '0').slice(-2);\n\t\t\t\tcase 'aidx': return Math.max(0, time - epoch).toString(36).padStart(8, '0').slice(-8) + nodeId + counter.toString(36).padStart(4, '0').slice(-4);\n",
+          "insert": "\t\t\t\tcase 'aid':\n\t\t\t\t\taidCounter++;\n\t\t\t\t\treturn Math.max(0, time - epoch).toString(36).padStart(8, '0') + aidCounter.toString(36).padStart(2, '0').slice(-2);\n\t\t\t\tcase 'aidx':\n\t\t\t\t\taidxCounter++;\n\t\t\t\t\treturn Math.max(0, time - epoch).toString(36).padStart(8, '0').slice(-8) + aidxNodeId + aidxCounter.toString(36).padStart(4, '0').slice(-4);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/related-notes-source.ts": {
+      "previousSha256": "eaa2ef6c5226a15d4b33318629016e7c001f2d53b324c45b19dee3295db0bed9",
+      "currentSha256": "49c11b503153ced42c2abf58288c9fefd4d68c1e439ba03af81f15b8221e4f2f",
+      "patches": [
+        {
+          "offset": 1035,
+          "previous": "class Endpoint {\n",
+          "insert": "export class PinnedNotesEndpoint {\n"
+        },
+        {
+          "offset": 1414,
+          "previous": "function load<T>(directory: string, name: string, bindings: Record<string, unknown> = {}): T {\n",
+          "insert": "export function loadPinnedNoteSource<T>(directory: string, name: string, bindings: Record<string, unknown> = {}): T {\n"
+        },
+        {
+          "offset": 2339,
+          "previous": "\t\tBrackets, Endpoint, EntityNotFoundError, In, DI: {},\n",
+          "insert": "\t\tBrackets, Endpoint: PinnedNotesEndpoint, EntityNotFoundError, In, DI: {},\n"
+        },
+        {
+          "offset": 3092,
+          "previous": "const local = <T>(name: string, bindings?: Record<string, unknown>) => load<T>('related-notes', name, bindings);\nconst { ApiError } = local<{ ApiError: Constructor<PinnedError> }>('error');\nconst { QueryService } = load<{ QueryService: Constructor }>('public-timelines', 'QueryService');\n",
+          "insert": "const local = <T>(name: string, bindings?: Record<string, unknown>) => loadPinnedNoteSource<T>('related-notes', name, bindings);\nexport const { ApiError } = local<{ ApiError: Constructor<PinnedError> }>('error');\nconst { QueryService } = loadPinnedNoteSource<{ QueryService: Constructor }>('public-timelines', 'QueryService');\n"
+        },
+        {
+          "offset": 3854,
+          "previous": "const constructors = Object.fromEntries(kinds.map(kind => [kind, local<{ default: Constructor<Endpoint> }>(kind, { ApiError }).default]));\n",
+          "insert": "const constructors = Object.fromEntries(kinds.map(kind => [kind, local<{ default: Constructor<PinnedNotesEndpoint> }>(kind, { ApiError }).default]));\n"
+        },
+        {
+          "offset": 4005,
+          "previous": "export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {\n",
+          "insert": "export function createPinnedNoteServices(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {\n"
+        },
+        {
+          "offset": 6349,
+          "previous": "",
+          "insert": "\treturn { notes, users, query, getter, packer, idService };\n}\n\nexport function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {\n\tconst { notes, users, query, getter, packer } = createPinnedNoteServices(manager, ids, meta, reactionsRedis);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "25570673f8c6ecfca6f205a006d3bb778777f0b82c596dde64d66d98c56c5e34",
+      "currentSha256": "a1de554f290fc5f36dfe0ee7d0303a9ccd24472665f79600a9f16d828ebbcbb7",
+      "patches": [
+        {
+          "offset": 1303,
+          "previous": "",
+          "insert": "\t\t'/api/antennas/notes', '/api/antennas/remove-note',\n"
+        },
+        {
+          "offset": 8610,
+          "previous": "",
+          "insert": "\t\t'antennas/notes', 'antennas/remove-note',\n"
+        }
+      ]
+    },
+    "scripts/id-codec-contract.test.mjs": {
+      "previousSha256": "4958c5b5b1de1140375c133782f07abaf451c1f96838ababf49507c85a050fa1",
+      "currentSha256": "892c846a2f97c842fca69ae22d43bd219ad11327f66d0bfb41bc245ee2531f39",
+      "patches": [
+        {
+          "offset": 322,
+          "previous": "",
+          "insert": "import { projectParallelInput } from './parallel-inputs.mjs';\n"
+        },
+        {
+          "offset": 1093,
+          "previous": "\tassert.equal(sha(actual), record.files[file].currentSha256);\n",
+          "insert": "\tassert.equal(sha(projectParallelInput(file, actual, record.files[file].currentSha256)), record.files[file].currentSha256);\n"
+        }
+      ]
+    }
+  }
+}

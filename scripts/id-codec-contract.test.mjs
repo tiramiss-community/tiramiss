@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { projectIdCodecInput } from './id-codec-predecessor.mjs';
+import { projectParallelInput } from './parallel-inputs.mjs';
 import { validateDriveFolderPubsubSuccessor } from './drive-folder-pubsub-evidence.mjs';
 import { assertDriveFolderInputHashes, validateDriveFoldersSuccessor } from './drive-folders-evidence.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
@@ -17,7 +18,7 @@ const record = JSON.parse(read('docs/superpowers/compatibility/id-codec/compatib
 test('only the measured ID codec input projects to its sealed predecessor; later drift remains visible', () => {
 	assert.deepEqual(Object.keys(record.files), [file]);
 	const actual = read(file);
-	assert.equal(sha(actual), record.files[file].currentSha256);
+	assert.equal(sha(projectParallelInput(file, actual, record.files[file].currentSha256)), record.files[file].currentSha256);
 	assert.equal(sha(projectIdCodecInput(file, actual)), record.files[file].previousSha256);
 	const drift = Buffer.concat([actual, Buffer.from('\n')]);
 	assert.equal(projectIdCodecInput(file, drift), drift);

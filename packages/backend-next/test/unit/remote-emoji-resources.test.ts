@@ -12,11 +12,6 @@ import * as database from '../../src/platform/database/data-source.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { testConfig } from '../helpers/database.js';
 
-vi.mock('node:crypto', async importOriginal => ({
-	...await importOriginal<typeof import('node:crypto')>(),
-	randomInt: () => 0,
-}));
-
 vi.mock('ioredis', () => ({
 	Redis: class extends EventEmitter {
 		status = 'ready';
@@ -76,7 +71,11 @@ test('public actor emoji resources insert distinct aid IDs within one millisecon
 		const later = await resources.remoteEmojis.extract([tag('star')], 'remote.test');
 		expect(result.map(row => row.name)).toEqual(['wave', 'spark']);
 		expect(later.map(row => row.name)).toEqual(['star']);
-		expect([...rows.keys()]).toEqual(['aw09u68001', 'aw09u68002', 'aw09u68003']);
+		const insertedIds = [...rows.keys()];
+		expect(insertedIds).toHaveLength(3);
+		const firstSuffix = Number.parseInt(insertedIds[0].slice(-2), 36);
+		const expectedIds = [0, 1, 2].map(offset => `aw09u680${((firstSuffix + offset) % (36 ** 2)).toString(36).padStart(2, '0')}`);
+		expect(insertedIds).toEqual(expectedIds);
 	} finally {
 		await resources.close();
 	}

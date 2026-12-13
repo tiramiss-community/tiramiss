@@ -1,0 +1,21 @@
+{
+  "baseline": "5c3943e075d233717aa5d0402e7af7aa9caab783",
+  "files": {
+    "packages/backend-next/test/unit/remote-emoji-resources.test.ts": {
+      "previousSha256": "d532e21001fe283551b1caa1870af666b37067f54ff403f5ccfdc3584c0cf9d3",
+      "currentSha256": "3be1232cf59ea48d4ef9fa8ea81d74d0f22c562e58ef8c266c8b904fb0df71cf",
+      "patches": [
+        {
+          "offset": 628,
+          "previous": "\nvi.mock('node:crypto', async importOriginal => ({\n\t...await importOriginal<typeof import('node:crypto')>(),\n\trandomInt: () => 0,\n}));\n",
+          "insert": ""
+        },
+        {
+          "offset": 3151,
+          "previous": "\t\texpect([...rows.keys()]).toEqual(['aw09u68001', 'aw09u68002', 'aw09u68003']);\n",
+          "insert": "\t\tconst insertedIds = [...rows.keys()];\n\t\texpect(insertedIds).toHaveLength(3);\n\t\tconst firstSuffix = Number.parseInt(insertedIds[0].slice(-2), 36);\n\t\tconst expectedIds = [0, 1, 2].map(offset => `aw09u680${((firstSuffix + offset) % (36 ** 2)).toString(36).padStart(2, '0')}`);\n\t\texpect(insertedIds).toEqual(expectedIds);\n"
+        }
+      ]
+    }
+  }
+}

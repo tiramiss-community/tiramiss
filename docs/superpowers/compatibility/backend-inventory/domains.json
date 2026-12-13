@@ -10650,6 +10650,47 @@
       "note": "#314: five normal HTTP antenna management APIs and pure packer; fixed upstream 37 callback/schema/packer cases, unit41 + composition27 (223 with producer regressions) and listening HTTP/PG37 (61 with producer regressions) including two normal HTTP child processes and Redis producer reflection. Ownership/role limit including assigned-role expiry during a blocked count/keyword/list/defaults, ordinary failures and committed-success publication failure checked. ID/clock and repository collaborators are source doubles; no full upstream server/PG execution. notes/remove-note, Move/import/export/clean and parents #185/#114 remain outside this bounded proof.",
       "evidenceRevision": "5e34e8103f98cbf8fc11c3a87c238324f02ba937"
     },
+    "api:antennas/notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/read.ts",
+        "packages/backend-next/src/platform/id-codec.ts",
+        "packages/backend-next/src/platform/database/antenna-read.ts",
+        "packages/backend-next/src/composition/antenna-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/antenna-read.test.ts",
+        "packages/backend-next/test/helpers/antenna-read-source.ts",
+        "packages/backend-next/test/fixtures/antenna-read/manifest.json",
+        "docs/superpowers/compatibility/antenna-read/evidence.json",
+        "docs/superpowers/compatibility/antenna-read/cursor-evidence.json",
+        "docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json",
+        "docs/superpowers/compatibility/antenna-read/README.md"
+      ],
+      "evidenceRevision": "c56f7d52a9b6794c936dbc67780129f1e167afed",
+      "note": "#493: 所有者のID・日時カーソルとRedis候補を先に切るページング、可視性・凍結・mute/block・期限内channel muteを固定本家と実HTTP/PG/Redisで比較。空・欠落・Redis失敗・活動保存・internal通知を検証。承認済み差異として休眠復帰はUseCaseが活動列の保存成功後に発行する。PostgreSQLの遅延制約によるCOMMIT拒否時はロールバックし発行しないことを確認。通常投稿と日付カーソルの同一ミリ秒 AIDX 順序と、ULID 日付変換のエラー優先順位を再検証。"
+    },
+    "api:antennas/remove-note": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/antenna/read.ts",
+        "packages/backend-next/src/platform/database/antenna-read.ts",
+        "packages/backend-next/src/composition/antenna-read-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/antenna-read.test.ts",
+        "packages/backend-next/test/helpers/antenna-read-source.ts",
+        "packages/backend-next/test/fixtures/antenna-read/manifest.json",
+        "docs/superpowers/compatibility/antenna-read/evidence.json",
+        "docs/superpowers/compatibility/antenna-read/cursor-evidence.json",
+        "docs/superpowers/compatibility/antenna-read/activity-transaction-evidence.json",
+        "docs/superpowers/compatibility/antenna-read/README.md"
+      ],
+      "evidenceRevision": "c56f7d52a9b6794c936dbc67780129f1e167afed",
+      "note": "#493: 所有者のRedis候補を1件除去し、候補が存在しない場合も204。DB Noteを保持し、スコープ・移行制限・削除済アンテナ・Redis失敗を実HTTP/PG/Redisで検証。"
+    },
     "api:antennas/show": {
       "status": "verified",
       "implementation": [

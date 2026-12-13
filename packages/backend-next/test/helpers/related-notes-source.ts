@@ -19,7 +19,7 @@ const kinds = ['children', 'conversation', 'replies', 'renotes'] as const;
 type Constructor<T = unknown> = new (...args: unknown[]) => T;
 type PinnedError = Error & { message: string; code: string; id: string; kind: string; httpStatusCode?: number };
 
-class Endpoint {
+export class PinnedNotesEndpoint {
 	private readonly parse: ReturnType<typeof compileInput>;
 
 	constructor(_meta: unknown, schema: object, readonly execute: (params: unknown, me: { id: string } | null) => Promise<unknown>) {
@@ -31,7 +31,7 @@ class Endpoint {
 	}
 }
 
-function load<T>(directory: string, name: string, bindings: Record<string, unknown> = {}): T {
+export function loadPinnedNoteSource<T>(directory: string, name: string, bindings: Record<string, unknown> = {}): T {
 	const location = new URL(`../fixtures/${directory}/`, import.meta.url);
 	const manifest = JSON.parse(readFileSync(new URL('manifest.json', location), 'utf8')) as {
 		upstreamCommit: string;
@@ -46,7 +46,7 @@ function load<T>(directory: string, name: string, bindings: Record<string, unkno
 	const file = ts.createSourceFile(fixture.fixture, text, ts.ScriptTarget.Latest, true);
 	const source = file.statements.filter(node => !ts.isImportDeclaration(node)).map(node => node.getText(file)).join('\n');
 	const globals = {
-		Brackets, Endpoint, EntityNotFoundError, In, DI: {},
+		Brackets, Endpoint: PinnedNotesEndpoint, EntityNotFoundError, In, DI: {},
 		Inject: () => () => {}, Injectable: () => () => {},
 		bindThis: (_target: object, _key: string, descriptor: PropertyDescriptor) => ({
 			configurable: true,
@@ -67,9 +67,9 @@ function load<T>(directory: string, name: string, bindings: Record<string, unkno
 	return exports as T;
 }
 
-const local = <T>(name: string, bindings?: Record<string, unknown>) => load<T>('related-notes', name, bindings);
-const { ApiError } = local<{ ApiError: Constructor<PinnedError> }>('error');
-const { QueryService } = load<{ QueryService: Constructor }>('public-timelines', 'QueryService');
+const local = <T>(name: string, bindings?: Record<string, unknown>) => loadPinnedNoteSource<T>('related-notes', name, bindings);
+export const { ApiError } = local<{ ApiError: Constructor<PinnedError> }>('error');
+const { QueryService } = loadPinnedNoteSource<{ QueryService: Constructor }>('public-timelines', 'QueryService');
 const { GetterService } = local<{ GetterService: Constructor }>('GetterService', local('identifiable-error'));
 const { NoteEntityService } = local<{ NoteEntityService: Constructor<{ onModuleInit(): void }> }>('NoteEntityService', {
 	...local<object>('await-all'),
@@ -78,9 +78,9 @@ const { NoteEntityService } = local<{ NoteEntityService: Constructor<{ onModuleI
 
 const { ReactionsBufferingService } = local<{ ReactionsBufferingService: Constructor }>('ReactionsBufferingService');
 
-const constructors = Object.fromEntries(kinds.map(kind => [kind, local<{ default: Constructor<Endpoint> }>(kind, { ApiError }).default]));
+const constructors = Object.fromEntries(kinds.map(kind => [kind, local<{ default: Constructor<PinnedNotesEndpoint> }>(kind, { ApiError }).default]));
 
-export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {
+export function createPinnedNoteServices(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {
 	const idService = { gen: ids.newId, parse: (id: string) => ({ date: new Date(ids.createdAtFromId(id)) }) };
 	const notes = manager.getRepository(MiNote);
 	const users = manager.getRepository(MiUser);
@@ -119,6 +119,11 @@ export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType
 		meta, users, notes, followings, manager.getRepository(MiPoll), manager.getRepository(MiPollVote),
 		manager.getRepository(MiNoteReaction), manager.getRepository(MiChannel));
 	packer.onModuleInit();
+	return { notes, users, query, getter, packer, idService };
+}
+
+export function createRelatedNotesSource(manager: EntityManager, ids: ReturnType<typeof createIdCodec>, meta: MiMeta, reactionsRedis: Redis) {
+	const { notes, users, query, getter, packer } = createPinnedNoteServices(manager, ids, meta, reactionsRedis);
 	const endpoints = {
 		children: new constructors.children(notes, packer, query),
 		conversation: new constructors.conversation(notes, meta, packer, getter),

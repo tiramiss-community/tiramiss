@@ -46,6 +46,7 @@ import { createRegistryHttp } from './registry-http.js';
 import { createChatRoomsHttp } from './chat-rooms-http.js';
 import { createClipManagementHttp } from './clip-management-http.js';
 import { createAntennaManagementHttp } from './antenna-management-http.js';
+import { createAntennaReadHttp } from './antenna-read-http.js';
 import { createUserMemoHttp } from './user-memo-http.js';
 import { createUserPinsHttp } from './user-pins-http.js';
 import { createUserWebhookHttp } from './user-webhook-http.js';
@@ -92,6 +93,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const chatRooms = createChatRoomsHttp(resources, config);
 	const clipManagement = createClipManagementHttp(resources, config);
 	const antennaManagement = createAntennaManagementHttp(resources, config);
+	const antennaRead = createAntennaReadHttp(resources, config, note.authenticate);
 	const userWebhooks = createUserWebhookHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const userPins = createUserPinsHttp(resources, config);
@@ -130,6 +132,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createDriveChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createUsersChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', createNoteStateReadHttp(resources, config))
+		.route('/', antennaRead.app)
 		.route('/', drafts.app)
 		.route('/', createNoteChartsApi(resources.noteCharts, { authenticate: createTokenAuthenticator(resources.dataSource.manager, resources.logger), logger: resources.logger }))
 		.route('/', registry.app)
@@ -198,6 +201,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	for (const idle of [
 		() => chatRooms.idle(),
 		() => antennaManagement.idle(),
+		() => antennaRead.idle(),
 		userWebhooks.idle,
 		userPins.idle,
 		userMuteList.idle,
