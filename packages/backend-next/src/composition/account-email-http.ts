@@ -4,10 +4,8 @@
  */
 
 import { createApiEndpoints } from '../http/api-endpoint.js';
-import { INTERNAL_ERROR } from '../http/api-error.js';
 import { compileInput } from '../modules/access/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
-import { VerifyMailRequestFailed } from '../platform/email/validate.js';
 import { createAccountEmail } from './account-email.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RuntimeResources } from './create-runtime.js';
@@ -27,13 +25,6 @@ export function createAccountEmailHttp(resources: RuntimeResources, config: Runt
 			name: 'email-address/available',
 			access: { requireCredential: false },
 			handle: (_access, input) => email.validateEmailForAccount(readEmailInput(input).emailAddress),
-			errors: error => {
-				if (error instanceof VerifyMailRequestFailed) {
-					resources.logger.error('email.validation-failed');
-					return INTERNAL_ERROR;
-				}
-				return undefined;
-			},
 		}],
 	});
 }

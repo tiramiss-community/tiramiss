@@ -54,6 +54,34 @@ const { EmailService } = run(readSource('core/EmailService.ts'), {
 	'@/misc/escape-html.js': run(readSource('misc/escape-html.ts')),
 });
 const { ApiError } = run(readSource('server/api/error.ts'));
+const callSource = readSource('server/api/ApiCallService.ts');
+const callTree = ts.createSourceFile('ApiCallService.ts', callSource, ts.ScriptTarget.Latest, true);
+const responseMethods = callTree.statements.find(ts.isClassDeclaration).members
+	.filter(member => ['#onExecError', '#sendApiError', 'send'].includes(member.name?.getText()));
+assert.equal(responseMethods.length, 3);
+const { ErrorResponse } = run(`
+	import { randomUUID } from 'node:crypto';
+	import { ApiError } from './error.js';
+	import { AuthenticationError } from './authenticate.js';
+	import { bindThis } from '@/decorators.js';
+	export class ErrorResponse {
+		logger = { write() {}, warn() {} };
+		telemetryService = { captureMessage() {} };
+		${responseMethods.map(method => method.getText()).join('\n')}
+		handle(error, reply, input) {
+			try {
+				this.#onExecError({ name: 'email-address/available' }, input, error);
+			} catch (wrapped) {
+				this.#sendApiError(reply, wrapped);
+			}
+		}
+	}
+`, {
+	'./error.js': { ApiError },
+	'./authenticate.js': { AuthenticationError: class extends Error {} },
+	'@/decorators.js': { bindThis },
+});
+const errorResponse = new ErrorResponse();
 const endpointBase = run(readSource('server/api/endpoint-base.ts'), {
 	'./error.js': { ApiError },
 });
@@ -137,11 +165,17 @@ try {
 		try {
 			body = await api.exec(row.input, null, null);
 		} catch (err) {
-			const error = err instanceof ApiError ? err : new ApiError();
-			status = error.httpStatusCode ?? 400;
-			body = { error: { message: error.message, code: error.code, id: error.id, kind: error.kind, info: error.info } };
+			errorResponse.handle(err, {
+				code(value) { status = value; },
+				header() {},
+				send(value) { body = value; },
+			}, row.input);
 		}
-		validate.push({ id: row.id, status, body, count, sent, requests: [...validator.requests], dns: [...dns.domains] });
+		const diagnosticFields = Object.keys(body?.error?.info?.e ?? {}).sort();
+		if (diagnosticFields.length > 0) {
+			delete body.error.info;
+		}
+		validate.push({ id: row.id, status, body, diagnosticFields, count, sent, requests: [...validator.requests], dns: [...dns.domains] });
 	}
 
 	for (const row of corpus.smtp) {

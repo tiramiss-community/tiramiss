@@ -6,12 +6,6 @@
 import type { OutboundSend } from '../../application/outbound-http.js';
 import type { ValidationResult } from '../../modules/account-email/public.js';
 
-export class VerifyMailRequestFailed extends Error {
-	constructor() {
-		super('VerifyMail request failed');
-	}
-}
-
 export function createEmailValidators(send: OutboundSend) {
 	return {
 		async verifyMail(emailAddress: string, key: string): Promise<ValidationResult> {
@@ -34,7 +28,8 @@ export function createEmailValidators(send: OutboundSend) {
 					return { valid: false, reason: null };
 				}
 			} catch {
-				throw new VerifyMailRequestFailed();
+				// The shared API envelope includes exception messages from this request.
+				throw new Error('VerifyMail request failed');
 			}
 			if (json.email_address === undefined) {
 				return { valid: false, reason: 'format' };

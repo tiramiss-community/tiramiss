@@ -52,6 +52,7 @@
     "core/EmailService.ts": "279c803454554396e323917129b82e5ee344c3607db044463a664b2e21e1f841",
     "misc/escape-html.ts": "35236da6de026b969f0af3f27d873d1d81d8678fb60ab3cdfdf8c0d04cca67df",
     "server/api/error.ts": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "server/api/ApiCallService.ts": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283",
     "server/api/endpoint-base.ts": "d53001d531f0e8a05cabfa22eca8e42d620fe07e0281c896e1adce6e48381728",
     "server/api/endpoints/email-address/available.ts": "70c9368e8adb3de487836d408163522b54a362adf79e8e9da8ed62c3741d2c22",
     "core/AbuseReportNotificationService.ts": "e09257af820031b8811eff99cf771403d3fa66369586406038614d08d95dcfd1",
@@ -79,6 +80,7 @@
           }
         }
       },
+      "diagnosticFields": [],
       "count": [],
       "sent": [],
       "requests": [],
@@ -99,6 +101,7 @@
           }
         }
       },
+      "diagnosticFields": [],
       "count": [],
       "sent": [],
       "requests": [],
@@ -111,6 +114,7 @@
         "available": false,
         "reason": "format"
       },
+      "diagnosticFields": [],
       "count": [],
       "sent": [],
       "requests": [],
@@ -123,6 +127,7 @@
         "available": false,
         "reason": "used"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -140,6 +145,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -157,6 +163,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -174,6 +181,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -191,6 +199,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -208,6 +217,7 @@
         "available": false,
         "reason": "banned"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -225,6 +235,7 @@
         "available": false,
         "reason": "banned"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -242,6 +253,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -259,6 +271,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -276,6 +289,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -312,6 +326,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -348,6 +363,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -384,6 +400,7 @@
         "available": false,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -420,6 +437,7 @@
         "available": false,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -456,6 +474,7 @@
         "available": false,
         "reason": "smtp"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -492,6 +511,7 @@
         "available": false,
         "reason": "disposable"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -528,6 +548,7 @@
         "available": false,
         "reason": "mx"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -564,6 +585,7 @@
         "available": false,
         "reason": "mx"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -600,6 +622,7 @@
         "available": false,
         "reason": "banned"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -640,6 +663,11 @@
           "kind": "server"
         }
       },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
       "count": [
         {
           "emailVerified": true,
@@ -680,6 +708,11 @@
           "kind": "server"
         }
       },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
       "count": [
         {
           "emailVerified": true,
@@ -720,6 +753,11 @@
           "kind": "server"
         }
       },
+      "diagnosticFields": [
+        "code",
+        "id",
+        "message"
+      ],
       "count": [
         {
           "emailVerified": true,
@@ -756,6 +794,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -793,6 +832,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -830,6 +870,7 @@
         "available": false,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -867,6 +908,7 @@
         "available": false,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -904,6 +946,7 @@
         "available": false,
         "reason": "smtp"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -941,6 +984,7 @@
         "available": false,
         "reason": "mx"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -978,6 +1022,7 @@
         "available": false,
         "reason": "blacklist"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1015,6 +1060,7 @@
         "available": false,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1052,6 +1098,7 @@
         "available": false,
         "reason": "network"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1089,6 +1136,7 @@
         "available": false,
         "reason": "network"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1126,6 +1174,7 @@
         "available": false,
         "reason": "network"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1163,6 +1212,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1182,6 +1232,7 @@
         "available": false,
         "reason": "format"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1199,6 +1250,7 @@
         "available": false,
         "reason": "disposable"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1216,6 +1268,7 @@
         "available": false,
         "reason": "mx"
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,
@@ -1235,6 +1288,7 @@
         "available": true,
         "reason": null
       },
+      "diagnosticFields": [],
       "count": [
         {
           "emailVerified": true,

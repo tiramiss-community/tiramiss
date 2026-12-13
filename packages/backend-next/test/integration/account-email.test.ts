@@ -4,11 +4,15 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { MiMeta, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { createAccountEmail } from '../../src/composition/account-email.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
+import { loadConfig } from '../../src/config/load-config.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
@@ -26,7 +30,7 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 	smtp: SmtpCase[];
 };
 const observations = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as {
-	validation: { id: string; status: number; body: unknown; sent: unknown[]; requests: unknown[]; dns: string[] }[];
+	validation: { id: string; status: number; body: unknown; diagnosticFields: string[]; sent: unknown[]; requests: unknown[]; dns: string[] }[];
 	smtp: ({ id: string; events: unknown[] } & Awaited<ReturnType<typeof observeDelivery>>)[];
 };
 
@@ -109,7 +113,19 @@ test.each(corpus.validation)('normal HTTP and PostgreSQL reproduce upstream avai
 
 	const response = await checkEmail(row.input);
 	expect(response.status).toBe(expected.status);
-	expect(await response.json()).toEqual(expected.body);
+	const body = await response.json() as { error?: { info?: { e?: Record<string, unknown> } } };
+	if (expected.diagnosticFields.length > 0) {
+		expect(Object.keys(body.error?.info ?? {})).toEqual(['e']);
+		const diagnostic = body.error?.info?.e;
+		expect(Object.keys(diagnostic ?? {}).sort()).toEqual(expected.diagnosticFields);
+		expect(diagnostic).toEqual({
+			code: 'Error',
+			id: expect.stringMatching(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/),
+			message: 'VerifyMail request failed',
+		});
+		delete body.error?.info;
+	}
+	expect(body).toEqual(expected.body);
 	expect(requests).toEqual(expected.sent);
 	expect(fake.requests).toEqual(expected.requests);
 	expect(dns.domains).toEqual(expected.dns);
@@ -132,12 +148,32 @@ test('available uses shared token authentication', async () => {
 	expect(await rejected.json()).toMatchObject({ error: { code: 'AUTHENTICATION_FAILED' } });
 });
 
+async function loadSmtpProxy(proxy: string | undefined): Promise<string | undefined> {
+	if (proxy === undefined) {
+		return undefined;
+	}
+	const folder = await mkdtemp(join(tmpdir(), 'account-email-proxy-'));
+	try {
+		const configFile = join(folder, 'fixture.yml');
+		await writeFile(configFile, [
+			`url: ${database.config.url}`,
+			'port: 3000',
+			'db: {host: localhost, port: 5432, user: fixture, db: fixture}',
+			'redis: {host: localhost, port: 6379}',
+			`proxySmtp: ${proxy}`,
+		].join('\n'));
+		return (await loadConfig({ configFile })).proxySmtp;
+	} finally {
+		await rm(folder, { recursive: true, force: true });
+	}
+}
+
 test.each(corpus.smtp)('composed sender reproduces upstream SMTP and MIME behavior ($id)', async row => {
 	const expected = observations.smtp.find(({ id }) => id === row.id)!;
 	const smtp = await fakeSmtp(row, certificate);
 	try {
 		await updateSettings(smtp.settings);
-		const email = createAccountEmail(runtime, { ...database.config, proxySmtp: smtp.proxyUrl });
+		const email = createAccountEmail(runtime, { ...database.config, proxySmtp: await loadSmtpProxy(smtp.proxyUrl) });
 		const result = await observeDelivery(() => email.sendEmail(fixtureEmail.to, fixtureEmail.subject, fixtureEmail.html, fixtureEmail.text));
 		expect({ id: row.id, ...result, events: smtp.events }).toEqual(expected);
 	} finally {
