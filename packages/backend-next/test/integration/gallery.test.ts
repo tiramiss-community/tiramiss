@@ -138,21 +138,35 @@ test('credentials/scopes/suspension/moved-account gate applies before validation
 });
 test('delete errors and moderator audit snapshot, like cascade, owner has no audit', async () => {
 	await reset();
-	await resources.dataSource.getRepository(MiGalleryLike).insert({ id: 'like', postId: 'post', userId: 'bob' });
+	const likes = resources.dataSource.getRepository(MiGalleryLike);
+	const audits = resources.dataSource.getRepository(MiModerationLog);
+	await likes.insert({ id: 'like', postId: 'post', userId: 'bob' });
+	const post = await posts().findOneByOrFail({ id: 'post' });
 	for (const [input, token, code, id] of [[{ postId: 'missing' }, tokens.alice, 'NO_SUCH_POST', 'ae52f367-4bd7-4ecd-afc6-5672fff427f5'], [{ postId: 'post' }, tokens.bob, 'ACCESS_DENIED', 'c86e09de-1c48-43ac-a435-1c7e42ed4496']] as const) {
 		const response = await call('delete', input, token);
 		expect(response.status).toBe(400);
 		expect((await response.json()).error).toMatchObject({ code, id });
+		await drainHttpAppWork(app);
+		expect(await posts().find()).toEqual([post]);
+		expect(await likes.countBy({ postId: 'post' })).toBe(1);
+		expect(await audits.count()).toBe(0);
 	}
 	expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(204);
 	await drainHttpAppWork(app);
 	expect(await posts().count()).toBe(0);
-	expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(0);
-	expect(await resources.dataSource.getRepository(MiModerationLog).find()).toMatchObject([{ userId: 'moderator', type: 'deleteGalleryPost', info: { postId: 'post', postUserId: 'alice', postUserUsername: 'alice', post: { title: 'original', fileIds: ['file', 'missing', 'file2'] } } }]);
-	await reset();
-	expect((await call('delete', { postId: 'post' })).status).toBe(204);
-	await drainHttpAppWork(app);
-	expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
+	expect(await likes.count()).toBe(0);
+	expect((await audits.find()).map(({ userId, type, info }) => ({ userId, type, info }))).toStrictEqual([{
+		userId: 'moderator', type: 'deleteGalleryPost',
+		info: { postId: 'post', postUserId: 'alice', postUserUsername: 'alice', post: JSON.parse(JSON.stringify(post)) },
+	}]);
+	for (const owner of ['alice', 'moderator'] as const) {
+		await reset();
+		await posts().update('post', { userId: owner });
+		expect((await call('delete', { postId: 'post' }, tokens[owner])).status).toBe(204);
+		await drainHttpAppWork(app);
+		expect(await posts().count()).toBe(0);
+		expect(await audits.count()).toBe(0);
+	}
 });
 test('database save failures preserve prior state; failed saved-row refetch retains insertion', async () => {
 	await reset();
@@ -216,6 +230,8 @@ test('delete failure retains post/likes; audit failure retains committed deletio
 		expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(500);
 		expect(await posts().count()).toBe(1);
 		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(1);
+		await drainHttpAppWork(app);
+		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_gallery_delete ON gallery_post');
 		await resources.dataSource.query('DROP FUNCTION reject_gallery_delete()');
@@ -231,6 +247,35 @@ test('delete failure retains post/likes; audit failure retains committed deletio
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_gallery_audit ON moderation_log');
 		await resources.dataSource.query('DROP FUNCTION reject_gallery_audit()');
+	}
+});
+test('a failed owner lookup leaves the Gallery deletion committed without an audit', async () => {
+	await reset();
+	await resources.dataSource.getRepository(MiUser).insert({ id: 'galleryowner', username: 'galleryowner', usernameLower: 'galleryowner' });
+	await posts().update('post', { userId: 'galleryowner' });
+	await resources.dataSource.getRepository(MiGalleryLike).insert({ id: 'like', postId: 'post', userId: 'bob' });
+	await resources.dataSource.query(`
+		CREATE FUNCTION remove_gallery_owner() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN
+			IF OLD."userId" = 'galleryowner' THEN
+				DELETE FROM "user" WHERE id = OLD."userId";
+			END IF;
+			RETURN OLD;
+		END $$;
+		CREATE TRIGGER remove_gallery_owner AFTER DELETE ON gallery_post
+		FOR EACH ROW EXECUTE FUNCTION remove_gallery_owner();
+	`);
+	try {
+		const response = await call('delete', { postId: 'post' }, tokens.moderator);
+		expect(response.status).toBe(500);
+		expect(await response.json()).toHaveProperty('error.code', 'INTERNAL_ERROR');
+		await drainHttpAppWork(app);
+		expect(await posts().count()).toBe(0);
+		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(0);
+		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
+	} finally {
+		await resources.dataSource.query('DROP TRIGGER remove_gallery_owner ON gallery_post');
+		await resources.dataSource.query('DROP FUNCTION remove_gallery_owner()');
 	}
 });
 test('create/update/show Drive files match actual fixed packManyByIds through packNullable', async () => {
