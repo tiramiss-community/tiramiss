@@ -21,4 +21,6 @@ node docs/superpowers/compatibility/user-webhook/test-delivery/source-probe.mjs 
 pnpm --filter backend-next test:integration test/integration/user-webhook-test-delivery.test.ts
 ```
 
+固定観測17件、通常 HTTP・実依存を使う近傍3ファイル42件（新規4件）、近傍単体2ファイル43件を検証した。[入力ハッシュと対応表の根拠](evidence.json)
+
 業務からの発火条件の比較は [#445](https://github.com/tiramiss-community/tiramiss/issues/445) が追跡する。

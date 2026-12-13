@@ -1,0 +1,26 @@
+{
+  "issue": 444,
+  "implementationRevision": "403df3596be0a03204dcce87166f93a478af1d6c",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "sourceObservations": 17,
+  "integrationTests": 4,
+  "nearbyIntegrationTests": 38,
+  "inputs": {
+    "docs/superpowers/compatibility/user-webhook/test-delivery/observations.json": "a4f62b93f3c9411acf8e497622873a0f3b793c0930da158822f534e1e022ab7d",
+    "packages/backend-next/src/composition/user-webhook-http.ts": "5b2b7b570e33a058e048aa052c8b835c548877b6132f02fc3e58a363977bdb0d",
+    "packages/backend-next/src/modules/user-webhook/public.ts": "d33a9a4fa3591f93159feb48bec85344e67d860457015fb7c722e130310f56f5",
+    "packages/backend-next/src/modules/user-webhook/test-delivery.ts": "f8371793ce627bcd1de724123fba1b57aa1ed55c97ccb14722a441a2c9aa64fd",
+    "packages/backend-next/src/platform/connect-resources.ts": "bb5475846401853042e15ef5c6018d468f8113b4f03f939dae22b4f7c2f81049",
+    "packages/backend-next/src/platform/job-queue/business-jobs.ts": "31e378e8d21b234dbcc47370b961af6828ac5263f0e7e265ed8cadb58b34a60c",
+    "packages/backend-next/src/platform/job-queue/user-webhook.ts": "e29b12a1e46fc96666d9e0aa48aae00f9f01f48f0263a5f4a6d893f757b0bd1a",
+    "packages/backend-next/test/integration/user-webhook-test-delivery.test.ts": "50b96fa792f1e5167c58a50674a337f0faf33ac70bf181aab9de7af062f0518c"
+  },
+  "verifiedIds": [
+    "api:i/webhooks/test",
+    "responsibility:instance-moderation:31",
+    "service:WebhookTestService"
+  ],
+  "partialIds": [
+    "user-webhook-event:reaction"
+  ]
+}

@@ -42,3 +42,21 @@ test('user webhook test delivery retains historical inputs', () => {
 		}
 	}
 });
+
+test('user webhook test delivery inventory cites the measured implementation', () => {
+	const evidence = JSON.parse(read(directory + 'evidence.json'));
+	const inventory = JSON.parse(read('docs/superpowers/compatibility/backend-inventory/contracts.json'));
+	assert.equal(evidence.issue, 444);
+	assert.equal(evidence.sourceRevision, inventory.upstreamCommit);
+	assert.equal(evidence.sourceObservations, JSON.parse(read(directory + 'observations.json')).cases.length);
+	for (const [path, expected] of Object.entries(evidence.inputs)) {
+		assert.equal(hash(projectParallelInput(path, read(path), expected)), expected, path);
+	}
+	for (const [status, ids] of [['verified', evidence.verifiedIds], ['partial', evidence.partialIds]]) {
+		for (const id of ids) {
+			const row = inventory.contracts.find(contract => contract.id === id);
+			assert.equal(row?.status, status, id);
+			assert.equal(row.evidenceRevision, evidence.implementationRevision, id);
+		}
+	}
+});

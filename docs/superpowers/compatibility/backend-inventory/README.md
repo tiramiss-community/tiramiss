@@ -598,12 +598,12 @@ AcceptによるAP/HTML分岐、SPA/OGP/embed/feed/robots/OpenSearch/sw/manifest/
 
 ### user webhook設定・全イベント配送
 
-投稿 note/reply/renote/mention を通常 queue と worker に接続。hook 管理6 API と follow/unfollow/followed/reaction 等は #197 に残る。
+投稿4種の通常配送、利用者フックの設定5 API、利用者のテスト送信を接続した。テストは7種を配送し、reactionは所有確認後に終了する。業務入口からの7種の発火比較は #445 が追跡する。
 
 - 担当: [#197](https://github.com/tiramiss-community/tiramiss/issues/197)、投稿 slice は #175。
 - 正本/保存: UserWebhook と通常 BullMQ job。URL/secret は enqueue 時に snapshot。
 - 副作用: userWebhookDeliver HTTP、secret ヘッダー、通常 retry。
-- 本家・実装・検証の範囲: [投稿 webhook 比較](../user-webhook/README.md)。
+- 本家・実装・検証の範囲: [利用者 webhook 比較](../user-webhook/README.md)、[テスト送信](../user-webhook/test-delivery/README.md)。
 - 既知差異: Redis 内部イベントの喪失からの自動回復は保証しない。追加保証は導入していない。
 
 <a id="domain-system-webhook"></a>
