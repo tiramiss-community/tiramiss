@@ -1,0 +1,187 @@
+{
+  "baseline": "b0fa2517af5af0a8dc66a2cfb840be59f17b7e97",
+  "files": {
+    "packages/backend-next/src/composition/abuse-reports-http.ts": {
+      "previousSha256": "658f610fd9686aa647f250af283536a7cadb98b0de5e050880770663a39eca6e",
+      "currentSha256": "5e4255e9c3619d6c18f3f5542395a3951e684e4167199af3165dce1f951b96a3",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "",
+          "insert": "import { randomUUID } from 'node:crypto';\n"
+        },
+        {
+          "offset": 1283,
+          "previous": "",
+          "insert": "\t\treadSystemActor: () => resources.federationKeys.ensureSystemAccount('actor'),\n\t\tenqueueDelivery: input => resources.enqueueAbuseReportDelivery(input),\n\t\tdeliveryFailed: (error, reportId) => resources.logger.error('abuse-report.delivery-enqueue-failed', { error, reportId }),\n\t\tselfUrl: config.url,\n\t\tnewActivityId: randomUUID,\n"
+        },
+        {
+          "offset": 2878,
+          "previous": "",
+          "insert": "\t\t}, {\n\t\t\tname: 'admin/forward-abuse-user-report',\n\t\t\taccess: { requireCredential: true, requireModerator: true, kind: 'write:admin:resolve-abuse-user-report' },\n\t\t\thandle: (access, input) => administration.forward(access, input, Date.now()),\n\t\t\terrors: error => error instanceof AbuseReportNotFound ? {\n\t\t\t\tmessage: 'No such abuse report.',\n\t\t\t\tcode: 'NO_SUCH_ABUSE_REPORT',\n\t\t\t\tid: '8763e21b-d9bc-40be-acf6-54c1a6986493',\n\t\t\t\tkind: 'server',\n\t\t\t\tstatus: 404,\n\t\t\t} : undefined,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/abuse-reports/public.ts": {
+      "previousSha256": "2b2d4e1c67f0e4830c8d515bfe1c88ad8692642213f6279a439b092153294eef",
+      "currentSha256": "098d154450cef6ad1e3eb07a6e091bbeaddaff4d2c473a0f90c65c960ab9dfd4",
+      "patches": [
+        {
+          "offset": 175,
+          "previous": "",
+          "insert": "import { apContext } from '../federation/public.js';\n"
+        },
+        {
+          "offset": 419,
+          "previous": "",
+          "insert": "import type { DeliverOne } from '../federation/public.js';\n"
+        },
+        {
+          "offset": 2913,
+          "previous": "",
+          "insert": "const readForward = compileInput<{ reportId: string }>({\n\ttype: 'object',\n\tproperties: { reportId: { type: 'string', format: 'misskey:id' } },\n\trequired: ['reportId'],\n});\n\nfunction renderFlag(actorId: string, object: string | null, content: string, selfUrl: string, activityId: string) {\n\treturn {\n\t\t'@context': apContext,\n\t\ttype: 'Flag',\n\t\tactor: `${selfUrl}/users/${actorId}`,\n\t\tcontent,\n\t\tobject,\n\t\tid: `${selfUrl}/${activityId}`,\n\t};\n}\n\n"
+        },
+        {
+          "offset": 4319,
+          "previous": "",
+          "insert": "\tmarkForwarded(id: string): Promise<void>;\n\treadForwardTarget(id: string): Promise<{ uri: string | null; inbox: string | null }>;\n\treadSystemActor(): Promise<{ id: string }>;\n\tenqueueDelivery(request: DeliverOne): Promise<void>;\n\tdeliveryFailed(error: unknown, reportId: string): void;\n\tselfUrl: string;\n\tnewActivityId(): string;\n"
+        },
+        {
+          "offset": 5000,
+          "previous": "",
+          "insert": "\n\tfunction track(work: Promise<void>) {\n\t\tpending.add(work);\n\t\tvoid work.then(() => pending.delete(work), () => pending.delete(work));\n\t}\n\n\tasync function requireReport(reportId: string) {\n\t\tif (await ports.find(reportId) === null) {\n\t\t\tthrow new AbuseReportNotFound();\n\t\t}\n\t\treturn ports.findOrFail(reportId);\n\t}\n"
+        },
+        {
+          "offset": 6718,
+          "previous": "\t\t\tif (await ports.find(reportId) === null) {\n\t\t\t\tthrow new AbuseReportNotFound();\n\t\t\t}\n\t\t\tconst report = await ports.findOrFail(reportId);\n",
+          "insert": "\t\t\tconst report = await requireReport(reportId);\n"
+        },
+        {
+          "offset": 6984,
+          "previous": "\t\t\t\tconst audit = ports.appendAudit({\n",
+          "insert": "\t\t\t\ttrack(ports.appendAudit({\n"
+        },
+        {
+          "offset": 7151,
+          "previous": "\t\t\t\t}).catch(error => ports.auditFailed(error, reportId));\n\t\t\t\tpending.add(audit);\n\t\t\t\tvoid audit.then(() => pending.delete(audit), () => pending.delete(audit));\n",
+          "insert": "\t\t\t\t}).catch(error => ports.auditFailed(error, reportId)));\n"
+        },
+        {
+          "offset": 7216,
+          "previous": "",
+          "insert": "\t\t},\n\t\tasync forward(access: AccessRequest, raw: unknown, now: number) {\n\t\t\tconst actorId = await authorize(access, now);\n\t\t\tconst { reportId } = readForward(raw);\n\t\t\tconst report = await requireReport(reportId);\n\t\t\tif (report.targetUserHost === null) {\n\t\t\t\tthrow new Error('The target user host is null.');\n\t\t\t}\n\t\t\tif (report.forwarded) {\n\t\t\t\tthrow new Error('The report has already been forwarded.');\n\t\t\t}\n\n\t\t\t// The committed flag survives failures during actor lookup, rendering or delivery.\n\t\t\tawait ports.markForwarded(report.id);\n\t\t\tconst { id: systemActorId } = await ports.readSystemActor();\n\t\t\tconst { uri, inbox } = await ports.readForwardTarget(report.targetUserId);\n\t\t\tconst activity = renderFlag(systemActorId, uri, report.comment, ports.selfUrl, ports.newActivityId());\n\n\t\t\ttrack(ports.enqueueDelivery({\n\t\t\t\tuser: { id: systemActorId }, activity, to: inbox, isSharedInbox: false,\n\t\t\t}).catch(error => ports.deliveryFailed(error, reportId)));\n\t\t\ttrack(ports.appendAudit({\n\t\t\t\tactorId,\n\t\t\t\ttype: 'forwardAbuseReport',\n\t\t\t\tinfo: { reportId: report.id, report },\n\t\t\t}).catch(error => ports.auditFailed(error, reportId)));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "9f4ca8c126b2de623046dfc4750b97c34785ee4f4e40fe89056f791814a0eae5",
+      "currentSha256": "6e5bacefc7297821cf5e166565d6f66f24af93309914680ef0244f168492fec3",
+      "patches": [
+        {
+          "offset": 1660,
+          "previous": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji' | 'updateAbuseReportNote';\n",
+          "insert": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji' | 'updateAbuseReportNote' | 'forwardAbuseReport';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/connect-resources.ts": {
+      "previousSha256": "bb5475846401853042e15ef5c6018d468f8113b4f03f939dae22b4f7c2f81049",
+      "currentSha256": "7980225db688a4113ddc2b5917eab9218faf55b219a9d44ca851966f5214b4e0",
+      "patches": [
+        {
+          "offset": 30117,
+          "previous": "",
+          "insert": "\t\t\tenqueueAbuseReportDelivery: jobs.deliverOne,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/abuse-reports.ts": {
+      "previousSha256": "140d227f3ce6d7d6f42483fcfa8428b85ff30fc65c9e937f83ffaec3dbc05543",
+      "currentSha256": "fc5b57e747c1b8a894ff32de06d9967bd86b0cbf74a1e586df174d0bbe7ba9a6",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { MiAbuseUserReport } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAbuseUserReport, MiUser } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 974,
+          "previous": "",
+          "insert": "\t\tasync markForwarded(id: string) {\n\t\t\tawait repository.update(id, { forwarded: true });\n\t\t},\n\t\treadForwardTarget: (id: string) => manager.getRepository(MiUser).findOneOrFail({\n\t\t\twhere: { id },\n\t\t\tselect: { uri: true, inbox: true },\n\t\t}),\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/helpers/abuse-reports-source.ts": {
+      "previousSha256": "fe6dbac0928824e0395baec2df73ee7f3c7153d955cf991c4d6b9058f2a6b232",
+      "currentSha256": "487033a27c07952f2f80f8f87dd42b97f97fb6afe701fa7cb0c0bba09ec9bba4",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { createHash } from 'node:crypto';\n",
+          "insert": "import * as crypto from 'node:crypto';\n"
+        },
+        {
+          "offset": 210,
+          "previous": "import { MiAbuseUserReport, MiModerationLog } from 'backend-upstream/entities';\n",
+          "insert": "import { MiAbuseUserReport, MiModerationLog, MiSystemAccount, MiUser } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 344,
+          "previous": "",
+          "insert": "import forward from '../fixtures/abuse-report-forward/manifest.json' with { type: 'json' };\nimport retention from '../fixtures/retention/manifest.json' with { type: 'json' };\n"
+        },
+        {
+          "offset": 852,
+          "previous": "",
+          "insert": "import type { Queue } from 'bullmq';\n"
+        },
+        {
+          "offset": 1604,
+          "previous": "\tif (createHash('sha256').update(bytes).digest('hex') !== sha256) {\n",
+          "insert": "\tif (crypto.createHash('sha256').update(bytes).digest('hex') !== sha256) {\n"
+        },
+        {
+          "offset": 2860,
+          "previous": "\t\t.getText().replaceAll('@bindThis', '').replace(/^\\s*(public |private )/m, '')).join(',\\n')} }`, bindings));\n",
+          "insert": "\t\t.getText().replaceAll('@bindThis', '').replace(/^\\s*(public |private |static )/m, '')).join(',\\n')} }`, bindings));\n"
+        },
+        {
+          "offset": 3073,
+          "previous": "function createEndpoint(name: 'list' | 'update') {\n\tconst file = literal(name);\n",
+          "insert": "function createEndpoint(file: ts.SourceFile) {\n"
+        },
+        {
+          "offset": 5652,
+          "previous": "\tconst access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();\n\tconst authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });\n\tconst endpoints = { list: createEndpoint('list'), update: createEndpoint('update') };\n",
+          "insert": "\tconst endpoints = { list: createEndpoint(literal('list')), update: createEndpoint(literal('update')) };\n"
+        },
+        {
+          "offset": 6154,
+          "previous": "\t\t\tconst params = structuredClone(input);\n\t\t\ttry {\n\t\t\t\tawait authorize.call({\n\t\t\t\t\tmeta: { rootUserId: rootId },\n\t\t\t\t\troleService: { getUserRoles: async () => [actor] },\n\t\t\t\t}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);\n\t\t\t\tif (!endpoint.validate(params)) {\n\t\t\t\t\tconst { schemaPath: param, message: reason } = endpoint.validate.errors![0];\n\t\t\t\t\treturn { status: 400, body: { error: {\n\t\t\t\t\t\tmessage: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',\n\t\t\t\t\t\tid: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },\n\t\t\t\t\t} } };\n\t\t\t\t}\n\t\t\t\tconst body: unknown = await endpoint.run.call(dependencies, params, actor);\n\t\t\t\treturn { status: body === undefined ? 204 : 200, body };\n\t\t\t} catch (error) {\n\t\t\t\tif (error instanceof SourceApiError) {\n\t\t\t\t\tconst { httpStatusCode, kind = 'client', ...fields } = error.detail;\n\t\t\t\t\treturn { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };\n\t\t\t\t}\n\t\t\t\treturn { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };\n\t\t\t}\n",
+          "insert": "\t\t\treturn callEndpoint(endpoint, input, actor, rootId, dependencies);\n"
+        },
+        {
+          "offset": 6235,
+          "previous": "",
+          "insert": "\nasync function callEndpoint(endpoint: ReturnType<typeof createEndpoint>, input: object, actor: SourceActor | null, rootId: string, dependencies: object) {\n\tconst access = read('admin-emojis', 'access', shared.files.access.sha256).getFullText();\n\tconst authorize = evaluate(`async function(ep, user, token) { ${access} }`, { ApiError: SourceApiError });\n\n\tconst params = structuredClone(input);\n\ttry {\n\t\tawait authorize.call({\n\t\t\tmeta: { rootUserId: rootId },\n\t\t\troleService: { getUserRoles: async () => [actor] },\n\t\t}, { meta: endpoint.meta }, actor, actor?.permissions ? { permission: actor.permissions } : null);\n\t\tif (!endpoint.validate(params)) {\n\t\t\tconst { schemaPath: param, message: reason } = endpoint.validate.errors![0];\n\t\t\treturn { status: 400, body: { error: {\n\t\t\t\tmessage: 'Invalid param.', code: 'INVALID_PARAM', kind: 'client',\n\t\t\t\tid: '3d81ceae-475f-4600-b2a8-2bc116157532', info: { param, reason },\n\t\t\t} } };\n\t\t}\n\t\tconst body: unknown = await endpoint.run.call(dependencies, params, actor);\n\t\treturn { status: body === undefined ? 204 : 200, body };\n\t} catch (error) {\n\t\tif (error instanceof SourceApiError) {\n\t\t\tconst { httpStatusCode, kind = 'client', ...fields } = error.detail;\n\t\t\treturn { status: httpStatusCode ?? (kind === 'permission' ? 403 : 400), body: { error: { ...fields, kind } } };\n\t\t}\n\t\treturn { status: 500, diagnostic: error instanceof Error ? error.name : undefined, message: String(error) };\n\t}\n}\n\nexport function createAbuseForwardSource(manager: EntityManager, selfUrl: string, rootId: string, queue: Queue) {\n\tconst readForward = (name: keyof typeof forward.files) => read('abuse-report-forward', name, forward.files[name].sha256);\n\tconst endpoint = createEndpoint(readForward('endpoint'));\n\tconst localUri = (id: string) => `${selfUrl}/users/${id}`;\n\tconst contexts = readForward('context');\n\tconst CONTEXT = evaluate(`(() => {\n\t\tconst context_iris = ${declaration(contexts, 'context_iris')};\n\t\tconst extension_context_definition = ${declaration(contexts, 'extension_context_definition')};\n\t\treturn ${declaration(contexts, 'CONTEXT')};\n\t})()`);\n\tconst apRendererService = attachMethods(readForward('renderer'), ['renderFlag', 'addContext'], { CONTEXT, randomUUID: crypto.randomUUID }, {\n\t\tconfig: { url: selfUrl },\n\t\tuserEntityService: { genLocalUserUri: localUri },\n\t});\n\tconst ApRequestCreator = attachMethods(readForward('request'), ['createDigest'], { crypto }, {});\n\tconst enqueues: Promise<void>[] = [];\n\tconst enqueueFailures: unknown[] = [];\n\tconst queueService = attachMethods(read('retention', 'queue', retention.files.queue.sha256), ['deliver'], { ApRequestCreator }, {\n\t\tconfig: {},\n\t\tdeliverQueue: {\n\t\t\tadd: (...args: Parameters<Queue['add']>) => {\n\t\t\t\tconst work = queue.add(...args);\n\t\t\t\tenqueues.push(work.then(() => {}, error => {\n\t\t\t\t\tenqueueFailures.push(error);\n\t\t\t\t}));\n\t\t\t\treturn work;\n\t\t\t},\n\t\t},\n\t});\n\tconst systemAccountService = attachMethods(readForward('actor'), ['fetch'], {}, {\n\t\tcache: new Map(),\n\t\tsystemAccountsRepository: manager.getRepository(MiSystemAccount),\n\t\tcreateCorrespondingUser: () => {\n\t\t\tthrow new Error('Source needs a seeded system actor');\n\t\t},\n\t});\n\tconst audits: Promise<void>[] = [];\n\tconst idService = { gen: () => crypto.randomUUID().replaceAll('-', '').slice(0, 20) };\n\tconst audit = attachMethods(literal('audit'), ['log'], {}, { moderationLogsRepository: manager.getRepository(MiModerationLog), idService });\n\tconst abuseUserReportsRepository = manager.getRepository(MiAbuseUserReport);\n\tconst abuseReportService = attachMethods(literal('service'), ['forward'], {}, {\n\t\tabuseUserReportsRepository,\n\t\tusersRepository: manager.getRepository(MiUser),\n\t\tsystemAccountService,\n\t\tapRendererService,\n\t\tqueueService,\n\t\tmoderationLogService: { log: (...args: unknown[]) => audits.push(audit.log(...args)) },\n\t});\n\treturn {\n\t\tenqueueFailures,\n\t\tcall: (input: object, actor: SourceActor | null) => callEndpoint(endpoint, input, actor, rootId, { abuseUserReportsRepository, abuseReportService }),\n\t\tasync drain() {\n\t\t\tawait Promise.all([...enqueues.splice(0), ...audits.splice(0)]);\n\t\t},\n\t};\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "056e9839122e95112e4bc1def8dafa66dd22ec2c59c09fc7389f4622741285a7",
+      "currentSha256": "078101ec74682baec97bc9cc3895694d60a26b90ed4ca99f32dcb54af6b53538",
+      "patches": [
+        {
+          "offset": 5864,
+          "previous": "\t\t'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report',\n",
+          "insert": "\t\t'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report', '/api/admin/forward-abuse-user-report',\n"
+        },
+        {
+          "offset": 8551,
+          "previous": "\t\t'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report',\n",
+          "insert": "\t\t'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report', 'admin/forward-abuse-user-report',\n"
+        }
+      ]
+    }
+  }
+}
