@@ -1,0 +1,22 @@
+{
+  "baseline": "b43a29d74f763627b91d07a634889e485e7372bd",
+  "files": {
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "186cd0237cb3a9324ef051afaf91de97db044ca6543ed7cd840bda15b0674cef",
+      "currentSha256": "6ce0775d106f4c721c925a8db87106a69e5bea0ee3c702820bcd9364177353d9",
+      "patches": [
+        {
+          "offset": 2800,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 2824,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    }
+  },
+  "mergedWith": "ac2c4278025d230a28600a35edeced5c4312176d"
+}

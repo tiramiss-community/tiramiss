@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { ChannelTimelineNotFound } from '../modules/note/channel-timeline.js';
+import { MiChannelTimelineNotFound } from '../modules/note/channel-timeline.js';
 import { compileInput } from '../modules/access/public.js';
 import { createApiEndpoints } from './api-endpoint.js';
 import type { createChannelTimeline, MiChannelTimelineInput } from '../modules/note/channel-timeline.js';
@@ -29,7 +29,7 @@ export function createChannelTimelineApi(options: Omit<ApiEndpointsOptions, 'end
 		name: 'channels/timeline',
 		access: {},
 		handle: (access, raw) => timeline(input(raw), access.credential?.userId ?? null, Date.now()),
-		errors: error => error instanceof ChannelTimelineNotFound
+		errors: error => error instanceof MiChannelTimelineNotFound
 			? { message: 'No such channel.', code: 'NO_SUCH_CHANNEL', id: '4d0eeeba-a02c-4c3c-9966-ef60d38d2e7f' }
 			: undefined,
 	}] });

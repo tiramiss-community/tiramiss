@@ -7,7 +7,7 @@ import { isChannelRelated } from '../channel/note-relation.js';
 import type { PaginationPlan } from '../shared/pagination.js';
 import type { NoteFacts } from './model.js';
 
-export interface FanoutTimelinePolicy {
+export interface MiFanoutTimelinePolicy {
 	ugcVisibilityForVisitor: 'none' | 'local' | 'all';
 	blockedHosts: readonly string[];
 }
@@ -42,7 +42,7 @@ interface ViewerFilters {
 	mutedChannels: ReadonlySet<string>;
 }
 
-export interface FanoutTimelinePorts {
+export interface MiFanoutTimelinePorts {
 	lists(names: readonly string[]): Promise<string[][]>;
 	readCandidates(ids: readonly string[]): Promise<TimelineCandidate[]>;
 	viewerFilters(viewerId: string): Promise<ViewerFilters>;
@@ -54,7 +54,7 @@ function matchesUser(note: NoteRelations, ids: ReadonlySet<string>) {
 	return ids.has(note.userId) || (replyUserId != null && ids.has(replyUserId)) || (renoteUserId != null && ids.has(renoteUserId));
 }
 
-function isAllowed(candidate: TimelineCandidate, policy: FanoutTimelinePolicy, viewer: ViewerFilters | null, withRenotes: boolean, ignoreAuthorChannelFromMute: boolean) {
+function isAllowed(candidate: TimelineCandidate, policy: MiFanoutTimelinePolicy, viewer: ViewerFilters | null, withRenotes: boolean, ignoreAuthorChannelFromMute: boolean) {
 	const { note, userId, replyUserId, renoteUserId, reply, renote, user } = candidate;
 	const pureRenote = note.renoteId !== null && note.text === null && note.cw === null && note.replyId === null && !note.hasPoll && note.fileIds.length === 0;
 	if (pureRenote && (!withRenotes || viewer?.renoteMuted.has(userId))) {
@@ -81,14 +81,14 @@ function isAllowed(candidate: TimelineCandidate, policy: FanoutTimelinePolicy, v
 		&& (userId === renoteUserId || (!renote?.author?.isSuspended && !blockedHost(candidate.renoteUserHost)));
 }
 
-export async function readFanoutTimeline(ports: FanoutTimelinePorts, options: {
+export async function readFanoutTimeline(ports: MiFanoutTimelinePorts, options: {
 	names: readonly string[];
 	page: PaginationPlan;
 	limit: number;
 	allowPartial?: boolean;
 	withRenotes: boolean;
 	ignoreAuthorChannelFromMute?: boolean;
-	settings: FanoutTimelinePolicy;
+	settings: MiFanoutTimelinePolicy;
 	viewerId: string | null;
 	dbFallback(bounds: PaginationPlan, limit: number): Promise<NoteFacts[]>;
 }): Promise<NoteFacts[]> {

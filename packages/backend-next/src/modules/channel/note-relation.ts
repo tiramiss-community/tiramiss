@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-interface ChannelNote {
+interface MiChannelNote {
 	channelId: string | null;
 	renote?: { channelId: string | null } | null;
 }
 
-export function isChannelRelated(note: ChannelNote, channelIds: ReadonlySet<string>, ignoreAuthor = false): boolean {
+export function isChannelRelated(note: MiChannelNote, channelIds: ReadonlySet<string>, ignoreAuthor = false): boolean {
 	if (!ignoreAuthor && note.channelId !== null && channelIds.has(note.channelId)) {
 		return true;
 	}

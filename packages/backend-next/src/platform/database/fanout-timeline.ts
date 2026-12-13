@@ -7,7 +7,7 @@ import { MiBlocking, MiChannelMuting, MiNote, MiUserProfile } from 'backend-upst
 import { IsNull, MoreThan } from 'typeorm';
 import { noteFactsFromRow } from './note-reader.js';
 import { settleAll } from '../settle-all.js';
-import type { FanoutTimelinePorts } from '../../modules/note/public.js';
+import type { MiFanoutTimelinePorts } from '../../modules/note/public.js';
 import type { EntityManager } from 'typeorm';
 
 type IdSetReader = { fetch(userId: string): Promise<ReadonlySet<string>> };
@@ -32,7 +32,7 @@ export function createFanoutTimelineReader(manager: EntityManager, createdAtFrom
 	muted: IdSetReader;
 	renoteMuted: IdSetReader;
 	channels: IdSetReader;
-}): Pick<FanoutTimelinePorts, 'readCandidates' | 'viewerFilters'> {
+}): Pick<MiFanoutTimelinePorts, 'readCandidates' | 'viewerFilters'> {
 	return {
 		async readCandidates(ids) {
 			const rows = await createTimelineNoteQuery(manager).where('note.id IN (:...ids)', { ids }).getMany();

@@ -6,7 +6,7 @@
 import { packNotePage } from './pack-note-page.js';
 import { readFanoutTimeline } from './fanout-timeline.js';
 import { planPagination } from '../shared/pagination.js';
-import type { FanoutTimelinePolicy, FanoutTimelinePorts } from './fanout-timeline.js';
+import type { MiFanoutTimelinePolicy, MiFanoutTimelinePorts } from './fanout-timeline.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
 import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
 
@@ -16,14 +16,14 @@ export interface MiChannelTimelineInput extends PaginationInput {
 	allowPartial: boolean;
 }
 
-export interface MiChannelTimelinePorts extends FanoutTimelinePorts {
+export interface MiChannelTimelinePorts extends MiFanoutTimelinePorts {
 	channelExists(channelId: string): Promise<boolean>;
-	settings(): Promise<FanoutTimelinePolicy & { enableFanoutTimeline: boolean }>;
-	readDb(channelId: string, page: PaginationPlan, limit: number, settings: FanoutTimelinePolicy, viewerId: string | null, now: number): Promise<NoteFacts[]>;
+	settings(): Promise<MiFanoutTimelinePolicy & { enableFanoutTimeline: boolean }>;
+	readDb(channelId: string, page: PaginationPlan, limit: number, settings: MiFanoutTimelinePolicy, viewerId: string | null, now: number): Promise<NoteFacts[]>;
 	packer: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>;
 }
 
-export class ChannelTimelineNotFound extends Error {}
+export class MiChannelTimelineNotFound extends Error {}
 
 export function createChannelTimeline(ports: MiChannelTimelinePorts, idFromDate: (date: number) => string) {
 	return async (input: MiChannelTimelineInput, viewerId: string | null, now: number) => {
@@ -33,7 +33,7 @@ export function createChannelTimeline(ports: MiChannelTimelinePorts, idFromDate:
 			sinceId: input.sinceId ?? (input.sinceDate ? idFromDate(input.sinceDate) : undefined),
 		}, idFromDate);
 		if (!await ports.channelExists(channelId)) {
-			throw new ChannelTimelineNotFound();
+			throw new MiChannelTimelineNotFound();
 		}
 
 		const settings = await ports.settings();
