@@ -49,6 +49,8 @@ S1–S5は従来の領域分類を維持する。独立領域・運用も同じ�
 
 ## 先行条件の前線と完了までの経路
 
+**#185 のアンテナ閲覧 #493** は所有者のカーソル付き閲覧と Redis 候補除去を通常 HTTP に接続した。休眠復帰の内部通知は活動保存の成功後に発行する。[固定本家との差異と実測](../superpowers/compatibility/antenna-read/README.md)
+
 **#179 のメール #334** は公開メールアドレス検証と SMTP 送信サービスを実装・比較した。後続の登録・認証・管理メール入口はこのサービスを利用できる。[比較と検証範囲](../superpowers/compatibility/account-email/README.md)
 
 **#184 の投票 #346** は通常 HTTP、投票保存、stream、ActivityPub 送信まで実装した。保存後の描画と投票終了対象、通常配送の再試行を検証した。受信投票の担当は #195。[比較と検証範囲](../superpowers/compatibility/poll-vote/README.md)
