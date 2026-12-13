@@ -1,0 +1,128 @@
+{
+  "baseline": "af5cedf86c5a8c80c58d83bc3eab89b4ca1c3bfe",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "8065c8ba679bb9ff4fddf13634c1cd3598b705332c0b9ea90c62a39e9963c1e2",
+      "currentSha256": "a7350bf65d9137fefe67734ff753a945dd795fdd7baf1bade865e2f70403f453",
+      "patches": [
+        {
+          "offset": 18602,
+          "previous": "",
+          "insert": "## 管理者向け監査ログ取得 #532 の実装・検証（2026-12-13）\n\n親 #194 の監査読み取りを通常 HTTP に接続した。認可、絞り込みとページ境界、匿名向け詳細表示、監査ログの非変更を[固定本家との比較と実 HTTP/PG 結果](../superpowers/compatibility/moderation-logs-read/README.md)に記録した。管理操作とログ追記の残作業は親 #194 の各子 Issue が追跡する。\n\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "f5ae0749242d1e2b75d3e2ce304a4663994768276d91da0697c8b2bf9d368aa3",
+      "currentSha256": "9dcccda5b418d7336dd8525de8629983730d194b9b2bfb87b5089b470ed60444",
+      "patches": [
+        {
+          "offset": 331887,
+          "previous": "    {\"id\": \"packer:ModerationLogEntityService\", \"kind\": \"packer\", \"name\": \"ModerationLogEntityService\", \"source\": \"packages/backend/src/core/entities/ModerationLogEntityService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\":\"packer:ModerationLogEntityService\",\"kind\":\"packer\",\"name\":\"ModerationLogEntityService\",\"source\":\"packages/backend/src/core/entities/ModerationLogEntityService.ts\",\"line\":1,\"domain\":\"moderation\",\"status\":\"verified\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/audit/read.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\",\"packages/backend-next/src/composition/moderation-logs-http.ts\",\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/moderation-logs-read.test.ts\",\"packages/backend-next/test/helpers/moderation-logs-source.ts\",\"docs/superpowers/compatibility/moderation-logs-read/README.md\"],\"note\":\"#532: admin-only read with delegated scope, exact type and actor filters, escaped JSONB search, cursor precedence, anonymous UserDetailedNotMe, preserved info, missing data and DB failure with unchanged audit rows. Fixed callbacks and packers over PG with explicit role facts and nested doubles, integration 37 plus 19 adjacent tests. Other #194 operations retain their owners.\",\"evidenceRevision\":\"520ac5c2aa09a2c5c6750b572806b1d87167a2fa\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "855c8554e3599dab3f592fb3a06a405f484e45bf9cf131e1dedaa74606c2146e",
+      "currentSha256": "f518d6e5d5aa1181f9b79180151a8f044ab47654d286faca955863fadd77ac6f",
+      "patches": [
+        {
+          "offset": 132103,
+          "previous": "    {\"id\":\"api:admin/show-moderation-logs\",\"name\":\"admin/show-moderation-logs\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-moderation-logs.ts\",\"line\":1,\"registryLine\":97,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/show-moderation-logs\",\"name\":\"admin/show-moderation-logs\",\"source\":\"packages/backend/src/server/api/endpoints/admin/show-moderation-logs.ts\",\"line\":1,\"registryLine\":97,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/audit/read.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\",\"packages/backend-next/src/composition/moderation-logs-http.ts\",\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/moderation-logs-read.test.ts\",\"packages/backend-next/test/helpers/moderation-logs-source.ts\",\"docs/superpowers/compatibility/moderation-logs-read/README.md\"],\"note\":\"#532: admin-only read with delegated scope, exact type and actor filters, escaped JSONB search, cursor precedence, anonymous UserDetailedNotMe, preserved info, missing data and DB failure with unchanged audit rows. Fixed callbacks and packers over PG with explicit role facts and nested doubles, integration 37 plus 19 adjacent tests. Other #194 operations retain their owners.\",\"evidenceRevision\":\"520ac5c2aa09a2c5c6750b572806b1d87167a2fa\"},\n"
+        },
+        {
+          "offset": 907759,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:ModerationLogEntityService\",\"kind\":\"packer\",\"name\":\"ModerationLogEntityService\",\"source\":\"packages/backend/src/core/entities/ModerationLogEntityService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"packer:ModerationLogEntityService\",\"kind\":\"packer\",\"name\":\"ModerationLogEntityService\",\"source\":\"packages/backend/src/core/entities/ModerationLogEntityService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"implementation\":[\"packages/backend-next/src/modules/audit/read.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\",\"packages/backend-next/src/composition/moderation-logs-http.ts\",\"packages/backend-next/src/composition/user-detail.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/moderation-logs-read.test.ts\",\"packages/backend-next/test/helpers/moderation-logs-source.ts\",\"docs/superpowers/compatibility/moderation-logs-read/README.md\"],\"note\":\"#532: admin-only read with delegated scope, exact type and actor filters, escaped JSONB search, cursor precedence, anonymous UserDetailedNotMe, preserved info, missing data and DB failure with unchanged audit rows. Fixed callbacks and packers over PG with explicit role facts and nested doubles, integration 37 plus 19 adjacent tests. Other #194 operations retain their owners.\",\"evidenceRevision\":\"520ac5c2aa09a2c5c6750b572806b1d87167a2fa\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "a9e242fdece540ae266f7d477b241b130b8beb0ae36870604e50e87791406bd4",
+      "currentSha256": "51a3cecb17cfd1adaa90216048b15cc112b4c5f07a447649954a163c1849764d",
+      "patches": [
+        {
+          "offset": 133244,
+          "previous": "| admin/show-moderation-logs | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-moderation-logs.ts#L1)  | — |\n",
+          "insert": "| admin/show-moderation-logs | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/show-moderation-logs.ts#L1)  | [read.ts](../../../../packages/backend-next/src/modules/audit/read.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [moderation-logs-http.ts](../../../../packages/backend-next/src/composition/moderation-logs-http.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [moderation-logs-read.test.ts](../../../../packages/backend-next/test/integration/moderation-logs-read.test.ts) / [moderation-logs-source.ts](../../../../packages/backend-next/test/helpers/moderation-logs-source.ts) / [README.md](../../../../docs/superpowers/compatibility/moderation-logs-read/README.md) / 証跡参照revision: `520ac5c2aa09a2c5c6750b572806b1d87167a2fa` |\n"
+        },
+        {
+          "offset": 913350,
+          "previous": "| ModerationLogEntityService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/ModerationLogEntityService.ts#L1)  | — |\n",
+          "insert": "| ModerationLogEntityService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/ModerationLogEntityService.ts#L1)  | [read.ts](../../../../packages/backend-next/src/modules/audit/read.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [moderation-logs-http.ts](../../../../packages/backend-next/src/composition/moderation-logs-http.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [moderation-logs-read.test.ts](../../../../packages/backend-next/test/integration/moderation-logs-read.test.ts) / [moderation-logs-source.ts](../../../../packages/backend-next/test/helpers/moderation-logs-source.ts) / [README.md](../../../../docs/superpowers/compatibility/moderation-logs-read/README.md) / 証跡参照revision: `520ac5c2aa09a2c5c6750b572806b1d87167a2fa` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "faa2f6544cbbecdc0af9a6b7098fba16340574c0c972ec0cbe6dad161a04d4b4",
+      "currentSha256": "f28ff1653fa51ca3bc2ede5e7215999f1c036c09b8c274e4bef8e545de222c23",
+      "patches": [
+        {
+          "offset": 211471,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/show-moderation-logs\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/audit/read.ts\",\n        \"packages/backend-next/src/platform/database/moderation-log.ts\",\n        \"packages/backend-next/src/composition/moderation-logs-http.ts\",\n        \"packages/backend-next/src/composition/user-detail.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/moderation-logs-read.test.ts\",\n        \"packages/backend-next/test/helpers/moderation-logs-source.ts\",\n        \"docs/superpowers/compatibility/moderation-logs-read/README.md\"\n      ],\n      \"note\": \"#532: admin-only read with delegated scope, exact type and actor filters, escaped JSONB search, cursor precedence, anonymous UserDetailedNotMe, preserved info, missing data and DB failure with unchanged audit rows. Fixed callbacks and packers over PG with explicit role facts and nested doubles, integration 37 plus 19 adjacent tests. Other #194 operations retain their owners.\",\n      \"evidenceRevision\": \"520ac5c2aa09a2c5c6750b572806b1d87167a2fa\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "19096ca393a3d97b65e30084dcdfaae63da4905f52d2f63fbbab56ac8ad62432",
+      "currentSha256": "a7f366de732929e38e93af105e6f523350e00fd777cddf3a71fe03e5637acc91",
+      "patches": [
+        {
+          "offset": 3734,
+          "previous": "",
+          "insert": "import { createModerationLogsHttp } from './moderation-logs-http.js';\n"
+        },
+        {
+          "offset": 6559,
+          "previous": "",
+          "insert": "\tconst moderationLogs = createModerationLogsHttp(resources, config);\n"
+        },
+        {
+          "offset": 9386,
+          "previous": "",
+          "insert": "\t\t.route('/', moderationLogs.app)\n"
+        },
+        {
+          "offset": 10873,
+          "previous": "",
+          "insert": "\t\tmoderationLogs.idle,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/moderation-log.ts": {
+      "previousSha256": "9c36e573c6c18ce2ed06575bb792ffd24c917cc3e897a79c6356f3041456edd5",
+      "currentSha256": "083d5c0c6c40350d64347f39fc98de01be92061dc333871a7566e2fe024afaa7",
+      "patches": [
+        {
+          "offset": 283,
+          "previous": "",
+          "insert": "import type { ModerationLogInput } from '../../modules/audit/read.js';\nimport type { PaginationPlan } from '../../modules/shared/pagination.js';\n"
+        },
+        {
+          "offset": 1290,
+          "previous": "",
+          "insert": "\nexport function createModerationLogStore(manager: EntityManager) {\n\tconst repository = manager.getRepository(MiModerationLog);\n\treturn {\n\t\tfind: (id: string) => repository.findOneByOrFail({ id }),\n\t\tasync list(input: ModerationLogInput, page: PaginationPlan) {\n\t\t\tconst query = repository.createQueryBuilder('log');\n\t\t\tif (page.sinceId) {\n\t\t\t\tquery.andWhere('log.id > :sinceId', { sinceId: page.sinceId });\n\t\t\t}\n\t\t\tif (page.untilId) {\n\t\t\t\tquery.andWhere('log.id < :untilId', { untilId: page.untilId });\n\t\t\t}\n\t\t\tif (input.type != null) {\n\t\t\t\tquery.andWhere('log.type = :type', { type: input.type });\n\t\t\t}\n\t\t\tif (input.userId != null) {\n\t\t\t\tquery.andWhere('log.userId = :userId', { userId: input.userId });\n\t\t\t}\n\t\t\tif (input.search != null) {\n\t\t\t\tconst escaped = input.search.replace(/([\\\\%_])/g, '\\\\$1');\n\t\t\t\tquery.andWhere('log.info::text ILIKE :search', { search: `%${escaped}%` });\n\t\t\t}\n\t\t\treturn query.orderBy('log.id', page.order).limit(input.limit).getMany();\n\t\t},\n\t};\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "8e72c3b673eb937ae015784a75901e44317a0bc7041c69902524f9d5cb1bc46a",
+      "currentSha256": "e098245591efe2fd8c01567e33405961eb49667b62424f07252c02fac030b8fd",
+      "patches": [
+        {
+          "offset": 5504,
+          "previous": "",
+          "insert": "\t\t'/api/admin/show-moderation-logs',\n"
+        },
+        {
+          "offset": 8055,
+          "previous": "",
+          "insert": "\t\t'admin/show-moderation-logs',\n"
+        }
+      ]
+    }
+  }
+}
