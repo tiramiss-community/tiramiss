@@ -25352,6 +25352,26 @@
         "packages/backend-next/test/unit/bubble-game/public.test.ts",
         "packages/backend-next/test/package-imports.test.ts"
       ]
+    },
+    {
+      "date": "2026-12-13",
+      "kind": "implementation-and-readiness-correction",
+      "key": "194-report-store",
+      "issueNumber": 349,
+      "stateObserved": "OPEN",
+      "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+      "implementationBaseline": "14fca5703804b973f5cddee660c9ef56687a5cb7",
+      "application": "現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。",
+      "readiness": "ready",
+      "readiness_reason": "一覧・関係者表示は共有詳細表示とカーソルを利用し、保存・管理 HTTP・差分監査の実装と比較を完了した。親 #194/#114 の残作業は各作業単位で追う。",
+      "validation": [
+        "固定本家 callback、純粋 pack、実 PG と通常 HTTP の比較 34 件。再検索間の更新・削除と、保存完了後の監査 ID／日時カーソルを含む。migration/schema 6 件、近傍単体・公開 Entity 入口 28 件。"
+      ],
+      "audit": "docs/superpowers/compatibility/abuse-reports/README.md",
+      "evidence": [
+        "packages/backend-next/test/integration/abuse-reports.test.ts",
+        "docs/superpowers/compatibility/abuse-reports/evidence.json"
+      ]
     }
   ]
 }

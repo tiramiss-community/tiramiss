@@ -1,0 +1,278 @@
+{
+  "baseline": "82e2fbff9008c7a702a02d65a8576d18dd0fb2b6",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "5259df4dc3a96f8e8e9fea9d3b1cff08c83d035872892e2bfb27eb0a8b020960",
+      "currentSha256": "1ea2f83ec43a0341c42b7f026fe1c6431930439a378859cf29163247f6c99aef",
+      "patches": [
+        {
+          "offset": 3989,
+          "previous": "",
+          "insert": "import { createAbuseReportsHttp } from './abuse-reports-http.js';\n"
+        },
+        {
+          "offset": 7069,
+          "previous": "",
+          "insert": "\tconst abuseReports = createAbuseReportsHttp(resources, config);\n"
+        },
+        {
+          "offset": 10179,
+          "previous": "",
+          "insert": "\t\t.route('/', abuseReports.app)\n"
+        },
+        {
+          "offset": 11755,
+          "previous": "",
+          "insert": "\t\tabuseReports.idle,\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/audit/public.ts": {
+      "previousSha256": "3ff28924a700739afb7b01feb6ab0c950ba39722a1446cce5cb74271a04b55fb",
+      "currentSha256": "9f4ca8c126b2de623046dfc4750b97c34785ee4f4e40fe89056f791814a0eae5",
+      "patches": [
+        {
+          "offset": 1660,
+          "previous": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji';\n",
+          "insert": "\t| 'addCustomEmoji' | 'updateCustomEmoji' | 'deleteCustomEmoji' | 'updateAbuseReportNote';\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/package-imports.test.ts": {
+      "previousSha256": "1f58075e67b3478af36fe263cc108e4dd940a892cf0bbf47bf8f4e28b319db1c",
+      "currentSha256": "1ff82f5ad89483a0422664000d251e07c68b21303f39aa2193fccf771c208ef5",
+      "patches": [
+        {
+          "offset": 272,
+          "previous": "import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';\n",
+          "insert": "import { entities, MiAbuseUserReport, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 4452,
+          "previous": "",
+          "insert": "\tconst report = source.getMetadata(MiAbuseUserReport);\n\texpect(report.tableName).toBe('abuse_user_report');\n\texpect(report.relations.map(relation => [relation.propertyName, relation.onDelete])).toEqual([\n\t\t['targetUser', 'CASCADE'], ['reporter', 'CASCADE'], ['assignee', 'SET NULL'],\n\t]);\n"
+        },
+        {
+          "offset": 12575,
+          "previous": "\texpect(source.entityMetadatas).toHaveLength(71);\n",
+          "insert": "\texpect(source.entityMetadatas).toHaveLength(72);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "cdcbd658801ce2fc5fd909e0f5e8d61287b3a8084487ed2e27361d8a39ef6a21",
+      "currentSha256": "93bdcf21c100190a996ef95fe5a6c4fbbc191bc274c58803cb579aa7dc990786",
+      "patches": [
+        {
+          "offset": 5832,
+          "previous": "",
+          "insert": "\t\t'/api/admin/abuse-user-reports', '/api/admin/update-abuse-user-report',\n"
+        },
+        {
+          "offset": 8420,
+          "previous": "\t\t'admin/show-moderation-logs',\n",
+          "insert": "\t\t'admin/show-moderation-logs', 'admin/abuse-user-reports', 'admin/update-abuse-user-report',\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/.managed-files.json": {
+      "previousSha256": "b69f38a0299d5df46a3631ef00a92ea239b58fbfd40d88cbe500970c1c540bb9",
+      "currentSha256": "40f5139beea8d0e1e3071d08b017dd9f92cfd86b4122e80d22f84ec47b1b40fa",
+      "patches": [
+        {
+          "offset": 16789,
+          "previous": "",
+          "insert": "\t\"src/models/AbuseUserReport.ts\",\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/exports/entities.ts": {
+      "previousSha256": "eb99cef556af877460b625d3c1453c34d5f4e7f8249b0a0ca0558c54df31fd73",
+      "currentSha256": "7cdc5b3a50208e3c53c463f93f62e48d28cbccfcf4b6ba679dacbab2e5e7e2ff",
+      "patches": [
+        {
+          "offset": 501,
+          "previous": "",
+          "insert": "import { MiAbuseUserReport } from '../src/models/AbuseUserReport.js';\n"
+        },
+        {
+          "offset": 4481,
+          "previous": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin];\n",
+          "insert": "export { MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAbuseUserReport, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin };\nexport const entities = [MiWebhook, MiSystemWebhook, MiRole, MiRoleAssignment, MiUser, MiMeta, MiModerationLog, MiAbuseUserReport, MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiNote, MiNoteDraft, MiHashtag, MiChannel, MiChannelFavorite, MiFollowing, MiRelay, MiPoll, MiPollVote, MiNoteReaction, MiEmoji, MiInstance, MiAvatarDecoration, MiAd, MiBlocking, MiUserProfile, MiPage, MiUserList, MiSystemAccount, MiUserKeypair, MiUsedUsername, MiMuting, MiRenoteMuting, MiNoteThreadMuting, MiUserListMembership, MiChannelFollowing, MiChannelMuting, MiAntenna, MiUserPublickey, MiFollowRequest, MiUserNotePining, MiUserMemo, MiUserSecurityKey, MiUserIp, MiPageLike, MiAnnouncement, MiAnnouncementRead, MiReversiGame, MiPromoNote, MiFlash, MiFlashLike, MiPromoRead, MiSwSubscription, MiNoteFavorite, MiRegistrationTicket, MiRegistryItem, MiBubbleGameRecord, MiRetentionAggregation, MiUserListFavorite, MiGalleryPost, MiGalleryLike, MiClip, MiClipNote, MiClipFavorite, MiChatRoom, MiChatRoomMembership, MiChatRoomInvitation, MiChatMessage, MiChatApproval, MiSignin];\n"
+        }
+      ]
+    },
+    "packages/backend-upstream/upstream-sync.json": {
+      "previousSha256": "ca27d1d4d346b21815cdccdac08de55c522010af771b97828fa1d9a37d291040",
+      "currentSha256": "921c948111ab1219ad44949eefb567c590d065dce3c36236fbca3960a5b33397",
+      "patches": [
+        {
+          "offset": 268,
+          "previous": "",
+          "insert": "\t\t\"src/models/AbuseUserReport.ts\",\n"
+        }
+      ]
+    },
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "421c2f95310585700851265c18fe7adacf7220774bdcb45dc3bf2b4affcdb253",
+      "currentSha256": "91faa38cd654f427ea6bc8d37f9ac6681d388e679c9a5550d58b43a1df377f77",
+      "patches": [
+        {
+          "offset": 847,
+          "previous": "",
+          "insert": "\n**2026-12-13の #349** では、通報保存、管理一覧、モデレーションノート更新を実装し、固定本家と実 HTTP／PostgreSQL で比較した。共有ユーザー詳細とカーソルの先行要件は利用できる。通知・解決・転送は #194 の別作業で追う。[比較範囲と検証](../superpowers/compatibility/abuse-reports/README.md)\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "05dc7ff5ae1c202aed0a33103648f091335abe46c3c5124a295d3cfd6061b77d",
+      "currentSha256": "5f12b9367dd6772539ce70fe94ca7f6c4bbbf0f8e19ebaf75f186f6fcb193fd0",
+      "patches": [
+        {
+          "offset": 1129670,
+          "previous": "",
+          "insert": "    },\n    {\n      \"date\": \"2026-12-13\",\n      \"kind\": \"implementation-and-readiness-correction\",\n      \"key\": \"194-report-store\",\n      \"issueNumber\": 349,\n      \"stateObserved\": \"OPEN\",\n      \"sourceRevision\": \"8e07cf085adf7009583d234a208e30436f020e26\",\n      \"implementationBaseline\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\",\n      \"application\": \"現在の選定には、この実装・比較の結果を元の棚卸しに重ねる。\",\n      \"readiness\": \"ready\",\n      \"readiness_reason\": \"一覧・関係者表示は共有詳細表示とカーソルを利用し、保存・管理 HTTP・差分監査の実装と比較を完了した。親 #194/#114 の残作業は各作業単位で追う。\",\n      \"validation\": [\n        \"固定本家 callback、純粋 pack、実 PG と通常 HTTP の比較 34 件。再検索間の更新・削除と、保存完了後の監査 ID／日時カーソルを含む。migration/schema 6 件、近傍単体・公開 Entity 入口 28 件。\"\n      ],\n      \"audit\": \"docs/superpowers/compatibility/abuse-reports/README.md\",\n      \"evidence\": [\n        \"packages/backend-next/test/integration/abuse-reports.test.ts\",\n        \"docs/superpowers/compatibility/abuse-reports/evidence.json\"\n      ]\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "7fd5a18b5df4deed891481195073429f9b943f097a764d45d2423cb20e92f11f",
+      "currentSha256": "5511ff49bb3c2fc6dd4cb36f33d5d75de0930eb41f137e4974d074457acfc0dd",
+      "patches": [
+        {
+          "offset": 81377,
+          "previous": "    {\"id\": \"entity:abuse_user_report\", \"kind\": \"entity\", \"name\": \"abuse_user_report\", \"source\": \"packages/backend/src/models/AbuseUserReport.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"entity:abuse_user_report\", \"kind\": \"entity\", \"name\": \"abuse_user_report\", \"source\": \"packages/backend/src/models/AbuseUserReport.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 固定 Entity と既存 migration、実 DB 既定値・外部キーと schema を検証。\", \"implementation\": [\"packages/backend-upstream/src/models/AbuseUserReport.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/package-imports.test.ts\", \"packages/backend-next/test/integration/migrations.test.ts\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 288251,
+          "previous": "    {\"id\": \"moderation-log-type:updateAbuseReportNote\", \"kind\": \"moderation-log-type\", \"name\": \"updateAbuseReportNote\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"moderation-log-type:updateAbuseReportNote\", \"kind\": \"moderation-log-type\", \"name\": \"updateAbuseReportNote\", \"source\": \"packages/backend/src/types.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 旧行と旧値・新値を実 DB に記録。変更なしと更新失敗ではログなし。保存完了後の監査 ID・日時カーソルと監査失敗時の保存保持を検証。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/moderation-log.ts\", \"packages/backend-next/src/composition/abuse-reports-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 312879,
+          "previous": "    {\"id\": \"packer:AbuseUserReportEntityService\", \"kind\": \"packer\", \"name\": \"AbuseUserReportEntityService\", \"source\": \"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"packer:AbuseUserReportEntityService\", \"kind\": \"packer\", \"name\": \"AbuseUserReportEntityService\", \"source\": \"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 固定 pack/packMany と通報各項目および匿名 UserDetailedNotMe の関係者描画を比較。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/composition/user-detail.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 511026,
+          "previous": "    {\"id\": \"responsibility:instance-moderation:24\", \"kind\": \"responsibility\", \"name\": \"通報モデレーションノート更新時の差分ログ\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 154, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"responsibility:instance-moderation:24\", \"kind\": \"responsibility\", \"name\": \"通報モデレーションノート更新時の差分ログ\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 154, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 固定更新 method と実 HTTP/PG でノート変更時だけの差分監査を比較。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\", \"packages/backend-next/src/platform/database/moderation-log.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 714604,
+          "previous": "    {\"id\": \"responsibility:packers:46\", \"kind\": \"responsibility\", \"name\": \"モデレーション系/通報のユーザー表示スキーマ固定\", \"source\": \"packages/backend/src/core/entities/ModerationLogEntityService.ts\", \"line\": 43, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"references\": [\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\"]},\n",
+          "insert": "    {\"id\": \"responsibility:packers:46\", \"kind\": \"responsibility\", \"name\": \"モデレーション系/通報のユーザー表示スキーマ固定\", \"source\": \"packages/backend/src/core/entities/ModerationLogEntityService.ts\", \"line\": 43, \"domain\": \"moderation\", \"status\": \"verified\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"references\": [\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\"], \"note\": \"#349 の通報と #532 のモデレーションログで、関係者を匿名 UserDetailedNotMe として描画。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/modules/audit/read.ts\", \"packages/backend-next/src/composition/user-detail.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/integration/moderation-logs-read.test.ts\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 899947,
+          "previous": "    {\"id\": \"service:AbuseReportService\", \"kind\": \"service\", \"name\": \"AbuseReportService\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}},\n",
+          "insert": "    {\"id\": \"service:AbuseReportService\", \"kind\": \"service\", \"name\": \"AbuseReportService\", \"source\": \"packages/backend/src/core/AbuseReportService.ts\", \"line\": 1, \"domain\": \"moderation\", \"status\": \"partial\", \"audit\": {\"A\": \"計画あり\", \"B\": \"計画あり\"}, \"note\": \"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。通知 #355/#356、解決 #447、転送 #536 の実装は各子作業に残る。\", \"implementation\": [\"packages/backend-next/src/modules/abuse-reports/public.ts\", \"packages/backend-next/src/platform/database/abuse-reports.ts\", \"packages/backend-next/src/composition/abuse-reports-http.ts\"], \"verification\": [\"packages/backend-next/test/integration/abuse-reports.test.ts\", \"packages/backend-next/test/helpers/abuse-reports-source.ts\", \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\", \"docs/superpowers/compatibility/abuse-reports/README.md\"], \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "dccf8b5a41f569e080778edf6dfadcf015b463e4d17197e5cf09252599a88578",
+      "currentSha256": "1c9e46529ef8aeff35cd22d9ac4b4b6ae1f37e3d5fd2e5eead216337baaf2898",
+      "patches": [
+        {
+          "offset": 52729,
+          "previous": "    {\"id\":\"api:admin/abuse-user-reports\",\"name\":\"admin/abuse-user-reports\",\"source\":\"packages/backend/src/server/api/endpoints/admin/abuse-user-reports.ts\",\"line\":1,\"registryLine\":18,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/abuse-user-reports\",\"name\":\"admin/abuse-user-reports\",\"source\":\"packages/backend/src/server/api/endpoints/admin/abuse-user-reports.ts\",\"line\":1,\"registryLine\":18,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"note\":\"#349: モデレーター認可・委譲 scope・一覧条件・排他的 ID/日時ページングと匿名 UserDetailedNotMe を固定 callback・実 PostgreSQL・通常 HTTP で比較。\",\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 143772,
+          "previous": "    {\"id\":\"api:admin/update-abuse-user-report\",\"name\":\"admin/update-abuse-user-report\",\"source\":\"packages/backend/src/server/api/endpoints/admin/update-abuse-user-report.ts\",\"line\":1,\"registryLine\":111,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:admin/update-abuse-user-report\",\"name\":\"admin/update-abuse-user-report\",\"source\":\"packages/backend/src/server/api/endpoints/admin/update-abuse-user-report.ts\",\"line\":1,\"registryLine\":111,\"kind\":\"api\",\"domain\":\"moderation\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\",\"packages/backend-next/src/composition/http-app.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"note\":\"#349: モデレーター認可・本家 write scope・未知/省略/変更なし/空文字・応答から独立した差分ログ、再検索間の更新・削除と遅延 UPDATE 後の監査 ID を固定 callback と実 HTTP/PG で比較。\",\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 547004,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"entity:abuse_user_report\",\"kind\":\"entity\",\"name\":\"abuse_user_report\",\"source\":\"packages/backend/src/models/AbuseUserReport.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"entity:abuse_user_report\",\"kind\":\"entity\",\"name\":\"abuse_user_report\",\"source\":\"packages/backend/src/models/AbuseUserReport.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 固定 Entity と既存 migration、実 DB 既定値・外部キーと schema を検証。\",\"implementation\":[\"packages/backend-upstream/src/models/AbuseUserReport.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/package-imports.test.ts\",\"packages/backend-next/test/integration/migrations.test.ts\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 869627,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"moderation-log-type:updateAbuseReportNote\",\"kind\":\"moderation-log-type\",\"name\":\"updateAbuseReportNote\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"moderation-log-type:updateAbuseReportNote\",\"kind\":\"moderation-log-type\",\"name\":\"updateAbuseReportNote\",\"source\":\"packages/backend/src/types.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 旧行と旧値・新値を実 DB に記録。変更なしと更新失敗ではログなし。保存完了後の監査 ID・日時カーソルと監査失敗時の保存保持を検証。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 894694,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"packer:AbuseUserReportEntityService\",\"kind\":\"packer\",\"name\":\"AbuseUserReportEntityService\",\"source\":\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"packer:AbuseUserReportEntityService\",\"kind\":\"packer\",\"name\":\"AbuseUserReportEntityService\",\"source\":\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 固定 pack/packMany と通報各項目および匿名 UserDetailedNotMe の関係者描画を比較。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/composition/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 1125663,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:instance-moderation:24\",\"kind\":\"responsibility\",\"name\":\"通報モデレーションノート更新時の差分ログ\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":154,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:instance-moderation:24\",\"kind\":\"responsibility\",\"name\":\"通報モデレーションノート更新時の差分ログ\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":154,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 固定更新 method と実 HTTP/PG でノート変更時だけの差分監査を比較。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/platform/database/moderation-log.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 1335992,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:packers:46\",\"kind\":\"responsibility\",\"name\":\"モデレーション系/通報のユーザー表示スキーマ固定\",\"source\":\"packages/backend/src/core/entities/ModerationLogEntityService.ts\",\"line\":43,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\"]},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:packers:46\",\"kind\":\"responsibility\",\"name\":\"モデレーション系/通報のユーザー表示スキーマ固定\",\"source\":\"packages/backend/src/core/entities/ModerationLogEntityService.ts\",\"line\":43,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"references\":[\"packages/backend/src/core/entities/AbuseUserReportEntityService.ts\"],\"note\":\"#349 の通報と #532 のモデレーションログで、関係者を匿名 UserDetailedNotMe として描画。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/modules/audit/read.ts\",\"packages/backend-next/src/composition/user-detail.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/integration/moderation-logs-read.test.ts\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        },
+        {
+          "offset": 1528376,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"service:AbuseReportService\",\"kind\":\"service\",\"name\":\"AbuseReportService\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"}},\n",
+          "insert": "    {\"status\":\"partial\",\"id\":\"service:AbuseReportService\",\"kind\":\"service\",\"name\":\"AbuseReportService\",\"source\":\"packages/backend/src/core/AbuseReportService.ts\",\"line\":1,\"domain\":\"moderation\",\"audit\":{\"A\":\"計画あり\",\"B\":\"計画あり\"},\"note\":\"#349: 呼び出し元が確定した local/Flag facts の順次保存と途中失敗、ノート更新を比較。通知 #355/#356、解決 #447、転送 #536 の実装は各子作業に残る。\",\"implementation\":[\"packages/backend-next/src/modules/abuse-reports/public.ts\",\"packages/backend-next/src/platform/database/abuse-reports.ts\",\"packages/backend-next/src/composition/abuse-reports-http.ts\"],\"verification\":[\"packages/backend-next/test/integration/abuse-reports.test.ts\",\"packages/backend-next/test/helpers/abuse-reports-source.ts\",\"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\"docs/superpowers/compatibility/abuse-reports/README.md\"],\"evidenceRevision\":\"14fca5703804b973f5cddee660c9ef56687a5cb7\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "8e93c8d301c827b3260e432ed7a9c334acefe27fd0307268de1fe9d7bc693b14",
+      "currentSha256": "ef96c2336d0355d585a4e5edb48a1d1ea651767784a4380d6907d40e1786b74e",
+      "patches": [
+        {
+          "offset": 57787,
+          "previous": "| admin/abuse-user-reports | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/abuse-user-reports.ts#L1)  | — |\n",
+          "insert": "| admin/abuse-user-reports | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/abuse-user-reports.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [abuse-reports-http.ts](../../../../packages/backend-next/src/composition/abuse-reports-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 146769,
+          "previous": "| admin/update-abuse-user-report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/update-abuse-user-report.ts#L1)  | — |\n",
+          "insert": "| admin/update-abuse-user-report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/admin/update-abuse-user-report.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [abuse-reports-http.ts](../../../../packages/backend-next/src/composition/abuse-reports-http.ts) / [http-app.ts](../../../../packages/backend-next/src/composition/http-app.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 556350,
+          "previous": "| abuse_user_report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/AbuseUserReport.ts#L1)  | — |\n",
+          "insert": "| abuse_user_report | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/models/AbuseUserReport.ts#L1)  | [AbuseUserReport.ts](../../../../packages/backend-upstream/src/models/AbuseUserReport.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [package-imports.test.ts](../../../../packages/backend-next/test/package-imports.test.ts) / [migrations.test.ts](../../../../packages/backend-next/test/integration/migrations.test.ts) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 876397,
+          "previous": "| updateAbuseReportNote | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | — |\n",
+          "insert": "| updateAbuseReportNote | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/types.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [abuse-reports-http.ts](../../../../packages/backend-next/src/composition/abuse-reports-http.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 902737,
+          "previous": "| AbuseUserReportEntityService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/AbuseUserReportEntityService.ts#L1)  | — |\n",
+          "insert": "| AbuseUserReportEntityService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/AbuseUserReportEntityService.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 1145939,
+          "previous": "| 通報モデレーションノート更新時の差分ログ | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L154)  | — |\n",
+          "insert": "| 通報モデレーションノート更新時の差分ログ | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L154)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [moderation-log.ts](../../../../packages/backend-next/src/platform/database/moderation-log.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 1368985,
+          "previous": "| モデレーション系/通報のユーザー表示スキーマ固定 | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/ModerationLogEntityService.ts#L43) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/AbuseUserReportEntityService.ts) | — |\n",
+          "insert": "| モデレーション系/通報のユーザー表示スキーマ固定 | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/ModerationLogEntityService.ts#L43) [handler](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/entities/AbuseUserReportEntityService.ts) | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [read.ts](../../../../packages/backend-next/src/modules/audit/read.ts) / [user-detail.ts](../../../../packages/backend-next/src/composition/user-detail.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [moderation-logs-read.test.ts](../../../../packages/backend-next/test/integration/moderation-logs-read.test.ts) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        },
+        {
+          "offset": 1562302,
+          "previous": "| AbuseReportService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L1)  | — |\n",
+          "insert": "| AbuseReportService | [管理・モデレーション・設定](README.md#domain-moderation) / [#194](https://github.com/tiramiss-community/tiramiss/issues/194) | 部分実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/core/AbuseReportService.ts#L1)  | [public.ts](../../../../packages/backend-next/src/modules/abuse-reports/public.ts) / [abuse-reports.ts](../../../../packages/backend-next/src/platform/database/abuse-reports.ts) / [abuse-reports-http.ts](../../../../packages/backend-next/src/composition/abuse-reports-http.ts) / [abuse-reports.test.ts](../../../../packages/backend-next/test/integration/abuse-reports.test.ts) / [abuse-reports-source.ts](../../../../packages/backend-next/test/helpers/abuse-reports-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/abuse-reports/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/abuse-reports/README.md) / 証跡参照revision: `14fca5703804b973f5cddee660c9ef56687a5cb7` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "9e3c242ef327bba89882a55b97d2871197440ec41859bb06e0798c930671b5dd",
+      "currentSha256": "8c59ac5f1e1309fe2490279c5e67ddf07379cdea6fa5c536095cd1821a5ec5b7",
+      "patches": [
+        {
+          "offset": 211471,
+          "previous": "",
+          "insert": "    },\n    \"api:admin/update-abuse-user-report\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/abuse-reports/public.ts\",\n        \"packages/backend-next/src/platform/database/abuse-reports.ts\",\n        \"packages/backend-next/src/composition/abuse-reports-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/abuse-reports.test.ts\",\n        \"packages/backend-next/test/helpers/abuse-reports-source.ts\",\n        \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\n        \"docs/superpowers/compatibility/abuse-reports/README.md\"\n      ],\n      \"note\": \"#349: モデレーター認可・本家 write scope・未知/省略/変更なし/空文字・応答から独立した差分ログ、再検索間の更新・削除と遅延 UPDATE 後の監査 ID を固定 callback と実 HTTP/PG で比較。\",\n      \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"\n    },\n    \"api:admin/abuse-user-reports\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/modules/abuse-reports/public.ts\",\n        \"packages/backend-next/src/platform/database/abuse-reports.ts\",\n        \"packages/backend-next/src/composition/abuse-reports-http.ts\",\n        \"packages/backend-next/src/composition/http-app.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/abuse-reports.test.ts\",\n        \"packages/backend-next/test/helpers/abuse-reports-source.ts\",\n        \"packages/backend-next/test/fixtures/abuse-reports/manifest.json\",\n        \"docs/superpowers/compatibility/abuse-reports/README.md\"\n      ],\n      \"note\": \"#349: モデレーター認可・委譲 scope・一覧条件・排他的 ID/日時ページングと匿名 UserDetailedNotMe を固定 callback・実 PostgreSQL・通常 HTTP で比較。\",\n      \"evidenceRevision\": \"14fca5703804b973f5cddee660c9ef56687a5cb7\"\n"
+        }
+      ]
+    }
+  }
+}

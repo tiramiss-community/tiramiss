@@ -3723,6 +3723,40 @@
       ],
       "note": "#163で全14管理API・10名の照会/制御を固定sourceと実HTTP/PG/Redisで検証。現在moderatorとread/write:admin:queueを確認。clear/promote/retry/removeと監査の非待機境界は維持し、診断・終了待機を追加。#164で現在3業務queueの通常保持と全10名の終端履歴/清掃を実Redisで検証。7業務producer/Workerは未接続。#165で全10名の停止専用読取検査と現在3業務handlerの実payload引継ぎを検証。未対応7 queueの未完了/failedとsystem schedulerは切替を拒否し、最終切替#139は未完了。"
     },
+    "api:admin/update-abuse-user-report": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/abuse-reports/public.ts",
+        "packages/backend-next/src/platform/database/abuse-reports.ts",
+        "packages/backend-next/src/composition/abuse-reports-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/abuse-reports.test.ts",
+        "packages/backend-next/test/helpers/abuse-reports-source.ts",
+        "packages/backend-next/test/fixtures/abuse-reports/manifest.json",
+        "docs/superpowers/compatibility/abuse-reports/README.md"
+      ],
+      "note": "#349: モデレーター認可・本家 write scope・未知/省略/変更なし/空文字・応答から独立した差分ログ、再検索間の更新・削除と遅延 UPDATE 後の監査 ID を固定 callback と実 HTTP/PG で比較。",
+      "evidenceRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7"
+    },
+    "api:admin/abuse-user-reports": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/modules/abuse-reports/public.ts",
+        "packages/backend-next/src/platform/database/abuse-reports.ts",
+        "packages/backend-next/src/composition/abuse-reports-http.ts",
+        "packages/backend-next/src/composition/http-app.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/abuse-reports.test.ts",
+        "packages/backend-next/test/helpers/abuse-reports-source.ts",
+        "packages/backend-next/test/fixtures/abuse-reports/manifest.json",
+        "docs/superpowers/compatibility/abuse-reports/README.md"
+      ],
+      "note": "#349: モデレーター認可・委譲 scope・一覧条件・排他的 ID/日時ページングと匿名 UserDetailedNotMe を固定 callback・実 PostgreSQL・通常 HTTP で比較。",
+      "evidenceRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7"
+    },
     "api:admin/accounts/find-by-email": {
       "status": "verified",
       "implementation": [

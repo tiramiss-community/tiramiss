@@ -6,7 +6,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { expect, expectTypeOf, test } from 'vitest';
 import { DataSource } from 'typeorm';
-import { entities, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
+import { entities, MiAbuseUserReport, MiRole, MiUserMemo, MiUserNotePining, MiPageLike, MiRegistryItem, MiChannelFavorite, MiSignin, MiSystemWebhook, MiChatApproval, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership } from 'backend-upstream/entities';
 import type { MiNote } from 'backend-upstream/entities';
 
 test('loads copied entities without eagerly loading migration dependencies', async () => {
@@ -66,6 +66,11 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 		expect(relation?.inverseEntityMetadata.tableName).toBe(table);
 		expect(relation?.onDelete).toBe('CASCADE');
 	}
+	const report = source.getMetadata(MiAbuseUserReport);
+	expect(report.tableName).toBe('abuse_user_report');
+	expect(report.relations.map(relation => [relation.propertyName, relation.onDelete])).toEqual([
+		['targetUser', 'CASCADE'], ['reporter', 'CASCADE'], ['assignee', 'SET NULL'],
+	]);
 	const memoMetadata = source.getMetadata(MiUserMemo);
 	expect(memoMetadata.tableName).toBe('user_memo');
 	expect(memoMetadata.indices.some(index => index.isUnique && index.columns.map(column => column.propertyName).join(',') === 'userId,targetUserId')).toBe(true);
@@ -178,7 +183,7 @@ test('loads copied entities without eagerly loading migration dependencies', asy
 	expect(signin.relations.map(relation => [
 		relation.propertyName, relation.inverseEntityMetadata.tableName, relation.onDelete,
 	])).toEqual([['user', 'user', 'CASCADE']]);
-	expect(source.entityMetadatas).toHaveLength(71);
+	expect(source.entityMetadatas).toHaveLength(72);
 	const systemWebhook = source.getMetadata(MiSystemWebhook);
 	expect(systemWebhook.tableName).toBe('system_webhook');
 	expect(systemWebhook.columns.find(column => column.propertyName === 'on')).toMatchObject({ isArray: true, length: '128' });

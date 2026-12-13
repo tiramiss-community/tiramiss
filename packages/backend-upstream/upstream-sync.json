@@ -8,6 +8,7 @@
 		"src/models/User.ts",
 		"src/models/Meta.ts",
 		"src/models/ModerationLog.ts",
+		"src/models/AbuseUserReport.ts",
 		"src/models/AccessToken.ts",
 		"src/models/App.ts",
 		"src/models/DriveFile.ts",

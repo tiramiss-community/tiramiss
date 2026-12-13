@@ -1,0 +1,25 @@
+{
+  "revision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "list": {
+      "path": "packages/backend/src/server/api/endpoints/admin/abuse-user-reports.ts",
+      "sha256": "b30b57f2a1e7c309abb079aa5852440d517eafd5da27fb7c2a7d87138fc6d25b"
+    },
+    "update": {
+      "path": "packages/backend/src/server/api/endpoints/admin/update-abuse-user-report.ts",
+      "sha256": "932757f86b41c912b1940f5a8bf8be9e5fc9ec2725f6744eab9fa46cc0fce456"
+    },
+    "service": {
+      "path": "packages/backend/src/core/AbuseReportService.ts",
+      "sha256": "d3b542cc45141181f0e5ce3068108f18f38e4871062eaa73fbded80259ea19af"
+    },
+    "packer": {
+      "path": "packages/backend/src/core/entities/AbuseUserReportEntityService.ts",
+      "sha256": "c1375ba507bbb02c760ec5decfb31f6ece0ec16f04c39034e42c48cef7aa2dc9"
+    },
+    "audit": {
+      "path": "packages/backend/src/core/ModerationLogService.ts",
+      "sha256": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678"
+    }
+  }
+}

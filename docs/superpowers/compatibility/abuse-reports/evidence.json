@@ -1,0 +1,61 @@
+{
+  "issue": 349,
+  "implementationRevision": "14fca5703804b973f5cddee660c9ef56687a5cb7",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "upstreamSyncTests": 5,
+  "unitTests": 28,
+  "integrationTests": {
+    "abuseReports": 34,
+    "migrationSchema": 6
+  },
+  "inputs": {
+    "packages/backend-next/src/composition/abuse-reports-http.ts": "658f610fd9686aa647f250af283536a7cadb98b0de5e050880770663a39eca6e",
+    "packages/backend-next/src/composition/http-app.ts": "1ea2f83ec43a0341c42b7f026fe1c6431930439a378859cf29163247f6c99aef",
+    "packages/backend-next/src/modules/abuse-reports/public.ts": "2b2d4e1c67f0e4830c8d515bfe1c88ad8692642213f6279a439b092153294eef",
+    "packages/backend-next/src/modules/audit/public.ts": "9f4ca8c126b2de623046dfc4750b97c34785ee4f4e40fe89056f791814a0eae5",
+    "packages/backend-next/src/platform/database/abuse-reports.ts": "140d227f3ce6d7d6f42483fcfa8428b85ff30fc65c9e937f83ffaec3dbc05543",
+    "packages/backend-next/test/fixtures/abuse-reports/audit.ts.txt": "e67d2d465c9d63f3cd3d173b92cb4d62358c49dfa31219a0f623d89612523678",
+    "packages/backend-next/test/fixtures/abuse-reports/list.ts.txt": "b30b57f2a1e7c309abb079aa5852440d517eafd5da27fb7c2a7d87138fc6d25b",
+    "packages/backend-next/test/fixtures/abuse-reports/manifest.json": "4f20d72f90204f09a48b8e9b784ebc977fe1b4f334fafe7c78c34b20117c97fe",
+    "packages/backend-next/test/fixtures/abuse-reports/packer.ts.txt": "c1375ba507bbb02c760ec5decfb31f6ece0ec16f04c39034e42c48cef7aa2dc9",
+    "packages/backend-next/test/fixtures/abuse-reports/service.ts.txt": "d3b542cc45141181f0e5ce3068108f18f38e4871062eaa73fbded80259ea19af",
+    "packages/backend-next/test/fixtures/abuse-reports/update.ts.txt": "932757f86b41c912b1940f5a8bf8be9e5fc9ec2725f6744eab9fa46cc0fce456",
+    "packages/backend-next/test/fixtures/ad-admin/manifest.json": "570f49c5bfe4a1f87c371d5be8a51c3ce966e4a8766e97f0ba7d20faa93b0a81",
+    "packages/backend-next/test/fixtures/ad-admin/miRepository.ts.txt": "03554499d5eb569d3267040967d67959d1b1072abed11cd016094f6510032b26",
+    "packages/backend-next/test/fixtures/admin-emojis/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/admin-emojis/access.ts.txt": "4692823e5f9edb979d38e065d0f399af316e712caedce702a38ae5db8fbd8248",
+    "packages/backend-next/test/fixtures/admin-emojis/manifest.json": "19094c9de14860b32f654130a45670c72c59597bf9f98a20ff80271e65a7bd03",
+    "packages/backend-next/test/fixtures/moderation-logs/awaitAll.ts.txt": "2fd2ebc896251cb3a16b9e2c2d7b32e42544d019266ee3a61a451eb3de03d873",
+    "packages/backend-next/test/fixtures/moderation-logs/manifest.json": "3eb19426e841d8c349e0b888de656a1ae7837147e9d83555e3168e7a5a5a01ed",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/helpers/abuse-reports-source.ts": "fe6dbac0928824e0395baec2df73ee7f3c7153d955cf991c4d6b9058f2a6b232",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
+    "packages/backend-next/test/helpers/role-http.ts": "46ff9021c714698c951fe700a5bf7759616a719365ee0cdd6a4ca9918d5c776d",
+    "packages/backend-next/test/integration/abuse-reports.test.ts": "0b0ba858e5f33e3fd5031d6e109d0564b21bd49fddd2801b11a6be86b874a48b",
+    "packages/backend-next/test/integration/migrations.test.ts": "f8efced9f611657153030691735f59c30746ebba40297e5429edc22f0044149f",
+    "packages/backend-next/test/package-imports.test.ts": "1ff82f5ad89483a0422664000d251e07c68b21303f39aa2193fccf771c208ef5",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "93bdcf21c100190a996ef95fe5a6c4fbbc191bc274c58803cb579aa7dc990786",
+    "packages/backend-upstream/.managed-files.json": "40f5139beea8d0e1e3071d08b017dd9f92cfd86b4122e80d22f84ec47b1b40fa",
+    "packages/backend-upstream/exports/entities.ts": "7cdc5b3a50208e3c53c463f93f62e48d28cbccfcf4b6ba679dacbab2e5e7e2ff",
+    "packages/backend-upstream/src/models/AbuseUserReport.ts": "a083723b8cab4afd73cfe9037549b00a29d0c074eddb9fc06ad5898e0508d49c",
+    "packages/backend-upstream/upstream-sync.json": "921c948111ab1219ad44949eefb567c590d065dce3c36236fbca3960a5b33397"
+  },
+  "verifiedIds": [
+    "api:admin/abuse-user-reports",
+    "api:admin/update-abuse-user-report",
+    "entity:abuse_user_report",
+    "moderation-log-type:updateAbuseReportNote",
+    "packer:AbuseUserReportEntityService",
+    "responsibility:instance-moderation:24",
+    "responsibility:packers:46"
+  ],
+  "partialIds": [
+    "service:AbuseReportService"
+  ],
+  "reviewRegressionTests": [
+    "audit ID time and sinceDate exclude request entry during a blocked UPDATE",
+    "a changed row between lookups supplies the latest before value and audit snapshot",
+    "a deleted row between lookups fails internally and writes no audit"
+  ]
+}
