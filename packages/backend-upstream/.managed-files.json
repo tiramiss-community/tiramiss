@@ -350,6 +350,7 @@
 	"migration/1784899839024-HashtagTableDefaults.js",
 	"migration/1790477603333-UserProfilePasswordComment.js",
 	"migration/1791109435844-FollowApprovalByAccountAge.js",
+	"src/models/AbuseUserReport.ts",
 	"src/models/AccessToken.ts",
 	"src/models/Ad.ts",
 	"src/models/Announcement.ts",
