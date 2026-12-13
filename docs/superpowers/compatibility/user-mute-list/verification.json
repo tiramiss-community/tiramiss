@@ -1,0 +1,43 @@
+{
+  "issue": 418,
+  "implementationRevision": "5e725bf43433c6fb73fea89e8f1f2b9d1d888ce2",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "tests": {
+    "httpAndPacker": 8,
+    "allIntegration": 64,
+    "compositionUnit": 27,
+    "nearbyUnit": 69,
+    "nearbyContract": 37
+  },
+  "verifiedIds": [
+    "api:mute/list",
+    "api:renote-mute/list",
+    "packer:MutingEntityService",
+    "packer:RenoteMutingEntityService"
+  ],
+  "inputs": {
+    "docs/superpowers/compatibility/user-mute-list/README.md": "1be59f2a61152162d85d95961e97bfe7401f70d27d57384bc0b2416a1a509fc3",
+    "packages/backend-next/compose.test.yml": "1ee593ab233b8193b0515d3e35d35444c4c7206844441448edc61365e7c5b2dd",
+    "packages/backend-next/src/composition/http-app.ts": "01a27ea77ceab344a9926ce6a027405b44ef442d4e3e03d88cb93e58ea69973c",
+    "packages/backend-next/src/composition/user-detail.ts": "f4f4a0e6d80e5af4369d96e8848f88a8f4f966b2bf40182fcdfcef57e4685b7b",
+    "packages/backend-next/src/composition/user-mute-list-http.ts": "43db951905ac3461497e58cf29f3ae42da9dadd6c850ac028bc629d9920013d7",
+    "packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+    "packages/backend-next/src/modules/user-detail/public.ts": "0a2c8990b18a3ebe213cf1da6c32cbeacb704736690dbbda161aadc6c8615d8c",
+    "packages/backend-next/src/modules/user-mute/list.ts": "fb1feec0ea9dd2938c74663b52c635228338b7052d516a79999b61560e08bf83",
+    "packages/backend-next/src/platform/database/user-detail.ts": "dbfdd1c9ea5462d5ae486bb64a754d92e493428e8cf4d85c62e3b606962da2cc",
+    "packages/backend-next/src/platform/database/user-mute-list.ts": "f71d15c70bbc97b08835b8b1d7fb1b4136f445e2ceed6eb14cb6d09164b3e220",
+    "packages/backend-next/src/platform/database/user-relation.ts": "a8678428d697b8a13bff6a92191fdff46b875d9992b9848b7d6546c15fb19ee3",
+    "packages/backend-next/test/fixtures/channel-follow/QueryService.ts.txt": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend-next/test/fixtures/user-feeds/user.ts.txt": "c986907bacb822863fe19214b7ec1443c02ebb028820f33932e7cde7f47f6464",
+    "packages/backend-next/test/fixtures/user-mute-list/MutingEntityService.ts.txt": "7d4b894c0a67afda6062fb5471ed8a70336d674b8736a408e3344c5d7a7dadaa",
+    "packages/backend-next/test/fixtures/user-mute-list/RenoteMutingEntityService.ts.txt": "cd5df7677cee70d9621fb4a6b028caa84b4744ccf8c530853d0f3346f3ef4271",
+    "packages/backend-next/test/fixtures/user-mute-list/mute.ts.txt": "ae3a8f9a0bdd0ed9dcfb1cc9296b0e29843a044b3a2aba0402ea2b64f573c0dd",
+    "packages/backend-next/test/fixtures/user-mute-list/renote-mute.ts.txt": "99fdaf7e1e936f6fc771c1613a59c16ef1651a58f7f838196fb5aa69f570166e",
+    "packages/backend-next/test/helpers/channel-follow-source.ts": "be1dc673e17624828caa0352f30e0399730bb94a722b51d1f8317dde8bed6d3c",
+    "packages/backend-next/test/helpers/channel-mute-source.ts": "9c6ec7860def8075bf5b7ba908f903ca4e1c0b00ec84f0763d53f655e15d0a2d",
+    "packages/backend-next/test/helpers/pinned-user-detail.ts": "12787f30024ceb8f9eed7b675e78e16e060623ad701be8209306d567e8b046cd",
+    "packages/backend-next/test/helpers/user-mute-list-source.ts": "99f71283b1b66d4dac16bd94977a0ea8e83f0b241cde864896ff7433c5db1ddd",
+    "packages/backend-next/test/integration/user-mute-list.test.ts": "2150528799ca72183fb60540b11278e3be7711f0b3ca0f2e7f195975d04ecc54",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "af638077c14c909186ae60008c9b8125bf10449fc1e6b931881c447faff3b379"
+  }
+}
