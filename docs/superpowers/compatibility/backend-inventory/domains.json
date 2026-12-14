@@ -1889,6 +1889,44 @@
       "evidenceRevision": "25ffbaf4396a34fe403bc4d3952c1fa690c02cb0",
       "note": "#313 / #547: fixed-source unassign expiry/actor/info/event comparison and real HTTP/PG/Redis removal, current authorization, rollback and cache reflection. Absent/expired remain source HTTP 500; expired cleanup commits. Required storage/audit are atomic by the existing Role design. Assign and roleAssigned notification remain pending; #313/#547/#181/#194 stay incomplete."
     },
+    "api:channels/timeline": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/channel-timeline-http.ts",
+        "packages/backend-next/src/http/channel-timeline-api.ts",
+        "packages/backend-next/src/modules/note/channel-timeline.ts",
+        "packages/backend-next/src/modules/note/fanout-timeline.ts",
+        "packages/backend-next/src/platform/database/channel-timeline.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-note-views.test.ts",
+        "packages/backend-next/test/helpers/channel-note-views-source.ts",
+        "packages/backend-next/test/fixtures/channel-note-views/manifest.json",
+        "docs/superpowers/compatibility/channel-note-views/README.md"
+      ],
+      "evidenceRevision": "b536000d3b891bc9ca84883462e00cac14a17f61",
+      "note": "#506: channel existence, guest UGC, mute/block, exclusive cursor, channel fanout and DB fallback with real HTTP/PG/Redis. Active-users chart read belongs to #200."
+    },
+    "api:users/featured-notes": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/featured-notes-http.ts",
+        "packages/backend-next/src/http/featured-notes-api.ts",
+        "packages/backend-next/src/modules/note/featured-notes.ts",
+        "packages/backend-next/src/platform/database/featured-notes.ts",
+        "packages/backend-next/src/platform/featured-ranking.ts",
+        "packages/backend-next/src/composition/note-routes.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/channel-note-views.test.ts",
+        "packages/backend-next/test/helpers/channel-note-views-source.ts",
+        "packages/backend-next/test/fixtures/channel-note-views/manifest.json",
+        "docs/superpowers/compatibility/channel-note-views/README.md"
+      ],
+      "evidenceRevision": "b536000d3b891bc9ca84883462e00cac14a17f61",
+      "note": "#506: two inclusive ranking windows, descending ID/cursor, no refill, hidden content and related-user filters with real HTTP/PG/Redis. Redis failure preserves the approved #760 policy."
+    },
     "api:channels/search": {
       "status": "verified",
       "implementation": [

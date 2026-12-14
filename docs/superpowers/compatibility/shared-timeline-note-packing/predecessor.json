@@ -1,0 +1,31 @@
+{
+  "baseline": "537fbc0cdea31306b8c81b04ca2ed94615e24faf",
+  "files": {
+    "packages/backend-next/src/modules/note/pack-note-page.ts": {
+      "previousSha256": "9d626a8136c1c776feb19596b15070dd4be6627c0f610c4654a90a90e719ae94",
+      "currentSha256": "e0e7682ca4469576dec48798a3211aea578193394a7ec2d7dd72632fa2e00bb3",
+      "patches": [
+        {
+          "offset": 582,
+          "previous": "\tpackMany?: { sources: readonly PackManyReactionSource[]; olderThanId?: string },\n",
+          "insert": "\tpackMany?: { sources?: readonly PackManyReactionSource[]; olderThanId?: string },\n"
+        },
+        {
+          "offset": 1326,
+          "previous": "",
+          "insert": "\tconst sources = packMany.sources ?? roots.map((note): PackManyReactionSource => {\n\t\tconst renote = note.renoteId === null ? undefined : notes.get(note.renoteId);\n\t\tconst replyFound = note.replyId !== null && notes.has(note.replyId);\n\t\tconst isPure = !replyFound && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll;\n\t\treturn renote && isPure ? { note: renote, skipAgeCheck: true } : { note, skipAgeCheck: false };\n\t});\n"
+        },
+        {
+          "offset": 1863,
+          "previous": "\t\t? planPackManyReactions(packMany.sources, buffers, viewerId, olderThanId)\n",
+          "insert": "\t\t? planPackManyReactions(sources, buffers, viewerId, olderThanId)\n"
+        },
+        {
+          "offset": 2080,
+          "previous": "\t\tbufferedIds: packMany.sources.map(({ note }) => note.id),\n",
+          "insert": "\t\tbufferedIds: sources.map(({ note }) => note.id),\n"
+        }
+      ]
+    }
+  }
+}

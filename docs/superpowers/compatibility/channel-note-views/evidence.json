@@ -1,0 +1,48 @@
+{
+  "upstreamCommit": "8e07cf085adf7009583d234a208e30436f020e26",
+  "implementationRevision": "b536000d3b891bc9ca84883462e00cac14a17f61",
+  "baseline": "b43a29d74f763627b91d07a634889e485e7372bd",
+  "runs": {
+    "typecheck": "PASS",
+    "unit": 83,
+    "integration": 46,
+    "newComparisons": 13,
+    "shipping": "PASS"
+  },
+  "statuses": {
+    "api:channels/timeline": "verified",
+    "api:users/featured-notes": "verified",
+    "responsibility:misc-utils:08": "verified"
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/channel-note-views/README.md": "0160adfd99a5de80f3b54c622780be208edfc413624f81c42d7442f6b150bd98",
+    "packages/backend-next/src/composition/channel-timeline-http.ts": "783ef0e8cdcde01a25ff7da1b6a7f1c0af62f3d670e4e165f517b464767f5726",
+    "packages/backend-next/src/composition/featured-notes-http.ts": "31cc4c0c403347385d501324fd74fad25a4236010ab1c3dc9b993b183b34a663",
+    "packages/backend-next/src/composition/note-routes.ts": "d4ec032b0b63b2ae3b3404efece727f40cbb549a5f018e3d4fcc2608938f2668",
+    "packages/backend-next/src/http/channel-timeline-api.ts": "c0a5b38e2c9a18497d093b6dc6d37dd6914590580926423db329f53983d2d7ce",
+    "packages/backend-next/src/http/featured-notes-api.ts": "02b62ce3996b2d14a16627c9eae4c0dc49ab73810faf984e25a78844f855da8e",
+    "packages/backend-next/src/modules/channel/note-relation.ts": "7713feda026b44582794a7a52926f333771241f4e5a24307bc839d3b404a3b46",
+    "packages/backend-next/src/modules/note/channel-timeline.ts": "9361cab68bfd007cc9472c9f86c8b565706bf1d8215acb0a6a16dbdb8f293f95",
+    "packages/backend-next/src/modules/note/fanout-timeline.ts": "4d26d53f2b3d464fe202ecd593f4590c23f87a48df87d0b66ed7269675eae197",
+    "packages/backend-next/src/modules/note/featured-notes.ts": "0182fab150c44b5e55b17c4cb02a8c57ccbf21a9dd709a1eb1dc758319d630de",
+    "packages/backend-next/src/modules/note/pack-note-page.ts": "e0e7682ca4469576dec48798a3211aea578193394a7ec2d7dd72632fa2e00bb3",
+    "packages/backend-next/src/platform/database/channel-timeline.ts": "01e5bcf485e1ca506b12f9368f288eb6ef16dc1adb3a81f4a269aabca5ae9bb8",
+    "packages/backend-next/src/platform/database/fanout-timeline.ts": "0758f52a536308d4393222c9dad3317f0d91f8280c896a14e6f787eb1b133699",
+    "packages/backend-next/src/platform/database/featured-notes.ts": "6f8509da7d8e9765aa1a92743a8b4ba5c38e531620397cd0f430f407d18e8c24",
+    "packages/backend-next/src/platform/featured-ranking.ts": "6838e62ac5e6cd2959f7366f7134d0332dbea160e0babac3002033cce1793411",
+    "packages/backend-next/test/fixtures/channel-note-views/NoteEntityService.ts.txt": "a8ca00a7f5ff1206db352b7f08a82d0efe3e443be15ca5f38e2f696e969dbc00",
+    "packages/backend-next/test/fixtures/channel-note-views/channel-timeline.ts.txt": "d4bc003d715da96dfdbd85b745a222e3f16ffc13e4868dfe86cf3c8b39cde022",
+    "packages/backend-next/test/fixtures/channel-note-views/manifest.json": "686d0cddbcdb289490a3bf976941100ac4e5b7a0aa4209c8e1de41ff9975c879",
+    "packages/backend-next/test/fixtures/channel-note-views/should-hide-note-by-time.ts.txt": "f3c4c7b1a408b5be27edca2c75b0dd318dd3fbf3bb4c660cd45d2cdd3dc942dc",
+    "packages/backend-next/test/fixtures/channel-note-views/user-featured.ts.txt": "d1908a8c82c54ffe16e2e259478d57c703c520ebea2993f841c4daa70d70817d",
+    "packages/backend-next/test/fixtures/public-timelines/manifest.json": "ea14ffe4f57b7dc625f0fc8404604142d69cb04168f52dc348e7da4acbcbe80b",
+    "packages/backend-next/test/helpers/channel-note-views-source.ts": "56a81213b3cd15e30623d217a94ba61beef6e3ae8789717069d3b059edc56a66",
+    "packages/backend-next/test/helpers/public-timelines-source.ts": "1a0f87054de25e9407616c8de88e8193321ef1c39f954b4ff9d72261048f67b9",
+    "packages/backend-next/test/integration/channel-note-views.test.ts": "da31982ac55829bf6892f2617f49352d257169a8ea81d2706092e4d5b104228e",
+    "packages/backend-next/test/integration/featured-notes.test.ts": "3f9e5f3e67f4a06dc3ebd53b29bc791a5b05a0f433fb1eaf75b81d439f83928b",
+    "packages/backend-next/test/integration/note-featured.test.ts": "629c00505dce6c7ccf0afa9e1d562067cb67e30537561113c12aaa5526253b7b",
+    "packages/backend-next/test/integration/public-timelines.test.ts": "7f87c3eb93be16071d783f2abf095413c61ff547054da10dc596fbe54114aa7f",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "abdf293f99e68fb2ab777d0784a26d4a6d4313e2d34e504c93095b21f743851a",
+    "packages/backend-next/test/unit/note/featured.test.ts": "9d4f6261922fdcc04572e1f841484afc814fe8e1c37d8789eea8b284e150b107"
+  }
+}

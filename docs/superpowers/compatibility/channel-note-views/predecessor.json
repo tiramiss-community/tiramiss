@@ -1,0 +1,227 @@
+{
+  "baseline": "b43a29d74f763627b91d07a634889e485e7372bd",
+  "files": {
+    "docs/backend-next/BACKLOG.md": {
+      "previousSha256": "64c6183f315267750cd8210b50a903413c2afe95a4ff6a761dfe952132920bfe",
+      "currentSha256": "bffb568b6f32f17a43401c9bd50820771c0e6cd78cb7c88f0391c75e30b908cd",
+      "patches": [
+        {
+          "offset": 13650,
+          "previous": "",
+          "insert": "**#187 の channel TL・ユーザー featured #506** は二つの公開 API を通常 HTTP に接続した。channel 投稿と Renote から読取りへの反映、候補の選択と不可視の扱いを固定本家と比較した。[比較と実測](../superpowers/compatibility/channel-note-views/README.md)\n\n"
+        }
+      ]
+    },
+    "docs/backend-next/backlog.json": {
+      "previousSha256": "8ef1e9fc9b0340696ceec125241ec5493c74b3453775bc3096f99df4ee11b0a0",
+      "currentSha256": "e782cda48f7e52cbd5ad0242ca6db5ba6aacb53a597f4e86ae84ee146fee9fd5",
+      "patches": [
+        {
+          "offset": 1125039,
+          "previous": "",
+          "insert": "      \"date\": \"2026-12-14\",\n      \"kind\": \"implementation-and-readiness-correction\",\n      \"key\": \"187-collection-note-views\",\n      \"issueNumber\": 506,\n      \"stateObserved\": \"OPEN\",\n      \"sourceRevision\": \"8e07cf085adf7009583d234a208e30436f020e26\",\n      \"implementationBaseline\": \"b536000d3b891bc9ca84883462e00cac14a17f61\",\n      \"application\": \"現在の選定では、この実装・比較結果を元の棚卸しに重ねる。\",\n      \"readiness\": \"ready\",\n      \"readiness_reason\": \"#502のChannel、#483のfanout・投稿filter、#494のランキングを利用し、channel TLとユーザー別featuredの実装・固定本家比較を完了した。\",\n      \"validation\": [\n        \"通常HTTP／実PostgreSQL／Redisの新規比較13件、近傍結合33件・単体83件。固定本家とはRedisランキング失敗時の承認済み差異がある。\"\n      ],\n      \"audit\": \"docs/superpowers/compatibility/channel-note-views/README.md\",\n      \"evidence\": [\n        \"packages/backend-next/test/integration/channel-note-views.test.ts\",\n        \"docs/superpowers/compatibility/channel-note-views/evidence.json\"\n      ]\n    },\n    {\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/audit-items.json": {
+      "previousSha256": "5cabb337e0d9a40227ca3e8f0dec4d7eec833754747fe46ffb57b0ecd905aa24",
+      "currentSha256": "9c6096afae6909cf3cd2405c9c42e26bb7eb7f5d6465458f1e29ed13e242d798",
+      "patches": [
+        {
+          "offset": 592523,
+          "previous": "    {\"id\": \"responsibility:misc-utils:08\", \"kind\": \"responsibility\", \"name\": \"チャンネル関連ノート判定\", \"source\": \"packages/backend/src/misc/is-channel-related.ts\", \"line\": 17, \"domain\": \"collections\", \"status\": \"not_implemented\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}},\n",
+          "insert": "    {\"id\": \"responsibility:misc-utils:08\", \"kind\": \"responsibility\", \"name\": \"チャンネル関連ノート判定\", \"source\": \"packages/backend/src/misc/is-channel-related.ts\", \"line\": 17, \"domain\": \"collections\", \"status\": \"verified\", \"audit\": {\"A\": \"曖昧\", \"B\": \"曖昧\"}, \"implementation\": [\"packages/backend-next/src/modules/channel/note-relation.ts\", \"packages/backend-next/src/modules/note/fanout-timeline.ts\"], \"verification\": [\"packages/backend-next/test/integration/channel-note-views.test.ts\", \"packages/backend-next/test/helpers/channel-note-views-source.ts\", \"packages/backend-next/test/fixtures/channel-note-views/manifest.json\", \"docs/superpowers/compatibility/channel-note-views/README.md\"], \"evidenceRevision\": \"b536000d3b891bc9ca84883462e00cac14a17f61\", \"note\": \"#506: the #187 channel predicate compares root and distinct direct Renote channel and supports ignoring the root channel. WebSocket integration remains with #462.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.json": {
+      "previousSha256": "9fd1098908ed9ba849a04c5a7aeb5b9d34b562123f9698b28a73be6de32cbf93",
+      "currentSha256": "338922d49ffcf861ebb82e08d7455dead0d5465830c1f7010be858ba665d0ce5",
+      "patches": [
+        {
+          "offset": 188857,
+          "previous": "    {\"id\":\"api:channels/timeline\",\"name\":\"channels/timeline\",\"source\":\"packages/backend/src/server/api/endpoints/channels/timeline.ts\",\"line\":1,\"registryLine\":146,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:channels/timeline\",\"name\":\"channels/timeline\",\"source\":\"packages/backend/src/server/api/endpoints/channels/timeline.ts\",\"line\":1,\"registryLine\":146,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/channel-timeline-http.ts\",\"packages/backend-next/src/http/channel-timeline-api.ts\",\"packages/backend-next/src/modules/note/channel-timeline.ts\",\"packages/backend-next/src/modules/note/fanout-timeline.ts\",\"packages/backend-next/src/platform/database/channel-timeline.ts\",\"packages/backend-next/src/composition/note-routes.ts\"],\"verification\":[\"packages/backend-next/test/integration/channel-note-views.test.ts\",\"packages/backend-next/test/helpers/channel-note-views-source.ts\",\"packages/backend-next/test/fixtures/channel-note-views/manifest.json\",\"docs/superpowers/compatibility/channel-note-views/README.md\"],\"evidenceRevision\":\"b536000d3b891bc9ca84883462e00cac14a17f61\",\"note\":\"#506: channel existence, guest UGC, mute/block, exclusive cursor, channel fanout and DB fallback with real HTTP/PG/Redis. Active-users chart read belongs to #200.\"},\n"
+        },
+        {
+          "offset": 467228,
+          "previous": "    {\"id\":\"api:users/featured-notes\",\"name\":\"users/featured-notes\",\"source\":\"packages/backend/src/server/api/endpoints/users/featured-notes.ts\",\"line\":1,\"registryLine\":395,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"not_implemented\"},\n",
+          "insert": "    {\"id\":\"api:users/featured-notes\",\"name\":\"users/featured-notes\",\"source\":\"packages/backend/src/server/api/endpoints/users/featured-notes.ts\",\"line\":1,\"registryLine\":395,\"kind\":\"api\",\"domain\":\"collections\",\"status\":\"verified\",\"implementation\":[\"packages/backend-next/src/composition/featured-notes-http.ts\",\"packages/backend-next/src/http/featured-notes-api.ts\",\"packages/backend-next/src/modules/note/featured-notes.ts\",\"packages/backend-next/src/platform/database/featured-notes.ts\",\"packages/backend-next/src/platform/featured-ranking.ts\",\"packages/backend-next/src/composition/note-routes.ts\"],\"verification\":[\"packages/backend-next/test/integration/channel-note-views.test.ts\",\"packages/backend-next/test/helpers/channel-note-views-source.ts\",\"packages/backend-next/test/fixtures/channel-note-views/manifest.json\",\"docs/superpowers/compatibility/channel-note-views/README.md\"],\"evidenceRevision\":\"b536000d3b891bc9ca84883462e00cac14a17f61\",\"note\":\"#506: two inclusive ranking windows, descending ID/cursor, no refill, hidden content and related-user filters with real HTTP/PG/Redis. Redis failure preserves the approved #760 policy.\"},\n"
+        },
+        {
+          "offset": 1239090,
+          "previous": "    {\"status\":\"not_implemented\",\"id\":\"responsibility:misc-utils:08\",\"kind\":\"responsibility\",\"name\":\"チャンネル関連ノート判定\",\"source\":\"packages/backend/src/misc/is-channel-related.ts\",\"line\":17,\"domain\":\"collections\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"}},\n",
+          "insert": "    {\"status\":\"verified\",\"id\":\"responsibility:misc-utils:08\",\"kind\":\"responsibility\",\"name\":\"チャンネル関連ノート判定\",\"source\":\"packages/backend/src/misc/is-channel-related.ts\",\"line\":17,\"domain\":\"collections\",\"audit\":{\"A\":\"曖昧\",\"B\":\"曖昧\"},\"implementation\":[\"packages/backend-next/src/modules/channel/note-relation.ts\",\"packages/backend-next/src/modules/note/fanout-timeline.ts\"],\"verification\":[\"packages/backend-next/test/integration/channel-note-views.test.ts\",\"packages/backend-next/test/helpers/channel-note-views-source.ts\",\"packages/backend-next/test/fixtures/channel-note-views/manifest.json\",\"docs/superpowers/compatibility/channel-note-views/README.md\"],\"evidenceRevision\":\"b536000d3b891bc9ca84883462e00cac14a17f61\",\"note\":\"#506: the #187 channel predicate compares root and distinct direct Renote channel and supports ignoring the root channel. WebSocket integration remains with #462.\"},\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/contracts.md": {
+      "previousSha256": "f8424a49ec633468e189c1d43c4713908c7781cc350179380d981c8274671523",
+      "currentSha256": "9742c03ac0ddf5779ac94c9ef5bdcbf5b44b2cca01bdcb764f2945adee1d90a4",
+      "patches": [
+        {
+          "offset": 188977,
+          "previous": "| channels/timeline | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/channels/timeline.ts#L1)  | — |\n",
+          "insert": "| channels/timeline | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/channels/timeline.ts#L1)  | [channel-timeline-http.ts](../../../../packages/backend-next/src/composition/channel-timeline-http.ts) / [channel-timeline-api.ts](../../../../packages/backend-next/src/http/channel-timeline-api.ts) / [channel-timeline.ts](../../../../packages/backend-next/src/modules/note/channel-timeline.ts) / [fanout-timeline.ts](../../../../packages/backend-next/src/modules/note/fanout-timeline.ts) / [channel-timeline.ts](../../../../packages/backend-next/src/platform/database/channel-timeline.ts) / [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [channel-note-views.test.ts](../../../../packages/backend-next/test/integration/channel-note-views.test.ts) / [channel-note-views-source.ts](../../../../packages/backend-next/test/helpers/channel-note-views-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/channel-note-views/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/channel-note-views/README.md) / 証跡参照revision: `b536000d3b891bc9ca84883462e00cac14a17f61` |\n"
+        },
+        {
+          "offset": 467939,
+          "previous": "| users/featured-notes | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/users/featured-notes.ts#L1)  | — |\n",
+          "insert": "| users/featured-notes | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/server/api/endpoints/users/featured-notes.ts#L1)  | [featured-notes-http.ts](../../../../packages/backend-next/src/composition/featured-notes-http.ts) / [featured-notes-api.ts](../../../../packages/backend-next/src/http/featured-notes-api.ts) / [featured-notes.ts](../../../../packages/backend-next/src/modules/note/featured-notes.ts) / [featured-notes.ts](../../../../packages/backend-next/src/platform/database/featured-notes.ts) / [featured-ranking.ts](../../../../packages/backend-next/src/platform/featured-ranking.ts) / [note-routes.ts](../../../../packages/backend-next/src/composition/note-routes.ts) / [channel-note-views.test.ts](../../../../packages/backend-next/test/integration/channel-note-views.test.ts) / [channel-note-views-source.ts](../../../../packages/backend-next/test/helpers/channel-note-views-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/channel-note-views/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/channel-note-views/README.md) / 証跡参照revision: `b536000d3b891bc9ca84883462e00cac14a17f61` |\n"
+        },
+        {
+          "offset": 1263148,
+          "previous": "| チャンネル関連ノート判定（監査: 曖昧） | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 未実装 | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/misc/is-channel-related.ts#L17)  | — |\n",
+          "insert": "| チャンネル関連ノート判定（監査: 曖昧） | [list・clip・channel](README.md#domain-collections) / [#187](https://github.com/tiramiss-community/tiramiss/issues/187) | 検証根拠あり | [source](https://github.com/misskey-dev/misskey/blob/8e07cf085adf7009583d234a208e30436f020e26/packages/backend/src/misc/is-channel-related.ts#L17)  | [note-relation.ts](../../../../packages/backend-next/src/modules/channel/note-relation.ts) / [fanout-timeline.ts](../../../../packages/backend-next/src/modules/note/fanout-timeline.ts) / [channel-note-views.test.ts](../../../../packages/backend-next/test/integration/channel-note-views.test.ts) / [channel-note-views-source.ts](../../../../packages/backend-next/test/helpers/channel-note-views-source.ts) / [manifest.json](../../../../packages/backend-next/test/fixtures/channel-note-views/manifest.json) / [README.md](../../../../docs/superpowers/compatibility/channel-note-views/README.md) / 証跡参照revision: `b536000d3b891bc9ca84883462e00cac14a17f61` |\n"
+        }
+      ]
+    },
+    "docs/superpowers/compatibility/backend-inventory/domains.json": {
+      "previousSha256": "0293d2621f8d059ef453002679ceae445f106af36bfccf88807cb575ce7f005b",
+      "currentSha256": "65fde34bc01a585316a0c0f518f34cf6832a4270d03b88a8c44b45df25e00bc6",
+      "patches": [
+        {
+          "offset": 79437,
+          "previous": "",
+          "insert": "    },\n    \"api:channels/timeline\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/channel-timeline-http.ts\",\n        \"packages/backend-next/src/http/channel-timeline-api.ts\",\n        \"packages/backend-next/src/modules/note/channel-timeline.ts\",\n        \"packages/backend-next/src/modules/note/fanout-timeline.ts\",\n        \"packages/backend-next/src/platform/database/channel-timeline.ts\",\n        \"packages/backend-next/src/composition/note-routes.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/channel-note-views.test.ts\",\n        \"packages/backend-next/test/helpers/channel-note-views-source.ts\",\n        \"packages/backend-next/test/fixtures/channel-note-views/manifest.json\",\n        \"docs/superpowers/compatibility/channel-note-views/README.md\"\n      ],\n      \"evidenceRevision\": \"b536000d3b891bc9ca84883462e00cac14a17f61\",\n      \"note\": \"#506: channel existence, guest UGC, mute/block, exclusive cursor, channel fanout and DB fallback with real HTTP/PG/Redis. Active-users chart read belongs to #200.\"\n    },\n    \"api:users/featured-notes\": {\n      \"status\": \"verified\",\n      \"implementation\": [\n        \"packages/backend-next/src/composition/featured-notes-http.ts\",\n        \"packages/backend-next/src/http/featured-notes-api.ts\",\n        \"packages/backend-next/src/modules/note/featured-notes.ts\",\n        \"packages/backend-next/src/platform/database/featured-notes.ts\",\n        \"packages/backend-next/src/platform/featured-ranking.ts\",\n        \"packages/backend-next/src/composition/note-routes.ts\"\n      ],\n      \"verification\": [\n        \"packages/backend-next/test/integration/channel-note-views.test.ts\",\n        \"packages/backend-next/test/helpers/channel-note-views-source.ts\",\n        \"packages/backend-next/test/fixtures/channel-note-views/manifest.json\",\n        \"docs/superpowers/compatibility/channel-note-views/README.md\"\n      ],\n      \"evidenceRevision\": \"b536000d3b891bc9ca84883462e00cac14a17f61\",\n      \"note\": \"#506: two inclusive ranking windows, descending ID/cursor, no refill, hidden content and related-user filters with real HTTP/PG/Redis. Redis failure preserves the approved #760 policy.\"\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/featured-notes-http.ts": {
+      "previousSha256": "58aa2f3558c1f8e37d560b5649e7cecebdfa9b3fd850eb476c63d08b52c1a7b9",
+      "currentSha256": "31cc4c0c403347385d501324fd74fad25a4236010ab1c3dc9b993b183b34a663",
+      "patches": [
+        {
+          "offset": 176,
+          "previous": "import { createFeaturedNotes } from '../modules/note/public.js';\n",
+          "insert": "import { createFeaturedNotes, createUserFeaturedNotes } from '../modules/note/featured-notes.js';\n"
+        },
+        {
+          "offset": 860,
+          "previous": "\treturn createFeaturedNotesApi({ authenticate, logger: resources.logger }, createFeaturedNotes({\n",
+          "insert": "\tconst ports = {\n"
+        },
+        {
+          "offset": 1227,
+          "previous": "\t}, Date.now, codec.newId));\n",
+          "insert": "\t};\n\treturn createFeaturedNotesApi({ authenticate, logger: resources.logger },\n\t\tcreateFeaturedNotes(ports, Date.now, codec.newId),\n\t\tcreateUserFeaturedNotes(ports, Date.now, codec.newId));\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/composition/note-routes.ts": {
+      "previousSha256": "e9b6c42bddac91128c5b966aad1ea5b93db5ddb85234247c8d4f60c53ee2fbb2",
+      "currentSha256": "d4ec032b0b63b2ae3b3404efece727f40cbb549a5f018e3d4fcc2608938f2668",
+      "patches": [
+        {
+          "offset": 703,
+          "previous": "",
+          "insert": "import { createChannelTimelineHttp } from './channel-timeline-http.js';\n"
+        },
+        {
+          "offset": 5379,
+          "previous": "\t\tfeaturedNotes: createFeaturedNotesHttp(resources, config, authenticate) };\n",
+          "insert": "\t\tfeaturedNotes: createFeaturedNotesHttp(resources, config, authenticate),\n\t\tchannelTimeline: createChannelTimelineHttp(resources, config, authenticate) };\n"
+        },
+        {
+          "offset": 5904,
+          "previous": "",
+          "insert": "\t\t.route('/', prepared.channelTimeline)\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/http/featured-notes-api.ts": {
+      "previousSha256": "ed1217370e48dcd792adb7808173d4fec2bd162e46117fc7ee82a3847ec95b97",
+      "currentSha256": "02b62ce3996b2d14a16627c9eae4c0dc49ab73810faf984e25a78844f855da8e",
+      "patches": [
+        {
+          "offset": 282,
+          "previous": "import type { createFeaturedNotes, MiFeaturedNotesInput } from '../modules/note/public.js';\n",
+          "insert": "import type { createFeaturedNotes, createUserFeaturedNotes, MiFeaturedNotesInput, MiUserFeaturedNotesInput } from '../modules/note/featured-notes.js';\n"
+        },
+        {
+          "offset": 434,
+          "previous": "",
+          "insert": "const limit = { type: 'integer', minimum: 1, maximum: 100, default: 10 };\nconst id = { type: 'string', format: 'misskey:id' };\n"
+        },
+        {
+          "offset": 644,
+          "previous": "\t\tlimit: { type: 'integer', minimum: 1, maximum: 100, default: 10 },\n\t\tuntilId: { type: 'string', format: 'misskey:id' },\n\t\tchannelId: { type: 'string', nullable: true, format: 'misskey:id' },\n",
+          "insert": "\t\tlimit, untilId: id, channelId: { ...id, nullable: true },\n"
+        },
+        {
+          "offset": 713,
+          "previous": "export function createFeaturedNotesApi(options: Omit<ApiEndpointsOptions, 'endpoints'>, featuredNotes: ReturnType<typeof createFeaturedNotes>) {\n",
+          "insert": "const userInput = compileInput<MiUserFeaturedNotesInput>({\n\ttype: 'object',\n\tproperties: { limit, untilId: id, userId: id },\n\trequired: ['userId'],\n});\n\nexport function createFeaturedNotesApi(options: Omit<ApiEndpointsOptions, 'endpoints'>, featuredNotes: ReturnType<typeof createFeaturedNotes>,\n\tuserFeaturedNotes: ReturnType<typeof createUserFeaturedNotes>) {\n"
+        },
+        {
+          "offset": 1342,
+          "previous": "",
+          "insert": "\t}, {\n\t\tname: 'users/featured-notes',\n\t\taccess: {},\n\t\tallowGet: true,\n\t\tcacheSec: 3600,\n\t\tgetQueryTypes: { limit: 'integer' },\n\t\thandle: (access, request) => userFeaturedNotes(userInput(request), access.credential?.userId ?? null),\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/featured-notes.ts": {
+      "previousSha256": "27c1b87001d3a0d947b06d000d4b584c4ad713910c29778244df330ddf0bd09f",
+      "currentSha256": "0182fab150c44b5e55b17c4cb02a8c57ccbf21a9dd709a1eb1dc758319d630de",
+      "patches": [
+        {
+          "offset": 1270,
+          "previous": "",
+          "insert": "export interface MiUserFeaturedNotesInput {\n\tuserId: string;\n\tlimit: number;\n\tuntilId?: string;\n}\n\nexport interface MiUserFeaturedNotesPorts extends Pick<MiFeaturedNotesPorts, 'ranking' | 'settings' | 'readCandidates'> {\n\tblocked(viewerId: string): Promise<ReadonlySet<string>>;\n\tmuted(viewerId: string): Promise<ReadonlySet<string>>;\n}\n\nfunction packFeaturedCandidates(selected: readonly MiFeaturedNoteCandidate[], reader: Pick<NoteFactsReader, 'readNotes' | 'readMaterials'>,\n\tviewerId: string | null, now: number, idFromDate: (date: number) => string) {\n\treturn packNotePage(selected.map(({ note }) => note), reader, viewerId, now, {\n\t\tsources: selected.map(({ note, hasJoinedReply, joinedRenote }) => (\n\t\t\tjoinedRenote && !hasJoinedReply && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll\n\t\t\t\t? { note: joinedRenote, skipAgeCheck: true }\n\t\t\t\t: { note, skipAgeCheck: false }\n\t\t)),\n\t\tolderThanId: viewerId === null ? undefined : idFromDate(now - 2000),\n\t});\n}\n\n"
+        },
+        {
+          "offset": 3657,
+          "previous": "\t\tconst now = clock();\n\t\treturn packNotePage(selected.map(({ note }) => note), reader, viewerId, now, {\n\t\t\tsources: selected.map(({ note, hasJoinedReply, joinedRenote }) => (\n\t\t\t\tjoinedRenote && !hasJoinedReply && note.text === null && note.cw === null && note.fileIds.length === 0 && !note.hasPoll\n\t\t\t\t\t? { note: joinedRenote, skipAgeCheck: true }\n\t\t\t\t\t: { note, skipAgeCheck: false }\n\t\t\t)),\n\t\t\tolderThanId: viewerId === null ? undefined : idFromDate(now - 2000),\n\t\t});\n",
+          "insert": "\t\treturn packFeaturedCandidates(selected, reader, viewerId, clock(), idFromDate);\n"
+        },
+        {
+          "offset": 3745,
+          "previous": "",
+          "insert": "\nexport function createUserFeaturedNotes(ports: MiUserFeaturedNotesPorts, clock: () => number, idFromDate: (date: number) => string) {\n\treturn async ({ userId, untilId, limit }: MiUserFeaturedNotesInput, viewerId: string | null) => {\n\t\tconst blocked = viewerId === null ? null : await ports.blocked(viewerId);\n\t\tif (blocked?.has(userId)) {\n\t\t\treturn [];\n\t\t}\n\n\t\tconst ranked = await ports.ranking({ kind: 'user', userId }, 50);\n\t\tconst ids = ranked.filter(id => untilId === undefined || id < untilId)\n\t\t\t.sort((a, b) => a > b ? -1 : 1).slice(0, limit);\n\t\tif (ids.length === 0) {\n\t\t\treturn [];\n\t\t}\n\n\t\tconst muted = viewerId === null ? null : await ports.muted(viewerId);\n\t\t// User featured leaves guest visibility to the Note packer. Candidate filtering\n\t\t// uses incoming blocks on all related users and mutes only on other related users.\n\t\tconst { candidates, reader } = await ports.readCandidates(ids, await ports.settings(), false);\n\t\tconst selected = candidates.filter(({ note, replyUserId, renoteUserId }) => {\n\t\t\tif (blocked?.has(note.userId)) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t\treturn [replyUserId, renoteUserId].every(id =>\n\t\t\t\tid === null || id === note.userId || (!blocked?.has(id) && !muted?.has(id)));\n\t\t}).sort((a, b) => a.note.id > b.note.id ? -1 : 1);\n\t\treturn packFeaturedCandidates(selected, reader, viewerId, clock(), idFromDate);\n\t};\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/featured-notes.ts": {
+      "previousSha256": "28bb5ab350122179ae1ed1bf1d578bb92cc9d2445098fd50fb553d8dbeed87e1",
+      "currentSha256": "6f8509da7d8e9765aa1a92743a8b4ba5c38e531620397cd0f430f407d18e8c24",
+      "patches": [
+        {
+          "offset": 295,
+          "previous": "import type { MiFeaturedNotesPorts } from '../../modules/note/public.js';\n",
+          "insert": "import type { MiFeaturedNotesPorts, MiUserFeaturedNotesPorts } from '../../modules/note/featured-notes.js';\n"
+        },
+        {
+          "offset": 745,
+          "previous": "\tmuted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<MiFeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> {\n",
+          "insert": "\tmuted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<MiFeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> & Pick<MiUserFeaturedNotesPorts, 'blocked' | 'muted'> {\n"
+        },
+        {
+          "offset": 1027,
+          "previous": "",
+          "insert": "\tconst blocked = async (viewerId: string) => new Set((await blockings.findBy({ blockeeId: viewerId })).map(row => row.blockerId));\n"
+        },
+        {
+          "offset": 1169,
+          "previous": "",
+          "insert": "\t\tblocked,\n\t\tmuted,\n"
+        },
+        {
+          "offset": 1225,
+          "previous": "\t\t\tconst [mutes, blocks] = await Promise.all([muted(viewerId), blockings.findBy({ blockeeId: viewerId })]);\n\t\t\treturn new Set([...mutes, ...blocks.map(block => block.blockerId)]);\n",
+          "insert": "\t\t\tconst [mutes, blocks] = await Promise.all([muted(viewerId), blocked(viewerId)]);\n\t\t\treturn new Set([...mutes, ...blocks]);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "86025557071c368c8d24b2d1bee717dc983c5db26297ef09ea9552540a13ee3d",
+      "currentSha256": "abdf293f99e68fb2ab777d0784a26d4a6d4313e2d34e504c93095b21f743851a",
+      "patches": [
+        {
+          "offset": 8327,
+          "previous": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/featured', '/api/notes/children', '/api/notes/conversation', '/api/notes/replies', '/api/notes/renotes', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n",
+          "insert": "\t\t'/api/notes/polls/recommendation', '/api/notes/local-timeline', '/api/notes/global-timeline', '/api/notes/featured', '/api/users/featured-notes', '/api/channels/timeline', '/api/notes/children', '/api/notes/conversation', '/api/notes/replies', '/api/notes/renotes', '/api/notes/polls/vote', '/api/notes', '/api/notes/delete', '/api/notes/unrenote', '/api/notes/show', '/api/notes/create', '/api/test', '/api/reset-db', '/api/test-queue',\n"
+        }
+      ]
+    }
+  }
+}

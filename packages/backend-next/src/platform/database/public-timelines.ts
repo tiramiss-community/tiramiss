@@ -3,34 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { MiBlocking, MiChannelMuting, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUserProfile } from 'backend-upstream/entities';
-import { Brackets, IsNull, MoreThan } from 'typeorm';
+import { MiPoll, MiRenoteMuting } from 'backend-upstream/entities';
+import { Brackets } from 'typeorm';
+import { createTimelineNoteQuery, readActiveMutedChannels } from './fanout-timeline.js';
 import { applyBaseNoteFilters } from './note-query-filters.js';
 import { noteFactsFromRow } from './note-reader.js';
-import { settleAll } from '../settle-all.js';
 import type { PublicTimelinePorts } from '../../modules/note/public.js';
 import type { EntityManager } from 'typeorm';
 
-type IdSetReader = { fetch(userId: string): Promise<ReadonlySet<string>> };
-
-export function createPublicTimelineReader(manager: EntityManager, createdAtFromId: (id: string) => number, caches: {
-	muted: IdSetReader;
-	renoteMuted: IdSetReader;
-	channels: IdSetReader;
-}, now: () => number): Pick<PublicTimelinePorts, 'readDb' | 'readCandidates' | 'viewerFilters'> {
-	const notes = manager.getRepository(MiNote);
-	const profiles = manager.getRepository(MiUserProfile);
-	const blockings = manager.getRepository(MiBlocking);
-	const baseQuery = () => notes.createQueryBuilder('note')
-		.innerJoinAndSelect('note.user', 'author')
-		.leftJoinAndSelect('note.reply', 'reply')
-		.leftJoinAndSelect('note.renote', 'renote')
-		.leftJoinAndSelect('reply.user', 'replyAuthor')
-		.leftJoinAndSelect('renote.user', 'renoteAuthor');
-
+export function createPublicTimelineReader(manager: EntityManager, createdAtFromId: (id: string) => number, now: () => number): Pick<PublicTimelinePorts, 'readDb'> {
 	return {
 		async readDb(timeline, input, page, settings, viewerId) {
-			const query = baseQuery().where("note.visibility = 'public'")
+			const query = createTimelineNoteQuery(manager).where("note.visibility = 'public'")
 				.andWhere('note.channelId IS NULL')
 				.orderBy('note.id', page.order)
 				.limit(input.limit);
@@ -55,10 +39,7 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 					.orWhere(`note.userId NOT IN (${mutedRenotes.getQuery()})`)));
 				if (timeline === 'local') {
 					// LTL's database path lists active mutes. The fanout cache retains expired rows until cleanup.
-					const mutedChannels = (await manager.getRepository(MiChannelMuting).find({
-						where: [{ userId: viewerId, expiresAt: IsNull() }, { userId: viewerId, expiresAt: MoreThan(new Date(now())) }],
-						select: { channelId: true },
-					})).map(row => row.channelId);
+					const mutedChannels = await readActiveMutedChannels(manager, viewerId, now());
 					if (mutedChannels.length > 0) {
 						query.andWhere(new Brackets(qb => qb.where('note.renoteChannelId IS NULL')
 							.orWhere('note.renoteChannelId NOT IN (:...mutedChannels)', { mutedChannels })));
@@ -79,36 +60,6 @@ export function createPublicTimelineReader(manager: EntityManager, createdAtFrom
 			}
 
 			return (await query.getMany()).map(row => noteFactsFromRow(row, createdAtFromId));
-		},
-		async readCandidates(ids) {
-			const rows = await baseQuery().where('note.id IN (:...ids)', { ids }).getMany();
-			return rows.map(row => ({
-				note: noteFactsFromRow(row, createdAtFromId),
-				user: row.user!,
-				userId: row.userId,
-				replyUserId: row.replyUserId,
-				renoteUserId: row.renoteUserId,
-				replyUserHost: row.replyUserHost,
-				renoteUserHost: row.renoteUserHost,
-				reply: row.reply ? { userId: row.reply.userId, author: row.reply.user ?? null } : null,
-				renote: row.renote ? {
-					userId: row.renote.userId, replyUserId: row.renote.replyUserId,
-					renoteUserId: row.renote.renoteUserId, author: row.renote.user ?? null, channelId: row.renote.channelId,
-				} : null,
-			}));
-		},
-		async viewerFilters(viewerId) {
-			const [muted, renoteMuted, blocking, profile, mutedChannels] = await settleAll([
-				caches.muted.fetch(viewerId),
-				caches.renoteMuted.fetch(viewerId),
-				blockings.findBy({ blockeeId: viewerId }),
-				profiles.findOneByOrFail({ userId: viewerId }),
-				caches.channels.fetch(viewerId),
-			]);
-			return {
-				muted, renoteMuted, blocking: new Set(blocking.map(row => row.blockerId)),
-				mutedInstances: new Set(profile.mutedInstances), mutedChannels,
-			};
 		},
 	};
 }

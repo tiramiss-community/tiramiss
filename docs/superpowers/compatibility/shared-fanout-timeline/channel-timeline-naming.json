@@ -1,0 +1,62 @@
+{
+  "baseline": "44db490374899dc9532090417e251181a7721787",
+  "files": {
+    "packages/backend-next/src/http/channel-timeline-api.ts": {
+      "previousSha256": "c0a5b38e2c9a18497d093b6dc6d37dd6914590580926423db329f53983d2d7ce",
+      "currentSha256": "ffa94bb99d8019a967ca015241bc60de8321c69171618114f91b857915091809",
+      "patches": [
+        {
+          "offset": 113,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1254,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/channel-timeline.ts": {
+      "previousSha256": "9361cab68bfd007cc9472c9f86c8b565706bf1d8215acb0a6a16dbdb8f293f95",
+      "currentSha256": "ef171e89f8840996a259e6728fd55d114665ac9109db001ac28bfdade79d289b",
+      "patches": [
+        {
+          "offset": 287,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 311,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 684,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 782,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 917,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1081,
+          "previous": "",
+          "insert": "Mi"
+        },
+        {
+          "offset": 1665,
+          "previous": "",
+          "insert": "Mi"
+        }
+      ]
+    }
+  }
+}

@@ -34,6 +34,8 @@ export { checkHitAntenna } from './antenna-plan.js';
 export type { AntennaDefinition, AntennaNote, AntennaAuthor, AntennaMatchPorts } from './antenna-plan.js';
 export { createPollVote, PollVoteError } from './poll-vote.js';
 export type { PollVotePorts, PollVoteNote, PollVoteRow, PollVoteOwner } from './poll-vote.js';
+export { readFanoutTimeline } from './fanout-timeline.js';
+export type { MiFanoutTimelinePolicy, MiFanoutTimelinePorts } from './fanout-timeline.js';
 export { createPublicTimelines, PublicTimelineError } from './public-timelines.js';
 export type { PublicTimeline, PublicTimelineInput, PublicTimelinePorts } from './public-timelines.js';
 export { createRelatedNotes, RelatedNoteNotFound } from './related-notes.js';

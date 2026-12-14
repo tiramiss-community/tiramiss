@@ -6,21 +6,24 @@
 import { MiBlocking, MiNote } from 'backend-upstream/entities';
 import { applyBaseNoteFilters } from './note-query-filters.js';
 import { prepareJoinedNotePage } from './joined-note-page.js';
-import type { MiFeaturedNotesPorts } from '../../modules/note/public.js';
+import type { MiFeaturedNotesPorts, MiUserFeaturedNotesPorts } from '../../modules/note/featured-notes.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 
 export function createFeaturedNoteReader(manager: EntityManager, redis: Redis, options: NoteMediaOptions, actorEmojis: ActorEmojiCache,
-	muted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<MiFeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> {
+	muted: (viewerId: string) => Promise<ReadonlySet<string>>): Pick<MiFeaturedNotesPorts, 'readCandidates' | 'mutedOrBlocking'> & Pick<MiUserFeaturedNotesPorts, 'blocked' | 'muted'> {
 	const notes = manager.getRepository(MiNote);
 	const blockings = manager.getRepository(MiBlocking);
+	const blocked = async (viewerId: string) => new Set((await blockings.findBy({ blockeeId: viewerId })).map(row => row.blockerId));
 
 	return {
+		blocked,
+		muted,
 		async mutedOrBlocking(viewerId) {
-			const [mutes, blocks] = await Promise.all([muted(viewerId), blockings.findBy({ blockeeId: viewerId })]);
-			return new Set([...mutes, ...blocks.map(block => block.blockerId)]);
+			const [mutes, blocks] = await Promise.all([muted(viewerId), blocked(viewerId)]);
+			return new Set([...mutes, ...blocks]);
 		},
 		async readCandidates(ids, settings, guest) {
 			const query = notes.createQueryBuilder('note')

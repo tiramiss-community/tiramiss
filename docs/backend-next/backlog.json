@@ -25291,6 +25291,26 @@
   ],
   "currentCorrections": [
     {
+      "date": "2026-12-14",
+      "kind": "implementation-and-readiness-correction",
+      "key": "187-collection-note-views",
+      "issueNumber": 506,
+      "stateObserved": "OPEN",
+      "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+      "implementationBaseline": "b536000d3b891bc9ca84883462e00cac14a17f61",
+      "application": "現在の選定では、この実装・比較結果を元の棚卸しに重ねる。",
+      "readiness": "ready",
+      "readiness_reason": "#502のChannel、#483のfanout・投稿filter、#494のランキングを利用し、channel TLとユーザー別featuredの実装・固定本家比較を完了した。",
+      "validation": [
+        "通常HTTP／実PostgreSQL／Redisの新規比較13件、近傍結合33件・単体83件。固定本家とはRedisランキング失敗時の承認済み差異がある。"
+      ],
+      "audit": "docs/superpowers/compatibility/channel-note-views/README.md",
+      "evidence": [
+        "packages/backend-next/test/integration/channel-note-views.test.ts",
+        "docs/superpowers/compatibility/channel-note-views/evidence.json"
+      ]
+    },
+    {
       "date": "2026-11-15",
       "kind": "readiness-and-dependency-correction",
       "key": "195-instance-read",
