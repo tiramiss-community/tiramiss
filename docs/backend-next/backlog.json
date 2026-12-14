@@ -25414,6 +25414,26 @@
       ]
     },
     {
+      "date": "2026-12-14",
+      "kind": "implementation-and-readiness-correction",
+      "key": "185-list-role-timelines",
+      "issueNumber": 492,
+      "stateObserved": "OPEN",
+      "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+      "implementationBaseline": "428651dfa03560e0e202614125e8d167dda0b513",
+      "application": "現在の選定では、この実装と比較結果を元の棚卸しに重ねる。",
+      "readiness": "ready",
+      "readiness_reason": "#483のfanout読取りを共用し、リスト・Roleタイムラインを通常HTTPに接続した。",
+      "validation": [
+        "固定本家 endpoint と NoteEntityService を実 PostgreSQL・Redis と通常 HTTP で比較した新規11件、関連結合43件（新規11件を含む）、近傍単体52件。"
+      ],
+      "audit": "docs/superpowers/compatibility/list-role-timelines/README.md",
+      "evidence": [
+        "packages/backend-next/test/integration/list-role-timelines.test.ts",
+        "docs/superpowers/compatibility/list-role-timelines/evidence.json"
+      ]
+    },
+    {
       "date": "2026-12-13",
       "kind": "implementation-and-readiness-correction",
       "key": "185-featured-read",

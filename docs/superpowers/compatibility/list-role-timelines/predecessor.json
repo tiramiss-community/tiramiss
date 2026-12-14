@@ -1,0 +1,37 @@
+{
+  "baseline": "b43a29d74f763627b91d07a634889e485e7372bd",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "da3c154f3a41771abf80b51e8a08109b7cc985f6319947137088099c4c80d511",
+      "currentSha256": "bd2741f7a733ddb524b4721920207dde0b995b2a0ad9f877edb47f1992fa71f8",
+      "patches": [
+        {
+          "offset": 3046,
+          "previous": "",
+          "insert": "import { createListRoleTimelinesHttp } from './list-role-timelines-http.js';\n"
+        },
+        {
+          "offset": 8640,
+          "previous": "",
+          "insert": "\t\t.route('/', createListRoleTimelinesHttp(resources, config, note.authenticate))\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "86025557071c368c8d24b2d1bee717dc983c5db26297ef09ea9552540a13ee3d",
+      "currentSha256": "0fa0c643c58f068584e51c5718805b3e591c1c6f5c277794f720ea08501570f3",
+      "patches": [
+        {
+          "offset": 1357,
+          "previous": "",
+          "insert": "\t\t'/api/notes/user-list-timeline', '/api/roles/notes',\n"
+        },
+        {
+          "offset": 8838,
+          "previous": "",
+          "insert": "\t\t'notes/user-list-timeline', 'roles/notes',\n"
+        }
+      ]
+    }
+  }
+}
