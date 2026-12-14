@@ -1,0 +1,16 @@
+{
+  "upstream": "8e07cf085adf7009583d234a208e30436f020e26",
+  "files": {
+    "packages/backend/src/core/QueryService.ts": "6eb0324d8f7d96bee6a0317bd77224051135dd49283a7f8b8c258c8ae5ae9357",
+    "packages/backend/src/core/RoleService.ts": "d92aab8651aa6682176998e34cbf95552e9863a98e240373ef518f7eecff93b3",
+    "packages/backend/src/core/SearchService.ts": "dc4e882e41b41033b0075060ea73fd8e310a2b48e0efbd291f6bb45916e8780a",
+    "packages/backend/src/misc/normalize-for-search.ts": "cf40aaf03e5a13d69abd4966256c2cb44ee29c7b7bd038b04271e35ffb150ca6",
+    "packages/backend/src/misc/safe-for-sql.ts": "916358a46144e73cb3b9048e277693c132802d40b8b2705c6a00509860152e3d",
+    "packages/backend/src/misc/sql-like-escape.ts": "9ef798e1cc6574bdce2105685d0f38b6ac9e40e800e2a78a2f1611b37f0f9253",
+    "packages/backend/src/server/api/ApiCallService.ts": "da6431575d066d3b71633bead6e5d26130482d8b2a57a01179a1ab82a3032283",
+    "packages/backend/src/server/api/endpoint-base.ts": "d53001d531f0e8a05cabfa22eca8e42d620fe07e0281c896e1adce6e48381728",
+    "packages/backend/src/server/api/error.ts": "1146f3cc06ebc2adc087823d37c00f7f0630331beae2fa221e05225b731f2638",
+    "packages/backend/src/server/api/endpoints/notes/search.ts": "0140512d70d17a3da4c6c1075a1a5437a3ab2b763438bd4c7dc78f559a379842",
+    "packages/backend/src/server/api/endpoints/notes/search-by-tag.ts": "3e631956779b71d832bef443988d7ab1deeabfe77f2aefcbb4d47e52f80672ae"
+  }
+}

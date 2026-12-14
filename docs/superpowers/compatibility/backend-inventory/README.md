@@ -157,6 +157,10 @@ R4（PR #661）では実 MiApp と appId 付き token を使い、権限を MiAp
 
 settings、ID由来の8-field document、scope/visibility/content条件、作成準備成功境界とsnapshot、quiet/content/scopeで省かないDB DELETE前解除、DB失敗/SDK拒否、設定と終了待機を検証した。全unit最終60 files/2093 tests、関連integration2 files/16 tests（検索8件）、process1 file/5 tests、既存fixture8件はPASS。独立product/runtimeレビューはAPPROVE。[実装・検証記録](../../plans/2026-11-07-note-search-174.md)。検索API#186、再構築#132/#133、antenna/hashtag/featured/Role TL等#174、削除最終連携#172、投稿全体#176は未完了であり、このsliceでcloseしない。上の過去sliceにある検索未接続の記述は当時の状態を示す。
 
+## #497 SQL 全文・タグ検索（2026-12-14）
+
+通常 HTTP の `notes/search-by-tag` を `verified`、SQL provider の `notes/search`、`config:fulltextSearch`、`service:SearchService`、`responsibility:notes-core:43` を `partial` とした。通常 PostgreSQL と PGroonga で固定本家を実行し、候補順・可視性・SQL 演算子・DB エラーを照合した。複合タグは承認済みの差異 UF-049 に従う。Meilisearch の公開 Note 解決は #498。[比較範囲と実測](../note-search-sql/README.md)
+
 ## #174 Role producer sliceの照合（2026-11-07）
 
 実装コミット `381eb4ff11106d62139f912cd237634385bde256` を固定根拠に、`responsibility:instance-moderation:14`、`stream-event:RoleTimelineEvent.note`、`service:RoleService` を `partial` とした。`responsibility:notes-core:22`、`service:FanoutTimelineService`、`api:notes/create`、`capability:timeline` は `partial` を維持して既存根拠へ追加した。全行の監査A/B・担当domain・本家source/lineと既存実装/検証参照は保持する。

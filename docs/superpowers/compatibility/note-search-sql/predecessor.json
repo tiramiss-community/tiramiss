@@ -1,0 +1,91 @@
+{
+  "baseline": "428651dfa03560e0e202614125e8d167dda0b513",
+  "files": {
+    "packages/backend-next/src/composition/http-app.ts": {
+      "previousSha256": "da3c154f3a41771abf80b51e8a08109b7cc985f6319947137088099c4c80d511",
+      "currentSha256": "9f443f4eb57140110659c8303013ab9bc1e3464140cb7f7a8f50d80aa90d38d8",
+      "patches": [
+        {
+          "offset": 1742,
+          "previous": "",
+          "insert": "import { createNoteSearchHttp } from './note-search-http.js';\n"
+        },
+        {
+          "offset": 8989,
+          "previous": "",
+          "insert": "\t\t.route('/', createNoteSearchHttp(resources, config, note.authenticate))\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/joined-note-page.ts": {
+      "previousSha256": "5d5eea7e005a9412a1f72253476b2baf8c2fd9d28b25d918784aab7cd1d2e72e",
+      "currentSha256": "70b1a39a61d81df82ac41050e1a98d5fb28363f45ac9e62dd32d24eac4fdfa1d",
+      "patches": [
+        {
+          "offset": 488,
+          "previous": "export function packJoinedNotePage(page: JoinedNotePage, viewerId: string, now: number, idFromDate: (time: number) => string) {\n",
+          "insert": "export function packJoinedNotePage(page: JoinedNotePage, viewerId: string | null, now: number, idFromDate: (time: number) => string) {\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/modules/note/public.ts": {
+      "previousSha256": "6205c309ad9b5ad03c35f1b77d4473bb9c9bc1d514e150c666481d0559d369cd",
+      "currentSha256": "373a26d7a57ba4aee8a9a57bd50aca9093147e009fea4e1e735d328abbea7092",
+      "patches": [
+        {
+          "offset": 389,
+          "previous": "",
+          "insert": "export { packJoinedNotePage } from './joined-note-page.js';\nexport type { JoinedNotePage } from './joined-note-page.js';\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/note-query-filters.ts": {
+      "previousSha256": "910a78a15c706b4f05b77bfd0fd011e3d409ccab2eba8691e10a2f918b344474",
+      "currentSha256": "258b1fc8d29855b2f1cc2d0383e7ef60ffb51abf0e6c783aac572a1790ae8009",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { MiBlocking, MiMuting, MiUserProfile } from 'backend-upstream/entities';\n",
+          "insert": "import { MiBlocking, MiFollowing, MiMuting, MiUserProfile } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 2252,
+          "previous": "",
+          "insert": "\nexport function applyNoteVisibility(query: SelectQueryBuilder<MiNote>, manager: EntityManager, visitorVisibility: 'all' | 'local' | 'none', viewerId: string | null): void {\n\tif (viewerId === null) {\n\t\tquery.andWhere(\"note.visibility IN ('public', 'home')\");\n\t\tif (visitorVisibility === 'none') {\n\t\t\tquery.andWhere('1 = 0');\n\t\t}\n\t\treturn;\n\t}\n\n\tconst following = manager.getRepository(MiFollowing).createQueryBuilder('following')\n\t\t.select('following.followeeId').where('following.followerId = :viewerId');\n\tquery.andWhere(new Brackets(qb => qb.where(\"note.visibility IN ('public', 'home')\")\n\t\t.orWhere('note.userId = :viewerId')\n\t\t.orWhere(':viewers <@ note.visibleUserIds')\n\t\t.orWhere(':viewers <@ note.mentions')\n\t\t.orWhere(`note.visibility = 'followers' AND (note.replyUserId = :viewerId OR note.userId IN (${following.getQuery()}))`)))\n\t\t.setParameters({ viewerId, viewers: [viewerId] });\n}\n"
+        }
+      ]
+    },
+    "packages/backend-next/src/platform/database/related-notes.ts": {
+      "previousSha256": "65de9367a684a4ce3daf3e8536d2beeeaad250fe8709a63b3637c100e00fcf8f",
+      "currentSha256": "e5bec70aca71c5fa2e37a97ece18e5079c4a3999a9da1c2cf79ba35c6573d315",
+      "patches": [
+        {
+          "offset": 104,
+          "previous": "import { MiFollowing, MiNote } from 'backend-upstream/entities';\n",
+          "insert": "import { MiNote } from 'backend-upstream/entities';\n"
+        },
+        {
+          "offset": 192,
+          "previous": "import { applyBaseNoteFilters } from './note-query-filters.js';\n",
+          "insert": "import { applyBaseNoteFilters, applyNoteVisibility } from './note-query-filters.js';\n"
+        },
+        {
+          "offset": 2142,
+          "previous": "\t\t\tif (viewerId === null) {\n\t\t\t\tquery.andWhere(\"note.visibility IN ('public', 'home')\");\n\t\t\t\t// QueryService does not apply the visitor's local-only setting to related notes.\n\t\t\t\tif (settings.ugcVisibilityForVisitor === 'none') {\n\t\t\t\t\tquery.andWhere('1 = 0');\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tconst following = manager.getRepository(MiFollowing).createQueryBuilder('following')\n\t\t\t\t\t.select('following.followeeId').where('following.followerId = :viewerId');\n\t\t\t\tquery.andWhere(new Brackets(qb => qb.where(\"note.visibility IN ('public', 'home')\")\n\t\t\t\t\t.orWhere('note.userId = :viewerId')\n\t\t\t\t\t.orWhere(':viewers <@ note.visibleUserIds')\n\t\t\t\t\t.orWhere(':viewers <@ note.mentions')\n\t\t\t\t\t.orWhere(`note.visibility = 'followers' AND (note.replyUserId = :viewerId OR note.userId IN (${following.getQuery()}))`)))\n\t\t\t\t\t.setParameters({ viewerId, viewers: [viewerId] });\n\t\t\t}\n\n",
+          "insert": "\t\t\t// QueryService does not apply the visitor's local-only setting to related notes.\n\t\t\tapplyNoteVisibility(query, manager, settings.ugcVisibilityForVisitor, viewerId);\n"
+        }
+      ]
+    },
+    "packages/backend-next/test/unit/composition/http-app.test.ts": {
+      "previousSha256": "86025557071c368c8d24b2d1bee717dc983c5db26297ef09ea9552540a13ee3d",
+      "currentSha256": "e425aa37c4243b142a8194eb04e0acfbe4233641d4ccadc4c0c777459d41e346",
+      "patches": [
+        {
+          "offset": 2132,
+          "previous": "",
+          "insert": "\t\t'/api/notes/search-by-tag', '/api/notes/search',\n"
+        }
+      ]
+    }
+  }
+}

@@ -86,6 +86,8 @@ flowchart LR
 
 **#187 の Clip 閲覧 #501** は公開・所有条件、favorite、カーソル、所属 Note の可視性と検索を通常 HTTP の5入口へ接続した。固定本家との比較には、凍結作者と非公開化後の favorite の扱いを含む。[比較と実測](../superpowers/compatibility/clip-read/README.md)
 
+**#186 の SQL 全文・タグ検索 #497** は #483 の共通カーソルと候補フィルターを利用し、通常 HTTP の2入口へ接続した。固定本家に対して実 PostgreSQL と PGroonga で比較した。Meilisearch の読取は #498 に続く。[比較と実測](../superpowers/compatibility/note-search-sql/README.md)
+
 ## 同一PRで届ける12組
 
 利用者のないprimitiveを先行完成させず、次の組は接続まで同一PRで完了させる。全318単位をこの条件で束ねると305の原子的納品単位になるが、将来の総PR数の予測ではない。

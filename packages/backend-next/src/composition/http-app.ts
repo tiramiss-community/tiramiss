@@ -27,6 +27,7 @@ import { createAvatarDecorationAdminHttp } from './avatar-decoration-admin-http.
 import { createAvatarDecorationsHttp } from './avatar-decorations-http.js';
 import { createHashtagCatalogHttp } from './hashtag-catalog-http.js';
 import { createUserSearchHttp } from './user-search-http.js';
+import { createNoteSearchHttp } from './note-search-http.js';
 import { createAnnouncementsHttp } from './announcements-http.js';
 import { createPinnedUsersHttp } from './pinned-users-http.js';
 import { createPublicStatusHttp } from './public-status-http.js';
@@ -139,6 +140,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
 		.route('/', userSearch.app)
+		.route('/', createNoteSearchHttp(resources, config, note.authenticate))
 		.route('/', userPins.app)
 		.route('/', userWebhooks.app)
 		.route('/', chatRooms.app)

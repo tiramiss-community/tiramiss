@@ -1,0 +1,73 @@
+{
+  "issue": 497,
+  "baseline": "428651dfa03560e0e202614125e8d167dda0b513",
+  "implementationRevision": "3046106084f5aed4e40b76dd44e2cd1790024ba6",
+  "sourceRevision": "8e07cf085adf7009583d234a208e30436f020e26",
+  "node": "26.4.0",
+  "verification": {
+    "syncCheck": "PASS",
+    "build": "PASS",
+    "typecheck": "PASS",
+    "shipping": "PASS",
+    "unit": {
+      "status": "PASS",
+      "tests": 356,
+      "files": 4
+    },
+    "pg": {
+      "status": "PASS",
+      "engine": "PostgreSQL 18.6",
+      "integrationTests": 64,
+      "searchTests": 18,
+      "fixedSourceComparisons": 70,
+      "approvedDifferentResultIds": [
+        23,
+        24,
+        25
+      ],
+      "observations": "docs/superpowers/compatibility/note-search-sql/pg-observations.json",
+      "sha256": "b8cec14890d541a0d6e846d0b412547ac8a8d9eb606fffce97f42729ecb481a7"
+    },
+    "pgroonga": {
+      "status": "PASS",
+      "engine": "PostgreSQL 18.7 / PGroonga 4.1.1",
+      "integrationTests": 18,
+      "searchTests": 18,
+      "fixedSourceComparisons": 77,
+      "approvedDifferentResultIds": [
+        23,
+        24,
+        25
+      ],
+      "observations": "docs/superpowers/compatibility/note-search-sql/pgroonga-observations.json",
+      "sha256": "1ec3db9163e7e7af3b692a63cbaf8394bfdaf3644189a9cc49e472101ce98655"
+    }
+  },
+  "inputs": {
+    "docs/superpowers/compatibility/note-search-sql/README.md": "61de29283b0680ee6c130ab92e338395c6ca9fe9cfbd8bbee713d1178064bc6c",
+    "docs/superpowers/compatibility/note-search-sql/source-inputs.json": "71b7250e8595760a739f42aca4f0ab838a6b6296d6b748f416e8217616dee43b",
+    "packages/backend-next/compose.test.yml": "1ee593ab233b8193b0515d3e35d35444c4c7206844441448edc61365e7c5b2dd",
+    "packages/backend-next/src/composition/http-app.ts": "9f443f4eb57140110659c8303013ab9bc1e3464140cb7f7a8f50d80aa90d38d8",
+    "packages/backend-next/src/composition/note-search-http.ts": "ad0f22c9095c4f0015d3a5fab6de62fa16f873d297dd8b1cb26bb380e8666cf2",
+    "packages/backend-next/src/http/api-endpoint.ts": "b04fd1c1172f2613be3d5c940ac19ec4b77ee05ed0956dfdc97036201b742605",
+    "packages/backend-next/src/http/api-error.ts": "6d34984ac183c2ba5839a9e252a6ade2e2eeb93ae574c3f534aef85e23b1bd07",
+    "packages/backend-next/src/http/note-search-api.ts": "4f6743f392b4a7e637538ba3b9ce1effa18b3058cd334caf049307a7eef6b16d",
+    "packages/backend-next/src/modules/note/joined-note-page.ts": "70b1a39a61d81df82ac41050e1a98d5fb28363f45ac9e62dd32d24eac4fdfa1d",
+    "packages/backend-next/src/modules/note/pack-note-page.ts": "9d626a8136c1c776feb19596b15070dd4be6627c0f610c4654a90a90e719ae94",
+    "packages/backend-next/src/modules/note/public.ts": "373a26d7a57ba4aee8a9a57bd50aca9093147e009fea4e1e735d328abbea7092",
+    "packages/backend-next/src/modules/search/notes.ts": "022a157bacefef85f9f107c3030d4a1c1d1b3d84090054e935ea086794a58360",
+    "packages/backend-next/src/modules/shared/pagination.ts": "5b85637091faa4b2be68b70a754214b22b7918ac2fdaf1898df9a222ae72973c",
+    "packages/backend-next/src/platform/database/authenticate.ts": "194de0f8efcb89e793d264ac7d0d7712d538c53f30eb4d970e127c202127ddc9",
+    "packages/backend-next/src/platform/database/joined-note-page.ts": "7e84aaacd96dd467376364f6ec52a6d9706ab04b1499236935c1ddd849228d0d",
+    "packages/backend-next/src/platform/database/note-query-filters.ts": "258b1fc8d29855b2f1cc2d0383e7ef60ffb51abf0e6c783aac572a1790ae8009",
+    "packages/backend-next/src/platform/database/note-reader.ts": "511f2313be417cb7daaea5b6bfb39a9774c41ab97b0a42b8c4c8f13f57f86efb",
+    "packages/backend-next/src/platform/database/note-search.ts": "06ea41a88671bd86d014085444eb350f51f3ea10fe2391e7b1a8ba08fca2518e",
+    "packages/backend-next/src/platform/database/related-notes.ts": "e5bec70aca71c5fa2e37a97ece18e5079c4a3999a9da1c2cf79ba35c6573d315",
+    "packages/backend-next/src/platform/database/role-authorization-facts.ts": "734b2f24132f39afdc84f915cd43d8f6c76523da9ce5d79f88ebf7ab1528e5da",
+    "packages/backend-next/test/helpers/database.ts": "34632277e6a7a80749d23a65eca252a6b521ee3a3c6c1d39863bf76aa4cda3fb",
+    "packages/backend-next/test/helpers/note-search-source.ts": "fb6cce4c7a36fab6775efbeec6d71120b47626cd9ae29eeaca96dfbf4697f983",
+    "packages/backend-next/test/integration/note-search-sql.test.ts": "789e9e2c48187a9ab6066f89bc0762e0c85ad3d8b85a943df25eb6110b0578ae",
+    "packages/backend-next/test/unit/composition/http-app.test.ts": "e425aa37c4243b142a8194eb04e0acfbe4233641d4ccadc4c0c777459d41e346",
+    "pnpm-lock.yaml": "1022988a729c95a73ebf1dba85b576ddb1a439725e3cba24bcd8d31c57b8f31b"
+  }
+}

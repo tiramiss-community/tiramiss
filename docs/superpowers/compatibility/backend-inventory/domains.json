@@ -3033,6 +3033,47 @@
       "evidenceRevision": "95f90a2764791ef0b9d8e87ed8750f91b9466fb4",
       "note": "#483: normal HTTP compares fixed local endpoint selection across fanout, disabled fanout and conditional fallback on real PG/Redis. DB reads and fallback use active channel mutes; fanout retains expired cache entries. Redis command failures produce HTTP 500. Full upstream Note JSON and active-users reads (#200) are outside the comparison."
     },
+    "api:notes/search": {
+      "status": "partial",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-search-http.ts",
+        "packages/backend-next/src/http/note-search-api.ts",
+        "packages/backend-next/src/modules/search/notes.ts",
+        "packages/backend-next/src/platform/database/note-search.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-search-sql.test.ts",
+        "packages/backend-next/test/helpers/note-search-source.ts",
+        "docs/superpowers/compatibility/note-search-sql/source-inputs.json",
+        "docs/superpowers/compatibility/note-search-sql/README.md"
+      ],
+      "evidenceRevision": "3046106084f5aed4e40b76dd44e2cd1790024ba6",
+      "note": "#497: sqlLike・sqlPgroonga・未指定/未知providerで実HTTP/PG/Redisと固定本家を比較。入力・日付/ID cursor・host・Role・ゲスト可視性・block/suspension・DB失敗を照合。Meilisearch実行と公開Note解決は#498。"
+    },
+    "api:notes/search-by-tag": {
+      "status": "verified",
+      "implementation": [
+        "packages/backend-next/src/composition/http-app.ts",
+        "packages/backend-next/src/composition/note-search-http.ts",
+        "packages/backend-next/src/http/note-search-api.ts",
+        "packages/backend-next/src/modules/search/notes.ts",
+        "packages/backend-next/src/platform/database/note-search.ts",
+        "packages/backend-next/src/platform/database/note-query-filters.ts"
+      ],
+      "verification": [
+        "packages/backend-next/test/integration/note-search-sql.test.ts",
+        "packages/backend-next/test/helpers/note-search-source.ts",
+        "docs/superpowers/compatibility/note-search-sql/source-inputs.json",
+        "docs/superpowers/compatibility/note-search-sql/README.md"
+      ],
+      "evidenceRevision": "3046106084f5aed4e40b76dd44e2cd1790024ba6",
+      "differences": [
+        "複数タグでは、ユーザー承認により内側をAND、外側をORとして全条件を適用する。固定本家は同名のバインド変数を繰り返し上書きし、最終タグで検索する（UF-049）。"
+      ],
+      "note": "#497: 単一タグ・複合タグ・タグの優先・正規化、reply/renote/files/poll・cursor・ゲスト可視性・DB失敗を通常HTTPと固定本家の実PostgreSQLで照合。"
+    },
     "api:notes/polls/recommendation": {
       "status": "verified",
       "implementation": [
