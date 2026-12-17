@@ -29,6 +29,7 @@
 
 - **6.1 DB を読む・書く処理は、`platform/database` に置く。Entity と `typeorm` を import してよいのは、このディレクトリの中だけ。**
   - `platform` の直下の部品（キャッシュ、サーバーの情報を集める部品など）が DB を使うときは、DB を読む・書く部分を `platform/database` に分け、部品は、その関数を引数で受け取る。部品は、Entity の型も import しない。受け取る値は、業務の型か、部品の側で宣言した型にする。6.11 との分け方は、6.11 に書いてある。
+  - 接続を確かめるだけの SQL（`SELECT 1`）も同じ。ヘルスチェックの部品は、`platform/database` の関数を、Redis の接続と同じ `ping()` の形で受け取る。
   - なぜ: `platform` の全体で認めると、DB を読むコードの置き場を言い切れなくなる。
   - クエリの書き方（Repository と QueryBuilder を優先する、生 SQL を使う場面）は、`packages/backend-next/AGENTS.md` の「DBと実行プロセスの運用」に従う。
 - **6.2 アダプタは、Entity の行を業務の型に写して返す。行をそのまま返さない。**
