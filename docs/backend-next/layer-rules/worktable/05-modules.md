@@ -1,0 +1,117 @@
+# 作業表（第5章 `modules` の分）
+
+前提と、行を消す条件は、第3章の作業表と同じ。パスは、特に書かない限り `packages/backend-next/src/` からの相対。数は `develop` の `428651dfa0` のもので、Issue の本文から引いた。
+
+## 決まりごとの、今の状態と直す課題
+
+### UseCase の形
+
+| 決まり | まだ無いもの | 今の状態 | 課題 |
+| --- | --- | --- | --- |
+| 5.1 | — | ポートを順に呼ぶ手順が `composition` にある（`posting-*.ts` の6本、`user-hashtags.ts`、`actor-instance-registration.ts` など）。UseCase が別の UseCase を呼ぶ箇所は、数えていない | `modules` へ移すのは #768（8ファイル）と #771 |
+| 5.2 | — | 資格不要の13ファイル（`http` 9、`composition` 4）は、UseCase の外で入力を検証している。このうち `composition/test-controls-http.ts` の `reset-db` は書き込みで、検証器はすでに `modules/test-controls` にある（移すのは、検証を呼ぶ位置）。Role の整形の関数は `http/role-response.ts` にあり、`http/role-api.ts` と、管理画面のユーザー情報を返す `composition/admin-users-http.ts` が呼んでいる | #775 |
+| 5.3 | — | 生成関数89個のうち、操作ごとのメソッドが52、単一の関数が12、操作の名前を文字列で受け取る関数が25。引数の並びは22通り（多いのは `(access, input, now)` 27、`(access, input)` 17）。ユーザーの ID を受け取る UseCase が11エンドポイント分ある。`notes/create`・`notes/delete`・`notes/unrenote` は、`AccessRequest` を受け取らない | #775（最大で `modules` 68ファイル、テスト60ファイル）。書き込みの3パスは #770（`AccessRequest` を受け取る形にし、足りない事実を補い、`NoteCreateActor` を無くす。第4章の作業表 4.8） |
+| 5.4 | 本家が出す列をすべて書いた業務の型。機能ごとの小さな設定の型 | Entity の行が業務コードへ渡る箇所が約138（65ファイル）。型を緩めた経路は、ノートの `rawNote`、チャンネルの `raw`、削除の `auditNote`、リバーシの対局、下書きの `readVisibleUsers`。設定の行の全体がポートへ渡る箇所が12 | #777。ノートの `rawNote`・チャンネルの `raw`・削除の `auditNote` は、項目を書いた型にし、`visibleUserIds` をキャストで取り出す箇所を無くす。返信先・Renote 先の行が欠けたときの扱い（今は黙って `null`）は、型で必須か任意かを決める。ユーザーの行をそのまま返す3実装（`note-drafts`・`page-write`・`user-pins`）は、ユーザーの行だけを読む関数への置き換え（#776）で直る。#772 が同じ箇所のポートを先に揃える場合（`composition/antenna-read-http.ts`・`platform/database/page-write.ts`）は、そこで直し、残りを #776 が引き継ぐ |
+| 5.5 | 「待たずに始める」ポートの `platform` の側の実装（第3章の作業表 3.24、未決 B-8） | `modules` の9ファイルが、実行中の処理を自分で覚えている。HTTP の後の処理が4（`abuse-reports/public.ts`・`page/read.ts`・`page/interactions.ts`・`queue/admin.ts`）、worker の中の処理が4、実際には完了を待っているものが1（`url-preview/preview.ts`）。`setTimeout` を呼ぶのは `clip/updates.ts` だけ | HTTP の後の4ファイルは #775。worker の4ファイルと `url-preview` は、今のまま残す。`clip/updates.ts` は #771 |
+
+### 認可
+
+| 決まり | まだ無いもの | 今の状態 | 課題 |
+| --- | --- | --- | --- |
+| 5.6 | 「資格を確かめ、事実を読み、判定する」をまとめた関数 | この3行が約30か所に書かれている | #772（ポートを揃えるときに作る。#776 の決定） |
+| 5.7 | 認可要件の「移行済み」と「ロールポリシー」の段 | 移行済みの判定を20ファイルが、ロールポリシーの判定を4機能（invite・emoji・avatar-decoration・channel の作成）が手書きしている。ユーザー検索の判定は `composition/user-search-http.ts` にある。`notes/favorites/create` は、scope と移行済みの順が本家と逆 | #772。ユーザー検索の判定は、`composition` から共通の認可へ移す。定義は資格を必須にしないままにする。UseCase が最初に閲覧者を求め、いなければ、入力が不正でも 401 で拒否する。scope の無いトークンを受け入れること、凍結の扱い、ポリシーの不足が 403 になること、管理者と root の免除、入力の検証との順は、既存の応答を確かめて保つ（`test/integration/user-search.test.ts`）。免除の順も保つ。今は、材料を読んだ後、root ならポリシーの値を計算せずに通し、それ以外はポリシーの値を計算してから、検索が許されているか、管理者なら通す。保存されたポリシーが壊れていて計算が例外になるとき、root は成功し、root でない管理者は 500 になる（同じテストの115〜142行が確かめている）。`notes/favorites/create` の順は本家と同じになる（移行済みと scope の不足が重なったときに、移行済みの拒否が先になる。#766 の「挙動を変えると決めた箇所」） |
+| 5.8 | 共通のエラー `RateLimitExceeded` | 事実を読むポートの中で制限を消費するのが2ファイル（`composition/user-webhook-http.ts`・`system-webhook-admin-http.ts`）。超過の投げ方は5通りで、`composition` に自前のクラスが5個ある | 制限を別のポートに分けるのは #772。共通のエラーは #775 |
+| 5.9 | 材料と基準時刻から、事実とポリシーの値をまとめて返す `modules/role` の関数 | 認可材料のポートの宣言が71件あり、形は約8種類。ポリシーの値の載せ方は3通り。上限や真偽値を1つだけ返すポートが16件。ロールを選んで計算する処理が、`composition` と `platform` に48個手書きされている。Role の UseCase は、自分で評価している。使われていない評価セッション（`role/evaluation.ts`・`evaluation-memo.ts`）が残っている。ユーザーが見つからないとき、`readActor` の13実装が 500 になる。名前が `readActor` でない同じ役割の実装にも、500 になるものが少なくとも2つある（`platform/database/poll-recommendation.ts` の `readAccessFacts`、`platform/database/reversi-matchmaking.ts` の `actor`） | #772（関数、ポートの形、評価セッションの削除）。ロールの材料のユーザーに「移行済みかどうか」を足し、材料を読んだ後にユーザーの行をもう一度読んでいる4ファイル（`channel-management`・`flash`・`gallery`・`note-personal-state`）の二度読みを無くすのも #772。ユーザーの行だけを読む関数と、見つからないときの扱いは #776（認証の失敗に変わるのは、`platform/database` の13実装と、`composition` の5ファイル・6か所。`chat-rooms-http.ts` の `readMoved` を含む。名前の違う上の2実装も対象にする。#776 の実装のときに、関数の名前に頼らずに数え直す）。チャットルームの作成は、ロールの材料を読んだ後に `readMoved` で同じユーザーをもう一度読んでいる。材料に移行済みが入った後は、`readMoved` を無くす。#772 と #776 のうち、先に行う側が直した内容を、後の側へ引き継ぐ |
+| 5.10 | 「読んでいない」を表せる `AccessFacts`。つなぎ間違いを例外にする `authorizeAccess` | `isModerator: false` の固定が27か所。UseCase が、認可へ渡す直前に `false` を書くのが4ファイル（`antenna/read.ts`・`page/write.ts`・`note-draft/public.ts`・`user-pins/public.ts`） | #776。#772 がロールポリシーの要件を足すときに、その要件も検出の対象に加える |
+
+### 入力・時刻・エラー・監査
+
+| 決まり | まだ無いもの | 今の状態 | 課題 |
+| --- | --- | --- | --- |
+| 5.11 | `modules/access` の、入力のスキーマの断片 | 検証器（Ajv）の生成が3つある。ID の形式の手書きが118回、空の入力が21か所、ID を1つだけ受ける入力が約36か所 | 断片と、検証器の生成を1つにするのは #776。検証を UseCase へ移すのは #775。`notes/create` の専用の検証器は、応答が変わらないと確かめられた場合だけ寄せる（第4章の作業表 4.4） |
+| 5.12 | 共通ルータが渡す基準時刻 | 時刻の渡し方が8通りある。複数の形が並ぶ `modules` のファイルが40。`modules` で `Date.now()` を呼ぶ箇所が1件 | #775（`src` 約50ファイル。時計の名前の統一が約100か所）。`Date.now()` の1件は、#778 が検査を入れる前に直す |
+| 5.13 | — | エラークラス68個のうち、31個が code・ID・文言を持つ。`modules` にあるエラーの ID は170個・42ファイル。種別を code の文字列から決める処理が15ファイル。`DiagnosticError` は `platform` にある | #775。`DiagnosticError` を `application` へ移すのは、#778 の最初の作業（エラーコードの文字列とログの形は変えない。#784） |
+| 5.14 | 監査の、1つの形のポート | 監査のポートの形が8種類あり、宣言は21ファイルにある。待たずに書く35種を起動する場所が3通り（`composition` 28種、モジュールの中6種、後の処理の経路1種）。記録の時刻を決める位置も3通り | #775 |
+
+### 整形とページング
+
+| 決まり | まだ無いもの | 今の状態 | 課題 |
+| --- | --- | --- | --- |
+| 5.15 | ユーザーの表示を組み立てる、`modules` の純粋な関数 | Role の整形は `http/role-response.ts` にある。`platform/database/note-authors.ts` の `readNoteAuthors` は、DB を読みながら表示を組み立てている（15ファイルが使う）。`composition` が整形を呼ぶファイルが16 | Role は #775。`readNoteAuthors` は #777。`composition` の16ファイルは #771（`posting-notifications.ts` だけ #768） |
+| 5.16 | — | `platform/database/drive-files.ts` のフォルダの一覧が、ループの中で読みながら整形している | #777。`published-note.ts` は、#771 が移すときに、この決まりにあたるかを確かめる |
+| 5.17 | `modules/pagination`。入力の断片。日付と ID を片側ずつ変換する関数 | ページングは `modules/shared/pagination.ts` にある。入力のスキーマの手書きが `modules` の21ファイルと `http` の3ファイル。日付から ID への変換の手書きが3か所。ID を作るポートの名前が3通り | モジュールにするのは #773（import 55か所）。断片、変換の関数、名前の統一は #776。日付と ID を片側ずつ変換する関数を作り、手書きの3か所（ローカルタイムライン、`antennas/notes`、`chat/rooms/owned`）を置き換える |
+
+### モジュールの境界
+
+| 決まり | まだ無いもの | 今の状態 | 課題 |
+| --- | --- | --- | --- |
+| 5.18 | — | 違反は0件 | — |
+| 5.19 | `ad`・`chat`・`reversi` の `public.ts` | 実装を持つ `public.ts` が46枚。別の入口（`*-public.ts`）が3ファイル。外から一度も使われていない公開名が92 | #773。#772 で評価セッションに関わる公開名が消え、#768 で `modules` へ移す手順が移した先の `public.ts` に加わる。#773 は、この増減を含めて確かめる |
+| 5.20 | — | `public.ts` を通さない import が、`src` に165本（`platform` 60、`composition` 44、`http` 14、モジュールの間47）。自分の `public.ts` の import が32行（22ファイル・16モジュール） | 165本のうち160本と、自分の `public.ts` の import は #773。`drive/attached-notes.ts` と `audit/read.ts` への直接の import 5行（`composition` 2、`http` 1、`platform` 2）は、#774 が循環を解いてから消す |
+| 5.21 | — | 値の import の循環が1つ（`note` → `federation` → `drive` → `note`）。型を含めると、6モジュールが1つの循環になる。ファイル単位では、型を含めて5組 | #774（ファイル単位は、`federation`・`note`・`platform/job-queue` の3つ。共有する型を移して解く）。`note-draft` の循環は #773、`composition` と `platform` にまたがる循環は #768 で消える |
+| 5.22 | — | `federation` → `note`、`access` → `role` は0件。`drive` → `note` は `drive/attached-notes.ts` | #774（`attached-notes.ts` を `note` へ移し、`note/public.ts` に並べる。移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。書き換える import は `src` の3か所とテスト1ファイル） |
+| 5.23 | ノートの言葉を置く葉のモジュール | 本文のないリノートの判定が、4か所に写されている。`audit` は `audit/read.ts` があるので、葉になっていない | ノートの言葉は #776。業務の値を受け取る4か所の判定（`federation/note-activity.ts`・`note/create-note.ts`・`note/public-timelines.ts`・`platform/database/note-notifications.ts`）を、葉の関数1つにする。判定を自分では書かずに、既存の `isPureRenote` を import している側（`note-draft/validate.ts`・`note/delete-note.ts`・`federation/note-deletion.ts`・`composition/published-activity.ts`）の import も、葉のモジュールへつなぎ替える。これとは別に、応答の形を受け取る `stream/policy.ts` の判定を、同じ葉の別の関数にする。検索用の文字の正規化5か所は、`hashtag` の `normalizeHashtag` に寄せる（`hashtag` は葉に分けない）。`audit/read.ts` を新しいモジュールへ移すのは #774。`pagination` は #773 |
+
+基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14 の例外（トランザクションの中で待つ監査）、5.15（整形が `http` にある）で、ほかの機能と形が違う。5.9 と 5.15 は直す。5.14 は、承認済みの違いとして残す。
+
+## 直すときに守ること
+
+Issue で決まっている、作業の制約。ほかの章の作業表に書いたものは、繰り返さない。
+
+- 応答を変えない。「移行済み」「権限不足」を共通のエラーへ寄せるときは、エラーの ID と文言が今と変わらないことを、機能ごとに確かめる（#772）。#772 で変わると決めてあるのは2点。`notes/favorites/create` の順（5.7 の行）と、ポリシーを先に計算している箇所（`drive-folders.ts` の `readActor` など）を、使うときに計算する形にすることで、保存されたポリシーが壊れている場合に限り、凍結済みの呼び出し元へ返るエラーが変わりうること。
+- UseCase の形の書き換え（#775）は、エラー・時刻・認証結果の書き換えとファイルが重なる。同じ機能の書き換えは、まとめて行う。
+- 待たずに書く監査の、失敗のログの名前と、書き始める時点（同期か、1マイクロタスク後か）は、今と同じものを機能ごとに指定する。`notes/delete` の監査は、作者の照会に失敗した場合は書かない、という境界を保つ（#775）。
+- `queue/admin.ts` の追跡は、キュー管理用の接続を閉じる前に、完了を待つ（#775）。
+- 入力の断片に置き換えるとき、項目の並びと `limit` の既定値（10・30・5）を変えない（#776）。
+- 小さい重複をまとめる基準は、「同じ意味の写しが3か所以上あり、違いが偶然か、引数1つで表せるもの」（#776）。まとめるものと残すものの一覧は、#776 の本文にある。stream のノートの絞り込み（`modules/stream` の5か所）は、同じモジュールの `selection.ts` の関数を使う。JOIN したリノートを反応の取得元にする写像（4か所）は、`note` の関数1つに寄せる。残すのは、Flash とギャラリーの6組、`AggregateError`、Redis の一括実行の結果の処理、2か所だけの写し、適用済みの migration の重複。制限の定義（`composition` の15ファイルと `platform` のノート用2ファイル）と、未ログインの呼び出しを IP で制限する手書き（11ファイル）は、#788 が扱う。
+- 本家と同じ形で外へ出す行の、出力の形を変えない。型に足りない列は、型に足す（#777）。
+- リバーシの対局のキャッシュは、対局者の行を入れない形に変わる。キャッシュから読んだときは、対局者を ID から DB で読み直す。本家のプロセスがこの形を読めることを、実装のときに確かめる（#777）。
+- `public.ts` の中身を別のファイルへ移すと、行の履歴が引き継がれにくい。統合の方法を決めてから着手する（#773）。
+- 本文のないリノートの判定をまとめる先は、`federation` より下に置く。`note` に置くと、値の循環になる（#774）。
+- 評価セッションを消すとき、`role/evaluation.ts` のセッション（`openSession`・`getEffectivePolicies`・`getPrivileges`・`RoleFactsReader`・`createAttemptEvaluation`）と `evaluation-memo.ts` に加えて、Role の UseCase にある `evaluation.invalidate(...)` の呼び出しと、`role/public.ts` の関わる公開名も消す。`RoleFactsReader` を使っている型（`platform/role-material-cache.ts`）は置き換える。セッション自体を試すテストは消し、`evaluation` を引数に渡すほかの Role のテストは、引数の形を直す。README の記述も、実態に合わせる（#772）。
+
+## 検査の時期
+
+| 決まり | 走り始める時期 | `modules` の既存の違反の扱い |
+| --- | --- | --- |
+| `layers.allow`、`bannedPackages`、`entity` | #785 の直後 | 違反は0件。例外なしで入る |
+| 名指しの向き（`federation` → `note` の操作、`access` → `role`、`drive` → `note`） | #785 の直後 | `federation` → `note` と `access` → `role` は、違反が0件。`drive` → `note` は、今の2行（`drive/attached-notes.ts:6,10`）を例外の一覧に登録し、#774 が消す |
+| 引数なしの `new Date()`、`Math.random()` | #785 の直後 | 違反は0件 |
+| `Date.now()` | #785 の直後 | 違反の1件を、#778 が検査を入れる前に直す。例外には載せない |
+| `publicEntry` | #785 の直後 | 今の違反を例外の一覧に登録する。消すのは #773。`drive/attached-notes.ts` と `audit/read.ts` への5行だけ、#774 |
+| `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774（一部は #773・#768） |
+| Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
+| 葉のモジュール | それぞれの葉ができたとき（`pagination` は #773、`audit` は #774、ノートの言葉は #776） | 例外なしで入る |
+| `codeShape.errorIds`（`modules` の分） | #775 が終わったとき | 例外なしで入る |
+| `codeShape.rateLimit` | #775 が終わったとき | 例外なしで入る |
+
+## 別の章に書くこと
+
+第5章を書く中で出てきた、ほかの章の決まり。
+
+- 第6章「platform/database」:
+  - アダプタは、すべて業務の型に写して返す。本家と同じ形で外へ出す行の写しには、Entity の列をすべて写していることの型検査を付ける（#777）。
+  - 設定の行から、機能ごとの設定の型へ変換する関数は `platform` に置く（#777）。
+  - `platform` は、`modules` の整形の関数を呼んでよい。自分で形を組み立てない（#777）。
+  - ページングの範囲をクエリの条件にする関数を1つ置く。形が違う箇所は残す（#776）。
+  - ユーザーの行だけを読む関数と、ロールの材料を読んで評価まで行う関数（#776・#772）。ユーザーが見つからないときは、認証の失敗を投げる。
+  - 作者の絵文字 URL の解決からユーザーの表示までを、関数1つにする。ノートを読む土台（5段の JOIN、見えるノートの条件）をまとめる（#776）。
+  - Entity と `typeorm` を import してよいのは、`platform/database` の中だけ（#778）。
+- 第6章「接続・追跡・キュー」: 監査を待たずに書くポートの実装。失敗のログ、書き始める時点の指定の仕方（#775）。
+- 第7章: `DiagnosticError`、`Logger` の型、`TransactionRunner` は `application` に置く。`modules` は `config` を import しない。
+- 第8章: 自分のモジュールの unit テストは、モジュールの中として扱う。`public.ts` に並べるのは、外のテストが使う名前まで（#779）。
+
+## 未決のこと（第5章に関わるもの）
+
+記号は、ほかの章の作業表と重ならないよう、F から始める。
+
+- **F-1**: ジョブと stream の処理の、引数の形。Issue が決めているのは、HTTP の UseCase の `(access, input, now)` だけ。章にも、HTTP の UseCase の形だけを書いた。
+- **F-2**: 実装時に決めること（Issue に「実装時に決める」とあるもの）。
+  - ポリシーの値の載せ方を1通りにするときの、その形（#772）。
+  - 「資格を確かめ、事実を読み、判定する」関数の名前と置き場（#772）。
+  - 新しいモジュールの名前。ノートの言葉（候補 `note-kind`）、監査ログの一覧（候補 `moderation-logs`）、ユーザーの表示の整形を置くモジュール、`note` を使う連合の処理を置くモジュール（#776・#774・#777）。
+  - 関数の名前の検索にかからない評価の3か所（`platform/database/note-authors.ts` のバッジ、`role-show.ts`、`role-timelines.ts`）を、#772 の対象に入れるか。
+  - `platform/database` の側で `planPagination` を呼ぶ3ファイルを、UseCase の側へ寄せるか（#776）。
+- **C-4**（第3章の作業表と同じ）: レート制限を共通の判定に入れるか（5.8）。#788。
+- **C-5**: 複数のノートを読むときの、読み取りの上限の扱いを揃えるか。#791。#766 を閉じる前に判断する。章には、決まりを書いていない。
+- 申し送り #780・#781・#784 は、閉じた（2026-12-17）。作業は、それぞれ #772、#775、#778 と #768 に残る。
