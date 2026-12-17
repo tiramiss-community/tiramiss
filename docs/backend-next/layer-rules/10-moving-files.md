@@ -1,0 +1,59 @@
+# 10. ファイルを動かすとき
+
+この章は、`packages/backend-next` のファイルを、移す・改名する・分ける・まとめるときに守ることを書く。
+
+この章で使う言葉は次のとおり。
+
+- **現行の説明**: 今の仕組みを説明している文書。`packages/backend-next` の README と `AGENTS.md`、`docs/backend-next` の md、設計書（`docs/superpowers/specs`）。
+- **過去の記録**: 書いた時点の事実を残している文書。互換性の証拠（`docs/superpowers/compatibility`）、計画、台帳。
+- **契約テスト**: リポジトリのルートにある、`scripts/*-contract*.test.mjs`。互換性の証拠と、ファイルの内容を照合する。
+- **確認用スクリプト**: `docs/superpowers/compatibility` にある、本家と比べるためのスクリプト。
+- **例外の一覧**: 検査の、既存の違反を登録した一覧（→ 第9章）。
+
+## 動かさないファイル
+
+- **10.1 次の9ファイルは、今のパスから動かさない。確認用スクリプトが、パスを指定して読み込んでいる。**
+  - `test/helpers` の `email-fakes.ts`・`notes-list-source-database.mjs`・`database.ts`・`public-status-source.ts`・`admin-invite-comparison.ts`。
+  - `src/platform/database` の `data-source.ts`・`migrate.ts`。`src/platform/id-codec.ts`。`src/platform/job-queue/connection.ts`。
+  - `data-source.ts` の `createDataSource` は、引数の形も変えない。
+  - どうしても移すときは、元のパスに、再 export だけのファイルを残す。`admin-invite-comparison.ts` には、この方法を使えない。スクリプトが、ファイルの中身を変換して実行している。このファイルを移す必要が出たときは、移す前に、確認用スクリプトの側の扱いを決め直す。
+  - 9ファイルが今のパスにあることは、unit のテストが確かめる。
+- **10.2 確認用スクリプトは、書き換えない。**
+  - スクリプトの内容が、互換性の証拠に記録されている。
+  - スクリプトが中身を読んで実行しているファイルは、10.1 のほかに4つある（`src/modules/note/timeline-plan.ts`、`src/platform/database` の `moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`）。この4つは、動かしてよい。手で動かすスクリプトだけが使っていて、動かすと、そのスクリプトは動かなくなる。
+
+## 一緒に直すもの
+
+- **10.3 現行の説明に書かれたパスは、ファイルを動かす PR の中で直す。過去の記録は直さない。**
+  - 現行の説明に書かれた `src`・`test` のパスが実在することは、unit のテストが確かめる。この規約と、リファクタの間の作業表も、対象に入る。
+  - 例外は1か所。`docs/backend-next/instance-read-361-readiness.md` にあるパスの1つは、文書の内容が証拠に記録されているので直さない。実在の確認からも外す。
+  - なぜ: 過去の記録は、内容が証拠に記録されていて、直すと契約テストが落ちる。当時の記録として残す。
+- **10.4 例外の一覧にあるファイルを動かすときは、一覧の行も、同じ PR で直す。**
+  - 分ける・まとめるときは、行を付け替えてよい。違反の合計を増やさない（9.5）。
+  - ファイルの名前の検査から外す一覧に載っているファイルも、同じ PR で直す。
+- **10.5 `built` の内部のファイルを import する `.mjs` は、import 先を動かす PR の中で直す。**
+  - 対象は、`test/fixtures` と `test/helpers` にある。型検査の対象にならないので、動かしても型エラーにならない。CI の process と integration で実行される。
+- **10.6 モジュールのファイルを動かすときは、`public.ts` とテストの置き場も、同じ PR で合わせる。**
+  - 別のモジュールへ移したファイルが外から使われるなら、移した先の `public.ts` に名前を並べる（5.19）。
+  - 移したファイルを内部から直接 import する unit のテストは、移した先のモジュールのディレクトリへ移すか、`public.ts` を使う形に直す（8.1、8.2）。`public.ts` だけを使うテストは、置き場を変えなくてよい。
+  - `composition` と `http` のファイルは、名前を、移した先のモジュール名で始める（3.1、4.1）。
+
+## 互換性の証拠
+
+- **10.7 既存の互換性の証拠、記録、契約テストは、書き換えない。差分の記録と、`scripts/compatibility-inputs/` への登録も、足さない。**
+  - 契約テストは、`packages/backend-next` の下と `pnpm-lock.yaml` のうち、基準の commit にあるファイルを、基準の commit の内容で読む。これらを動かしても、書き換えても、契約テストのファイルの読み取りは変わらない。
+  - 基準の commit に無い、新しいファイルは、作業ツリーから読まれる。
+  - 読み先の固定が効くのは、契約テストがファイルを読むときだけ。確認用スクリプトが `import` で読み込むファイルには効かない（10.1）。
+  - 基準の commit は動かさない。
+  - `packages/backend-next` の外のファイルは、`pnpm-lock.yaml` を除いて、今の内容が照合される（台帳、`docs/backend-next/ROADMAP.md`、CI の定義など）。
+- **10.8 新しく作る証拠は、ファイルの内容を照合しない。本家の観測データと、それを読む vitest のテストにする。**
+
+## 間違えやすいところ
+
+選びやすい別の書き方と、判断に使う決まりの番号。
+
+- `platform/id-codec.ts` を、整理のために別のディレクトリへ移す → 10.1
+- 移したファイルに合わせて、確認用スクリプトの import を直す → 10.2
+- 互換性の証拠の md に書かれた古いパスを、新しいパスに直す → 10.3
+- ファイルを移した後、例外の一覧の行を、次の PR で直す → 10.4
+- ファイルを書き換えたので、差分の記録を `compatibility-inputs` に登録する → 10.7
