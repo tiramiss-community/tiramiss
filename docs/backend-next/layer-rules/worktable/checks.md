@@ -1,0 +1,58 @@
+# 作業表（検査に足す決まりと、消す例外）
+
+検査（第9章）は、2回に分けて入れる（#778。2026-12-15 決定）。
+
+- 今のコードで守れる決まりは、#785 の切り替えの直後に入れる。既存の違反は、例外の一覧に登録する。ただし、`http` と `platform` の間の18行、`config` から上の層への7行、`modules/user-list/public.ts` の `Date.now()` の1件は、#778 が検査を入れる前に直し、例外には載せない。
+- 仕組みができるまで守れない決まりは、その仕組みを作る課題の実装が終わったときに足す。
+
+この表は、後から行う作業（検査に足す決まりと、例外の一覧から消す行）を、受け持つ課題ごとに並べる。各課題は、実装が終わるときに、自分の行を済みにする。行は消さずに、済みの印を付ける。検査をまとめて実装する場所ではない。
+
+- 複数の課題が受け持つ行は、課題ごとに、済んだ分をその行に書く。検査を足すのは、要る実装を最後に終えた課題。先に終えた課題は、自分の分を済ませ、残る作業と課題を書けば、自分の完了条件を満たす。
+
+- なぜ分けて書くか: 足す時期が課題ごとに違う。#778 の作業としてだけ書くと、各課題の実装のときに見落とす。
+- 例外の行は、その違反を消した課題が、同じ PR で消す（9.5）。
+- 違反が無くなったのに例外の一覧に残っている行は、unit のテストが失敗して知らせる（9.5）。
+- 例外の一覧が空になったら、一覧を読む仕組みごと無くす。
+- 各検査が走り始める時期と、層ごとの既存の違反の扱いは、章ごとの作業表の「検査の時期」にある。
+
+パスは、特に書かない限り `packages/backend-next/src/` からの相対。`test/` で始まるパスは `packages/backend-next/` からの相対。数は `develop` の `428651dfa0` のもの。
+
+## 1. 検査に足す決まり
+
+今は入れられないもの。
+
+- [ ] #775: `modules` に、エラーの ID（UUID の形の文字列）を書かない。今は170個・42ファイル。エラーの表を `http` に置く仕組みができてから足す。
+- [ ] #771・#775: `composition` に、エラーの ID を書かない。今は34個・19ファイル。このうちレート制限のエラーの ID（`composition` に14か所: `*-http.ts` の12ファイルと、`user-mute.ts` の2か所。ほかに `http` の4ファイル）は、#775 の作業で消える。#771 と #775 の両方が終わったときに足す。
+- [ ] #770: 共通ルータ（`createApiEndpoints`）を呼ぶのは、`composition/http-app.ts` だけ。今は63ファイル（`composition` 55、`http` 8）。呼ぶ場所を1つにするのは #770。#771 が定義を `http` へ移す（40ファイル）だけでは、呼ぶファイルの数は減らない。
+- [ ] #775: `'RATE_LIMIT_EXCEEDED'` を書くのは、`http/api-error.ts` だけ。今は、ほかに23ファイルが書いている。共通の `RateLimitExceeded` ができてから足す。
+- [ ] #773: 葉のモジュールの一覧に、`pagination` を足す（`modules/shared` を置き換えたとき）。
+- [ ] #774: 葉のモジュールの一覧に、`audit` を足す（記録の型だけにしたとき）。
+- [ ] #776: 葉のモジュールの一覧に、ノートの言葉のモジュール（名前の候補は `note-kind`）を足す。
+- [ ] #779: `test` の決まりを足す（unit テストは自分のモジュールの内部まで、ほかは `public.ts` だけ）。既存の違反25件のうち、先に直せる19件を直した後に足す。残りの6件は、例外の一覧に載せる（下の 2.）。
+- [ ] #779: `test` で、`vi.mock` に `src` のパスを文字列で書く形を禁じる。20か所を `vi.mock(import('…'), …)` に書き換えた後に足す。
+- [ ] #771: `composition/*-http.ts` のファイル名が、`modules` のディレクトリ名で始まる。今は74本のうち22本が合っていない。改名した後に足す。検査から外すファイル（対応するモジュールが無いものなど）は、名前を挙げる。
+- [ ] #771: `http/*-api.ts` のファイル名が、`modules` のディレクトリ名で始まる。今は50本のうち18本が合っていない。改名した後に足す。機能に属さないファイルは、名前を挙げて外す。
+- [ ] #768・#771: `composition` の HTTP 以外の組み立てのファイル名が、`modules` のディレクトリ名で始まる。ほかの層へ移すものを移し、残ったものを改名した後に足す。全体を束ねるファイルと `*-job.ts` は、検査から外す。足すのは、#768 と #771 の両方が終わったとき（HTTP 以外のファイルには、#771 が受け持つものもある）。
+
+## 2. 例外の一覧から消すもの
+
+既存の違反。
+
+- [ ] #768: `platform` から `composition` への import（19行。`platform/connect-resources.ts`）。同じファイルの Entity の import。`composition` と `platform` にまたがる循環。
+- [ ] #769: `inversify` の import（`composition/create-runtime.ts`）。
+- [ ] #771・#768・#776: `composition` の Entity・`typeorm` の import（27ファイル。Entity 16、`typeorm` 17、両方6）。
+  - #768 が受け持つ5ファイル（`favorite-achievements.ts`・`instance-admin.ts`・`posting-notifications.ts`・`posting-search.ts`・`user-mute.ts`）の分は、#768 が消す。
+  - 認可の材料の読み取り（`readActor` の手書き）のための `MiUser` の import（`antenna-management-http.ts`・`antenna-read-http.ts`・`clip-management-http.ts`・`user-lists-http.ts`）は、#776 が消す。
+  - `chat-rooms-http.ts` の `MiUser` の import は、下の `readMoved` の行のとおり。
+  - 残りは、型だけの import も含めて、#771 が消す。
+- [ ] #771・#768・#776: `composition` の接続のメソッドの呼び出し（26件・16ファイル。`getRepository` 22件・15ファイル、`transaction` 3件・2ファイル、`createQueryBuilder` 1件）。処理を `platform` へ移したときに、そのファイルを扱う課題が消す。
+  - 上の認可の材料の読み取りの4ファイル・5件は、#776 が消す。
+  - `favorite-achievements.ts`・`instance-admin.ts` の分は、#768 が消す。
+  - `chat-rooms-http.ts` の1件は、下の `readMoved` の行のとおり。残りの9ファイルは、#771 が消す。
+- [ ] #772・#776: `composition/chat-rooms-http.ts` の `readMoved` が使う `MiUser` の import と `getRepository` の呼び出し（このファイルの違反は、この2つだけ）。ロールの材料に「移行済みかどうか」が入った後（#772）、`readMoved` を無くす PR で、例外から消す。#772 と #776 のうち、先に行う側が無くせなければ、後の側へ引き継ぐ（第5章の作業表 5.9）。#771 は、この2件を受け持たない。上の2行の数に含まれる。
+- [ ] #771・#768: `composition` の `ioredis` の import（4ファイル。`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`）。そのファイルを扱う課題が消す。
+- [ ] #773: `public.ts` を通らない import（165行。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（4つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
+- [ ] #773: テストの例外5件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
+- [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
+- [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
+- [ ] #777: Entity の値が業務コードへ渡る箇所（約138）、`platform` の直下の Entity・`typeorm` の import（5ファイル）、`RETURNING *` の行をキャストや展開で返す書き方（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。

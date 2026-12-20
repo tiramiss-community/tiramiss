@@ -1,6 +1,6 @@
 # 作業表（第2章・第7章・第8章・第9章・第10章の分）
 
-前提と、行を消す条件は、第3章の作業表と同じ。パスは、特に書かない限り `packages/backend-next/` からの相対。数は `develop` の `428651dfa0` のもので、Issue の本文から引いた。
+前提と、行を消す条件は、第3章の作業表と同じ。パスは、特に書かない限り `packages/backend-next/` からの相対。数は `develop` の `428651dfa0` のもの。
 
 ## 決まりごとの、今の状態と直す課題
 
@@ -19,8 +19,8 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 7.1 | `application` に置いた、logger の型と `DiagnosticError` | `src/application` にあるのは、`transaction.ts` と `outbound-http.ts` の2つ。logger の型と `DiagnosticError` は `src/platform` にある | #778 の最初の作業。`Logger` の型と、それが使う `AccessLogMetadata` の型を移す。import の書き換えは、`Logger` が `src` の55ファイルと `test/helpers/business-jobs.ts` の計56ファイル、`DiagnosticError` が35ファイル。再公開は残さない。`DiagnosticError` のエラーコードの文字列とログの形は変えない（#784） |
-| 7.2 | — | `config` から `platform` への import が5行（`DiagnosticError` が2行、ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧と、アドレスの解析は、`config` か `application` へ移す（どちらにするかは実装時） |
+| 7.1 | `application` に置いた、logger の型と `DiagnosticError` | `src/application` にあるのは、`transaction.ts` と `outbound-http.ts` の2つ。logger の型と `DiagnosticError` は `src/platform` にある | #778 の最初の作業。`Logger` の型と、それが使う `AccessLogMetadata` の型を移す。import の書き換えは、`Logger` が `src` の55ファイル（`platform` 30、`http` 15、`composition` 9、`processes` 1）と `test/helpers/business-jobs.ts` の計56ファイル、`DiagnosticError` が35ファイル（`platform` 24、`composition` 5、`config` 2、テスト4）。`DiagnosticError` は、`src/platform/diagnostic-error.ts` から `application` の同じ名前のファイルへ移す。再公開は残さない。`DiagnosticError` のエラーコードの文字列とログの形は変えない。なぜ先に移すか: `config` の2行は、この移動でしか消えない。先に移せば、#768 が `modules` へ移す3ファイルも、#775 を待たずに移せる |
+| 7.2 | — | `config` から `platform` への import が5行（`DiagnosticError` が2行、ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧（`idMethods`・`IdMethod`）と、アドレスの解析（`parseAllowedPrivateNetworks`）は、`config` か `application` へ移す（どちらにするかは実装時）。`modules/search` の型 `SearchScope` は、`config` の側で宣言する。これらの違反（`config` から上の層への7行）は、検査を入れる前に直し、例外には載せない |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
 | 7.5 | — | `application` から、ほかの層への import は0件。`config` の分は 7.2 の行 | —（検査は #778） |
 
@@ -29,19 +29,19 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 8.1 | — | `test/unit` の直下に、モジュールの内部を import するテストが10ファイルある。`test/unit/<名前>/` は機能ごとのディレクトリで、モジュールと一致しないものがある | 直下の10ファイルを移すのは #779（#785 の後） |
-| 8.2 | — | 違反が25件（unit 17、integration 7、`test/helpers` 1）。テストだけが使う公開名が54（Issue の数。型の位置の `import('…')` も数えると55。#773 が実装のときに数え直す） | #779 が先に19件を直し、その直後に、テストの import の検査を入れる。残りの6件は例外の一覧に登録し、#773（5件）と #774（1件）が直す。#773 の5件は、`public.ts` にまだ無い名前を使うテスト（`drive` の型3つ `DriveStoredFile`・`DriveFolderRow`・`DriveUsageSelection` を4か所、`user-mute` の `createUserMuteList` を1か所）で、名前を `public.ts` に並べてから、テストを `public.ts` 経由に直す。公開名のうち、自分のモジュールの unit だけが使うもの（Issue の数で39）を `public.ts` から外すのは #773。外のテストが使うもの（同15。`createAttemptEvaluation` は #772 が消す）は残す |
-| 8.3 | 起動ヘルパ（`test/helpers` の新しいファイル。既存の `database.ts` は変えない） | integration の157本が、接続の関数を直接呼ぶ。134本が、`beforeAll` に同じ準備を書いている | #779（#785 の後、#768 の前。約150本を切り替える）。切り替えないもの: 接続そのものを確かめる約7本、`createRuntime` を使う4本、アダプタだけを使う15本、integration の外から接続の関数を呼ぶ5本（unit 1、replication 2、acceptance 1、fixture の `.mjs` 1）。差し替え用の引数（3.15）をヘルパが受け取る形にするのは、#768 が引数を作るとき |
-| 8.5 | 資源の組ごとに待てる、待機の関数 | integration で、`drainHttpAppWork` を60本が183回呼ぶ（ほかに unit の1ファイルが3回）。機能ごとの `idle` を呼ぶテストがある（`resources.notePostSave.idle()` などが88回・26ファイル。#783 の9ファイルの分が約70か所） | 待機の関数をヘルパから出すかは、#779 が実装に合わせて決める（出しておけば、#771 の待機の変更をヘルパで受けられる）。待つ先を追跡へ替えるのは、#771・#768・#776。worker の処理器の待ち合わせ（`retention` など）を直接呼ぶテストは、そのまま残す |
-| 8.6 | 差し替え用の引数 | 組み立ては、差し替えを受け取らない。組み立ての後の `vi.spyOn(resources.<機能>)` が25本 | #768（#768 より先に、`src` の側へ差し替えの口を作らない） |
-| 8.7 | — | 文字列のパスの `vi.mock` が20か所・8ファイル | #779（#785 の後）。20か所を書き換えた後に、文字列で書く形を禁じる検査を入れる。#768・#771 で、引数で差し替えられる形にできたものは、`vi.mock` をやめる |
-| 8.8 | `built` の古さを確かめる処理。`built` を消してから作るビルド | 確かめていない。ビルドは、無くなった `src` に対応する `built` のファイルを消さない。`AGENTS.md` の検証の表は「process だけビルド後」と書いている | #779（`AGENTS.md` の表も、実態に合わせて直す） |
+| 8.2 | — | 違反が25件（unit 17、integration 7、`test/helpers` 1）。テストだけが使う公開名が54（Issue の数。型の位置の `import('…')` も数えると55。#773 が実装のときに数え直す） | #779 が先に19件を直し（直下の10ファイルの移動で直る15件と、すでに `public.ts` に載っている名前を使っている4件）、その直後に、テストの import の検査を入れる。残りの6件は例外の一覧に登録し、#773（5件）と #774（1件。`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）が直す。#773 の5件は、`public.ts` にまだ無い名前を使うテスト（`drive` の型3つ `DriveStoredFile`・`DriveFolderRow`・`DriveUsageSelection` を4か所、`user-mute` の `createUserMuteList` を1か所）で、名前を `public.ts` に並べてから、テストを `public.ts` 経由に直す。公開名のうち、自分のモジュールの unit だけが使うもの（Issue の数で39）を `public.ts` から外すのは #773。外のテストが使うもの（同15。`createAttemptEvaluation` は #772 が消す）は残す |
+| 8.3 | 起動ヘルパ（`test/helpers` の新しいファイル。既存の `database.ts` は変えない） | integration の157本が、接続の関数を直接呼ぶ。134本が、`beforeAll` に同じ準備を書いている | #779（#785 の後、#768 の前。約150本を切り替える）。157本の内訳は、`beforeAll` で同じ準備をする134本と、本体や `beforeEach` でも接続する23本。本数は概数で、実装のときに数え直す。切り替えないもの: 接続そのものを確かめる約7本（`resources`・`health`・`role-publish-timeout`・`meta-initialization`・`database-diagnostics`・`system-schedulers`・`database-options`）、`createRuntime` を使う4本、アダプタだけを使う15本、integration の外から接続の関数を呼ぶ5本（unit 1、replication 2、acceptance 1、fixture の `.mjs` 1）。同じ DB へ2つ目の接続を張るもの（約12本）は、ヘルパで扱う。差し替え用の引数（3.15）をヘルパが受け取る形にするのは、#768 が引数を作るとき。migration を1回で済ませる高速化（ひな形の DB を複製する方法）は、範囲に含めない（効果を測れていない） |
+| 8.5 | 資源の組ごとに待てる、待機の関数 | integration で、`drainHttpAppWork` を60本が183回呼ぶ（ほかに unit の1ファイルが3回）。機能ごとの `idle` を呼ぶテストがある。`platform` の `notePostSave`・`notePostDelete`・`pollVoteEffects` の `idle` が、26ファイル・88か所（待つ先を替えるのは #776）。このほかに、`composition` の HTTP 以外の9ファイル（第3章の作業表）の `idle` が、約70か所（#768） | 待機の関数をヘルパから出すかは、#779 が実装に合わせて決める（出しておけば、#771 の待機の変更をヘルパで受けられる）。待つ先を追跡へ替えるのは、#771・#768・#776。worker の処理器の待ち合わせ（`retention` など）を直接呼ぶテストは、そのまま残す |
+| 8.6 | 差し替え用の引数 | 組み立ては、差し替えを受け取らない。組み立ての後の `vi.spyOn(resources.<機能>)` が25本 | #768（#768 より先に、`src` の側へ差し替えの口を作らない）。組み立ての後の `vi.spyOn(resources.<機能>)` は、組み立てがメソッドを値で取り込むと効かなくなる（`note-antennas.test.ts` に例がある）。#768 で組み立て方を変えるときに、25本を確かめる |
+| 8.7 | — | 文字列のパスの `vi.mock` が20か所・8ファイル（`test/unit` の `composition/queue-workers.test.ts` 7、`worker-startup.test.ts` 4、`external-resources-composition.test.ts` 3、`lifecycle.test.ts` 2、`remote-emoji-resources.test.ts` 1。`test/integration` の `resources.test.ts`・`collection-source-websocket.test.ts`・`timeline-source-websocket.test.ts` が各1） | #779（#785 の後）。20か所を書き換えた後に、文字列で書く形を禁じる検査を入れる。#768・#771 で、引数で差し替えられる形にできたものは、`vi.mock` をやめる |
+| 8.8 | `built` の古さを確かめる処理。`built` を消してから作るビルド | 確かめていない。ビルドは、無くなった `src` に対応する `built` のファイルを消さない。`AGENTS.md` の検証の表は「process だけビルド後」と書いている。`built` の内部のファイルを import する `.mjs` が11ある（`test/fixtures` の `role-before-publish.mjs`・`slow-worker.mjs`・`push-registration/cache-worker.mjs`・`slow-http.mjs`・`queue-runtime-failure.mjs`・`supervisor.mjs`・`log-output.mjs`・`note-instance-counts.mjs`・`queue-admin-http.mjs`・`streaming-reset.mjs` と、`test/helpers/migration-proof-child.mjs`）。import 先は、`processes` の `lifecycle`・`http`・`supervisor`、`config/load-config`、`platform` の `logger`・`connect-resources`・`streaming-server`、`platform/job-queue` の `runtime`・`business-jobs`・`ended-poll-notification`、`platform/database` の `migrate`・`check-migrations`・`migration-sources`、`composition/role-http` など | #779（`AGENTS.md` の表も、実態に合わせて直す）。11ファイルの import 先は、#768（`connect-resources`・`lifecycle`）と、#770・#771（`role-http`）で動く。動かす課題が、同じ PR で import 先を直す |
 
 ### 第9章（検査）
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 9.1〜9.4 | 設定ファイル。自作の ESLint の規則。循環と、Entity の値の流れのテスト。設定ファイルの決まりの番号が、規約に実在することを確かめるテスト（9.4） | `eslint.config.js` に、依存の規則は無い | #778（#785 の直後に、今のコードで守れる決まりを入れる）。後から足す検査は、それぞれの課題が足す。一覧と済みの印は #792。規則を書くときの注意（`src` の位置を設定ファイルの場所から求める、禁止するパッケージはサブパスも見る、共有設定の `punycode` の禁止を上書きしない、接続のメソッドは構文で調べて角括弧の参照と `?.(…)` の形も含め、コメントと文字列は数えない、コードの形の4規則には `no-restricted-syntax` を使う、`platform` の `as unknown as` の2件（`note-antennas.ts:89`・`outbound-http/agents.ts:79`）は Entity に関わるかを実装時に確かめる、循環は輪の辺のファイルと行をすべて出す、Entity の検査は `paths` で `backend-upstream` のソースを読む、違反に規約の決まりの番号と文書のパスを出す、など）は、#778 の本文にある |
-| 9.5 | 例外の一覧と、残った行を見つけるテスト | 無い | #778。一覧に行を足さないことを、`docs/review/` と `.agents/skills/parallel-pr-delivery/SKILL.md` に書く。例外を持つ単位（import は元と先の組、循環は辺、Entity はファイルごとの件数、公開入口の形はモジュール名、接続のメソッドはファイル・メソッドの名前・件数の組）は、#778 の本文にある。常設の検査に入れない項目（`isModerator: false` の固定、実行中の処理を覚える `Set`）は、受け持つ課題が、完了のときに数えて確かめる |
+| 9.1〜9.4 | 設定ファイル。自作の ESLint の規則。循環と、Entity の値の流れのテスト。設定ファイルの決まりの番号が、規約に実在することを確かめるテスト（9.4） | `eslint.config.js` に、依存の規則は無い | #778（#785 の直後に、今のコードで守れる決まりを入れる）。後から足す検査は、それぞれの課題が足す。一覧と済みの印は [検査に足す決まりと、消す例外](checks.md)。循環は、TypeScript の構文解析で `src` の import を集め、モジュールの単位とファイルの単位の輪を出す unit のテストで調べる（試作は75行ほど、1秒未満）。規則を書くときの注意（`src` の位置を設定ファイルの場所から求める、禁止するパッケージはサブパスも見る、共有設定の `punycode` の禁止を上書きしない、接続のメソッドは構文で調べて角括弧の参照と `?.(…)` の形も含め、コメントと文字列は数えない、コードの形の4規則には `no-restricted-syntax` を使う、`platform` の `as unknown as` の2件（`note-antennas.ts:89`・`outbound-http/agents.ts:79`）は Entity に関わるかを実装時に確かめる、循環は輪の辺のファイルと行をすべて出す、Entity の検査は `paths` で `backend-upstream` のソースを読む、違反に規約の決まりの番号と文書のパスを出す、`.query(` の呼び出しが接続以外の値で要るようになったら、そのときに検査の条件を絞る） |
+| 9.5 | 例外の一覧と、残った行を見つけるテスト | 無い | #778。一覧に行を足さないことを、`docs/review/` と `.agents/skills/parallel-pr-delivery/SKILL.md` に書く。例外の一覧は、自作の規則が読むデータファイルにする。例外を持つ単位は、import は元と先の組、循環は今ある輪の辺、Entity の値の流れはファイルごとの件数、公開入口の形はモジュール名、接続のメソッドはファイル・メソッドの名前・件数の組。常設の検査に入れない項目（`isModerator: false` の固定、実行中の処理を覚える `Set`）は、受け持つ課題が、完了のときに数えて確かめる |
 | 9.7 | 検査から外す一覧 | 無い | ファイルの名前の検査を足す課題（#771、#768） |
 
 各検査を入れる時期は、章ごとの作業表の「検査の時期」にある。
@@ -50,8 +50,8 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 10.1、10.3 | 9ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779。`docs/backend-next/instance-read-361-readiness.md` の1か所は、内容が証拠に記録されているので直さない。実在の確認からも外す |
-| 10.7 | 契約テストの読み先を、基準の commit に固定する処理 | 契約テスト157本の多くが、今のファイルの内容を、記録した sha256 と照合する。ファイルを動かすと落ちる | #785（ほかの課題の実装より先）。基準の commit は、切り替えの PR が入る直前の develop にする。CI の `fetch-depth: 0` は保つ。読み取りを差し替える処理は1ファイルに置き、`scripts/parallel-inputs.mjs` と、それを読み込まずに backend-next を読む契約テスト2本から読み込む。切り替えの PR で、次の変更を入れた状態でも157本がすべて通ることを確かめる: lock の変更（依存を1つ消す。#769）、現行の説明のパスの修正（#779）、`docs/backend-next/GOALS.md` と基本設計への追記（#769）。通らないものがあれば、固定の範囲に足すか、その文書を変えない形にするかを、その時点で決める。切り替えの後の証拠が、新しいファイルを照合しないことも確かめる。開いている PR #654 は旧方式の記録を足しているので、切り替えの後は新しい決まりに合わせる。運用の文書3つ（`.agents/skills/parallel-pr-delivery/SKILL.md`、`.codex/agents/evidence_inventory.toml`、`.codex/agents/evidence_maintainer.toml`）も書き換える |
+| 10.1、10.3 | 9ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779。`docs/backend-next/instance-read-361-readiness.md` の1か所は、内容が証拠に記録されているので直さない。実在の確認からも外す。10.2 の、動かしてよい4ファイルのうち `src/modules/note/timeline-plan.ts` の中身を読んで実行しているのは、`docs/superpowers/compatibility/note/timeline/reference-timeline.mjs`。ファイルを動かすと、この確認用スクリプトは動かなくなる。スクリプトは書き換えない（10.2） |
+| 10.7 | 契約テストの読み先を、基準の commit に固定する処理 | 契約テスト157本の多くが、今のファイルの内容を、記録した sha256 と照合する。ファイルを動かすと落ちる | #785（ほかの課題の実装より先）。基準の commit は、切り替えの PR を作る時点の `develop` にする（2026-12-20 決定。はじめは「PR が入る直前」と書いていた）。マージの前に、`develop` の `packages/backend-next` の下か `pnpm-lock.yaml` が変わっていたら、最新の `develop` へ付け替えて、確かめ直す。マージの後は動かさない（先へ進めると、移動前のパスを指す証拠が読めなくなる）。CI の `fetch-depth: 0` は保つ。読み取りを差し替える処理は、リポジトリのルートの `scripts/contract-baseline-fs.mjs` の1ファイルに置き、基準の commit の ID は `scripts/contract-baseline.txt` に置く。環境変数で基準を差し替える口は作らない。差し替えの処理は、`scripts/parallel-inputs.mjs` と、それを読み込まずに backend-next を読む契約テスト2本から読み込む。差し替えそのものを確かめる契約テストを1本足す（基準の内容が返る、基準に無いファイルは作業ツリーから読む、基準の commit が HEAD の履歴にある）。完了条件は、全体の進め方の「課題ごとの完了条件」。切り替えの後の証拠が、新しいファイルを照合しないことも確かめる。契約テストの本数（`428651dfa0` で157本、`3aeba0cad0` で159本）と件数は、実装のときに数え直す。開いている PR #654 は旧方式の記録を足しているので、切り替えの後は新しい決まりに合わせる。運用の文書3つ（`.agents/skills/parallel-pr-delivery/SKILL.md`、`.codex/agents/evidence_inventory.toml`、`.codex/agents/evidence_maintainer.toml`）も書き換える |
 | 10.8 | — | 直近のマージの多くが、差分の記録と登録を足している | #785 の切り替えの後は、足さない |
 
 ## 直すときに守ること
@@ -71,7 +71,7 @@
 - **H-3**: （済み）違反のメッセージには、Issue 番号ではなく、規約の決まりの番号と文書のパスを出す。設定ファイルの番号が規約に実在することを、テストで確かめる。作業は #778。9.4 と #778 に書いた（2026-12-17）。2026-12-20 追記: 章の冒頭の枠にだけ書いてあった6つの決まり（層の向きと、import しないパッケージ）に、番号を付けた（2.7・3.28・4.14・5.24・6.16・7.5）。中身は枠のままで、制約は足していない。決まりは118個になった。
 - **H-4**: （済み。章から削った）7.3 の「渡すのは、その機能が使う値だけにする。設定の全体を渡さない」は、Issue に決定が無く、執筆のときに補ったものだった。#777 が決めているのは、DB に保存されたサーバーの設定の行だけ（6.4）。通常の設定にも同じ決まりを設けるなら、決定が要る。
 - **H-6**: （済み）2.1 は、今の形（入口だけを置く。機能の組み立て、業務の判断、DB の操作を書かない。呼ぶ先と関数の数は絞らない）を決定にした。今の10ファイルは満たしていて、コードは変えない。#766 に書いた（2026-12-17）。
-- **H-5**: （済み）ポートの fake を共有するかは、申し送り #796 で判断する。時期は、#772 と #776 の後、#766 を閉じる前。後で見直すと決めた論点（C）と同じ扱いで、着手を妨げない。#779 に書いた（2026-12-17）。
-- **C-8**: 古い互換性の証拠と、照合の仕組みを、残すか減らすか。#787。#766 を閉じる前に判断する。減らすと決めた場合は、10.1 の9ファイルのうち、手で動かすスクリプトだけが読む6ファイルを、対象から外せる。
+- **H-5**: （判断する場所と時期が決まった。共有するかは、まだ決めていない）ポートの fake を共有するかは、申し送り #796 で判断する。#779 では共有しない。判断のときに見ることは [後で判断すること](deferred.md)。時期は、#772 と #776 の後、#766 を閉じる前。後で見直すと決めた論点（C）と同じ扱いで、着手を妨げない。#779 に書いた（2026-12-17）。
+- **C-8**: 古い互換性の証拠と、照合の仕組みを、残すか減らすか。#787。#766 を閉じる前に判断する。減らす場合も残すものと、調べる対象は [後で判断すること](deferred.md)。減らすと決めた場合は、10.1 の9ファイルのうち、残すスクリプトが読み込まなくなったファイルを、対象から外せる。
 - **H-7**: （済み）規約の文書と作業表も、パスを確かめるテストの対象に含める。`src/`・`test/` から始めて書くのは実在のファイルだけにし、リファクタの後にできるファイルは、層からの相対で書く。2026-12-20 の時点の41か所（行番号を付けた1か所を含む。行番号は除いて確かめる）は、すべて実在する。数は、文書を直すたびに変わる。README の「読み方」、10.3、#779 に書いた（2026-12-17）。
 - 申し送り #786 は、閉じた（2026-12-17）。結論は 10.1 と 10.2 にあり、テストを足す作業は #779 に残る。

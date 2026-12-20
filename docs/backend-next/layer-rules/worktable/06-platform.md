@@ -1,6 +1,6 @@
 # 作業表（第6章 `platform` の分）
 
-前提と、行を消す条件は、第3章の作業表と同じ。パスは、特に書かない限り `packages/backend-next/src/` からの相対。数は `develop` の `428651dfa0` のもので、Issue の本文から引いた。
+前提と、行を消す条件は、第3章の作業表と同じ。パスは、特に書かない限り `packages/backend-next/src/` からの相対。数は `develop` の `428651dfa0` のもの。
 
 ## 決まりごとの、今の状態と直す課題
 
@@ -8,14 +8,14 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 6.1 | — | `platform/database` の外で Entity か `typeorm` を import するのは、`composition` の27ファイルと、`platform` の直下の6ファイル（`connect-resources.ts`・`meta-cache.ts`・`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`） | `composition` は #771（一部 #768）。`connect-resources.ts` は #768。残りの5ファイルは #777。DB を操作している4ファイル（`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`）は、DB を読む・書く部分を `platform/database` へ分け、部品はその関数を受け取る形にする。`instance-ledger.ts`（INSERT と UPDATE）と `user-keypair.ts`（UPDATE）は、書き込みも移す。`admin-server-info.ts` はキャッシュではないが、同じく DB の部分を分ける。`meta-cache.ts` は、読む関数をすでに引数で受け取っているので、`MiMeta` の型への依存だけを無くす |
-| 6.2 | Entity の値の流れを調べるテスト | Entity の行が業務コードへ渡る箇所が約138（`platform/database` 115、`composition` 19、`connect-resources.ts` 4）。ポートの戻り値に行を含むファイルが53。`RETURNING *` の行を写さずに返すのが7件・5ファイル（キャストで返す形が6件。キャストを書かずに展開して返す形が1件で、`reversi-setup.ts:26`） | 写すのは #777。テストと、`RETURNING *` の行の検査は #778（7件を例外の一覧に登録する。展開の形も検査に含める） |
+| 6.1 | — | `platform/database` の外で Entity か `typeorm` を import するのは、`composition` の27ファイルと、`platform` の直下の6ファイル（`connect-resources.ts`・`meta-cache.ts`・`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`） | `composition` は #771（一部は #768 と #776。`chat-rooms-http.ts` の `readMoved` の分は、第3章の作業表 3.19）。`connect-resources.ts` は #768。残りの5ファイルは #777。DB を操作している4ファイル（`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`）は、DB を読む・書く部分を `platform/database` へ分け、部品はその関数を受け取る形にする。`instance-ledger.ts`（INSERT と UPDATE）と `user-keypair.ts`（UPDATE）は、書き込みも移す。`admin-server-info.ts` はキャッシュではないが、同じく DB の部分を分ける。`meta-cache.ts` は、読む関数をすでに引数で受け取っているので、`MiMeta` の型への依存だけを無くす |
+| 6.2 | Entity の値の流れを調べるテスト | Entity の行が業務コードへ渡る箇所が約138（`platform/database` 115、`composition` 19、`connect-resources.ts` 4）。ポートの戻り値に行を含むファイルが53。`RETURNING *` の結果を使うのが7件・5ファイル（`raw` の値をキャストする形が6件。キャストを書かずに展開して返す形が1件で、`reversi-setup.ts:26`）。キャストする6件のうち、`chat-rooms.ts` と `role-update.ts` は、キャストした後に、列を業務の型へ写している | 写すのは #777。すでにある写しは保ち、行をそのまま返している箇所だけを直す。対象には、`platform` の直下でキャッシュが Entity を持つ箇所（`meta-cache`・`avatar-decoration-cache`・`system-webhook-cache` など）と、`composition` が中継している箇所も含む。`RETURNING *` の5ファイルは、`note-drafts.ts`・`user-webhook-management.ts`・`chat-rooms.ts`・`role-update.ts`（この4つがキャストの6件）と `reversi-setup.ts`。テストと、`RETURNING *` の行の検査は #778（7件を例外の一覧に登録する。展開の形は `.raw as` の検索では見つからないので、規則を書くときに含める） |
 | 6.3 | 列をすべて写していることの型検査。足りない列を足した業務の型 | 行の全体を、監査ログ・内部イベント・Redis のキャッシュ・アンテナの stream へ出している。型に無い列がある（アンテナの条件式、告知の3列、公開絵文字の3列など）。リバーシの対局のキャッシュ（`reversi:game:cache:<id>`）には、対局者の行も入っている | #777。リバーシのキャッシュは、対局の列だけを入れる形に変える。キャッシュから読んだときは、対局者を ID から DB で読み直す（第5章の作業表「直すときに守ること」） |
 | 6.4 | 機能ごとの設定の型と、変換の関数（`toFederationPolicy` などは既にある） | 設定の行の全体が、ポートへ渡る箇所が12。毎回 DB を読む `readMeta` を33ファイルが、キャッシュを `composition` の27ファイルが使う | #777 |
-| 6.5 | ユーザーの表示を組み立てる、`modules` の関数 | `database/note-authors.ts` の `readNoteAuthors` が、DB を読みながら表示を組み立てる。`database/drive-files.ts` のフォルダの一覧が、ループの中で読みながら整形する。`composition` が整形を呼ぶファイルが16 | `platform` の2か所は #777。`composition` の16ファイルは #771（`posting-notifications.ts` だけ #768） |
+| 6.5 | ユーザーの表示を組み立てる、`modules` の関数 | `database/note-authors.ts` の `readNoteAuthors` が、DB を読みながら表示を組み立てる。`database/drive-files.ts` のフォルダの一覧が、ループの中で読みながら整形する。`composition` が整形を呼ぶファイルが16 | `platform` の2か所は #777。`readNoteAuthors` が組み立てているのは、アイコンが無いときの URL、見せるバッジの判定、絵文字、オンライン状態（15ファイルが使う）。この組み立てを `modules` の純粋な関数へ移し、`platform` は、材料（ユーザー、ロール、装飾、インスタンス）を読んで、その関数を呼ぶだけにする。置くモジュールは、循環を作らない場所を実装時に決める。ほかに `platform` が形を自分で組み立てている箇所が見つかれば、同じ扱いにする。`composition` の16ファイルは #771（`posting-notifications.ts` だけ #768） |
 | 6.6 | ユーザーの行だけを読む共通の関数。ロールの材料を読んで評価まで行う関数。同じ型で渡せる、2つの読み方 | `readActor` の実装が `platform/database` に25ある。ロールまで読むものが7、ユーザーの行だけを読むものが18（返す項目の組が6通り）。ユーザーが見つからないとき、13実装が 500 になる（名前が `readActor` でない同じ役割の実装が、ほかに少なくとも2つある。第5章の作業表 5.9）。DB の経路とキャッシュの経路は、結果の形が違う。DB から読む3種の場面のうち、他人のノートを消す操作（`database/note-deleter.ts:34-35`）は、プライマリを指定していない | ユーザーの行だけの関数は #776。ロールの関数と、読み方の型は #772。材料のユーザーに「移行済みかどうか」を足し、DB の経路とキャッシュの経路の両方に反映するのも #772（第5章の作業表 5.9）。キャッシュへの切り替えと、DB から読む場面をプライマリに揃えるのは #789。#789 の作業は、下の「直すときに守ること」 |
 | 6.7 | — | トランザクションの中でロールの材料を読むのは、6か所（ロールの管理が3か所: 作成と削除 `database/role-crud.ts:20`、更新 `database/role-update.ts:41`、割り当ての解除 `database/role-unassign.ts:17`。ほかに、ピン留めの上限 `database/user-pins.ts:52`、ページの削除 `database/page-write.ts:92`、Webhook の上限 `composition/user-webhook-http.ts:31`） | #772 が、同じ関数をトランザクションの接続で作る形にする |
-| 6.8 | ページングの条件を付ける関数。ノートを読む土台の関数（置き場は `database/note-query-filters.ts`）。絵文字からユーザーの表示までの関数 | ページングの条件の手書きが23ファイル・25か所。5段の JOIN が7ファイル、見えるノートの条件が3ファイル、作者の絵文字の解決が12ファイルに書かれている。JOIN の結果を業務の値に直す写像が4ファイルにある | #776。写像は、既存の `prepareJoinedNotePage` に含める。`local-outbox.ts` は、ページングの条件を `PaginationPlan` を受け取る形に揃え、JOIN は残す |
+| 6.8 | ページングの条件を付ける関数。ノートを読む土台の関数（置き場は `database/note-query-filters.ts`）。絵文字からユーザーの表示までの関数 | ページングの条件の手書きが23ファイル・25か所。5段の JOIN が7ファイル、見えるノートの条件が3ファイル、作者の絵文字の解決が12ファイルに書かれている。JOIN の結果を業務の値に直す写像が4ファイルにある | #776。ページングの関数は、列の名前と `PaginationPlan` と件数を受け取り、並び順・件数・`sinceId`／`untilId` の条件を付ける（本家の `makePaginationQuery` にあたる）。形が違う箇所（絵文字の管理の一覧の並べ替え、ページのおすすめの順など）は、今のまま残す。写像は、既存の `prepareJoinedNotePage` に含める。`local-outbox.ts` は、ページングの条件を `PaginationPlan` を受け取る形に揃え、JOIN は残す。機能ごとの条件（ミュート、凍結したユーザーを含めるか、チャンネルの絞り込みなど）は、各ファイルに残す |
 
 ### 接続と解放、Redis
 
@@ -29,25 +29,25 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 6.12 | 追跡の仕組み。待たずに起動するポートの、追跡を使う実装（作る課題は、第3章の作業表 3.24） | 共通の仕組みは無い。`platform` の9ファイルと、キャッシュの中の3か所が、実行中の処理を自分で覚えている。`composition` は30ファイル、`modules` は4ファイル | 仕組みは #794（失敗のログを書く処理が例外を投げたときの扱いを1つに揃え、unit テストで確かめることを含む。起動元を止める処理を登録する口と、実行中の処理が無くなるまで待つ待ち方も、unit テストで確かめる）。`platform` の置き換えは #776（9ファイルと、キャッシュの中の3か所: `channel-relation-cache.ts` のイベントからの更新、`meta-cache.ts` のタイマーからの取得、`search-index.ts` の設定の更新。呼び出し元が待つ部分は残す。タイマーや購読が起動元の `meta-cache.ts`・`channel-relation-cache.ts`・`note-antennas.ts` は、`close` を「起動元を止める」と「解放する」に分け、前者を追跡に登録する）。`composition` は #771 と #768、`modules` は #775 |
-| 6.13 | — | 対象にしないものは、キャッシュの8ファイル、閉じる手順と一体の5ファイル、worker の webhook の2ファイル、`modules` の worker の処理器4ファイル（第5章の作業表 5.5）。ほかに、覚えずに待たずに起動している書き込みが6か所ある。終了のときに待たれていない。確かめたのは5か所: `user-keypair.ts:71`（変換した鍵の保存）、`instance-metadata.ts:35`（古いロックの削除）、`job-queue/clean-remote-notes.ts:37,40`（ジョブのログと進捗）、`database/chart/store.ts:57`（集計のロックの解放） | 対象にしないものは、今のまま残す。6か所は #776: 鍵の保存と古いロックの削除は、その場で待ち、失敗は今と同じログに書く。ジョブのログと進捗は、アダプタが覚えて、ジョブの終わりにまとめて待つ（`modules/maintenance` のポートは同期のまま）。集計のロックの解放は、今のまま待たない（`test/integration/note-charts.test.ts` が確かめている）。残りの1か所は、実装のときに洗い出し、同じ基準で扱う（6か所は、はじめの集計の数。2026-12-20 の点検でも、6か所目は特定できなかった。実装のときにも見つからなければ、5か所として閉じる） |
-| 6.14 | 追跡の、起動元を止める処理を登録する口。資源の解放の「起動元を止める → 追跡を待つ → 解放する」の順。HTTP の停止の、キュー管理用の接続を閉じる前の待ち | 終了の順は、今の形で守られている。部品ごとに、`close` が「起動元を止めて、自分の分を待つ」を持ち、全体の順は、部品の登録の順で決まる。キュー管理の操作は、`composition/queue-http.ts` が、接続を閉じる直前に待つ | 口は #794。タイマーや購読が起動元の3つの部品は #776。HTTP の停止の待ちは #775（`queue/admin.ts` を追跡へ移すとき）。#768 で、一部の部品を閉じる順が変わる（#766 の「挙動を変えると決めた箇所」）。待たずに起動した処理が終わってからジョブキューを閉じる順は保つ |
-| 6.15 | 定期ジョブをまとめて登録する関数。処理器の枠の関数 | 定期ジョブの登録は `connect-resources.ts:340-353` が BullMQ を直接呼ぶ。`platform/queue-stats.ts` も、BullMQ の `QueueEvents` を直接作っている。ファイルごと `platform/job-queue/queue-stats.ts` へ移すのは #776（処理の中身と閉じる手順は変えない。import を書き換えるのは、移すファイル自身の相対 import 4本と、移動元を参照する `composition/queue-http.ts`、テストの3ファイル）。処理器の枠が6ファイルに、失敗のログの枠が11ファイルに書かれている。`job-queue/business-jobs.ts` と `runtime.ts` が、型で互いを参照している | 登録の関数は #768。枠は #776。型の循環は #774 |
+| 6.12 | 追跡の仕組み。待たずに起動するポートの、追跡を使う実装（作る課題は、第3章の作業表 3.24） | 共通の仕組みは無い。今の機能ごとの `idle` は、`while (pending.size > 0)` で待ち直している。`platform` の9ファイルと、キャッシュの中の3か所が、実行中の処理を自分で覚えている。`composition` は30ファイル、`modules` は4ファイル | 仕組みは #794（失敗のログを書く処理が例外を投げたときの扱いを1つに揃え、unit テストで確かめることを含む。起動元を止める処理を登録する口と、実行中の処理が無くなるまで待つ待ち方も、unit テストで確かめる）。`platform` の置き換えは #776（9ファイル: `announcement-publisher`・`drive-folder-publisher`・`note-post-save`・`note-post-delete`・`poll-vote-effects`・`database/reversi-read`・`database/reversi-matchmaking`・`api-ip-log`・`note-antennas`。それと、キャッシュの中の3か所: `channel-relation-cache.ts` のイベントからの更新、`meta-cache.ts` のタイマーからの取得、`search-index.ts` の設定の更新。呼び出し元が待つ部分は残す。タイマーや購読が起動元の `meta-cache.ts`・`channel-relation-cache.ts`・`note-antennas.ts` は、`close` を「起動元を止める」と「解放する」に分け、前者を追跡に登録する）。`composition` は #771 と #768、`modules` は #775 |
+| 6.13 | — | 対象にしないものは、キャッシュの8ファイル（`meta-cache`・`avatar-decoration-cache`・`actor-emoji-cache`・`channel-relation-cache`・`push-subscription-cache`・`system-webhook-cache`・`user-mute-cache`・`search-index` が、呼び出し元の待つ処理を覚えている部分）、閉じる手順と一体の5ファイル（`note-chart-flush`・`note-instance-counts`・`queue-stats`・`server-stats`・`streaming-server`）、worker の webhook の2ファイル（`job-queue/system-webhook`・`job-queue/user-webhook`）、`modules` の worker の処理器4ファイル（第5章の作業表 5.5）。ほかに、覚えずに待たずに起動している書き込みが6か所ある。終了のときに待たれていない。確かめたのは5か所: `user-keypair.ts:71`（変換した鍵の保存）、`instance-metadata.ts:35`（古いロックの削除）、`job-queue/clean-remote-notes.ts:37,40`（ジョブのログと進捗）、`database/chart/store.ts:57`（集計のロックの解放） | 対象にしないものは、今のまま残す。6か所は #776: 鍵の保存と古いロックの削除は、その場で待ち、失敗は今と同じログに書く。失敗しても、呼び出し元は失敗させない。古い形式の鍵を初めて読むときだけ、保存を待つ分、読み取りが遅くなる（全体の進め方の「挙動を変えると決めた箇所」）。ジョブのログと進捗は、アダプタが覚えて、ジョブの終わりにまとめて待つ（`modules/maintenance` のポートは同期のまま）。集計のロックの解放は、今のまま待たない（`test/integration/note-charts.test.ts` が確かめている）。残りの1か所は、実装のときに洗い出し、同じ基準で扱う。待てるなら待つ。待つと、テストが確かめている挙動が変わる場合だけ、理由を書いて残す（6か所は、はじめの集計の数。2026-12-20 の点検でも、6か所目は特定できなかった。実装のときにも見つからなければ、5か所として閉じる） |
+| 6.14 | 追跡の、起動元を止める処理を登録する口。資源の解放の「起動元を止める → 追跡を待つ → 解放する」の順。HTTP の停止の、キュー管理用の接続を閉じる前の待ち | 終了の順は、今の形で守られている。部品ごとに、`close` が「起動元を止めて、自分の分を待つ」を持ち、全体の順は、部品の登録の順で決まる。キュー管理の操作は、`composition/queue-http.ts` が、接続を閉じる直前に待つ | 口は #794。タイマーや購読が起動元の3つの部品は #776。HTTP の停止の待ちは #775（`queue/admin.ts` を追跡へ移すとき）。#768 で、一部の部品を閉じる順が変わる（全体の進め方の「挙動を変えると決めた箇所」）。待たずに起動した処理が終わってからジョブキューを閉じる順は保つ |
+| 6.15 | 定期ジョブをまとめて登録する関数。処理器の枠の関数 | 定期ジョブの登録は `connect-resources.ts:340-353` が BullMQ を直接呼ぶ。`platform/queue-stats.ts` も、BullMQ の `QueueEvents` を直接作っている。ファイルごと `platform/job-queue/queue-stats.ts` へ移すのは #776（処理の中身と閉じる手順は変えない。import を書き換えるのは、移すファイル自身の相対 import 4本と、移動元を参照する `composition/queue-http.ts`、テストの3ファイル: `../test/integration/queue-stats.test.ts`、`../test/unit/stream/queue-stats.test.ts`・`stats-channels.test.ts`）。処理器の枠が6ファイルに（5つは、行の単位で同じ）、失敗のログ（`job.failed`）の枠が11ファイルに書かれている。`job-queue/business-jobs.ts` と `runtime.ts` が、型で互いを参照している | 登録の関数は #768。枠は #776: `platform/job-queue` に枠の関数を1つ置き、入力の検証と、開始・完了・失敗のログを受け持たせる。失敗のログの枠がある11ファイルも、同じ関数を使う。`clean-remote-notes.ts` は枠が違うので、検証と失敗のログだけを共有する。型の循環は #774 |
 | 6.16 | — | `platform` から `composition` への import が19行（`connect-resources.ts` の1ファイル）。`platform` から `http` への import が1行。`modules` を `public.ts` を通さずに import するのが60本 | #768、#778（最初の検査の前に直す）、#773（60本のうち58本。`database/drive-attached-notes.ts` と `database/moderation-log.ts` の2本は #774） |
 
 ## 直すときに守ること
 
-Issue で決まっている、作業の制約。ほかの章の作業表に書いたものは、繰り返さない。
+決まっている、作業の制約。ほかの章の作業表に書いたものは、繰り返さない。
 
 - 追跡へ置き換えるとき、失敗のログのイベント名と項目の並び、処理を始める時点を変えない。`note-post-save` は「次のタスク」で始める（#776）。
 - `note-post-delete` の `close` は、閉じた後も受付を止めない。テストがこれを前提にしているので、置き換えた後も止めない（#776）。
 - テストが `resources.notePostSave.idle()` などを88回（26ファイル）呼んでいる。待つ先を、追跡の `idle` に書き換える（#776）。
-- Redis の接続を共通の関数にするとき、切断のときに報告するエラーコードが変わらないことを確かめる。用途の違う接続（`internal-events.ts`・`connect-check.ts`・`job-queue/handoff.ts`）は対象にしない（#776）。
-- 絵文字の解決をまとめるとき、毎回 DB を読む今の挙動を変えない。`pages.ts` と `drive-files.ts` だけ、URL が空の絵文字を結果から落とす。この違いは引数で保つ（#776）。
+- Redis の接続を共通の関数にするとき、切断のときに報告するエラーコードが変わらないことを確かめる（既定の設定では、主接続とタイムライン用の接続が同じなので）。共通にするのは、基本の設定、エラーのログ、終了を待つ解放、接続の確認の4つ。用途の違う接続（`internal-events.ts`・`connect-check.ts`・`job-queue/handoff.ts`）は対象にしない（#776）。
+- 絵文字の解決をまとめるとき、毎回 DB を読む今の挙動を変えない。写しの間の違い（条件の重複を除くか、クエリの組み方）は、結果に影響しないので、1つの形にする。`pages.ts` と `drive-files.ts` だけ、URL が空の絵文字を結果から落とす。この違いは引数で保つ（#776）。
 - ノートを読む土台をまとめるとき、JOIN の別名を `author` 系に揃える。`packJoinedNotePage` の全体は共通にしない（#776）。
 - 定期ジョブのイベント名を変えない（`daily-cleanup.completed` は、テストが確かめている）（#776）。
 - #794 が行うのは、仕組みを作って unit テストを付けることと、`platform` の単純な1〜2ファイルを移すことまで。
-- 追跡の仕組みに要件を足すときは、#771 の一覧と #794 の両方に書く（#794）。
+- 追跡の仕組みに要件を足すときは、規約の 6.12〜6.14 に書く。作業が要るなら、この表の 6.12〜6.14 の行にも書く。
 - #789 の作業。既存の呼び出し（44ファイル・49か所）を、ファイルではなく、操作と、その中で材料を読む箇所ごとに、3.23 の3種にあたるかで分ける。あたらないものを、キャッシュを通す読み方へ切り替える。DB から読む場面は、プライマリに揃える（他人のノートの削除 `database/note-deleter.ts:34-35` と、基本ポリシーの管理 `composition/default-role-policies.ts:42` は、今プライマリを指定していない）。既存のテスト2本（`role-crud-primary.test.ts` の一覧、`default-role-policies.test.ts`）の期待値を保つ。食い違っている文書（#178 の「判定は毎回 DB から読む」に沿ったもの）を、この結論に合わせて直す。
 
 ## 検査の時期
@@ -73,6 +73,6 @@ Issue で決まっている、作業の制約。ほかの章の作業表に書�
 - **G-3**: （済み）`platform/health.ts` の接続の確認（`SELECT 1`）は、`platform/database` の関数に分ける。`health.ts` は `ping()` の形で受け取る。例外にはしない。作業は #768。6.1 と #768 に書いた（2026-12-17）。
 - **G-4**: （済み）`platform/queue-stats.ts` は、ファイルごと `platform/job-queue` へ移す。中身は変えない。例外にはしない。作業は #776。6.15 と #776 に書いた（2026-12-17）。
 - **B-8・B-9**: （済み）ポートの実装を作る課題と、新旧の待ち合わせが並ぶ間の扱いは、第3章の作業表の「課題の順序」にある。
-- **C-1**（第3章の作業表と同じ）: #789 に残る判断。キャッシュを通す経路でも毎回 DB から読むユーザーの行と基本ポリシーを減らすか。
-- **C-6**: メモリと Redis の2段のキャッシュ（6ファイル）を、1つの部品にまとめるか。#790。#766 を閉じる前に判断する。
+- **C-1**（第3章の作業表と同じ）: #789 に残る判断。キャッシュを通す経路でも毎回 DB から読むユーザーの行と基本ポリシーを減らすか。判断の材料は [後で判断すること](deferred.md)。
+- **C-6**: メモリと Redis の2段のキャッシュ（6ファイル）を、1つの部品にまとめるか。#790。#766 を閉じる前に判断する。6ファイルの違いと、見ることは [後で判断すること](deferred.md)。
 - **C-7**: 作者の絵文字の解決を、既存のキャッシュへ揃えるか。`docs/backend-next/backlog.json` の `217-emoji-cache`（親 #217）。リファクタの範囲の外。

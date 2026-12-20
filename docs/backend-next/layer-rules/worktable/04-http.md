@@ -16,7 +16,7 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 4.3 | 認可要件の「移行済み」と「ロールポリシー」の項目。charset の項目 | `AccessRequirement`（`modules/access/authorize.ts:9-15`）の項目は、資格、`secure`、モデレーター、管理者、`kind` の5つ。移行済みは20ファイルが、ロールポリシーは4機能が、UseCase の中で手書きしている。`emoji`・`emojis` は、共通ルータを自分で呼び、その外側の Hono のミドルウェアで charset を付けている（`public-emojis-api.ts:24-34`） | 認可要件の項目は #772。charset を定義の項目へ移すのは #770（その定義の成功の応答とエラーの応答に付け、項目を書かない定義の応答は変えない） |
-| 4.4 | 共通ルータが渡す基準時刻 | `handle` の形は `(access, input)`。`http` と `composition` を合わせて、37ファイルの定義53個が、`handle` の中で `Date.now()` を56回読む（`http` 15ファイル・20個、`composition` 22ファイル・33個。時計の関数を渡す箇所は別）。定義の側で入力を検証するのが13ファイル（`http` 9、`composition` 4。どれも資格不要。`composition/test-controls-http.ts` の `reset-db` だけは書き込みで、検証の後に、対象の確認、Redis と DB の初期化を行う。検証を呼ぶ位置を移すときに、この順を保つ）。ユーザーの ID を取り出して渡すのが11エンドポイント。ほかに `users/search`（資格を渡す）と `get-avatar-decorations`（真偽値を渡す）がある。整形の関数は `http/role-response.ts` にあり、呼ぶのは `http/role-api.ts` と、管理画面のユーザー情報を返す `composition/admin-users-http.ts` | すべて #775。Role の整形の関数は `modules/role` へ移す。`notes/delete`・`notes/unrenote` の専用の検証器は、#770 が共通ルータへ移すときに `compileInput` へ寄せる。`notes/create` の専用の検証器は、正しい入力でも不正な入力でも応答が変わらないと確かめられた場合だけ寄せる。確かめられなければ専用のまま残し、5.11 の例外として章に残す。基準時刻を読む位置が、材料を読んだ後からリクエストの冒頭へ移る箇所がある（Role など）。設計書 `docs/superpowers/specs/2026-10-17-role-evaluation-design.md` の 4.1 の「最初の評価時に確定する」を、「リクエストの冒頭で読む」に直す（#775） |
+| 4.4 | 共通ルータが渡す基準時刻 | `handle` の形は `(access, input)`。`http` と `composition` を合わせて、37ファイルの定義53個が、`handle` の中で `Date.now()` を56回読む（`http` 15ファイル・20個、`composition` 22ファイル・33個。時計の関数を渡す箇所は別）。定義の側で入力を検証するのが13ファイル（`http` 9、`composition` 4。どれも資格不要。`composition/test-controls-http.ts` の `reset-db` だけは書き込みで、検証の後に、対象の確認、Redis と DB の初期化を行う。検証を呼ぶ位置を移すときに、この順を保つ）。ユーザーの ID を取り出して渡すのが11エンドポイント（共通ルータの定義5個・9エンドポイントと、`notes/show`・`notes`）。ほかに `users/search`（資格を渡す）と `get-avatar-decorations`（真偽値を渡す）がある。整形の関数は `http/role-response.ts` にあり、呼ぶのは `http/role-api.ts` と、管理画面のユーザー情報を返す `composition/admin-users-http.ts` | すべて #775。ユーザーの ID を渡している11エンドポイントは、`AccessRequest` を渡す形に揃える。「ログインしていれば使う」読み取りは、UseCase の中で `access.credential?.userId ?? null` を読む。Role の整形の関数は `modules/role` へ移す（書き換えは、`src` が `http/role-api.ts`・`http/role-response.ts`・`composition/admin-users-http.ts` の3ファイルと Role の UseCase、テストが約7ファイル）。`notes/delete`・`notes/unrenote` の専用の検証器は、#770 が共通ルータへ移すときに `compileInput` へ寄せる。`notes/create` の専用の検証器は、正しい入力でも不正な入力でも応答が変わらないと確かめられた場合だけ寄せる。確かめられなければ専用のまま残し、5.11 の例外として章に残す。基準時刻を読む位置が、材料を読んだ後からリクエストの冒頭へ移る箇所がある（Role など。差はミリ秒の単位）。設計書 `docs/superpowers/specs/2026-10-17-role-evaluation-design.md` の 4.1 の「最初の評価時に確定する」を、「リクエストの冒頭で読む」に直す（#775） |
 
 ### エラーの表
 
@@ -24,13 +24,13 @@
 | --- | --- | --- | --- |
 | 4.5 | エラーの表を引く、`http` の共通の関数 | `modules` のエラークラス68個のうち、31個が code・ID・文言を持つ。`modules` にあるエラーの ID は170個・42ファイル。変換の表は、`http` の24ファイルと `composition` の30ファイルにある。`instanceof` を見て表を引く形の手書きが約55か所 | エラーを理由だけにし、表を `http` へ移すのは #775。`composition` の表は、#771 が定義と一緒に移す。表を引く関数は、#775 が表を書き直すときに作る（#776 の決定） |
 | 4.6 | 共通のエラー `RateLimitExceeded`（`modules/access/errors.ts`）と、共通の表のその行。共通の表の「移行済み」と「ロールポリシー」の行 | `'RATE_LIMIT_EXCEEDED'` を書くファイルが、`api-error.ts` のほかに23。レート制限の超過の投げ方は5通り。移行済みの共通の ID（`56f20ec9…`）は22ファイル、ロールポリシーの拒否の共通の ID（`7f86f06f…`）は5ファイルに書かれている（code の文字列を含むファイルは、`YOUR_ACCOUNT_MOVED` が38、`ROLE_PERMISSION_DENIED` が9） | レート制限は #775。移行済みとロールポリシーは #772（ID と文言が今と変わらないことを、機能ごとに確かめる）。`notes/delete` に固有の `ACCESS_DENIED`（他人のノート。ID は共通の拒否と別）は、定義の表に残す（#770） |
-| 4.7 | — | ゲスト用の制限は、定義の `limitGuest` に書く形になっている。資格のある呼び出しの制限は、各 UseCase が凍結の判定より前に消費する | 変更なし。共通の判定に入れるかは #788（未決 C-4） |
+| 4.7 | — | ゲスト用の制限は、定義の `limitGuest` に書く形になっている。資格のある呼び出しの制限は、各 UseCase が凍結の判定より前に消費する | 変更なし。共通の判定に入れるかは #788（未決 C-4。[後で判断すること](deferred.md)） |
 
 ### 共通ルータ
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 4.8 | — | 共通ルータを通らないエンドポイントが10ある（`notes/create`・`notes/delete`・`notes/unrenote`・`notes/show`・`notes` と、charts の5本）。認証とエラーの変換を、ハンドラごとに持つ。`/api/v1/instance/peers` の定義は `composition/instance-read-http.ts` にある | 10本を共通ルータへ移すのは #770。書き込みの3本は、UseCase を `AccessRequest` を受け取る形に書き換え、`access.authorize` に渡す事実（凍結・モデレーター・管理者）を今の読み取りに補い、`NoteCreateActor` とそれへの変換を無くしてから移す。`instance-read-http.ts` は、エンドポイントの配列と `peers` の経路に分け、`peers` は `http` の独立したファイルへ移す（#770） |
+| 4.8 | — | 共通ルータを通らないエンドポイントが10ある（`notes/create`・`notes/delete`・`notes/unrenote`・`notes/show`・`notes` と、charts の5本）。認証とエラーの変換を、ハンドラごとに持つ。`/api/v1/instance/peers` の定義は `composition/instance-read-http.ts` にある | 10本を共通ルータへ移すのは #770。読み取りの7本（`notes/show`・`notes`・charts の5本）は、定義を書き換えるだけで移す。書き込みの3本は、UseCase を `AccessRequest` を受け取る形に書き換え、`access.authorize` に渡す事実（凍結・モデレーター・管理者）を今の読み取りに補い、`NoteCreateActor` とそれへの変換を無くしてから移す。`instance-read-http.ts` は、エンドポイントの配列と `peers` の経路に分け、`peers` は `http` の独立したファイルへ移す（#770） |
 | 4.9 | 基準時刻を渡す処理。charset を付ける処理。失敗のログに項目を足す口 | 共通ルータ（`api-endpoint.ts:40-115`）は時刻を渡さない。`notes/create` は、保存の後の失敗のログを自分で書く | 基準時刻は #775。charset と、ログに項目を足す口は #770 |
 | 4.10 | 名前の重複を起動時にエラーにする処理 | 無い。機能ごとに Hono を作って登録するので、重複しても先に登録したほうが応答する | #770 |
 
@@ -39,17 +39,17 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 4.12 | クエリ文字列を解釈する共通の関数 | クエリ文字列の解釈が、`http` の4か所に手書きされている | #776 |
-| 4.13 | `application` に置いた logger の型 | `http` から `platform` への import が17行ある。15行は `Logger` の型、2行は `static-assets-api.ts` が `platform/static-assets.ts` から読む値と型。`platform` から `http` への import が1行ある（`platform/images/emoji-image-assets.ts`）。`modules` を `public.ts` を通さずに import するのは14行 | 層の向きは、#778 が最初の検査を入れる前に直す（`Logger` を `application` へ移す。残りは、使う側で型を宣言するか、`application` へ移す）。`public.ts` を通す形にするのは、14行のうち13行が #773。`drive-attached-notes-api.ts` の1行は、#774 が循環を解いてから直す |
+| 4.13 | `application` に置いた logger の型 | `http` から `platform` への import が17行ある。15行は `Logger` の型、2行は `static-assets-api.ts` が `platform/static-assets.ts` から読む値と型（`ViteHeadersTimeout` と、読み取りの型）。`platform` から `http` への import が1行ある（`platform/images/emoji-image-assets.ts` が読む型）。`modules` を `public.ts` を通さずに import するのは14行 | 層の向きは、#778 が最初の検査を入れる前に直す（`Logger` を `application` へ移す。残りは、使う側で型を宣言するか、`application` へ移す）。`public.ts` を通す形にするのは、14行のうち13行が #773。`drive-attached-notes-api.ts` の1行は、#774 が循環を解いてから直す |
 | 4.14 | — | 違反は0件 | —（検査は #778。例外なしで入る） |
 
 基準形の Role（`http/role-api.ts`）も、4.2（操作の型を手書きしている）と 4.4（`handle` の中で `Date.now` を渡す・整形する）をまだ満たしていない。
 
 ## 直すときに守ること
 
-Issue で決まっている、作業の制約。第3章の作業表に書いたものは、繰り返さない。
+決まっている、作業の制約。第3章の作業表に書いたものは、繰り返さない。
 
 - 応答を変えない。エラーを表へ移すときは、エラーの本文を調べる既存のテストと互換資料で確かめる（`src` にある ID 243個のうち228個が、どちらかに現れる）。
-- 共通ルータへ移す10パス（読み取りの7パスと、書き込みの3パス）で変わるのは、想定外の例外の扱いだけ。認証より後の例外は、500 の本文が本家と同じ `info.e` 付きの形になり、ログのイベント名が `api.failed` になる。認証の途中の例外は、本文は内部の情報なしのままで、ログのイベント名が、各経路の名前（`note-show.failed`・`note-create.failed`・`note-delete.failed` など）から `api.authentication-failed` になる。正常時と 4xx の応答は変えない。#766 の「挙動を変えると決めた箇所」と #770 に書いてある（2026-12-17）。
+- 共通ルータへ移す10パス（読み取りの7パスと、書き込みの3パス）で変わるのは、想定外の例外の扱いだけ。認証より後の例外は、500 の本文が本家と同じ `info.e` 付きの形になり、ログのイベント名が `api.failed` になる。認証の途中の例外は、本文は内部の情報なしのままで、ログのイベント名が、各経路の名前（`note-show.failed`・`note-create.failed`・`note-delete.failed` など）から `api.authentication-failed` になる。正常時と 4xx の応答は変えない（全体の進め方の「挙動を変えると決めた箇所」）。書き込みの3パスは、今は 500 の本文に `info` が無く、ログのイベント名は `note-create.failed` と `note-delete.failed`（`notes/unrenote` も `note-delete.failed`）。今の各経路は、認証も同じ `try` の中で扱っている。採らなかった案: 書き込みの3パスだけ、今の本文とログの名前を保つ（共通ルータに、定義ごとに 500 の形を変える口が要る）。
 - 書き込みの3パスは、認可要件を空にした定義を一時的に置く形で移さない。
 - 判定の順（資格 → レート制限 → 凍結 → 移行済み → 権限 → 入力の検証）を変えない。共通ルータの中の順（内部のクライアントの要件 → ゲスト用の制限 → 資格の拒否）と、認証の途中の想定外の例外の扱い（`api.authentication-failed`、内部の情報を付けない 500）も変えない。
 - `notes/create` が、保存の後の失敗で、保存済みのノートの ID をログに残す挙動を保つ。
