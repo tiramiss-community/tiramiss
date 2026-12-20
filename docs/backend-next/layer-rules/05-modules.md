@@ -21,7 +21,7 @@
 - **置かないもの**: ポートの実装と、DB・Redis を読む・書く処理（→ 第6章）。UseCase の組み立て（→ 第3章）。エンドポイントの名前・認可要件・エラーの code と ID（→ 第4章）。設定の読み込み（→ 第7章）。
 - **関連する検査**: 次の決まりが検査される。検査されない決まりも、この章の本文にある。
   - `layers.allow`: この層から import してよい層。守り方は 5.18。
-  - `bannedPackages`: import しないパッケージ（`hono`・`@hono/*`・`typeorm`・`backend-upstream`・`bullmq`・`ioredis`・`pg`・`ws`・`inversify`・`misskey-js`）。
+  - `bannedPackages`: import しないパッケージ（`hono`・`@hono/*`・`typeorm`・`backend-upstream`・`bullmq`・`ioredis`・`pg`・`ws`・`inversify`・`misskey-js`）。守り方は 5.24。
   - `entity`: Entity と `typeorm` を import できる場所。`modules` は、どちらも import できない。
   - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所（→ 第6章）。守り方は 5.4。
   - `publicEntry`: モジュールの外からは `public.ts` だけを import すること。モジュールの中のファイルが、自分の `public.ts` を import しないこと。入口が `public.ts` の1つで、名前を並べるだけであること。守り方は 5.19、5.20。
@@ -189,6 +189,8 @@ HTTP の UseCase が、1つの操作で行うことの順は次のとおり。
   - `hashtag` は、言葉（正規化と型）と一覧の操作が同じモジュールにあり、葉ではない。操作が import するのが `access` だけの間は、分けない。操作の依存が増えるときに、言葉を葉へ分ける。
   - 見ている人によって結果が変わる判定は、言葉ではない。操作を持つモジュールに置く。
   - 行き場のない部品を集める、`shared` のような名前のモジュールを作らない。
+- **5.24 `modules` は、次のパッケージを import しない。`hono`・`@hono/*`・`typeorm`・`backend-upstream`・`bullmq`・`ioredis`・`pg`・`ws`・`inversify`・`misskey-js`。**
+  - これらを使う仕事は、ポートで頼む（5.1）。型も、ポートと公開する型に入れない（5.4）。
 
 ## 間違えやすいところ
 

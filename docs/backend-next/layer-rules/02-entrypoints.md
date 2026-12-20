@@ -11,9 +11,9 @@
 
 この2つの層の役割は次のとおり。
 
-- **置くもの**: `entrypoints` には、入口と、入口が共通で使う起動の処理（2.1）。`processes` には、役割ごとの開始と停止（2.2〜2.6）。
+- **置くもの**: `entrypoints` には、入口と、入口が共通で使う起動の処理（2.1）。`processes` には、役割ごとの開始と停止（2.2〜2.6）。層の向きは 2.7。
 - **置かないもの**: 機能の組み立てと、起動時の初期化の中身（→ 第3章）。接続と解放の実装（→ 第6章）。設定の読み込みの実装（→ 第7章）。
-- **関連する検査**: `layers.allow` が、この2つの層に適用される。`entrypoints` は、下のすべての層を import できる。`processes` は、`composition` と、それより下の層を import できる。下の層は、`processes` と `entrypoints` を import しない。Supervisor が入口のファイルをパスで起動する、といった import の形をとらない参照は、検査の対象にしない。import の循環（`cycles`）も、この2つの層を含めて調べる。
+- **関連する検査**: `layers.allow` が、この2つの層に適用される（守り方は 2.7）。`entrypoints` は、下のすべての層を import できる。`processes` は、`composition` と、それより下の層を import できる。下の層は、`processes` と `entrypoints` を import しない。Supervisor が入口のファイルをパスで起動する、といった import の形をとらない参照は、検査の対象にしない。import の循環（`cycles`）も、この2つの層を含めて調べる。
 
 ## 入口
 
@@ -43,6 +43,11 @@
 - **2.6 通常の起動では、Supervisor が、HTTP を1つと、設定した数の worker を起動する。接続と資源の組は、子プロセスがそれぞれ作る。**
   - 子プロセスが予期せず終了したら、全体を止める。再起動を繰り返す仕組みを足さない。
   - 通常の起動から、migration の適用、スキーマの同期、履歴の作成をしない。行うのは確認だけ。migration は、専用の入口から、完全に止めた状態で行う。
+
+## 層の向き
+
+- **2.7 `entrypoints` は、下のすべての層を import できる。`processes` が import してよい層は、`composition` と、それより下の層。下の層は、`processes` と `entrypoints` を import しない。型だけの import も同じ扱いにする。**
+  - Supervisor が入口のファイルをパスで起動する、といった import の形をとらない参照は、対象にしない。
 
 ## 間違えやすいところ
 

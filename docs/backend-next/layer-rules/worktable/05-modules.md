@@ -51,6 +51,7 @@
 | 5.21 | — | 値の import の循環が1つ（`note` → `federation` → `drive` → `note`）。型を含めると、6モジュールが1つの循環になる。ファイル単位では、型を含めて5組 | #774（ファイル単位は、`federation`・`note`・`platform/job-queue` の3つ。共有する型を移して解く）。`note-draft` の循環は #773、`composition` と `platform` にまたがる循環は #768 で消える |
 | 5.22 | — | `federation` → `note`、`access` → `role` は0件。`drive` → `note` は `drive/attached-notes.ts` | #774（`attached-notes.ts` を `note` へ移し、`note/public.ts` に並べる。移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。書き換える import は `src` の3か所とテスト1ファイル） |
 | 5.23 | ノートの言葉を置く葉のモジュール | 本文のないリノートの判定が、4か所に写されている。`audit` は `audit/read.ts` があるので、葉になっていない | ノートの言葉は #776。業務の値を受け取る4か所の判定（`federation/note-activity.ts`・`note/create-note.ts`・`note/public-timelines.ts`・`platform/database/note-notifications.ts`）を、葉の関数1つにする。判定を自分では書かずに、既存の `isPureRenote` を import している側（`note-draft/validate.ts`・`note/delete-note.ts`・`federation/note-deletion.ts`・`composition/published-activity.ts`）の import も、葉のモジュールへつなぎ替える。これとは別に、応答の形を受け取る `stream/policy.ts` の判定を、同じ葉の別の関数にする。検索用の文字の正規化5か所は、`hashtag` の `normalizeHashtag` に寄せる（`hashtag` は葉に分けない）。`audit/read.ts` を新しいモジュールへ移すのは #774。`pagination` は #773 |
+| 5.24 | — | 違反は0件 | —（検査は #778。例外なしで入る） |
 
 基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14 の例外（トランザクションの中で待つ監査）、5.15（整形が `http` にある）で、ほかの機能と形が違う。5.9 と 5.15 は直す。5.14 は、承認済みの違いとして残す。
 

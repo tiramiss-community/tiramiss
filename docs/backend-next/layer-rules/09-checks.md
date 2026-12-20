@@ -24,6 +24,7 @@
   - import の形をとらない参照（Supervisor が入口のファイルをパスで起動する、など）は、対象にしない。
 - **9.4 違反のメッセージには、破った決まりの内容と、この規約の決まりの番号、その文書のパスを出す。**
   - 例: 「`modules` は `typeorm` を import できません（規約 6.1。`docs/backend-next/layer-rules/06-platform.md`）」。
+  - どの検査にも、守り方を書いた決まりの番号がある（下の一覧）。章の冒頭の枠にだけ書いた決まりは作らない。
   - 設定ファイルに書いた決まりの番号が、この規約に実在することは、テストが確かめる。決まりの番号を変えるときは、設定ファイルも同じ PR で直す。
   - なぜ: 違反を出された人が知りたいのは、直し方。それは、決まりの本文にある。
 
@@ -31,8 +32,8 @@
 
 | 検査 | 調べること | 道具 | 守り方が書いてある決まり |
 | --- | --- | --- | --- |
-| `layers.allow` | 層から層への import。型だけの import も数える | ESLint | 2 章の枠、3 章の枠、4.13、5.18、6 章の枠、7.2 |
-| `bannedPackages` | 層ごとの、import しないパッケージ | ESLint | 3.8、3.21、4 章の枠、5 章の枠 |
+| `layers.allow` | 層から層への import。型だけの import も数える | ESLint | 2.7、3.28、4.13、5.18、6.16、7.2、7.5 |
+| `bannedPackages` | 層ごとの、import しないパッケージ | ESLint | 3.8、3.21、4.14、5.24 |
 | `entity` | Entity と `typeorm` を import できる場所 | ESLint | 3.17、3.20、6.1 |
 | `publicEntry` | モジュールの外からは `public.ts` だけ。中のファイルは自分の `public.ts` を import しない。入口は1つで、名前を並べるだけ | ESLint | 5.19、5.20 |
 | 名指しの向き | `federation` → `note` の操作、`access` → `role`、`drive` → `note` の import | ESLint | 5.22 |

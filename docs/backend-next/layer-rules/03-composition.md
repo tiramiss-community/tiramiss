@@ -23,7 +23,7 @@
 - **置くもの**: 機能の組み立てと HTTP への結線（3.1〜3.5）。全体を束ねる `create-runtime.ts` と `http-app.ts`（3.6、3.7）。共有の部品を作る処理（3.9、3.10）。起動時の初期化を呼ぶ処理（3.25〜3.27）。
 - **置かないもの**: エンドポイント定義とエラーの表（→ 第4章）。入力の検証（→ 第5章「入力・時刻・エラー・監査」）。ポートを決まった順で呼ぶ手順（→ 第5章「UseCase の形」）。認可の判定（→ 第5章「認可」）。DB を読む・書く処理（→ 第6章「platform/database」）。待たずに起動する処理の追跡など、状態を持つ部品の実装（→ 第6章「追跡」）。
 - **関連する検査**: 設定ファイルの次のキーが、この層に適用される。検査が調べるのは、import の向きと循環、Entity の値が `modules` へ渡る箇所、特定の関数を呼ぶ場所、接続のメソッドの呼び出し、決まった形の文字列、ファイルの名前、差し替えの引数の反映だけ。呼ぶ回数や処理の中身は調べない。検査されない決まりも、この章の本文にある。
-  - `layers.allow`: この層から import してよい層。`composition` の中どうしの import に、向きの制限は無い。
+  - `layers.allow`: この層から import してよい層。`composition` の中どうしの import に、向きの制限は無い。守り方は 3.28。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。守り方は 3.17、3.20。
   - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる（→ 第6章）。
@@ -189,6 +189,12 @@ processes/lifecycle.ts
   - なぜ: 予約の復元には、`createRuntime` が作った資源が要る。migration の確認より前に DB を読むことも避ける。
   - 起動時の初期化をすべて `createRuntime` の中に入れない。`createRuntime` だけを呼ぶテストでも、migration の確認や先読みが走ってしまう。
   - 失敗したときの扱いは → 第2章。
+
+## 層の向き
+
+- **3.28 `composition` が import してよい層は、`http`・`platform`・`modules`・`application`・`config`。`processes` と `entrypoints` は import しない。型だけの import も同じ扱いにする。**
+  - `composition` の中どうしの import に、向きの制限は無い。循環だけを禁じる（3.11）。
+  - `modules` は、各モジュールの `public.ts` から import する（→ 第5章「モジュールの境界」）。
 
 ## 間違えやすいところ
 

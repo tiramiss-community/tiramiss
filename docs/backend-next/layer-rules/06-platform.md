@@ -14,10 +14,10 @@
 
 この層の役割は次のとおり。
 
-- **置くもの**: DB を読む・書く処理と、Entity から業務の型への写し（6.1〜6.8）。接続と解放（6.9、6.10）。Redis を使う処理（6.11）。追跡と、待たずに起動するポートの実装（6.12〜6.14）。ジョブキュー（6.15）。
+- **置くもの**: DB を読む・書く処理と、Entity から業務の型への写し（6.1〜6.8）。接続と解放（6.9、6.10）。Redis を使う処理（6.11）。追跡と、待たずに起動するポートの実装（6.12〜6.14）。ジョブキュー（6.15）。層の向きは 6.16。
 - **置かないもの**: 機能の組み立て（→ 第3章）。ポートを決まった順で呼ぶ手順と、業務の判断（→ 第5章）。応答の形を決めるコード（→ 5.15）。エンドポイント定義（→ 第4章）。設定の読み込み（→ 第7章）。
 - **関連する検査**: 次の決まりが検査される。
-  - `layers.allow`: この層から import してよい層は、`modules`・`application`・`config`。`composition`・`http`・`processes` は import しない。型だけの import も同じ扱い。
+  - `layers.allow`: この層から import してよい層は、`modules`・`application`・`config`。`composition`・`http`・`processes` は import しない。型だけの import も同じ扱い。守り方は 6.16。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。守り方は 6.1。
   - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる。守り方は 6.2。
@@ -119,6 +119,12 @@
   - 処理の関数は、処理器の枠で包んで登録する。枠は、入力の検証と、開始・完了・失敗のログを受け持つ（ユーザー webhook の配送は、入力を検証しない。5.3）。処理の関数の組み立てと登録は、`composition` が行う（3.4）。
   - 例外は `clean-remote-notes` の1つ。枠のうち、入力の検証と、失敗のログだけを使う。ほかのジョブに、この例外を広げない。
   - `modules` には、BullMQ の Job を渡さない（5.4）。
+
+## 層の向き
+
+- **6.16 `platform` が import してよい層は、`modules`・`application`・`config`。`composition`・`http`・`processes`・`entrypoints` は import しない。型だけの import も同じ扱いにする。**
+  - `modules` は、各モジュールの `public.ts` から import する（→ 第5章「モジュールの境界」）。
+  - `http` と同じ型を使うときは、使う側で型を宣言するか、`application` に置く（4.13、7.1）。
 
 ## 間違えやすいところ
 

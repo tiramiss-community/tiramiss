@@ -22,7 +22,7 @@
   - `layers.allow`: この層から import してよい層。守り方は 4.13。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。`http` は、どちらも import できない。
-  - `bannedPackages`: import しないパッケージ。`modules` と同じ一覧を当てる。`hono` と `@hono/*` だけは、この層で使える。
+  - `bannedPackages`: import しないパッケージ。`modules` と同じ一覧を当てる。`hono` と `@hono/*` だけは、この層で使える。守り方は 4.14。
   - ファイルの名前: `*-api.ts` が、モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。機能に属さないファイルは、名前を挙げて検査から外す。守り方は 4.1。
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 4.2。
   - `codeShape.errorIds`: エラーの ID の直書き。検査が調べるのは `modules` と `composition` で、この層は調べない。エラーの ID を書いてよいのは、この層だけ。守り方は 4.5。
@@ -152,6 +152,8 @@
   - `modules` は、各モジュールの `public.ts` から import する（→ 第5章「モジュールの境界」）。
   - `platform` の部品が要る経路は、関数や値を引数で受け取る。引数の型は、`http` の側で宣言するか、`application` に置く。
   - なぜ: 型だけなら import してよいことにすると、但し書きの付いた決まりになる。逆向き（`platform` から `http`）の型の import を禁じる理由も、説明しにくくなる。
+- **4.14 `http` は、`modules` が import しないパッケージ（5.24 の一覧）を import しない。`hono` と `@hono/*` だけは、この層で使える。**
+  - Entity と `typeorm` も import できない（6.1）。
 
 ## 間違えやすいところ
 

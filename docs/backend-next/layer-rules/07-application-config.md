@@ -6,7 +6,7 @@
 
 - **置くもの**: `application` には、複数の層が使う言葉（7.1）。`config` には、設定の読み込みと、設定の型（7.2）。
 - **置かないもの**: 業務の判断（→ 第5章）。DB・Redis・外部への通信の実装（→ 第6章）。
-- **関連する検査**: `layers.allow` が適用される。`application` は、どの層も import しない。`config` が import してよい層は、`application` だけ。型だけの import も同じ扱いにする。import の循環（`cycles`）も、この2つの層を含めて調べる。
+- **関連する検査**: `layers.allow` が適用される（守り方は 7.2、7.5）。`application` は、どの層も import しない。`config` が import してよい層は、`application` だけ。型だけの import も同じ扱いにする。import の循環（`cycles`）も、この2つの層を含めて調べる。
 
 ## 決まり
 
@@ -23,6 +23,7 @@
   - 同じ設定の値を、呼び出しのたびに書かない。関数を作るときに1回渡す。例: ロールの計算に使う上限の値（3.22）。
   - DB に保存されたサーバーの設定は、別の扱いにする（6.4）。
 - **7.4 `composition`・`http`・`platform` は、`config` の型を import してよい。値は、引数で受け取った設定から読む。**
+- **7.5 `application` は、どの層も import しない。`config` が import してよい層は、`application` だけ（7.2）。型だけの import も同じ扱いにする。**
 
 ## 間違えやすいところ
 
