@@ -81,7 +81,7 @@
 | 3.21 | Redis の接続にあたる、`platform` が公開する型 | Redis のコマンドを直接呼ぶのは6ファイル（`antenna-read-http.ts`・`clean-remote-notes-job.ts`・`reversi-play.ts`・`chat-rooms-http.ts`・`default-role-policies.ts` の `publish`・`test-controls-http.ts` の `flushdb`）。`ioredis` の型を import するのは4ファイル（`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`） | コマンドを `platform` へ移すのは #771。型の別名を置くのは #778 の最初の検査を入れる作業（3.20 と同じ）。型の置き換えは、そのファイルを扱う課題（#771 か #768） |
 | 3.22 | ユーザーの行を1回読む共通の関数。ロールの材料を読んで評価まで行う `platform/database` の関数（今は `composition` の27ファイルと `platform` の28ファイルが `modules/role` を import して、それぞれつないでいる）。材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数。つなぎ間違いを実行時エラーにする仕組み。共通ルータが基準時刻を渡す仕組み | `readRoleAuthorizationFacts`（`platform/database/role-authorization-facts.ts:12-38`）と `roleAccessFacts`（`modules/role/access.ts:14-27`）はある。ポリシー値は `selectApplicableRoles` と `evaluatePolicies` を各所で手書きしている。`readActor` は機能ごとのストアに個別にあり、`composition` に直書きしたものもある（例 `antenna-read-http.ts:24`） | ユーザーの行を読む関数は #776。`modules/role` の関数、材料を読んで評価まで行う `platform/database` の関数、ポートの形、`readActor` の中のレート制限の分離は #772。基準時刻を渡す仕組みは #775。`composition` の各ポートのつなぎ替えは #771。つなぎ間違いの検出は #776（ユーザーの行を読む関数と一緒に作る。UseCase が認可へ渡す直前に `false` を自分で書いている4ファイルも直す） |
 | 3.23 | DB の経路とキャッシュの経路を、同じ型で渡せる読み取り関数（今は結果の形が違う） | DB の経路を呼ぶのは、定義のファイルを除いて44ファイル（`composition` が27、`platform/database` が17）。キャッシュの経路 `resources.roleMaterials` は、ノートの作成、下書き、ロールのタイムライン、アバターの飾りの一覧が使う | 読み取り関数を同じ型にするのは #772。DB の経路を使う既存の機能のうち、3.23 の3種にあたらないものをキャッシュへ切り替えるのは #789（#772 の後、#766 を閉じる前） |
-| 3.24 | 資源の組ごとに1つ持つ追跡の仕組み。それを使う、待たずに起動するポートの `platform` の側の実装 | `composition` の30ファイルが、`Set` と待ち合わせ（`idle` か `close`）を自分で持つ。`http-app.ts:201-234` が28件の終了処理を登録する。そのうち clip の1件は、`modules/clip/updates.ts` が持つタイマーの停止を兼ねる | 追跡の仕組みは #794。ポートの実装を作る課題は未決 B-8。使う側の置き換えは、`composition` の HTTP の20ファイルと `default-role-policies.ts` が #771、HTTP 以外の9ファイルが #768、`platform` が #776、`modules` が #775。28件の登録を消す内訳は、下の「待ち合わせを消す順」 |
+| 3.24 | 資源の組ごとに1つ持つ追跡の仕組み。それを使う、待たずに起動するポートの `platform` の側の実装 | `composition` の30ファイルが、`Set` と待ち合わせ（`idle` か `close`）を自分で持つ。`http-app.ts:201-234` が28件の終了処理を登録する。そのうち clip の1件は、`modules/clip/updates.ts` が持つタイマーの停止を兼ねる | 追跡の仕組みは #794。ポートの実装は、使う側の課題が作る: 監査のポートは #775、それ以外（stream や内部イベントの発行、通知など）は、その `Set` を消す課題（HTTP の結線は #771、HTTP 以外の9ファイルは #768）。使う側の置き換えは、`composition` の HTTP の20ファイルと `default-role-policies.ts` が #771、HTTP 以外の9ファイルが #768、`platform` が #776、`modules` が #775。28件の登録を消す内訳は、下の「待ち合わせを消す順」 |
 
 ### 起動時の初期化
 
@@ -222,7 +222,7 @@ Issue で決まっている、作業の制約。
 - **B-6**: #771 と #772 の実施の順とまとめ方。着手時に決める。
 - **B-13**: （済み）状態か解放が要るものは、HTTP だけで使う場合も資源にする。例外はキュー管理（`queue-http.ts`）の1つで、今のまま `processes/http.ts` が開いて閉じる。#768・#771 に書いた（2026-12-17）。
 - **B-7**: （済み）認可の読み取りのつなぎ間違いの検出は、#776 が、ユーザーの行だけを読む関数と一緒に作る。#776・#772 に書いた。
-- **B-8**: 待たずに起動するポートの、`platform` の側の実装を作る課題（3.24）。監査は #775 がポートの形を決めているが、実装を作る課題は書かれていない。#794 の「着手時に決めること」に入れた。
+- **B-8**: （済み）待たずに起動するポートの `platform` の側の実装は、使う側の課題が作る。監査のポートは #775、それ以外は、その `Set` を消す課題（#771・#768）。#794 は仕組みだけを作る。#794・#775・#771 に書いた（2026-12-20）。
 - **B-10**: （済み）`ioredis` の禁止は最初の検査に入れ、ファイル名の決まりは改名が終わった時点で足す。#778 と #792 に書いた。
 - **B-12**: （済み）DB を触る処理は `platform/database`、Redis だけを使う処理は `platform` の直下に置く（6.11）。今の分け方を決まりにした。#771 に書いた（2026-12-17）。
 - **B-11**: （済み）`http` の定義のファイル名も `modules` のディレクトリ名で始める。結線との1対1は求めない。#771・#778・#792 に書いた。
