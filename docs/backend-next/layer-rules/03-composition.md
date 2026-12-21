@@ -208,6 +208,7 @@ processes/lifecycle.ts
 - `composition` の中で `getRepository` を呼ぶ → 3.17、3.19
 - `typeorm` から `DataSource` の型を import する → 3.20
 - ロールを使わないポートに、ロールの材料を読む関数をつなぐ → 3.22
+- `composition` で、タイムラインの名前や、Redis のキーの一部になる名前を組み立てる → 3.21
 - 待たずに起動する処理を `Set` で記録する → 3.24
 - 起動時の初期化をすべて `createRuntime` に入れる → 3.27
 - DI コンテナで部品を取り出す → 3.8

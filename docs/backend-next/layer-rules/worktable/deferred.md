@@ -126,6 +126,7 @@
   - 台帳の検査（`backend-contract-inventory`）
   - 本家の固定の commit を読んで、挙動を再実行する確認
   - Note の契約レビュー（`note-contract-review`）
+- 判断に足す材料（2026-12-21。規約のゲートの試し読みで分かった）: 10.8 は、新しい証拠を「本家の観測データと、それを読む vitest のテスト」と決めている。一方、本家の関数のソースを JSON に保存し、テストの中でコンパイルして実行して、新しい実装の結果と比べる方式がある（`test/fixtures/system-webhook` と `test/helpers/system-webhook-source.ts`）。保存しているのは、観測した値ではなく、値を得るためのコード。今あるものを残すことは、上の「本家の固定の commit を読んで、挙動を再実行する確認」で説明できる。この方式で、新しい証拠を作ってよいかは、決まっていない。C-8 を判断するときに、合わせて決める（リファクタの間は、新しい機能を足さないので、新しい証拠を作る場面は無い見込み）。
 - 残っている量:
   - `docs/superpowers/compatibility` は1,691ファイル・約36MB。少なくとも1,087ファイル（約15MB）は、backend-next の vitest から読まれていない。
   - 照合のためのスクリプトは、`scripts` の約220ファイル・約17,000行と、`scripts/compatibility-inputs` の230ファイル。

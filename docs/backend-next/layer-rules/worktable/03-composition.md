@@ -161,7 +161,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 
 - #768 が8ファイル（`posting-*.ts` の6本、`user-hashtags.ts`、`actor-instance-registration.ts`）を `modules` へ移すとき、既存の `modules` のコードを書き換えず、呼び出し側から見た引数と戻り値を変えない。変えてよいのは、`platform` の型の参照をポートの型に置き換えること（`posting-antennas.ts`・`posting-timelines.ts`・`posting-role-timelines.ts` のキャッシュの型、`posting-timelines.ts` の読み取りの型（`platform/database/note-timelines.ts` の `createNoteTimelineReader`）。`user-hashtags.ts`・`actor-instance-registration.ts` の logger は、`application` の `Logger`）と、`HashtagMention`・`HashtagRankingSettings` を `modules/hashtag` へ移すこと。8ファイルのうち7つは、今 `platform` を import している（9行）。5行（`DiagnosticError` 3、`Logger` 2）は、#778 の最初の作業で消える。#768 が移す時点で残るのは、上の3ファイル・4行。`DiagnosticError` を投げる3ファイル（`posting-hashtags.ts`・`posting-featured.ts`・`user-hashtags.ts`）は、`application` から import する。移した先の自分の `public.ts` への import は、内部のファイルへの import に替える。外から使う名前は、移した先の `public.ts` に並べる（#773）。
 - リバーシは別に扱う（#768）。WebSocket のコマンドの振り分け（メッセージの種類と中身の形を確かめて、操作を呼ぶ処理）を `modules/stream/reversi.ts` へ移し、`composition/reversi-setup-stream.ts` は組み立てだけにする。渡し先は `command(...)` の1つではなく、操作ごとの関数にする。`modules/stream` の既存のコードと、その単体テストに変更が入る。3秒後に対局を始めるタイマーは、追跡の「遅らせて起動する」へ移す。
-- #771 は、既存の UseCase のポートと unit テストを変えない。例外は、clip のタイマーを引数で受け取る形にする変更（`modules/clip/updates.ts` と `test/unit/clip/management.test.ts`）。組み立て・再公開・登録の場所・終了時の待ち合わせを直接確かめているテストは、変更後の形に合わせて直す。
+- #771 は、既存の UseCase のポートと unit テストを変えない。例外は2つ。clip のタイマーを引数で受け取る形にする変更（`modules/clip/updates.ts` と `test/unit/clip/management.test.ts`）。タイムラインの名前を `modules` で作るための変更（6.11。今は、ID を受け取って、`composition` か `platform` が名前を作っている3つの経路。`modules/antenna/read.ts` の `readList`・`removeCandidate`、`modules/note/list-role-timelines.ts` の `readRoleIds`、`modules/federation/local-outbox.ts` の `readTimelineIds`。ポートと、その unit テストを合わせて直す）。組み立て・再公開・登録の場所・終了時の待ち合わせを直接確かめているテストは、変更後の形に合わせて直す。
 - `docs` の確認用スクリプトが読み込む9ファイルは、今のパスに残す。`platform/database/data-source.ts` の `createDataSource` の引数の形を保つ。
 - 文書からのパスの参照は、現行の説明にある `src`・`test` へのものだけを、ファイルを移す PR の中で直す。互換性の証拠、過去の計画、台帳は変えない。現行の説明のうち、`docs/backend-next/instance-read-361-readiness.md` の1か所も、内容が証拠に記録されているので直さない（#779）。
 
@@ -178,7 +178,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
   - #771 だけで消せる: 8件（`antennaManagement`・`antennaRead`・`userWebhooks`・`userPins`・`registry`・`drafts`・`galleryLists` と、clip）。
   - #775 だけで消せる: 3件（監査だけを待つ `chatRooms`・`adAdmin`・`gallery`）。
   - #771 と #775 の両方が終わったときに消える: 6件（監査とほかの処理を一緒に待つ `fileMutations`・`systemWebhookAdmin`・`avatarDecorationAdmin`・`adminEmojis`・`adminInvites` と、監査のほかに `flash-lists-http.ts` の待ち合わせを中継する `flash`）。
-  - 7件は `modules` の追跡を中継していて #775 を、4件（`folders`・`ipLog`・`reversi`・`announcements`）は `platform` の追跡を中継していて #776 を待つ（`announcements` は、監査も待っているので #775 も待つ）。この11件と、中継の `idle` だけを持つ `*-http.ts` の8ファイルは、#771・#775・#776 のうち最後に終わった課題が消す。
+  - 7件は `modules` の追跡を中継していて #775 を、4件（`folders`・`ipLog`・`reversi`・`announcements`）は `platform` の追跡を中継していて #776 を待つ（`announcements` は、監査も待っているので #775 も待つ）。この11件と、中継の `idle` だけを持つ `*-http.ts` の8ファイルは、#771・#775・#776 のうち最後に終わった課題が消す。`ipLog` だけは、全体の進め方の F48 が、先に消す。
 
 直すときに一緒に変わる共有のテスト:
 

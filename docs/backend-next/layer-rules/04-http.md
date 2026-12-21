@@ -169,7 +169,8 @@
 - `handle` の中で `Date.now()` を読む → 4.4
 - `handle` の中でユーザーの ID を取り出して UseCase に渡す → 4.4
 - `handle` の中で、UseCase の戻り値を応答の形に整える → 4.4
-- `modules` のエラーに code や ID を持たせる → 4.5
+- `modules` のエラーに、応答の code や ID を持たせる → 4.5
+- エラーの理由の文字列を、そのまま応答の code にする → 4.5
 - 移行済みやレート制限のエラーを、定義の表にも書く → 4.6
 - `/api` の下の新しい経路を、Hono で直接登録する → 4.8
 - logger の型を `platform` から import する → 4.13
