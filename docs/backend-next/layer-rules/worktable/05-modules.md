@@ -72,6 +72,8 @@
 - 本家と同じ形で外へ出す行の、出力の形を変えない。型に足りない列は、型に足す（#777）。
 - リバーシの対局のキャッシュは、対局者の行を入れない形に変わる。キャッシュから読んだときは、対局者を ID から DB で読み直す。本家は、キャッシュに対局者の行が無ければ ID から読み直すので、同じキャッシュを読める見込み。本家のプロセスがこの形を読めることを、実装のときに確かめる（#777）。
 - `public.ts` の中身を別のファイルへ移すと、行の履歴が引き継がれにくい。統合の方法を決めてから着手する（#773）。
+- 今ある `Error` を `DiagnosticError` に置き換えない。ログの形が変わる。`DiagnosticError` を使うのは、診断用のエラーを新しく作るとき（5.13）。複数の失敗をまとめる `AggregateError` も、今のまま残す。
+- 本家が、1回読んだ時刻を、判定と記録の両方に使っている操作（投票など）は、使い回す範囲を変えない（5.12）。該当の操作は、機能の PR が、本家の固定の commit で確かめて、PR の説明に書く。
 - 本文のないリノートの判定をまとめる先は、`federation` より下に置く。`note` に置くと、値の循環になる（#774）。
 - 評価セッションを消すとき、`role/evaluation.ts` のセッション（`openSession`・`getEffectivePolicies`・`getPrivileges`・`RoleFactsReader`・`createAttemptEvaluation`）と `evaluation-memo.ts` に加えて、Role の UseCase にある `evaluation.invalidate(...)` の呼び出しと、`role/public.ts` の関わる公開名も消す。`RoleFactsReader` を使っている型（`platform/role-material-cache.ts`）は置き換える。セッション自体を試すテスト（`../test/unit/role/evaluation.test.ts`・`evaluation-memo.test.ts` など）は消し、`evaluation` を引数に渡すほかの Role のテスト（十数ファイル）は、引数の形を直す。README の「実効ポリシーは操作内の RoleEvaluation だけでメモ化する」などの記述も、実態に合わせる（#772）。
 
