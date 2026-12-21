@@ -172,7 +172,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 - 機能は、1つの機能を1行で書く。触るファイルの細かい一覧は、土台の PR がファイルを動かすたびに古くなるので、着手するときに、その機能の分だけを書く（書くことは、下の「機能の PR に着手するときに書くこと」）。
 - 仕上げは、することを1行ずつ書く。中身は、土台と機能が済んだ後の形で決まる。
 - PR の番号（`F01` など）は、この表の中だけの呼び名。GitHub の番号ではない。済んだ PR は、行を消さずに、番号の後ろに GitHub の PR の番号を書く。
-- 本数は、土台が57本（「分けてよい」と書いた PR を分けると、約60本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが約10本。合わせて約140本。
+- 本数は、土台が58本（「分けてよい」と書いた PR を分けると、約60本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが約10本。合わせて約140本。
 
 ### 土台
 
@@ -245,6 +245,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F32 | 純粋な Renote の判定を、独立したモジュールへ移す（5.23） | `modules/federation/note-activity.ts`、`modules/federation/note-deletion.ts`、`modules/federation/public.ts`、`modules/note-draft/validate.ts`、`modules/note/delete-note.ts`、`composition/published-activity.ts`、`modules/stream` の6ファイル。同じ判定を手で書いている `modules/note/create-note.ts`・`modules/note/fanout-timeline.ts`・`platform/database/note-notifications.ts` も、同じ関数に替える。`isPureRenote` を公開の入口から読むテストの import も替える | F31 | なし |
 | F33 | 監査の一覧を、`modules/audit` から独立したモジュールへ移す（`modules/audit` を、ほかのモジュールを import しない形にする。#774） | `modules/audit/read.ts`、`composition/moderation-logs-http.ts`、`platform/database/moderation-log.ts`、`test/integration/moderation-logs-read.test.ts`、例外の一覧 | F30 | なし |
 | F34 | `ipRateActor` を `platform` へ移す（`user-mute.ts` の循環を解く前提） | `composition/flash-http.ts`、`platform/api-rate-limit.ts`、ほか約10 | F09 | なし |
+| F58 | タイムラインの名前の型を、ノートの言葉の葉のモジュールに宣言する（6.11。本家の `FanoutTimelineName` と同じ15種）。名前を受け取るポートと、`platform` の関数の引数を、`string` から、その型に替える。名前の文字列は変えない | `modules/note/timeline-plan.ts`、`modules/note/fanout-timeline.ts`、`modules/note/public-timelines.ts`、`modules/note/channel-timeline.ts`、`modules/note/list-role-timelines.ts`、`platform/timeline-list-reader.ts`、`platform/timeline-cache.ts` | F32 | なし |
 
 **共通の部品**
 
@@ -474,10 +475,9 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 はじめの3件は、2026-12-20 に決めて、F48 の注、「挙動を変えると決めた箇所」の #772 と #771 の行、user-mute と channel-mute の行に書いた。
 
-次の表は、ゲートの手順を、既存の commit（`f9892e29b6`）で試したときに見つかった、規約の文が2通りに読める箇所（2026-12-21。はじめは4件。エラーの理由の文字列は、応答の code と同じでもよいと決めて、5.13 と 4.5 に書いた）。
+次の表は、ゲートの手順を、既存の commit（`f9892e29b6`）で試したときに見つかった、規約の文が2通りに読める箇所（2026-12-21。はじめは4件。エラーの理由の文字列は、応答の code と同じでもよいと決めて、5.13 と 4.5 に書いた。タイムラインの名前は、`modules` で作ると決めて、6.11 に書いた）。
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| Redis のキーの一部になる名前を、`modules` で組み立ててよいか（6.11、3.21） | note（タイムラインの段階） | `modules/note/public-timelines.ts` と `modules/note/list-role-timelines.ts` が、`localTimelineWithReplyTo:<ID>`・`userListTimeline:<ID>` の形の名前を作り、`platform/timeline-list-reader.ts` が `list:` を付けて Redis から読む。6.11 は「キーの文字列は `platform` に置く」とだけ書いていて、接頭辞の後ろの名前が、キーの文字列にあたるかは決まっていない |
 | 複数の UseCase が使う、ポートを受け取る共通の手続きを、認めるか（5.1） | note | 5.1 は「UseCase は、別の UseCase を呼ばない。複数の UseCase が使う判断は、純粋な関数に切り出す」と書く。`modules/note/fanout-timeline.ts` の `readFanoutTimeline` は、ポートを受け取り、複数のポートを順に呼ぶ、共通の読み取りの手順で、UseCase でも、純粋な関数でもない |
 | 材料を読んでから整形する関数に、5.16 の「整形の関数は、ポートを受け取らない」を当てるか（5.15、5.16、6.5） | note と、`packNotePage` を使う機能 | `modules/note/pack-note-page.ts` の `packNotePage` は、読み取りのポートを受け取り、材料を読み切ってから、材料だけを受け取る `renderNote` を呼ぶ。読み取りと整形の順は 5.16 のとおりだが、関数としては、ポートを受け取っている |

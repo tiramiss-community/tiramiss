@@ -140,7 +140,7 @@ processes/lifecycle.ts
 - **3.20 `DataSource`・`EntityManager` にあたる引数の型には、`typeorm` の型ではなく、`platform` が公開する型を使う。**
   - 公開する型は、`typeorm` の型を `platform/database` から別名で公開したもの。メソッドは型では隠していない。呼び出しは 3.19 で禁じている。
 - **3.21 Redis も DB と同じ扱いにする。Redis の接続は渡すだけにし、コマンド（`get`・`lrange`・`pipeline` など）を呼ばない。`ioredis` を import しない。**
-  - Redis のコマンドを呼ぶ処理は `platform` に置く。キーの文字列も `composition` に書かない。
+  - Redis のコマンドを呼ぶ処理は `platform` に置く。キーの文字列も `composition` に書かない。タイムラインの名前も、`composition` では組み立てない（6.11）。
   - Redis の接続にあたる引数の型には、`platform` が公開する型を使う。
   - なぜ: キーの文字列が `composition` に散ると、同じキーを使う `platform` の側と食い違っても気づけない。
   - `ioredis` の import は検査される。コマンドの呼び出しは検査されないので、レビューで見る。
