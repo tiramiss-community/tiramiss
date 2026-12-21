@@ -133,6 +133,7 @@ processes/lifecycle.ts
   - DB から材料を読み、業務の型に写し、`modules` の整形関数（応答の形に整える関数）に渡す処理も、`platform/database` に置く。
   - ロールの材料を読み、`modules/role` の評価の関数に渡す処理も、`platform/database` に置く（3.22）。`composition` では、ロールやポリシーを計算せず、`modules/role` の評価の関数も呼ばない。
 - **3.18 ポートを決まった順で呼ぶ手順は `modules` に置く。**（→ 第5章「UseCase の形」）
+  - stream や内部イベントの名前と本体も、`composition` では決めない。発行のポートには、UseCase が渡した名前と本体を、そのまま発行口へ渡す実装をつなぐ（5.15）。
 - **3.19 `dataSource` と `manager` は渡すだけにし、そのメソッド（`getRepository`・`createQueryBuilder`・`transaction`・`findOneBy` など）を呼ばない。**
   - 渡す先は、ほかの組み立て関数か、DB 操作を受け持つ `platform` の関数。UseCase には、DB 操作のポートを渡す。
   - `dataSource.manager` のように値を取り出すだけなら、メソッドの呼び出しにあたらない。
@@ -210,6 +211,7 @@ processes/lifecycle.ts
 - `typeorm` から `DataSource` の型を import する → 3.20
 - ロールを使わないポートに、ロールの材料を読む関数をつなぐ → 3.22
 - `composition` で、タイムラインの名前や、Redis のキーの一部になる名前を組み立てる → 3.21
+- 発行のポートをつなぐときに、イベントの名前（`'registryUpdated'` など）を `composition` に書く → 3.18
 - 待たずに起動する処理を `Set` で記録する → 3.24
 - 後処理の UseCase を、追跡を通さずに、開始元のポートへそのまま渡す → 3.24
 - 起動時の初期化をすべて `createRuntime` に入れる → 3.27
