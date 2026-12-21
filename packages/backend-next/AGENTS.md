@@ -20,7 +20,7 @@ Roleの後続作業（#117–#121）は、#116で確定した[互換性契約](.
 
 - 新しい業務処理はここへ実装する。リニューアルのために旧 `packages/backend` を変更したり、そのソース・ビルド成果物へ依存したりしない。
 - 本家由来の定義はworkspace依存の `backend-upstream/entities`・`backend-upstream/migrations` から利用する。別パッケージの内部ファイルへの相対importで迂回しない。複製範囲を変える場合は [backend-upstreamの運用ルール](../backend-upstream/AGENTS.md) も読む。
-- UseCaseが認可、同時確定、必要な副作用の境界を所有する。別UseCaseの呼び出しや、共通Service・DIなどを介した間接呼び出しは禁止する。
+- UseCaseが認可、同時確定、必要な副作用の境界を所有する。別UseCaseの呼び出しや、共通Service・DIなどを介した間接呼び出しは禁止する。ジョブの投入と、待たずに始める後処理の開始（層の規約 5.5）は、ここでいう呼び出しに含めない。
 - 他モジュールへは狭い公開契約を通じて依存し、公開契約を含む循環を作らない。共有Serviceは独自にトランザクションを開始・確定しない。
 - 業務コードへHono Context、TypeORM Entity・EntityManager、BullMQ Job、Packed型、DIコンテナを公開しない。Inversifyによる組み立てはcomposition側に限定する。
 - 業務上の判断と変換は取得済みの材料から行い、レスポンス変換中のDBアクセスを避ける。時刻など結果に影響する値を明示的に渡す。

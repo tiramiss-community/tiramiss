@@ -123,7 +123,7 @@
 | `modules/note` | `posting-antennas`・`posting-featured`・`posting-hashtags`・`posting-timelines`・`posting-role-timelines` |
 | `modules/chart` | `posting-note-charts` |
 | `modules/federation` | `user-hashtags`・`actor-instance-registration` |
-| `platform/database` | `posting-search`、`favorite-achievements`、`posting-notifications` の読み取りと描画、`instance-admin` の Entity の読み取り |
+| `platform/database` | `posting-search`、`favorite-achievements` の DB 操作（判定、トランザクションの範囲、通知の手順、イベントの内容は、`modules/note-personal-state` の後処理の UseCase へ。5.5、5.15）、`posting-notifications` の読み取りと描画、`instance-admin` の Entity の読み取り |
 | `composition` に配線を残す | `channel-follow`・`channel-mute`・`user-mute`・`instance-admin`・`remote-emojis`（追跡を `platform` の仕組みに替える） |
 
 HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9ファイル（`user-hashtags`・`actor-instance-registration`・`channel-follow`・`channel-mute`・`user-mute`・`instance-admin`・`remote-emojis`・`favorite-achievements`・`reversi-setup-stream`）。作業表は、これを「HTTP 以外の9ファイル」と呼ぶ。
