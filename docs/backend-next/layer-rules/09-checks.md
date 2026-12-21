@@ -91,6 +91,7 @@
 | 整形済みの値を返すポートの戻り値に、`unknown` や `Record<string, unknown>` を、直接書いていないか（配列、`Map`、`null` との組み合わせの中も見る） | 5.4 |
 | UseCase が、`isModerator: false` を自分で書いていないか | 5.10 |
 | stream のイベントの名前と本体、Activity、webhook の本文と `X-Misskey-` で始まるヘッダを、`composition` や `platform` が書いていないか。`modules` が、発行先の名前の文字列を書いていないか | 5.15、6.5、3.18 |
+| ほかのサーバーへ送る Activity を作り、配送のジョブを投入するのが、`modules/federation` の後処理の UseCase だけか。ほかのモジュールの UseCase が、Activity を作ったり、受け取ったりしていないか | 5.15、5.5 |
 | 内部イベントの名前と本体を、`modules` や `composition` が書いていないか。名前と本体の型が、`platform` の1つの宣言か。受け取る処理が、`platform` にあるか | 6.11、5.15、3.18 |
 | 整形の途中で、DB を読んでいないか。整形の関数が、ポートを受け取っていないか | 5.16、6.5 |
 | タイムラインの名前の型が1つか。名前を `modules` が作り、`list:` を `platform` だけが付けているか | 6.11、3.21、5.23 |
