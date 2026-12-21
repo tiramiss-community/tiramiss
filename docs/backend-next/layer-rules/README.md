@@ -87,7 +87,7 @@ HTTP のエンドポイントを持つ機能は、次のファイルでできて
 | 認可の要件（資格、モデレーター、scope など） | `http`（エンドポイント定義） | 4.3 |
 | 入力の検証 | `modules`（UseCase の中、認可の後）。ジョブの入力は `platform/job-queue` の枠 | 5.11、5.3、6.15 |
 | 応答の形を決める関数 | `modules`（純粋な関数） | 5.15 |
-| 相手に届く内容（stream のイベントの名前と本体、Activity、webhook の本文） | `modules` | 5.15 |
+| 相手に届く内容（stream のイベントの名前と本体、WebSocket のメッセージ、`@context` を含む ActivityPub の値、webhook の本文とヘッダ） | `modules`（完成形で作る。外側の層は足さない） | 5.15 |
 | ほかのサーバーへの配送（Activity を作り、ジョブを投入する手順） | `modules/federation` の後処理の UseCase。開始元は、業務の値を渡す | 5.15、5.5 |
 | 中継の形（発行先の名前、包み、JSON への変換） | `platform` | 5.15、6.5、6.11 |
 | 内部イベント（名前、本体の形、出す関数、受け取る処理） | `platform`。UseCase は、変わった行や ID を、ポートで渡す | 6.11、5.15 |
