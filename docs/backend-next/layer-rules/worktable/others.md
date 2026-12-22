@@ -20,7 +20,7 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 7.1 | `application` に置いた、logger の型と `DiagnosticError` | `src/application` にあるのは、`transaction.ts` と `outbound-http.ts` の2つ。logger の型と `DiagnosticError` は `src/platform` にある | #778 の最初の作業。`Logger` の型と、それが使う `AccessLogMetadata` の型を移す。import の書き換えは、`Logger` が `src` の55ファイル（`platform` 30、`http` 15、`composition` 9、`processes` 1）と `test/helpers/business-jobs.ts` の計56ファイル、`DiagnosticError` が35ファイル（`platform` 24、`composition` 5、`config` 2、テスト4）。`DiagnosticError` は、`src/platform/diagnostic-error.ts` から `application` の同じ名前のファイルへ移す。再公開は残さない。`DiagnosticError` のエラーコードの文字列とログの形は変えない。なぜ先に移すか: `config` の2行は、この移動でしか消えない。先に移せば、#768 が `modules` へ移す3ファイルも、#775 を待たずに移せる |
-| 7.2 | — | `config` から `platform` への import が5行（`DiagnosticError` が2行、ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧（`idMethods`・`IdMethod`）と、アドレスの解析（`parseAllowedPrivateNetworks`）は、`config` か `application` へ移す（どちらにするかは実装時）。`modules/search` の型 `SearchScope` は、`config` の側で宣言する。これらの違反（`config` から上の層への7行）は、検査を入れる前に直し、例外には載せない |
+| 7.2 | — | `config` から `platform` への import が5行（`DiagnosticError` が2行、ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧（`idMethods`・`IdMethod`）、アドレスの解析（`parseAllowedPrivateNetworks`）、`modules/search` の型 `SearchScope` は、`application` へ移す（2026-12-22 決定）。使う側は、そこから import する（`SearchScope` を使うのは、`modules/search` と `config` だけ）。これらの違反（`config` から上の層への7行）は、検査を入れる前に直し、例外には載せない |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
 | 7.5 | — | `application` から、ほかの層への import は0件。`config` の分は 7.2 の行 | —（検査は #778） |
 
@@ -51,7 +51,7 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 10.1、10.3 | 9ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779。`docs/backend-next/instance-read-361-readiness.md` の1か所は、内容が証拠に記録されているので直さない。実在の確認からも外す。10.2 の、動かしてよい4ファイルのうち `src/modules/note/timeline-plan.ts` の中身を読んで実行しているのは、`docs/superpowers/compatibility/note/timeline/reference-timeline.mjs`。ファイルを動かすと、この確認用スクリプトは動かなくなる。スクリプトは書き換えない（10.2） |
+| 10.1、10.3 | 9ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779（F27）。`docs/backend-next` の md を、現行の説明と過去の記録に分け、過去の記録を確認の対象から外す（10.3）。`docs/backend-next/instance-read-361-readiness.md` は、内容が証拠に記録されているので、過去の記録。`notification-transaction-lifetime-335.md`・`selected-maintenance-133.md` など、日付や基点の commit が付いた記録も、中身を読んで分ける。10.2 の、動かしてよい4ファイルのうち `src/modules/note/timeline-plan.ts` の中身を読んで実行しているのは、`docs/superpowers/compatibility/note/timeline/reference-timeline.mjs`。ファイルを動かすと、この確認用スクリプトは動かなくなる。スクリプトは書き換えない（10.2） |
 | 10.7 | 契約テストの読み先を、基準の commit に固定する処理 | 契約テスト157本の多くが、今のファイルの内容を、記録した sha256 と照合する。ファイルを動かすと落ちる | #785（ほかの課題の実装より先）。基準の commit は、切り替えの PR を作る時点の `develop` にする（2026-12-20 決定。はじめは「PR が入る直前」と書いていた）。マージの前に、`develop` の `packages/backend-next` の下か `pnpm-lock.yaml` が変わっていたら、最新の `develop` へ付け替えて、確かめ直す。マージの後は動かさない（先へ進めると、移動前のパスを指す証拠が読めなくなる）。CI の `fetch-depth: 0` は保つ。読み取りを差し替える処理は、リポジトリのルートの `scripts/contract-baseline-fs.mjs` の1ファイルに置き、基準の commit の ID は `scripts/contract-baseline.txt` に置く。環境変数で基準を差し替える口は作らない。差し替えの処理は、`scripts/parallel-inputs.mjs` と、それを読み込まずに backend-next を読む契約テスト2本から読み込む。差し替えそのものを確かめる契約テストを1本足す（基準の内容が返る、基準に無いファイルは作業ツリーから読む、基準の commit が HEAD の履歴にある）。完了条件は、全体の進め方の「課題ごとの完了条件」。切り替えの後の証拠が、新しいファイルを照合しないことも確かめる。契約テストの本数（`428651dfa0` で157本、`3aeba0cad0` で159本）と件数は、実装のときに数え直す。開いている PR #654 は旧方式の記録を足しているので、切り替えの後は新しい決まりに合わせる。運用の文書3つ（`.agents/skills/parallel-pr-delivery/SKILL.md`、`.codex/agents/evidence_inventory.toml`、`.codex/agents/evidence_maintainer.toml`）も書き換える |
 | 10.8 | — | 直近のマージの多くが、差分の記録と登録を足している | #785 の切り替えの後は、足さない |
 
@@ -72,7 +72,7 @@
 - **H-3**: （済み）違反のメッセージには、Issue 番号ではなく、規約の決まりの番号と文書のパスを出す。設定ファイルの番号が規約に実在することを、テストで確かめる。作業は #778。9.4 と #778 に書いた（2026-12-17）。2026-12-20 追記: 章の冒頭の枠にだけ書いてあった6つの決まり（層の向きと、import しないパッケージ）に、番号を付けた（2.7・3.28・4.14・5.24・6.16・7.5）。中身は枠のままで、制約は足していない。決まりは118個になった。
 - **H-4**: （済み。章から削った）7.3 の「渡すのは、その機能が使う値だけにする。設定の全体を渡さない」は、Issue に決定が無く、執筆のときに補ったものだった。#777 が決めているのは、DB に保存されたサーバーの設定の行だけ（6.4）。通常の設定にも同じ決まりを設けるなら、決定が要る。
 - **H-6**: （済み）2.1 は、今の形（入口だけを置く。機能の組み立て、業務の判断、DB の操作を書かない。呼ぶ先と関数の数は絞らない）を決定にした。今の10ファイルは満たしていて、コードは変えない。#766 に書いた（2026-12-17）。
-- **H-5**: （判断する場所と時期が決まった。共有するかは、まだ決めていない）ポートの fake を共有するかは、申し送り #796 で判断する。#779 では共有しない。判断のときに見ることは [後で判断すること](deferred.md)。時期は、#772 と #776 の後、#766 を閉じる前。後で見直すと決めた論点（C）と同じ扱いで、着手を妨げない。#779 に書いた（2026-12-17）。
+- **H-5**: （判断する場所と時期が決まった。共有するかは、まだ決めていない）ポートの fake を共有するかは、申し送り #796 で判断する。#779 では共有しない。判断のときに見ることは [後で判断すること](deferred.md)。時期は、着手の前（全体の進め方の「着手の前に決めること」）。#779 に書いた（2026-12-17）。
 - **C-8**: 古い互換性の証拠と、照合の仕組みを、残すか減らすか。#787。#766 を閉じる前に判断する。減らす場合も残すものと、調べる対象は [後で判断すること](deferred.md)。減らすと決めた場合は、10.1 の9ファイルのうち、残すスクリプトが読み込まなくなったファイルを、対象から外せる。
 - **H-7**: （済み）規約の文書と作業表も、パスを確かめるテストの対象に含める。`src/`・`test/` から始めて書くのは実在のファイルだけにし、リファクタの後にできるファイルは、層からの相対で書く。2026-12-20 の時点の41か所（行番号を付けた1か所を含む。行番号は除いて確かめる）は、すべて実在する。数は、文書を直すたびに変わる。README の「読み方」、10.3、#779 に書いた（2026-12-17）。
 - 申し送り #786 は、閉じた（2026-12-17）。結論は 10.1 と 10.2 にあり、テストを足す作業は #779 に残る。

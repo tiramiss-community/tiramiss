@@ -39,13 +39,14 @@
 
 課題の間で決まっている順序は、[第3章の作業表](03-composition.md) の「課題の順序」にある。
 
-このほかに、#789 は、ロールの材料の読み方をキャッシュへ切り替える作業を指す（決まりは 3.23 と 6.6。作業は第6章の作業表）。#787・#788・#790・#791・#793・#796 は、[後で判断すること](deferred.md) の論点を指す。
+このほかに、#789 は、ロールの材料の読み方をキャッシュへ切り替える作業を指す（決まりは 3.23 と 6.6。作業は第6章の作業表）。#788（レート制限を共通の判定に入れるか）と #793（`RuntimeResources` を1つの型のまま残すか）は、決まった（2026-12-22。4.7・5.6・5.8 と 3.13）。#787・#790・#791・#796 は、[後で判断すること](deferred.md) の論点を指す。
 
 ## 進め方
 
 - リファクタの間、新しい機能の実装は止める。リファクタを終え、規約を整えてから再開する（2026-12-15 決定）。新しい機能を足すための、途中の書き方は設けない。
 - 方針を議論して決め、決定を規約と作業表に書いてから、着手する。決定を改めるときも同じ。Issue の本文には書かない。
 - 課題や PR に着手する前に、[後で判断すること](deferred.md) を確かめる。自分の作業で解決できる項目は、作業に入れる。自分の作業の後に判断すると書いてある項目は、判断に要る材料（数え直した数、残った形）を、その項目に書き足す。
+- 先送りしてよいのは、共通の契約（複数の機能が使う型、関数の形、置き場、挙動の決まり）を変えずに、後から判断できることに限る（2026-12-22 決定）。契約に関わる論点は、着手の前に決める。
 - 議論の中で「今回は扱わない」と切り離した論点は、[後で判断すること](deferred.md) に、1論点を1項目として残す。論点の内容、切り離した理由、判断する時期（どの課題の後か）を書く。リファクタの中で扱わない論点は、そう書く。
 - 判断した項目は、結論を規約か作業表に反映し、その PR で項目を消す。PR の説明に、どの項目を、どう判断したかを書く。扱わないと決めた場合も、理由を PR の説明に書いてから消す。
 - 検査の追加と例外の削除は、[検査に足す決まりと、消す例外](checks.md) の、自分の課題の分を済みにする。
@@ -99,6 +100,9 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | #770 | 共通ルータへ移す10パス（読み取りの `notes/show`・`notes`・charts の5本と、書き込みの `notes/create`・`notes/delete`・`notes/unrenote`）で、想定外の例外の扱いが共通ルータのものになる。認証より後の例外は、500 の本文が本家と同じ `info.e` 付きの形になり、ログのイベント名が `api.failed` になる。認証の途中の例外は、500 の本文は今と同じ（内部の情報なし）で、ログのイベント名が `api.authentication-failed` になる。正常時と 4xx の応答は変わらない |
 | #771 | clip の末尾の送信タイマーを取り消す時点が、HTTP の停止の直後から、資源の解放のときへ遅れる。その間に発火した送信は、取り消されずに送られ、完了は待たれる |
 | #772 | `notes/favorites/create` の判定の順が、本家と同じになる（移行済みと scope の不足が重なったとき、移行済みの拒否が先になる）。保存されたポリシーが壊れている場合（計算が例外になり、500 が返る。API からは作れない状態）に限り、ポリシーの値を使う前に結果が決まる経路で、500 が出なくなる。ポリシーを、値を使う時点で計算する形（5.9）に替えるため。認めるのは、変わった後の応答が本家と同じになる変化だけ（2026-12-20 に、凍結済みの呼び出し元に限らない範囲へ広げた）。例: `notes/favorites/delete` と `notes/thread-muting/delete` は、レート制限が無く、値を使わないので、ポリシーの計算による 500 を返さず、本家と同じ、通常の判定と削除へ進む（ほかに拒否の理由が無ければ、成功する。削除も行われる）。`chat/rooms/update` は、凍結・scope の不足・不正な入力の拒否が、500 より先に返る。本家は、ポリシーを、レート制限があるとき、`requireRolePolicy` があるとき、ハンドラの中で使うときにだけ計算する |
+| #772（レート制限。2026-12-22 決定） | 資格の無い呼び出しの制限が、本家と同じ範囲に広がる。新しく消費するのは6つ: `notes/create`（1時間300回）、`notes/delete`・`notes/unrenote`（1時間300回・最短1秒）、`notes/favorites/create`（1時間20回）、`drive/folders/create`・`notes/thread-muting/create`（1時間10回）。どれも資格が要るので、資格の無い呼び出しは、今と同じく 401 になる。制限を超えたときだけ、401 が 429 に変わる。ほかの移植済みの操作は変わらない（16は今も消費している。`fetch-external-resources`・`i/webhooks/test`・`admin/system-webhook/test` は、内部のクライアントの要件で、消費の前に拒否される）。本番以外では、消費しないことは変わらないが、`notes/drafts/create`・`notes/drafts/update` でも、係数を求めるためにロールの材料を読む |
+| #772（認可の窓口。2026-12-22 決定） | `limit` の無い操作では、凍結・移行済みの拒否が、ロールの材料の読み取りの失敗より先に返る（本家と同じ向き）。ユーザーの行と、ロールの材料を読む時点が、少し離れうる。ロールの要件や `limit` が無く、値も使わない操作は、ロールの材料を読まない。invite・emoji・avatar-decoration は、保存されたポリシーが壊れているとき、root でない管理者の呼び出しが 500 になる（本家と同じ。今は、管理者ならポリシーを計算せずに通す。5.7） |
+| #776（note の段階3） | `notes/create` で、入力が不正なときの応答の JSON の項目の並びが、変わりうる。中身は変わらない（2026-12-22 決定） |
 | #775 | 基準時刻を読む位置が、材料を読んだ後から、リクエストの冒頭へ移る箇所がある（Role の、トランザクションの外で判定する操作など: 公開のロールの読み取り、管理用の一覧、1件の表示。差は、今、最初に時刻を読むまでの処理にかかる時間。一覧は認可の材料を読んだ後、公開のロールの1件の表示は材料を読む前に、読んでいる）。トランザクションの中で、DB から読んだ材料で行うロールの判定は、移さない（5.12。2026-12-21 決定）。行のロックの後に判定する3つ（Page の削除、ピン留めの上限、ユーザー webhook の上限）と、ロックの前に判定する role の4操作（作成・削除・更新・割り当ての解除）が、これにあたる。このうち、role の4操作、ピン留めの上限、ユーザー webhook の上限の6か所は、時計を読む位置が、材料を読んだ後から、判定を呼ぶ直前（材料を読む前）へ移る（差は、材料の読み取りにかかる時間。トランザクションの中で読むことは変わらない。2026-12-21 決定）。監査ログの記録の時刻（ログの ID に入る）を、受け取った `now` で決めている操作（投稿の削除、キュー管理など）は、本家と同じ、書き込む時点の時計に変わる（5.14） |
 | #776・#794 | 終了のとき、タイマーと購読（meta の定期の取得、チャンネルの関係のキャッシュの更新、アンテナのキャッシュの購読）が止まる時点が、各部品の解放の番から、追跡の完了を待つ前へ早まる。待たれる処理の範囲は変わらない |
 | #776 | ユーザーが見つからないときの応答を、認証の失敗に揃える。今は 500 になる箇所がある（`platform/database` の13実装、`composition` の5ファイル・6か所、名前の違う同じ役割の実装が少なくとも2つ）。起きるのは、トークンの確認の直後に、ユーザーが削除された場合だけ |
@@ -140,10 +144,10 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 `composition` の全体に関わる条件。ほかの課題が受け持つ作業を含むので、#771 が終わるときに、満たされていることを確かめる。
 
 - `composition` に、エンドポイントの名前・権限・エラーの ID の直書きが無い。レート制限のエラーの ID（`composition` に14か所: `*-http.ts` の12ファイルと、`user-mute.ts` の2か所。ほかに `http` の4ファイル）は、#775 が共通のエラーを作ったときに消える。
-- `composition` が、Entity と `typeorm` を import していない。`dataSource`・`manager` は渡すだけで、メソッドを呼んでいない。#768 と #776 が受け持つファイルの分は、その課題が終わるのを待つ。
+- `composition` が、Entity と `typeorm` を import していない。`dataSource`・`manager` は渡すだけで、メソッドを呼んでいない。#768 と #772 が受け持つファイルの分は、その課題が終わるのを待つ。
 - `composition` が、`ioredis` を import せず、Redis のコマンドを呼んでいない。#768 が受け持つファイル（`posting-notifications.ts`・`user-mute.ts`）の分は、#768 が終わるのを待つ。
 - 行き先を名指しされていない `composition` のファイルに、読んで整形を呼ぶ口と、ポートを決まった順で呼ぶ手順が残っていない。
-- 認可の材料の組み立てが、共通の関数を使い、ファイルごとの手書きが無い。この作業は #772 と #776 が行う。#771 は作業せず、満たされていることだけを確かめる。
+- 認可の材料の組み立てが、共通の関数を使い、ファイルごとの手書きが無い。この作業は #772 が行う。#771 は作業せず、満たされていることだけを確かめる。
 - Role の2か所（`composition/default-role-policies.ts` と、`composition/role-http.ts` に直書きした `admin/roles/update-default-policies` の定義）が、決まりに合っている。
 - `composition/*-http.ts` と `default-role-policies.ts` に、実行中の処理を覚える `Set` と `idle` の実装が無い。`http-app.ts` に、機能ごとの `idle` の登録が無い。消す課題の内訳は、第3章の作業表の「待ち合わせを消す順」。
 - 待たずに起動した処理の、失敗のログのイベント名が変わっていない（#770 が共通ルータへ移す10パスの `api.failed` は別）。
@@ -195,8 +199,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F02 | `Logger` と `AccessLogMetadata` の型を `application` へ移す | `platform/logger.ts`、`platform/log-format.ts`、ほか56 | F01 | なし |
 | F03 | `DiagnosticError` を `application` へ移す | `platform/diagnostic-error.ts`、ほか31 | F02 | なし |
 | F04 | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
-| F05 | ID の方式と、CIDR の解析を `application` へ移す（`config` から上の層への import を消す） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、これらを直接 import するテスト3本 | F03 | なし |
-| F06 | 検索の設定の型を `config` に置く。`modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `config/load-config.ts`、`config/types.ts`、`modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
+| F05 | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
+| F06 | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
 | F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続のメソッドの呼び出し、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
 | F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 | F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる。検査の実名を規約に書き足す | 検査の設定ファイル、例外の一覧、unit テスト、規約の第9章 | F07 | なし |
@@ -215,7 +219,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F24 | テストから `src` の内部への import の検査を入れる。残る違反（6件。第8章の作業表の 8.2）を、例外の一覧に登録する | 検査の設定ファイル、例外の一覧、unit テスト | F23 | なし |
 | F25 | 文字列で `src` のファイルを指す `vi.mock`（20か所）を、`vi.mock(import('…'), …)` の形に替える | `test/unit` と `test/integration` の8本 | F09 | なし |
 | F26 | 文字列で `src` のファイルを指す `vi.mock` を、検査で禁じる | 検査の設定ファイル | F25 | なし |
-| F27 | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた9ファイルが今のパスにあることの検査、文書に書いた `src`・`test` のパスが実在することの検査を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
+| F27 | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた9ファイルが今のパスにあることの検査、現行の説明に書いた `src`・`test` のパスが実在することの検査（過去の記録にあたる文書を分けて、名前を挙げて外す。10.3）、`test` の `.ts` と `.mjs` に書かれた、backend-next の `built/….js` に対応する `src/….ts` が実在することの検査（変数を含むパスは、ディレクトリの実在だけ。本家の写しの `.txt` は対象外。10.5）を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
 
 F11〜F22 の分け方。`test/integration` のファイルを、起動の形ごとに分ける。複数の形にあてはまるテストは、表の下の行に入れる。
 
@@ -243,7 +247,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 **全機能にまたがる移動**
 
-機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33。
+機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33、`hashtag` は、機能の hashtag の PR。
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
@@ -260,25 +264,25 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
-| F35 | 入力の、共通の断片を置く（ページング、ID、件数など） | `modules/access/input.ts`、`modules/access/public.ts`、F30 が作ったモジュール | F30 | なし |
+| F35 | 入力の、共通の断片（ID、空の入力、ページングの4項目、件数）を `modules/access` に置く（5.11）。日付と ID を片側ずつ変換する、2つ目の範囲の関数を `modules/pagination` に置く（5.17） | `modules/access/input.ts`、`modules/access/public.ts`、F30 が作ったモジュール | F30 | なし |
 | F36 | DB の側の、ページングの境目、ノートの JOIN、作者の読み取りの共通の関数を置く（6.8） | `platform/database/joined-note-page.ts`、`platform/database/note-authors.ts`、`platform/database/note-query-filters.ts`。判断の対象が3つあるので、3本に分けてよい | F30 | なし |
 | F37 | 生のクエリ文字列を読む、共通の関数を `http` に置く | `http/api-request.ts`、`http/activitypub-follow-collections-api.ts`、`http/activitypub-outbox-api.ts`、`http/url-preview-api.ts` | F09 | なし |
 | F38 | 必須の Redis の接続を作る、共通の関数を `platform` に置く | `platform/connect-resources.ts` | F29 | なし |
 | F39 | 定期ジョブの処理器の枠と、失敗のログを共通にする（6.15） | `platform/job-queue` の7ファイル（`clean-charts.ts`・`clean-remote-notes.ts`・`daily-cleanup.ts`・`expired-mutings.ts`・`resync-charts.ts`・`retention.ts`・`worker-logging.ts`） | F31 | なし |
 | F40 | 共通の 429 のエラー、エンドポイントのエラーの表と、表を引く共通の関数を作る。監査を待たずに書く共通のポートを作り、追跡につなぐ。`modules/audit/public.ts` を、公開する名前だけにする（4.5、4.6、5.13、5.14、5.19）。エラーと監査で、2本に分けてよい | `http/api-error.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/audit/public.ts`、`platform/database/moderation-log.ts` | F29、F33 | なし |
 | F41 | 共通ルータが、リクエストの冒頭で読んだ基準時刻を、定義へ渡す | `http/api-endpoint.ts` | F40 | なし（使う側を替えたときに変わる） |
-| F42 | 認可の要件に、ロールのポリシーの要件、移行済み、共通の拒否の理由を足す。資格を確かめ、事実を読み、判定するまでを続けて行う、共通の関数を作る（5.6〜5.9） | `http/api-error.ts`、`modules/access/authorize.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/role/model.ts`、`modules/role/update-contract.ts`、`platform/database/role-authorization-facts.ts`、`platform/database/user-role-facts.ts` | F40 | なし |
-| F43 | 材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数と、材料を読んで評価まで行う `platform/database` の関数を作る（3.22）。DB から読む経路と、キャッシュを通す経路を、同じ型で渡せるようにする（3.23）。トランザクションの接続で、同じ関数を作れるようにする（6.7） | `modules/role/access.ts`、`modules/role/public.ts`、`platform/database/role-authorization-facts.ts`、`platform/database/role-materials.ts`、`platform/role-materials.ts` | F42 | なし（使う側を替えたときに変わる） |
-| F44 | ユーザーの行を1回読む共通の関数を `platform/database` に作る。ロールを読んでいないことを、`false` と区別する（つなぎ間違いの検出。5.10）。UseCase が、認可へ渡す直前に `false` を自分で書いている5ファイルを、受け取った値をそのまま渡す形に直す。`modules/access` の、テストだけが使う公開の名前を外す | `modules/access/authorize.ts`、`modules/access/public.ts`、`modules/antenna/read.ts`、`modules/note-draft/public.ts`、`modules/note/list-role-timelines.ts`、`modules/page/write.ts`、`modules/user-pins/public.ts` と、それぞれの読み取りの側、`test/unit/access/authorize.test.ts` | F42 | なし（使う側を替えたときに変わる） |
-| F45 | 共通ルータに、定義の名前の重複の検出（4.10）と、`charset`（4.3）を足す。`http-app.ts` に、全機能の一覧と、共通ルータの1回の呼び出しを置く（一覧は空から始める） | `http/api-endpoint.ts`、`composition/http-app.ts` | F41 | なし |
+| F42 | 認可の要件に、ロールポリシーと移行済みと、共通の拒否の理由を足す。`limit` の型と、制限を消費する部品の型を宣言する。呼び出し元の値（`actor`・`role()`）の、窓口が使う最小の型と、要件に書けるポリシーの名前を宣言し、`modules/role` の項目名との一致を型で確かめる（5.9）。窓口は `authorize<A extends Caller>(read: (id: string) => Promise<A>): Promise<A>` の形で、渡された関数の戻り値の型を返す。呼び出し元を読む・制限を消費する・判定するを1回で行う、非同期の `access.authorize(読み取りの関数)` を作る（5.6〜5.9）。判定は「凍結と移行済み」「ロールとポリシー」「scope」の純粋な関数に分け、条件は `needsCaller` と `checksAccount` に分ける。待ち忘れの検査を足す。unit テストで、判定と消費の順、係数が0以下のとき、資格が任意で `limit` があるときの scope の順、呼び出し元が要らず `limit` も無い定義の scope（例: `clips/notes`）、root・ポリシー・管理者を見る順、`role()` を呼ばない場合を確かめる | `http/api-error.ts`、`modules/access/authorize.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/role/model.ts`、`modules/role/update-contract.ts`、検査のテスト | F40、F44 | なし（使う側を替えたときに変わる） |
+| F43 | 材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数と、呼び出し元の行を読んで `role()` を返す `platform/database` の関数1つを作る（3.22、6.6）。`role()` は、最初に呼ばれたときに残りの材料を読み、結果を使い回す。root かどうかは、ロールの選択もポリシーの計算もせずに返す（5.9）。DB から読む経路と、キャッシュを通す経路を、同じ型で渡せるようにする（3.23）。トランザクションの接続で、同じ関数を作れるようにする（6.7） | `modules/role/access.ts`、`modules/role/public.ts`、`platform/database/role-authorization-facts.ts`、`platform/database/user-role-facts.ts`、`platform/database/role-materials.ts`、`platform/role-materials.ts` | F42 | なし（使う側を替えたときに変わる） |
+| F44 | 今の、渡された事実で判定する `access.authorize(事実)` を、`authorizeFacts` という名前に替える。中身は変えない、機械的な PR。`modules/access` の、テストだけが使う公開の名前を外す | `modules/access/authorize.ts`、`modules/access/public.ts`、呼び出している `modules` の71ファイル、`test/unit/access/authorize.test.ts` と、`authorize` を直接呼ぶテスト | F09 | なし |
+| F45 | 共通ルータに、定義の名前の重複の検出（4.10）、`charset`（4.3）、定義の `limit`（4.7）を足す。資格の無い呼び出しの制限の消費と、認証結果へ消費の部品を結び付ける処理、呼び出し元が要る条件（ロールポリシーを含む）、認可が終わっているかの条件（4.9）を入れる。`http-app.ts` に、全機能の一覧と、共通ルータの1回の呼び出しを置く（一覧は空から始める）。消費の部品は、F56 が供給するまで、任意の引数にする。`limit` を持つ定義があるのに部品が渡されていなければ、組み立ての時点でエラーにする。unit テストで、このエラーと、資格の無い呼び出しの消費の位置、呼び出し元が要らず `limit` も無い定義の scope を確かめる。制限と認可の条件で、2本に分けてよい | `http/api-endpoint.ts`、`composition/http-app.ts`、`platform/api-rate-limit.ts` | F34、F41、F42 | なし（`limit` を書いた定義が入ったときに変わる） |
 | F46 | meta の内部の型と、用途ごとの変換を置く（Entity の行を、キャッシュから外へ出さない） | `platform/database/meta.ts`、`platform/meta-cache.ts`、`platform/connect-resources.ts` | F29 | なし |
 | F47 | meta の定期の取得を、追跡に登録する。起動元を止める処理を、追跡の「待つ前に呼ぶ処理」に登録する | `platform/meta-cache.ts`、`platform/connect-resources.ts` | F46 | 終了のとき、meta の定期の取得が止まる時点が早まる（#776・#794） |
 | F48 | IP の記録の DB 操作を `platform/database` へ移し、書き込みを追跡につなぐ。記録器を、資源の組が1つ持つ形にする（`http-app.ts` では作らない） | `composition/http-app.ts`、`platform/api-ip-log.ts`、`platform/connect-resources.ts`、`test/integration/api-ip-log.test.ts` と unit テスト | F45、F47 | 本番では、なし。同じ資源の組から作った複数のアプリは、記録済みの履歴を共有するようになる（テストだけに現れる） |
 | F57 | 待たずに起動していた書き込みを、その場で待つ形にする（変換した鍵の保存、古い名前のロックの削除、`clean-remote-notes` のジョブのログと進捗） | `platform/user-keypair.ts`、`platform/instance-metadata.ts`、`platform/job-queue/clean-remote-notes.ts` | F39 | #776 の「待たずに起動していた書き込みを、待つ形に変える」の行 |
 | F60 | Page の内容の、古い種類のブロックの変換（`migratePageContent`）と書き戻しを、`modules/page/read.ts` から、`platform/database` の表示用の読み取りへ移す（6.2）。書き戻しは、その場で待つ。移すのは、`pages/show` と詳細表示の1件の読み取り、一覧の2つ（`listPages`・`listLikes`）。Page の作成と更新は、`platform/database/page-write.ts` が、内容を新しい形に変換してから保存する（2026-12-22 決定）。作成の応答は、今と同じく、`insert` が読み直した行から作り、書き戻さない。いいねの操作が使う読み取りは、ID と作者だけを返す別の関数にする。変換は、ブロックの配列の中の、オブジェクトだけをたどり、形の合わない値（配列でない `children` など）は、そのまま残す（変換が、今は成功している保存、更新、削除を、失敗させないため。表示が失敗するのは、今と同じ）。更新と削除がロックして読む行は、内容を変換して返すが、書き戻さない。更新の入力に内容が無いときは、保存されている内容を書き換えない。削除の監査ログに残す行は、保存されている形のまま、別の項目で返す。あわせて、`renderPage` が作成日時を値で受け取る形と、`load` が材料を先に読み切る形にする（user-detail と page の両方が使うので、先に済ませる）。`modules/page/public.ts` から、変換の関数を外す。ページの待ち合わせを待っている7つの登録（`composition/pages-http.ts` が直接待つ `pages` と、`composition/user-detail.ts` を通して中継している `userMuteList`・`pinnedUsers`・`moderationLogs`・`adminUsers`・`abuseReports`・`userSearch`）から、ページの書き戻しの分を外し、中継だけの5件を消す。自分の処理も待っている2件（いいねの数の更新を待つ `pages`、監査と転送を待つ `abuseReports`）は残す。テストは、追跡ではなく、呼び出しの完了を待つ形にする。確かめること: 書き戻しに失敗しても読めること、古い形の内容で作成・更新した Page が新しい形で保存されること、内容の無い更新が保存されている内容を変えないこと、形の合わない値を含む内容の作成・更新・削除、削除の監査の行。参照ノートの件数の更新に失敗したとき、作成では Page が残り、更新と削除では、全体が元に戻ること（今と同じ） | `platform/database/pages.ts`、`platform/database/page-write.ts`、`modules/page/read.ts`、`modules/page/write.ts`、`modules/page/interactions.ts`、`modules/page/public.ts`、`composition/pages-http.ts`、`composition/user-detail.ts`、`composition/http-app.ts`、中継している `composition` の6ファイル、`test/unit/page/read.test.ts`、`test/unit/page/interactions.test.ts`、`test/integration/page-read.test.ts`、`test/integration/page-write.test.ts`、`idle` を直接呼んでいる `test/integration/user-detail.test.ts`・`user-mute-list.test.ts`。変換と、整形の形の直しで、2本に分けてよい | — | #776 の「待たずに起動していた書き込みを、待つ形に変える」の行と、F60 の行 |
 
-- F44 が、5ファイルの読み取りの側で変えるのは、ロールを読んでいないことを返す形だけ。ユーザーが見つからないときの例外は、変えない。共通の関数へつなぎ替えて、認証の失敗に揃えるのは、各機能の PR（挙動の変更は、その PR に入る）。
-- F44 が5ファイルを同じ PR で直すのは、返す側と検出する側を一緒に変えないと、UseCase が「読んでいない」を `false` で上書きして、つなぎ間違いを検出できないため（第3章の作業表の 3.22 の行）。
+- F44 が名前を替えるのは、機能の PR が1つずつ新しい窓口へ移る間、今の形の呼び出しが、そのまま動くようにするため。新しく書くコードは、`authorizeFacts` を使わない。機能の PR は、`authorizeFacts`、`readActor` の手書き、制限のポート、`limitGuest`、認可へ渡す直前に書いている `false` を、まとめて消す。`authorizeFacts` と `limitGuest` の項目そのものは、Z05 で消す。
+- 認証の失敗に揃える（ユーザーが見つからないとき）のは、F43 の関数へつなぎ替える、各機能の PR（挙動の変更は、その PR に入る）。
 - F28 は、関数を受け取って、「追跡に登録して始める」関数にして返す口も作る（3.24。後処理の UseCase を、開始元のポートの実装にするために使う）。
 - F28 の unit テストは、処理を始める関数が同期の例外を投げた場合と、返した Promise が失敗した場合を、分けて確かめる（6.12）。機能の PR は、追跡へ移す処理ごとに、今、呼び出し元へ返っている例外が、返るままであることを確かめる（投稿の削除、リモートの投票、通報の転送の、Activity を作る処理を除く。「挙動を変えると決めた箇所」）。
 - F39 の枠は、キューのイベントの購読も受け持つ（6.15）。ログを書く出来事、書く時点、試行回数の数え方が変わらないことを、unit テストで確かめる。
@@ -312,7 +316,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F53 | 資源を作る側の、import の循環を解く。`openChannelFollowing` の引数を個別の引数にする。`user-mute.ts` と `channel-mute.ts` の HTTP への結線を、中身を変えずに、別のファイルへ分ける | `composition/channel-follow.ts`、`composition/user-mute.ts`、`composition/channel-mute.ts`、`composition/http-app.ts`、`platform/connect-resources.ts`（呼び出し元）、新しい結線の2ファイル、`user-mute.ts`・`channel-mute.ts` を直接 import するテスト | F11〜F22、F29、F34 | なし |
 | F54 | 接続、起動の期限、取り消し、接続喪失の確認、解放を、`platform` の関数の契約に分ける（6.9）。組み立ては、まだ同じファイルの中で、その契約を使う | `platform/connect-resources.ts`、`platform/resource-scope.ts`、`platform/job-queue/runtime.ts` | F38、F47、F48、F51、F52 | なし |
 | F55 | 組み立てを、まとまったまま `composition/create-runtime.ts` へ移す。`platform` から `composition` への import（19行）が無くなる。`RuntimeResources` の型を、組み立ての戻り値から導く。`createRuntime` が logger を受け取れるようにし、起動ヘルパを、`createRuntime` を呼ぶ形に替える | `platform/connect-resources.ts`、`composition/create-runtime.ts`、起動ヘルパ、接続を直接呼ぶテスト12本 | F53、F54 | なし |
-| F56 | 共有の部品（ID の生成器、時計、トークン認証、認可材料の読み取り、レート制限、監査のポート、追跡）を、1回だけ作って `RuntimeResources` に載せる。差し替えの引数と、反映し忘れを検出する unit テストを作る。起動ヘルパから、差し替えの引数を渡せるようにする（3.9、3.12、3.15） | `composition/create-runtime.ts`、`composition/http-app.ts`、`composition` に足す共有の部品のファイル、起動ヘルパ、新しい unit テスト | F43、F44、F55 | なし |
+| F56 | 共有の部品（ID の生成器、時計、トークン認証、認可材料の読み取り、レート制限、監査のポート、追跡）を、1回だけ作って `RuntimeResources` に載せる。差し替えの引数と、反映し忘れを検出する unit テストを作る。起動ヘルパから、差し替えの引数を渡せるようにする（3.9、3.12、3.15） | `composition/create-runtime.ts`、`composition/http-app.ts`、`composition` に足す共有の部品のファイル、起動ヘルパ、新しい unit テスト | F43、F45、F55 | なし |
 | F59 | 内部イベントの名前と本体の型を、`platform/internal-events.ts` に1つ宣言する（6.11）。名前と本体の項目は、本家の `InternalEventTypes` に合わせる。宣言するのは、今のコードが出すか、受け取る名前。F51 が作る発行の関数を、その型にする。受け取る側の `onInternal` は、名前だけをその型にし、本体の項目は、確かめる前の値（`unknown`）として受け取る。ロールの定義の変更の通知（`role-definitions-changed`。専用の発行先を使い、`onRoleChange` で受け取る）の型も、分けて宣言する。設定の更新（`metaUpdated`）を出す関数を作る。名前、本体、発行先、包みは、変えない。受け取る側が、本体を実行時に確かめている処理も、変えない。確かめずに型のキャストで読んでいる `meta-cache.ts` には、`after` がオブジェクトであることの確認を足す。宣言に無い名前を、実行時に捨てる処理は足さない（`test/integration/antenna-read.test.ts` が、テスト専用の名前を、`onInternal` で待っている）。変更の種類ごとの出す関数は、それぞれの機能の PR が作る。それまで、名前を文字列で受け取る `publishInternalEvent` を残す。受け取る側のテストと偽物も直す（`test/unit/internal-events.test.ts`、`test/unit/internal-event-consumers.test.ts` など） | `platform/internal-events.ts`、受け取る側の9ファイル（`platform/avatar-decoration-cache.ts`・`channel-relation-cache.ts`・`channel-follow-cache.ts`・`channel-mute-cache.ts`・`meta-cache.ts`・`note-antennas.ts`・`role-materials.ts`・`system-webhook-cache.ts`・`user-webhooks.ts`） | F51、F52 | なし |
 
 - F50 の確認では、発行用の接続は成功し、購読の側だけが失敗する条件を作る（発行用の接続も、購読と同じ Redis の設定を使うので、Redis の全体を止めると、順を変える前と同じ結果になる）。
@@ -336,6 +340,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 1つの機能（`modules` のディレクトリ）につき、1本の PR で、その機能のファイルを規約の最終形に書き直す。対象は、`modules/<機能>`、`composition` と `http` の、その機能のファイル、`platform/database` と `platform` の、その機能だけが使うファイル。
 
 - 「ファイル」は、調査で、変えると分かった既存の `src` のファイルの数。新しく作るファイルと、テストは含まない。
+- #772 を持つ機能には、「挙動を変えると決めた箇所」の #772（認可の窓口）の行も当てはまる。「挙動の変更」の列には、機能に固有の違いだけを書く。
 - 「課題」は、その PR が進める課題。機能の PR は、その機能の分の #768（共有の部品と資源を、名前を指定して受け取る）、#770（定義を配列で返す）、#771（定義を `http` へ移す、ファイル名を揃える、DB 操作を `platform/database` へ移す、待ち合わせを追跡へ移す）、#772、#773（`public.ts` を公開する名前だけにする）、#775、#776、#777 を、まとめて済ませる。
 - 「挙動の変更」は、上の「挙動を変えると決めた箇所」のどれにあたるか。「基準時刻」は #775 の行、「認証失敗」は #776 の「ユーザーが見つからないときの応答」の行を指す。
 - 順は、表の上から。「どの順でもよい機能」の中は、並べて進めてよい。
@@ -361,22 +366,22 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | ad | 3 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
 | admin-stats | 3 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
 | admin-users | 3 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
-| announcement | 11 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | 作成の通知を、追跡へ移す（既読の発行は、F29 が済ませている）。保管のジョブを含む |
+| announcement | 11 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | 作成の通知を、追跡へ移す（既読の発行は、F29 が済ませている）。保管のジョブを含む（組み立ては、`announcement-archive` の名前で新しく分ける） |
 | antenna | 7 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。終了のとき、アンテナのキャッシュの購読が止まる時点が早まる（#776・#794） | `platform/note-antennas.ts` を含む。同じ購読を、投稿の後の処理（note）が使う |
-| avatar-decoration | 8 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
+| avatar-decoration | 8 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻。壊れたポリシーのとき、root でない管理者が 500 になる（#772 認可の窓口） | — |
 | avatar-images | 3 | #773 #777 | なし | — |
 | bubble-game | 3 | #768 #770 #771 #772 #773 #775 #776 | 基準時刻 | — |
 | chat | 3 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。保存されたポリシーが壊れている場合の、エラーの違い（#772） | `readMoved` を無くす（第5章の作業表 5.9）。`chat-rooms-http.ts` の例外の行も消す |
 | clip | 8 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。末尾の送信タイマーを取り消す時点が遅れる（#771） | タイマーを、追跡の「遅らせて起動する」へ移す |
-| emoji | 12 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | 公開の読み取りと、管理の操作を含む。`platform/actor-emoji-cache.ts` の DB 操作を分けるのは、federation の段階2 |
+| emoji | 12 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻。壊れたポリシーのとき、root でない管理者が 500 になる（#772 認可の窓口） | 公開の読み取りと、管理の操作を含む。`platform/actor-emoji-cache.ts` の DB 操作を分けるのは、federation の段階2 |
 | external-resources | 3 | #768 #770 #772 #773 #775 #776 | 基準時刻 | — |
 | flash | 6 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
 | gallery | 7 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | — |
-| hashtag | 6 | #768 #770 #773 #775 #776 #777 | なし | 投稿（note）と、連合のユーザー（federation）が使う、ランキングの型を持つ。note と federation の最初の段階より先に行う |
-| invite | 5 | #768 #770 #771 #772 #773 #775 #776 | 基準時刻 | — |
+| hashtag | 6 | #768 #770 #773 #775 #776 #777 | なし | 一覧の操作を `hashtag-catalog` へ分け、`hashtag` を葉にする（5.23）。`hashtag` は、投稿（note）と、連合のユーザー（federation）が使う、正規化とランキングの型を持つ。note と federation の最初の段階より先に行う |
+| invite | 5 | #768 #770 #771 #772 #773 #775 #776 | 基準時刻。壊れたポリシーのとき、root でない管理者が 500 になる（#772 認可の窓口） | — |
 | moderation-logs | 3 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | F33 が `modules/audit` から分けた、監査の一覧 |
-| note-draft | 8 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | 予約の解除と再登録の順を保つ |
-| note-personal-state | 5 | #768 #770 #772 #773 #775 #776 #777 | 基準時刻。`notes/favorites/create` の判定の順が、本家と同じになる（#772）。保存されたポリシーが壊れている場合の、エラーの違い（#772） | お気に入りの実績（`composition/favorite-achievements.ts`）を含む。実績の手順は、後処理の UseCase として `modules/note-personal-state` へ、DB 操作は `platform/database` へ移す（5.5）。実績の通知が、note の投稿の後の処理と連鎖するなら、note の「投稿の後の処理」の段階と同じ PR にする |
+| note-draft | 8 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻。本番以外でも、係数のためにロールの材料を読む（#772 レート制限） | 予約の解除と再登録の順を保つ |
+| note-personal-state | 5 | #768 #770 #772 #773 #775 #776 #777 | 基準時刻。`notes/favorites/create` の判定の順が、本家と同じになる（#772）。保存されたポリシーが壊れている場合の、エラーの違い（#772）。資格の無い呼び出しの制限（#772 レート制限） | お気に入りの実績（`composition/favorite-achievements.ts`）を含む。実績の手順は、後処理の UseCase として `modules/note-personal-state` へ、DB 操作は `platform/database` へ移す（5.5）。実績の通知が、note の投稿の後の処理と連鎖するなら、note の「投稿の後の処理」の段階と同じ PR にする |
 | note-state-read | 3 | #768 #770 #772 #773 #776 #777 | 認証失敗 | — |
 | note-translate | 4 | #768 #770 #772 #773 #775 #776 | 基準時刻 | — |
 | pinned-users | 2 | #768 #770 #771 #773 #775 #776 | 基準時刻 | — |
@@ -389,13 +394,13 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | retention | 5 | #768 #770 #771 #773 #775 #776 #777 | なし | 集計のジョブを含む |
 | search | 9 | #768 #770 #771 #772 #773 #775 #776 | 基準時刻 | ユーザーの検索と、ノートの検索の、拒否の条件の違いを保つ。`platform/search-index.ts` は、この PR が扱う。追跡へ移すのは、設定の更新だけ。索引への追加と削除を、呼び出し元が待つ形は残す |
 | stats | 2 | #770 #771 #773 #775 #776 | なし | — |
-| system-webhook | 6 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | ジョブの組み立てを、`composition/queue-workers.ts` から `<ジョブ名>-job.ts` へ分ける。配送のジョブの手順（送信、状態の記録、再試行するかの判断）を、`platform/job-queue/system-webhook.ts` から `modules/system-webhook` へ移す（6.15。守ることは、第6章の作業表の「直すときに守ること」）。送る本文とヘッダの全部（`User-Agent` と `Content-Type` を含む）を、1つの純粋な関数で作る（5.15） |
+| system-webhook | 6 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻 | ジョブの組み立てを、`composition/queue-workers.ts` から `composition/system-webhook-deliver-job.ts` へ分ける。配送のジョブの手順（送信、状態の記録、再試行するかの判断）を、`platform/job-queue/system-webhook.ts` から `modules/system-webhook` へ移す（6.15。守ることは、第6章の作業表の「直すときに守ること」）。送る本文とヘッダの全部（`User-Agent` と `Content-Type` を含む）を、1つの純粋な関数で作る（5.15） |
 | test-controls | 2 | #770 #771 #773 #775 #776 | なし | `metaUpdated` は、F59 が作る関数で出す（6.11）。設定の読み直し、発行の完了を待つ、失敗を記録する、1秒待つ、の順を変えない |
 | user-list | 5 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | — |
 | user-memo | 4 | #768 #770 #772 #773 #775 #776 #777 | 認証失敗 | — |
 | user-pins | 4 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。ピン留めの上限の判定で、時計を読む位置（#775） | ピン留めの上限は、UseCase が、上限を読む直前に時計を読んで、値で渡す形に替える（5.12） |
 | user-relation | 3 | #770 #772 #773 #776 | 認証失敗 | — |
-| user-webhook | 6 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | ジョブの組み立てを、`composition/queue-workers.ts` から `<ジョブ名>-job.ts` へ分ける。配送のジョブの手順（送信、状態の記録、再試行するかの判断）を、`platform/job-queue/user-webhook.ts` から `modules/user-webhook` へ移す（6.15。守ることは、第6章の作業表の「直すときに守ること」）。送る本文とヘッダの全部（`User-Agent` と `Content-Type` を含む）を、1つの純粋な関数で作る（5.15）。webhook の数の上限は、UseCase が、上限を読む直前に時計を読んで、値で渡す形に替える（5.12。時計を読む位置が変わる。#775） |
+| user-webhook | 6 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | ジョブの組み立てを、`composition/queue-workers.ts` から `composition/user-webhook-deliver-job.ts` へ分ける。配送のジョブの手順（送信、状態の記録、再試行するかの判断）を、`platform/job-queue/user-webhook.ts` から `modules/user-webhook` へ移す（6.15。守ることは、第6章の作業表の「直すときに守ること」）。送る本文とヘッダの全部（`User-Agent` と `Content-Type` を含む）を、1つの純粋な関数で作る（5.15）。webhook の数の上限は、UseCase が、上限を読む直前に時計を読んで、値で渡す形に替える（5.12。時計を読む位置が変わる。#775） |
 | nodeinfo、user-feeds、public-documents、server-stats、web、url-preview | 3、3、2、1、1、1 | #768 #773 #776 #777 | なし | 小さいので、まとめて1本か2本の PR にしてよい。nodeinfo は、`http/nodeinfo-api.ts` が組み立てている `links` と `version` を、`modules` が完成形で返す形にする（4.11。キャッシュの持ち方は変えない） |
 
 **続けて行う機能**
@@ -409,7 +414,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | channel | 10 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。終了のとき、チャンネルの関係のキャッシュの更新が止まる時点が早まる（#776・#794） | channel-mute の後。`platform/channel-relation-cache.ts` を含む（ミュートとフォローの両方のキャッシュが使う） |
 | reversi | 12 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗。対局のキャッシュに、対局者の行を入れない（#777） | 2段階に分ける |
 | stream | 12 | #768 #771 #772 #773 #776 #777 | なし | reversi の後。`platform/database/streaming.ts` が自分で作っている認証器を、共有の部品に替える。届いたイベントの包みを `platform` で解き、`modules/stream` が、発行先の名前の文字列ではなく、流れの種類と ID で受け取る形にする（5.15。対象と守ることは、第5章の作業表 5.15） |
-| drive | 17 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻。保存されたポリシーが壊れている場合の、エラーの違い（#772） | 2段階に分ける。添付されたノートの一覧（`modules/drive/attached-notes.ts`）は、段階2で note へ移す |
+| drive | 17 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻。保存されたポリシーが壊れている場合の、エラーの違い（#772）。段階1で、資格の無い呼び出しの制限（#772 レート制限） | 2段階に分ける。添付されたノートの一覧（`modules/drive/attached-notes.ts`）は、段階2で note へ移す |
 
 **最後に行う機能**
 
@@ -417,13 +422,13 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 | 機能 | ファイル | 課題 | 挙動の変更 | 注意 |
 | --- | --- | --- | --- | --- |
-| note | 71 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻、認証失敗。共通ルータへ移すパスの、想定外の例外の扱い（#770）。削除と投票の Activity を作る処理の失敗の扱い（#776） | 7段階に分ける。hashtag、antenna、drive と、federation の段階2の後 |
-| chart | 6 | #768 #770 #771 #773 #775 #776 | 共通ルータへ移す5パスの、想定外の例外の扱い（#770） | note の「投稿の後の処理」の段階の後 |
-| notification | 4 | #768 #773 #776 #777 | なし | 投票の終了の通知。note の「投票」の段階の後 |
+| note | 71 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻、認証失敗。共通ルータへ移すパスの、想定外の例外の扱い（#770）。削除と投票の Activity を作る処理の失敗の扱い（#776）。段階3で、資格の無い呼び出しの制限（#772 レート制限）と、`notes/create` の不正な入力の応答の項目の並び（#776） | 7段階に分ける。hashtag、antenna、drive と、federation の段階2の後 |
+| chart | 6 | #768 #770 #771 #773 #775 #776 | 共通ルータへ移す5パスの、想定外の例外の扱い（#770） | note の「投稿の後の処理」の段階の後。ジョブの組み立てのファイルを、`chart-clean` に改名し、`chart-resync` を `queue-workers.ts` から分ける（3.1） |
+| notification | 4 | #768 #773 #776 #777 | なし | 投票の終了の通知。note の「投票」の段階の後。ジョブの組み立てのファイルを、`notification-poll-ended` に改名する（3.1） |
 | federation | 48 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻。整形に失敗する行があるときの読み取り（段階3・段階4） | 6段階に分ける。hashtag の後。段階3より後は、note の段階1の後 |
 | user-detail | 3 | #768 #771 #772 #773 #775 #776 #777 | 移行先が未登録のときの `movedTo` | role と、federation の段階1の後（登録の後に始まる、連合先の登録、件数の増加、メタデータの取得、タグの更新が、先に追跡へ移っている必要がある。連鎖の決まりは、第3章の作業表）。ファイルの数は、詳細表示の分だけ。ほかに、詳細表示を使う6つの UseCase（`modules/admin-users/public.ts`・`search/users.ts`・`pinned-users/public.ts`・`user-mute/list.ts`・`abuse-reports/public.ts`・`audit/read.ts`）と、その結線、テストの偽物を直す。詳細表示は、`modules/user-detail` の共通の手続きにし（5.1）、6つの UseCase が、材料を読むポートと、登録を始めるポートを渡す。Person を取得して登録する手順（`composition/user-detail.ts` の `resolvePerson`）を、`modules/federation` の後処理の UseCase にする（5.5）。後処理は、保存済みかをもう一度確かめ、取得、トランザクションでの登録、登録の後の手順を行う。値は返さない。`platform/database/user-detail.ts` は、保存済みのユーザーだけを読み、見つからない移行先の URI（自分のサーバーのものを除く）を、材料と一緒に返す。照会そのものの失敗は、今と同じく `null` にし、登録は始めない。表示の手続きは、材料を読み切った後、整形の前に、その URI を、待たずに始めるポートに渡す（5.16）。始める単位は、今と同じく、ユーザーごと。同じ移行先をまとめることも、同時に始める数の上限も、足さない。`test/integration/user-detail.test.ts` は、相手のサーバーの応答を止めていても最初の表示が `null` で終わることと、追跡の完了を待った後の表示に ID が入ることを確かめる。404 と、登録の失敗の確認も、追跡の完了を待ってから、保存結果、登録の後の手順、ログを見る。ピン留めの Page は、`platform/database/user-detail.ts` が、F60 の読み取りの関数で材料を読み、`renderPage` で整形する形にし、`composition/user-detail.ts` が `pages.pack` をつなぐ経路をやめる（5.16、6.5。Page が見つからないときの失敗は、変えない） |
 | page | 10 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗 | user-detail の後。`modules/page/read.ts` の `pack` と `packMany` を、書き込みの無い、共通の手続きに直す（5.16。ポートは、読み取り・一覧・書き込みの UseCase が渡す）。一覧は、全件の材料を読み切ってから、整形する。戻り値の中身は変えない。いいねの数の更新を、追跡へ移し、`pages` の待ち合わせの登録を消す |
-| maintenance | 7 | #768 #771 #773 #776 | なし | 保守のジョブ。期限の切れたミュートを消すジョブは、channel-mute の PR で扱う。配送のジョブ（`composition/deliver-job.ts`）は、federation の段階2で扱う |
+| maintenance | 7 | #768 #771 #773 #776 | なし | 保守のジョブ。ジョブの組み立てのファイルを、`maintenance-clean-remote-notes`・`maintenance-daily-cleanup` に改名する（3.1）。期限の切れたミュートを消すジョブは、channel-mute の PR で扱う。配送のジョブ（`composition/deliver-job.ts`）は、federation の段階2で扱う |
 
 **段階に分ける機能**
 
@@ -440,13 +445,13 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | reversi | 2 | 追跡、3秒後に対局を始めるタイマー、対局のキャッシュの形、残りの操作 | キャッシュを書く箇所が、その書き込みの待ち合わせも持っているので、追跡とキャッシュの形を、同じ PR で変える。キャッシュに対局者の行がある古い値を読んだときに、ID から読み直すことを確かめる。まだ発火していないタイマーは、今と同じく、WebSocket の停止のときに、個別に取り消す（取り消す時点を変えてよいのは、clip だけ）。停止の後のコマンドは、受け付けない。段階1を切り出せないなら、1本にまとめる |
 | note | 1 | 投稿の後の手順の5ファイル（`composition` の `posting-antennas.ts`・`posting-featured.ts`・`posting-hashtags.ts`・`posting-timelines.ts`・`posting-role-timelines.ts`）を `modules/note` へ移す。`platform/note-post-save.ts` の、後の処理をまとめて始め、失敗を集める手順（`createNotePostSaveWork`）も、後処理の UseCase として `modules/note` へ移す（5.1、5.5）。`posting-search.ts` と、`posting-notifications.ts` の読み取りを、`platform/database` へ移す。同じファイルの、通知を保存した後の手順（`afterNotificationSaved`。発行してよいかの判断、材料の読み取り、整形、発行）は、後処理の UseCase として `modules/note` に置き、投稿の後の処理と、投票終了のジョブ（`composition/poll-ended-job.ts`）が、ポートで呼んで完了を待つ（5.5）。連合先の投稿数（`platform/note-instance-counts.ts`）と、チャンネルの集計（`platform/database/note-post-save-counts.ts`）は、設定を見る、連合先を登録する、初投稿だけ数える、の判断と手順を `modules` の後処理の UseCase へ移し、個々の読み書きと、まとめ書きのタイマーを `platform` に残す（5.1、6.13）。投稿と削除の後の処理の起動を、追跡へ移す | 追跡へ移すのは、投稿と削除の後の処理を起動する単位。その中で順に待っている処理（通知の保存と発行、索引への追加）と、失敗のまとめ方（`DiagnosticError` の code と、失敗した処理の名前の一覧を含む）、処理を始める順は、変えない。テストが多い（投稿が23本、削除が14本）。15ファイルを超えるなら、投稿と削除で分ける。`posting-note-charts.ts` は chart、`posting-websocket.ts` は stream の PR が扱う |
 | note | 2 | 保存したノートと、関連する行の、業務の型 | — |
-| note | 3 | 投稿、削除、Renote の解除（共通ルータへ移す、入力、認可、時刻、監査） | 入力の専用の検証を共通の形へ替えるのは、正常と異常の結果が一致したときだけ。`http/api-endpoint.ts` に、想定外の失敗のログへ、定義ごとの項目（保存済みのノートの ID）を足す口を足す。削除の Activity（`renderDeletedNoteActivity`）は、`composition/note-routes.ts` のポートをやめ、`modules/federation/note-deletion.ts` の後処理の中で作る（5.15）。UseCase は、消すノートと、判定に使った時刻を、値で渡す。元の投稿の読み取り（`readRenote`）は、UseCase に残す（読み取りに失敗したら、今と同じく、削除を止める。見つからなければ、今と同じく、`Delete` を作る）。配送は、今と同じく、ノートを消す前に始める。`published` の時刻は、渡された値のまま。Activity を作れなくても、ノートを消す。`test/unit/note/delete-note.test.ts` の、Activity を作れないときに削除へ進まないことの確認は、配送の失敗がログに出て、ノートが消えることの確認に替える（公開範囲が「指定」の、本文の無いリノートで確かめる） |
+| note | 3 | 投稿、削除、Renote の解除（共通ルータへ移す、入力、認可、時刻、監査） | 入力の専用の検証を、共通の `compileInput` に替える（5.11）。`http/api-endpoint.ts` に、想定外の失敗のログへ、定義ごとの項目（保存済みのノートの ID）を足す口を足す。削除の Activity（`renderDeletedNoteActivity`）は、`composition/note-routes.ts` のポートをやめ、`modules/federation/note-deletion.ts` の後処理の中で作る（5.15）。UseCase は、消すノートと、判定に使った時刻を、値で渡す。元の投稿の読み取り（`readRenote`）は、UseCase に残す（読み取りに失敗したら、今と同じく、削除を止める。見つからなければ、今と同じく、`Delete` を作る）。配送は、今と同じく、ノートを消す前に始める。`published` の時刻は、渡された値のまま。Activity を作れなくても、ノートを消す。`test/unit/note/delete-note.test.ts` の、Activity を作れないときに削除へ進まないことの確認は、配送の失敗がログに出て、ノートが消えることの確認に替える（公開範囲が「指定」の、本文の無いリノートで確かめる） |
 | note | 4 | 投票 | `pollVoted` の名前を、`platform/posting-stream.ts` から、投票の UseCase へ移し、今ある本体（`{ choice, userId }`）と一緒に渡す（5.15）。投票の更新の Activity（`modules/federation/poll-delivery.ts`）の組み立ても、純粋な関数に分ける。時計を読む3か所の位置と順は変えない。投票の後の3つの処理を、追跡を通す形につなぎ直す（5.5）。リモートへの投票の配送（時計を読む、`renderVote`、ジョブの投入）は、`platform/poll-vote-effects.ts` から、`modules/federation` の後処理の UseCase へ移す（5.15）。宛先の読み取り（`readOwner`）は、投票の UseCase に残す |
 | note | 5 | ノートの読み取り（1件、一覧、関連、注目、作者の表示） | — |
 | note | 6 | タイムライン（公開、チャンネル、リスト、ロール） | — |
 | note | 7 | 残った組み立てを `note-http.ts` にまとめ、`note-routes.ts` を無くす。HTTP アプリ全体の再公開をやめる | 経路の登録は、段階3〜6が、それぞれ共通ルータの一覧へ移している。再公開を使う30本のテストの import 先を替える |
 | federation | 1 | Actor の登録、ユーザーのタグ、リモートの絵文字（`modules/federation` へ移し、追跡へ移す） | 連鎖がある（登録 → 件数の増加、メタデータの取得）。連鎖する部品は、同じ PR で移す |
-| federation | 2 | 鍵、台帳、絵文字のキャッシュの DB 操作、配送のジョブ | note の段階1より先に行う（投稿の後の処理が、台帳と鍵を使う） |
+| federation | 2 | 鍵、台帳、絵文字のキャッシュの DB 操作、配送のジョブ（組み立てのファイルを `federation-deliver` に改名する。3.1）。連合先の台帳とメタデータの取得を、1つだけ作って資源の組に載せ、配送のジョブはそれを受け取る（今は worker に2つずつできる。第3章の作業表 3.9） | note の段階1より先に行う（投稿の後の処理が、台帳と鍵を使う） |
 | federation | 3 | 公開する Activity と Note の準備、AP のエラー。準備の手順（`composition/published-note.ts`・`published-activity.ts`）は、`modules/federation` の共通の手続きにし、埋め込む返信の分を含めて、材料を読み切ってから整形する（5.16。2026-12-22 決定）。読み取りどうしの順は変えない。応答とログは変わらず、整形に失敗する行があるときに、残りの材料も読むようになる。`test/unit/federation/local-featured.test.ts` は、応答の比較と、本家の実行記録を残し、整形をまたぐ順の比較だけを、読み取りがすべて整形より先に済むことの確認に替える。例外を比べているもののうち、読み取りの失敗が先になるもの（`mfm-ruby`、`invalid-tag-before-media` など）は、期待値を替え、理由を PR に書く。`http/activitypub-notes-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない）。リレーへの配送（`modules/federation/relay-delivery.ts`）は、後処理の UseCase として、呼び方と待ち方を残す（5.5）。署名のポート（`attachLdSignature`）は、`signature` に入れる値だけを返し、Activity に入れるのは `modules/federation` にする（5.15。`platform/jsonld-signature.ts` を含む。送る内容は変えない） | note の段階1の後。`ActivityFetchError` の ID が、応答に出ているかを確かめる |
 | federation | 4 | AP の読み取り（featured、Outbox、絵文字、フォローの一覧、WebFinger）。featured と Outbox の一覧は、全件の材料を読み切ってから、1件目を整形する（5.16）。今の比較テストは、一覧の準備をテストの中で組み立てているので、実際の一覧の手順で、最後の1件の読み取りが終わるまで、1件目も整形されないことを確かめるテストを足す。Outbox の、読み取りの順、候補の選び方、並びの比較は残す。`http/activitypub-outbox-api.ts` と `http/activitypub-emoji-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない） | — |
 | federation | 5 | ローカルの Actor と、リモートのユーザーの取得。`http/activitypub-actor-api.ts` が、公開鍵の応答に足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない） | — |
@@ -475,12 +480,12 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | Z02 | migration の確認の後の初期化（meta の先読み、お知らせ保管の予約の復元）を、`composition` の1つの関数にまとめ、`processes/lifecycle.ts` から呼ぶ（3.27） | #768 | なし |
 | Z03 | 登録が空になった、HTTP の待ち合わせの仕組み（`composition/http-app-work.ts`、`http-app.ts` の登録の口、`processes/http.ts` の呼び出し、`test/unit/composition/http-app-work.test.ts`）を消す。`drainHttpAppWork` を呼ぶテストが残っていれば、呼び出しを消す | #771 #775 #776 | なし |
 | Z04 | Inversify をやめる。文書を直す（第3章の作業表の 3.8 の行） | #769 | なし |
-| Z05 | 共通ルータを呼ぶ場所の検査を足す（`codeShape.router`） | #770 | なし |
+| Z05 | 共通ルータを呼ぶ場所の検査を足す（`codeShape.router`）。使われなくなった `limitGuest` の項目と、`authorizeFacts`（F44）を消す。共通ルータの、消費の部品の引数を必須にする（F45） | #770 #772 | なし |
 | Z06 | エラーの ID の直書きと、`'RATE_LIMIT_EXCEEDED'` の直書きの検査を足す（`codeShape.errorIds`・`codeShape.rateLimit`） | #771 #775 | なし |
 | Z07 | `composition` と `http` の、ファイルの名前の検査を足す | #768 #771 | なし |
 | Z08 | 例外の一覧が空であることを確かめ、一覧と、それを読み込む処理を消す | #773 #774 #776 #777 #778 | なし |
 | Z09 | ロールの材料の読み方を切り替える（#789）。通常の経路は、キャッシュを通して読む形へ。DB から読むと決めた3種の場面（3.23）は、プライマリから読む形へ（6.6）。1つの操作の中に読み取りが複数あるときは、読み取りの箇所ごとに決める。機能のまとまりごとに、数本に分ける | #789 | 「挙動を変えると決めた箇所」の #789 の行 |
-| Z10 | 「終わりの条件」を照らす。14の課題の完了条件、章の作業表に残った行、[検査に足す決まりと、消す例外](checks.md) の済みの印、章に出てくる仕組みの実名。検査に載らない条件（認可の `false` の固定が無いこと、5.5 と 6.13 が認めたものを除き、実行中の処理を覚える `Set` が無いこと（残したものは、認めた根拠と、完了を待つ箇所を確かめる）、#771 の全体の条件など）は、ここで数え直して確かめる。済んだら、規約の README の冒頭の注と、`worktable/` を消す。規約のゲートも終える。`.codex/agents/layer_rules_reviewer.toml` と、`packages/backend-next/AGENTS.md` のゲートへの案内を消し、規約 9.8 の表の項目を、`docs/review/` に写す | — | なし |
+| Z10 | 「終わりの条件」を照らす。14の課題の完了条件、章の作業表に残った行、[検査に足す決まりと、消す例外](checks.md) の済みの印、章に出てくる仕組みの実名。検査に載らない条件（`isModerator: false` などの固定が、`modules/role` の関数の外に無いこと、5.5 と 6.13 が認めたものを除き、実行中の処理を覚える `Set` が無いこと（残したものは、認めた根拠と、完了を待つ箇所を確かめる）、#771 の全体の条件など）は、ここで数え直して確かめる。済んだら、規約の README の冒頭の注と、`worktable/` を消す。規約のゲートも終える。`.codex/agents/layer_rules_reviewer.toml` と、`packages/backend-next/AGENTS.md` のゲートへの案内を消し、規約 9.8 の表の項目を、`docs/review/` に写す | — | なし |
 
 - [後で判断すること](deferred.md) の項目は、この一覧に載せない。判断の時期は、それぞれの項目に書いてある。Z10 の前に、すべての項目が消えていること。
 - 検査を足す時期は、章の作業表の「検査の時期」と [検査に足す決まりと、消す例外](checks.md) のとおり。Z05、Z06、Z07 のうち `composition/*-http.ts` と `http/*-api.ts` の名前の検査は、Z01〜Z04 を待たない。機能の PR がすべて済んだら、すぐに足す。Z07 のうち、`composition` の HTTP 以外のファイルの名前の検査は、#768 が終わる Z01・Z02 の後に足す。
@@ -490,7 +495,16 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 PR の一覧を作る中で見つかった、まだ決まっていないことと、[規約のゲート](review-gate.md) が「規約に無い判断」として返したことを、ここに書く。その PR に着手する（止まった PR は、再開する）前に、方針を決めて、規約か作業表に書き、行を消す。
 
-今は、決めることは残っていない（2026-12-22。試し読みと再レビューで見つかったものは、すべて決めて、規約と、この作業表の該当する行に書いた）。新しく見つかったら、下の表に書く。
+2026-12-22 に、「あるべき姿に寄せる」を基本の方針と決めた。それより前に決めたことを、この方針で見直している。次の表は、見直しで見つかり、まだ決めていないもの。上から順に、1つずつ決める。決めるまで、関わる PR に着手しない。
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
+| Redis の購読が切れている間、メモリのキャッシュが、DB から読むか、失敗させるか（3.23、6.10） | F43、F46、F52、キャッシュを持つ機能 | 今は3通り。ロールの材料は失敗させる。webhook の2つは DB から読む。サーバーの設定、アバターの飾り、チャンネルの関係、アンテナは、古い値を返しうる |
+| ロールの材料、サーバーの設定、絵文字を、どこまでキャッシュから読むか（3.23、C-1、C-7） | F36、F43、F46、Z09 | 3.23 は、DB から読む場面を3種と決めている。キャッシュを通す経路でも、ユーザーの行と基本ポリシーは毎回 DB から読む |
+| 整形を呼ぶのを `modules` だけにするか。ノートを読む上限を揃えるか（3.17、5.15、6.5、C-5） | F36、F60、note、user-detail、整形済みの値を返すポートを持つ機能 | 今の決まりは、`platform` が整形の関数を呼ぶことを認めている。上限の扱いは4通り |
+| トランザクションの中で待つ監査の5種を、待たずに書く形に揃えるか（5.14） | F40、role、page | 本家は待たない。今の形は、2026-10-16 に、本家との違いとして承認した |
+| 並べて始めた処理の一部が失敗したときの待ち方と、worker の処理器だけの待ち合わせ（5.5、6.12〜6.14、C-9） | F28、F29、F39、並べて処理を始める機能 | 全件の完了を待ってから失敗を返す関数（`platform/settle-all.ts`）は、既にある |
+| キュー管理の接続を資源にするか。定期ジョブの登録の位置（3.3、3.6、3.25、3.26、C-3） | F29、F49、F50、queue | — |
+| ジョブの処理の形（入力の渡し方、検証、進捗、時計、待ち合わせの返し方）と、期限の切れたミュートを消すジョブの置き場（5.3、6.15、3.1） | F39、ジョブを持つ機能 | ジョブの組み立ての名前は、モジュール名で始めると決めた（3.1）。`expired-mutings` の行き先だけが決まっていない |
+| 2段のキャッシュの共通の部品（C-6）と、タイムラインの名前の作り方（6.11） | F58、キャッシュを持つ機能 | — |
+| 接続のメソッドの検査の方法（3.19）、環境変数を読む場所、診断用のエラーの使い分け（5.13）、GET の型変換の置き場（4.4）、動かさない9ファイルの範囲（10.1）と 8.3 の対象、`composition`・`platform/database` のディレクトリの分け方、認可のテストで使う偽物（H-5）、検査を入れる時期 | F07、F10、F27、F42、F55 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |
