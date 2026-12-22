@@ -31,7 +31,7 @@
 | 5.11 | `modules/access` の、入力のスキーマの断片 | 検証器（Ajv）の生成が3つある。ID の形式の手書きが118回、空の入力が21か所、ID を1つだけ受ける入力が約36か所 | 断片と、検証器の生成を1つにするのは #776（Ajv の生成だけでなく、形式の登録も1つにする）。検証を UseCase へ移すのは #775。ページングの断片も `modules/access` に置く（F35）。`notes/create` の専用の検証器も寄せる（第4章の作業表 4.4） |
 | 5.12 | 共通ルータが渡す基準時刻 | 時刻の渡し方が8通りある。複数の形が並ぶ `modules` のファイルが40。`modules` で `Date.now()` を呼ぶ箇所が1件（`user-list/public.ts`） | #775（`src` 約50ファイル、テスト約7ファイル。時計の名前の統一が約100か所。`now()`・`currentTime()` などを `clock` に揃える。ジョブと後処理の時計のポートも含める。2026-12-22 決定）。`now: number` で受け取る既存の78ファイルは、受け取り方を変えない。`Date.now()` の1件は、#778 が検査を入れる前に直す。トランザクションの中で、DB から読んだ材料で、ロールやポリシーを判定している箇所（develop `3aeba0cad0`）: 行のロックの後に判定するのは3つ（Page の削除は `modules/page/write.ts` が時計のポートを読む。ピン留めの上限は `platform/database/user-pins.ts` が、ユーザー webhook の上限は `platform/database/user-webhook-management.ts` と `composition/user-webhook-http.ts` が、材料を読んだ後に時計を読む）。ロックの前に判定するのは、role の4操作（作成・削除・更新・割り当ての解除。`evaluation.atMs` が、材料を読んだ後に、時計を読んで固定する）。この7つは、#775 が、引数の `now` に替えない（5.12）。Page の削除を除く6か所は、UseCase が、判定を呼ぶ直前に時計を読んで、値で渡す形に替える（role は段階1、ピン留めは user-pins、ユーザー webhook は user-webhook の PR。アダプタの中の `currentTime()` と、`evaluation.atMs` を無くす） |
 | 5.13 | — | エラークラス68個のうち、31個が code・ID・文言を持つ。理由のコードを持つクラスのプロパティの名前は、`code` が多い（コンストラクタの引数が `code` のクラスは、`3aeba0cad0` で29個。共通の認可エラーは `reason`）。`modules` にあるエラーの ID は170個・42ファイル。種別を code の文字列から決める処理が15ファイル。`DiagnosticError` は `platform` にある | #775。理由のコードを持つクラスは、プロパティの名前を `reason` に揃える。理由の文字列は、今の文字列のままでよい（応答の code と同じでも構わない。5.13）。`http` の表は、応答の code を自分で書く（4.5）。code・ID・文言を持つ31クラスを参照するのは、`modules` 43ファイル、`http` 13、`composition` 23、テスト6。レート制限は、17ファイル・18か所（`composition` に14か所、`http` に4か所）に書かれた ID と文言、機能ごとの表の行、`composition` の自前のクラス5個を消す（`src` 約28ファイル、テスト約3ファイル）。認証結果の受け渡しの書き換えは、`src` 約12ファイル。`DiagnosticError` を `application` へ移すのは、#778 の最初の作業（エラーコードの文字列とログの形は変えない） |
-| 5.14 | 監査の、1つの形のポート | 監査のポートの形が8種類あり、宣言は21ファイルにある。待たずに書く35種を起動する場所が3通り（`composition` 28種、モジュールの中6種、後の処理の経路1種）。記録の時刻を決める位置も3通り | #775 |
+| 5.14 | 監査の、1つの形のポート | 監査のポートの形が8種類あり、宣言は21ファイルにある。待たずに書く35種を起動する場所が3通り（`composition` 28種、モジュールの中6種、後の処理の経路1種）。残りの5種（Role の作成・更新・削除・割り当ての解除、ページの削除）は、保存と同じトランザクションの中で待つ。記録の時刻を決める位置も3通り | #775。5種は、role の段階1と page の PR が、待たない形に替える（2026-12-22 決定） |
 
 ### 整形とページング
 
@@ -53,7 +53,7 @@
 | 5.23 | ノートの言葉を置く葉のモジュール。`hashtag` から分けた `hashtag-catalog` | 本文のないリノートの判定が、4か所に写されている。`audit` は `audit/read.ts` があるので、葉になっていない | ノートの言葉は #776。業務の値を受け取る4か所の判定（`federation/note-activity.ts`・`note/create-note.ts`・`note/public-timelines.ts`・`platform/database/note-notifications.ts`）を、葉の関数1つにする。判定を自分では書かずに、既存の `isPureRenote` を import している側（`note-draft/validate.ts`・`note/delete-note.ts`・`federation/note-deletion.ts`・`composition/published-activity.ts`）の import も、葉のモジュールへつなぎ替える。これとは別に、応答の形を受け取る `stream/policy.ts` の判定を、同じ葉の別の関数にする。検索用の文字の正規化5か所は、`hashtag` の `normalizeHashtag` に寄せる。`hashtag` は、言葉（`public.ts` の正規化と、`composition` から移す型）だけの葉にし、一覧の操作（`catalog.ts`）を `hashtag-catalog` へ分ける（hashtag の PR。2026-12-22 決定。`test/unit/hashtag-catalog.test.ts` も、合わせて置き場か import を直す）。`audit/read.ts` を新しいモジュールへ移すのは #774（書き換える import は、`src` の2か所とテスト1ファイル）。`pagination` は #773。引用や返信の判定が要るようになったら、ノートの言葉の葉へ足す。見ている人によって結果が変わる判定（タイムラインの `isReply` など）は、`note` に残す |
 | 5.24 | — | 違反は0件 | —（検査は #778。例外なしで入る） |
 
-基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14 の例外（トランザクションの中で待つ監査）、5.15（整形が `http` にある）で、ほかの機能と形が違う。5.9 と 5.15 は直す。5.14 は、承認済みの違いとして残す。
+基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14（監査を、トランザクションの中で待つ）、5.15（整形が `http` にある）で、ほかの機能と形が違う。どれも直す。
 
 ## 直すときに守ること
 
@@ -64,6 +64,13 @@
 - 認可の窓口を呼ぶ `access.authorize` の `await` を忘れない。戻り値を使わない操作では、型エラーにならない（5.6 の検査）。
 - UseCase の形の書き換え（#775）は、エラー・時刻・認証結果の書き換えとファイルが重なる。同じ機能の書き換えは、まとめて行う。
 - 待たずに書く監査の、失敗のログの名前と、書き始める時点（同期か、1マイクロタスク後か）は、今と同じものを機能ごとに指定する。`notes/delete` の監査は、作者の照会に失敗した場合は書かない、という境界を保つ（#775）。
+- トランザクションの中で待っている監査の5種（Role の4種とページの削除）を、待たない形に替えるとき（5.14）:
+  - 失敗のログの名前は、今は無い（500 になるだけ）。`role.audit-failed`（監査の種類とロールの ID）と、`page.audit-failed`（ページの ID）にする。書き始める時点は「すぐ」（6.12。本家と同じ）。
+  - 期待値が変わるテスト（監査の失敗で、変更も戻ることの確認）: `test/integration` の `role-crud.test.ts`・`role-audit.test.ts`・`role-acceptance.test.ts`・`role-unassign.test.ts`・`role-update.test.ts`・`page-write.test.ts`。`role-acceptance.test.ts` の、確定の直後に強制終了する確認は、保存と、期限での回復だけを残し、監査の確認を外す。`role-application.test.ts` の、通知の時点で監査が読めることと、監査の ID が更新と同じ時刻であることの確認も、外す。
+  - 監査の失敗を起こすテストは、失敗の仕掛け（制約、トリガー）を外す前に、追跡の完了を待つ。そのうえで、変更が残ること、成功の応答、監査が無いこと、失敗のログを確かめる。監査を書かないこと（期限切れの解除、件数の更新に失敗したページの削除）を確かめるテストも、追跡の完了を待ってから数える。
+  - 応答の直後に監査を読むテストは、追跡の完了を待つ形に替える（上のほかに、`role-http.test.ts`・`role-publish-timeout.test.ts`・`http-app.test.ts`）。unit は、Role の `update-role`・`role-update-transactions`・`crud-source`・`unassign-source`。
+  - 直す文書（どれも、置き換えた日付と理由を書く）: `packages/backend-next/README.md` の Role HTTP API の節、`docs/superpowers/specs` の `2026-10-16-role-policy-update-design.md`・`2026-10-17-role-compatibility-contract.md`・`2026-10-15-misskey-backend-redesign-design.md`・`2026-11-09-backend-next-application-foundation-design.md` の、監査を同時に確定させるという記述。UF-001（`ModerationLogService.md`）の「新実装での扱い」。
+  - 互換性の記録（`docs/superpowers/compatibility`）は、書き換えない（10.7）。UF-002（`PageService.md`）の扱いは、まだ決まっていない（全体の進め方の「着手の前に決めること」）。
 - `queue/admin.ts` の追跡は、キュー管理用の接続を閉じる前に、完了を待つ（#775）。`processes/http.ts` の停止は「受付を止める → 追跡を待つ → キュー管理用の接続を閉じる」の順にする（6.14。2026-12-20 決定）。「追跡を待つ」は、追跡を資源の組に組み込む PR（全体の進め方の F29）が足す。追跡へ移すときに、この順になっていることを確かめる。
 - 入力の断片に置き換えるとき、項目の並びと `limit` の既定値（10・30・5）を変えない（#776）。
 - 重複は、応答と挙動を変えない範囲でまとめる。写しの間の違いが本家に由来するものは、そのまま残す（#776）。

@@ -65,7 +65,7 @@
 - 設定の行を DB に直接書くテストは、書いた後に、キャッシュを取り直す（F46 が足す共通のヘルパを使う）。別のプロセスを使うテストは、プロセスの起動の前に書くか、`metaUpdated` を発行する（テスト環境では、5分ごとの取り直しが動かない）。準備を直す見込みがあるのは、多くて46ファイル（integration 36、processes 8、replication 2。`3aeba0cad0` で数えた）。読み方を切り替える機能の PR が、自分の機能の分を直す。
 - クエリの回数を数えるテストと、設定やロールの読み取りを失敗させるテストも、読み方を切り替える機能の PR が直す。確かめたもの: `test/integration/user-detail.test.ts`（`meta`・`role`・`role_assignment` の回数と引数。user-detail）、`test/integration/note-hashtags.test.ts`（設定の読み取りの失敗。note の段階1が、設定を読む関数を差し替える形にする）、`test/integration/flash-lists.test.ts`・`gallery-lists.test.ts`・`note-show.test.ts`（1件と複数件のクエリの数の比較。測る前にキャッシュを温める）。
 - 食い違っている文書は、その操作を切り替える機能の PR が直す。確かめたもの:
-  - `docs/backend-next/posting-contract.md` の、投稿の削除の説明（note の段階3）と、ハッシュタグの設定の読み方（note の段階1）。行番号で参照されているので、行を増やさない。
+  - `docs/backend-next/posting-contract.md` の、投稿の削除の説明（note の段階3）と、ハッシュタグの設定の読み方（note の段階1）。
   - `packages/backend-next/README.md` の「Role材料キャッシュ」の「インスタンス設定は操作内で取得する」、`docs/superpowers/specs/2026-10-16-role-policy-update-design.md` の「ユーザー属性・基本ポリシー」の行、`docs/superpowers/specs/2026-11-15-meta-cache-design.md` の適用範囲の文（role の段階1）。
   - 今のコードとも違うもの: `packages/backend-next/README.md` の WebFinger の段落、`docs/backend-next/federation-base-contract.md` と `docs/backend-next/ap-delivery-handoff.md` の、配送ジョブが設定を毎回 DB から読むという行（federation の段階2）。
 
