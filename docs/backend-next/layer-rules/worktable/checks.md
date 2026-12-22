@@ -58,4 +58,5 @@
 - [ ] #773: テストの例外5件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
 - [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
-- [ ] #777: Entity の値が業務コードへ渡る箇所（約138）、`platform` の直下の Entity・`typeorm` の import（5ファイル）、`RETURNING *` の行をキャストや展開で返す書き方（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。
+- [ ] #777: Entity の値が業務コードへ渡る箇所（約138）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
+- [ ] F66: `RETURNING *` の行をキャストや展開で返す書き方（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。

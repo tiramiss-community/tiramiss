@@ -9,12 +9,13 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 6.1 | — | `platform/database` の外で Entity か `typeorm` を import するのは、`composition` の27ファイルと、`platform` の直下の6ファイル（`connect-resources.ts`・`meta-cache.ts`・`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`） | `composition` は #771（一部は #768 と #772。`chat-rooms-http.ts` の `readMoved` の分は、第3章の作業表 3.19）。`connect-resources.ts` は #768。残りの5ファイルは #777。DB を操作している4ファイル（`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`）は、DB を読む・書く部分を `platform/database` へ分け、部品はその関数を受け取る形にする。`instance-ledger.ts`（INSERT と UPDATE）と `user-keypair.ts`（UPDATE）は、書き込みも移す。`admin-server-info.ts` はキャッシュではないが、同じく DB の部分を分ける。`meta-cache.ts` は、読む関数をすでに引数で受け取っているので、`MiMeta` の型への依存だけを無くす |
-| 6.2 | Entity の値の流れを調べるテスト | Entity の行が業務コードへ渡る箇所が約138（`platform/database` 115、`composition` 19、`connect-resources.ts` 4）。ポートの戻り値に行を含むファイルが53。`RETURNING *` の結果を使うのが7件・5ファイル（`raw` の値をキャストする形が6件。キャストを書かずに展開して返す形が1件で、`reversi-setup.ts:26`）。キャストする6件のうち、`chat-rooms.ts` と `role-update.ts` は、キャストした後に、列を業務の型へ写している | 写すのは #777。すでにある写しは保ち、行をそのまま返している箇所だけを直す。対象には、`platform` の直下でキャッシュが Entity を持つ箇所（`meta-cache`・`avatar-decoration-cache`・`system-webhook-cache` など）と、`composition` が中継している箇所も含む。`RETURNING *` の5ファイルは、`note-drafts.ts`・`user-webhook-management.ts`・`chat-rooms.ts`・`role-update.ts`（この4つがキャストの6件）と `reversi-setup.ts`。テストと、`RETURNING *` の行の検査は #778（7件を例外の一覧に登録する。展開の形は `.raw as` の検索では見つからないので、規則を書くときに含める） |
+| 6.2 | Entity の値の流れを調べるテスト | Entity の行が業務コードへ渡る箇所が約138（`platform/database` 115、`composition` 19、`connect-resources.ts` 4）。ポートの戻り値に行を含むファイルが53。`RETURNING *` の結果を使うのが7件・5ファイル（`raw` の値をキャストする形が6件。キャストを書かずに展開して返す形が1件で、`reversi-setup.ts:26`）。キャストする6件のうち、`chat-rooms.ts` と `role-update.ts` は、キャストした後に、列を業務の型へ写している | 写すのは #777（`RETURNING *` の5ファイルは F66）。すでにある写しは保ち、行をそのまま返している箇所だけを直す。対象には、`platform` の直下でキャッシュが Entity を持つ箇所（`meta-cache`・`avatar-decoration-cache`・`system-webhook-cache` など）と、`composition` が中継している箇所も含む。`RETURNING *` の5ファイルは、`note-drafts.ts`・`user-webhook-management.ts`・`chat-rooms.ts`・`role-update.ts`（この4つがキャストの6件）と `reversi-setup.ts`。テストと、`RETURNING *` の行の検査は #778（7件を例外の一覧に登録する。展開の形は `.raw as` の検索では見つからないので、規則を書くときに含める） |
 | 6.3 | 列をすべて写していることの型検査。足りない列を足した業務の型 | 行の全体を、監査ログ・内部イベント・Redis のキャッシュ・アンテナの stream へ出している。型に無い列がある（アンテナの条件式、告知の3列、公開絵文字の3列など）。リバーシの対局のキャッシュ（`reversi:game:cache:<id>`）には、対局者の行も入っている | #777。リバーシのキャッシュは、対局の列だけを入れる形に変える。キャッシュから読んだときは、対局者を ID から DB で読み直す（第5章の作業表「直すときに守ること」） |
 | 6.4 | 機能ごとの設定の型と、変換の関数（`toFederationPolicy` などは既にある） | 設定の行の全体が、ポートへ渡る箇所が12。毎回 DB を読む `readMeta` を33ファイルが、キャッシュを32ファイル（`composition` 29、`processes` 2、`platform` 1）が使う | 型と変換は #777（F46）。DB から読んでいる箇所を、キャッシュから読む形に替えるのは #789（各機能の PR。下の「直すときに守ること」） |
 | 6.5 | ユーザーの表示を作る、`modules/user-lite` の関数（F63）。材料を型で返す、共通の読み取り（F36） | 整形の関数を直接呼ぶのが9ファイル・10か所（`renderDriveFile` は `database/pages.ts`・`gallery.ts`・`gallery-lists.ts`・`note-files.ts`・`drive-file-update.ts`、`renderDriveFolder` は `drive-files.ts`、`renderNote` は `streaming.ts`、`renderPinnedNotes` は `user-detail.ts`、`renderVote` は `poll-vote-effects.ts`）。形を自分で組み立てるのは `database/note-authors.ts`（15ファイルが使う）。応答に入る URL を作る `publicFileUrl` の呼び出しが5ファイル（`channel-management.ts`・`channel-catalog.ts`・`channel-mute-list.ts`・`user-feeds.ts`・`note-activity.ts`）。リアクションの名前を整えるのが `streaming.ts`。`composition` が、`modules` の整形を呼ぶファイルが16（どれも `3aeba0cad0`） | #777 と #771。どれも、材料を返す形に替え、整形を `modules` で呼ぶ。直すのは、それぞれの機能の PR（`posting-notifications.ts` は note の段階1、`renderVote` は note の段階4）。`note-state-read.ts` の `mergeReactions` は、読む絵文字を決めるための計算なので、残してよい |
 | 6.6 | 呼び出し元の行を読み、`role()` を返す共通の関数。同じ型で渡せる、ロールの材料の2つの読み方。複数のユーザーの割り当てをまとめて読む口 | `readActor` の実装が `platform/database` に25ある。ロールまで読むものが7、ユーザーの行だけを読むものが18（返す項目の組が6通り）。ユーザーが見つからないとき、13実装が 500 になる（名前が `readActor` でない同じ役割の実装が、ほかに少なくとも2つある。第5章の作業表 5.9）。DB の経路とキャッシュの経路は、結果の形が違う。| 関数と、読み方の型は #772（F43）。25の実装を、この関数に替えるのは、機能の PR。材料のユーザーに「移行済みかどうか」を足し、DB の経路とキャッシュの経路の両方に反映するのも #772（第5章の作業表 5.9）。キャッシュへの切り替えは #789（各機能の PR）。#789 の作業は、下の「直すときに守ること」 |
 | 6.7 | — | トランザクションの中でロールの材料を読むのは、6か所（ロールの管理が3か所: 作成と削除 `database/role-crud.ts:20`、更新 `database/role-update.ts:41`、割り当ての解除 `database/role-unassign.ts:17`。ほかに、ピン留めの上限 `database/user-pins.ts:52`、ページの削除 `database/page-write.ts:92`、Webhook の上限 `composition/user-webhook-http.ts:31`） | #772 が、同じ関数をトランザクションの接続で作る形にする |
+| 6.18 | `RETURNING` の行を Entity の形に直す共通の関数（F66） | トランザクションの外で、書いた行を読み直すのは33か所（作成18、更新15。`3aeba0cad0`）。プライマリを指定しているのは、作成の4か所だけ。`RETURNING` を使うのは、`platform/database` に7件と、`platform/instance-ledger.ts` に1件。対象の箇所は、下の「書いた行を読み直す箇所」 | それぞれの機能の PR |
 | 6.8 | ページングの条件を付ける関数。ノートを読む土台の関数（置き場は `database/note-query-filters.ts`）。ユーザーの表示の材料と、ノートの材料を読む関数 | ページングの条件の手書きが23ファイル・25か所。5段の JOIN が7ファイル、見えるノートの条件が3ファイル、作者の絵文字の解決が12ファイルに書かれている。JOIN の結果を業務の値に直す写像が4ファイルにある | #776。ページングの関数は、列の名前と `PaginationPlan` と件数を受け取り、並び順・件数・`sinceId`／`untilId` の条件を付ける（本家の `makePaginationQuery` にあたる）。形が違う箇所（絵文字の管理の一覧の並べ替え、ページのおすすめの順など）は、今のまま残す。範囲は UseCase が決めて渡す（5.17）。カーソルの4項目は、アダプタへ渡さない（渡している箇所は、第5章の作業表 5.17）。`database/ad-admin.ts:27`・`flash-lists.ts:22`・`gallery-lists.ts:24` は、アダプタの中で `planPagination` を呼んでいるので、それぞれの機能の PR が、UseCase の側へ移す。写像は、既存の `prepareJoinedNotePage` に含める。`local-outbox.ts` は、ページングの条件を `PaginationPlan` を受け取る形に揃え、JOIN は残す。機能ごとの条件（ミュート、凍結したユーザーを含めるか、チャンネルの絞り込みなど）は、各ファイルに残す |
 
 ### 接続と解放、Redis
@@ -68,6 +69,27 @@
   - `packages/backend-next/README.md` の「Role材料キャッシュ」の「インスタンス設定は操作内で取得する」、`docs/superpowers/specs/2026-10-16-role-policy-update-design.md` の「ユーザー属性・基本ポリシー」の行、`docs/superpowers/specs/2026-11-15-meta-cache-design.md` の適用範囲の文（role の段階1）。
   - 今のコードとも違うもの: `packages/backend-next/README.md` の WebFinger の段落、`docs/backend-next/federation-base-contract.md` と `docs/backend-next/ap-delivery-handoff.md` の、配送ジョブが設定を毎回 DB から読むという行（federation の段階2）。
 
+## 書いた行を読み直す箇所
+
+6.18 の対象。`3aeba0cad0` のもの。パスだけのものは `platform/database` の中。それぞれの機能の PR が直す。
+
+| 直し方 | 作成 | 更新 |
+| --- | --- | --- |
+| 書き込みの結果を返す | `flash.ts`、`invites.ts`、`page-write.ts`、`channel-management.ts`（この4つは、今、プライマリを指定している）、`gallery.ts`、`clip-management.ts`、`user-lists.ts`、`antenna-management.ts`、`ad-admin.ts`、`avatar-decoration-admin.ts`、`abuse-reports.ts`、`note-drafts.ts`、`poll-vote.ts`、`remote-emojis.ts`、`composition/announcements-http.ts`、`modules/emoji/admin-mutations.ts`、`reversi-matchmaking.ts`（対局のキャッシュから対局者の行を外した後） | `modules` の `gallery/public.ts`（行が無いときは、下の注意）・`clip/public.ts`・`user-list/public.ts`・`antenna/public.ts`・`channel/public.ts`・`federation/remote-emojis.ts`、`ad-admin.ts`、`avatar-decoration-admin.ts`、`composition/announcements-http.ts`、`drive-file-update.ts`、`modules/emoji/admin-mutations.ts` の3か所 |
+| プライマリから読む | `platform/instance-ledger.ts`（すでに行があるとき） | `modules/note/create-note.ts` の2か所（リモートのユーザーを、URI で引き直す） |
+
+- 作成は、`createQueryBuilder().insert().values(…).returning('*')`、更新は、`repository.update(条件, 値, { returning: '*' })` を使う（`repository.insert` には、`returning` の指定が無い）。
+- 更新の結果が `null` のときは、今と同じく、想定外の失敗（500）にし、イベントも監査も出さない。gallery だけは、他人の投稿を指定した更新が、変えていない投稿を 200 で返す（本家と同じ。`test/integration/gallery.test.ts` が確かめている）ので、行が無いときに、ID だけで引き直す。
+- トランザクションの中で、保存した後に読み直す3か所（`role-crud.ts`、`system-webhooks.ts` の2か所）も、書き込みの結果を返す形にする。基本ポリシーの更新（`default-role-policies.ts`）は、role の段階3が、キャッシュの取り直しに替える（6.4）。
+- 上の表のほかに、書いた行を DB の条件や件数の中で読むもののうち、プライマリを指定していないのは、投票の後の配送（`platform/connect-resources.ts` の `readQuestionMaterials` のまわり。note の段階4）と、チャンネルの初投稿の判定（`note-post-save-counts.ts`。note の段階1）。
+- 自分ではなく、ほかの操作が先に行を書いていたときの引き直しは、リモートのユーザーの登録が重なったとき（`modules/note/create-note.ts` と `composition/user-detail.ts`。federation の段階1）と、設定の行を作るとき（`meta.ts`。F61 が、読み取りと一緒にプライマリにする）。33か所には数えていない。
+- 書いた後のキャッシュの作り直しのうち、プライマリを指定していないもの: チャンネルのミュートとフォロー（`channel-mute.ts`・`channel-follow.ts`）は F61、ユーザーのミュート（`user-mute.ts`）は user-mute、プッシュ通知の登録（`push-registration.ts`）は push-registration、ローカルの絵文字の一覧（`platform/actor-emoji-cache.ts`）は federation の段階2が直す。
+- 読み直さず、書き込みに渡した値から応答や監査を作っている3か所（`modules/chat/rooms.ts`、`modules/drive/folders.ts`、`admin-emoji-mutations.ts`）も、書き込みの結果を使う形に揃える。
+- 絵文字の一括の更新は、要求の ID の順と重複を保つ。`RETURNING` は、順を保証せず、重複した ID も1行しか返さないので、返った行を ID で引いて、並べ直す。無い ID があるときに失敗する位置は、変えない。
+- 空の更新を TypeORM が拒む失敗は、今のまま残す。
+- 読み直しの失敗か、読み先を確かめているテストは、書き方か期待値が変わる。確かめたもの（`test/integration`）: `flash.test.ts`、`gallery.test.ts`、`channel-management.test.ts`、`poll-vote.test.ts`、`remote-user.test.ts`、`page-write.test.ts`（挿入の直後に、別の更新が入る場合）、`drive-file-update.test.ts`、`invites.test.ts`、`admin-invites.test.ts`、`drive-folders.test.ts`（この3つは、`repository.insert` を差し替えて、保存を失敗させている）。unit は `note/poll-vote-source.test.ts`、`remote-emoji-resources.test.ts`、`federation/remote-emojis.test.ts`。レプリカを使う `test/replication/post-insert-read.test.ts` は、期待値を変えずに、更新の例を足す。更新の後の `find` を偽物で持つ unit テストも、ポートの形に合わせる。
+- 本家に合わせて読み先を指定しないと書いた、互換性の記録（ファイルの更新、アンテナ、投票）は、書き換えない（10.7）。今の決まりは、6.18 が示す。
+
 ## 検査の時期
 
 | 決まり | 走り始める時期 | `platform` の既存の違反の扱い |
@@ -75,7 +97,7 @@
 | `layers.allow`（`platform` → `composition`） | #785 の直後 | `connect-resources.ts` の19行を例外の一覧に登録する。消すのは #768 |
 | `layers.allow`（`platform` → `http`） | #785 の直後 | 違反の1行を、#778 が検査を入れる前に直す。例外には載せない |
 | `entity` | #785 の直後 | `platform` の直下の6ファイルを例外の一覧に登録する。消すのは #768 と #777 |
-| 行のキャスト（`RETURNING *` の行をキャストや展開で返す書き方） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは #777 |
+| 行のキャスト（`RETURNING *` の行をキャストや展開で返す書き方） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは F66 |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | `publicEntry` | #785 の直後 | 今の60本を例外の一覧に登録する。58本は #773、2本は #774 が消す |
 | `codeShape.rateLimit` | #775 が終わったとき | 今の該当は2ファイル（`note-rate-limit.ts`・`note-delete-rate-limit.ts`）。#775 が共通のエラーへ替えて消す。例外なしで入る |
