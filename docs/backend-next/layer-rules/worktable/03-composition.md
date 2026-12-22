@@ -27,7 +27,7 @@
 ほかに決まっている前後関係:
 
 - #778 の Logger・DiagnosticError の移動は、#768 が8ファイルを `modules` へ移すより前。
-- 中継の `idle` を消すのは、#771・#775・#776 のうち最後に終わった課題。
+- 中継の `idle` を消すのは、#771・#775・#776 のうち最後に終わった課題（全体の進め方の F48 と F60 が、先に消すものを除く）。
 - `codeShape.errorIds` の検査は、`modules` の分を #775 が終わったときに、`composition` の分を #771 と #775 の両方が終わったときに入れる。
 - #789（ロールの材料の読み方をキャッシュへ切り替える）は、#772 の後に行う。リファクタの各課題の中では、読み方を変えない。
 - `composition` の認可の材料の組み立てをつなぎ替えるのは、関数を作る課題。ロールの材料を読む箇所は #772、ユーザーの行だけを読む箇所は #776 が、関数を作って、`composition` の手書きを消すところまで行う。#771 は、認可の材料の組み立てに触らない。順は決めない（2026-12-20 決定）。
@@ -35,7 +35,7 @@
 - #768 が `user-mute.ts` の循環を解くには、`ipRateActor` を `platform` へ移す作業（#776）が、先か同じ変更で要る。
 - 章に出てくる仕組みの実名（起動時の初期化の関数、追跡の公開口、接続の型の別名、検査の設定ファイル）は、実装した課題が、章へ書き足す。
 
-これ以外の順序は決まっていない。着手の時期は、未決のことがすべて決まり、あとは成果物を作るだけになったとき（2026-12-17 決定。#766）。未決は、各章の作業表の「未決のこと」にある。着手の条件に数えるのは、方針か担当が決まっていない未決だけ（B-6・B-8・B-9、E-2、F-1、G-2〜G-4、H-3・H-5〜H-7）。この12件は、2026-12-20 にすべて決まった。担当が決まっていて、その課題の実装のときに決める名前・形・対象の範囲（E-3・F-2・H-2）と、後で見直すと決めてあるもの（C-1〜C-8。中身は [後で判断すること](deferred.md)）は、着手を妨げない（2026-12-17 決定）。C のうち C-3 だけは、引き継ぐ先がまだ無い。作業表を捨てる前に決める。D-1・D-2 は、決定が済んでいて、Issue の文言が食い違っているだけなので、数えない。
+これ以外の順序は決まっていない。着手の時期は、未決のことがすべて決まり、あとは成果物を作るだけになったとき（2026-12-17 決定。#766）。未決は、各章の作業表の「未決のこと」にある。着手の条件に数えるのは、方針か担当が決まっていない未決だけ（B-6・B-8・B-9、E-2、F-1、G-2〜G-4、H-3・H-5〜H-7）。この12件は、2026-12-20 にすべて決まった。担当が決まっていて、その課題の実装のときに決める名前・形・対象の範囲（E-3・F-2・H-2）と、後で見直すと決めてあるもの（C-1〜C-9。中身は [後で判断すること](deferred.md)）は、着手を妨げない（2026-12-17 決定）。C のうち C-3 だけは、引き継ぐ先がまだ無い。作業表を捨てる前に決める。D-1・D-2 は、決定が済んでいて、Issue の文言が食い違っているだけなので、数えない。
 
 課題の間の途中の形（2026-12-20 決定。#766）:
 
@@ -133,7 +133,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 | 行き先 | 対象 |
 | --- | --- |
 | `modules`（手順） | `published-note`・`published-activity`・`remote-users`。`remote-users` は配線と手順が混ざっている。分け方は実装時に決める |
-| `platform/database`（読んで整形を呼ぶ口） | `*-http.ts` の7ファイル（`user-pins`・`note-draft`・`channel-management`・`reversi-read`・`featured`・`outbox`・`emoji`）と、`user-detail`・`note-routes`・`reversi-play`・`local-actor-tags`、`reversi-setup-stream` の `pack` の口 |
+| `platform/database`（読んで整形を呼ぶ口） | `*-http.ts` の7ファイル（`user-pins`・`note-draft`・`channel-management`・`reversi-read`・`featured`・`outbox`・`emoji`）と、`user-detail`（材料の読み取りだけ。整形を呼ぶ手順は、`modules/user-detail` の共通の手続き）・`note-routes`・`reversi-play`・`local-actor-tags`、`reversi-setup-stream` の `pack` の口 |
 | `platform/database`（DB の直接の操作） | `account-email`・`user-detail`・`http-app`（`MiUserIp` の挿入）・`queue-workers`（`MiWebhook` の更新） |
 | `http`（直書きの定義） | `*-http.ts` の38ファイルと、`channel-mute`・`user-mute` の HTTP の側 |
 
@@ -161,7 +161,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 
 - #768 が8ファイル（`posting-*.ts` の6本、`user-hashtags.ts`、`actor-instance-registration.ts`）を `modules` へ移すとき、既存の `modules` のコードを書き換えず、呼び出し側から見た引数と戻り値を変えない。変えてよいのは、`platform` の型の参照をポートの型に置き換えること（`posting-antennas.ts`・`posting-timelines.ts`・`posting-role-timelines.ts` のキャッシュの型、`posting-timelines.ts` の読み取りの型（`platform/database/note-timelines.ts` の `createNoteTimelineReader`）。`user-hashtags.ts`・`actor-instance-registration.ts` の logger は、`application` の `Logger`）と、`HashtagMention`・`HashtagRankingSettings` を `modules/hashtag` へ移すこと。8ファイルのうち7つは、今 `platform` を import している（9行）。5行（`DiagnosticError` 3、`Logger` 2）は、#778 の最初の作業で消える。#768 が移す時点で残るのは、上の3ファイル・4行。`DiagnosticError` を投げる3ファイル（`posting-hashtags.ts`・`posting-featured.ts`・`user-hashtags.ts`）は、`application` から import する。移した先の自分の `public.ts` への import は、内部のファイルへの import に替える。外から使う名前は、移した先の `public.ts` に並べる（#773）。
 - リバーシは別に扱う（#768）。WebSocket のコマンドの振り分け（メッセージの種類と中身の形を確かめて、操作を呼ぶ処理）を `modules/stream/reversi.ts` へ移し、`composition/reversi-setup-stream.ts` は組み立てだけにする。渡し先は `command(...)` の1つではなく、操作ごとの関数にする。`modules/stream` の既存のコードと、その単体テストに変更が入る。3秒後に対局を始めるタイマーは、追跡の「遅らせて起動する」へ移す。
-- #771 は、既存の UseCase のポートと unit テストを変えない。例外は2つ。clip のタイマーを引数で受け取る形にする変更（`modules/clip/updates.ts` と `test/unit/clip/management.test.ts`）。タイムラインの名前を `modules` で作るための変更（6.11。今は、ID を受け取って、`composition` か `platform` が名前を作っている3つの経路。`modules/antenna/read.ts` の `readList`・`removeCandidate`、`modules/note/list-role-timelines.ts` の `readRoleIds`、`modules/federation/local-outbox.ts` の `readTimelineIds`。ポートと、その unit テストを合わせて直す）。組み立て・再公開・登録の場所・終了時の待ち合わせを直接確かめているテストは、変更後の形に合わせて直す。
+- #771 は、既存の UseCase のポートと unit テストを変えない。例外は3つ。詳細表示を使う6つの UseCase の、`MiDetailedUserReader` のポート（全体の進め方の user-detail の行）。clip のタイマーを引数で受け取る形にする変更（`modules/clip/updates.ts` と `test/unit/clip/management.test.ts`）。タイムラインの名前を `modules` で作るための変更（6.11。今は、ID を受け取って、`composition` か `platform` が名前を作っている3つの経路。`modules/antenna/read.ts` の `readList`・`removeCandidate`、`modules/note/list-role-timelines.ts` の `readRoleIds`、`modules/federation/local-outbox.ts` の `readTimelineIds`。ポートと、その unit テストを合わせて直す）。組み立て・再公開・登録の場所・終了時の待ち合わせを直接確かめているテストは、変更後の形に合わせて直す。
 - `docs` の確認用スクリプトが読み込む9ファイルは、今のパスに残す。`platform/database/data-source.ts` の `createDataSource` の引数の形を保つ。
 - 文書からのパスの参照は、現行の説明にある `src`・`test` へのものだけを、ファイルを移す PR の中で直す。互換性の証拠、過去の計画、台帳は変えない。現行の説明のうち、`docs/backend-next/instance-read-361-readiness.md` の1か所も、内容が証拠に記録されているので直さない（#779）。
 
