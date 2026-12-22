@@ -178,7 +178,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
   - #771 だけで消せる: 8件（`antennaManagement`・`antennaRead`・`userWebhooks`・`userPins`・`registry`・`drafts`・`galleryLists` と、clip）。
   - #775 だけで消せる: 3件（監査だけを待つ `chatRooms`・`adAdmin`・`gallery`）。
   - #771 と #775 の両方が終わったときに消える: 6件（監査とほかの処理を一緒に待つ `fileMutations`・`systemWebhookAdmin`・`avatarDecorationAdmin`・`adminEmojis`・`adminInvites` と、監査のほかに `flash-lists-http.ts` の待ち合わせを中継する `flash`）。
-  - 7件は `modules` の追跡を中継していて #775 を、4件（`folders`・`ipLog`・`reversi`・`announcements`）は `platform` の追跡を中継していて #776 を待つ（`announcements` は、監査も待っているので #775 も待つ）。この11件と、中継の `idle` だけを持つ `*-http.ts` の8ファイルは、#771・#775・#776 のうち最後に終わった課題が消す。`ipLog` だけは、全体の進め方の F48 が、先に消す。
+  - 7件は `modules` の追跡を中継していて #775 を、4件（`folders`・`ipLog`・`reversi`・`announcements`）は `platform` の追跡を中継していて #776 を待つ（`announcements` は、監査も待っているので #775 も待つ）。この11件と、中継の `idle` だけを持つ `*-http.ts` の8ファイルは、#771・#775・#776 のうち最後に終わった課題が消す。全体の進め方の F48 が `ipLog` を、F60 が、ページの書き戻しだけを待っている5件（`userMuteList`・`pinnedUsers`・`moderationLogs`・`adminUsers`・`userSearch`）を、先に消す。
 
 直すときに一緒に変わる共有のテスト:
 
