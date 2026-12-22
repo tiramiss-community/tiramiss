@@ -35,28 +35,6 @@
 - 論点: 今は、HTTP と worker が同じ資源の組を作る。役割ごとに分けるか。見直すときに、キュー管理（`composition/queue-http.ts`）を資源にしない例外（3.3）も見直す。
 - 時期: キュー管理の接続（3.3）は、着手の前（全体の進め方の「着手の前に決めること」）。役割ごとに分けるかは、#195 の後。リファクタの範囲の外なので、作業表を捨てる前に、引き継ぐ先を決める。
 
-## C-5（#791）: 複数のノートを読むときの、読み取りの上限の扱いを揃えるか
-
-章には、決まりを書いていない。
-
-- 論点: 複数のノートをまとめて読むとき、1回の読み取りには件数と深さの上限がある（`modules/note/read-plan.ts`。超えると `NOTE_READ_BUDGET`）。上限の扱いが、機能によって4通りある。揃えるかを決める。成否は2通り。根ごと、半分に分ける、件数倍の3つは、根1つの深さ（64段）と循環だけで決まり、同じになる（コードを読んだ推論で、実行はしていない）。全体で1つの上限を持つ3か所だけが、参照の多い、正しいページを失敗させる。チャンネルのピン留めは、参照が無くても、256件を超えると失敗する（ピン留めの件数に上限が無い）。本家には、件数の上限も深さの上限も無い。
-
-| 扱い | 箇所 |
-| --- | --- |
-| 根ごとに上限を持つ（`readNotePlan` の `perRoot: true`） | `modules/note/pack-note-page.ts` |
-| 上限を超えたら、根を半分に分けて読み直す。分けた後の結果の集め方だけが違う | `modules/drive/attached-notes.ts`、`platform/database/user-detail.ts`、`composition/user-pins-http.ts` |
-| 全体で1つの上限のまま、分けない | `modules/note/list-notes.ts`、`modules/poll-recommendation/recommend-polls.ts`、`composition/channel-management-http.ts` |
-| 上限を件数倍にする | `composition/note-draft-http.ts` |
-
-- 切り離した理由: #776 は、違いが偶然だと確かめられた写しだけをまとめる。64段と256件の上限は、本家との違いとして承認済み（`docs/superpowers/compatibility/note/intentional-differences.json` の D7。壊れたデータや大きすぎるデータで、読み取りが終わらなくなるのを防ぐため）。4通りの分け方は、機能ごとに後から決めたもの。
-- 確かめたこと（`3aeba0cad0`。コードを読んだ結果で、実行はしていない）:
-  - 根が1つの呼び出しが、ほかに5か所ある（`modules/note/show-note.ts`、`modules/note-translate/public.ts`、`composition/note-routes.ts`、`composition/posting-notifications.ts`、`platform/database/streaming.ts`）。
-  - 返信先は、その先をたどらない。根1つが読むのは、64段で最大129件。件数の上限に先に当たる根は、必ず深さも超えている。読み取りは、段ごとに、すべての根の分をまとめて1回。
-  - 深さは、実在するノートだけを、根ごとに数える。64段目の先が消えていれば、成功する。読み取りの回数で数えると、ある根の途中のノートを、ほかの根が先に展開したときに、65段の根を見逃す。
-  - 本家は、件数にも深さにも上限が無く、循環の検査も無い。
-  - 「選んだ根の Map を作り、足りない分を読む」写しが6か所にある（`list-notes.ts`・`attached-notes.ts`・`pack-note-page.ts`・`recommend-polls.ts`・`platform/database/joined-note-page.ts`・`composition/channel-management-http.ts`）。扱いを揃えるなら、この読み方も1つにできる。
-- 時期: 着手の前（全体の進め方の「着手の前に決めること」）。`drive/attached-notes.ts` は #774 が `note` へ移す。`composition` の3ファイルの該当の処理は、#771 が、読み取りを `platform/database` へ、読む順と整形の手順を `modules` へ移す（5.15）。
-
 ## C-6（#790）: メモリと Redis の2段のキャッシュを、1つの部品にまとめるか
 
 - 論点: メモリと Redis の2段でキャッシュする処理が、`platform` に個別に書かれている。どれも、本家の `RedisKVCache`（`packages/backend/src/misc/cache.ts`）の写しにあたる。1つの部品にまとめるか。
