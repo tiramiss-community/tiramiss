@@ -52,6 +52,7 @@
 | 5.22 | — | `federation` → `note`、`access` → `role` は0件。`drive` → `note` は `drive/attached-notes.ts` | #774（`attached-notes.ts` を `note` へ移し、`note/public.ts` に並べる。移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。書き換える import は `src` の3か所とテスト1ファイル） |
 | 5.23 | ノートの言葉を置く葉のモジュール。`hashtag` から分けた `hashtag-catalog` | 本文のないリノートの判定が、4か所に写されている。`audit` は `audit/read.ts` があるので、葉になっていない | ノートの言葉は #776。業務の値を受け取る4か所の判定（`federation/note-activity.ts`・`note/create-note.ts`・`note/public-timelines.ts`・`platform/database/note-notifications.ts`）を、葉の関数1つにする。判定を自分では書かずに、既存の `isPureRenote` を import している側（`note-draft/validate.ts`・`note/delete-note.ts`・`federation/note-deletion.ts`・`composition/published-activity.ts`）の import も、葉のモジュールへつなぎ替える。これとは別に、応答の形を受け取る `stream/policy.ts` の判定を、同じ葉の別の関数にする。検索用の文字の正規化5か所は、`hashtag` の `normalizeHashtag` に寄せる。`hashtag` は、言葉（`public.ts` の正規化と、`composition` から移す型）だけの葉にし、一覧の操作（`catalog.ts`）を `hashtag-catalog` へ分ける（hashtag の PR。2026-12-22 決定。`test/unit/hashtag-catalog.test.ts` も、合わせて置き場か import を直す）。`audit/read.ts` を新しいモジュールへ移すのは #774（書き換える import は、`src` の2か所とテスト1ファイル）。`pagination` は #773。引用や返信の判定が要るようになったら、ノートの言葉の葉へ足す。見ている人によって結果が変わる判定（タイムラインの `isReply` など）は、`note` に残す |
 | 5.24 | — | 違反は0件 | —（検査は #778。例外なしで入る） |
+| 5.25 | — | 期限の切れたミュートを消す手順が、`composition` の3ファイル（`expired-mutings-job.ts`・`user-mute.ts`・`channel-mute.ts`）にある。ほかの定期ジョブは、決まりのとおり | user-mute の PR（下の「直すときに守ること」） |
 
 基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14（監査を、トランザクションの中で待つ）、5.15（整形が `http` にある）で、ほかの機能と形が違う。どれも直す。
 
@@ -59,6 +60,11 @@
 
 決まっている、作業の制約。ほかの章の作業表に書いたものは、繰り返さない。
 
+- 期限の切れたミュートを消すジョブの手順を、`modules/maintenance` へ移すとき（5.25。2026-12-23 決定。user-mute の PR）。
+  - 順は、ユーザーの側を消す、消したユーザーのキャッシュの更新を始める、時刻を読み直す、チャンネルの側を消す、更新を始める、始めた更新をすべて待つ。途中で削除が失敗したときも、始めた更新を待ってから、失敗を返す。
+  - 更新のポートは、失敗をログに書き、呼び出し元へ失敗を返さない。更新の失敗でも、ログを書く処理の失敗でも、ジョブを失敗させない。ログの名前は今と同じで、ユーザーの側が `user-mute.cache-refresh-failed`、チャンネルの側が `channel-mute.follow-up-failed`（`channel-mute.cache-failed` は、通知で始まる更新の失敗に使う、別の名前）。項目は `error`。同じユーザーの更新は、側ごとに1回だけ。
+  - ユーザーの側の「期限の切れた行を読む、消す、更新が要るユーザーの ID を返す」は、`platform/database/user-mute.ts` の1つの関数にまとめる。消すのは、期限が基準の時刻より前の行だけ（同時刻の行と、期限の無い行は残す）。クエリの順は変えない。消す行が無ければ、今と同じく、DELETE を出さない。
+  - 直すテスト: `test/unit/composition/queue-workers.test.ts` の偽の資源は `dataSource` が空なので、ジョブの組み立てを差し替えるか、偽物を足す。`test/integration/expired-mutings.test.ts` の、失敗のログを数えるテストは、ジョブの組み立てが使う logger にも、失敗を集める logger を渡す。`test/unit/user-mute.test.ts` の、終了のときに期限切れの削除を待つテストは、受け付けた操作（`execute`）を待つ確認に替え、削除と更新を待つ確認は、`modules/maintenance` の新しい unit テストへ移す。`test/integration/user-mute.test.ts` の、期限の切れた行を消す確認は、移した後のジョブの処理を呼ぶ形に替える。
 - 応答を変えない。「移行済み」「権限不足」を共通のエラーへ寄せるときは、エラーの ID と文言が今と変わらないことを、機能ごとに確かめる（#772）。#772 で変えてよいのは、全体の進め方の「挙動を変えると決めた箇所」の #772 の行に書いたことだけ。
 - 認可の窓口に替えるとき、レート制限を消費する順（ユーザーの行を読んだ後、凍結の判定より前）、Redis のキー、係数の求め方を変えない。`test/unit/external-resources-composition.test.ts` が、凍結済みの利用者にも先に制限を適用することと、ロールの材料を1回だけ読むことを確かめている（#772）。
 - 認可の窓口を呼ぶ `access.authorize` の `await` を忘れない。戻り値を使わない操作では、型エラーにならない（5.6 の検査）。
