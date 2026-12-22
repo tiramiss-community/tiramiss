@@ -44,7 +44,7 @@
 - `note-post-delete` の `close` は、閉じた後も受付を止めない。テストがこれを前提にしているので、置き換えた後も止めない（#776）。
 - テストが `resources.notePostSave.idle()` などを88回（26ファイル）呼んでいる。待つ先を、追跡の `idle` に書き換える（#776）。
 - Redis の接続を共通の関数にするとき、切断のときに報告するエラーコードが変わらないことを確かめる（既定の設定では、主接続とタイムライン用の接続が同じなので）。共通にするのは、基本の設定、エラーのログ、終了を待つ解放、接続の確認の4つ。用途の違う接続（`internal-events.ts`・`connect-check.ts`・`job-queue/handoff.ts`）は対象にしない（#776）。
-- 絵文字の解決をまとめるとき、毎回 DB を読む今の挙動を変えない。写しの間の違い（条件の重複を除くか、クエリの組み方）は、結果に影響しないので、1つの形にする。`pages.ts` と `drive-files.ts` だけ、URL が空の絵文字を結果から落とす。この違いは引数で保つ（#776）。
+- 絵文字の URL の解決は、手書きの12ファイルと、ノートの本文・リアクション（`database/note-reader.ts`、`database/note-state-read.ts`）を、絵文字のキャッシュから読む形に替える（6.8）。キャッシュの読み方を直すのは F62、使う側を替えるのは各機能の PR。クエリの回数を数えている `test/integration/reversi-read.test.ts` は、2回目からは絵文字を DB から読まない期待に替える（reversi の PR）。アダプタを直接作っているテスト（`flash-lists`・`gallery-lists`・`post-insert-read` など）には、絵文字の読み取りの偽物を渡す。件数の多い絵文字を参照する `test/integration/note-drafts.test.ts` は、通ったままにする。
 - ノートを読む土台をまとめるとき、JOIN の別名を `author` 系に揃える。`packJoinedNotePage` の全体は共通にしない（#776）。
 - 定期ジョブのイベント名を変えない（`daily-cleanup.completed` は、テストが確かめている）（#776）。
 - 処理器の枠へ移すとき、今あるジョブの、ログを書く出来事、書く時点、試行回数の数え方を変えない（6.15。`platform/job-queue/worker-logging.ts` は、開始と完了を、キューのイベントで書いている）。
@@ -54,7 +54,8 @@
 - 購読が切れている間のキャッシュの扱いを変えるのは、F61 だけ（6.17）。平常時の、通知を受けたときの更新の仕方と、並行した読み取りの結果の扱いは、キャッシュごとに、今のまま残す。例外は、サーバーの設定だけ（読み取りの途中で通知を受けたら、読んだ値をメモリに入れない。F61）。
 - #794 が行うのは、仕組みを作って unit テストを付けることと、`platform` の単純な1〜2ファイルを移すことまで。
 - 追跡の仕組みに要件を足すときは、規約の 6.12〜6.14 に書く。作業が要るなら、この表の 6.12〜6.14 の行にも書く。
-- #789 の作業。各機能の PR が、自分の機能の分を行う。既存の呼び出し（44ファイル・49か所と、`platform/database/role-show.ts` の `readUserRoles`）を、ファイルではなく、材料を読む箇所ごとに、トランザクションの中かで分ける（3.23）。外の箇所は、キャッシュを通す読み方へ切り替える。`admin/roles/list` の認可の `readFromPrimary`（`composition/role-crud.ts:22`）も、無くなる。
+- #789 の作業。各機能の PR が、自分の機能の分を行う。既存の呼び出し（44ファイル・49か所）を、ファイルではなく、材料を読む箇所ごとに、トランザクションの中かで分ける（3.23）。外の箇所は、キャッシュを通す読み方へ切り替える。`admin/roles/list` の認可の `readFromPrimary`（`composition/role-crud.ts:22`）も、無くなる。
+- `platform/database/role-show.ts` の `readUserRoles` は、`src` のどこからも呼ばれていない。role の段階2が消す。`test/integration/role-public.test.ts` の確認は、`modules/role` の関数を直接確かめる形に替える。
 - #789 の作業のうち、サーバーの設定の分。`readMeta` を呼ぶ33ファイルを、その箇所を持つ機能の PR が、設定のキャッシュから読む形に替える（3.23、6.4）。残すのは、キャッシュが値を読む関数、トランザクションの中の読み取り、基本ポリシーを書き換える処理。作者とノートの読み取りは、F36 の新しい関数へ移る。
   - 資源の組み立ての中の読み取りは4か所（今は `platform/connect-resources.ts`。F55 の後は `composition/create-runtime.ts`）。URL のプレビューの設定は url-preview、ユーザーのタグの設定は federation の段階1、連合先の投稿の数と、投稿のハッシュタグの設定は note の段階1が替える。`readHashtagRankingSettings` は、note の段階1が消す。
   - 担当が紛れるもの（どれも `platform/database`）: `system-account.ts` は federation の段階2。`note-activity.ts` は federation の段階3。`note-timelines.ts` と `note-hashtags.ts` は note の段階1。`note-writer.ts` は note の段階3。`note-list.ts` は note の段階5。`channel-mute-list.ts` は channel-mute。`role-authorization-facts.ts` の今の関数は、最後に使わなくなった機能の PR が消す。
@@ -92,4 +93,4 @@
 - **B-8・B-9**: （済み）ポートの実装を作る課題と、新旧の待ち合わせが並ぶ間の扱いは、第3章の作業表の「課題の順序」にある。
 - **C-1**（第3章の作業表と同じ）: #789 に残る判断。`drive/files/update` が、同じ操作の中でロールの材料を読み直すのを、減らすか。着手の前に決める（全体の進め方の「着手の前に決めること」）。判断の材料は [後で判断すること](deferred.md)。
 - **C-6**: メモリと Redis の2段のキャッシュ（6ファイル）を、1つの部品にまとめるか。#790。着手の前に決める（全体の進め方の「着手の前に決めること」）。6ファイルの違いと、見ることは [後で判断すること](deferred.md)。
-- **C-7**: 絵文字の画像の URL を、既存のキャッシュから読む形に揃えるか。着手の前に決める（全体の進め方の「着手の前に決めること」）。判断の材料は [後で判断すること](deferred.md)。
+- **C-7**: （済み）絵文字の画像の URL は、作者の名前、ノートの本文、リアクションのどれも、12時間のキャッシュから読む（6.8。2026-12-22 決定）。

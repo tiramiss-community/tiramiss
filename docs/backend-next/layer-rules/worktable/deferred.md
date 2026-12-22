@@ -39,7 +39,7 @@
 
 章には、決まりを書いていない。
 
-- 論点: 複数のノートをまとめて読むとき、1回の読み取りには件数と深さの上限がある（`modules/note/read-plan.ts`。超えると `NOTE_READ_BUDGET`）。上限の扱いが、機能によって4通りある。違いが意図したものかを確かめ、揃えるかを決める。
+- 論点: 複数のノートをまとめて読むとき、1回の読み取りには件数と深さの上限がある（`modules/note/read-plan.ts`。超えると `NOTE_READ_BUDGET`）。上限の扱いが、機能によって4通りある。揃えるかを決める。成否は2通り。根ごと、半分に分ける、件数倍の3つは、根1つの深さ（64段）と循環だけで決まり、同じになる（コードを読んだ推論で、実行はしていない）。全体で1つの上限を持つ3か所だけが、参照の多い、正しいページを失敗させる。本家には、件数の上限も深さの上限も無い。
 
 | 扱い | 箇所 |
 | --- | --- |
@@ -52,7 +52,7 @@
 - 判断のときに確かめること:
   - 本家の該当する処理（ノートの整形で、返信先・リノート元をたどる深さと件数）と、各機能の観測値。
   - 半分に分ける3か所を `perRoot: true` に置き換えて、結果と読み取りの回数が同じになるか。
-  - 「選んだ根の Map を作り、足りない分を読む」写しが5か所にある（`list-notes.ts`・`attached-notes.ts`・`pack-note-page.ts`・`recommend-polls.ts`・`platform/database/joined-note-page.ts`）。扱いを揃えるなら、この読み方も1つにできる。
+  - 「選んだ根の Map を作り、足りない分を読む」写しが6か所にある（`list-notes.ts`・`attached-notes.ts`・`pack-note-page.ts`・`recommend-polls.ts`・`platform/database/joined-note-page.ts`・`composition/channel-management-http.ts`）。扱いを揃えるなら、この読み方も1つにできる。
 - 時期: 着手の前（全体の進め方の「着手の前に決めること」）。`drive/attached-notes.ts` は #774 が `note` へ移す。`composition` の3ファイルの該当の処理は、#771 が、読み取りと一緒に `platform/database` へ移す。
 
 ## C-6（#790）: メモリと Redis の2段のキャッシュを、1つの部品にまとめるか
@@ -78,10 +78,6 @@
   - 寿命や無効化を変える判断は、キャッシュの同期と鮮度の比較（`docs/backend-next/backlog.json` の親 #217 の計画）と合わせる。
   - 閉じた後の呼び出しを拒否する挙動は、テストが確かめている（`toThrow` で `closed` を見る箇所が複数ある）。
   - テストが、これらのファイルを直接 import している（`user-mute-cache` 3ファイル、`push-subscription-cache` 2、`instance-ledger` 2、`user-keypair` 1、`note-antennas` 6）。`channel-relation-cache` は、それを使う `channel-mute-cache`（3ファイル）と `channel-follow-cache`（1ファイル）を通して、テストから使われている。
-
-## C-7: 絵文字の画像の URL を、既存のキャッシュから読む形に揃えるか
-
-時期は、着手の前（全体の進め方の「着手の前に決めること」）。既存のキャッシュ（`ActorEmojiCache.remote`。12時間）は、ノートの作者、ユーザーの詳細、ユーザーの検索が使っている。ほかの表示の作者と、ノートの本文、リアクションは、毎回 DB から読む。本家は、すべて1つのキャッシュから読む。本家との比較は、`docs/superpowers/compatibility/actor-emoji-cache/README.md` と `docs/superpowers/compatibility/public-emojis/README.md` にある。
 
 ## C-8（#787）: 古い互換性の証拠と、照合の仕組みを、残すか減らすか
 
