@@ -11,9 +11,9 @@
 | 6.1 | — | `platform/database` の外で Entity か `typeorm` を import するのは、`composition` の27ファイルと、`platform` の直下の6ファイル（`connect-resources.ts`・`meta-cache.ts`・`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`） | `composition` は #771（一部は #768 と #772。`chat-rooms-http.ts` の `readMoved` の分は、第3章の作業表 3.19）。`connect-resources.ts` は #768。残りの5ファイルは #777。DB を操作している4ファイル（`actor-emoji-cache.ts`・`instance-ledger.ts`・`user-keypair.ts`・`admin-server-info.ts`）は、DB を読む・書く部分を `platform/database` へ分け、部品はその関数を受け取る形にする。`instance-ledger.ts`（INSERT と UPDATE）と `user-keypair.ts`（UPDATE）は、書き込みも移す。`admin-server-info.ts` はキャッシュではないが、同じく DB の部分を分ける。`meta-cache.ts` は、読む関数をすでに引数で受け取っているので、`MiMeta` の型への依存だけを無くす |
 | 6.2 | Entity の値の流れを調べるテスト | Entity の行が業務コードへ渡る箇所が約138（`platform/database` 115、`composition` 19、`connect-resources.ts` 4）。ポートの戻り値に行を含むファイルが53。`RETURNING *` の結果を使うのが7件・5ファイル（`raw` の値をキャストする形が6件。キャストを書かずに展開して返す形が1件で、`reversi-setup.ts:26`）。キャストする6件のうち、`chat-rooms.ts` と `role-update.ts` は、キャストした後に、列を業務の型へ写している | 写すのは #777。すでにある写しは保ち、行をそのまま返している箇所だけを直す。対象には、`platform` の直下でキャッシュが Entity を持つ箇所（`meta-cache`・`avatar-decoration-cache`・`system-webhook-cache` など）と、`composition` が中継している箇所も含む。`RETURNING *` の5ファイルは、`note-drafts.ts`・`user-webhook-management.ts`・`chat-rooms.ts`・`role-update.ts`（この4つがキャストの6件）と `reversi-setup.ts`。テストと、`RETURNING *` の行の検査は #778（7件を例外の一覧に登録する。展開の形は `.raw as` の検索では見つからないので、規則を書くときに含める） |
 | 6.3 | 列をすべて写していることの型検査。足りない列を足した業務の型 | 行の全体を、監査ログ・内部イベント・Redis のキャッシュ・アンテナの stream へ出している。型に無い列がある（アンテナの条件式、告知の3列、公開絵文字の3列など）。リバーシの対局のキャッシュ（`reversi:game:cache:<id>`）には、対局者の行も入っている | #777。リバーシのキャッシュは、対局の列だけを入れる形に変える。キャッシュから読んだときは、対局者を ID から DB で読み直す（第5章の作業表「直すときに守ること」） |
-| 6.4 | 機能ごとの設定の型と、変換の関数（`toFederationPolicy` などは既にある） | 設定の行の全体が、ポートへ渡る箇所が12。毎回 DB を読む `readMeta` を33ファイルが、キャッシュを32ファイル（`composition` 29、`processes` 2、`platform` 1）が使う | #777 |
+| 6.4 | 機能ごとの設定の型と、変換の関数（`toFederationPolicy` などは既にある） | 設定の行の全体が、ポートへ渡る箇所が12。毎回 DB を読む `readMeta` を33ファイルが、キャッシュを32ファイル（`composition` 29、`processes` 2、`platform` 1）が使う | 型と変換は #777（F46）。DB から読んでいる箇所を、キャッシュから読む形に替えるのは #789（各機能の PR。下の「直すときに守ること」） |
 | 6.5 | ユーザーの表示を組み立てる、`modules` の関数 | `database/note-authors.ts` の `readNoteAuthors` が、DB を読みながら表示を組み立てる。`database/drive-files.ts` のフォルダの一覧が、ループの中で読みながら整形する。`composition` が整形を呼ぶファイルが16 | `platform` の2か所は #777。`readNoteAuthors` が組み立てているのは、アイコンが無いときの URL、見せるバッジの判定、絵文字、オンライン状態（15ファイルが使う）。この組み立てを `modules` の純粋な関数へ移し、`platform` は、材料（ユーザー、ロール、装飾、インスタンス）を読んで、その関数を呼ぶだけにする。置くモジュールは、循環を作らない場所を実装時に決める。ほかに `platform` が形を自分で組み立てている箇所が見つかれば、同じ扱いにする。`composition` の16ファイルは #771（`posting-notifications.ts` だけ #768） |
-| 6.6 | 呼び出し元の行を読み、`role()` を返す共通の関数。同じ型で渡せる、ロールの材料の2つの読み方 | `readActor` の実装が `platform/database` に25ある。ロールまで読むものが7、ユーザーの行だけを読むものが18（返す項目の組が6通り）。ユーザーが見つからないとき、13実装が 500 になる（名前が `readActor` でない同じ役割の実装が、ほかに少なくとも2つある。第5章の作業表 5.9）。DB の経路とキャッシュの経路は、結果の形が違う。| 関数と、読み方の型は #772（F43）。25の実装を、この関数に替えるのは、機能の PR。材料のユーザーに「移行済みかどうか」を足し、DB の経路とキャッシュの経路の両方に反映するのも #772（第5章の作業表 5.9）。キャッシュへの切り替えは #789（各機能の PR）。#789 の作業は、下の「直すときに守ること」 |
+| 6.6 | 呼び出し元の行を読み、`role()` を返す共通の関数。同じ型で渡せる、ロールの材料の2つの読み方。複数のユーザーの割り当てをまとめて読む口 | `readActor` の実装が `platform/database` に25ある。ロールまで読むものが7、ユーザーの行だけを読むものが18（返す項目の組が6通り）。ユーザーが見つからないとき、13実装が 500 になる（名前が `readActor` でない同じ役割の実装が、ほかに少なくとも2つある。第5章の作業表 5.9）。DB の経路とキャッシュの経路は、結果の形が違う。| 関数と、読み方の型は #772（F43）。25の実装を、この関数に替えるのは、機能の PR。材料のユーザーに「移行済みかどうか」を足し、DB の経路とキャッシュの経路の両方に反映するのも #772（第5章の作業表 5.9）。キャッシュへの切り替えは #789（各機能の PR）。#789 の作業は、下の「直すときに守ること」 |
 | 6.7 | — | トランザクションの中でロールの材料を読むのは、6か所（ロールの管理が3か所: 作成と削除 `database/role-crud.ts:20`、更新 `database/role-update.ts:41`、割り当ての解除 `database/role-unassign.ts:17`。ほかに、ピン留めの上限 `database/user-pins.ts:52`、ページの削除 `database/page-write.ts:92`、Webhook の上限 `composition/user-webhook-http.ts:31`） | #772 が、同じ関数をトランザクションの接続で作る形にする |
 | 6.8 | ページングの条件を付ける関数。ノートを読む土台の関数（置き場は `database/note-query-filters.ts`）。絵文字からユーザーの表示までの関数 | ページングの条件の手書きが23ファイル・25か所。5段の JOIN が7ファイル、見えるノートの条件が3ファイル、作者の絵文字の解決が12ファイルに書かれている。JOIN の結果を業務の値に直す写像が4ファイルにある | #776。ページングの関数は、列の名前と `PaginationPlan` と件数を受け取り、並び順・件数・`sinceId`／`untilId` の条件を付ける（本家の `makePaginationQuery` にあたる）。形が違う箇所（絵文字の管理の一覧の並べ替え、ページのおすすめの順など）は、今のまま残す。範囲は UseCase が決めて渡す（5.17）。カーソルの4項目は、アダプタへ渡さない（渡している箇所は、第5章の作業表 5.17）。`database/ad-admin.ts:27`・`flash-lists.ts:22`・`gallery-lists.ts:24` は、アダプタの中で `planPagination` を呼んでいるので、それぞれの機能の PR が、UseCase の側へ移す。写像は、既存の `prepareJoinedNotePage` に含める。`local-outbox.ts` は、ページングの条件を `PaginationPlan` を受け取る形に揃え、JOIN は残す。機能ごとの条件（ミュート、凍結したユーザーを含めるか、チャンネルの絞り込みなど）は、各ファイルに残す |
 
@@ -51,12 +51,21 @@
 - 追跡へ置き換えるとき、失敗の伝わり方を変えない。追跡に渡す前の準備で起きる同期の例外が、今、呼び出し元へ返っているなら、返るままにする。同期の例外も追跡が受け取る形に替えるのは、呼び出し元の結果と、その後に始まる処理が変わらないと確かめられたときだけ（6.12）。例外は、リモートの投票、投稿の削除、通報の転送の、Activity を作る処理。後処理の中へ移すので、失敗は、追跡が受け取る形に変わる（全体の進め方の「挙動を変えると決めた箇所」）。
 - webhook の配送の手順を `modules` へ移すとき、次のものを変えない。送る内容（ヘッダと、本文の項目）。状態の更新を、ジョブの完了を待たせずに始めること。更新に使う時刻を読む位置。失敗のメッセージ。再試行する失敗と、しない失敗の分け方。ログのイベント名と項目。状態の更新が失敗したときの報告は、連合への配送（`modules/federation/deliver-job.ts` の `reportLedgerFailure`）と同じく、`modules` の処理器が、報告のポートを呼ぶ形にする。入力の検証の有無（システムは検証する。ユーザーはしない）。
 - 並べて始めて、まとめて完了を待つ処理（`Promise.all`）は、今の待ち方と、失敗の返る時点を変えない。一部が先に失敗したときに、残りの完了を誰が待つかは、[後で判断すること](deferred.md) の C-9。
-- 購読が切れている間のキャッシュの扱いを変えるのは、F61 だけ（6.17）。平常時の、通知を受けたときの更新の仕方と、並行した読み取りの結果の扱いは、キャッシュごとに、今のまま残す。
+- 購読が切れている間のキャッシュの扱いを変えるのは、F61 だけ（6.17）。平常時の、通知を受けたときの更新の仕方と、並行した読み取りの結果の扱いは、キャッシュごとに、今のまま残す。例外は、サーバーの設定だけ（読み取りの途中で通知を受けたら、読んだ値をメモリに入れない。F61）。
 - #794 が行うのは、仕組みを作って unit テストを付けることと、`platform` の単純な1〜2ファイルを移すことまで。
 - 追跡の仕組みに要件を足すときは、規約の 6.12〜6.14 に書く。作業が要るなら、この表の 6.12〜6.14 の行にも書く。
 - #789 の作業。各機能の PR が、自分の機能の分を行う。既存の呼び出し（44ファイル・49か所と、`platform/database/role-show.ts` の `readUserRoles`）を、ファイルではなく、材料を読む箇所ごとに、トランザクションの中かで分ける（3.23）。外の箇所は、キャッシュを通す読み方へ切り替える。`admin/roles/list` の認可の `readFromPrimary`（`composition/role-crud.ts:22`）も、無くなる。
+- #789 の作業のうち、サーバーの設定の分。`readMeta` を呼ぶ33ファイルを、その箇所を持つ機能の PR が、設定のキャッシュから読む形に替える（3.23、6.4）。残すのは、キャッシュが値を読む関数、トランザクションの中の読み取り、基本ポリシーを書き換える処理。作者とノートの読み取りは、F36 の新しい関数へ移る。
+  - 資源の組み立ての中の読み取りは4か所（今は `platform/connect-resources.ts`。F55 の後は `composition/create-runtime.ts`）。URL のプレビューの設定は url-preview、ユーザーのタグの設定は federation の段階1、連合先の投稿の数と、投稿のハッシュタグの設定は note の段階1が替える。`readHashtagRankingSettings` は、note の段階1が消す。
+  - 担当が紛れるもの（どれも `platform/database`）: `system-account.ts` は federation の段階2。`note-activity.ts` は federation の段階3。`note-timelines.ts` と `note-hashtags.ts` は note の段階1。`note-writer.ts` は note の段階3。`note-list.ts` は note の段階5。`channel-mute-list.ts` は channel-mute。`role-authorization-facts.ts` の今の関数は、最後に使わなくなった機能の PR が消す。
+  - `readFromPrimary` の中は、トランザクションではない。ノートなどの行はプライマリから読むまま、設定とロールの材料はキャッシュから読む（投稿の配送、通知の描画、ピン留め、作成の応答）。
 - #789 で変わるテスト。割り当てやロールの行を DB で直接変えて、直後の要求で効くことを確かめるテストは、準備を、API を使うか、キャッシュを捨てる形に替える。少なくとも、`test/integration/default-role-policies.test.ts`（割り当てを消した直後の 403、設定の行が無いときの作成）、`test/integration/note-delete.test.ts`（期限を書き換えた直後の拒否）、`test/integration/queue-admin.test.ts`（割り当てを消した直後と、条件付きのロール）、`test/integration/invites.test.ts`（ロールと割り当ての書き換え）。ほかにも、`antenna-management`・`drive-file-update`・`user-lists`・`note-translate`・`timeline-websocket` などが、行を直接書き換えている。`role` と `role_assignment` の行を直接変えるテストを検索して、機能の PR ごとに確かめる。`test/integration/role-crud-primary.test.ts` は、確かめる対象が無くなるので、キャッシュが値をプライマリから読むことのテストに替える。
-- 食い違っている文書は、その操作を切り替える機能の PR が直す。確かめたものは、`docs/backend-next/posting-contract.md` の、投稿の削除の説明（note の段階3）。
+- 設定の行を DB に直接書くテストは、書いた後に、キャッシュを取り直す（F46 が足す共通のヘルパを使う）。別のプロセスを使うテストは、プロセスの起動の前に書くか、`metaUpdated` を発行する（テスト環境では、5分ごとの取り直しが動かない）。準備を直す見込みがあるのは、多くて46ファイル（integration 36、processes 8、replication 2。`3aeba0cad0` で数えた）。読み方を切り替える機能の PR が、自分の機能の分を直す。
+- クエリの回数を数えるテストと、設定やロールの読み取りを失敗させるテストも、読み方を切り替える機能の PR が直す。確かめたもの: `test/integration/user-detail.test.ts`（`meta`・`role`・`role_assignment` の回数と引数。user-detail）、`test/integration/note-hashtags.test.ts`（設定の読み取りの失敗。note の段階1が、設定を読む関数を差し替える形にする）、`test/integration/flash-lists.test.ts`・`gallery-lists.test.ts`・`note-show.test.ts`（1件と複数件のクエリの数の比較。測る前にキャッシュを温める）。
+- 食い違っている文書は、その操作を切り替える機能の PR が直す。確かめたもの:
+  - `docs/backend-next/posting-contract.md` の、投稿の削除の説明（note の段階3）と、ハッシュタグの設定の読み方（note の段階1）。行番号で参照されているので、行を増やさない。
+  - `packages/backend-next/README.md` の「Role材料キャッシュ」の「インスタンス設定は操作内で取得する」、`docs/superpowers/specs/2026-10-16-role-policy-update-design.md` の「ユーザー属性・基本ポリシー」の行、`docs/superpowers/specs/2026-11-15-meta-cache-design.md` の適用範囲の文（role の段階1）。
+  - 今のコードとも違うもの: `packages/backend-next/README.md` の WebFinger の段落、`docs/backend-next/federation-base-contract.md` と `docs/backend-next/ap-delivery-handoff.md` の、配送ジョブが設定を毎回 DB から読むという行（federation の段階2）。
 
 ## 検査の時期
 
@@ -76,11 +85,11 @@
 記号は、ほかの章の作業表と重ならないよう、G から始める。
 
 - **B-12**: （済み）DB を触る処理は `platform/database`、Redis だけを使う処理は `platform` の直下に置く（6.11）。今の分け方を決まりにした。ファイルは動かさない。#771 に書いた（2026-12-17）。
-- **G-1**: （済み）DB から読むのは、トランザクションの中だけになった（3.23。2026-12-22 決定）。読み先は、そのトランザクションの接続。キャッシュが値を読む先は、プライマリ（6.17）。
+- **G-1**: （済み）ロールの材料もサーバーの設定も、DB から読むのは、トランザクションの中だけになった（3.23。2026-12-22 決定）。読み先は、そのトランザクションの接続。キャッシュが値を読む先は、プライマリ（6.17）。
 - **G-2**: （済み）`platform` で、覚えずに待たずに起動している書き込み6か所は、待てるなら、その場で待つ。追跡には登録しない。集計のロックの解放だけは、今のまま待たない。作業は #776。6.12・6.13 と #776 に書いた（2026-12-17）。
 - **G-3**: （済み）`platform/health.ts` の接続の確認（`SELECT 1`）は、`platform/database` の関数に分ける。`health.ts` は `ping()` の形で受け取る。例外にはしない。作業は #768。6.1 と #768 に書いた（2026-12-17）。
 - **G-4**: （済み）`platform/queue-stats.ts` は、ファイルごと `platform/job-queue` へ移す。中身は変えない。例外にはしない。作業は #776。6.15 と #776 に書いた（2026-12-17）。
 - **B-8・B-9**: （済み）ポートの実装を作る課題と、新旧の待ち合わせが並ぶ間の扱いは、第3章の作業表の「課題の順序」にある。
-- **C-1**（第3章の作業表と同じ）: #789 に残る判断。キャッシュを通す経路でも毎回 DB から読むユーザーの行と基本ポリシーを減らすか。着手の前に決める（全体の進め方の「着手の前に決めること」）。判断の材料は [後で判断すること](deferred.md)。
+- **C-1**（第3章の作業表と同じ）: #789 に残る判断。`drive/files/update` が、同じ操作の中でロールの材料を読み直すのを、減らすか。着手の前に決める（全体の進め方の「着手の前に決めること」）。判断の材料は [後で判断すること](deferred.md)。
 - **C-6**: メモリと Redis の2段のキャッシュ（6ファイル）を、1つの部品にまとめるか。#790。着手の前に決める（全体の進め方の「着手の前に決めること」）。6ファイルの違いと、見ることは [後で判断すること](deferred.md)。
-- **C-7**: 作者の絵文字の解決を、既存のキャッシュへ揃えるか。`docs/backend-next/backlog.json` の `217-emoji-cache`（親 #217）。どこまでキャッシュから読むかは、着手の前に決める（全体の進め方の「着手の前に決めること」）。
+- **C-7**: 絵文字の画像の URL を、既存のキャッシュから読む形に揃えるか。着手の前に決める（全体の進め方の「着手の前に決めること」）。判断の材料は [後で判断すること](deferred.md)。
