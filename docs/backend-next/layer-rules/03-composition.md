@@ -188,6 +188,8 @@ processes/lifecycle.ts
   - migration の確認（`assertMigrationsApplied`）は機能の初期化ではないので、`processes` に残す。`processes/lifecycle.ts` は、特定の機能を知らない形にする（→ 第2章）。
 - **3.26 定期ジョブの登録は、`create-runtime.ts` が、接続の直後、機能の組み立ての前に呼ぶ。**
   - 接続には、DB、Redis、ジョブキューの接続までを含める。
+  - 登録するのは、HTTP と worker の各プロセス。Supervisor は登録しない。固定の名前で上書きするので、何度登録しても増えない。
+    - なぜ: Supervisor に登録させると、見張りのほかに、Redis の接続と、切れたときの扱いを持つことになる。HTTP や worker を単独で起動したときに、登録もされない。
   - BullMQ を呼ぶ処理は `platform/job-queue` の関数に置き、`composition` はその関数を呼ぶだけにする。
   - 登録に失敗したら、作った接続を閉じてから起動を失敗させる。登録中に接続を失っていた場合は、接続喪失のエラーを返す。解放とログの順は → 第2章。
 - **3.27 migration の確認の後に行う初期化（meta の先読み、お知らせ保管の予約の復元）は、`composition` の1つの関数にまとめる。`processes/lifecycle.ts` が、migration の確認の後、役割ごとの開始の前に呼ぶ。**
