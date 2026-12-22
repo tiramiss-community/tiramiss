@@ -131,7 +131,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 | 行き先 | 対象 |
 | --- | --- |
 | `modules`（手順） | `published-note`・`published-activity`・`remote-users`。`remote-users` は配線と手順が混ざっている。分け方は実装時に決める |
-| `platform/database`（読んで整形を呼ぶ口） | `*-http.ts` の7ファイル（`user-pins`・`note-draft`・`channel-management`・`reversi-read`・`featured`・`outbox`・`emoji`）と、`user-detail`（材料の読み取りだけ。整形を呼ぶ手順は、`modules/user-detail` の共通の手続き）・`note-routes`・`reversi-play`・`local-actor-tags`、`reversi-setup-stream` の `pack` の口 |
+| 読み取りは `platform/database`、整形は `modules`（UseCase か共通の手続き。5.15、6.5） | `*-http.ts` の7ファイル（`user-pins`・`note-draft`・`channel-management`・`reversi-read`・`featured`・`outbox`・`emoji`）と、`user-detail`（整形を呼ぶ手順は、`modules/user-detail` の共通の手続き）・`note-routes`・`reversi-play`・`local-actor-tags`、`reversi-setup-stream` の `pack` の口 |
 | `platform/database`（DB の直接の操作） | `account-email`・`user-detail`・`http-app`（`MiUserIp` の挿入）・`queue-workers`（`MiWebhook` の更新） |
 | `http`（直書きの定義） | `*-http.ts` の38ファイルと、`channel-mute`・`user-mute` の HTTP の側 |
 
@@ -209,7 +209,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 - 第5章「認可」:
   - ロールとポリシーは、値が要る時点で初めて計算する。
   - ユーザーが見つからないときは `AuthenticationFailed` にする。
-  - 呼び出し元以外のユーザー（所有者、表示対象）のロールやポリシーにも、同じ関数を使う。同じ評価の中では、1人分の結果を使い回す（#772）。
+  - 判定に使う、呼び出し元以外のユーザー（所有者など）のロールやポリシーにも、同じ関数を使う。表示に使うロールは、整形の中で計算する（3.17、3.22）。同じ評価の中では、1人分の結果を使い回す（#772）。
 - 第5章「入力・時刻・エラー・監査」:
   - UseCase は、判定の基準時刻を引数の `now` で受け取る。ロールを計算する関数にも、同じ値を渡す。トランザクションの中で、DB から読んだ材料で行う判定だけは、判定の時点に、時計のポートで読んだ値を渡す（5.12）。
   - 待たずに書く監査と、トランザクションの中で待つ監査の区別。
