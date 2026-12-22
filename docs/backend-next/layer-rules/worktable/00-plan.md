@@ -446,8 +446,8 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | note | 7 | 残った組み立てを `note-http.ts` にまとめ、`note-routes.ts` を無くす。HTTP アプリ全体の再公開をやめる | 経路の登録は、段階3〜6が、それぞれ共通ルータの一覧へ移している。再公開を使う30本のテストの import 先を替える |
 | federation | 1 | Actor の登録、ユーザーのタグ、リモートの絵文字（`modules/federation` へ移し、追跡へ移す） | 連鎖がある（登録 → 件数の増加、メタデータの取得）。連鎖する部品は、同じ PR で移す |
 | federation | 2 | 鍵、台帳、絵文字のキャッシュの DB 操作、配送のジョブ | note の段階1より先に行う（投稿の後の処理が、台帳と鍵を使う） |
-| federation | 3 | 公開する Activity と Note の準備、AP のエラー。`http/activitypub-notes-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない）。リレーへの配送（`modules/federation/relay-delivery.ts`）は、後処理の UseCase として、呼び方と待ち方を残す（5.5）。署名のポート（`attachLdSignature`）は、`signature` に入れる値だけを返し、Activity に入れるのは `modules/federation` にする（5.15。`platform/jsonld-signature.ts` を含む。送る内容は変えない） | note の段階1の後。`ActivityFetchError` の ID が、応答に出ているかを確かめる |
-| federation | 4 | AP の読み取り（featured、Outbox、絵文字、フォローの一覧、WebFinger）。`http/activitypub-outbox-api.ts` と `http/activitypub-emoji-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない） | — |
+| federation | 3 | 公開する Activity と Note の準備、AP のエラー。準備の手順（`composition/published-note.ts`・`published-activity.ts`）は、`modules/federation` の共通の手続きにし、埋め込む返信の分を含めて、材料を読み切ってから整形する（5.16。2026-12-22 決定）。読み取りどうしの順は変えない。応答とログは変わらず、整形に失敗する行があるときに、残りの材料も読むようになる。`test/unit/federation/local-featured.test.ts` は、応答の比較を残し、本家の実行記録との順の比較を、読み取りがすべて整形より先に済むことの確認に替える。`http/activitypub-notes-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない）。リレーへの配送（`modules/federation/relay-delivery.ts`）は、後処理の UseCase として、呼び方と待ち方を残す（5.5）。署名のポート（`attachLdSignature`）は、`signature` に入れる値だけを返し、Activity に入れるのは `modules/federation` にする（5.15。`platform/jsonld-signature.ts` を含む。送る内容は変えない） | note の段階1の後。`ActivityFetchError` の ID が、応答に出ているかを確かめる |
+| federation | 4 | AP の読み取り（featured、Outbox、絵文字、フォローの一覧、WebFinger）。featured と Outbox の一覧は、全件の材料を読み切ってから、1件目を整形する（5.16）。`http/activitypub-outbox-api.ts` と `http/activitypub-emoji-api.ts` が足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない） | — |
 | federation | 5 | ローカルの Actor と、リモートのユーザーの取得。`http/activitypub-actor-api.ts` が、公開鍵の応答に足している `@context` を、`modules/federation` の関数が付ける形にする（5.15。項目の順も変えない） | — |
 | federation | 6 | 連合先の管理と読み取り | `RuntimeResources` から `instanceAdministration` を外す |
 
@@ -489,8 +489,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 PR の一覧を作る中で見つかった、まだ決まっていないことと、[規約のゲート](review-gate.md) が「規約に無い判断」として返したことを、ここに書く。その PR に着手する（止まった PR は、再開する）前に、方針を決めて、規約か作業表に書き、行を消す。
 
-2026-12-22 の再レビューで、見つかったもののうち、次の1件が残っている。ほかは、すべて決めて、規約と、この作業表の該当する行に書いた。
+今は、決めることは残っていない（2026-12-22。試し読みと再レビューで見つかったものは、すべて決めて、規約と、この作業表の該当する行に書いた）。新しく見つかったら、下の表に書く。
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 公開する ActivityPub の値の、入れ子の整形の順（5.16） | federation の段階3・段階4 | `composition/published-note.ts` は、埋め込む返信を整形してから、外側の引用や添付を読む（内側の失敗を、外側の読み取りより先に起こすため。本家と同じ順）。`outbox-http.ts` と `featured-http.ts` は、1件ごとに、読む・整形するを行う。5.16 のとおりに、全部を読み切ってから整形すると、壊れた行があるときに、読む回数と、先に起きる失敗が変わる |
