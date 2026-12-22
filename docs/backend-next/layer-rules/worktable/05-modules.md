@@ -69,8 +69,8 @@
   - 期待値が変わるテスト（監査の失敗で、変更も戻ることの確認）: `test/integration` の `role-crud.test.ts`・`role-audit.test.ts`・`role-acceptance.test.ts`・`role-unassign.test.ts`・`role-update.test.ts`・`page-write.test.ts`。`role-acceptance.test.ts` の、確定の直後に強制終了する確認は、保存と、期限での回復だけを残し、監査の確認を外す。`role-application.test.ts` の、通知の時点で監査が読めることと、監査の ID が更新と同じ時刻であることの確認も、外す。
   - 監査の失敗を起こすテストは、失敗の仕掛け（制約、トリガー）を外す前に、追跡の完了を待つ。そのうえで、変更が残ること、成功の応答、監査が無いこと、失敗のログを確かめる。監査を書かないこと（期限切れの解除、件数の更新に失敗したページの削除）を確かめるテストも、追跡の完了を待ってから数える。
   - 応答の直後に監査を読むテストは、追跡の完了を待つ形に替える（上のほかに、`role-http.test.ts`・`role-publish-timeout.test.ts`・`http-app.test.ts`）。unit は、Role の `update-role`・`role-update-transactions`・`crud-source`・`unassign-source`。
-  - 直す文書（どれも、置き換えた日付と理由を書く）: `packages/backend-next/README.md` の Role HTTP API の節、`docs/superpowers/specs` の `2026-10-16-role-policy-update-design.md`・`2026-10-17-role-compatibility-contract.md`・`2026-10-15-misskey-backend-redesign-design.md`・`2026-11-09-backend-next-application-foundation-design.md` の、監査を同時に確定させるという記述。UF-001（`ModerationLogService.md`）の「新実装での扱い」。
-  - 互換性の記録（`docs/superpowers/compatibility`）は、書き換えない（10.7）。UF-002（`PageService.md`）の扱いは、まだ決まっていない（全体の進め方の「着手の前に決めること」）。
+  - 直す文書（どれも、置き換えた日付と理由を書く）: `packages/backend-next/README.md` の Role HTTP API の節、`docs/superpowers/specs` の `2026-10-16-role-policy-update-design.md`・`2026-10-17-role-compatibility-contract.md`・`2026-10-15-misskey-backend-redesign-design.md`・`2026-11-09-backend-next-application-foundation-design.md` の、監査を同時に確定させるという記述。UF-001（`ModerationLogService.md`）の「新実装での扱い」。UF-002（`PageService.md` の「新実装での扱い」と、`docs/backend-next/upstream-findings/README.md` の表の行。page の PR が直す）は、「監査は、削除が確定した後に、待たずに始める。取り消された削除の監査は残らない。監査を書けないときも、削除は取り消さず、失敗をログに書く」という内容にする。
+  - 互換性の記録（`docs/superpowers/compatibility`）は、書き換えない（10.7）。
 - `queue/admin.ts` の追跡は、キュー管理用の接続を閉じる前に、完了を待つ（#775）。`processes/http.ts` の停止は「受付を止める → 追跡を待つ → キュー管理用の接続を閉じる」の順にする（6.14。2026-12-20 決定）。「追跡を待つ」は、追跡を資源の組に組み込む PR（全体の進め方の F29）が足す。追跡へ移すときに、この順になっていることを確かめる。
 - 入力の断片に置き換えるとき、項目の並びと `limit` の既定値（10・30・5）を変えない（#776）。
 - 重複は、応答と挙動を変えない範囲でまとめる。写しの間の違いが本家に由来するものは、そのまま残す（#776）。

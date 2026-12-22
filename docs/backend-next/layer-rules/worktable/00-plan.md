@@ -137,7 +137,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 
 1. 何も変えていない `develop` で、契約テストがすべて通る。
 2. 読み先の切り替えを入れた状態で、すべて通る。
-3. 次の変更を重ねた状態でも、すべて通る: `src` のファイルの移動、`test` への追記、`package.json` の変更、lock の変更（依存を1つ消す）、`docs/backend-next` のパスの修正、`docs/backend-next/GOALS.md` と基本設計への追記。落ちるものがあれば、固定の範囲を広げるか、その文書を変えないかを、その時点で決める。
+3. 次の変更を重ねた状態でも、すべて通る: `src` のファイルの移動、`test` への追記、`package.json` の変更、lock の変更（依存を1つ消す）、`docs/backend-next` の下のすべての md と、設計書（`docs/superpowers/specs`）のすべての md への追記、`backlog.json` の値の変更、`docs/backend-next` の文書の移動。
 
 **#794**
 
@@ -202,7 +202,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
-| F01 | 契約テストが読む証拠を、基準の commit の内容に切り替える（#785） | `scripts` に、基準の commit から読む関数と、基準の commit を書いたファイルを足す。`scripts/parallel-inputs.mjs` と、証拠を直接読む契約テスト2本の読み取りを替える。契約テストを1本足す。運用の文書3つを直す | — | なし |
+| F01 | 契約テストが読む証拠を、基準の commit の内容に切り替える（#785）。範囲は、`packages/backend-next`、`pnpm-lock.yaml`、`docs/backend-next`、`docs/superpowers/specs`（10.7） | `scripts` に、基準の commit から読む関数と、基準の commit を書いたファイルを足す。`scripts/parallel-inputs.mjs` と、証拠を直接読む契約テスト2本の読み取りを替える。契約テストを1本足す。運用の文書3つを直す | — | なし |
 | F02 | `Logger` と `AccessLogMetadata` の型を `application` へ移す | `platform/logger.ts`、`platform/log-format.ts`、ほか56 | F01 | なし |
 | F03 | `DiagnosticError` を `application` へ移す | `platform/diagnostic-error.ts`、ほか31 | F02 | なし |
 | F04 | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
@@ -239,7 +239,6 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F22 | 自分で準備を持つテスト | 5 |
 
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
-- F27 が `package.json` を変えるときは、#785 の固定の範囲との関係を、先に確かめる。
 
 **追跡（#794）**
 
@@ -442,7 +441,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | notification | 4 | #768 #773 #776 #777 | なし | 投票の終了の通知。note の「投票」の段階の後。ジョブの組み立てのファイルを、`notification-poll-ended` に改名する（3.1） |
 | federation | 48 | #768 #770 #771 #772 #773 #774 #775 #776 #777 | 基準時刻。整形に失敗する行があるときの読み取り（段階3・段階4） | 6段階に分ける。hashtag の後。段階3より後は、note の段階1の後 |
 | user-detail | 3 | #768 #771 #772 #773 #775 #776 #777 | 移行先が未登録のときの `movedTo` | role と、federation の段階1の後（登録の後に始まる、連合先の登録、件数の増加、メタデータの取得、タグの更新が、先に追跡へ移っている必要がある。連鎖の決まりは、第3章の作業表）。ファイルの数は、詳細表示の分だけ。ほかに、詳細表示を使う6つの UseCase（`modules/admin-users/public.ts`・`search/users.ts`・`pinned-users/public.ts`・`user-mute/list.ts`・`abuse-reports/public.ts`・`audit/read.ts`）と、その結線、テストの偽物を直す。詳細表示は、`modules/user-detail` の共通の手続きにし（5.1）、6つの UseCase が、材料を読むポートと、登録を始めるポートを渡す。Person を取得して登録する手順（`composition/user-detail.ts` の `resolvePerson`）を、`modules/federation` の後処理の UseCase にする（5.5）。後処理は、保存済みかをもう一度確かめ、取得、トランザクションでの登録、登録の後の手順を行う。値は返さない。`platform/database/user-detail.ts` は、保存済みのユーザーだけを読み、見つからない移行先の URI（自分のサーバーのものを除く）を、材料と一緒に返す。照会そのものの失敗は、今と同じく `null` にし、登録は始めない。表示の手続きは、材料を読み切った後、整形の前に、その URI を、待たずに始めるポートに渡す（5.16）。始める単位は、今と同じく、ユーザーごと。同じ移行先をまとめることも、同時に始める数の上限も、足さない。`test/integration/user-detail.test.ts` は、相手のサーバーの応答を止めていても最初の表示が `null` で終わることと、追跡の完了を待った後の表示に ID が入ることを確かめる。404 と、登録の失敗の確認も、追跡の完了を待ってから、保存結果、登録の後の手順、ログを見る。`platform/database/user-detail.ts` は、ユーザーの表示、ピン留めのノートも、整形せずに、材料で返す（6.5）。ピン留めのノートの材料は、ユーザーごとに分ける。人をまたいでまとめると、自分のリアクションの表示が変わりうる。ピン留めの Page は、`platform/database/user-detail.ts` が、F64 の読み取りの関数で材料を読み、`modules/user-detail` の手続きが `renderPage` で整形する形にし、`composition/user-detail.ts` が `pages.pack` をつなぐ経路をやめる（5.16、6.5。Page が見つからないときの失敗は、変えない） |
-| page | 10 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗、監査の5種の行 | user-detail の後。作者の表示の読み方は、F64 で済んでいる。`modules/page/read.ts` の `pack` と `packMany` を、書き込みの無い、共通の手続きに直す（5.16。ポートは、読み取り・一覧・書き込みの UseCase が渡す）。一覧は、全件の材料を読み切ってから、整形する。戻り値の中身は変えない。削除の監査は、トランザクションが確定した後に始める（5.14。持ち主の名前は、今と同じく、トランザクションの中で読む。件数の更新に失敗して取り消したときは、書かない）。いいねの数の更新を、追跡へ移し、`pages` の待ち合わせの登録を消す |
+| page | 10 | #768 #770 #771 #772 #773 #775 #776 #777 | 基準時刻、認証失敗、監査の5種の行 | user-detail の後。作者の表示の読み方は、F64 で済んでいる。`modules/page/read.ts` の `pack` と `packMany` を、書き込みの無い、共通の手続きに直す（5.16。ポートは、読み取り・一覧・書き込みの UseCase が渡す）。一覧は、全件の材料を読み切ってから、整形する。戻り値の中身は変えない。削除の監査は、トランザクションが確定した後に始める（5.14。持ち主の名前は、今と同じく、トランザクションの中で読む。件数の更新に失敗して取り消したときは、書かない）。UF-002 の説明も直す（第5章の作業表「直すときに守ること」）。いいねの数の更新を、追跡へ移し、`pages` の待ち合わせの登録を消す |
 | maintenance | 7 | #768 #771 #773 #776 | なし | 保守のジョブ。ジョブの組み立てのファイルを、`maintenance-clean-remote-notes`・`maintenance-daily-cleanup` に改名する（3.1）。期限の切れたミュートを消すジョブは、channel-mute の PR で扱う。配送のジョブ（`composition/deliver-job.ts`）は、federation の段階2で扱う |
 
 **段階に分ける機能**
@@ -513,7 +512,6 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 契約テストが基準の commit の内容で読む範囲に、`docs/backend-next` と設計書（`docs/superpowers/specs`）を入れるか（10.3、10.7） | F01、F61、F66、page | `docs/backend-next/upstream-findings` の `README.md` と `core/PageService.md` は、契約テストが、今の内容を照合している。今の範囲（`packages/backend-next` と `pnpm-lock.yaml`）のままでは、現行の説明を直すと、CI が落ちる |
 | 並べて始めた処理の一部が失敗したときの待ち方と、worker の処理器だけの待ち合わせ（5.5、6.12〜6.14、C-9） | F28、F29、F39、並べて処理を始める機能 | 全件の完了を待ってから失敗を返す関数（`platform/settle-all.ts`）は、既にある |
 | キュー管理の接続を資源にするか。定期ジョブの登録の位置（3.3、3.6、3.25、3.26、C-3） | F29、F49、F50、queue | — |
 | ジョブの処理の形（入力の渡し方、検証、進捗、時計、待ち合わせの返し方）と、期限の切れたミュートを消すジョブの置き場（5.3、6.15、3.1） | F39、ジョブを持つ機能 | ジョブの組み立ての名前は、モジュール名で始めると決めた（3.1）。`expired-mutings` の行き先だけが決まっていない |
