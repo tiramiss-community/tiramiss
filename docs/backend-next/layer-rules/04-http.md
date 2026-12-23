@@ -27,6 +27,7 @@
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 4.2。
   - `codeShape.errorIds`: エラーの ID の直書き。検査が調べるのは `modules` と `composition` で、この層は調べない。エラーの ID を書いてよいのは、この層だけ。守り方は 4.5。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` を書ける場所。守り方は 4.6。
+  - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
   - `cycles`: import の循環。ファイル単位で、型だけの import も数える。
 
 共通ルータが、1つのリクエストで行うことの順は次のとおり。

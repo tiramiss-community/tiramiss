@@ -198,11 +198,11 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 - 機能は、1つの機能を1行で書く。触るファイルの細かい一覧は、土台の PR がファイルを動かすたびに古くなるので、着手するときに、その機能の分だけを書く（書くことは、下の「機能の PR に着手するときに書くこと」）。
 - 仕上げは、することを1行ずつ書く。中身は、土台と機能が済んだ後の形で決まる。
 - PR の番号（`F01` など）は、この表の中だけの呼び名。GitHub の番号ではない。済んだ PR は、行を消さずに、番号の後ろに GitHub の PR の番号を書く。
-- 本数は、土台が69本（「分けてよい」と書いた PR を分けると、約77本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが8本。合わせて約140本。
+- 本数は、土台が71本（「分けてよい」と書いた PR を分けると、約79本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが8本。合わせて約150本。
 
 ### 土台
 
-機能の PR は、土台がすべて済んでから始める。土台の中の順は、「先に要る PR」のとおり。「先に要る PR」が済んでいれば、並べて進めてよい。#768 の PR（F49〜F56、F68）と、F59・F61・F69 は、起動ヘルパへの移行（F11〜F22）と、追跡（F29）がすべて済んでから始める。
+機能の PR は、土台がすべて済んでから始める。土台の中の順は、「先に要る PR」のとおり。「先に要る PR」が済んでいれば、並べて進めてよい。#768 の PR（F49〜F56、F68）と、F59・F61・F69・F70・F71 は、起動ヘルパへの移行（F11〜F22）と、追跡（F29）がすべて済んでから始める。
 
 触るファイルの「ほか n」は、import の付け替えだけのファイルの数。新しく作るファイルは、名前が決まっていないものがあるので、置き場だけを書く。
 
@@ -307,7 +307,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 - F28 の unit テストは、処理を始める関数が同期の例外を投げた場合と、返した Promise が失敗した場合を、分けて確かめる（6.12）。機能の PR は、追跡へ移す処理ごとに、今、呼び出し元へ返っている例外が、返るままであることを確かめる（投稿の削除、リモートの投票、通報の転送の、Activity を作る処理を除く。「挙動を変えると決めた箇所」）。
 - F39 の枠は、キューのイベントの購読も受け持つ（6.15）。ログを書く出来事、書く時点、試行回数の数え方が変わらないことを、unit テストで確かめる。
 - F43 の評価の関数は、ポリシーを、最初の1項目を使う時点で、全項目まとめて計算する（5.9）。材料を読んで評価まで行う関数は、時刻を値で受け取る。時計のポートは受け取らない（5.12）。
-- レート制限の部品を、資源の組が持つ1つに替えると、同じ資源の組から、環境変数（`NODE_ENV`）を替えて2つ目のアプリや部品を作っているテストが成り立たなくなる。`3aeba0cad0` で、`test/integration` の17本（`bubble-game`・`channel-management`・`chat-rooms`・`clip-membership`・`drive-folders`・`flash`・`gallery`・`note-create`・`note-delete`・`note-drafts`・`note-personal-state`・`page-write`・`push-registration`・`system-webhook-delivery`・`unrenote`・`user-mute`・`user-webhook-test-delivery`）。その機能を共有の部品へつなぎ替える PR（F56 か、機能の PR）が、設定ごとに資源の組を作る形に替える（8.3）。
+- レート制限の部品を、資源の組が持つ1つに替えると、同じ資源の組から、環境変数（`NODE_ENV`）を替えて2つ目のアプリや部品を作っているテストが成り立たなくなる。F71 が、先に、設定ごとに資源の組を作る形へ替える。
 - F43 と F56 は、キャッシュを通す経路と、トランザクションの接続で読む経路の両方を供給する。機能の PR は、3.23 のとおりに、最終の経路をつなぐ（今、DB から読んでいる箇所も、トランザクションの外なら、キャッシュを通す形に替える。サーバーの設定も同じ。#789）。今、経路が違う箇所を残して、後でつなぎ替えることはしない。
 - 共通の関数を作る PR と、残った使う側を置き換える PR の対応:
   - 日付と ID の変換（5.17）、入力の検証器の生成: 関数は F35。使う側は、各機能の PR（投稿の入力は、note の段階3）。
@@ -322,6 +322,27 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
   - `http-app.ts` の `ipLog` の登録は、第3章の作業表が「最後に終わった課題が消す」としている11件のうち、F48 で先に消す1件。`test/integration/api-ip-log.test.ts` は、`closeHttp(server)` を直接呼んで、書き込みが待たれることを確かめている。資源の解放まで含めて確かめる形に替える。
 - F57 を土台に置くのは、鍵の読み取りが、投票・ピン留め・投稿・削除の配送から呼ばれ、メタデータの取得が、Actor の登録から呼ばれるため。先に待つ形にしておくと、これらの機能の PR が、連鎖を気にせずに、追跡へ移せる。
 - F45 の後、`http-app.ts` は、機能ごとの登録（今の形）と、一覧（新しい形）の両方を持つ。機能の PR が、自分の登録を一覧へ移す。全部が移ったら、機能ごとの登録の書き方が無くなる。これは、共有するファイルを段階に分けて変える形で、両方の形に対応する口は足さない。
+
+**環境変数（#768）**
+
+| PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
+| --- | --- | --- | --- | --- |
+| F70 | 環境変数から決まる値を、`loadConfig` が作る設定の値に替える（7.6）。レート制限の2行を除く17行。`testConfig` に、今の `NODE_ENV=test` と同じ動作になる値を書く | `config/types.ts`、`config/load-config.ts`、`process.env` を読む16ファイル、値の受け渡しが変わる3ファイル（`entrypoints/run-child.ts`・`entrypoints/supervisor.ts`・`platform/database/reset-test-storage.ts`）、`test/helpers/database.ts`、環境変数を替えているテスト13本、引数が増える関数を呼ぶテスト | F11〜F22、F29 | なし |
+| F71 | レート制限を使うかを、設定の値で受け取る（`createApiRateLimiter` と、下書きの制限）。`process.env` を読む場所の検査（`codeShape.env`）を足す | `platform/api-rate-limit.ts`、`createApiRateLimiter` を呼ぶ17ファイル、そのうち `platform` の2つ（`note-rate-limit.ts`・`note-delete-rate-limit.ts`）を呼ぶ `composition/note-routes.ts`、`config` の2ファイル、`test/helpers/database.ts`、`test/integration` の17本、検査の設定ファイル | F70 | なし |
+
+- 用途ごとに分ける値（条件は、今のコードと同じにする）:
+  - `production` のときだけ有効: レート制限、外向きの通信のプライベートな宛先の確認。
+  - `production` 以外で有効: リダイレクト先の `http` を `https` とみなすこと（3か所で同じ値）、リモートの Actor のプロフィールの URL に `http` を許すこと、起動のときの本番以外の警告。
+  - `production` かどうかで文言だけが変わる: アクセスログの、本文の記録が使えないことの警告。警告そのものは、どの環境でも出す。
+  - `test` では止める: サーバーの設定の定期の取り直し、投稿数の反映を待つ時間（5分。`test` では0）、リモートの投稿を消すジョブの合間の待ち、サーバーの統計（`MK_NO_DAEMONS` でも止まる）。クエリのキャッシュは、新しい値を作らず、`loadConfig` が既存の `database.disableCache` を `true` にする（ほかの環境では設定ファイルの値。無ければ `false`）。この項目は、任意から必須に替える（7.6）。
+  - `test` のときだけ有効: テスト用の初期化の対象（`BACKEND_NEXT_TEST_RESET_TARGET`）。`test` でないことと、対象の指定が無いことを区別できる形で持ち、今の2つのエラーの文言を保つ。
+  - `NODE_ENV` と関わらないもの: WebFinger に `http` を使うか、開発用の中継先のポート2つ、migration のトランザクションの単位、起動のログに出す環境の名前。
+- migration のトランザクションの単位を `DatabaseConfig` に足すときは、`databaseOptions`（`platform/database/data-source.ts`）が TypeORM へ渡す値から除く。`createDataSource` の引数の形は変えない（10.1）。同じ環境変数を、`backend-upstream` の migration の2ファイルも、読み込みのときに直接読む（本家の複製なので変えない。検査の対象の外）。索引の作り方と食い違うので、設定の値だけを上書きしない。
+- `platform/boot-diagnostics.ts` は、環境の名前と、本番以外の警告を出すかを、設定の値で受け取る。中で作る logger の環境は、`createLogger` の既定値に任せる（7.6 の例外）。テストが logger の環境を差し替える引数は残し、`createLogger` へ渡すだけに使う。
+- リモートの Actor の URL の判定は、`modules/federation/remote-actor.ts` が、許すかどうかを引数で受け取る。渡すのは `composition/remote-users.ts`。
+- F70 で替えるテスト13本: `test/integration` の `meta-cache`・`note-instance-counts`・`public-stats`・`database-diagnostics`・`test-controls`・`instance-metadata`・`remote-user`、`test/replication` の `database`、`test/unit` の `composition/http-app`・`http/server-headers`・`public-stats`・`test-controls/http`・`federation/acquisition-policy`。引数が増える関数を呼ぶだけのものは、ほかにある（`test/unit` の `note/create-note`・`federation/remote-actor`・`test-controls/target`・`http-access-log`・`boot-diagnostics`・`boot-diagnostics-source`、migration の環境変数を子プロセスに渡すテストなど。残りは型検査で見つける）。
+- `loadConfig` に空の環境を渡し、その設定で接続する2本（`test/integration/database-options.test.ts`・`test/replication/database.test.ts`）は、`NODE_ENV` に `test` を渡す形に替え、今と同じ動作を保つ。
+- F71 で替えるテスト17本（同じ資源の組のまま `NODE_ENV` を替えて、制限を確かめている）: `test/integration` の `bubble-game`・`channel-management`・`chat-rooms`・`clip-membership`・`drive-folders`・`flash`・`gallery`・`note-create`・`note-delete`・`note-drafts`・`note-personal-state`・`page-write`・`push-registration`・`system-webhook-delivery`・`unrenote`・`user-mute`・`user-webhook-test-delivery`。設定ごとに資源の組を作る形に替える（8.3）。
 
 **接続と組み立ての分離、共有の部品の供給（#768）**
 
@@ -339,7 +360,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F53 | 資源を作る側の、import の循環を解く。`openChannelFollowing` の引数を個別の引数にする。`user-mute.ts` と `channel-mute.ts` の HTTP への結線を、中身を変えずに、別のファイルへ分ける | `composition/channel-follow.ts`、`composition/user-mute.ts`、`composition/channel-mute.ts`、`composition/http-app.ts`、`platform/connect-resources.ts`（呼び出し元）、新しい結線の2ファイル、`user-mute.ts`・`channel-mute.ts` を直接 import するテスト | F11〜F22、F29、F34 | なし |
 | F54 | 接続、起動の期限、取り消し、接続喪失の確認、解放を、`platform` の関数の契約に分ける（6.9）。組み立ては、まだ同じファイルの中で、その契約を使う | `platform/connect-resources.ts`、`platform/resource-scope.ts`、`platform/job-queue/runtime.ts` | F38、F47、F48、F51、F52、F61 | なし |
 | F55 | 組み立てを、まとまったまま `composition/create-runtime.ts` へ移す。`platform` から `composition` への import（19行）が無くなる。`RuntimeResources` の型を、組み立ての戻り値から導く。`createRuntime` が logger を受け取れるようにし、起動ヘルパを、`createRuntime` を呼ぶ形に替える | `platform/connect-resources.ts`、`composition/create-runtime.ts`、起動ヘルパ、接続を直接呼ぶテスト12本 | F53、F54 | なし |
-| F56 | 共有の部品（ID の生成器、時計、トークン認証、認可材料の読み取り、レート制限、監査のポート、追跡）を、1回だけ作って `RuntimeResources` に載せる。差し替えの引数と、反映し忘れを検出する unit テストを作る。起動ヘルパから、差し替えの引数を渡せるようにする（3.9、3.12、3.15） | `composition/create-runtime.ts`、`composition/http-app.ts`、`composition` に足す共有の部品のファイル、起動ヘルパ、新しい unit テスト | F43、F45、F55 | なし |
+| F56 | 共有の部品（ID の生成器、時計、トークン認証、認可材料の読み取り、レート制限、監査のポート、追跡）を、1回だけ作って `RuntimeResources` に載せる。差し替えの引数と、反映し忘れを検出する unit テストを作る。起動ヘルパから、差し替えの引数を渡せるようにする（3.9、3.12、3.15） | `composition/create-runtime.ts`、`composition/http-app.ts`、`composition` に足す共有の部品のファイル、起動ヘルパ、新しい unit テスト | F43、F45、F55、F71 | なし |
 | F59 | 内部イベントの名前と本体の型を、`platform/internal-events.ts` に1つ宣言する（6.11）。名前と本体の項目は、本家の `InternalEventTypes` に合わせる。宣言するのは、今のコードが出すか、受け取る名前。F51 が作る発行の関数を、その型にする。受け取る側の `onInternal` は、名前だけをその型にし、本体の項目は、確かめる前の値（`unknown`）として受け取る。ロールの定義の変更の通知（`role-definitions-changed`。専用の発行先を使い、`onRoleChange` で受け取る）の型も、分けて宣言する。設定の更新（`metaUpdated`）を出す関数を作る。名前、本体、発行先、包みは、変えない。受け取る側が、本体を実行時に確かめている処理も、変えない。確かめずに型のキャストで読んでいる `meta-cache.ts` には、`after` がオブジェクトであることの確認を足す。宣言に無い名前を、実行時に捨てる処理は足さない（`test/integration/antenna-read.test.ts` が、テスト専用の名前を、`onInternal` で待っている）。変更の種類ごとの出す関数は、それぞれの機能の PR が作る。それまで、名前を文字列で受け取る `publishInternalEvent` を残す。受け取る側のテストと偽物も直す（`test/unit/internal-events.test.ts`、`test/unit/internal-event-consumers.test.ts` など） | `platform/internal-events.ts`、受け取る側の9ファイル（`platform/avatar-decoration-cache.ts`・`channel-relation-cache.ts`・`channel-follow-cache.ts`・`channel-mute-cache.ts`・`meta-cache.ts`・`note-antennas.ts`・`role-materials.ts`・`system-webhook-cache.ts`・`user-webhooks.ts`） | F51、F52 | なし |
 
 - F50 の確認では、発行用の接続は成功し、購読の側だけが失敗する条件を作る（発行用の接続も、購読と同じ Redis の設定を使うので、Redis の全体を止めると、順を変える前と同じ結果になる）。
@@ -523,4 +544,4 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 環境変数を読む場所、診断用のエラーの使い分け（5.13）、GET の型変換の置き場（4.4）、検査を入れる時期 | F10、F27、F55 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |
+| 診断用のエラーの使い分け（5.13）、GET の型変換の置き場（4.4）、検査を入れる時期 | F10、F27、F55 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |

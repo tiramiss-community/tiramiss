@@ -13,7 +13,7 @@
 
 - **置くもの**: `entrypoints` には、入口と、入口が共通で使う起動の処理（2.1）。`processes` には、役割ごとの開始と停止（2.2〜2.6）。層の向きは 2.7。
 - **置かないもの**: 機能の組み立てと、起動時の初期化の中身（→ 第3章）。接続と解放の実装（→ 第6章）。設定の読み込みの実装（→ 第7章）。
-- **関連する検査**: `layers.allow` が、この2つの層に適用される（守り方は 2.7）。`entrypoints` は、下のすべての層を import できる。`processes` は、`composition` と、それより下の層を import できる。下の層は、`processes` と `entrypoints` を import しない。Supervisor が入口のファイルをパスで起動する、といった import の形をとらない参照は、検査の対象にしない。import の循環（`cycles`）も、この2つの層を含めて調べる。
+- **関連する検査**: `layers.allow` が、この2つの層に適用される（守り方は 2.7）。`entrypoints` は、下のすべての層を import できる。`processes` は、`composition` と、それより下の層を import できる。下の層は、`processes` と `entrypoints` を import しない。Supervisor が入口のファイルをパスで起動する、といった import の形をとらない参照は、検査の対象にしない。import の循環（`cycles`）と、環境変数を読む場所（`codeShape.env`。7.6）も、この2つの層を含めて調べる。
 
 ## 入口
 

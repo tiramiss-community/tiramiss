@@ -34,6 +34,7 @@
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 3.5、3.7。
   - `codeShape.errorIds`: エラーの ID の直書き（→ 第4章）。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（→ 第4章）。
+  - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
   - 差し替えの反映: 差し替えの引数のすべてのキーが、組み立ての結果に反映されること。unit テストで調べる。守り方は 3.15。
 
 起動から、HTTP または worker の開始までの呼び出しの順は次のとおり。

@@ -43,6 +43,7 @@
 | `codeShape.errorIds` | `modules` と `composition` の、エラーの ID の直書き | ESLint | 4.5、5.13 |
 | `codeShape.router` | `createApiEndpoints` を呼ぶ場所 | ESLint | 3.5、3.7、4.2 |
 | `codeShape.rateLimit` | `'RATE_LIMIT_EXCEEDED'` を書く場所。`modules`・`composition`・`platform` も調べる | ESLint | 4.6 |
+| `codeShape.env` | `process.env` を読む場所（分割代入と、`node:process` からの `env` の import を含む）。`src` の全体を調べる | ESLint | 7.6 |
 | 接続の項目 | `composition` の、`typeorm` か `ioredis` が宣言した項目の参照。`DataSource` の `manager` を除く | ESLint | 3.19、3.21 |
 | 行のキャスト | `platform/database` の、`RETURNING *` の行を型のキャストや展開で返す書き方 | ESLint | 6.2 |
 | ファイルの名前 | `composition` のファイルと `http/*-api.ts` が、モジュール名で始まること。9.7 の一覧のファイルを除く | ESLint | 3.1、4.1 |

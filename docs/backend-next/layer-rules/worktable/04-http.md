@@ -77,6 +77,7 @@
 | `codeShape.router` | #770 が終わったとき | 例外なしで入る |
 | `codeShape.errorIds` | `http` は調べない。調べるのは `modules`（#775 が終わったとき）と `composition`（#771 と #775 の両方が終わったとき） | 例外なしで入る |
 | `codeShape.rateLimit` | #775 が終わったとき | 例外なしで入る |
+| `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
 
 ## 別の章に書くこと
 

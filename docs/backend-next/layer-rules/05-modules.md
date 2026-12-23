@@ -34,6 +34,7 @@
   - 時刻と乱数: `Date.now()`、引数なしの `new Date()`、`Math.random()` の呼び出し。守り方は 5.12。
   - `codeShape.errorIds`: エラーの ID の直書き。守り方は 5.13。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（4.6）。
+  - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
 
 HTTP の UseCase が、1つの操作で行うことの順は次のとおり。
 
