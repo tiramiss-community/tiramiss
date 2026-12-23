@@ -23,14 +23,14 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 4.5 | エラーの表を引く、`http` の共通の関数 | `modules` のエラークラス68個のうち、31個が code・ID・文言を持つ。`modules` にあるエラーの ID は170個・42ファイル。変換の表は、`http` の24ファイルと `composition` の30ファイルにある。`instanceof` を見て表を引く形の手書きが約55か所 | エラーを理由だけにし、表を `http` へ移すのは #775。`composition` の表は、#771 が定義と一緒に移す。表を引く関数は、#775 が表を書き直すときに作る（#776 の決定） |
-| 4.6 | 共通のエラー `RateLimitExceeded`（`modules/access/errors.ts`）と、共通の表のその行。共通の表の「移行済み」と「ロールポリシー」の行 | `'RATE_LIMIT_EXCEEDED'` を書くファイルが、`api-error.ts` のほかに23。レート制限の超過の投げ方は5通り。移行済みの共通の ID（`56f20ec9…`）は22ファイル、ロールポリシーの拒否の共通の ID（`7f86f06f…`）は5ファイルに書かれている（code の文字列を含むファイルは、`YOUR_ACCOUNT_MOVED` が38、`ROLE_PERMISSION_DENIED` が9） | レート制限は #775。移行済みとロールポリシーは #772（ID と文言が今と変わらないことを、機能ごとに確かめる）。`notes/delete` に固有の `ACCESS_DENIED`（他人のノート。ID は共通の拒否と別）は、定義の表に残す（#770） |
+| 4.6 | 共通のエラー `RateLimitExceeded`（`modules/access/errors.ts`）と、共通の表のその行。共通の表の「移行済み」と「ロールポリシー」の行。文字列の入力の変換の失敗のエラー（`modules/access/errors.ts`）と、共通の表のその行 | `'RATE_LIMIT_EXCEEDED'` を書くファイルが、`api-error.ts` のほかに23。レート制限の超過の投げ方は5通り。移行済みの共通の ID（`56f20ec9…`）は22ファイル、ロールポリシーの拒否の共通の ID（`7f86f06f…`）は5ファイルに書かれている（code の文字列を含むファイルは、`YOUR_ACCOUNT_MOVED` が38、`ROLE_PERMISSION_DENIED` が9）。変換の失敗の ID（`0b5f1631…`）は、`http/api-endpoint.ts` と `http/note-charts-api.ts` に書かれている | レート制限は #775。移行済みとロールポリシーは #772（ID と文言が今と変わらないことを、機能ごとに確かめる）。`notes/delete` に固有の `ACCESS_DENIED`（他人のノート。ID は共通の拒否と別）は、定義の表に残す（#770）。変換の失敗は F73（`note-charts-api.ts` の分は、charts の5本を共通ルータへ移すときに消す） |
 | 4.7 | 定義の `limit`。それに従って消費する、共通の部品 | 本家の `meta.limit` を持つエンドポイントのうち、移植済みは25。値は、`composition` の15ファイルと `platform` の2ファイル（`note-rate-limit.ts`・`note-delete-rate-limit.ts`）に書かれている。資格のある呼び出しは、各 UseCase が自分のポートで消費する。資格の無い呼び出しは、16のエンドポイントだけが、定義の `limitGuest` で消費する（IP で制限する手書きが11ファイル） | #772。型と、窓口の中の消費は F42、共通ルータの側は F45、共有の部品は F56。値を定義へ移し、UseCase の制限のポート、`limitGuest`、手書きの消費を消すのは、機能の PR。`limitGuest` の項目を消すのは Z05。資格の無い呼び出しの制限が、本家と同じ範囲に広がる（全体の進め方の「挙動を変えると決めた箇所」） |
 
 ### 共通ルータ
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 4.8 | — | 共通ルータを通らないエンドポイントが10ある（`notes/create`・`notes/delete`・`notes/unrenote`・`notes/show`・`notes` と、charts の5本）。認証とエラーの変換を、ハンドラごとに持つ。`/api/v1/instance/peers` の定義は `composition/instance-read-http.ts` にある | 10本を共通ルータへ移すのは #770。読み取りの7本（`notes/show`・`notes`・charts の5本）は、定義を書き換えるだけで移す。書き込みの3本は、UseCase を `AccessRequest` を受け取る形に書き換え、呼び出し元を読む共通の関数（6.6）を窓口に渡し、`NoteCreateActor` とそれへの変換を無くしてから移す（note の段階3）。`instance-read-http.ts` は、エンドポイントの配列と `peers` の経路に分け、`peers` は `http` の独立したファイルへ移す（#770） |
+| 4.8 | — | 共通ルータを通らないエンドポイントが10ある（`notes/create`・`notes/delete`・`notes/unrenote`・`notes/show`・`notes` と、charts の5本）。認証とエラーの変換を、ハンドラごとに持つ。`/api/v1/instance/peers` の定義は `composition/instance-read-http.ts` にある | 10本を共通ルータへ移すのは #770。読み取りの7本（`notes/show`・`notes`・charts の5本）は、定義を書き換えるだけで移す。charts の5本が手書きしている GET の型変換（`http/note-charts-api.ts`）は、そのときに消す（5.11。変換は検証器が行う）。書き込みの3本は、UseCase を `AccessRequest` を受け取る形に書き換え、呼び出し元を読む共通の関数（6.6）を窓口に渡し、`NoteCreateActor` とそれへの変換を無くしてから移す（note の段階3）。`instance-read-http.ts` は、エンドポイントの配列と `peers` の経路に分け、`peers` は `http` の独立したファイルへ移す（#770） |
 | 4.9 | 基準時刻を渡す処理。charset を付ける処理。失敗のログに項目を足す口。`limit` に従う消費と、認可が終わっているかの条件 | 共通ルータ（`api-endpoint.ts:40-115`）は時刻を渡さない。呼び出し元が要るかの条件に、ロールポリシーが入っていない（`users/search` は、UseCase が 401 で拒否している）。`notes/create` は、保存の後の失敗のログを自分で書く | 基準時刻は #775。charset と、ログに項目を足す口は #770。制限と、認可の条件は #772（F42、F45） |
 | 4.10 | 名前の重複を起動時にエラーにする処理 | 無い。機能ごとに Hono を作って登録するので、重複しても先に登録したほうが応答する | #770 |
 
@@ -56,7 +56,7 @@
 - 認可要件の無いエンドポイントを、権限の限られたトークンで呼べることは、`test/integration/note-show.test.ts` だけが確かめている。移すときに削らない。
 - `note-show.failed` は互換資料に書かれている。互換資料は過去の記録なので、書き換えない。
 - 本家に合わせて時刻を読み直している箇所（`user-mute`・`channel-mute`・`poll-vote`・`bubble-game`、`create-note.ts`）は、基準時刻に揃えずに残し、理由をコメントに書く。
-- GET の入力の型変換（`getQueryTypes`）と、`users/lists/list` の業務上の `INVALID_PARAM` は、今のままにする。
+- `users/lists/list` の業務上の `INVALID_PARAM` は、今のままにする。
 
 直すときに一緒に変わる共有のテスト（#770）:
 

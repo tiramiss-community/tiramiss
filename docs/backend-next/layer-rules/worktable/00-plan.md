@@ -199,7 +199,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 - 機能は、1つの機能を1行で書く。触るファイルの細かい一覧は、土台の PR がファイルを動かすたびに古くなるので、着手するときに、その機能の分だけを書く（書くことは、下の「機能の PR に着手するときに書くこと」）。
 - 仕上げは、することを1行ずつ書く。中身は、土台と機能が済んだ後の形で決まる。
 - PR の番号（`F01` など）は、この表の中だけの呼び名。GitHub の番号ではない。済んだ PR は、行を消さずに、番号の後ろに GitHub の PR の番号を書く。
-- 本数は、土台が72本（「分けてよい」と書いた PR を分けると、約80本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが8本。合わせて約150本。
+- 本数は、土台が73本（「分けてよい」と書いた PR を分けると、約81本）、機能が約70本（60の機能。大きい5つを段階に分ける）、仕上げが8本。合わせて約150本。
 
 ### 土台
 
@@ -291,6 +291,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F39 | 定期ジョブの処理器の枠と、失敗のログを共通にする（6.15）。壊れた入力を、やり直さない失敗に写す処理も、枠に入れる（第6章の作業表「直すときに守ること」） | `platform/job-queue` の7ファイル（`clean-charts.ts`・`clean-remote-notes.ts`・`daily-cleanup.ts`・`expired-mutings.ts`・`resync-charts.ts`・`retention.ts`・`worker-logging.ts`） | F31 | なし |
 | F40 | 共通の 429 のエラー、エンドポイントのエラーの表と、表を引く共通の関数を作る。監査を待たずに書く共通のポートを作り、追跡につなぐ（40種すべてが、この1つを使う。5.14）。`modules/audit/public.ts` を、公開する名前だけにする（4.5、4.6、5.13、5.14、5.19）。エラーと監査で、2本に分けてよい | `http/api-error.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/audit/public.ts`、`platform/database/moderation-log.ts` | F29、F33 | なし |
 | F41 | 共通ルータが、リクエストの冒頭で読んだ基準時刻を、定義へ渡す | `http/api-endpoint.ts` | F40 | なし（使う側を替えたときに変わる） |
+| F73 | GET の入力の型変換を、共通ルータから、入力の検証器へ移す（4.4、4.6、5.11）。`getQueryTypes` の宣言を消す | `modules/access` の `input.ts`・`errors.ts`・`public.ts`、`http/api-error.ts`、`http/api-endpoint.ts`、宣言を持つ `http/featured-notes-api.ts`・`composition/instance-read-http.ts`・`modules/federation/instance-read.ts`・`modules/federation/public.ts`、`test/unit/http/api-query.test.ts`、変換の新しい unit テスト | F35、F41 | なし |
 | F42 | 認可の要件に、ロールポリシーと移行済みと、共通の拒否の理由を足す。`limit` の型と、制限を消費する部品の型を宣言する。呼び出し元の値（`actor`・`role()`）の、窓口が使う最小の型と、要件に書けるポリシーの名前を宣言し、`modules/role` の項目名との一致を型で確かめる（5.9）。窓口は `authorize<A extends Caller>(read: (id: string) => Promise<A>): Promise<A>` の形で、渡された関数の戻り値の型を返す。呼び出し元を読む・制限を消費する・判定するを1回で行う、非同期の `access.authorize(読み取りの関数)` を作る（5.6〜5.9）。判定は「凍結と移行済み」「ロールとポリシー」「scope」の純粋な関数に分け、条件は `needsCaller` と `checksAccount` に分ける。待ち忘れの検査を足す。unit テストで、判定と消費の順、係数が0以下のとき、資格が任意で `limit` があるときの scope の順、呼び出し元が要らず `limit` も無い定義の scope（例: `clips/notes`）、root・ポリシー・管理者を見る順、`role()` を呼ばない場合を確かめる。このテストの呼び出し元の値は、`modules/access` の最小の型で、テストの中に書く（8.9） | `http/api-error.ts`、`modules/access/authorize.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/role/model.ts`、`modules/role/update-contract.ts`、検査のテスト | F40、F44 | なし（使う側を替えたときに変わる） |
 | F43 | 材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数と、呼び出し元の行を読んで `role()` を返す `platform/database` の関数1つを作る（3.22、6.6）。`role()` は、最初に呼ばれたときに残りの材料を読み、結果を使い回す。root かどうかは、ロールの選択もポリシーの計算もせずに返す（5.9）。DB から読む経路と、キャッシュを通す経路を、同じ型で渡せるようにする（3.23）。トランザクションの接続で、同じ関数を作れるようにする（6.7）。キャッシュを通す経路は、基本ポリシーと root のユーザーを、設定のキャッシュから読む（3.23）。両方の経路に、複数のユーザーの割り当てをまとめて読む口を足す（6.6）。並行した要求で同じユーザーの分を重ねて読まないこと、読み取りの途中で通知を受けたユーザーの分をキャッシュに残さないこと、件数の上限で追い出されても結果が欠けないことを、unit テストで確かめる。unit テストの呼び出し元の値を作る関数 `testActor` を、`test/helpers` の新しいファイルに置く（8.9。2026-12-23 決定）。`role()` の中身は、この PR が作る `modules/role` の関数で計算する。`uploadLimitBytes` には `Infinity` を渡し、ファイルの大きさの上限を頭打ちにしない。`role` は、呼ばれた回数を数えられる関数（`vi.fn`）で返す。管理者がモデレーターにもなること、変えたポリシーの値だけが既定と違うこと、`role()` を呼ぶまで計算しないことを、unit テストで確かめる | `modules/role/access.ts`、`modules/role/public.ts`、`platform/database/role-authorization-facts.ts`、`platform/database/user-role-facts.ts`、`platform/database/role-materials.ts`、`platform/role-materials.ts`、`platform/role-material-cache.ts`、`test/helpers` の新しいファイル | F42、F46 | なし（使う側を替えたときに変わる） |
 | F44 | 今の、渡された事実で判定する `access.authorize(事実)` を、`authorizeFacts` という名前に替える。中身は変えない、機械的な PR。`modules/access` の、テストだけが使う公開の名前を外す | `modules/access/authorize.ts`、`modules/access/public.ts`、呼び出している `modules` の71ファイル、`test/unit/access/authorize.test.ts` と、`authorize` を直接呼ぶテスト | F09 | なし |
@@ -533,7 +534,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | Z05 | 共通ルータを呼ぶ場所の検査を足す（`codeShape.router`）。使われなくなった `limitGuest` の項目と、`authorizeFacts`（F44）を消す。共通ルータの、消費の部品の引数を必須にする（F45） | #770 #772 | なし |
 | Z06 | エラーの ID の直書きと、`'RATE_LIMIT_EXCEEDED'` の直書きの検査を足す（`codeShape.errorIds`・`codeShape.rateLimit`） | #771 #775 | なし |
 | Z07 | `composition` と `http` の、ファイルの名前の検査を足す | #768 #771 | なし |
-| Z08 | 例外の一覧が空であることを確かめ、一覧と、それを読み込む処理を消す | #773 #774 #776 #777 #778 | なし |
+| Z08 | 例外の一覧が空であることを確かめ、一覧と、それを読み込む処理を消す | #768 #769 #771 #772 #773 #774 #776 #777 #778 | なし |
 | Z09 | 「終わりの条件」を照らす。14の課題の完了条件、章の作業表に残った行、[検査に足す決まりと、消す例外](checks.md) の済みの印、章に出てくる仕組みの実名。検査に載らない条件（トランザクションの外で、サーバーの設定とロールの材料を DB から直接読む箇所が無いこと（3.23。9.8 の表の除外を除く）、`isModerator: false` などの固定が、`modules/role` の関数の外に無いこと、6.13 が認めたものを除き、実行中の処理を覚える `Set` が無いこと（残したものは、認めた根拠と、完了を待つ箇所を確かめる）、#771 の全体の条件など）は、ここで数え直して確かめる。済んだら、規約の README の冒頭の注と、`worktable/` を消す。規約のゲートも終える。`.codex/agents/layer_rules_reviewer.toml` と、`packages/backend-next/AGENTS.md` のゲートへの案内を消し、規約 9.8 の表の項目を、`docs/review/` に写す | — | なし |
 
 - [後で判断すること](deferred.md) の項目は、この一覧に載せない。判断の時期は、それぞれの項目に書いてある。Z09 の前に、すべての項目が消えていること。
@@ -548,4 +549,4 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| GET の型変換の置き場（4.4）、検査を入れる時期 | GET の型変換は F35・F40・F41 と、GET を認める機能。検査は F40・F45 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |
+| 検査を入れる時期 | F40、F45 など | 共通ルータを呼ぶ場所、エラーの ID、`RATE_LIMIT_EXCEEDED`、ファイルの名前の検査を、機能の PR がすべて済んだ後（Z05〜Z07）に入れるか、受け皿ができた直後に、今の違反を例外に登録して入れるか |
