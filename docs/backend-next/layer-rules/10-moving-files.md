@@ -20,7 +20,7 @@
   - 9ファイルが今のパスにあることは、unit のテストが確かめる。
 - **10.2 確認用スクリプトは、書き換えない。**
   - スクリプトの内容が、互換性の証拠に記録されている。
-  - スクリプトが中身を読んで実行しているファイルは、10.1 のほかに4つある（`src/modules/note/timeline-plan.ts`、`src/platform/database` の `moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`）。この4つは、動かしてよい。手で動かすスクリプトだけが使っていて、動かすと、そのスクリプトは動かなくなる。
+  - スクリプトが中身を読んで実行しているファイルは、10.1 のほかに4つある（`src/modules/note/timeline-plan.ts`、`src/platform/database` の `moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`）。この4つは、動かしても、関数の形を変えてもよい。手で動かすスクリプトだけが使っていて、変えると、そのスクリプトは動かなくなる。
 
 ## 一緒に直すもの
 
