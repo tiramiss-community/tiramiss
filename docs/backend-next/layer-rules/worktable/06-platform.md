@@ -71,7 +71,7 @@
 - キュー管理の接続を、資源の組のものに替えるとき（3.3、6.15。2026-12-23 決定。queue の PR）。
   - 資源の組が開くキューは、今は6つ（`platform/job-queue/business-jobs.ts` の `queues`）。管理の対象の10（`modules/queue/contracts.ts` の `QUEUE_NAMES`）に揃える。足すのは `inbox`・`db`・`relationship`・`objectStorage`。名前の全部に対する表にして、足し忘れが型エラーになるようにする。
   - `platform/job-queue/administration.ts` から、接続、喪失の検知、`close` を消し、渡されたキューを操作する関数だけにする。資源の組に、その操作の口を載せる（今は、投入の関数だけを載せている）。`platform/job-queue/runtime.ts` の `queue()` が返す型に、操作で使うメソッドを足す。`composition/queue-http.ts` は、エンドポイントの配列を返すだけにする（3.5）。
-  - キューの統計（`platform/queue-stats.ts`）は、件数を資源の組のキューから読み、イベントを受け取る接続（2本）だけを、今と同じく自分で開いて閉じる。始める条件と、閉じる時点は変えない。`QUEUE_ADMIN_REDIS_ENDED` は、この2本の喪失にだけ残る。統計を開く処理と、喪失を報告する処理は、`composition/queue-http.ts` から `processes/http.ts` へ移す。待ち受けや stream の開始に失敗したときも、統計を閉じる（今は `queues.close()` が閉じている）。
+  - キューの統計（`platform/queue-stats.ts`）は、件数を資源の組のキューから読み、イベントを受け取る接続（2本）だけを、今と同じく自分で開いて閉じる。閉じる時点は変えない。始めるのは、定期の処理を動かすときだけにする（7.6。本家と同じ条件。設定の値は F70 が足す）。始めないときは、2本の接続も開かず、履歴を求められても、サーバーの統計と同じく `undefined` を返す（空の配列を返さない。本家も、始めていなければ何も送らない）。`modules/stream/registry.ts` の `queueStats` も、`undefined` なら送らない形に直す。チャンネルの登録は残し、接続は今と同じく受け付ける。この条件は、`processes/http.ts` で見る。`QUEUE_ADMIN_REDIS_ENDED` は、この2本の喪失にだけ残る。統計を開く処理と、喪失を報告する処理は、`composition/queue-http.ts` から `processes/http.ts` へ移す。待ち受けや stream の開始に失敗したときも、統計を閉じる（今は `queues.close()` が閉じている）。
   - ジョブの一覧や詳細の応答は変えない。
   - `packages/backend-next/README.md` の「管理接続にも既存の無再接続方針を適用する」を、「管理の操作は、ジョブの投入と同じ接続を使う」に直す。
   - 直すテスト（確かめる内容は、書いてあるもののほかは変えない）:
