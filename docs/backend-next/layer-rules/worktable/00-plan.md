@@ -160,8 +160,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 `composition` の全体に関わる条件。ほかの課題が受け持つ作業を含むので、#771 が終わるときに、満たされていることを確かめる。
 
 - `composition` に、エンドポイントの名前・権限・エラーの ID の直書きが無い。レート制限のエラーの ID（`composition` に14か所: `*-http.ts` の12ファイルと、`user-mute.ts` の2か所。ほかに `http` の4ファイル）は、#775 が共通のエラーを作ったときに消える。
-- `composition` が、Entity と `typeorm` を import していない。`dataSource`・`manager` は渡すだけで、メソッドを呼んでいない。#768 と #772 が受け持つファイルの分は、その課題が終わるのを待つ。
-- `composition` が、`ioredis` を import せず、Redis のコマンドを呼んでいない。#768 が受け持つファイル（`posting-notifications.ts`・`user-mute.ts`）の分は、#768 が終わるのを待つ。
+- `composition` が、Entity と `typeorm` を import していない。DB の接続の項目を、`DataSource` の `manager` のほかは参照していない（3.19）。#768 と #772 が受け持つファイルの分は、その課題が終わるのを待つ。
+- `composition` が、`ioredis` を import せず、Redis の接続の項目を参照していない（3.21）。#768 が受け持つファイル（`posting-notifications.ts`・`user-mute.ts`）の分は、#768 が終わるのを待つ。
 - 行き先を名指しされていない `composition` のファイルに、読む処理、整形の呼び出し、ポートを決まった順で呼ぶ手順が残っていない。
 - 認可の材料の組み立てが、共通の関数を使い、ファイルごとの手書きが無い。この作業は #772 が行う。#771 は作業せず、満たされていることだけを確かめる。
 - Role の2か所（`composition/default-role-policies.ts` と、`composition/role-http.ts` に直書きした `admin/roles/update-default-policies` の定義）が、決まりに合っている。
@@ -184,7 +184,6 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
   - `isModerator: false` の固定（5.10）は、27か所から28か所に増えた（`isModerator: false` という文字列は、`428651dfa0` で28か所、`3aeba0cad0` で29か所。どちらも、ユーザーがいない場合の評価結果を返す `modules/role/privileges.ts` の1か所を含み、これは固定に数えない）。増えた1か所は `modules/note/list-role-timelines.ts`。UseCase が認可へ渡す直前に `false` を書くファイルは、4から5になった（対応する `readActor` は `platform/database/list-role-timeline-store.ts`）。
   - 日付から ID への変換の手書き（5.17）は、作業表の3か所のほかに、似た形が少なくとも4か所ある（`modules/note/channel-timeline.ts`・`modules/note/list-role-timelines.ts`・`modules/search/notes.ts`・`modules/emoji/admin.ts`）。本家との対応は確かめていない。共通の関数に置き換えるかは、#776 の実装のときに、1か所ずつ確かめる。
   - 本文のない Renote の判定の手書き（5.23）のうち、作業表が `note/public-timelines.ts` と書いている1か所は、`3aeba0cad0` では `modules/note/fanout-timeline.ts` にある。
-  - Redis のコマンドを直接呼ぶ `composition` のファイル（3.21）: 作業表は6。`3aeba0cad0` では、`list-role-timelines-http.ts` を加えて7。
   - コンストラクタの引数に `code` を持つ、`modules` のエラーのクラス（5.13）: `3aeba0cad0` で29個（ログ用のものを含む）。`extends Error` のクラスは70個（作業表は68）。
   - 共有の部品の生成（3.9）: `composition` で `createIdCodec` を呼ぶのは71ファイル（作業表は68）。`platform/connect-resources.ts` の中でも11か所で呼ぶ。
   - ロールの材料を DB から読む経路（3.23）: `composition` が28ファイル、`platform/database` が17ファイル（作業表は27と17）。
@@ -217,7 +216,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F04 | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
 | F05 | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
 | F06 | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
-| F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続のメソッドの呼び出し、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
+| F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
 | F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 | F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる。検査の実名を規約に書き足す | 検査の設定ファイル、例外の一覧、unit テスト、規約の第9章 | F07 | なし |
 
@@ -308,7 +307,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 - F28 の unit テストは、処理を始める関数が同期の例外を投げた場合と、返した Promise が失敗した場合を、分けて確かめる（6.12）。機能の PR は、追跡へ移す処理ごとに、今、呼び出し元へ返っている例外が、返るままであることを確かめる（投稿の削除、リモートの投票、通報の転送の、Activity を作る処理を除く。「挙動を変えると決めた箇所」）。
 - F39 の枠は、キューのイベントの購読も受け持つ（6.15）。ログを書く出来事、書く時点、試行回数の数え方が変わらないことを、unit テストで確かめる。
 - F43 の評価の関数は、ポリシーを、最初の1項目を使う時点で、全項目まとめて計算する（5.9）。材料を読んで評価まで行う関数は、時刻を値で受け取る。時計のポートは受け取らない（5.12）。
-- F56 が、レート制限の部品を、資源の組ごとに1回だけ作る形にすると、同じ資源の組から2つ目のアプリを作って、環境変数（`NODE_ENV`）の違いを試しているテストが成り立たなくなる（`test/integration/page-write.test.ts`、`test/integration/note-drafts.test.ts`、`test/integration/system-webhook-delivery.test.ts`。`test/integration/bubble-game.test.ts` と `test/integration/user-webhook-test-delivery.test.ts` にも、同じ資源の組で環境変数を替える箇所がある。ほかにもあれば、F56 で洗い出す）。設定ごとに資源の組を作る形に替える（8.3）。
+- レート制限の部品を、資源の組が持つ1つに替えると、同じ資源の組から、環境変数（`NODE_ENV`）を替えて2つ目のアプリや部品を作っているテストが成り立たなくなる。`3aeba0cad0` で、`test/integration` の17本（`bubble-game`・`channel-management`・`chat-rooms`・`clip-membership`・`drive-folders`・`flash`・`gallery`・`note-create`・`note-delete`・`note-drafts`・`note-personal-state`・`page-write`・`push-registration`・`system-webhook-delivery`・`unrenote`・`user-mute`・`user-webhook-test-delivery`）。その機能を共有の部品へつなぎ替える PR（F56 か、機能の PR）が、設定ごとに資源の組を作る形に替える（8.3）。
 - F43 と F56 は、キャッシュを通す経路と、トランザクションの接続で読む経路の両方を供給する。機能の PR は、3.23 のとおりに、最終の経路をつなぐ（今、DB から読んでいる箇所も、トランザクションの外なら、キャッシュを通す形に替える。サーバーの設定も同じ。#789）。今、経路が違う箇所を残して、後でつなぎ替えることはしない。
 - 共通の関数を作る PR と、残った使う側を置き換える PR の対応:
   - 日付と ID の変換（5.17）、入力の検証器の生成: 関数は F35。使う側は、各機能の PR（投稿の入力は、note の段階3）。
@@ -524,4 +523,4 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 接続のメソッドの検査の方法（3.19）、環境変数を読む場所、診断用のエラーの使い分け（5.13）、GET の型変換の置き場（4.4）、検査を入れる時期 | F07、F10、F27、F55 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |
+| 環境変数を読む場所、診断用のエラーの使い分け（5.13）、GET の型変換の置き場（4.4）、検査を入れる時期 | F10、F27、F55 など | 小さいものをまとめた行。決めるときは、1つずつ分ける |

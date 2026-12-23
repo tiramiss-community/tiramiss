@@ -22,13 +22,13 @@
 
 - **置くもの**: 機能の組み立てと HTTP への結線（3.1〜3.5）。全体を束ねる `create-runtime.ts` と `http-app.ts`（3.6、3.7）。共有の部品を作る処理（3.9、3.10）。起動時の初期化を呼ぶ処理（3.25〜3.27）。
 - **置かないもの**: エンドポイント定義とエラーの表（→ 第4章）。入力の検証（→ 第5章「入力・時刻・エラー・監査」）。ポートを決まった順で呼ぶ手順（→ 第5章「UseCase の形」）。認可の判定（→ 第5章「認可」）。DB を読む・書く処理（→ 第6章「platform/database」）。待たずに起動する処理の追跡など、状態を持つ部品の実装（→ 第6章「追跡」）。
-- **関連する検査**: 設定ファイルの次のキーが、この層に適用される。検査が調べるのは、import の向きと循環、Entity の値が `modules` へ渡る箇所、特定の関数を呼ぶ場所、接続のメソッドの呼び出し、決まった形の文字列、ファイルの名前、差し替えの引数の反映だけ。呼ぶ回数や処理の中身は調べない。検査されない決まりも、この章の本文にある。
+- **関連する検査**: 設定ファイルの次のキーが、この層に適用される。検査が調べるのは、import の向きと循環、Entity の値が `modules` へ渡る箇所、特定の関数を呼ぶ場所、接続の項目の参照、決まった形の文字列、ファイルの名前、差し替えの引数の反映だけ。呼ぶ回数や処理の中身は調べない。検査されない決まりも、この章の本文にある。
   - `layers.allow`: この層から import してよい層。`composition` の中どうしの import に、向きの制限は無い。守り方は 3.28。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。守り方は 3.17、3.20。
   - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる（→ 第6章）。
   - `bannedPackages`: import しないパッケージ（`inversify`、`ioredis`）。守り方は 3.8、3.21。
-  - 接続のメソッドの呼び出し: `getRepository`・`createQueryBuilder`・`transaction`・`query` を呼んでいる箇所。守り方は 3.19。
+  - 接続の項目: `typeorm` か `ioredis` が宣言した項目（メソッドとプロパティ）を参照している箇所。`DataSource` の `manager` だけを認める。守り方は 3.19、3.21。
   - ファイルの名前: モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。全体を束ねるファイルと、対応するモジュールが無いファイルは、名前を挙げて検査から外す。守り方は 3.1。
   - `cycles`: import の循環。型だけの import も数える。守り方は 3.11。
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 3.5、3.7。
@@ -137,17 +137,18 @@ processes/lifecycle.ts
 - **3.18 ポートを決まった順で呼ぶ手順は `modules` に置く。**（→ 第5章「UseCase の形」）
   - stream のイベントの名前と本体も、`composition` では決めない。発行のポートには、UseCase が渡した名前と本体を、そのまま発行口へ渡す実装をつなぐ（5.15）。
   - 内部イベントの名前と本体も、`composition` には書かない。変更を知らせるポートには、`platform` の出す関数を、そのままつなぐ（6.11）。
-- **3.19 `dataSource` と `manager` は渡すだけにし、そのメソッド（`getRepository`・`createQueryBuilder`・`transaction`・`findOneBy` など）を呼ばない。**
+- **3.19 `dataSource` と `manager` は渡すだけにし、そのメソッド（`getRepository`・`transaction`・`findOneBy` など）やプロパティを使わない。使ってよいのは、`dataSource.manager` だけ。**
   - 渡す先は、ほかの組み立て関数か、DB 操作を受け持つ `platform` の関数。UseCase には、DB 操作のポートを渡す。
-  - `dataSource.manager` のように値を取り出すだけなら、メソッドの呼び出しにあたらない。
-  - `getRepository`・`createQueryBuilder`・`transaction`・`query` の呼び出しは検査される。ほかのメソッド（`findOneBy`・`save` など）の呼び出しと、メソッドを値として取り出してから呼ぶ書き方は、検査では見つからないことがある。どちらも書かない。レビューで見る。
+  - `dataSource.manager` を認めるのは、`EntityManager` を渡すために要るから。
+  - 検査は、名前ではなく型で判定する。`typeorm` が宣言した項目を参照していれば、メソッドを値として取り出すだけでも違反になる。
+  - 接続を、自分で宣言した型や `any` で受け直すと、検査では見つからない。受け直して使わない。レビューで見る。
 - **3.20 `DataSource`・`EntityManager` にあたる引数の型には、`typeorm` の型ではなく、`platform` が公開する型を使う。**
-  - 公開する型は、`typeorm` の型を `platform/database` から別名で公開したもの。メソッドは型では隠していない。呼び出しは 3.19 で禁じている。
+  - 公開する型は、`typeorm` の型を `platform/database` から別名で公開したもの。メソッドは型では隠していない。使うことは 3.19 で禁じている。
 - **3.21 Redis も DB と同じ扱いにする。Redis の接続は渡すだけにし、コマンド（`get`・`lrange`・`pipeline` など）を呼ばない。`ioredis` を import しない。**
   - Redis のコマンドを呼ぶ処理は `platform` に置く。キーの文字列も `composition` に書かない。どのタイムラインかを表す値も、`composition` では作らない（6.11）。
   - Redis の接続にあたる引数の型には、`platform` が公開する型を使う。
   - なぜ: キーの文字列が `composition` に散ると、同じキーを使う `platform` の側と食い違っても気づけない。
-  - `ioredis` の import は検査される。コマンドの呼び出しは検査されないので、レビューで見る。
+  - `ioredis` の import と、`ioredis` が宣言した項目の参照は、検査される。判定の仕方は 3.19 と同じ。検査で見つからないのは、3.19 に書いた受け直しと、Node の `EventEmitter` から受け継いだ項目（`off`・`removeListener` など）の参照。どちらも書かず、レビューで見る。
   - `platform` の中の置き場は → 6.11。
 - **3.22 呼び出し元を読む処理は、機能ごとに書き直さず、`platform/database` の共通の関数をポートに渡す。**
   - 関数は1つ。ユーザーの行と、ロールの評価を求める `role()` を返す（5.9）。ロールを使わない機能にも、同じ関数を渡す。
