@@ -556,7 +556,6 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 操作が1つだけの UseCase の形（5.3） | role、announcement、note、account-email、avatar-decoration、channel-mute、system-webhook、user-webhook、chart、maintenance、federation | 今の規約は「関数をそのまま返してよい」。`3aeba0cad0` で操作が1つのものは、HTTP では、関数を返すものが14、メソッド1つの値を返すものが16。操作が2つ以上のときと同じ形（操作の名前を付けたメソッドを持つ値）に揃えるか |
 | 小さい重複をまとめる基準（第5章の作業表「直すときに守ること」） | F63、system-webhook、user-webhook、note、federation | 今の基準は「3か所以上」。2か所だけの写しは3件（リモートユーザーの登録の手順、ハッシュタグの更新の SQL、webhook の試験用のユーザー）。写しの数を基準から外すか |
 | キューの統計を始める条件（7.6） | F70、queue | 本家は、`NODE_ENV=test` か `MK_NO_DAEMONS` のとき、キューの統計を始めない。今のコードは、いつも始める。本家に合わせるか |
 | 差し替えの引数の形（3.15、8.6） | F56 | 今の規約は「共有の部品は値で、機能は組み立て関数で」。どちらも生成関数で差し替える形に揃えるか |
