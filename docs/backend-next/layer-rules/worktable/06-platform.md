@@ -150,7 +150,7 @@
 | 行のキャスト（`RETURNING *` の行をキャストや展開で返す書き方） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは F66 |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | `publicEntry` | #785 の直後 | 今の60本を例外の一覧に登録する。58本は #773、2本は #774 が消す |
-| `codeShape.rateLimit` | #775 が終わったとき | 今の該当は2ファイル（`note-rate-limit.ts`・`note-delete-rate-limit.ts`）。#775 が共通のエラーへ替えて消す。例外なしで入る |
+| `codeShape.rateLimit` | F74 | 今の違反（`note-rate-limit.ts`・`note-delete-rate-limit.ts` の2件）を例外の一覧に登録する。消すのは、note の段階3 |
 | `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
 | `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774 と #768 |
 

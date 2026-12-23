@@ -8,7 +8,7 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 4.1 | — | `http/*-api.ts` 50本のうち、18本の名前が合っていない（`activitypub-outbox-api.ts` → `federation`、`pages-api.ts` → `page`、`notes-list-api.ts` → `note` など）。この18本を import するテストは16ファイル | 改名は #771（テストは import 先だけを変える）。18本には、モジュールに属さないもの（`browser-control-api.ts` など）が入っている。これらは改名せず、名前を挙げて検査から外す。18本のうち、改名するものと外すものの内訳は、実装時に決める（未決 E-3）。#771 が新しく作る約40本も、同じ決まりで名付ける。#774 が `drive/attached-notes.ts` を `note` へ移すと、`drive-attached-notes-api.ts` の所属も変わる（第3章の作業表 3.1） |
+| 4.1 | — | `3aeba0cad0` で、`http/*-api.ts` 53本のうち、19本の名前が合っていない。検査から外すのは2本（`browser-control-api.ts`・`static-assets-api.ts`。どのモジュールにも属さない）。改名するのは17本（`.ts` は省く）。`federation`: `activitypub-actor-api`・`activitypub-emoji-api`・`activitypub-follow-collections-api`・`activitypub-notes-api`・`activitypub-outbox-api`・`webfinger-api`・`well-known-api`。`note`: `featured-notes-api`・`list-role-timelines-api`・`notes-list-api`・`poll-vote-api`・`public-timelines-api`・`related-notes-api`。`announcement`: `announcements-api`。`avatar-decoration`: `avatar-decorations-api`。`emoji`: `public-emojis-api`。`page`: `pages-api` | 改名は、そのファイルを扱う機能の PR（#771。テストは import 先だけを変える）。#771 が新しく作る約40本も、同じ決まりで名付ける。#774 が `drive/attached-notes.ts` を `note` へ移すと、`drive-attached-notes-api.ts` の所属も変わる（第3章の作業表 3.1） |
 | 4.2 | — | 配列を返すファイルが21、単一の定義を返すファイルが2（`poll-vote-api.ts`・`drive-attached-notes-api.ts`）、自分で共通ルータを呼ぶファイルが8（`public-emojis-api.ts` は21と8の両方に入る）。認証器と logger を引数で受け取るファイルがある（`Omit<ApiEndpointsOptions, 'endpoints'>` の形）。引数の形も揃っていない。`ReturnType<typeof …>` を使うファイルは30。そのうち、UseCase を生成関数の戻り値の型でそのまま受け取るのは27（残りは、`Pick` で操作を絞る `note-charts-api.ts` と、UseCase ではない型に使う `nodeinfo-api.ts`・`static-assets-api.ts`）。使う操作を並べた型を手書きするファイルが7（`role-api.ts` を含む）。定義を `composition` に直書きしたファイルが40ある | 配列に揃えるのは #770。引数の形を揃えるのも #770（手書きの7ファイルと、`Pick` で絞る `note-charts-api.ts` を直す）。`flash-http.ts` が `flash-lists` を `.route` で取り込む箇所は、配列の結合に替える（#770）。`composition` の直書きを `http` へ移すのは #771 |
 
 ### 定義に書く項目
@@ -72,11 +72,11 @@
 | `layers.allow`（`http` と `platform`） | #785 の直後 | 違反（`http` → `platform` 17行、`platform` → `http` 1行）を、#778 が検査を入れる前に直す。例外には載せない |
 | `entity`、`bannedPackages` | #785 の直後 | 違反は0件。例外なしで入る |
 | `publicEntry` | #785 の直後 | 今の14行を例外の一覧に登録する。13行は #773 が消す。`drive-attached-notes-api.ts` の1行は、#774 が循環を解いてから消す |
-| ファイルの名前（`http/*-api.ts`） | #771 が改名を終えたとき | 例外を登録せずに始める。機能に属さないファイルは、名前を挙げて外す |
+| ファイルの名前（`http/*-api.ts`） | F74 | 改名を待つ17本を、例外の一覧に登録する。消すのは、各機能の PR。外す2本は、検査から外す一覧に書く |
 | `cycles`（ファイル単位） | #785 の直後 | #774 が挙げた今の循環に、`http` のファイルは入っていない |
-| `codeShape.router` | #770 が終わったとき | 例外なしで入る |
-| `codeShape.errorIds` | `http` は調べない。調べるのは `modules`（#775 が終わったとき）と `composition`（#771 と #775 の両方が終わったとき） | 例外なしで入る |
-| `codeShape.rateLimit` | #775 が終わったとき | 例外なしで入る |
+| `codeShape.router` | F74 | 今の違反（11ファイル）を例外の一覧に登録する。消すのは、各機能の PR |
+| `codeShape.errorIds` | F74 | `http` は調べない。調べるのは `modules` と `composition` |
+| `codeShape.rateLimit` | F74 | 今の違反（6ファイル・6件）を例外の一覧に登録する。消すのは、各機能の PR |
 | `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
 
 ## 別の章に書くこと
@@ -100,6 +100,6 @@
 
 - **E-1**: （済み）定義のファイルの公開関数は、UseCase を生成関数の戻り値の型でそのまま受け取る（4.2）。#770 に書いた（2026-12-17）。
 - **E-2**: （済み）エンドポイントでない経路（4.11）の中の書き方には、決まりを設けない。応答の形は、経路ごとに本家に合わせる。4.11 と #770 に書いた（2026-12-17）。2026-12-22 に、業務の結果を表す応答の本文は `modules` が完成形で返すと決めた（5.15）。直すのは、ActivityPub の4ファイル（federation の段階3〜段階5）と、nodeinfo と、host-meta（`http/well-known-api.ts`。federation の段階4）。
-- **E-3**: 実装時に決める名前。`peers` を移す先のファイル名、失敗のログに項目を足す口の形、エラーの表を引く関数の名前、charset の項目の名前。名前が合っていない18本のうち、改名するものと検査から外すものの内訳。実装した課題が、章へ実名を書き足す。
+- **E-3**: 実装時に決める名前。`peers` を移す先のファイル名、失敗のログに項目を足す口の形、エラーの表を引く関数の名前、charset の項目の名前。実装した課題が、章へ実名を書き足す。
 - **E-4**: （済み）書き込みの3パスも、想定外の例外の扱いを読み取りの7パスと同じにする。認証の途中と後の区別も書いた。#766 と #770 に書いた（2026-12-17）。
 - **C-4**: （済み）レート制限は、定義の `limit` に書く（4.7。2026-12-22 決定）。

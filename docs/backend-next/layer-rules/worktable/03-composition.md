@@ -26,7 +26,7 @@
 
 - #778 の Logger・DiagnosticError の移動は、#768 が8ファイルを `modules` へ移すより前。
 - 中継の `idle` を消すのは、#771・#775・#776 のうち最後に終わった課題（全体の進め方の F48 と F60 が、先に消すものを除く）。
-- `codeShape.errorIds` の検査は、`modules` の分を #775 が終わったときに、`composition` の分を #771 と #775 の両方が終わったときに入れる。
+- `codeShape.errorIds` の検査は、F74 が、今の違反を例外の一覧に登録して入れる。
 - #789（サーバーの設定とロールの材料の読み方をキャッシュへ切り替える）は、土台の F36・F43・F46・F61 の後に、各機能の PR が行う。ほかの PR では、F61 を除いて、読み方を変えない。
 - `composition` の認可の材料の組み立てをつなぎ替えるのは、#772。呼び出し元を読む共通の関数（6.6）を作り、`composition` の手書きを消すところまで行う。#776 が受け持つと書いてある「ユーザーの行だけを読む関数」も、この1つの関数にまとまった（2026-12-22 決定）。#771 は、認可の材料の組み立てに触らない。
 - #771 も、#778 の最初の検査（接続の型の別名を置く作業）と #794 の後に行う。#768 と #771 の前後は決まっていない。
@@ -70,7 +70,7 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 3.1 | — | `*-http.ts` 74本のうち、ディレクトリ名と同じものが33、ディレクトリ名で始まるものが19、どちらでもないものが22（`pages-http.ts` → `page`、`admin-emojis-http.ts` → `emoji`、`outbox-http.ts` → `federation` など）。HTTP 以外の組み立ては、ほかの層へ移るものが多く、残るものの数は数えていない | HTTP の結線の改名は #771。HTTP 以外で `composition` に残るものの改名は、そのファイルを扱う課題（#768 が名指ししたものは #768、それ以外は #771）。対応するモジュールが無いもの（`static-assets-http.ts` など）の名前と、エンドポイントの結線ではない `outbound-http.ts`（テスト9ファイルが import）の扱いは、実装時に決める。#774 が `drive/attached-notes.ts` を `note` へ移すと、`drive-files-http.ts` が使う定義 `drive-attached-notes-api.ts` の所属も変わる。#771 と #774 のうち後に行う側が、名前と結線を直す |
+| 3.1 | — | `*-http.ts` 74本のうち、ディレクトリ名と同じものが33、ディレクトリ名で始まるものが19、どちらでもないものが22（`pages-http.ts` → `page`、`admin-emojis-http.ts` → `emoji`、`outbox-http.ts` → `federation` など）。`3aeba0cad0` での仕分けは、下の「名前の仕分け」 | HTTP の結線の改名は #771。HTTP 以外で `composition` に残るものの改名は、そのファイルを扱う課題（#768 が名指ししたものは #768、それ以外は #771）。#774 が `drive/attached-notes.ts` を `note` へ移すと、`drive-files-http.ts` が使う定義 `drive-attached-notes-api.ts` の所属も変わる。#771 と #774 のうち後に行う側が、名前と結線を直す |
 | 3.2 | — | HTTP だけで使うのに分かれている機能が3つある。Role（組み立てが `role.ts`・`role-crud.ts`・`role-unassign.ts`、結線が `role-http.ts`）、`account-email.ts`、`note.ts`（結線は `note-routes.ts`）。今の `note-http.ts` は HTTP アプリ全体の再公開で、テスト30ファイルが import している | 1ファイルにまとめるのは #771。追跡を移すと状態が残らなくなる `default-role-policies.ts`（#771）と `instance-admin.ts`（#768 と #771 のうち後に行う側）も、`role-http.ts`・`instance-admin-http.ts` にまとめて `RuntimeResources` から外す。テストの直し方は3通り。組み立ての関数を直接呼ぶ integration の4ファイル（`role-application`・`role-crud-primary`・`account-email`・`note-application`）は、import 先だけを変える。今の `note-http.ts` の再公開を使う30ファイルは、import 先を `http-app.ts` に変える。`resources.defaultRolePolicies`・`resources.instanceAdministration` を読む3ファイル（`default-role-policies.test.ts`・`instance-audit.test.ts`・`instance-admin.test.ts`）は、資源の項目が無くなるので、まとめた先の関数を使う形に書き換える。`test/unit/composition/http-app.test.ts` は、再公開と元が同じ関数であることを確かめているので、再公開をなくすときに、確かめる内容を直す |
 | 3.3 | — | `user-mute.ts` と `channel-mute.ts` は、組み立てと HTTP への結線を1ファイルに持つ | 分けるのは #768。HTTP の側は #771。`user-mute.ts` の中の、ロールの選択とポリシーの評価の置き換えは #772。キュー管理の接続（`queue-http.ts` が開いている10本）を、資源の組の接続に替えるのは、queue の PR（第6章の作業表「直すときに守ること」）。統計は、今のまま `processes/http.ts` が開いて閉じる |
 | 3.4 | — | `composition/*-job.ts` が7本。名前がモジュール名で始まるのは `retention-job.ts` だけ。引数と戻り値も揃っていない。登録は `queue-workers.ts` が行う | 名前を `<モジュール名>-<ジョブ名>-job.ts` にする（3.1。`clean-charts` → `chart-clean`、`clean-remote-notes` → `maintenance-clean-remote-notes`、`daily-cleanup` → `maintenance-daily-cleanup`、`deliver` → `federation-deliver`、`poll-ended` → `notification-poll-ended`。新しく分けるのは、`announcement-archive`・`chart-resync`・`system-webhook-deliver`・`user-webhook-deliver`。`expired-mutings` → `maintenance-expired-mutings`。手順は `modules/maintenance` へ移す（5.25））。引数を 3.11 の形に揃える（`deliver-job.ts` は資源の全体を受け取っている）のと、`clean-remote-notes-job.ts` の Redis のコマンドを移すのは #771。処理器の枠（ジョブの入力の検証とログを共通にする関数）をまとめるのは #776。`queue-workers.ts` の中の DB 操作を移すのは #771。`queue-workers.ts` は、ユーザー用とシステム用の webhook の処理器（`queue-workers.ts:105-116`）を、自分で組み立てている。この組み立てを `*-job.ts` へ分けるのも #771（「`queue-workers.ts` には組み立てを直接書かない」）。処理器の枠で包む処理と登録は `queue-workers.ts` に残す。キューごとの待ち合わせ（`drains`）は無くす（5.5。直し方は、第5章の作業表「直すときに守ること」） |
@@ -109,6 +109,17 @@
 | --- | --- | --- | --- |
 | 3.25〜3.27 | 定期ジョブをまとめて登録する `platform/job-queue` の関数。初期化をまとめる `composition/initialize-runtime.ts` | 定期ジョブの登録は `connect-resources.ts:340-353` にあり、`upsertJobScheduler` を直接呼ぶ。meta の先読みと予約の復元は `processes/lifecycle.ts:31-32` にある。今の順は、接続、一部の資源の組み立て（内部イベント、meta のキャッシュなど）、ジョブキューの接続、定期ジョブの登録、残りの資源の組み立て、migration の確認、先読みと復元 | #768。2つの関数を作るのは F49、登録を初期化の関数へ移すのは F68。ジョブキューの接続の前にある組み立ての一部（`connect-resources.ts` L271-316。`internalEvents`・`channelFollowing`・`userMuting`・`channelMuting`・`systemWebhooks`・`avatarDecorations`・`meta`・`defaultRolePolicies`・`roleMaterials` の9つ）は、F50 が、接続の後へ動かす。接続には、DB・Redis・ジョブキューの接続までを含める |
 | 3.28 | — | `composition` から `processes`・`entrypoints` への import は0件 | —（検査は #778。例外なしで入る） |
+
+### 名前の仕分け（3.1）
+
+`3aeba0cad0` で、名前がモジュール名で始まらないファイル。`composition/*-http.ts` は77本中23本、HTTP 以外は46本中31本。名前の「まとまり」の部分は、改名する PR が決める。
+
+| 扱い | ファイル（`.ts` は省く） |
+| --- | --- |
+| 検査から外す（9.7） | 全体を束ねるもの: `create-runtime`・`http-app`・`cli`。名前が偶然 `queue` で始まる `queue-workers` も、同じ一覧に書く。対応するモジュールが無いもの: `static-assets-http`。共有の部品: `outbound-http`。F49 と F56 が作る、`composition/initialize-runtime.ts` と共有の部品のファイル |
+| 改名する `*-http`（21本） | `federation`: `actor-http`・`featured-http`・`follow-collections-http`・`instance-admin-http`・`instance-read-http`・`outbox-http`・`webfinger-http`。`note`: `featured-notes-http`・`list-role-timelines-http`・`public-timelines-http`。`emoji`: `admin-emojis-http`・`public-emojis-http`。`invite`: `admin-invites-http`・`invites-http`。`announcement`: `announcements-http`。`avatar-decoration`: `avatar-decorations-http`。`page`: `pages-http`。`search`: `user-search-http`。`stats`: `public-stats-http`。`user-list`: `user-lists-http`。`moderation-logs-http` は、F33 が作るモジュールの名前に合わせる |
+| 改名する HTTP 以外（11本） | `federation`: `ap-request`・`deliver-job`・`local-actor-materials`・`local-actor-tags`・`remote-emojis`。`maintenance`: `clean-remote-notes-job`・`daily-cleanup-job`・`expired-mutings-job`。`chart`: `clean-charts-job`。`notification`: `poll-ended-job`。`role`: `default-role-policies` |
+| ほかの層へ移すか、まとめて無くす（17本。`composition` に配線が残るときは、モジュール名で始める） | `note`: `posting-antennas`・`posting-featured`・`posting-hashtags`・`posting-notifications`・`posting-role-timelines`・`posting-search`・`posting-timelines`。`chart`: `posting-note-charts`。`stream`: `posting-websocket`。`note-personal-state`: `favorite-achievements`。`federation`: `actor-instance-registration`・`instance-admin`・`published-activity`・`published-note`・`remote-users`・`user-hashtags`。Z03 が消すもの: `http-app-work` |
 
 ### ファイルごとの行き先（3.17〜3.19）
 
@@ -206,10 +217,10 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 | Entity の値の流れ（設定ファイルの試作にはまだ無い） | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | `bannedPackages`（`composition` の `ioredis`） | #785 の直後 | 今 import している4ファイルを例外の一覧に登録する。消すのは、そのファイルを扱う課題（#771 か #768） |
 | 接続の項目（設定ファイルの試作にはまだ無い） | #785 の直後 | 今の該当の67件・21ファイル（DB 53件・17ファイル、Redis 14件・7ファイル。3ファイルは両方）を例外の一覧に登録する。消すのは、その違反を消した課題（処理を `platform` へ移す #771 か #768。認可の材料の読み取りの4ファイルの DB の分は #772。`chat-rooms-http.ts` の DB の分は、`readMoved` を無くす PR） |
-| ファイルの名前（設定ファイルの試作にはまだ無い） | `composition/*-http.ts` と `http/*-api.ts` は #771 が改名を終えたとき。`composition` の HTTP 以外は、#768 と #771 の両方が終わったとき | 既存の違反の例外を登録せずに始める。検査から外すファイルは名前を挙げ、例外の一覧とは別の一覧で持つ |
-| `codeShape.router` | #770 が終わったとき | 例外なしで入る |
-| `codeShape.errorIds`（`composition` の分） | #771 と #775 の両方が終わったとき | 例外なしで入る |
-| `codeShape.rateLimit` | #775 が終わったとき | 例外なしで入る |
+| ファイルの名前（設定ファイルの試作にはまだ無い） | F74 | 改名か移動を待つファイルを、例外の一覧に登録する。消すのは、そのファイルを扱う PR。対象にしないファイルは、名前を挙げて、検査から外す一覧に書く（9.7。仕分けは、上の「名前の仕分け」） |
+| `codeShape.router` | F74 | 今の違反（`3aeba0cad0` で55ファイル）を例外の一覧に登録する。消すのは、自分の定義を共通ルータの一覧へ移す各機能の PR |
+| `codeShape.errorIds`（`composition` の分） | F74 | 今の違反（19ファイル・34件）を例外の一覧に登録する。消すのは、各機能の PR |
+| `codeShape.rateLimit` | F74 | 今の違反（13ファイル・20件）を例外の一覧に登録する。消すのは、各機能の PR |
 | `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
 
 ## 別の章に書くこと
@@ -258,7 +269,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 - **B-13**: （済み）状態か解放が要るものは、HTTP だけで使う場合も資源にする。例外にしていたキュー管理の接続も、資源の組の接続を使う（2026-12-23 に改めた）。
 - **B-7**: （済み）読み取りの関数を1つにしたので、つなぎ間違いの検出は要らなくなった（2026-12-22。3.22、5.9）。
 - **B-8**: （済み）待たずに起動するポートの `platform` の側の実装は、使う側の課題が作る。監査のポートは #775、それ以外は、その `Set` を消す課題（`composition` は #771・#768、`modules` の4ファイルは #775、`platform` の置き換えは #776）。#794 は仕組みだけを作る。#794・#775・#771 に書いた（2026-12-20）。
-- **B-10**: （済み）`ioredis` の禁止は最初の検査に入れ、ファイル名の決まりは改名が終わった時点で足す。#778 と #792 に書いた。
+- **B-10**: （済み）`ioredis` の禁止は最初の検査に入れ、ファイル名の決まりは、機能の PR の前に、今の違反を例外の一覧に登録して足す（F74）。#778 と #792 に書いた。
 - **B-12**: （済み）DB を触る処理は `platform/database`、Redis だけを使う処理は `platform` の直下に置く（6.11）。今の分け方を決まりにした。#771 に書いた（2026-12-17）。
 - **B-11**: （済み）`http` の定義のファイル名も `modules` のディレクトリ名で始める。結線との1対1は求めない。#771・#778・#792 に書いた。
 - **B-9**: （済み）課題の間の途中の形。順は決めず、先に終わった側は、相手の分を今の形のまま残してよい。新しい仕組みは足さない。連鎖のある部品は、同じ PR でまとめて追跡へ移す。上の「課題の順序」に書いた。#766 と #794 にも書いた（2026-12-20）。同じ日の点検を受けて、終了の順を決め直した: 資源の解放は「起動元を止める → 追跡を待つ → 解放する」の順にする。6.12・6.14 と、#775・#776・#794 に書いた。
