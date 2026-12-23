@@ -12,15 +12,17 @@
 
 ## 動かさないファイル
 
-- **10.1 次の9ファイルは、今のパスから動かさない。確認用スクリプトが、パスを指定して読み込んでいる。**
-  - `test/helpers` の `email-fakes.ts`・`notes-list-source-database.mjs`・`database.ts`・`public-status-source.ts`・`admin-invite-comparison.ts`。
-  - `src/platform/database` の `data-source.ts`・`migrate.ts`。`src/platform/id-codec.ts`。`src/platform/job-queue/connection.ts`。
+- **10.1 次の3ファイルは、今のパスから動かさない。通常の CI で動く確認用スクリプトが、パスを指定して読み込んでいる。**
+  - `src/platform/database/data-source.ts`、`test/helpers/notes-list-source-database.mjs`、`test/helpers/email-fakes.ts`。
   - `data-source.ts` の `createDataSource` は、引数の形も変えない。
-  - どうしても移すときは、元のパスに、再 export だけのファイルを残す。`admin-invite-comparison.ts` には、この方法を使えない。スクリプトが、ファイルの中身を変換して実行している。このファイルを移す必要が出たときは、移す前に、確認用スクリプトの側の扱いを決め直す。
-  - 9ファイルが今のパスにあることは、unit のテストが確かめる。
+  - どうしても移すときは、`data-source.ts` と `notes-list-source-database.mjs` は、元のパスに、再 export だけのファイルを残す。`email-fakes.ts` には、この方法を使えない。スクリプトが、`.ts` のまま node で直接読み込むので、node の実行と型検査の両方を通る再 export を書けない。このファイルを移す必要が出たときは、移す前に、確認用スクリプトの側の扱いを決め直す。
+  - 3ファイルが今のパスにあることは、unit のテストが確かめる。
 - **10.2 確認用スクリプトは、書き換えない。**
   - スクリプトの内容が、互換性の証拠に記録されている。
-  - スクリプトが中身を読んで実行しているファイルは、10.1 のほかに4つある（`src/modules/note/timeline-plan.ts`、`src/platform/database` の `moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`）。この4つは、動かしても、関数の形を変えてもよい。手で動かすスクリプトだけが使っていて、変えると、そのスクリプトは動かなくなる。
+  - スクリプトが読み込むファイルのうち、10.1 の3つのほかは、動かしても、関数の形を変えてもよい。変えると、そのスクリプトは、最新のコードでは動かなくなる。スクリプトを実行したいときは、ファイルを変える前の commit で行う。
+    - あたるファイル: `src/modules/note/timeline-plan.ts`、`src/platform/id-codec.ts`、`src/platform/job-queue/connection.ts`、`src/platform/database` の `migrate.ts`・`moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`、`test/helpers` の `database.ts`・`public-status-source.ts`・`admin-invite-comparison.ts`。
+    - 読むのは、手で動かすスクリプトか、環境変数を指定したときだけテストが起動するスクリプト。テストが起動するスクリプト（`test/integration/admin-invites.test.ts`）を動かなくしたときは、テストの中の、そのスクリプトを起動する部分を、同じ PR で消す。
+  - なぜ: 線引きは、「通常の CI が読むか」の1つだけにする。手で動かすスクリプトのために残すと、整理が、過去の比較の道具に縛られる。
 
 ## 一緒に直すもの
 
@@ -55,7 +57,7 @@
 
 選びやすい別の書き方と、判断に使う決まりの番号。
 
-- `platform/id-codec.ts` を、整理のために別のディレクトリへ移す → 10.1
+- `platform/database/data-source.ts` を、整理のために別のディレクトリへ移す → 10.1
 - 移したファイルに合わせて、確認用スクリプトの import を直す → 10.2
 - 契約テストが落ちると考えて、`docs/backend-next` の説明を、古い内容のまま残す → 10.3、10.7
 - 互換性の証拠の md に書かれた古いパスを、新しいパスに直す → 10.3
