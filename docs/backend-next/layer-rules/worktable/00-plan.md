@@ -318,6 +318,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
   - JOIN した Renote を反応の取得元にする写し、絵文字の URL の解決: キャッシュは F62、関数は F36。使う側は、各機能の PR（`flash`・`flash-lists`・`gallery`・`gallery-lists`・`clip-management`・`chat-rooms`・`invites`・`bubble-game`・`reversi-read`・`reversi-matchmaking`・`drive-files` の手書きを消す。`pages` は F64）。
   - ジョブの失敗のログ: 枠は F39。定期でない5つの処理器（`announcement-archive`・`deliver`・`ended-poll-notification`・`system-webhook`・`user-webhook`）は、それぞれの機能の PR。
   - stream の絞り込み: stream の PR。検索用の文字列の正規化: 関数は hashtag の PR。使う側は、それぞれの機能の PR。
+  - webhook の試験用のユーザー: 関数は F63。使う側は、system-webhook と user-webhook の PR。ハッシュタグに追加する SQL: 関数は hashtag の PR。使う側は、note の段階1（`note-hashtags.ts`）と federation の段階1（`user-hashtags.ts`）。リモートユーザーの登録の手順: 手続きを作るのも、2か所の置き換えも、federation の段階1（第5章の作業表「直すときに守ること」）。
 - `modules` の直下のディレクトリのうち、機能の表に無いもの: `shared` は、F30 で無くなる。`access` は、F35・F40・F42・F44 が変える。`audit` は、F33 と F40 が変える。`mfm` は、変えない。
 - F48 は、プロセスの停止が、受け付けた IP の記録の書き込みを待つことを変えない（待つのは、資源の解放の中の追跡になる）。記録器を閉じた後の記録を受け付けないことも保つ（閉じる時点と、タイマーを止める時点は、HTTP の停止から、資源の解放へ移る。HTTP が止まった後は、リクエストが届かないので、記録は始まらない）。記録済みの履歴と、履歴を消すタイマーは、資源の組が持つ（2026-12-20 に決めた。3.3 のとおりで、例外を足さない）。
   - 記録器は、`platform/connect-resources.ts` の組み立ての中で1つ作り、資源の組に載せる（F55 が、組み立てと一緒に `composition/create-runtime.ts` へ移す）。`http-app.ts` は、資源の組から受け取って、ミドルウェアへ渡すだけにする。`http-app.ts` の `ipLog` の待ち合わせの登録は、F48 で消す。
@@ -556,6 +557,5 @@ PR の一覧を作る中で見つかった、まだ決まっていないこと�
 
 | 決めること | 関わる PR | 今わかっていること |
 | --- | --- | --- |
-| 小さい重複をまとめる基準（第5章の作業表「直すときに守ること」） | F63、system-webhook、user-webhook、note、federation | 今の基準は「3か所以上」。2か所だけの写しは3件（リモートユーザーの登録の手順、ハッシュタグの更新の SQL、webhook の試験用のユーザー）。写しの数を基準から外すか |
 | キューの統計を始める条件（7.6） | F70、queue | 本家は、`NODE_ENV=test` か `MK_NO_DAEMONS` のとき、キューの統計を始めない。今のコードは、いつも始める。本家に合わせるか |
 | 差し替えの引数の形（3.15、8.6） | F56 | 今の規約は「共有の部品は値で、機能は組み立て関数で」。どちらも生成関数で差し替える形に揃えるか |
