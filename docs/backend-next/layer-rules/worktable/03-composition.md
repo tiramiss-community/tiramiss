@@ -117,7 +117,8 @@
 | 扱い | ファイル（`.ts` は省く） |
 | --- | --- |
 | 検査から外す（9.7） | 全体を束ねるもの: `create-runtime`・`http-app`・`cli`。名前が偶然 `queue` で始まる `queue-workers` も、同じ一覧に書く。対応するモジュールが無いもの: `static-assets-http`。共有の部品: `outbound-http`。F49 と F56 が作る、`composition/initialize-runtime.ts` と共有の部品のファイル |
-| 改名する `*-http`（21本） | `federation`: `actor-http`・`featured-http`・`follow-collections-http`・`instance-admin-http`・`instance-read-http`・`outbox-http`・`webfinger-http`。`note`: `featured-notes-http`・`list-role-timelines-http`・`public-timelines-http`。`emoji`: `admin-emojis-http`・`public-emojis-http`。`invite`: `admin-invites-http`・`invites-http`。`announcement`: `announcements-http`。`avatar-decoration`: `avatar-decorations-http`。`page`: `pages-http`。`search`: `user-search-http`。`stats`: `public-stats-http`。`user-list`: `user-lists-http`。`moderation-logs-http` は、F33 が作るモジュールの名前に合わせる |
+| 改名する `*-http`（21本） | `federation`: `actor-http`・`featured-http`・`follow-collections-http`・`instance-admin-http`・`instance-read-http`・`outbox-http`・`webfinger-http`。`note`: `featured-notes-http`・`list-role-timelines-http`・`public-timelines-http`。`emoji`: `admin-emojis-http`・`public-emojis-http`。`invite`: `admin-invites-http`・`invites-http`。`announcement`: `announcements-http`。`avatar-decoration`: `avatar-decorations-http`。`page`: `pages-http`。`search`: `user-search-http`。`stats`: `public-stats-http`。`user-list`: `user-lists-http`。`moderation-logs-http` は、F33 が作るモジュールの名前に合わせる。モジュールの名前が `moderation-logs` になれば、改名は要らず、例外にも登録しない |
+| 名前は検査を通るが、中身が別のモジュールのもの（3本。例外の一覧には載らない。そのファイルを扱う機能の PR が改名する） | `federation`: `emoji-http`。`note`: `channel-timeline-http`。`search`: `note-search-http` |
 | 改名する HTTP 以外（11本） | `federation`: `ap-request`・`deliver-job`・`local-actor-materials`・`local-actor-tags`・`remote-emojis`。`maintenance`: `clean-remote-notes-job`・`daily-cleanup-job`・`expired-mutings-job`。`chart`: `clean-charts-job`。`notification`: `poll-ended-job`。`role`: `default-role-policies` |
 | ほかの層へ移すか、まとめて無くす（17本。`composition` に配線が残るときは、モジュール名で始める） | `note`: `posting-antennas`・`posting-featured`・`posting-hashtags`・`posting-notifications`・`posting-role-timelines`・`posting-search`・`posting-timelines`。`chart`: `posting-note-charts`。`stream`: `posting-websocket`。`note-personal-state`: `favorite-achievements`。`federation`: `actor-instance-registration`・`instance-admin`・`published-activity`・`published-note`・`remote-users`・`user-hashtags`。Z03 が消すもの: `http-app-work` |
 
@@ -235,7 +236,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
   - UseCase は、判定の基準時刻を引数の `now` で受け取る。ロールを計算する関数にも、同じ値を渡す。トランザクションの中で、DB から読んだ材料で行う判定だけは、判定の時点に、時計のポートで読んだ値を渡す（5.12）。
 - 第6章「接続・追跡・キュー」: 待たずに起動する処理を始める時点、失敗のログ、停止の順。
 - 第5章（`modules`）: `modules` は `setTimeout` を直接呼ばず、遅らせて行う処理はポートで受け取る（clip で決めた。今 `modules` で `setTimeout` を呼ぶのは `clip/updates.ts` だけ）。
-- 第4章: `http` の定義のファイル名は、`modules` のディレクトリ名で始める（`<モジュール名>-api.ts` か `<モジュール名>-<まとまり>-api.ts`）。機能に属さないファイルは対象にしない。今は50本のうち18本が合っていない（改名は #771）。
+- 第4章: `http` の定義のファイル名は、`modules` のディレクトリ名で始める（`<モジュール名>-api.ts` か `<モジュール名>-<まとまり>-api.ts`）。機能に属さないファイルは対象にしない。合っていないファイルの仕分けは、第4章の作業表の 4.1。
 - 第8章: `vi.mock` で `src` のファイルを指すときは、文字列ではなく `vi.mock(import('…'), …)` の形で書く。外部パッケージの差し替えは対象にしない。
 
 ## 未決のこと（第3章に関わるもの）
