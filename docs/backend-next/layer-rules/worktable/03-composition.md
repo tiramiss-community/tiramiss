@@ -27,7 +27,7 @@
 - #778 の Logger・DiagnosticError の移動は、#768 が8ファイルを `modules` へ移すより前。
 - 中継の `idle` を消すのは、#771・#775・#776 のうち最後に終わった課題（全体の進め方の F48 と F60 が、先に消すものを除く）。
 - `codeShape.errorIds` の検査は、F74 が、今の違反を例外の一覧に登録して入れる。
-- #789（サーバーの設定とロールの材料の読み方をキャッシュへ切り替える）は、土台の F36・F43・F46・F61 の後に、各機能の PR が行う。ほかの PR では、F61 を除いて、読み方を変えない。
+- #789（サーバーの設定とロールの材料の読み方をキャッシュへ切り替える）は、土台の F36・F43・F46・F61 の後に、各機能の PR が行う（Page の表示の分は F64）。ほかの PR では、F61 を除いて、読み方を変えない。
 - `composition` の認可の材料の組み立てをつなぎ替えるのは、#772。呼び出し元を読む共通の関数（6.6）を作り、`composition` の手書きを消すところまで行う。#776 が受け持つと書いてある「ユーザーの行だけを読む関数」も、この1つの関数にまとまった（2026-12-22 決定）。#771 は、認可の材料の組み立てに触らない。
 - #771 も、#778 の最初の検査（接続の型の別名を置く作業）と #794 の後に行う。#768 と #771 の前後は決まっていない。
 - #768 が `user-mute.ts` の循環を解くには、`ipRateActor` を `platform` へ移す作業（#776）が、先か同じ変更で要る。
@@ -39,7 +39,7 @@
 
 - 2つの課題が同じ箇所を別の理由で直すとき、順は決めない。先に終わった側は、相手が受け持つ部分を、今の形のまま残してよい。
 - 途中の形のために、新しい仕組み（両方の形に対応する口、中継の関数）を足さない。
-- 残した途中の形は、この作業表に行として書き、解消する課題を名指しする。関わる検査は、両方の課題が終わってから入れる。
+- 残した途中の形は、この作業表に行として書き、解消する課題を名指しする。機能の PR は、1つの機能の課題をまとめて済ませるので、残せるのは、全体の進め方の「PR の一覧」が、後で直す PR を名指ししたものだけ。検査は、下の「検査の時期」と [検査に足す決まりと、消す例外](checks.md) のとおりに、残っている違反を例外の一覧に登録して入れる。
 
 | 境目 | 先に終わる側 | 残してよい途中の形 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 3.1 | — | `*-http.ts` 74本のうち、ディレクトリ名と同じものが33、ディレクトリ名で始まるものが19、どちらでもないものが22（`pages-http.ts` → `page`、`admin-emojis-http.ts` → `emoji`、`outbox-http.ts` → `federation` など）。`3aeba0cad0` での仕分けは、下の「名前の仕分け」 | HTTP の結線の改名は #771。HTTP 以外で `composition` に残るものの改名は、そのファイルを扱う課題（#768 が名指ししたものは #768、それ以外は #771）。#774 が `drive/attached-notes.ts` を `note` へ移すと、`drive-files-http.ts` が使う定義 `drive-attached-notes-api.ts` の所属も変わる。#771 と #774 のうち後に行う側が、名前と結線を直す |
+| 3.1 | — | `*-http.ts` 74本のうち、ディレクトリ名と同じものが33、ディレクトリ名で始まるものが19、どちらでもないものが22（`pages-http.ts` → `page`、`admin-emojis-http.ts` → `emoji`、`outbox-http.ts` → `federation` など）。`3aeba0cad0` での仕分けは、下の「名前の仕分け」 | HTTP の結線の改名は #771。HTTP 以外で `composition` に残るものの改名は、そのファイルを扱う課題（#768 が名指ししたものは #768、それ以外は #771）。全体の進め方の F75 が `drive/attached-notes.ts` を `note` へ移すと、`drive-files-http.ts` が使う定義 `drive-attached-notes-api.ts` の所属も変わる。名前と結線は、drive の段階2が直す |
 | 3.2 | — | HTTP だけで使うのに分かれている機能が3つある。Role（組み立てが `role.ts`・`role-crud.ts`・`role-unassign.ts`、結線が `role-http.ts`）、`account-email.ts`、`note.ts`（結線は `note-routes.ts`）。今の `note-http.ts` は HTTP アプリ全体の再公開で、テスト30ファイルが import している | 1ファイルにまとめるのは #771。追跡を移すと状態が残らなくなる `default-role-policies.ts`（#771）と `instance-admin.ts`（#768 と #771 のうち後に行う側）も、`role-http.ts`・`instance-admin-http.ts` にまとめて `RuntimeResources` から外す。テストの直し方は3通り。組み立ての関数を直接呼ぶ integration の4ファイル（`role-application`・`role-crud-primary`・`account-email`・`note-application`）は、import 先だけを変える。今の `note-http.ts` の再公開を使う30ファイルは、import 先を `http-app.ts` に変える。`resources.defaultRolePolicies`・`resources.instanceAdministration` を読む3ファイル（`default-role-policies.test.ts`・`instance-audit.test.ts`・`instance-admin.test.ts`）は、資源の項目が無くなるので、まとめた先の関数を使う形に書き換える。`test/unit/composition/http-app.test.ts` は、再公開と元が同じ関数であることを確かめているので、再公開をなくすときに、確かめる内容を直す |
 | 3.3 | — | `user-mute.ts` と `channel-mute.ts` は、組み立てと HTTP への結線を1ファイルに持つ | 分けるのは #768。HTTP の側は #771。`user-mute.ts` の中の、ロールの選択とポリシーの評価の置き換えは #772。キュー管理の接続（`queue-http.ts` が開いている10本）を、資源の組の接続に替えるのは、queue の PR（第6章の作業表「直すときに守ること」）。統計は、今のまま `processes/http.ts` が開いて閉じる |
 | 3.4 | — | `composition/*-job.ts` が7本。名前がモジュール名で始まるのは `retention-job.ts` だけ。引数と戻り値も揃っていない。登録は `queue-workers.ts` が行う | 名前を `<モジュール名>-<ジョブ名>-job.ts` にする（3.1。`clean-charts` → `chart-clean`、`clean-remote-notes` → `maintenance-clean-remote-notes`、`daily-cleanup` → `maintenance-daily-cleanup`、`deliver` → `federation-deliver`、`poll-ended` → `notification-poll-ended`。新しく分けるのは、`announcement-archive`・`chart-resync`・`system-webhook-deliver`・`user-webhook-deliver`。`expired-mutings` → `maintenance-expired-mutings`。手順は `modules/maintenance` へ移す（5.25））。引数を 3.11 の形に揃える（`deliver-job.ts` は資源の全体を受け取っている）のと、`clean-remote-notes-job.ts` の Redis のコマンドを移すのは #771。処理器の枠（ジョブの入力の検証とログを共通にする関数）をまとめるのは #776。`queue-workers.ts` の中の DB 操作を移すのは #771。`queue-workers.ts` は、ユーザー用とシステム用の webhook の処理器（`queue-workers.ts:105-116`）を、自分で組み立てている。この組み立てを `*-job.ts` へ分けるのも #771（「`queue-workers.ts` には組み立てを直接書かない」）。処理器の枠で包む処理と登録は `queue-workers.ts` に残す。キューごとの待ち合わせ（`drains`）は無くす（5.5。直し方は、第5章の作業表「直すときに守ること」） |
@@ -96,7 +96,7 @@
 | --- | --- | --- | --- |
 | 3.17 | — | `composition` で Entity を import するファイルが16。`composition` の中で DB を読み書きしている（例 `queue-workers.ts:108` の `MiWebhook` の更新）。Redis のコマンドを直接呼ぶファイルが7つある（3.21） | #771、一部 #768。認可の材料の読み取りに伴うもの（`readActor` の手書きのための `MiUser` の import。`antenna-management-http.ts`・`antenna-read-http.ts`・`clip-management-http.ts`・`user-lists-http.ts`）は #772。`chat-rooms-http.ts` の `MiUser` の import は、`readMoved` を無くす PR で消える（3.19 の行）。Entity の値が `modules` へ渡る箇所は #777 |
 | 3.18 | — | ポートを順に呼ぶ手順が `composition` にある（#768 が `modules` へ移す8ファイル。`posting-antennas.ts` など） | #768 と #771。ファイルごとの行き先は、下の「ファイルごとの行き先」 |
-| 3.19 | 接続の項目の検査（#778 の最初の検査。3.21 と同じ検査） | `3aeba0cad0` で、検査に当たる DB の参照は53件・17ファイル（`getRepository` 22、`transaction` 3、`createQueryBuilder` 1、`posting-search.ts` の `findOneBy` 1。残りの26件は、`getRepository` と `createQueryBuilder` の結果に続けて使う `findOneByOrFail`・`update`・`insert` など） | #771（9ファイル・33件）。#772（4ファイル・10件。認可の材料の読み取り `readActor` の手書き: `antenna-management-http.ts:23`・`antenna-read-http.ts:24`・`clip-management-http.ts:43`・`user-lists-http.ts:25,36`）。`readMoved` を無くす PR（`chat-rooms-http.ts` の2件。呼び出し元を読む共通の関数ができた後に、chat の PR が無くす。第5章の作業表 5.9）。#768（8件。`favorite-achievements.ts` 5、`instance-admin.ts` 2、`posting-search.ts` 1）。例外の行は、その違反を消した課題が、同じ PR で消す（9.5） |
+| 3.19 | 接続の項目の検査（#778 の最初の検査。3.21 と同じ検査） | `3aeba0cad0` で、検査に当たる DB の参照は53件・17ファイル（`getRepository` 22、`transaction` 3、`createQueryBuilder` 1、`posting-search.ts` の `findOneBy` 1。残りの26件は、`getRepository` と `createQueryBuilder` の結果に続けて使う `findOneByOrFail`・`update`・`insert` など） | #771（9ファイル・33件）。#772（4ファイル・10件。認可の材料の読み取り `readActor` の手書き: `antenna-management-http.ts:23`・`antenna-read-http.ts:24`・`clip-management-http.ts:43`・`user-lists-http.ts:25,36`）。`readMoved` を無くす PR（`chat-rooms-http.ts` の2件。呼び出し元を読む共通の関数ができた後に、chat の PR が無くす。第5章の作業表 5.9）。#768（8件。`favorite-achievements.ts` 5、`instance-admin.ts` 2、`posting-search.ts` 1）。例外の行は、その違反を消した課題が、同じ PR で消す（[検査に足す決まりと、消す例外](checks.md)） |
 | 3.20 | `platform` が公開する接続の型 | `typeorm` を import するのは17ファイル。型だけが14、値（`In`・`IsNull`）が3。`role.ts:9` も含む | 置き換えは #771（型だけの14のうち9。値の3は DB 操作を移すと消える）。残りの5は #768。型の別名を置くのは #778 の最初の検査を入れる作業（#785 の直後。#768・#771 より先） |
 | 3.21 | Redis の接続にあたる、`platform` が公開する型 | `3aeba0cad0` で、検査に当たる Redis の参照は14件・7ファイル（`chat-rooms-http.ts` 4、`clean-remote-notes-job.ts` 3、`antenna-read-http.ts` 2、`reversi-play.ts` 2、`list-role-timelines-http.ts`・`default-role-policies.ts` の `publish`・`test-controls-http.ts` の `flushdb` が各1）。`ioredis` の型を import するのは4ファイル（`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`） | コマンドを `platform` へ移すのは #771。型の別名を置くのは #778 の最初の検査を入れる作業（3.20 と同じ）。型の置き換えは、そのファイルを扱う課題（#771 か #768） |
 | 3.22 | 呼び出し元の行を読み、ロールの評価を後から行える `platform/database` の関数（今は `composition` の27ファイルと `platform` の28ファイルが `modules/role` を import して、それぞれつないでいる）。材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数。共通ルータが基準時刻を渡す仕組み | `readRoleAuthorizationFacts`（`platform/database/role-authorization-facts.ts:12-38`）と `roleAccessFacts`（`modules/role/access.ts:14-27`）はある。前者は、ユーザー、サーバーの設定、ロール、割り当ての4クエリを順に待つ。ポリシー値は `selectApplicableRoles` と `evaluatePolicies` を各所で手書きしている。`readActor` は機能ごとのストアに個別にあり、`composition` に直書きしたものもある（例 `antenna-read-http.ts:24`）。レート制限の消費を、`composition` の15ファイルがポートとして作っている | 関数は #772（全体の進め方の F42（型と窓口）と F43（関数））。基準時刻を渡す仕組みは #775。`composition` の各ポートのつなぎ替えと、レート制限のポートの撤去は、機能の PR が行う |
@@ -133,7 +133,7 @@
 | `modules/note` | `posting-antennas`・`posting-featured`・`posting-hashtags`・`posting-timelines`・`posting-role-timelines` |
 | `modules/chart` | `posting-note-charts` |
 | `modules/federation` | `user-hashtags`・`actor-instance-registration` |
-| `platform/database` | `posting-search`、`favorite-achievements` の DB 操作（判定、トランザクションの範囲、通知の手順、イベントの内容は、`modules/note-personal-state` の後処理の UseCase へ。5.5、5.15）、`posting-notifications` の読み取りと描画、`instance-admin` の Entity の読み取り |
+| `platform/database` | `posting-search`、`favorite-achievements` の DB 操作（判定、トランザクションの範囲、通知の手順、イベントの内容は、`modules/note-personal-state` の後処理の UseCase へ。5.5、5.15）、`posting-notifications` の材料の読み取り（通知を保存した後の判断、整形、発行の手順は、`modules/note` の後処理の UseCase へ。note の段階1）、`instance-admin` の Entity の読み取り |
 | `composition` に配線を残す | `channel-follow`・`channel-mute`・`user-mute`・`instance-admin`・`remote-emojis`（追跡を `platform` の仕組みに替える。`channel-mute` と `user-mute` の、期限の切れた行を消す手順 `eraseExpired` は、残さずに `modules/maintenance` へ移す。5.25） |
 
 HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9ファイル（`user-hashtags`・`actor-instance-registration`・`channel-follow`・`channel-mute`・`user-mute`・`instance-admin`・`remote-emojis`・`favorite-achievements`・`reversi-setup-stream`）。作業表は、これを「HTTP 以外の9ファイル」と呼ぶ。
@@ -170,9 +170,9 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
     - `../test/integration/resources.test.ts`（登録の失敗の2件）: 接続の関数ではなく、起動の全体を通して確かめる。接続を失っていた場合の期待値は、元のエラーに替える。接続が残らないことの確認は残す。このファイルの DB には migration が適用されていないので、先に `migrateDatabase` を呼ぶ（呼ばないと、登録の前に `MIGRATION_HISTORY_MISSING` で終わる）。
     - `../test/unit/remote-emoji-resources.test.ts`（2件）: 登録の内容と、不要な登録の削除を待つことの確認を、登録の関数の unit テストへ移す。
     - `../test/integration` の `system-schedulers`・`chart-clean`・`chart-resync`・`daily-cleanup`・`retention`・`expired-mutings`・`remote-note-cleanup`: 接続しただけで登録されていることを前提にしている。接続の後に、登録の関数を呼ぶ。2つ目のプロセスの起動を、もう1回の接続で表している箇所（`retention`・`expired-mutings`・`system-schedulers`）も同じ。
-- サーバーの設定とロールの材料の読み方（キャッシュの有無、プライマリ・レプリカの使い分け）を変えるのは、F61 と、機能の PR だけ。DB かキャッシュかの切り替えは、機能の PR が、自分の機能の分を行う（3.23）。キャッシュが値を読む先（プライマリ）と、購読が切れている間の扱いは、F61 が変える（6.17）。
+- サーバーの設定とロールの材料の読み方（キャッシュの有無、プライマリ・レプリカの使い分け）を変えるのは、F61 と、F64（Page の表示の分）と、機能の PR だけ。DB かキャッシュかの切り替えは、機能の PR が、自分の機能の分を行う（3.23）。キャッシュが値を読む先（プライマリ）と、購読が切れている間の扱いは、F61 が変える（6.17）。
 - 監査: 40種とも、保存の後に待たずに書く（5.14。今、トランザクションの中で待っている5種の直し方は、第5章の作業表）。失敗時のログの名前と、書き始める時点は、待たずに書いている35種は今と同じもの、5種は第5章の作業表に書いたものを、機能ごとに指定する。
-- 待たずに起動する処理: 始める時点を変えない（1マイクロタスク遅らせて始めている箇所は、その形を保つ）。失敗のログは、イベント名と項目の並びを変えない。
+- 待たずに起動する処理: 始める時点を変えない（1マイクロタスク遅らせて始めている箇所は、その形を保つ。例外は、連合への配送に成功した後の記録だけ。第5章の作業表「直すときに守ること」）。失敗のログは、イベント名と項目の並びを変えない。
 - 停止: 機能が持つ停止の順を保つ。`clip-management-http.ts` は、末尾の送信タイマーを止めてから処理の完了を待つ。タイマーは追跡の仕組みの「遅らせて起動する」へ移す（#771）。取り消す時点が資源の解放のときへ遅れる（全体の進め方の「挙動を変えると決めた箇所」）。HTTP の停止から取り消しまでの間に発火した送信は、取り消されずに送られ、完了は待たれる。`user-mute` は、停止後の呼び出しを `User muting is closed` で拒否する。リバーシは、未発火のタイマーを取り消し、実行中の処理を待つ。
 - 例外: ユーザーが見つからないときの応答は、認証失敗（`AuthenticationFailed`）に揃える。`composition` の5ファイルで、今の応答から変わる（#776）。
 
