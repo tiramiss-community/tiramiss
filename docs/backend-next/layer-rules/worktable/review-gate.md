@@ -24,7 +24,7 @@
 - 対象は、リファクタの間に `packages/backend-next/` を変えるすべての PR と、[全体の進め方](00-plan.md) の「PR の一覧」にあるすべての PR（パッケージの外のスクリプトや検査の設定だけを変える PR を含む）。
 - 規約と作業表だけを変える PR は、ゲートの対象にしない。利用者が決めた内容を写す PR で、利用者が直接確かめる。
 - PR を出す前に行う。「通過」になるまで、PR を出さない。PR を出した後に修正したときも、もう一度通す。
-- 実装者とは別のエージェントが、読み取り専用で行う。Codex では、`.codex/agents/layer_rules_reviewer.toml` の担当を使う。実装者が、自分の差分をゲートに通したことにしない。
+- 実装者とは別のエージェントが、読み取り専用で行う。Codex では `.codex/agents/layer_rules_reviewer.toml`、Claude Code では `.claude/agents/layer-rules-reviewer.md` の担当を使う。どちらも、この手順に従う。実装者が、自分の差分をゲートに通したことにしない。
 
 ## ゲートに渡すもの
 
