@@ -21,6 +21,7 @@
   - なぜ: 設定の型は、`platform`・`composition`・`http` が広く import する。`config` を上の層に置くと、その全部が逆向きの import になる。
 - **7.3 `modules` は、`config` を import しない。設定の値は、`composition` が、組み立てのときに引数で渡す。**
   - 同じ設定の値を、呼び出しのたびに書かない。関数を作るときに1回渡す。例: ロールの計算に使う上限の値（3.22）。
+  - 渡すのは、そのモジュールが使う値だけ。設定の全体を渡さない（設計書 `docs/superpowers/specs/2026-10-15-misskey-backend-redesign-design.md` の 6.2）。import の検査では、型を書き直して全体を受け取る形を見つけられないので、レビューで見る。
   - 環境変数から決まる値も同じ（7.6）。
   - DB に保存されたサーバーの設定は、別の扱いにする（6.4）。
 - **7.4 `composition`・`http`・`platform` は、`config` の型を import してよい。値は、引数で受け取った設定から読む。**
