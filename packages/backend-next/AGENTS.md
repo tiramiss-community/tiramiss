@@ -8,6 +8,7 @@
 2. 対象のGitHub Issue、その親Issueの対応順、先行依存。全体計画は [#114](https://github.com/tiramiss-community/tiramiss/issues/114)、Role初期実装は [#115](https://github.com/tiramiss-community/tiramiss/issues/115)。子Issueを追加・分割した場合は、親の対応順も更新する。
 3. [バックエンド再設計の基本方針](../../docs/superpowers/specs/2026-10-15-misskey-backend-redesign-design.md) と、担当機能の詳細設計。Roleは [ロールのポリシー更新と反映](../../docs/superpowers/specs/2026-10-16-role-policy-update-design.md) を読む。
 4. [README](README.md) の設定・起動・テスト手順と、変更対象のコード・テスト。
+5. [層と、コードの置き場の決まり](../../docs/backend-next/layer-rules/README.md)。層ごとの役割、ファイルの置き場、import の向きを、リファクタ [#766](https://github.com/tiramiss-community/tiramiss/issues/766) が終わったときの形で書いている。今のコードは、まだ満たしていない箇所がある。違いと直す課題は [作業表](../../docs/backend-next/layer-rules/worktable/) にあるので、リファクタの課題に着手するときは、対象の章と、作業表の該当の行を読む。リファクタの間、このパッケージを変える PR は、出す前に [規約のゲート](../../docs/backend-next/layer-rules/worktable/review-gate.md) に通す。規約に無いことを、実装の中で決めない。
 
 Roleの後続作業（#117–#121）は、#116で確定した[互換性契約](../../docs/superpowers/specs/2026-10-17-role-compatibility-contract.md)と[比較資料の引き継ぎ表](../../docs/superpowers/compatibility/role/README.md#後続issueでの利用と更新)も着手前に読む。後者にJSON期待値・本家用TypeScript probeの所在、各Issueで新実装のテストへ接続する内容、再調査・期待値更新が必要な条件をまとめている。これらは後続実装の入力であり、Role実装済み・新旧一致検証済みを示すものではない。
 
@@ -19,7 +20,7 @@ Roleの後続作業（#117–#121）は、#116で確定した[互換性契約](.
 
 - 新しい業務処理はここへ実装する。リニューアルのために旧 `packages/backend` を変更したり、そのソース・ビルド成果物へ依存したりしない。
 - 本家由来の定義はworkspace依存の `backend-upstream/entities`・`backend-upstream/migrations` から利用する。別パッケージの内部ファイルへの相対importで迂回しない。複製範囲を変える場合は [backend-upstreamの運用ルール](../backend-upstream/AGENTS.md) も読む。
-- UseCaseが認可、同時確定、必要な副作用の境界を所有する。別UseCaseの呼び出しや、共通Service・DIなどを介した間接呼び出しは禁止する。
+- UseCaseが認可、同時確定、必要な副作用の境界を所有する。別UseCaseの呼び出しや、共通Service・DIなどを介した間接呼び出しは禁止する。ジョブの投入と、後処理の開始（待たずに始める形と、後処理かジョブの処理が完了を待つ形。層の規約 5.5）は、ここでいう呼び出しに含めない。
 - 他モジュールへは狭い公開契約を通じて依存し、公開契約を含む循環を作らない。共有Serviceは独自にトランザクションを開始・確定しない。
 - 業務コードへHono Context、TypeORM Entity・EntityManager、BullMQ Job、Packed型、DIコンテナを公開しない。Inversifyによる組み立てはcomposition側に限定する。
 - 業務上の判断と変換は取得済みの材料から行い、レスポンス変換中のDBアクセスを避ける。時刻など結果に影響する値を明示的に渡す。
