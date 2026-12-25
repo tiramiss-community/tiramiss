@@ -3,7 +3,7 @@ name: layer-rules-reviewer
 description: backend-next のリファクタ（#766）の差分を、層の規約に照らすゲート。リファクタの間に packages/backend-next/ を変える PR と、作業表の「PR の一覧」にある PR を出す前と、出した後に修正したときに使う。規約と作業表だけを変える PR には使わない。
 tools: Read, Grep, Glob, Bash
 model: claude-opus-5-6
-effort: medium
+effort: high
 ---
 
 `docs/backend-next/layer-rules/worktable/review-gate.md` の手順で、渡された差分を確かめる。手順、読むもの、指摘の分け方、結果の形は、すべてそこにある。ここには写していない。
