@@ -18,6 +18,9 @@ const added = 'packages/backend-next/src/added.ts';
 const dependency = 'packages/backend-next/node_modules/dep/index.js';
 const pinned = [kept, 'pnpm-lock.yaml', 'docs/backend-next/upstream-findings/README.md', 'docs/superpowers/specs/design.md'];
 
+// Git hooks export GIT_DIR and the like, which would point the temporary repository's commands at the real one.
+const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.toUpperCase().startsWith('GIT_')));
+
 let temporary;
 let root;
 let baseline;
@@ -28,7 +31,7 @@ function write(path, content) {
 }
 
 function git(...args) {
-	return execFileSync('git', ['-c', 'user.name=baseline', '-c', 'user.email=baseline@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' }).trim();
+	return execFileSync('git', ['-c', 'user.name=baseline', '-c', 'user.email=baseline@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, env: environment, encoding: 'utf8', input: '' }).trim();
 }
 
 /** Runs `body` in a process that loaded the pinned reads, and returns the value it returns. */
@@ -42,7 +45,7 @@ const describe = value => Buffer.isBuffer(value) ? { buffer: value.toString() } 
 const result = await (async () => { ${body} })();
 process.stdout.write(JSON.stringify(result));
 `);
-	return spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8' });
+	return spawnSync(process.execPath, [script, ...args], { cwd, env: environment, encoding: 'utf8' });
 }
 
 function result(body, options) {
@@ -132,6 +135,22 @@ return values;`, { args: [kept] });
 
 test('file descriptors pass through', () => {
 	assert.equal(result('return readFileSync(openSync(args[0], "r"), "utf8");', { args: [kept] }), 'new kept');
+});
+
+test('replacement objects do not change the baseline', () => {
+	const read = () => result('return readFileSync(args[0], "utf8");', { args: [kept] });
+	const keptBlob = git('rev-parse', `${baseline}:${kept}`);
+	const otherBlob = git('rev-parse', `${baseline}:${moved}`);
+	const emptyTree = git('hash-object', '-t', 'tree', '-w', '--stdin');
+	const otherCommit = git('commit-tree', emptyTree, '-m', 'replacement');
+	for (const [object, replacement] of [[baseline, otherCommit], [keptBlob, otherBlob]]) {
+		git('replace', object, replacement);
+		try {
+			assert.equal(read(), 'old kept');
+		} finally {
+			git('replace', '--delete', object);
+		}
+	}
 });
 
 test('a missing baseline commit is an error', () => {

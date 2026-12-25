@@ -37,7 +37,7 @@ function listBaseline() {
 	if (blobIds) return blobIds;
 	let output;
 	try {
-		output = execFileSync('git', ['ls-tree', '-r', '-z', baseline, '--', ...pinnedDirectories, ...pinnedFiles], { cwd: root, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', 'pipe'] });
+		output = execFileSync('git', ['--no-replace-objects', 'ls-tree', '-r', '-z', baseline, '--', ...pinnedDirectories, ...pinnedFiles], { cwd: root, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', 'pipe'] });
 	} catch (cause) {
 		throw new Error(`Contract baseline ${baseline} is not in this clone. Fetch the full history (CI uses fetch-depth: 0).`, { cause });
 	}
@@ -68,7 +68,7 @@ function findBlob(target) {
 
 function readBlob(blob, options) {
 	if (!contents.has(blob)) {
-		contents.set(blob, execFileSync('git', ['cat-file', 'blob', blob], { cwd: root, maxBuffer }));
+		contents.set(blob, execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', blob], { cwd: root, maxBuffer }));
 	}
 	const encoding = typeof options === 'string' ? options : options?.encoding;
 	// Hand out a copy: callers may modify the buffer they receive.
