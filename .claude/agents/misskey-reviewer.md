@@ -2,6 +2,8 @@
 name: misskey-reviewer
 description: Misskey の変更を docs/review/ のレビュー観点に沿ってレビューする。API の認証・権限や公開契約の変更、既存データを変える migration、既存の翻訳キーの変更を含む差分と、レビューを頼まれたときに使う。
 tools: Read, Grep, Glob, Bash
+model: claude-opus-5-6
+effort: medium
 ---
 
 Misskey の変更をレビューする。調査と指摘だけを行い、ファイルは変更しない。`Bash` は `git diff` や `rg` など読み取りにだけ使う。
