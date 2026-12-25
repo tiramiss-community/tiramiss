@@ -22,6 +22,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const pinnedDirectories = ['packages/backend-next', 'docs/backend-next', 'docs/superpowers/specs'];
 const pinnedFiles = ['pnpm-lock.yaml'];
 const maxBuffer = 1 << 28;
+// Inherited variables such as GIT_DIR and GIT_WORK_TREE would make git look at another repository or directory.
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.toUpperCase().startsWith('GIT_')));
 
 const originalReadFileSync = fs.readFileSync;
 const originalExistsSync = fs.existsSync;
@@ -37,7 +39,7 @@ function listBaseline() {
 	if (blobIds) return blobIds;
 	let output;
 	try {
-		output = execFileSync('git', ['--no-replace-objects', 'ls-tree', '-r', '-z', baseline, '--', ...pinnedDirectories, ...pinnedFiles], { cwd: root, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', 'pipe'] });
+		output = execFileSync('git', ['--no-replace-objects', 'ls-tree', '-r', '-z', baseline, '--', ...pinnedDirectories, ...pinnedFiles], { cwd: root, env, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', 'pipe'] });
 	} catch (cause) {
 		throw new Error(`Contract baseline ${baseline} is not in this clone. Fetch the full history (CI uses fetch-depth: 0).`, { cause });
 	}
@@ -46,6 +48,8 @@ function listBaseline() {
 		const match = /^(?:100644|100755) blob ([a-f0-9]+)\t(.+)$/s.exec(line);
 		if (match) entries.set(match[2], match[1]);
 	}
+	// Reading everything from the working tree instead would hide the problem.
+	if (entries.size === 0) throw new Error(`Contract baseline ${baseline} has no pinned files as seen from ${root}. Check the commit ID and that this directory is the repository root.`);
 	blobIds = entries;
 	return blobIds;
 }
@@ -68,7 +72,7 @@ function findBlob(target) {
 
 function readBlob(blob, options) {
 	if (!contents.has(blob)) {
-		contents.set(blob, execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', blob], { cwd: root, maxBuffer }));
+		contents.set(blob, execFileSync('git', ['--no-replace-objects', 'cat-file', 'blob', blob], { cwd: root, env, maxBuffer }));
 	}
 	const encoding = typeof options === 'string' ? options : options?.encoding;
 	// Hand out a copy: callers may modify the buffer they receive.
