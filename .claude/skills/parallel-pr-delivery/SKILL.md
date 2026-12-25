@@ -49,12 +49,15 @@ codex exec -C <worktree> -s read-only --ephemeral --ignore-user-config --ignore-
   --disable apps --disable plugins --disable multi_agent --disable image_generation \
   -c 'web_search="disabled"' -c 'approval_policy="never"' \
   -m gpt-6.3-astra -c 'model_reasoning_effort="medium"' \
-  -o <結果ファイル> - < <依頼ファイル>
+  -o <結果ファイル> - < <依頼ファイル> > <ログ> 2>&1
+code=$?; echo "$code" > <終了コードのファイル>; exit "$code"
 ```
+
+終了コードのファイルは、Codex が終わったときにだけできる。最後の行は、完了通知の終了コードも Codex のものにするためなので、省かない。
 
 指定を省かない。`-s read-only` が縛るのはシェルだけで、個人設定の自動承認や許可ルール、GitHub・Slack・Gmail などの連携は残る。別のエージェントへ委任するツールは、この指定でも消えないので、依頼の文で禁じる。
 
-依頼と結果のファイルは、作業ツリーの外に置き、名前に Issue・対象の SHA・回数を入れる。前回や別の Issue の結果を、今回の結果と取り違えないため。
+依頼・結果・ログ・終了コードのファイルは、作業ツリーの外に置き、名前に Issue・対象の SHA・回数を入れる。前回や別の Issue の結果を、今回の結果と取り違えないため。
 
 ### 依頼に書くこと
 
@@ -84,7 +87,7 @@ GitHub は読めないので、要る内容は資料に書く。実装担当の�
 
 レビューの間は、その worktree で実装を進めない。終わったら、次をすべて確かめる。1つでも欠ければ「レビュー未了」として扱う。
 
-- 終了コードが0で、今回の結果ファイルが空でない。
+- 終了コードのファイルが今回の分で、中身が0。結果ファイルが空でない。
 - 判定が「完了」で、「読めていない範囲」が「なし」。
 - 結果に書かれた SHA が依頼と同じで、worktree の head も動いていない。
 
