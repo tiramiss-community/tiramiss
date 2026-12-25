@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import send from '@fastify/send';
 import { renderTwemojiBadge } from './twemoji-badge.js';
-import type { EmojiImageAssets } from '../../http/emoji-images-api.js';
+import type { EmojiImageAssets } from '../../application/emoji-images.js';
 
 export function createEmojiImageAssets(directories: { fluentEmojiDir: string; twemojiDir: string }): EmojiImageAssets {
 	return {

@@ -8,26 +8,13 @@ import { posix } from 'node:path';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import send from '@fastify/send';
+import { ViteHeadersTimeout } from '../application/static-assets.js';
+import type { StaticAssetReader, StaticAssetRoot } from '../application/static-assets.js';
 
-export interface StaticAssetRoots {
-	staticAssets: string;
-	clientAssets: string;
-	assets: string;
-	frontendViteOut: string;
-	frontendEmbedViteOut: string;
-	swAssets: string;
-	tarball: string;
-}
+export type StaticAssetRoots = Record<StaticAssetRoot, string>;
 
-interface StaticAssetResponse {
-	status: number;
-	headers: Record<string, string>;
-	body?: Readable;
-	error?: { message: string; headers?: Record<string, string> };
-}
-
-export function createStaticAssetReader(roots: StaticAssetRoots) {
-	return async (root: keyof StaticAssetRoots, pathname: string, request: { method: string; headers: Record<string, string> }, cache: { maxAge: number; immutable?: boolean }): Promise<StaticAssetResponse> => {
+export function createStaticAssetReader(roots: StaticAssetRoots): StaticAssetReader {
+	return async (root, pathname, request, cache) => {
 		// The static plugin rejects non-canonical paths before send normalizes them.
 		if (pathname.includes('\\') || pathname.includes('\0') || posix.normalize(pathname) !== pathname || /(?:^|\/)\.\.(?:\/|$)/.test(pathname)) {
 			return { status: 403, headers: {}, error: { message: 'Forbidden' } };
@@ -63,12 +50,6 @@ function forwardHeaders(source: IncomingHttpHeaders | Headers, stripNominated = 
 	const connection = source instanceof Headers ? source.get('connection') : source.connection;
 	const nominated = new Set(stripNominated ? String(connection ?? '').toLowerCase().split(',').map(value => value.trim()) : []);
 	return Object.fromEntries(entries.filter(([name, value]) => value !== undefined && !hopByHop.has(name.toLowerCase()) && !nominated.has(name.toLowerCase()))) as Record<string, string | string[]>;
-}
-
-export class ViteHeadersTimeout extends Error {
-	constructor() {
-		super('Gateway Timeout');
-	}
 }
 
 function requestVite(request: Request, target: string, upstream: URL, headersTimeoutMs: number): Promise<IncomingMessage> {

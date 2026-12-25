@@ -5,16 +5,7 @@
 import { STATUS_CODES } from 'node:http';
 import { Readable } from 'node:stream';
 import { Hono } from 'hono';
-
-export interface EmojiImageAssets {
-	file(kind: 'fluent' | 'twemoji', name: string, request: { method: string; headers: Record<string, string> }): Promise<{
-		status: number;
-		headers: Record<string, string>;
-		body?: Readable;
-		error?: { message: string; code?: string; headers?: Record<string, string> };
-	}>;
-	badge(name: string): Promise<Buffer>;
-}
+import type { EmojiImageAssets } from '../application/emoji-images.js';
 
 const csp = "default-src 'none'; style-src 'unsafe-inline'";
 
