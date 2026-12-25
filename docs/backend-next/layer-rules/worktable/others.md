@@ -20,7 +20,7 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 7.1 | `application` に置いた `settleAll` | `settleAll` は、まだ `src/platform` にある | F67 が、`src/platform/settle-all.ts` から移す |
-| 7.2 | — | `config` から `platform` への import が3行（ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧（`idMethods`・`IdMethod`）、アドレスの解析（`parseAllowedPrivateNetworks`）、`modules/search` の型 `SearchScope` は、`application` へ移す（2026-12-22 決定）。使う側は、そこから import する（`SearchScope` を使うのは、`modules/search` と `config` だけ）。これらの違反（`config` から上の層への5行）は、検査を入れる前に直し、例外には載せない |
+| 7.2 | — | `config` から、`application` のほかの層への import は0件 | —（検査は #778） |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
 | 7.5 | — | `application` から、ほかの層への import は0件。`config` の分は 7.2 の行 | —（検査は #778） |
 | 7.6 | 環境変数から決まる設定の値。`process.env` を読む場所の検査 | `3aeba0cad0` で、`process.env` を読む行は22（`composition` 9、`platform` 8、`http` 2、`modules`・`config`・`processes` 各1）。規約に合うのは、`config/load-config.ts`・`platform/logger.ts`・`platform/process-errors.ts` の3行。残りは19行・18ファイル。`modules` の1行は `modules/federation/remote-actor.ts:261` | F70 が17行、F71 がレート制限の2行（`platform/api-rate-limit.ts:23`・`composition/note-draft-http.ts:36`）を替える。値の分け方と守ることは、[全体の計画](00-plan.md) の「環境変数」の表の下 |
