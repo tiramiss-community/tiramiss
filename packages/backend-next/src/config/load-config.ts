@@ -6,11 +6,12 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { load } from 'js-yaml';
-import { idMethods, type IdMethod } from '../platform/id-codec.js';
+import { parseAllowedPrivateNetworks } from '../application/allowed-private-networks.js';
 import { DiagnosticError } from '../application/diagnostic-error.js';
-import { parseAllowedPrivateNetworks } from '../platform/outbound-http/private-address.js';
+import { idMethods, type IdMethod } from '../application/id-method.js';
 import { parseLoggingConfig } from './logging.js';
 import { upstreamRelease } from './upstream-release.js';
+import type { SearchScope } from '../application/search-scope.js';
 import type { DatabaseConnectionConfig, DeliverJobConfig, OutboundHttpConfig, RedisConfig, RuntimeConfig } from './types.js';
 
 type ObjectValue = Record<string, unknown>;
@@ -150,7 +151,7 @@ function searchConfig(source: ObjectValue): Pick<RuntimeConfig, 'fulltextSearch'
 		if (config.ssl != null && typeof config.ssl !== 'boolean') {
 			throw new DiagnosticError('INVALID_CONFIG', { field: 'meilisearch.ssl' });
 		}
-		return { host: text(config.host, 'meilisearch.host'), port: typeof config.port === 'number' ? number(config.port, 'meilisearch.port') : text(config.port, 'meilisearch.port'), apiKey: text(config.apiKey, 'meilisearch.apiKey', true), index: text(config.index, 'meilisearch.index', true), ssl: config.ssl as boolean | undefined, scope: scope as import('../modules/search/public.js').SearchScope | undefined };
+		return { host: text(config.host, 'meilisearch.host'), port: typeof config.port === 'number' ? number(config.port, 'meilisearch.port') : text(config.port, 'meilisearch.port'), apiKey: text(config.apiKey, 'meilisearch.apiKey', true), index: text(config.index, 'meilisearch.index', true), ssl: config.ssl as boolean | undefined, scope: scope as SearchScope | undefined };
 	});
 	return { fulltextSearch, meilisearch };
 }

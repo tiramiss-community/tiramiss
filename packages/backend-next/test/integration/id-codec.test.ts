@@ -9,13 +9,13 @@ import { join } from 'node:path';
 import { getRequestListener } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiDriveFolder, MiMeta, MiUser } from 'backend-upstream/entities';
+import { idMethods } from '../../src/application/id-method.js';
 import { loadConfig } from '../../src/config/load-config.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { idMethods } from '../../src/platform/id-codec.js';
 import { createTestDatabase } from '../helpers/database.js';
 import observations from '../../../../docs/superpowers/compatibility/id-codec/observations.json' with { type: 'json' };
 

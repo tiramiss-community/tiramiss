@@ -4,7 +4,8 @@
  */
 import { afterEach, expect, test, vi } from 'vitest';
 import observations from '../../../../docs/superpowers/compatibility/id-codec/observations.json' with { type: 'json' };
-import { createIdCodec, type IdMethod } from '../../src/platform/id-codec.js';
+import type { IdMethod } from '../../src/application/id-method.js';
+import { createIdCodec } from '../../src/platform/id-codec.js';
 
 afterEach(() => vi.restoreAllMocks());
 
