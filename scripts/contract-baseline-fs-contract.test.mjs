@@ -35,7 +35,7 @@ function git(...args) {
 }
 
 /** Runs `body` in a process that loaded the pinned reads, and returns the value it returns. */
-function run(body, { cwd = root, args = [] } = {}) {
+function run(body, { cwd = root, args = [], env = {} } = {}) {
 	const script = join(root, 'scripts/probe.mjs');
 	writeFileSync(script, `import './contract-baseline-fs.mjs';
 import fs, { existsSync, openSync, readFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ const describe = value => Buffer.isBuffer(value) ? { buffer: value.toString() } 
 const result = await (async () => { ${body} })();
 process.stdout.write(JSON.stringify(result));
 `);
-	return spawnSync(process.execPath, [script, ...args], { cwd, env: environment, encoding: 'utf8' });
+	return spawnSync(process.execPath, [script, ...args], { cwd, env: { ...environment, ...env }, encoding: 'utf8' });
 }
 
 function result(body, options) {
@@ -151,6 +151,18 @@ test('replacement objects do not change the baseline', () => {
 			git('replace', '--delete', object);
 		}
 	}
+});
+
+test('inherited git variables do not change the baseline', () => {
+	const env = { GIT_DIR: join(root, '.git'), GIT_WORK_TREE: temporary };
+	assert.equal(result('return readFileSync(args[0], "utf8");', { args: [kept], env }), 'old kept');
+});
+
+test('a baseline without pinned files is an error', () => {
+	const emptyCommit = git('commit-tree', git('hash-object', '-t', 'tree', '-w', '--stdin'), '-m', 'empty');
+	const stderr = failure(`${emptyCommit}\n`);
+	assert.match(stderr, /Contract baseline [a-f0-9]{40} has no pinned files/);
+	assert.ok(stderr.includes(emptyCommit));
 });
 
 test('a missing baseline commit is an error', () => {
