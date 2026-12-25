@@ -5,7 +5,7 @@
 import { writeWorkerLog } from './worker-logging.js';
 import { DiagnosticError } from '../diagnostic-error.js';
 import type { JobHandler } from '@mokurokujs/core';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export const ENDED_POLL_NOTIFICATION = 'endedPollNotification';
 

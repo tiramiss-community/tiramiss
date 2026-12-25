@@ -5,7 +5,7 @@
 import { createApiEndpoints } from './api-endpoint.js';
 import type { AccessCredential, AccessRequest } from '../modules/access/public.js';
 import type { JsonObject } from '../modules/note/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export function createPollRecommendationApi(dependencies: {
 	authenticate(token: string | null | undefined): Promise<{ credential: AccessCredential } | null>;

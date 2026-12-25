@@ -7,7 +7,7 @@ import { Hono } from 'hono';
 import type { IncomingMessage } from 'node:http';
 import { FollowCollectionNotFoundError, FollowCollectionPrivateError } from '../modules/federation/public.js';
 import type { FollowCollectionDirection, FollowCollectionResult } from '../modules/federation/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 const activity = 'application/activity+json; charset=utf-8';
 const ld = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"; charset=utf-8';

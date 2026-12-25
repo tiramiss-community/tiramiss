@@ -15,7 +15,7 @@ import { createTokenAuthenticator } from './authenticate.js';
 import { createNoteReader } from './note-reader.js';
 import { readMeta } from './meta.js';
 import type { Redis } from 'ioredis';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { StreamFacts, StreamNote } from '../../modules/stream/public.js';

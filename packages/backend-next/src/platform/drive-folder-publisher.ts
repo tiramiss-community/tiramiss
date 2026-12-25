@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { DriveFolderPorts } from '../modules/drive/folders.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 /** The source starts publication after the write without delaying the response. */
 export function createDriveFolderPublisher(send: (...args: Parameters<DriveFolderPorts['publish']>) => Promise<void>, logger: Logger) {
 	const pending = new Set<Promise<void>>();

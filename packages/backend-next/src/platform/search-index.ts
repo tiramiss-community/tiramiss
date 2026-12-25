@@ -7,7 +7,7 @@ import { searchDocument, shouldUnindex } from '../modules/search/public.js';
 import { DiagnosticError } from './diagnostic-error.js';
 import type { SearchNote } from '../modules/search/public.js';
 import type { RuntimeConfig } from '../config/types.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 /** SDK promises resolve at task acceptance. Application work never waits for task application. */
 export function createSearchIndex(config: Pick<RuntimeConfig, 'fulltextSearch' | 'meilisearch'>, createdAtFromId: (id: string) => number, logger: Logger) {

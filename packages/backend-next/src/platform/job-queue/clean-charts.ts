@@ -5,7 +5,7 @@
 import { DiagnosticError } from '../diagnostic-error.js';
 import { writeWorkerLog } from './worker-logging.js';
 import type { JobHandler } from '@mokurokujs/core';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export const CLEAN_CHARTS = 'cleanCharts';
 export const cleanChartsSchedule = { pattern: '0 0 * * *', immediately: false };

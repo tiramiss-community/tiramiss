@@ -16,7 +16,7 @@ import type { DataSource } from 'typeorm';
 import type { FederationKeys } from './federation-keys.js';
 import type { OutboundHttp, OutboundSend } from '../application/outbound-http.js';
 import type { RemoteEmoji, RemoteUserPorts, StartUserHashtags } from '../modules/federation/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createRemoteUsers(parts: {
 	dataSource: DataSource;

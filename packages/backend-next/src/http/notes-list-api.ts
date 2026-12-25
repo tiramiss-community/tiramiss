@@ -10,7 +10,7 @@ import { readApiRequest, registerApiRoute } from './api-request.js';
 import type { NotesListInput } from '../modules/note/public.js';
 import type { AccessCredential } from '../modules/access/public.js';
 import type { JsonObject } from '../modules/note/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 const readInput = compileInput<NotesListInput>({
 	type: 'object',

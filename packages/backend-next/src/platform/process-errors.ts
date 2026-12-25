@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { EventEmitter } from 'node:events';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 const sensitiveParts = [
 	'password', 'passwd', 'passphrase', 'token', 'secret', 'authorization', 'cookie', 'apikey',

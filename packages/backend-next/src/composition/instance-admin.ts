@@ -10,7 +10,7 @@ import { appendModerationLog } from '../platform/database/moderation-log.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { DataSource } from 'typeorm';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { InstanceLedger, InstanceMetadataTarget } from '../modules/federation/public.js';
 
 export function createInstanceAdministration(parts: {

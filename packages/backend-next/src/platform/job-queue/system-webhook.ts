@@ -10,7 +10,7 @@ import { failedJobFields, safeJobDestination, writeWorkerLog } from './worker-lo
 import type { JobHandler } from '@mokurokujs/core';
 import type { OutboundSend } from '../../application/outbound-http.js';
 import type { SystemWebhookEvent, SystemWebhookEventType, SystemWebhookTarget } from '../../modules/system-webhook/public.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export const SYSTEM_WEBHOOK_DELIVER = 'systemWebhookDeliver';
 

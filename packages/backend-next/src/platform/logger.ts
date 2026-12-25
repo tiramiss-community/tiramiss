@@ -5,16 +5,8 @@
 import cluster from 'node:cluster';
 import { normalizeLogFields } from './log-values.js';
 import { formatAccessLog, formatLog } from './log-format.js';
-import type { AccessLogMetadata } from './log-format.js';
+import type { Logger } from '../application/logger.js';
 import type { LoggingConfig, LogLevelSetting } from '../config/logging.js';
-
-export interface Logger {
-	debug?(event: string, fields?: Record<string, unknown>): void;
-	warn?(event: string, fields?: Record<string, unknown>): void;
-	info(event: string, fields?: Record<string, unknown>): void;
-	error(event: string, fields?: Record<string, unknown>, redact?: (key: string) => boolean): void;
-	writeAccess?(record: AccessLogMetadata): void;
-}
 
 const levelOrder = { debug: 0, info: 1, warn: 2, error: 3, fatal: 4 };
 

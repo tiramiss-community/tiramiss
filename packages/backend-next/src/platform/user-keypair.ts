@@ -7,7 +7,7 @@ import { DiagnosticError } from './diagnostic-error.js';
 import { upgradePkcs1PrivateKeyPem, type RsaKeyPair } from './key-pair.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 // 値の形は本家のキャッシュ（MiUserKeypairのJSON）と同じにする。切り替え時に残った本家のキャッシュを読んでも結果を変えないため。
 interface CachedKeypair {

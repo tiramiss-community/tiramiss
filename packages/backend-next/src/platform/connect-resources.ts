@@ -91,7 +91,7 @@ import { ResourceScope } from './resource-scope.js';
 import { DiagnosticError } from './diagnostic-error.js';
 import { createDataSource } from './database/data-source.js';
 import type { RuntimeConfig } from '../config/types.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 export async function connectResources(config: RuntimeConfig, logger: Logger) {
 	const scope = new ResourceScope();

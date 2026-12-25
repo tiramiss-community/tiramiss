@@ -4,7 +4,7 @@
  */
 import type { JobHandlerContext } from '@mokurokujs/core';
 import type { Job, Worker } from 'bullmq';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export function safeJobDestination(value: unknown): string | undefined {
 	if (typeof value !== 'string') {

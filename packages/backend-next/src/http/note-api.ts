@@ -10,7 +10,7 @@ import { apiErrorResponse, commonApiError, INTERNAL_ERROR } from './api-error.js
 import { readApiRequest, registerApiRoute } from './api-request.js';
 import type { AccessCredential } from '../modules/access/public.js';
 import type { JsonObject } from '../modules/note/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 const readInput = compileInput<{ noteId: string }>({ type: 'object', properties: { noteId: { type: 'string', format: 'misskey:id' } }, required: ['noteId'] });
 const errors = {

@@ -11,7 +11,7 @@ import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';
 import type { StreamFacts, StreamNote, StreamSelectionReader, StreamPorts } from '../modules/stream/public.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 import type { ServerStatsReader } from '../modules/server-stats/public.js';
 import type { QueueStatsReader } from '../modules/queue/public.js';
 

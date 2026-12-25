@@ -5,7 +5,7 @@
 import { Hono } from 'hono';
 import { nodeInfoLinks, renderNodeInfo } from '../modules/nodeinfo/public.js';
 import type { NodeInfoSettings } from '../modules/nodeinfo/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export function createNodeInfoApi(parts: {
 	selfUrl: string;

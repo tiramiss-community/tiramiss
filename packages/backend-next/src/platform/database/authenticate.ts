@@ -6,7 +6,7 @@ import { MiAccessToken, MiApp, MiUser } from 'backend-upstream/entities';
 import { AuthenticationFailed } from '../../modules/access/public.js';
 import type { EntityManager } from 'typeorm';
 import type { AccessCredential } from '../../modules/access/public.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export interface AuthenticatedCaller {
 	credential: AccessCredential;

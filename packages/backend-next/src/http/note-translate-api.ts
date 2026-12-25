@@ -5,7 +5,7 @@
 import { createApiEndpoints } from './api-endpoint.js';
 import { NoteTranslationError } from '../modules/note-translate/public.js';
 import type { AccessCredential, AccessRequest } from '../modules/access/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 const errors = {
 	UNAVAILABLE: { message: 'Translate of notes unavailable.', id: '50a70314-2d8a-431b-b433-efa5cc56444c' },
