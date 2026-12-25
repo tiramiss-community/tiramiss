@@ -6,7 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { IsNull } from 'typeorm';
 import { MiSystemAccount, MiUsedUsername, MiUser, MiUserKeypair, MiUserProfile } from 'backend-upstream/entities';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import { generateRsaKeyPair } from '../key-pair.js';
 import { readMeta } from './meta.js';
 import type { DataSource } from 'typeorm';

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { load } from 'js-yaml';
 import { idMethods, type IdMethod } from '../platform/id-codec.js';
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import { parseAllowedPrivateNetworks } from '../platform/outbound-http/private-address.js';
 import { parseLoggingConfig } from './logging.js';
 import { upstreamRelease } from './upstream-release.js';

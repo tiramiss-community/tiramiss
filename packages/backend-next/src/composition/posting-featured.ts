@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { planRenoteFeatured } from '../modules/note/public.js';
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { FeaturedNoteScore, NotePostSaveInput } from '../modules/note/public.js';
 
 export function createPostingFeatured(ports: {

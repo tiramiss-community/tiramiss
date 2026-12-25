@@ -8,7 +8,7 @@ import { createQueueAdmin } from '../modules/queue/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { appendModerationLog } from '../platform/database/moderation-log.js';
 import { createQueueActorReader } from '../platform/database/queue-admin.js';
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import { openQueueAdministration } from '../platform/job-queue/administration.js';
 import { openQueueStats } from '../platform/queue-stats.js';

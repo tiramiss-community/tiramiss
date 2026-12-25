@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { canRankHashtag } from '../modules/note/public.js';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { HashtagMention, HashtagRankingSettings } from '../modules/note/public.js';
 import type { Redis } from 'ioredis';
 

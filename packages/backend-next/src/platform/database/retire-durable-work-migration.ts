@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import { PostWorkPersistence1792590060271 } from './post-work/migrations.js';
 import { PostWorkDispatch1792643873727 } from './post-work/dispatch-migration.js';
 import { PostWorkRecovery1792665615537 } from './post-work/recovery-migration.js';

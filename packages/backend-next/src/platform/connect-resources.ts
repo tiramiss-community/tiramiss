@@ -88,7 +88,7 @@ import { openInternalEvents, roleMaterialTopic } from './internal-events.js';
 import { openRoleMaterials } from './role-materials.js';
 import { createRoleMaterialReader } from './database/role-materials.js';
 import { ResourceScope } from './resource-scope.js';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import { createDataSource } from './database/data-source.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { Logger } from '../application/logger.js';

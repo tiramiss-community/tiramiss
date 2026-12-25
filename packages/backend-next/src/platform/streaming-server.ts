@@ -6,7 +6,7 @@ import { Redis } from 'ioredis';
 import { WebSocket, WebSocketServer } from 'ws';
 import { AuthenticationFailed } from '../modules/access/public.js';
 import { createStreamConnection } from '../modules/stream/public.js';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { Server, IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { RedisConfig } from '../config/types.js';

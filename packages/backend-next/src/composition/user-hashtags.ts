@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { planUserHashtags } from '../modules/federation/public.js';
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { UserHashtagChange, UserHashtagSnapshot } from '../modules/federation/public.js';
 import type { HashtagMention, HashtagRankingSettings } from '../modules/note/public.js';
 import type { Logger } from '../application/logger.js';
