@@ -31,7 +31,7 @@ AI コーディングエージェント (Claude Code / Codex / Copilot など) �
 ## レビュー体制
 
 - レビューをするときは `docs/review/README.md` から該当ファイルを読んで適用する。
-- [並列開発](.agents/skills/parallel-pr-delivery/SKILL.md) では下記の必須レビュー条件にかかわらず、実装担当者から独立したレビューを行う。
+- [並列開発](.agents/references/parallel-pr-delivery.md) では下記の必須レビュー条件にかかわらず、実装担当者から独立したレビューを行う。
 
 ## このリポジトリ固有の決まり
 
