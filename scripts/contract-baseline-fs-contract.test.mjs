@@ -179,6 +179,6 @@ test('a malformed baseline is an error', () => {
 test('the repository baseline is an ancestor of HEAD', () => {
 	const text = readFileSync(new URL('./contract-baseline.txt', import.meta.url), 'utf8');
 	assert.match(text, /^[a-f0-9]{40}\n$/);
-	const child = spawnSync('git', ['merge-base', '--is-ancestor', text.trim(), 'HEAD'], { cwd: repository, encoding: 'utf8' });
+	const child = spawnSync('git', ['--no-replace-objects', 'merge-base', '--is-ancestor', text.trim(), 'HEAD'], { cwd: repository, env: environment, encoding: 'utf8' });
 	assert.equal(child.status, 0, child.stderr);
 });
