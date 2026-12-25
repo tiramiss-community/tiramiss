@@ -9,13 +9,15 @@ description: 親Issueやバックログから着手可能な作業を選び、�
 
 ## 工程に合わせて担当を起動する
 
+どの担当を独立させるかは、共通の手順の「担当の構成を決める」に従う。次の表は、独立させるときの設定。
+
 | 担当定義 | 配置と推論強度 |
 | --- | --- |
 | [総括](../../../.codex/agents/delivery_coordinator.toml) | 全体で1人、Astra 6.3 medium。親が担当できれば兼任する。 |
-| [リーダー](../../../.codex/agents/delivery_lead.toml) | Issueごとに1人、Sol 6.1 high。仕様や互換性の難しい判断が要るIssueではAstra 6.3 mediumを選ぶ。 |
+| [リーダー](../../../.codex/agents/delivery_lead.toml) | 条件に当たるIssueにだけ1人、Sol 6.1 high。仕様や互換性の難しい判断が要るIssueではAstra 6.3 mediumを選ぶ。 |
 | [実装](../../../.codex/agents/delivery_implementer.toml) | Issueごとに1人から開始、Sol 6.1 medium。定型変更はlow、複数層の原因調査はhigh。編集・検証範囲を分離できる場合に増員する。 |
 | [独立レビュー](../../../.codex/agents/delivery_reviewer.toml) | Issueごとに1人、Astra 6.3 medium。検証可能な差分ができたら起動する。 |
-| [CI・Webレビュー監視](../../../.codex/agents/delivery_monitor.toml) | PRごとに窓口を1人決め、複数PRを兼務できる。Terra 6.1 medium、複雑な失敗の切り分けはhigh。 |
+| [CI・Webレビュー監視](../../../.codex/agents/delivery_monitor.toml) | 条件に当たるときだけ、全PR共通で1人。Terra 6.1 medium、複雑な失敗の切り分けはhigh。 |
 
 ネストした委任ができない環境では、総括がリーダーの指示を対象の担当へ渡す。子は、対応するツールでは `fork_turns=none` で起動する。
 

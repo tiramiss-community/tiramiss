@@ -11,15 +11,18 @@ description: 親 Issue やバックログから着手できる作業を選び、
 
 | 役割 | 受け持つもの |
 | --- | --- |
-| 総括・リーダー・監視 | メインの会話が兼ねる。Issue の選定、指示、指摘の採否、検収、push、CI と Web レビューの確認 |
+| 総括・監視 | メインの会話。Opus 5.6、high を想定する。Issue の選定、利用者への確認、push、PR の作成、CI と Web レビューの確認 |
+| リーダー | 原則はメインの会話が兼ねる。共通の手順の「担当の構成を決める」の条件に当たる Issue にだけ、[delivery-lead](../../agents/delivery-lead.md)（Opus 5.6、high）を置く。その Issue の指示、レビューの実行、指摘の採否、検収を受け持つ |
 | 実装 | [delivery-implementer](../../agents/delivery-implementer.md)（Opus 5.6、medium）。Issue ごとに1人。小さな比較記録の更新も受け持つ |
 | 独立レビュー | Codex CLI の `gpt-6.3-astra`、medium、読み取り専用。Issue ごとに、検証できる差分ができたら起動する |
 
-同時に進めるのは、メインの会話が検収まで追える件数にする（2〜4件が目安）。
+以下で「リーダー」と書くのは、その Issue を受け持つメインの会話か `delivery-lead`。メインの会話が想定と違うモデルで動いているときは、始める前に利用者へ伝える。
+
+`delivery-lead` には、Issue と完了条件、worktree の絶対パス、ブランチ、基点の SHA、編集範囲、対象外、置いた理由を渡す。`delivery-lead` は push と GitHub への送信をせず、利用者の判断が要ることはメインの会話へ返す。
 
 ## 作業場所と実装担当
 
-worktree は自分で作る。Agent の `isolation: "worktree"` は使わない。既定ブランチが基点になり、`develop` とずれる。
+worktree はメインの会話が作る。Agent の `isolation: "worktree"` は使わない。既定ブランチが基点になり、`develop` とずれる。
 
 ```sh
 git worktree add --no-track -b <ブランチ> <worktree の絶対パス> <基点>
@@ -35,7 +38,7 @@ Issue ごとに、ブランチ、worktree の絶対パス、基点の SHA、実�
 
 ## 独立レビュー
 
-メインの会話が、依頼をファイルに書き、`Bash` の `run_in_background` で実行する。
+リーダーが、依頼をファイルに書き、`Bash` の `run_in_background` で実行する。
 
 ```sh
 codex exec -C <worktree> -s read-only --ephemeral --ignore-user-config --ignore-rules \
@@ -81,7 +84,7 @@ GitHub は読めないので、要る内容は資料に書く。実装担当の�
 - 判定が「完了」で、「読めていない範囲」が「なし」。
 - 結果に書かれた SHA が依頼と同じで、worktree の head も動いていない。
 
-指摘は、該当のコードを読んで採否を決める。「実行してほしい検証」は、メインの会話か実装担当が実行する。
+指摘は、該当のコードを読んで採否を決める。「実行してほしい検証」は、リーダーか実装担当が実行する。
 
 再レビューは、新しく起動する。前回の対象の SHA、前回の結果、採否とその理由を資料に加え、前回の対象から最新 head までの差分と、影響する範囲を確かめさせる。前回が未了なら、基点からやり直す。
 
