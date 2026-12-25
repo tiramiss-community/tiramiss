@@ -54,7 +54,7 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 10.1、10.3 | 3ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779（F27）。`docs/backend-next` の md を、現行の説明と過去の記録に分け、過去の記録を確認の対象から外す（10.3）。`docs/backend-next/instance-read-361-readiness.md` は、日付と基点の commit が付いた、調査と判断の記録なので、過去の記録。`notification-transaction-lifetime-335.md`・`selected-maintenance-133.md` など、日付や基点の commit が付いた記録も、中身を読んで分ける。`docs/backend-next/upstream-ledger/README.md` は、手順の説明なので、現行の説明。同じディレクトリの `verification.md` は、検証の記録なので、過去の記録。10.2 の、動かしてよいファイルのうち `src/modules/note/timeline-plan.ts` の中身を読んで実行しているのは、`docs/superpowers/compatibility/note/timeline/reference-timeline.mjs`。ファイルを動かすと、この確認用スクリプトは動かなくなる。スクリプトは書き換えない（10.2）。確認用スクリプトが読むが、動かしても、形を変えてもよいファイル（`3aeba0cad0`。`test/` で始まるもののほかは、`src/` からの相対）: `modules/note/timeline-plan.ts`、`platform/id-codec.ts`、`platform/job-queue/connection.ts`、`platform/database` の `migrate.ts`・`moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`、`test/helpers` の `database.ts`・`public-status-source.ts`・`admin-invite-comparison.ts`。環境変数を指定したときだけスクリプトを起動するテストは `test/integration/admin-invites.test.ts`。リファクタの間は、作業表に `src/`・`test/` から始めて書いたパスも、10.3 の実在の確認の対象に入れる |
-| 10.7 | — | 契約テストの読み先は、`scripts/contract-baseline.txt` の commit に固定した | #785（F01）のマージの前に、固定する範囲のファイルが `develop` で変わっていたら、基準を最新の `develop` へ付け替えて、契約テストを全部通し直す。マージの後は動かさない。開いている PR #654 は旧方式の記録を足しているので、再開するときに、10.7 と 10.8 に合わせる |
+| 10.7 | — | 契約テストの読み先は、`scripts/contract-baseline.txt` の commit に固定した | 開いている PR #654 は旧方式の記録を足しているので、再開するときに、10.7 と 10.8 に合わせる |
 
 ## 直すときに守ること
 
