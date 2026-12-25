@@ -6,7 +6,7 @@
 import { renderVote } from '../modules/federation/public.js';
 import type { DeliverOne } from '../modules/federation/public.js';
 import type { PollVotePorts } from '../modules/note/public.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 type VoteEffects = Pick<PollVotePorts, 'publishVote' | 'deliverRemoteVote' | 'deliverQuestionUpdate'>;
 

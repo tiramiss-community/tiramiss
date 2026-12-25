@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { Hono } from 'hono';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 // Preserve the pinned XML helper's first-occurrence attribute escaping.
 function renderHostMetaXrd(selfUrl: string): string {

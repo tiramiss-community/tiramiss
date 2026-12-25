@@ -8,7 +8,7 @@ import juice from 'juice';
 import sanitizeHtml from 'sanitize-html';
 import { escapeHtml } from '../../modules/mfm/public.js';
 import type { EmailDeliverySettings } from '../../modules/account-email/public.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 function renderEmailHtml(url: string, settings: EmailDeliverySettings, subject: string, html: string): string {
 	const host = new URL(url).host;

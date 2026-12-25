@@ -10,7 +10,7 @@ import { toNoteActor } from './note-create-api.js';
 import { readApiRequest, registerApiRoute } from './api-request.js';
 import type { AccessCredential } from '../modules/access/public.js';
 import type { NoteCreateActor, NoteDeleteErrorCode } from '../modules/note/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 const errors: Record<NoteDeleteErrorCode, { message: string; id: string; kind: 'client' | 'permission'; status: 400 | 401 | 403 | 429 }> = {
 	CREDENTIAL_REQUIRED: { message: 'Credential required.', id: '1384574d-a912-4b81-8601-c7b1c4085df1', kind: 'client', status: 401 },

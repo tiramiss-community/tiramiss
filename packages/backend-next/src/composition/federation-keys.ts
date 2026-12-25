@@ -9,7 +9,7 @@ import { generateRsaKeyPair } from '../platform/key-pair.js';
 import { createUserKeypairReader } from '../platform/user-keypair.js';
 import type { DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { RuntimeConfig } from '../config/types.js';
 
 // メモリキャッシュを各関数が持つため、1プロセスで1回だけ作り、UseCaseへ関数として渡す。

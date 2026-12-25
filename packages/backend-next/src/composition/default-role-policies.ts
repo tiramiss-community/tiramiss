@@ -10,7 +10,7 @@ import type { DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
 import { readMeta } from '../platform/database/meta.js';
 import type { createMetaCache } from '../platform/meta-cache.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 export function createDefaultRolePolicies(parts: {
 	dataSource: DataSource;
 	meta: Pick<ReturnType<typeof createMetaCache>, 'refresh'>;

@@ -7,7 +7,7 @@ import { createSearchIndex } from '../platform/search-index.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import type { NoteCreatedSnapshot } from '../modules/note/public.js';
 import type { RuntimeConfig } from '../config/types.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { EntityManager } from 'typeorm';
 
 export function createPostingSearch(manager: EntityManager, config: RuntimeConfig, logger: Logger) {

@@ -4,7 +4,8 @@
  */
 import { fork, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createLogger, type Logger } from '../platform/logger.js';
+import { createLogger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import { flushLogOutput } from '../platform/log-output.js';
 import { isReadyMessage, type ProcessRole } from './protocol.js';
 import type { EventEmitter } from 'node:events';

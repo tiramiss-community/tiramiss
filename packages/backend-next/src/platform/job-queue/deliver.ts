@@ -10,7 +10,7 @@ import { baseWorkerOptions } from './connection.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { RedisConfig } from '../../config/types.js';
 import type { DeliverJob, DeliverJobOutcome, DeliverBatch } from '../../modules/federation/public.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export const DELIVER = 'deliver';
 

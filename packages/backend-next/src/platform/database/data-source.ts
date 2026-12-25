@@ -10,7 +10,8 @@ import { DataSource, type DataSourceOptions } from 'typeorm';
 import { entities } from 'backend-upstream/entities';
 import { noteChartEntities } from './chart/schema.js';
 import { notificationEntities } from './notification/schema.js';
-import { createLogger, type Logger } from '../logger.js';
+import { createLogger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 import { createQueryDiagnostics } from './query-diagnostics.js';
 import type { DatabaseConfig, RedisConfig } from '../../config/types.js';
 

@@ -6,7 +6,7 @@ import { QueueEvents } from 'bullmq';
 import { baseQueueOptions, onConnectionEnd } from './job-queue/connection.js';
 import type { RedisConfig } from '../config/types.js';
 import type { QueueCounts, QueueStatsSample, QueueStatsReader } from '../modules/queue/public.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 type ObservedQueue = 'deliver' | 'inbox';
 

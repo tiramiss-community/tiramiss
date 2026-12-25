@@ -5,7 +5,7 @@
 import { JobRuntime } from '@mokurokujs/core';
 import { BullMQQueueManager, createBullmqBackend } from '@mokurokujs/bullmq-adapter';
 import { observeDeliveryWorker } from './worker-logging.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 import { baseQueueOptions } from './connection.js';
 import type { BullmqManagerError } from '@mokurokujs/bullmq-adapter';
 import type { RedisConfig } from '../../config/types.js';

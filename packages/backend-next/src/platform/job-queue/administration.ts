@@ -7,7 +7,7 @@ import { QUEUE_NAMES } from '../../modules/queue/public.js';
 import { baseQueueOptions, onConnectionEnd } from './connection.js';
 import type { QueueAdministration, QueueJob, QueueName } from '../../modules/queue/public.js';
 import type { RedisConfig } from '../../config/types.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 function snapshot(job: QueueJob): QueueJob {
 	return {

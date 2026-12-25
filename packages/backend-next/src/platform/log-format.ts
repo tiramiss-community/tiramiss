@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import type { AccessLogMetadata } from '../application/logger.js';
+
 const labels = { debug: 'VERB', info: 'INFO', warn: 'WARN', error: 'ERR ', fatal: 'ERR ' };
 
 export interface LogRecord extends Record<string, unknown> {
@@ -11,15 +13,6 @@ export interface LogRecord extends Record<string, unknown> {
 	event: string;
 	process: string;
 	pid: number;
-}
-
-export interface AccessLogMetadata {
-	method: string;
-	route: string | null;
-	statusCode: number;
-	durationMs: number;
-	responseSizeBytes: number | null;
-	errorType?: string;
 }
 
 interface AccessLogRecord extends AccessLogMetadata {

@@ -7,7 +7,7 @@ import { routePath } from 'hono/route';
 import type { IncomingMessage, OutgoingHttpHeader, OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import type { Handler, MiddlewareHandler } from 'hono';
 import type { LoggingConfig } from '../config/logging.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export interface HttpAccessLog {
 	middleware: MiddlewareHandler;

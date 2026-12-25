@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { Logger as TypeOrmLogger } from 'typeorm';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export function createQueryDiagnostics(logger: Logger): TypeOrmLogger {
 	return {

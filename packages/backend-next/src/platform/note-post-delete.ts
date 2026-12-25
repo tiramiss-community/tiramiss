@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { NoteDeleteWork } from '../modules/note/public.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 export function createNotePostDelete(run: (input: NoteDeleteWork) => Promise<void>, logger: Logger) {
 	const pending = new Set<Promise<void>>();

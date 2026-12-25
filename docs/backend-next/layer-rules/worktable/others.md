@@ -19,7 +19,7 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 7.1 | `application` に置いた、logger の型と `DiagnosticError`、`settleAll` | `src/application` にあるのは、`transaction.ts` と `outbound-http.ts` の2つ。logger の型と `DiagnosticError` は `src/platform` にある | #778 の最初の作業。`Logger` の型と、それが使う `AccessLogMetadata` の型を移す。import の書き換えは、`Logger` が `src` の55ファイル（`platform` 30、`http` 15、`composition` 9、`processes` 1）と `test/helpers/business-jobs.ts` の計56ファイル、`DiagnosticError` が35ファイル（`platform` 24、`composition` 5、`config` 2、テスト4）。`DiagnosticError` は、`src/platform/diagnostic-error.ts` から `application` の同じ名前のファイルへ移す。再公開は残さない。`DiagnosticError` のエラーコードの文字列とログの形は変えない。`settleAll` は、F67 が `src/platform/settle-all.ts` から移す。なぜ先に移すか: `config` の2行は、この移動でしか消えない。先に移せば、#768 が `modules` へ移す3ファイルも、#775 を待たずに移せる |
+| 7.1 | `application` に置いた、`DiagnosticError` と `settleAll` | `DiagnosticError` と `settleAll` は、まだ `src/platform` にある | #778 の最初の作業。import の書き換えは、`DiagnosticError` が35ファイル（`platform` 24、`composition` 5、`config` 2、テスト4）。`DiagnosticError` は、`src/platform/diagnostic-error.ts` から `application` の同じ名前のファイルへ移す。再公開は残さない。`DiagnosticError` のエラーコードの文字列とログの形は変えない。`settleAll` は、F67 が `src/platform/settle-all.ts` から移す。なぜ先に移すか: `config` の2行は、この移動でしか消えない。先に移せば、#768 が `modules` へ移す3ファイルも、#775 を待たずに移せる |
 | 7.2 | — | `config` から `platform` への import が5行（`DiagnosticError` が2行、ID の方式の一覧、プライベートアドレスの解析）。`config` から `modules` への import が2行（`SearchScope` の型） | #778 の最初の作業。ID の方式の一覧（`idMethods`・`IdMethod`）、アドレスの解析（`parseAllowedPrivateNetworks`）、`modules/search` の型 `SearchScope` は、`application` へ移す（2026-12-22 決定）。使う側は、そこから import する（`SearchScope` を使うのは、`modules/search` と `config` だけ）。これらの違反（`config` から上の層への7行）は、検査を入れる前に直し、例外には載せない |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
 | 7.5 | — | `application` から、ほかの層への import は0件。`config` の分は 7.2 の行 | —（検査は #778） |
@@ -54,13 +54,10 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 10.1、10.3 | 3ファイルのパスと、現行の説明のパスを確かめる unit のテスト | 現行の説明からのパスの参照は、12ファイル・93か所。今は、すべて実在するパスを指している | #779（F27）。`docs/backend-next` の md を、現行の説明と過去の記録に分け、過去の記録を確認の対象から外す（10.3）。`docs/backend-next/instance-read-361-readiness.md` は、日付と基点の commit が付いた、調査と判断の記録なので、過去の記録。`notification-transaction-lifetime-335.md`・`selected-maintenance-133.md` など、日付や基点の commit が付いた記録も、中身を読んで分ける。`docs/backend-next/upstream-ledger/README.md` は、手順の説明なので、現行の説明。同じディレクトリの `verification.md` は、検証の記録なので、過去の記録。10.2 の、動かしてよいファイルのうち `src/modules/note/timeline-plan.ts` の中身を読んで実行しているのは、`docs/superpowers/compatibility/note/timeline/reference-timeline.mjs`。ファイルを動かすと、この確認用スクリプトは動かなくなる。スクリプトは書き換えない（10.2）。確認用スクリプトが読むが、動かしても、形を変えてもよいファイル（`3aeba0cad0`。`test/` で始まるもののほかは、`src/` からの相対）: `modules/note/timeline-plan.ts`、`platform/id-codec.ts`、`platform/job-queue/connection.ts`、`platform/database` の `migrate.ts`・`moderation-log.ts`・`note-deleter.ts`・`role-update-audit.ts`、`test/helpers` の `database.ts`・`public-status-source.ts`・`admin-invite-comparison.ts`。環境変数を指定したときだけスクリプトを起動するテストは `test/integration/admin-invites.test.ts`。リファクタの間は、作業表に `src/`・`test/` から始めて書いたパスも、10.3 の実在の確認の対象に入れる |
-| 10.7 | 契約テストの読み先を、基準の commit に固定する処理 | 契約テスト157本の多くが、今のファイルの内容を、記録した sha256 と照合する。ファイルを動かすと落ちる | #785（ほかの課題の実装より先）。固定する範囲は、`packages/backend-next`、`pnpm-lock.yaml`、`docs/backend-next`、`docs/superpowers/specs`（2026-12-22 に、後ろの2つを足した）。基準の commit は、切り替えの PR を作る時点の `develop` にする（2026-12-20 決定。はじめは「PR が入る直前」と書いていた）。マージの前に、`develop` の、固定する範囲のファイルが変わっていたら、最新の `develop` へ付け替えて、確かめ直す。マージの後は動かさない（先へ進めると、移動前のパスを指す証拠が読めなくなる）。CI の `fetch-depth: 0` は保つ。読み取りを差し替える処理は、リポジトリのルートの `scripts/contract-baseline-fs.mjs` の1ファイルに置き、基準の commit の ID は `scripts/contract-baseline.txt` に置く。環境変数で基準を差し替える口は作らない。差し替えの処理は、`scripts/parallel-inputs.mjs` と、それを読み込まずに backend-next を読む契約テスト2本から読み込む。差し替えそのものを確かめる契約テストを1本足す（基準の内容が返る、基準に無いファイルは作業ツリーから読む、基準の commit が HEAD の履歴にある）。完了条件は、全体の進め方の「課題ごとの完了条件」。切り替えの後の証拠が、新しいファイルを照合しないことも確かめる。契約テストの本数（`428651dfa0` で157本、`3aeba0cad0` で159本）と件数は、実装のときに数え直す。開いている PR #654 は旧方式の記録を足しているので、切り替えの後は新しい決まりに合わせる。運用の文書3つ（`.agents/references/parallel-pr-delivery.md`、`.codex/agents/evidence_inventory.toml`、`.codex/agents/evidence_maintainer.toml`）も書き換える |
-| 10.8 | — | 直近のマージの多くが、差分の記録と登録を足している | #785 の切り替えの後は、足さない |
+| 10.7 | — | 契約テストの読み先は、`scripts/contract-baseline.txt` の commit に固定した | 開いている PR #654 は旧方式の記録を足しているので、再開するときに、10.7 と 10.8 に合わせる |
 
 ## 直すときに守ること
 
-- #785 の切り替えより前に、テスト、`eslint.config.js`、照合の対象のファイルを書き換えない。契約テストが落ちる。
-- 契約テストと、その補助のスクリプトは、それ自体が記録の対象になっている。読み先の切り替えのために読み込みを足すファイルは、最小にする（#785）。
 - テストが `resources.dataSource` でデータを入れたり確かめたりする部分は、変えない（#779）。
 - 定期ジョブの登録を確かめる `test/integration/resources.test.ts` と `system-schedulers.test.ts` は、ヘルパの有無に関係なく、#768 で中身を書き換える。
 
