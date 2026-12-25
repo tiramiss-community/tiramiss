@@ -33,9 +33,9 @@ AI エージェント向けの指示は、Claude Code / Codex / Copilot が共�
 
 Claude Code は、ネストの `CLAUDE.md` をそのディレクトリのファイルを読み書きした時点で読み込む。兄弟ディレクトリの作業では読み込まないので、`packages/frontend-embed/` と `packages/frontend-shared/` には `@../frontend/AGENTS.md` だけの `CLAUDE.md` を置いている。
 
-`.agents/skills/` は Codex 用の入口で、`.claude/skills/` にある本体を指す。例外として [parallel-pr-delivery](../.agents/skills/parallel-pr-delivery/SKILL.md) は Codex 専用で、ここに本体と専用エージェントへの案内を置く。
+`.agents/skills/` は Codex 用の入口で、`.claude/skills/` にある本体を指す。例外として `parallel-pr-delivery` は、担当の起動方法がツールごとに違うので、[Codex 用](../.agents/skills/parallel-pr-delivery/SKILL.md) と [Claude Code 用](skills/parallel-pr-delivery/SKILL.md) を別に置き、共通の手順を [.agents/references/parallel-pr-delivery.md](../.agents/references/parallel-pr-delivery.md) に書く。どちらのツールにも当てはまる決まりは、共通の手順だけを直す。
 
-`.agents/references/` のファイルは自動では読み込まれないので、`AGENTS.md` から名指しで読ませる。
+`.agents/references/` のファイルは自動では読み込まれないので、`AGENTS.md` か skill から名指しで読ませる。
 
 ## skill (`skills/<name>/SKILL.md`)
 
