@@ -581,15 +581,20 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const isRaw = (type, name) => name === 'raw' && checker.getPropertyOfType(checker.getNonNullableType(type), name)?.declarations?.some((declaration) => properties.has(declaration)) === true;
 
 		/** 行の列を書いていない型か。`any` や `unknown` の行を渡しても、業務の型には見えない。 */
-		const isLoose = (type) => {
+		const isLoose = (type, visited = new Set()) => {
+			// 自分自身を指す型。ほかの部分に列が無ければ、列を書いていない。
+			if (visited.has(type)) {
+				return true;
+			}
+			visited.add(type);
 			if (type.isUnion()) {
-				return type.types.every(isLoose);
+				return type.types.every((part) => isLoose(part, visited));
 			}
 			if (['any', 'unknown', 'null', 'undefined', 'void', '{}', 'object'].includes(checker.typeToString(type))) {
 				return true;
 			}
 			const elements = checker.getIndexInfosOfType(type);
-			return elements.length > 0 && (checker.isArrayType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type));
+			return elements.length > 0 && (checker.isArrayType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type, visited));
 		};
 		/** 変数・引数の型の注釈か、関数の戻り値の型が、行の列を書いているか。 */
 		const showsColumns = (annotation) => {

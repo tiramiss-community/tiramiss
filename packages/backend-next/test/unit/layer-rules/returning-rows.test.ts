@@ -48,6 +48,7 @@ const passed: Record<string, string> = {
 	'a column chosen by its name': 'const { raw } = await update.execute(); const row = raw[0]; export const f = (key: \'id\' | \'name\') => row[key] as string; export const g = (key: string) => raw[0][key] as string;',
 	'columns written one by one': 'const [row] = (await update.execute()).raw; const { id } = row; export const f = () => ({ id: id as string, name: row.name as string });',
 	'an unknown row': 'const row: unknown = (await update.execute()).raw[0]; const rows: Record<string, unknown>[] = (await update.execute()).raw; export const f = () => [hydrateOne(rows[0]), row === null];',
+	'a type that refers to itself without a column': 'type Rows = { [key: string]: Rows }; type Nested = { [key: string]: Nested | null }; const rows: Rows = (await update.execute()).raw; const nested: Nested = (await update.execute()).raw; export const f = () => [rows, nested].length;',
 	'the affected count': 'export const f = async () => (await update.execute()).affected as number;',
 	'a raw of another type': 'const channel = { raw: { id: \'\' } }; export const copy = { ...channel.raw }; export const f = () => channel.raw as Row; const { raw } = channel; export const g = () => raw as Row;',
 	'the raw rows of a query': 'export const f = async () => (await select.getRawAndEntities()).raw as Row[];',

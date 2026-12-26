@@ -181,7 +181,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		if (ts.isArrayLiteralExpression(expression)) {
 			return expression.elements.map(element => ts.isSpreadElement(element) ? element.expression : element);
 		}
-		if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression) && ['map', 'flatMap', 'then'].includes(expression.expression.name.text)) {
+		if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression) && ['map', 'flatMap', 'then'].includes(expression.expression.name.text)
+			&& isStandard(checker.getResolvedSignature(expression)?.declaration)) {
 			return expression.arguments.flatMap(argument => isFunctionNode(argument) ? returnExpressions(argument) : []);
 		}
 		return [];
@@ -262,6 +263,10 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	/** Inspects the members that `modules` declared. The other members of a shared object do not reach it through a type. */
 	function inspectMembers(type: ts.Type, expected: ts.Type, place: ts.Node, ancestors: ts.Type[] = []) {
 		const target = checker.getNonNullableType(expected);
+		if (target.isUnion()) {
+			target.types.forEach(part => inspectMembers(type, part, place, ancestors));
+			return;
+		}
 		if (ancestors.includes(target) || !(target.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) {
 			return;
 		}
