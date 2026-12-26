@@ -489,6 +489,95 @@
 			"web"
 		]
 	},
+	"moduleDirections": {
+		"modules/drive/attached-notes.ts": [
+			"modules/note/public.ts"
+		]
+	},
+	"cycles": {
+		"modules": {
+			"audit": [
+				"user-detail"
+			],
+			"drive": [
+				"audit",
+				"note"
+			],
+			"federation": [
+				"audit",
+				"drive"
+			],
+			"note": [
+				"federation"
+			],
+			"role": [
+				"audit"
+			],
+			"user-detail": [
+				"note",
+				"role"
+			]
+		},
+		"files": {
+			"composition/channel-follow.ts": [
+				"composition/create-runtime.ts"
+			],
+			"composition/channel-mute.ts": [
+				"composition/create-runtime.ts"
+			],
+			"composition/create-runtime.ts": [
+				"platform/connect-resources.ts"
+			],
+			"composition/flash-http.ts": [
+				"composition/create-runtime.ts",
+				"composition/flash-lists-http.ts"
+			],
+			"composition/flash-lists-http.ts": [
+				"composition/create-runtime.ts"
+			],
+			"composition/user-mute.ts": [
+				"composition/create-runtime.ts",
+				"composition/flash-http.ts"
+			],
+			"modules/federation/remote-actor.ts": [
+				"modules/federation/remote-user.ts"
+			],
+			"modules/federation/remote-user.ts": [
+				"modules/federation/remote-actor.ts"
+			],
+			"modules/note-draft/input.ts": [
+				"modules/note-draft/public.ts"
+			],
+			"modules/note-draft/public.ts": [
+				"modules/note-draft/input.ts",
+				"modules/note-draft/render.ts",
+				"modules/note-draft/validate.ts"
+			],
+			"modules/note-draft/render.ts": [
+				"modules/note-draft/public.ts"
+			],
+			"modules/note-draft/validate.ts": [
+				"modules/note-draft/public.ts"
+			],
+			"modules/note/antenna-plan.ts": [
+				"modules/note/create-contract.ts"
+			],
+			"modules/note/create-contract.ts": [
+				"modules/note/antenna-plan.ts"
+			],
+			"platform/connect-resources.ts": [
+				"composition/channel-follow.ts",
+				"composition/channel-mute.ts",
+				"composition/user-mute.ts"
+			],
+			"platform/job-queue/business-jobs.ts": [
+				"platform/job-queue/runtime.ts"
+			],
+			"platform/job-queue/runtime.ts": [
+				"platform/job-queue/business-jobs.ts"
+			]
+		}
+	},
 	"entity": {
 		"composition/account-email.ts": [
 			"backend-upstream"
