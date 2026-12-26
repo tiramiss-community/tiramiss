@@ -743,17 +743,23 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const functionOf = (node) => isFunction(node) ? node : functionOf(node.parent);
 		// 戻り値の型を書いていない関数は、`platform/database` の中で行を渡しているだけのことがある。
 		const visitReturned = (node, { returnType }) => add(node, showsColumns(returnType) && isRow(node));
+		/** `const { raw }: { raw: Row[] } = result` のように、結果の `raw` に列を書いた型を付けたか。 */
+		const retypesRaw = (annotation, given) => {
+			const raw = annotation && given && isRaw(given, 'raw') ? checker.getPropertyOfType(typeOf(annotation.typeAnnotation), 'raw') : undefined;
+			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
+		};
 		const visitFunction = (node) => {
+			// `then(({ raw }: { raw: Row[] }) => …)` のコールバックが受け取る値。
+			const contextual = checker.getContextualType(esTreeNodeToTSNodeMap.get(node));
+			const received = contextual && checker.getNonNullableType(contextual).getCallSignatures()[0]?.parameters;
 			// 名前で呼ぶ関数は、呼ぶ側の引数で見る。
-			node.params.forEach((parameter, index) => add(parameter, showsColumns(parameter.typeAnnotation) && givesRow(node, index)));
+			node.params.forEach((parameter, index) => {
+				const given = received?.[index] && checker.getTypeOfSymbol(received[index]);
+				add(parameter, (showsColumns(parameter.typeAnnotation) && givesRow(node, index)) || retypesRaw(parameter.typeAnnotation, given));
+			});
 			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
 				visitReturned(node.body, node);
 			}
-		};
-		/** `const { raw }: { raw: Row[] } = result` のように、結果の `raw` に列を書いた型を付けたか。 */
-		const retypesRaw = ({ id, init }) => {
-			const raw = id.typeAnnotation && init && isRaw(typeOf(init), 'raw') ? checker.getPropertyOfType(typeOf(id.typeAnnotation.typeAnnotation), 'raw') : undefined;
-			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
 		};
 		const visitArguments = (node) => {
 			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign') {
@@ -774,7 +780,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			TSAsExpression: (node) => add(node, isRow(node.expression)),
 			TSTypeAssertion: (node) => add(node, isRow(node.expression)),
 			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
-			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(node)),
+			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(node.id.typeAnnotation, node.init && typeOf(node.init))),
 			// 残りの項目は、展開と同じく、読んだ列をすべて含む。
 			RestElement: (node) => add(node, node.parent.type === 'ObjectPattern' && bindsRow(node.parent)),
 			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),

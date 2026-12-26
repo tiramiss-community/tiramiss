@@ -45,6 +45,7 @@ const reported: Record<string, [string, number]> = {
 	'the remaining columns of a row': ['const { raw } = await update.execute(); const { id, ...rest } = raw[0]; export const views = [id, rest]; export const others = raw.map(({ id, ...others }: any) => [id, others]);', 2],
 	'a result annotated with the columns of its rows': ['const result = await update.execute(); const { raw }: { raw: Row[] } = result; const typed: { raw: Row[] } = await update.execute(); export const views = [raw[0], typed.raw[0]];', 2],
 	'an annotated parameter of a comparison and an annotated accumulator that starts with a row': ['const { raw } = await update.execute(); raw.sort((a: Row, b: any) => a.id < b.id ? -1 : 1); export const last = raw.reduce((found: Row, row: any) => found.id > row.id ? found : row);', 2],
+	'a result annotated in a callback': ['export const views = update.execute().then(({ raw }: { raw: Row[] }) => raw[0]);', 1],
 };
 const passed: Record<string, string> = {
 	'rows passed to a shared function that takes unknown rows': 'const { raw } = await update.execute(); export const rows = hydrate(MiChatRoom, raw); export const row = hydrateOne(raw[0]); export const all = raw.map((item: Record<string, unknown>) => hydrateOne(item)); export const f = () => hydrateGeneric(raw).map(toView);',
@@ -69,6 +70,7 @@ const passed: Record<string, string> = {
 	'the remaining values next to the rows': 'const { raw, ...others } = await update.execute(); export const f = () => [raw.length, others]; const { id, ...rest } = hydrateOne(raw[0]); export const g = () => [id, rest];',
 	'a result annotated without the columns of its rows': 'const result = await update.execute(); const { raw }: { raw: unknown[] } = result; const typed: UpdateResult = result; export const f = () => [raw.length, typed.raw.length];',
 	'a comparison of unknown rows': 'const { raw } = await update.execute(); raw.sort((a: any, b: Record<string, unknown>) => a.id === b.id ? 0 : 1); export const last = raw.reduce((found: any, row: any) => found.id > row.id ? found : row);',
+	'a result annotated in a callback without the columns of its rows': 'export const rows = update.execute().then(({ raw }: { raw: unknown[] }) => raw.length); export const all = update.execute().then((result: UpdateResult) => result.raw.length);',
 };
 const header = `
 import { MiChatRoom } from 'backend-upstream/entities';

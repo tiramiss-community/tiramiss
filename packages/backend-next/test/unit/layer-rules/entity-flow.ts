@@ -52,6 +52,7 @@ const isOutsideModules = (node: ts.Node) => fileOf(node).startsWith(sourceRoot +
 const assignments: ts.SyntaxKind[] = [
 	ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken,
 ];
+const isMember = (node: ts.Node) => ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node);
 const isAssignment = (node: ts.Node): node is ts.BinaryExpression => ts.isBinaryExpression(node) && assignments.includes(node.operatorToken.kind);
 
 function returnExpressions(node: FunctionNode): ts.Expression[] {
@@ -86,7 +87,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const inspected = new Map<ts.Node, Set<ts.Type>>();
 	const files = program.getSourceFiles().filter(isOutsideModules);
 
-	/** The values that each variable and each parameter receives anywhere, whatever their order. */
+	/** The values that each variable, each parameter and each written member receives anywhere, whatever their order. */
 	function collectBoundValues() {
 		const values = new Map<ts.Node, Value[]>();
 		const bind = (target: ts.Node, value: Value) => {
@@ -96,6 +97,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				if (variable !== undefined) {
 					values.set(variable, [...values.get(variable) ?? [], value]);
 				}
+			} else if (isMember(target)) {
+				values.set(target, [value]);
 			} else if (ts.isArrayBindingPattern(target) || ts.isArrayLiteralExpression(target)) {
 				target.elements.forEach((element, index) => {
 					const isRest = ts.isSpreadElement(element) || (ts.isBindingElement(element) && element.dotDotDotToken !== undefined);
@@ -126,7 +129,13 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			} else if (isAssignment(node)) {
 				bind(node.left, wholeOf(node.right));
 			} else if (ts.isForOfStatement(node)) {
-				bind(ts.isVariableDeclarationList(node.initializer) ? node.initializer.declarations[0]! : node.initializer, { expression: node.expression, path: [anyElement] });
+				const target = ts.isVariableDeclarationList(node.initializer) ? node.initializer.declarations[0]!.name : node.initializer;
+				const isEntry = ts.isArrayBindingPattern(target) && isMap(checker.getTypeAtLocation(node.expression));
+				// The path into a Map leads to its values, and not to the pairs with their keys.
+				const element = isEntry ? target.elements[1] : target;
+				if (element !== undefined) {
+					bind(element, { expression: node.expression, path: [anyElement] });
+				}
 			} else if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
 				const { declaration, parameters, args } = readCall(node);
 				if (isStandard(declaration)) {
@@ -191,6 +200,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 
 	const awaited = (type: ts.Type) => checker.getAwaitedType(type) ?? type;
 	const isStandard = (node: ts.Node | undefined) => node !== undefined && program.isSourceFileDefaultLibrary(node.getSourceFile());
+	const isMap = (type: ts.Type) => type.getSymbol()?.name.endsWith('Map') === true && isStandard(type.getSymbol()?.declarations?.[0]);
 	type MethodCall = ts.CallExpression & { expression: ts.PropertyAccessExpression };
 	const isStandardMethod = (node: ts.Node): node is MethodCall => ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
 		&& isStandard(checker.getResolvedSignature(node)?.declaration);
@@ -215,7 +225,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		// A Map holds its last type argument, and a Set or an iterator the first one.
 		const held = step === anyElement && isStandard(value.getSymbol()?.declarations?.[0]) && (value as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference
 			? checker.getTypeArguments(value as ts.TypeReference) : [];
-		return held.slice(...(value.getSymbol()?.name.endsWith('Map') ? [1, 2] : [0, 1]));
+		return held.slice(...(isMap(value) ? [1, 2] : [0, 1]));
 	}
 
 	/** A column or a missing row does not lead back to a row, as after a check for null. */
@@ -443,16 +453,18 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		return returnsEntity;
 	}
 
-	function inspectPort(declaration: ts.Declaration | undefined, type: ts.Type, expected: ts.Type, place: ts.Node) {
+	/** Returns whether the implementation could be read. Without it, the declaration counts unless `isReadElsewhere`. */
+	function inspectPort(declaration: ts.Declaration | undefined, type: ts.Type, expected: ts.Type, place: ts.Node, isReadElsewhere = false): boolean {
 		const implementation = implementationOf(declaration);
-		if (isInModules(implementation ?? declaration)) {
-			return;
+		if (isInModules(implementation ?? declaration) || (implementation === undefined && isReadElsewhere)) {
+			return implementation !== undefined;
 		}
 		const isCounted = implementation !== undefined && isOutsideModules(implementation) && inspectFunction(implementation, returnTypeOf(expected));
 		// A generic function returns an Entity only where it is used with one.
 		if (!isCounted && type.getCallSignatures().some(signature => holdsEntity(signature.getReturnType()))) {
 			flows.add(declaration !== undefined && isOutsideModules(declaration) ? declaration : place);
 		}
+		return implementation !== undefined;
 	}
 
 	const partsOf = (type: ts.Type) => type.isUnion() ? type.types : [type];
@@ -469,13 +481,13 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	});
 
 	/** Inspects the members that `modules` declared. The other members of a shared object do not reach it through a type. */
-	function inspectMembers(type: ts.Type, expected: ts.Type, place: ts.Node, ancestors: ts.Type[] = []) {
+	function inspectMembers(type: ts.Type, expected: ts.Type, inspect: (member: ts.Symbol, declaration: ts.Declaration | undefined, type: ts.Type) => void, ancestors: ts.Type[] = []) {
 		const target = checker.getNonNullableType(expected);
 		const source = checker.getNonNullableType(type);
 		if (source.isUnion() || target.isUnion()) {
 			// A port of a shape the value does not have is never called.
 			partsOf(source).forEach(given => partsOf(target).filter(shape => fits(given, shape))
-				.forEach(shape => inspectMembers(given, shape, place, ancestors)));
+				.forEach(shape => inspectMembers(given, shape, inspect, ancestors)));
 			return;
 		}
 		if (ancestors.includes(target) || !(target.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) {
@@ -488,21 +500,28 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			}
 			const memberType = checker.getNonNullableType(checker.getTypeOfSymbol(property));
 			if (memberType.getCallSignatures().length > 0) {
-				inspectPort(property.valueDeclaration ?? property.declarations?.[0], memberType, checker.getTypeOfSymbol(member), place);
+				inspect(member, property.valueDeclaration ?? property.declarations?.[0], memberType);
 			} else {
-				inspectMembers(memberType, checker.getTypeOfSymbol(member), place, [...ancestors, target]);
+				inspectMembers(memberType, checker.getTypeOfSymbol(member), inspect, [...ancestors, target]);
 			}
 		}
 	}
 
 	function inspectPorts(expression: ts.Expression, expected: ts.Type, place: ts.Node) {
 		const used = partsOf(checker.getNonNullableType(awaited(checker.getTypeAtLocation(expression))));
-		for (const source of sourcesOf(wholeOf(expression))) {
+		const read = new Set<ts.Symbol>();
+		// The sources of a value come after it, so that its implementations are read before its declared type.
+		for (const source of sourcesOf(wholeOf(expression)).reverse()) {
+			const hasSources = sourcesOf(source).length > 1;
 			for (const type of typesOf(source)) {
 				const parts = partsOf(checker.getNonNullableType(awaited(type)));
 				// A check may have left only some of the shapes where the value is used.
 				parts.filter(part => parts.length === 1 || used.some(shape => fits(part, shape)))
-					.forEach(part => inspectMembers(part, expected, place));
+					.forEach(part => inspectMembers(part, expected, (member, declaration, memberType) => {
+						if (inspectPort(declaration, memberType, checker.getTypeOfSymbol(member), place, hasSources && read.has(member))) {
+							read.add(member);
+						}
+					}));
 			}
 		}
 	}
@@ -605,7 +624,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 					inspectOutsideCall(node, index, argument, checker.getTypeOfSymbol(parameter), isStandard(declaration));
 				}
 			});
-		} else if (isAssignment(node) && (ts.isPropertyAccessExpression(node.left) || ts.isElementAccessExpression(node.left)) && hidesEntity(checker.getTypeAtLocation(node.left), wholeOf(node.right))) {
+		} else if (isMember(node) && bound.get(node)?.some(value => hidesEntity(checker.getTypeAtLocation(node), value))) {
 			flows.add(node);
 		}
 		ts.forEachChild(node, visit);

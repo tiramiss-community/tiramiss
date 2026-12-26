@@ -78,6 +78,13 @@ const counted: Record<string, [string, number]> = {
 	'ports of a store that is enabled or not checked': ['declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); if (store.enabled) { configure(store); }', 1],
 	'ports of a store that is not checked': ['declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); configure(store);', 1],
 	'a function of the module called back with the rows of a Map': ['new Map<string, MiUser>().forEach(show);', 1],
+	'a row in a loop over a Map of rows declared as views': ['const views: Map<string, View> = new Map(rowList.map(user => [user.id, user])); for (const [id, view] of views) { log(id); show(view); }', 1],
+	'a row in a loop over the entries of a Map': ['const views: Map<string, View> = new Map(rowList.map(user => [user.id, user])); for (const [id, view] of views.entries()) { log(id); show(view); }', 1],
+	'a row destructured into a member of a view': ['const views: View[] = rowList; const target: { view: View } = { view }; [target.view] = views;', 1],
+	'ports of a constant that says its store returns rows': ['interface Store { find(): Promise<MiUser | null> } const store: Store = { find: () => row0() }; createUseCase(store);', 1],
+	'ports of a parameter that says its store returns rows': ['interface Store { find(): Promise<MiUser | null> } function wire(store: Store) { createUseCase(store); } wire({ find: () => row0() });', 1],
+	'a store that can be read next to one that cannot': ['interface Store { find(): Promise<MiUser | null> } declare const other: Store; function wire(store: Store) { createUseCase(store); } wire({ find: () => row0() }); wire(other);', 2],
+	'ports of a store read from an unknown value': ['interface Store { find(): Promise<MiUser | null> } declare const loaded: any; const store: Store = loaded; createUseCase(store);', 1],
 };
 const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
@@ -119,6 +126,9 @@ const uncounted: Record<string, string> = {
 	'ports of a mode without ports': 'export function wire(mode: \'cache\' | \'disabled\') { const store = { mode, find: () => row0() }; open(store); }',
 	'ports of a store that is not enabled': 'declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); if (!store.enabled) { configure(store); }',
 	'views of a Map whose keys are rows': 'const views = new Map<MiUser, View>(); views.forEach(show); views.forEach(view => show(view));',
+	'copied columns in a Map': 'const views: Map<string, View> = new Map(rowList.map(({ id, username }) => [id, { id, username }])); for (const [id, view] of views) { log(id); show(view); } for (const [id, view] of views.entries()) { log(id); show(view); }',
+	'the keys of a Map of rows declared as views': 'const views: Map<string, View> = new Map(rowList.map(user => [user.id, user])); for (const [id] of views) { log(id); } for (const [id] of views.entries()) { log(id); }',
+	'a view destructured into a member of a view': 'const target: { view: View } = { view }; [target.view] = rowList.map(({ id, username }) => ({ id, username }));',
 };
 
 const modules = `
