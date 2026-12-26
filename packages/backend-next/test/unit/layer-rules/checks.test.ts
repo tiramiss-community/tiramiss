@@ -5,6 +5,8 @@
 import { describe, expect, test } from 'vitest';
 import { lint } from './lint.js';
 
+const unresolved = '読み込み先を調べられません。文字列で書き、`createRequire` には `import.meta.url` を渡してください（規約 9.2。`docs/backend-next/layer-rules/09-checks.md`）';
+
 const importForms: [string, (specifier: string) => string][] = [
 	['import', specifier => `import { a } from '${specifier}';`],
 	['type import', specifier => `import type { A } from '${specifier}';`],
@@ -40,6 +42,11 @@ test.each([
 	['another name', 'import { createRequire } from \'node:module\';\nconst localRequire = createRequire(import.meta.url);\nlocalRequire'],
 	['a namespace import', 'import * as nodeModule from \'node:module\';\nconst localRequire = nodeModule.createRequire(import.meta.url);\nlocalRequire'],
 	['no name', 'import { createRequire } from \'node:module\';\ncreateRequire(import.meta.url)'],
+	['a type assertion', 'const localRequire = createRequire(import.meta.url) as (id: string) => unknown;\nlocalRequire'],
+	['nested type assertions', 'const localRequire = <Load>(createRequire(import.meta.url)! satisfies Load);\nlocalRequire'],
+	['a type assertion at the call', 'const localRequire = createRequire(import.meta.url);\n(localRequire as Load)'],
+	['no name but a type assertion', '(createRequire(import.meta.url) as Load)'],
+	['the path of its own file', 'const localRequire = createRequire(import.meta.filename);\nlocalRequire'],
 ])('a created require held under %s is checked', (_, callee) => {
 	const check = (checks: string, argument: string) => lint(checks, 'modules/role/a.ts', `${callee}(${argument});`).messages;
 	expect(check('layers.allow', 'name')).toHaveLength(1);
@@ -48,6 +55,30 @@ test.each([
 	expect(check('bannedPackages', '\'typeorm\'')).toHaveLength(1);
 	expect(check('publicEntry', '\'../drive/model.js\'')).toHaveLength(1);
 	expect(check('publicEntry', '\'../drive/public.js\'')).toEqual([]);
+});
+
+test.each([
+	['another file', 'const load = createRequire(new URL(\'../../platform/database/data-source.js\', import.meta.url));\nload'],
+	['a directory', 'const load = createRequire(import.meta.dirname);\nload'],
+	['another file and no name', 'createRequire(base)'],
+])('a require created for %s cannot follow relative paths', (_, callee) => {
+	const check = (checks: string | string[], argument: string) => lint(checks, 'modules/role/a.ts', `${callee}(${argument});`).messages;
+	for (const argument of ['\'./connection.js\'', '\'../../platform/b.js\'', 'name']) {
+		expect(check('layers.allow', argument)).toEqual([unresolved]);
+		expect(check(['publicEntry', 'entity', 'bannedPackages'], argument)).toEqual([]);
+	}
+	expect(check('layers.allow', '\'typeorm\'')).toEqual([]);
+	expect(check('entity', '\'typeorm\'')).toHaveLength(1);
+	expect(check('bannedPackages', '\'typeorm\'')).toHaveLength(1);
+});
+
+test.each([
+	['resolve', 'const { resolve } = createRequire(import.meta.url);\nresolve'],
+	['resolve under another name', 'const { resolve: locate } = createRequire(import.meta.url);\nlocate'],
+])('%s taken from a created require loads nothing', (_, callee) => {
+	for (const argument of ['name', '\'../../platform/b.js\'', '\'../drive/model.js\'', '\'typeorm\'']) {
+		expect(lint(['layers.allow', 'publicEntry', 'entity', 'bannedPackages'], 'modules/role/a.ts', `${callee}(${argument});`).messages).toEqual([]);
+	}
 });
 
 test('a require without an extension is checked like one with it', () => {
@@ -63,9 +94,7 @@ describe('an import whose target cannot be determined', () => {
 		'const name = flag ? \'ioredis\' : \'typeorm\';\nrequire(name);',
 		'import(`./${name}.js`);',
 	])('%s fails in one check only', code => {
-		expect(lint('layers.allow', 'modules/role/a.ts', code, { exceptions: { layers: { allow: { 'modules/role/a.ts': ['ioredis', 'typeorm'] } } } }).messages).toEqual([
-			'読み込み先を調べられません。文字列で書いてください（規約 9.2。`docs/backend-next/layer-rules/09-checks.md`）',
-		]);
+		expect(lint('layers.allow', 'modules/role/a.ts', code, { exceptions: { layers: { allow: { 'modules/role/a.ts': ['ioredis', 'typeorm'] } } } }).messages).toEqual([unresolved]);
 		expect(lint(['publicEntry', 'entity', 'bannedPackages'], 'modules/role/a.ts', code).messages).toEqual([]);
 	});
 

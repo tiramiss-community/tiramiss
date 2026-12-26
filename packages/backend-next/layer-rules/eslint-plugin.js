@@ -23,6 +23,9 @@ export const sourceRoot = path.resolve(import.meta.dirname, '../src');
 const quote = (names) => names.map((name) => `\`${name}\``).join('、');
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
+/** 値を変えない、型アサーションと `?.` の包みを取り除く。 */
+const unwrap = (node) => node?.type === 'ChainExpression' || typeAssertions.includes(node?.type) ? unwrap(node.expression) : node;
+
 /** 値の識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
 function definitionOf(node, sourceCode) {
 	let scope = sourceCode.getScope(node);
@@ -33,15 +36,13 @@ function definitionOf(node, sourceCode) {
 }
 
 /** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
-function staticString(node, sourceCode, visited = new Set()) {
+function staticString(expression, sourceCode, visited = new Set()) {
+	const node = unwrap(expression);
 	if (node?.type === 'Literal') {
 		return typeof node.value === 'string' ? node.value : undefined;
 	}
 	if (node?.type === 'TemplateLiteral' && node.expressions.length === 0) {
 		return node.quasis[0].value.cooked;
-	}
-	if (typeAssertions.includes(node?.type)) {
-		return staticString(node.expression, sourceCode, visited);
 	}
 	if (node?.type === 'Identifier') {
 		const definition = definitionOf(node, sourceCode);
@@ -89,14 +90,27 @@ function resolveImport(root, from, specifier) {
 	return { file: path.extname(target) === '' ? `${target}.ts` : target.replace(/\.([cm]?)js$/, '.$1ts') };
 }
 
-const isCreatedRequire = (node) => node?.type === 'CallExpression' && (node.callee.name ?? node.callee.property?.name) === 'createRequire';
+/** `createRequire` の呼び出しなら、その式を返す。 */
+function createRequireCall(expression) {
+	const node = unwrap(expression);
+	const callee = node?.type === 'CallExpression' ? unwrap(node.callee) : undefined;
+	return (callee?.name ?? callee?.property?.name) === 'createRequire' ? node : undefined;
+}
 
-/** `require` と、`createRequire` で作った関数の呼び出しを見分ける。別の名前で受けたものも含む。 */
-function isRequire(callee, sourceCode) {
+/** 呼び出す関数を作った `createRequire` の呼び出しを返す。別の名前で受けたものも含む。 */
+function createRequireOf(expression, sourceCode) {
+	const callee = unwrap(expression);
 	if (callee.type !== 'Identifier') {
-		return isCreatedRequire(callee);
+		return createRequireCall(callee);
 	}
-	return callee.name === 'require' || isCreatedRequire(definitionOf(callee, sourceCode)?.node.init);
+	const declaration = definitionOf(callee, sourceCode)?.node;
+	return declaration?.id?.type === 'Identifier' ? createRequireCall(declaration.init) : undefined;
+}
+
+/** `createRequire` の基準が、今のファイルか。 */
+function isOwnFile(expression) {
+	const node = unwrap(expression);
+	return node?.type === 'MemberExpression' && node.object.type === 'MetaProperty' && ['url', 'filename'].includes(node.property.name);
 }
 
 /** import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。 */
@@ -116,7 +130,18 @@ function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 		ImportExpression: (node) => visitLiteral(node, node.source),
 		TSImportType: (node) => visitLiteral(node, node.source ?? node.argument?.literal ?? node.argument),
 		TSExternalModuleReference: (node) => visitLiteral(node, node.expression),
-		CallExpression: (node) => isRequire(node.callee, sourceCode) && visitLiteral(node, node.arguments[0]),
+		CallExpression(node) {
+			const created = createRequireOf(node.callee, sourceCode);
+			if (created === undefined && unwrap(node.callee).name !== 'require') {
+				return;
+			}
+			const [source] = node.arguments;
+			if (created !== undefined && !isOwnFile(created.arguments[0]) && staticString(source, sourceCode)?.startsWith('.')) {
+				visitUnknown(node);
+			} else {
+				visitLiteral(node, source);
+			}
+		},
 	};
 }
 
@@ -221,7 +246,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		}, (node) => {
 			// ほかの検査も同じ指定を調べられないが、1か所に同じエラーを重ねないため、ここだけで知らせる。
-			context.report({ node, message: `読み込み先を調べられません。文字列で書いてください${explain(rules.layers.unresolvedImportRules)}` });
+			context.report({ node, message: `読み込み先を調べられません。文字列で書き、\`createRequire\` には \`import.meta.url\` を渡してください${explain(rules.layers.unresolvedImportRules)}` });
 		});
 	});
 
@@ -449,7 +474,6 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		if (layer !== rules.clockAndRandom.layer) {
 			return {};
 		}
-		const unwrap = (node) => node.type === 'ChainExpression' || typeAssertions.includes(node.type) ? unwrap(node.expression) : node;
 		const globalName = (expression) => {
 			const node = unwrap(expression);
 			if (node.type === 'Identifier') {
