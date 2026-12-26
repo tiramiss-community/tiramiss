@@ -10,12 +10,12 @@ import * as net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
-import { createPreviewFetcher } from '../../src/platform/url-preview.js';
-import { createUrlPreview } from '../../src/modules/url-preview/preview.js';
-import { createUrlPreviewApi } from '../../src/http/url-preview-api.js';
-import type { PreviewSettings } from '../../src/modules/url-preview/preview.js';
-import type { OutboundHttpConfig } from '../../src/config/types.js';
+import { createOutboundHttpClient } from '../../../src/composition/outbound-http.js';
+import { createPreviewFetcher } from '../../../src/platform/url-preview.js';
+import { createUrlPreview } from '../../../src/modules/url-preview/preview.js';
+import { createUrlPreviewApi } from '../../../src/http/url-preview-api.js';
+import type { PreviewSettings } from '../../../src/modules/url-preview/preview.js';
+import type { OutboundHttpConfig } from '../../../src/config/types.js';
 
 const baseSettings: PreviewSettings = {
 	urlPreviewEnabled: true, urlPreviewAllowRedirect: false, urlPreviewTimeout: 1000,

@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { afterEach, expect, test, vi } from 'vitest';
-import { createUrlPreview } from '../../src/modules/url-preview/preview.js';
-import { createUrlPreviewApi } from '../../src/http/url-preview-api.js';
-import type { PreviewSettings, PreviewSummary } from '../../src/modules/url-preview/preview.js';
+import { createUrlPreview } from '../../../src/modules/url-preview/preview.js';
+import { createUrlPreviewApi } from '../../../src/http/url-preview-api.js';
+import type { PreviewSettings, PreviewSummary } from '../../../src/modules/url-preview/preview.js';
 
 const settings: PreviewSettings = {
 	urlPreviewEnabled: true, urlPreviewAllowRedirect: true, urlPreviewTimeout: 10000,
