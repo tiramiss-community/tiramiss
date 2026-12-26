@@ -16,6 +16,7 @@ const counted: Record<string, [string, number]> = {
 	'an argument of a method': ['new Viewer().show(row); viewer.show(row);', 2],
 	'an argument typed as unknown': ['log(row);', 1],
 	'rows in an array, a promise, a Map and a nullable value': ['showAll([row]); showLater(rows()); showMap(new Map([[\'\', row]])); showMaybe(await row0());', 4],
+	'rows by name and a row of a generic function': ['const byName: Record<string, MiUser> = {}; log(byName); export const f = <T extends MiUser>(item: T) => show(item);', 2],
 	'a row in a member of an object': ['showNote({ author: row });', 1],
 	'a spread row': ['show({ ...row }); show({ ...row, username: \'\' });', 2],
 	'the rest of a row': ['const { username, ...rest } = row; log(rest, username);', 1],
@@ -23,8 +24,15 @@ const counted: Record<string, [string, number]> = {
 	'a row behind a constant': ['const alias = row; const shown: View = row; const cast = row as View; show(alias); show(shown); show(cast);', 3],
 	'a row asserted in an element': ['showAll([row as View]); showAll(rowList.map(item => item as View)); showNote({ author: row as View });', 3],
 	'a row in one of two branches': ['show(Math.random() > 1 ? row as View : view); showMaybe(maybe as View | null ?? null);', 2],
+	'a function of the module passed as a callback': ['rowList.forEach(show); rowList.map(show); void rows().then(showAll); rowList.forEach(viewer.show); const alias = show; rowList.forEach(alias);', 5],
+	'a function of the module passed to a generic function': ['function each<T>(items: T[], visit: (item: T) => void) { items.forEach(visit); } each(rowList, show);', 1],
+	'a row collected as views': ['const views: View[] = []; for (const user of rowList) { views.push(user); } showAll(views);', 1],
+	'rows collected with a spread': ['const views: View[] = []; views.push(...rowList); showAll(views);', 1],
+	'a row stored as a view': ['const views = new Map<string, View>(); views.set(row.id, row); showMap(views); showMap(new Map<string, View>([[row.id, row]]));', 2],
+	'a row turned into a view by a type argument': ['showAll(Array.of<View>(row)); showLater(Promise.resolve<View[]>(rowList)); createUseCase({ find: () => Promise.resolve<View>(row) });', 3],
 	'one port with several returns and callers': ['const find = async (id: string) => { if (id) { return row; } return (await rows())[0]!; }; createUseCase({ find }); createUseCase({ find });', 1],
 	'a port written in place': ['createUseCase({ find: () => row0() }); createUseCase({ async find() { return row0(); } }); createUseCase({ find: function () { return row0(); } });', 3],
+	'a port passed by itself': ['load(row0); const read = async () => row0(); load(read);', 2],
 	'a port behind an assertion': ['createUseCase({ find: (() => row0()) as Ports[\'find\'] });', 1],
 	'a port that returns a row as a view': ['createUseCase({ find: async () => await row0() as View }); createUseCase({ find: async () => { const found: View | null = await row0(); return found; } });', 2],
 	'ports of a store, only those the use case declares': ['const store = { find: () => row0(), other: () => row0() }; createUseCase(store); createUseCase({ ...store }); createUseCase({ find: store.find }); const { find } = store; createUseCase({ find });', 1],
@@ -44,6 +52,9 @@ const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
 	'a value of a column': 'log(row.id); log(row.updatedAt); log(row.avatarDecorations);',
 	'a function that copies the columns': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); show(toView(row)); showAll(rowList.map(toView)); createUseCase({ find: async () => toView((await row0())!) });',
+	'views collected from copied columns': 'const views: View[] = []; views.push({ id: row.id, username: row.username }); showAll(views); showAll(Array.of<View>({ id: row.id, username: row.username }));',
+	'rows collected as rows': 'const found: MiUser[] = []; found.push(row); found.push(...rowList); new Map<string, MiUser>().set(row.id, row); void Promise.all([row]); void Promise.resolve(row);',
+	'a function of the module called back with views or without the row': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); rowList.map(toView).forEach(show); rowList.map(item => item.id).forEach(log); rowList.forEach(() => log());',
 	'a branch without a row': 'show(row ? { id: row.id, username: row.username } : view); showMaybe(maybe && { id: maybe.id, username: maybe.username });',
 	'a repository and a function that takes a row': 'log(repository); log((user: MiUser) => user.id);',
 	'a function used outside modules': 'const local = (user: MiUser) => user; local(row); const store = { find: () => row0() }; void store.find();',
@@ -62,6 +73,7 @@ export declare function showMap(views: Map<string, View>): void;
 export declare function showMaybe(view: View | null): void;
 export declare function showNote(note: { author: View }): void;
 export declare function log(...values: unknown[]): void;
+export declare function load(find: () => Promise<View | null>): void;
 export declare class Viewer { show(view: View): void }
 export declare const viewer: Viewer;
 export declare function createUseCase(ports: Ports): void;
@@ -72,7 +84,7 @@ export declare function createWriter(ports: { transaction(work: (ports: { insert
 `;
 const header = `
 import { MiUser } from 'backend-upstream/entities';
-import { show, showAll, showLater, showMap, showMaybe, showNote, log, Viewer, viewer, createUseCase, createLists, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
+import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
 import type { Repository } from 'typeorm';
 import type { Ports, View } from '../../modules/note/layer-rules-example.js';
 declare const row: MiUser;
@@ -123,6 +135,15 @@ test('an exception admits up to the registered count of the file', () => {
 
 test('the check fails instead of passing when it cannot read the Entity classes', () => {
 	expect(() => findEntityFlows(createProgram([], { 'composition/a.ts': 'export const a = 1;' }))).toThrow('Entity を読み込めない');
+});
+
+test('the check fails instead of passing when it cannot read one of the Entity classes', () => {
+	const entities = 'export class MiUser {}\nimport { MiGone } from \'../src/models/Gone.js\';\nimport { MiRenamed } from \'../src/models/User.js\';\nexport { MiGone, MiRenamed };\n';
+	const incomplete = createProgram([], {
+		'composition/a.ts': 'import { MiUser } from \'backend-upstream/entities\'; export const a = MiUser;',
+		'../../backend-upstream/exports/entities.ts': entities,
+	}, { paths: upstreamPaths });
+	expect(() => findEntityFlows(incomplete)).toThrow('`MiGone`、`MiRenamed` を読み込めない');
 });
 
 test('the examples are valid TypeScript, so that no Entity is missed as an unknown type', () => {

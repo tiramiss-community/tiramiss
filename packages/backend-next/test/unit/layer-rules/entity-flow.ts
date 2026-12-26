@@ -55,7 +55,8 @@ function returnExpressions(node: FunctionNode): ts.Expression[] {
 /**
  * Finds where Entity values enter `modules`. One place is either an argument that holds an Entity, or
  * a function that implements a port and returns one, however many callers, columns or returns it has.
- * A port without a readable implementation is placed at the declaration of its member.
+ * A port without a readable implementation is placed at the declaration of its member. An argument of
+ * the standard library also counts where it gives a row the type of a view, as in `views.push(row)`.
  */
 export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const checker = program.getTypeChecker();
@@ -63,26 +64,27 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const flows = new Set<ts.Node>();
 	const inspected = new Map<ts.Node, Set<ts.Type>>();
 
-	const isEntityClass = (node: ts.Node | undefined) => node !== undefined && entities.has(node);
+	/** Whether a value of the type carries an Entity, or columns taken over from one by a spread. */
+	const holdsEntity = (type: ts.Type) => holds(type, declaration => entities.has(declaration));
 
-	/** Whether a value of the type carries an Entity, or columns taken over from one by a spread. Functions are not entered. */
-	function holdsEntity(type: ts.Type, seen = new Set<ts.Type>()): boolean {
+	/** Whether a value of the type carries one of a declared type. Functions are not entered. */
+	function holds(type: ts.Type, isTarget: (declaration: ts.Node) => boolean, seen = new Set<ts.Type>()): boolean {
 		if (seen.has(type)) {
 			return false;
 		}
 		seen.add(type);
 		if (type.isUnionOrIntersection()) {
-			return type.types.some(part => holdsEntity(part, seen));
+			return type.types.some(part => holds(part, isTarget, seen));
 		}
 		if (type.flags & ts.TypeFlags.TypeParameter) {
 			const constraint = checker.getBaseConstraintOfType(type);
-			return constraint !== undefined && holdsEntity(constraint, seen);
+			return constraint !== undefined && holds(constraint, isTarget, seen);
 		}
 		if (!(type.flags & ts.TypeFlags.Object)) {
 			return false;
 		}
 		const declarations = type.getSymbol()?.declarations ?? [];
-		if (declarations.some(isEntityClass)) {
+		if (declarations.some(isTarget)) {
 			return true;
 		}
 
@@ -92,11 +94,11 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			// `Repository<MiUser>` gives access to rows, but is not a row.
 			return program.isSourceFileDefaultLibrary(declarations[0]!.getSourceFile())
 				&& (objectFlags & ts.ObjectFlags.Reference) !== 0
-				&& checker.getTypeArguments(type as ts.TypeReference).some(argument => holdsEntity(argument, seen));
+				&& checker.getTypeArguments(type as ts.TypeReference).some(argument => holds(argument, isTarget, seen));
 		}
-		return checker.getIndexInfosOfType(type).some(info => holdsEntity(info.type, seen))
-			|| checker.getPropertiesOfType(type).some(property => property.declarations?.some(declaration => isEntityClass(declaration.parent))
-				|| holdsEntity(checker.getTypeOfSymbol(property), seen));
+		return checker.getIndexInfosOfType(type).some(info => holds(info.type, isTarget, seen))
+			|| checker.getPropertiesOfType(type).some(property => property.declarations?.some(declaration => isTarget(declaration.parent))
+				|| holds(checker.getTypeOfSymbol(property), isTarget, seen));
 	}
 
 	/** The expression and what it takes its value from, so that an assertion or an annotated constant does not hide a row. */
@@ -165,6 +167,9 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			const member = ts.isIdentifier(name) ? checker.getPropertyOfType(checker.getTypeAtLocation(declaration.parent), name.text) : undefined;
 			return implementationOf(declarationOf(member));
 		}
+		if (ts.isShorthandPropertyAssignment(declaration)) {
+			return implementationOf(declarationOf(checker.getShorthandAssignmentValueSymbol(declaration)));
+		}
 		const value = ts.isPropertyAssignment(declaration) || ts.isVariableDeclaration(declaration) ? declaration.initializer : declaration;
 		for (const source of value !== undefined && ts.isExpression(value) ? sourcesOf(value) : []) {
 			if (isFunctionNode(source)) {
@@ -188,8 +193,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	/** Returns whether the function itself returns an Entity. */
 	function inspectFunction(node: FunctionNode, expected: ts.Type | undefined): boolean {
 		const returned = returnExpressions(node);
-		const declared = checker.getSignatureFromDeclaration(node)?.getReturnType();
-		const returnsEntity = returned.some(passesEntity) || (declared !== undefined && holdsEntity(declared));
+		const returnsEntity = returned.some(passesEntity);
 		if (returnsEntity) {
 			flows.add(node);
 		}
@@ -202,9 +206,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	}
 
 	function inspectPort(declaration: ts.Declaration | undefined, type: ts.Type, expected: ts.Type, place: ts.Node) {
-		const target = declaration !== undefined && ts.isShorthandPropertyAssignment(declaration) ? declarationOf(checker.getShorthandAssignmentValueSymbol(declaration)) : declaration;
-		const implementation = implementationOf(target);
-		if (isInModules(implementation ?? target)) {
+		const implementation = implementationOf(declaration);
+		if (isInModules(implementation ?? declaration)) {
 			return;
 		}
 		const isCounted = implementation !== undefined && isOutsideModules(implementation) && inspectFunction(implementation, returnTypeOf(expected));
@@ -250,6 +253,18 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			inspectPort(implementationOf(argument), type, parameter, argument);
 		} else {
 			inspectPorts(argument, parameter, argument);
+		}
+	}
+
+	/** Inspects a call of a function declared outside `modules`. */
+	function inspectOutsideCall(argument: ts.Expression, parameter: ts.Type, isStandard: boolean) {
+		const received = checker.getNonNullableType(parameter).getCallSignatures().flatMap(signature => signature.parameters);
+		const isCallback = sourcesOf(argument).some(source => checker.getTypeAtLocation(source).getCallSignatures()
+			.some(({ declaration, parameters }) => isInModules(declaration)
+				&& received.slice(0, parameters.length).some(value => holdsEntity(checker.getTypeOfSymbol(value)))));
+		// While the parameter still shows the Entity, the row can be found where it is passed on.
+		if (isCallback || (isStandard && holds(parameter, isInModules) && !holdsEntity(parameter) && passesEntity(argument))) {
+			flows.add(argument);
 		}
 	}
 
@@ -311,14 +326,19 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			}
 		} else if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
 			const signature = checker.getResolvedSignature(node);
-			if (isInModules(signature?.declaration)) {
-				node.arguments?.forEach((argument, index) => {
-					const parameter = signature!.parameters[Math.min(index, signature!.parameters.length - 1)];
-					if (parameter !== undefined) {
-						inspectArgument(argument, checker.getTypeOfSymbol(parameter));
-					}
-				});
-			}
+			const declaration = signature?.declaration;
+			node.arguments?.forEach((written, index) => {
+				const parameter = signature?.parameters[Math.min(index, signature.parameters.length - 1)];
+				if (parameter === undefined) {
+					return;
+				}
+				const argument = ts.isSpreadElement(written) ? written.expression : written;
+				if (isInModules(declaration)) {
+					inspectArgument(argument, checker.getTypeOfSymbol(parameter));
+				} else {
+					inspectOutsideCall(argument, checker.getTypeOfSymbol(parameter), declaration !== undefined && program.isSourceFileDefaultLibrary(declaration.getSourceFile()));
+				}
+			});
 		}
 		ts.forEachChild(node, visit);
 	}
@@ -344,16 +364,19 @@ export function checkEntityFlow(flows: EntityFlow[], registered: Record<string, 
 	return { messages, violations: flows.map((flow): Violation => ({ path: ['entityFlow', flow.file], counted: true })) };
 }
 
-/** Without the Entity classes every file would look free of violations. */
+/** Without an Entity class the flows of its rows would look like no violation. */
 function readEntities(program: ts.Program) {
 	const checker = program.getTypeChecker();
 	const file = program.getSourceFile(entitiesFile);
 	const symbol = file && checker.getSymbolAtLocation(file);
-	const classes = (symbol === undefined ? [] : checker.getExportsOfModule(symbol))
-		.flatMap(exported => (exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported).declarations ?? [])
-		.filter(ts.isClassDeclaration);
-	if (classes.length === 0) {
-		throw new Error(`entityFlow: \`${path.relative(path.join(sourceRoot, '../../..'), entitiesFile)}\` の Entity を読み込めないため、検査できません。`);
+	const exports = (symbol === undefined ? [] : checker.getExportsOfModule(symbol)).map(exported => ({
+		name: exported.name,
+		declarations: (exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported).declarations ?? [],
+	}));
+	const classes = exports.flatMap(({ declarations }) => declarations).filter(ts.isClassDeclaration);
+	const unread = exports.filter(({ declarations }) => declarations.length === 0).map(({ name }) => `\`${name}\``);
+	if (classes.length === 0 || unread.length > 0) {
+		throw new Error(`entityFlow: \`${path.relative(path.join(sourceRoot, '../../..'), entitiesFile)}\` の ${unread.join('、') || 'Entity'} を読み込めないため、検査できません。`);
 	}
 	return new Set<ts.Node>(classes);
 }

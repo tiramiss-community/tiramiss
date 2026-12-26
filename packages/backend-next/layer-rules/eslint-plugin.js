@@ -236,7 +236,10 @@ function readReturningProperties(program, results) {
 }
 
 /** 配列から、同じ行を取り出すメソッド。 */
-const rowMethods = ['at', 'filter', 'find', 'pop', 'shift', 'slice'];
+const rowMethods = ['at', 'filter', 'find', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
+
+/** コールバックが行を受け取るメソッドと、行の引数の位置。 */
+const rowParameters = { every: 0, filter: 0, find: 0, findIndex: 0, findLast: 0, flatMap: 0, forEach: 0, map: 0, reduce: 1, reduceRight: 1, some: 0 };
 
 /**
  * @param {object} [options]
@@ -562,7 +565,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			if (type.isUnion()) {
 				return type.types.every(isLoose);
 			}
-			if (['any', 'unknown', 'null', 'undefined', 'void', '{}', 'object'].includes(checker.typeToString(type)) || type.isTypeParameter()) {
+			if (['any', 'unknown', 'null', 'undefined', 'void', '{}', 'object'].includes(checker.typeToString(type))) {
 				return true;
 			}
 			const elements = checker.getIndexInfosOfType(type);
@@ -587,8 +590,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'FunctionExpression': {
 					// `raw.map((row) => …)` の `row`。
 					const call = parent.parent;
-					return parent.params[0] === node && call.type === 'CallExpression' && call.arguments[0] === parent
-						&& unwrap(call.callee).type === 'MemberExpression' && isRow(unwrap(call.callee).object);
+					const callee = call.type === 'CallExpression' && call.arguments[0] === parent ? unwrap(call.callee) : undefined;
+					return callee?.type === 'MemberExpression' && parent.params[rowParameters[staticName(callee, context.sourceCode)]] === node && isRow(callee.object);
 				}
 				default:
 					return false;
@@ -606,6 +609,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					return (node.operator !== '&&' && isRow(node.left)) || isRow(node.right);
 				case 'ConditionalExpression':
 					return isRow(node.consequent) || isRow(node.alternate);
+				case 'ArrayExpression':
+					return node.elements.some((element) => isRow(element?.type === 'SpreadElement' ? element.argument : element));
 				case 'MemberExpression': {
 					const name = staticName(node, context.sourceCode);
 					// 名前の付いた項目は、行の列。
