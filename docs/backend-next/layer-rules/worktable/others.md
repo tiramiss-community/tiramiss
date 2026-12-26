@@ -13,16 +13,13 @@
 | 2.3 | — | `src/processes/http.ts` が、stream のサーバーと統計のほかに、キュー管理の接続も開いて閉じる | キュー管理の接続を外すのは、queue の PR（3.3） |
 | 2.4 | — | 定期ジョブの登録の途中で接続を失っていたときだけ、元のエラーを、接続を失ったエラーに替えている（`connect-resources.ts:348-353`） | #768（F68 が、登録を初期化の関数へ移すときに消す） |
 | 2.5、2.6 | — | 今の形で守られている | — |
-| 2.7 | — | 下の層から `processes`・`entrypoints` への import は0件。`processes` から `entrypoints` への import も0件 | —（検査は #778） |
 
 ### 第7章（`application` と `config`）
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 7.1 | `application` に置いた `settleAll` | `settleAll` は、まだ `src/platform` にある | F67 が、`src/platform/settle-all.ts` から移す |
-| 7.2 | — | `config` から、`application` のほかの層への import は0件 | —（検査は #778） |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
-| 7.5 | — | `application` から、ほかの層への import は0件。`config` の分は 7.2 の行 | —（検査は #778） |
 | 7.6 | 環境変数から決まる設定の値。`process.env` を読む場所の検査 | `3aeba0cad0` で、`process.env` を読む行は22（`composition` 9、`platform` 8、`http` 2、`modules`・`config`・`processes` 各1）。規約に合うのは、`config/load-config.ts`・`platform/logger.ts`・`platform/process-errors.ts` の3行。残りは19行・18ファイル。`modules` の1行は `modules/federation/remote-actor.ts:261` | F70 が17行、F71 がレート制限の2行（`platform/api-rate-limit.ts:23`・`composition/note-draft-http.ts:36`）を替える。値の分け方と守ることは、[全体の計画](00-plan.md) の「環境変数」の表の下 |
 
 ### 第8章（`test`）
@@ -42,8 +39,8 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 9.1〜9.4 | 設定ファイル。自作の ESLint の規則。循環と、Entity の値の流れのテスト。設定ファイルの決まりの番号が、規約に実在することを確かめるテスト（9.4） | `eslint.config.js` に、依存の規則は無い | #778（#785 の直後に、今のコードで守れる決まりを入れる）。後から足す検査は、[検査に足す決まりと、消す例外](checks.md) の行に書いた PR か課題が足し、済みの印もそこに付ける。循環は、TypeScript の構文解析で `src` の import を集め、モジュールの単位とファイルの単位の輪を出す unit のテストで調べる（試作は75行ほど、1秒未満）。規則を書くときの注意（`src` の位置を設定ファイルの場所から求める、禁止するパッケージはサブパスも見る、共有設定の `punycode` の禁止を上書きしない、接続の項目は、`context.sourceCode.parserServices` の `program` から型検査器を取り、参照した項目の宣言が `typeorm` か `ioredis` のパッケージの中にあるかで判定する（`@typescript-eslint/utils` は backend-next から解決できないので使わない。`program` が無ければエラーにする。認めるのは、`DataSource` が宣言した `manager`。角括弧、`?.`、引数と代入を含む分割代入も数える。`RedisOptions` が宣言した設定の値と、Entity の列の定義に由来する項目（`backend-upstream` をビルドしていないときに、宣言元が `typeorm` に見えるもの）は数えない）、コードの形の規則には `no-restricted-syntax` を使う、エラーの ID は、文字列の全体ではなく、UUID の形を含むかで調べる（`modules/push-registration/public.ts` に、先頭に空白がある ID が1つある）、`platform` の `as unknown as` の2件（`note-antennas.ts:89`・`outbound-http/agents.ts:79`）は Entity に関わるかを実装時に確かめる、循環は輪の辺のファイルと行をすべて出す、Entity の検査は `paths` で `backend-upstream` のソースを読む、違反に規約の決まりの番号と文書のパスを出す） |
-| 9.5 | リファクタの間だけ使う例外の一覧と、残った行を見つけるテスト（運用は [検査に足す決まりと、消す例外](checks.md)。9.5 は、一覧を無くした後の決まり） | 無い | #778。一覧に行を足さないことを、`docs/review/` と `.agents/references/parallel-pr-delivery.md` に書く。例外の一覧は、自作の規則が読むデータファイルにする。例外を持つ単位は、import は元と先の組、循環は今ある輪の辺、Entity の値の流れはファイルごとの件数、公開入口の形はモジュール名、接続の項目はファイル・項目の名前・件数の組、エラーの ID はファイルと ID の値と件数の組、行のキャスト、共通ルータを呼ぶ場所、`RATE_LIMIT_EXCEEDED` はファイルと件数の組、ファイルの名前はファイルのパス。常設の検査に入れない項目（`isModerator: false` の固定、実行中の処理を覚える `Set`）は、受け持つ課題が、完了のときに数えて確かめる |
+| 9.2 | 循環と、Entity の値の流れのテスト。名指しの向きと、`RETURNING *` の行の規則 | 設定ファイル、自作の ESLint の規則、決まりの番号のテストは、F07 が作った。層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、時刻と乱数の検査が走っている | 循環と名指しの向きは F08、Entity の値の流れと `RETURNING *` の行は F09。後から足す検査は、[検査に足す決まりと、消す例外](checks.md) の行に書いた PR か課題が足し、済みの印もそこに付ける。循環は、TypeScript の構文解析で `src` の import を集め、モジュールの単位とファイルの単位の輪を出す unit のテストで調べる（試作は75行ほど、1秒未満）。規則を書くときの注意（共有設定の `punycode` の禁止を上書きしない、コードの形の規則には `no-restricted-syntax` を使う、エラーの ID は、文字列の全体ではなく、UUID の形を含むかで調べる（`modules/push-registration/public.ts` に、先頭に空白がある ID が1つある）、`platform` の `as unknown as` の2件（`note-antennas.ts:89`・`outbound-http/agents.ts:79`）は Entity に関わるかを実装時に確かめる、循環は輪の辺のファイルと行をすべて出す、Entity の値の流れの検査は `paths` で `backend-upstream` のソースを読む、違反に規約の決まりの番号と文書のパスを出す） |
+| 9.5 | 後から足す検査の、例外の登録（運用は [検査に足す決まりと、消す例外](checks.md)。9.5 は、一覧を無くした後の決まり） | 例外の一覧と、残った行を見つけるテストは、F07 が作った | 検査を足す PR が、自分の分を登録する。例外を持つ単位は、循環は今ある輪の辺、Entity の値の流れはファイルごとの件数、エラーの ID はファイルと ID の値と件数の組、行のキャスト、共通ルータを呼ぶ場所、`RATE_LIMIT_EXCEEDED` はファイルと件数の組、ファイルの名前はファイルのパス。常設の検査に入れない項目（`isModerator: false` の固定、実行中の処理を覚える `Set`）は、受け持つ課題が、完了のときに数えて確かめる |
 | 9.7 | 検査から外す一覧 | 無い | F74。中身は、第3章の作業表の「名前の仕分け」と、第4章の作業表の 4.1 |
 | 9.8 | レビューで見る項目を、`docs/review/` に置く | `docs/review/` に、層の決まりの項目は無い | リファクタの間は、[規約のゲート](review-gate.md) が、9.8 の表を当てる。Z09 で、表の項目を `docs/review/` に写す |
 

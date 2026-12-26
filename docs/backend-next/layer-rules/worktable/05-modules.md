@@ -47,11 +47,10 @@
 | --- | --- | --- | --- |
 | 5.18 | — | 違反は0件 | — |
 | 5.19 | `ad`・`chat`・`reversi` の `public.ts` | 実装を持つ `public.ts` が46枚。別の入口（`*-public.ts`）が3ファイル。外から一度も使われていない公開名が92 | #773。別の入口の3ファイル（`drive/files-public.ts`・`gallery/lists-public.ts`・`flash/lists-public.ts`）は無くし、`public.ts` に並べる。#772 で評価セッションに関わる公開名が消え、#768 で `modules` へ移す手順が移した先の `public.ts` に加わる。#773 は、この増減を含めて確かめる |
-| 5.20 | — | `public.ts` を通さない import が、`src` に165本（`platform` 60、`composition` 44、`http` 14、モジュールの間47）。自分の `public.ts` の import が32行（22ファイル・16モジュール） | 165本のうち160本と、自分の `public.ts` の import は #773。`drive/attached-notes.ts` と `audit/read.ts` への直接の import 5行（`composition` 2、`http` 1、`platform` 2）は、#774 が循環を解いてから消す |
+| 5.20 | — | `public.ts` を通さない import が、`src` に188本（F07 の時点。`platform` 64、`composition` 48、`http` 21、モジュールの間55。`*-public.ts` への25本を含む）。自分の `public.ts` の import が32行（22ファイル・16モジュール） | 188本のうち183本と、自分の `public.ts` の import は #773。`drive/attached-notes.ts` と `audit/read.ts` への直接の import 5行（`composition` 2、`http` 1、`platform` 2）は、#774 が循環を解いてから消す |
 | 5.21 | — | 値の import の循環が1つ（`note` → `federation` → `drive` → `note`）。型を含めると、6モジュールが1つの循環になる。ファイル単位では、型を含めて5組 | #774（ファイル単位は3つ。共有する型を1つのファイルへ移して解く。`federation` の `remote-actor.ts` と `remote-user.ts` は、`Account`・`ResolvedUser` などを一緒に移す。`note` の `create-contract.ts` と `antenna-plan.ts` は、型の位置の `import('…')`。`platform/job-queue` の `business-jobs.ts` と `runtime.ts` は、`BusinessQueueName` を移す）。`note-draft` の循環は #773、`composition` と `platform` にまたがる循環は #768 で消える |
 | 5.22 | — | `federation` → `note`、`access` → `role` は0件。`drive` → `note` は `drive/attached-notes.ts` | #774（全体の進め方の F75 が、`attached-notes.ts` を `note` へ移し、`note/public.ts` に並べる。移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。書き換える import は `src` の3か所とテスト1ファイル） |
 | 5.23 | ノートの言葉を置く葉のモジュール。`hashtag` から分けた `hashtag-catalog` | 本文のないリノートの判定が、4か所に写されている。`audit` は `audit/read.ts` があるので、葉になっていない | ノートの言葉は #776。業務の値を受け取る4か所の判定（`federation/note-activity.ts`・`note/create-note.ts`・`note/public-timelines.ts`・`platform/database/note-notifications.ts`）を、葉の関数1つにする。判定を自分では書かずに、既存の `isPureRenote` を import している側（`note-draft/validate.ts`・`note/delete-note.ts`・`federation/note-deletion.ts`・`composition/published-activity.ts`）の import も、葉のモジュールへつなぎ替える。これとは別に、応答の形を受け取る `stream/policy.ts` の判定を、同じ葉の別の関数にする。検索用の文字の正規化5か所は、`hashtag` の `normalizeHashtag` に寄せる。`hashtag` は、言葉（`public.ts` の正規化と、`composition` から移す型）だけの葉にし、一覧の操作（`catalog.ts`）を `hashtag-catalog` へ分ける（hashtag の PR。2026-12-22 決定。`test/unit/hashtag-catalog.test.ts` も、合わせて置き場か import を直す）。`audit/read.ts` を新しいモジュールへ移すのは #774（書き換える import は、`src` の2か所とテスト1ファイル）。`pagination` は #773。引用や返信の判定が要るようになったら、ノートの言葉の葉へ足す。見ている人によって結果が変わる判定（タイムラインの `isReply` など）は、`note` に残す |
-| 5.24 | — | 違反は0件 | —（検査は #778。例外なしで入る） |
 | 5.25 | — | 期限の切れたミュートを消す手順が、`composition` の3ファイル（`expired-mutings-job.ts`・`user-mute.ts`・`channel-mute.ts`）にある。ほかの定期ジョブは、決まりのとおり | user-mute の PR（下の「直すときに守ること」） |
 
 基準形の Role（`modules/role`）も、5.9（自分で評価している、評価セッション）、5.14（監査を、トランザクションの中で待つ）、5.15（整形が `http` にある）で、ほかの機能と形が違う。どれも直す。
@@ -113,11 +112,8 @@
 
 | 決まり | 走り始める時期 | `modules` の既存の違反の扱い |
 | --- | --- | --- |
-| `layers.allow`、`bannedPackages`、`entity` | #785 の直後 | 違反は0件。例外なしで入る |
 | 名指しの向き（`federation` → `note` の操作、`access` → `role`、`drive` → `note`） | #785 の直後 | `federation` → `note` と `access` → `role` は、違反が0件。`drive` → `note` は、今の2行（`drive/attached-notes.ts:6,10`）を例外の一覧に登録し、#774 が消す |
-| 引数なしの `new Date()`、`Math.random()` | #785 の直後 | 違反は0件 |
-| `Date.now()` | #785 の直後 | 違反は0件 |
-| `publicEntry` | #785 の直後 | 今の違反を例外の一覧に登録する。消すのは #773。`drive/attached-notes.ts` と `audit/read.ts` への5行だけ、#774 |
+| `publicEntry` | 済み（F07） | 違反を例外の一覧に登録した。消すのは #773。`drive/attached-notes.ts` と `audit/read.ts` への5行だけ、#774 |
 | `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774（一部は #773・#768） |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | 葉のモジュール | それぞれの葉ができたとき（`pagination` は #773、`audit` は #774、ノートの言葉と `hashtag` は #776） | 例外なしで入る |

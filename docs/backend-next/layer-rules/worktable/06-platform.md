@@ -36,7 +36,7 @@
 | 6.13 | — | 対象にしないものは、キャッシュの8ファイル（`meta-cache`・`avatar-decoration-cache`・`actor-emoji-cache`・`channel-relation-cache`・`push-subscription-cache`・`system-webhook-cache`・`user-mute-cache`・`search-index` が、呼び出し元の待つ処理を覚えている部分）、閉じる手順と一体の5ファイル（`note-chart-flush`・`note-instance-counts`・`queue-stats`・`server-stats`・`streaming-server`）。ほかに、覚えずに待たずに起動している書き込みが6か所ある。終了のときに待たれていない。確かめたのは5か所: `user-keypair.ts:71`（変換した鍵の保存）、`instance-metadata.ts:35`（古いロックの削除）、`job-queue/clean-remote-notes.ts:37,40`（ジョブのログと進捗）、`database/chart/store.ts:57`（集計のロックの解放） | 対象にしないものは、今のまま残す。ただし、キャッシュの8ファイルのうち3つは、共通の部品に載せ替えるときに、呼び出し元の待つ処理を覚えるのをやめる（`channel-relation-cache` は F69、`user-mute-cache` と `push-subscription-cache` は、それぞれの機能の PR）。`push-subscription-cache` は、待たずに始める更新を追跡に登録する変更と、同じ PR で行う（下の「直すときに守ること」）。`search-index` は、値を覚えるキャッシュではなく、解放するものも無い。search の PR が、設定の更新を追跡へ移すときに、残りの `Set` と `close` を消す（索引への追加と削除を、呼び出し元が待つ形は残す）。worker のジョブが、自分の `Set` に覚えている処理（webhook の2ファイルと、`modules` の4ファイル）は、第5章の作業表 5.5。6か所は #776: 鍵の保存と古いロックの削除は、その場で待ち、失敗は今と同じログに書く。失敗しても、呼び出し元は失敗させない。古い形式の鍵を初めて読むときだけ、保存を待つ分、読み取りが遅くなる（全体の進め方の「挙動を変えると決めた箇所」）。ジョブのログと進捗は、アダプタが覚えて、ジョブの終わりにまとめて待つ（`modules/maintenance` のポートは同期のまま）。集計のロックの解放は、今のまま待たない（`test/integration/note-charts.test.ts` が確かめている）。残りの1か所は、実装のときに洗い出し、同じ基準で扱う。待てるなら待つ。待つと、テストが確かめている挙動が変わる場合だけ、理由を書いて残す（6か所は、はじめの集計の数。2026-12-20 の点検でも、6か所目は特定できなかった。実装のときにも見つからなければ、5か所として閉じる） |
 | 6.14 | 追跡の、起動元を止める処理を登録する口。資源の解放の「起動元を止める → 追跡を待つ → 解放する」の順 | 終了の順は、今の形で守られている。部品ごとに、`close` が「起動元を止めて、自分の分を待つ」を持ち、全体の順は、部品の登録の順で決まる。キュー管理の操作は、`composition/queue-http.ts` が、接続を閉じる直前に待つ | 口は #794。タイマーや購読が起動元の3つの部品は #776。キュー管理の操作の待ちは、queue の PR が消す。#768 で、一部の部品を閉じる順が変わる（全体の進め方の「挙動を変えると決めた箇所」）。待たずに起動した処理が終わってからジョブキューを閉じる順は保つ |
 | 6.15 | 定期ジョブをまとめて登録する関数。処理器の枠の関数 | 定期ジョブの登録は `connect-resources.ts:340-353` が BullMQ を直接呼ぶ。`platform/queue-stats.ts` も、BullMQ の `QueueEvents` を直接作っている。ファイルごと `platform/job-queue/queue-stats.ts` へ移すのは #776（処理の中身と閉じる手順は変えない。import を書き換えるのは、移すファイル自身の相対 import 4本と、移動元を参照するファイル（今は `composition/queue-http.ts`。下の「直すときに守ること」のとおり、統計を開く処理を移した後は `processes/http.ts`）、テストの3ファイル: `../test/integration/queue-stats.test.ts`、`../test/unit/stream/queue-stats.test.ts`・`stats-channels.test.ts`）。処理器の枠が6ファイルに（5つは、行の単位で同じ）、失敗のログ（`job.failed`）の枠が11ファイルに書かれている。`job-queue/business-jobs.ts` と `runtime.ts` が、型で互いを参照している | 登録の関数は #768。枠は #776: `platform/job-queue` に枠の関数を1つ置き、入力の検証と、開始・完了・失敗のログを受け持たせる。失敗のログの枠がある11ファイルも、同じ関数を使う。枠を使う形に替えるのは、定期ジョブの6ファイルが F39、ほかの5ファイル（`announcement-archive.ts`・`deliver.ts`・`ended-poll-notification.ts`・`system-webhook.ts`・`user-webhook.ts`）が、その機能の PR。`clean-remote-notes.ts` の、結果を載せた完了のログ（`remote-notes.cleaned`）と、開始のログを書かないことは、変えない。壊れた入力の扱いは、下の「直すときに守ること」。型の循環は #774。ジョブの手順が `platform/job-queue` にあるのは、webhook の配送の2ファイル（`system-webhook.ts`・`user-webhook.ts`。送信、状態の記録、再試行するかの判断）。`modules` へ移すのは、system-webhook と user-webhook の機能の PR（ほかのファイルに手順が無いかは、確かめていない） |
-| 6.16 | — | `platform` から `composition` への import が19行（`connect-resources.ts` の1ファイル）。`modules` を `public.ts` を通さずに import するのが60本 | #768、#773（60本のうち58本。`database/drive-attached-notes.ts` と `database/moderation-log.ts` の2本は #774） |
+| 6.16 | — | `platform` から `composition` への import が19行（`connect-resources.ts` の1ファイル）。`modules` を `public.ts` を通さずに import するのが64本（F07 の時点） | #768、#773（64本のうち62本。`database/drive-attached-notes.ts` と `database/moderation-log.ts` の2本は #774） |
 
 ## 直すときに守ること
 
@@ -144,12 +144,11 @@
 
 | 決まり | 走り始める時期 | `platform` の既存の違反の扱い |
 | --- | --- | --- |
-| `layers.allow`（`platform` → `composition`） | #785 の直後 | `connect-resources.ts` の19行を例外の一覧に登録する。消すのは #768 |
-| `layers.allow`（`platform` → `http`） | #785 の直後 | 違反の1行を、#778 が検査を入れる前に直す。例外には載せない |
-| `entity` | #785 の直後 | `platform` の直下の6ファイルを例外の一覧に登録する。消すのは #768 と #777 |
+| `layers.allow`（`platform` → `composition`） | 済み（F07） | `connect-resources.ts` の19行を例外の一覧に登録した。消すのは #768 |
+| `entity` | 済み（F07） | `platform` の直下の6ファイルを例外の一覧に登録した。消すのは #768 と #777 |
 | `returningRows`（行のキャスト） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは F66 |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
-| `publicEntry` | #785 の直後 | 今の60本を例外の一覧に登録する。58本は #773、2本は #774 が消す |
+| `publicEntry` | 済み（F07） | 64本を例外の一覧に登録した。62本は #773、2本は #774 が消す |
 | `codeShape.rateLimit` | F74 | 今の違反（`note-rate-limit.ts`・`note-delete-rate-limit.ts` の2件）を例外の一覧に登録する。消すのは、note の段階3 |
 | `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
 | `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774 と #768 |

@@ -18,6 +18,7 @@ Roleの後続作業（#117–#121）は、#116で確定した[互換性契約](.
 
 ## 編集範囲と依存規則
 
+- 機械が検査する依存の決まり（層の向き、モジュールの入口、import しないパッケージなど）の一覧は、[layer-rules/rules.json](layer-rules/rules.json) を正とする。守り方と理由は、違反のメッセージに出る番号で、[規約](../../docs/backend-next/layer-rules/README.md) を引く。違反は、例外の一覧 `layer-rules/exceptions.json` に足さずに直す。
 - 新しい業務処理はここへ実装する。リニューアルのために旧 `packages/backend` を変更したり、そのソース・ビルド成果物へ依存したりしない。
 - 本家由来の定義はworkspace依存の `backend-upstream/entities`・`backend-upstream/migrations` から利用する。別パッケージの内部ファイルへの相対importで迂回しない。複製範囲を変える場合は [backend-upstreamの運用ルール](../backend-upstream/AGENTS.md) も読む。
 - UseCaseが認可、同時確定、必要な副作用の境界を所有する。別UseCaseの呼び出しや、共通Service・DIなどを介した間接呼び出しは禁止する。ジョブの投入と、後処理の開始（待たずに始める形と、後処理かジョブの処理が完了を待つ形。層の規約 5.5）は、ここでいう呼び出しに含めない。
