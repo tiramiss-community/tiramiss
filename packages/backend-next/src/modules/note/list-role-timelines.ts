@@ -51,7 +51,7 @@ export function createListRoleTimelines(ports: MiListRoleTimelinePorts, idFromDa
 	async function authorize(access: AccessRequest) {
 		const { userId } = requireCredential(access.credential);
 		const actor = await ports.readActor(userId);
-		access.authorize({ ...actor, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ ...actor, isModerator: false, isAdministrator: false });
 		return userId;
 	}
 

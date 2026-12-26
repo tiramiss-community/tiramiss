@@ -55,7 +55,7 @@ const adminInput = compileInput<DriveListInput>({ type: 'object', properties: {
 export function createDriveListUsage(ports: DriveListPorts) {
 	async function actor(access: AccessRequest, now: number) {
 		const credential = requireCredential(access.credential);
-		return access.authorize(await ports.readActor(credential.userId, now)).userId;
+		return access.authorizeFacts(await ports.readActor(credential.userId, now)).userId;
 	}
 
 	async function list(access: AccessRequest, input: unknown, now: number, mode: 'files' | 'stream' | 'admin') {

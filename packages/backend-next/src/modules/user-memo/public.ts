@@ -46,7 +46,7 @@ export function createUserMemo(ports: UserMemoPorts) {
 	return {
 		async update(access: AccessRequest, raw: unknown): Promise<void> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const params = input(raw);
 			if (!await ports.targetExists(params.userId)) {
 				throw new UserMemoTargetMissing();

@@ -23,7 +23,7 @@ export interface ApiEndpoint {
 	readonly cacheSec?: number;
 	readonly getQueryTypes?: Readonly<Record<string, 'boolean' | 'integer'>>;
 	/**
-	 * `access.authorize`を事実の取得後に必ず呼ぶ。成功しても呼ばれていなければ内部エラーにする。
+	 * `access.authorizeFacts`を事実の取得後に必ず呼ぶ。成功しても呼ばれていなければ内部エラーにする。
 	 * `undefined`・`null`は204、それ以外はJSONとして返す。
 	 */
 	handle(access: AccessRequest, input: unknown): Promise<unknown>;

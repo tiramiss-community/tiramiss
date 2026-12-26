@@ -2,12 +2,12 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import type { NoteVisibility } from './model.js';
+
 export interface NoteCreateActor {
 	userId: string;
 	canWriteNote: boolean;
 }
-
-export type NoteVisibility = 'public' | 'home' | 'followers' | 'specified';
 
 export type NoteReactionAcceptance = null | 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote';
 

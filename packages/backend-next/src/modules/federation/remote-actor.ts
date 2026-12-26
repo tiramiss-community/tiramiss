@@ -6,7 +6,7 @@ import { substring } from 'stringz';
 import { OutboundStatusError } from '../../application/outbound-http.js';
 import { punyHost } from './host.js';
 import type { UserHashtagSnapshot, StartUserHashtags } from './user-hashtags.js';
-import type { RemoteUserFacts, ResolvedUser } from './remote-user.js';
+import type { RemoteUserFacts, ResolvedUser } from './model.js';
 
 export type Visibility = 'public' | 'private';
 export interface Actor {

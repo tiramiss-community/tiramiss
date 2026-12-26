@@ -83,7 +83,7 @@ export function createAdminUsers(ports: AdminUsersPorts) {
 	async function authorize(access: AccessRequest, now: number) {
 		const actor = requireCredential(access.credential);
 		const facts = roleAccessFacts(actor.userId, await ports.readRoleFacts(actor.userId), now);
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 		return { actor, facts };
 	}
 

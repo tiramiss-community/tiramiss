@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { describe, expect, test } from 'vitest';
-import { receivesPostNotification } from '../../../src/modules/notification/reception.js';
+import { receivesPostNotification } from '../../../src/modules/notification/public.js';
 import { planNoteNotifications } from '../../../src/modules/note/notification-plan.js';
 
 describe('current notification reception', () => {

@@ -2,10 +2,9 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { ipRateActor } from './flash-http.js';
 import { createGallery, GalleryError } from '../modules/gallery/public.js';
 import { createGalleryStore } from '../platform/database/gallery.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { appendModerationLog } from '../platform/database/moderation-log.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';

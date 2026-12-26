@@ -77,7 +77,7 @@ export function createPollVote(ports: PollVotePorts) {
 		if (actor.movedToUri) {
 			throw new PollVoteError('YOUR_ACCOUNT_MOVED');
 		}
-		access.authorize(actor);
+		access.authorizeFacts(actor);
 
 		const { noteId, choice } = parse(input);
 		const now = currentTime();

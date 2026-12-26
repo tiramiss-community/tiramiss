@@ -30,7 +30,6 @@ import type { SystemWebhookEvent, SystemWebhookTarget } from '../../modules/syst
 import type { StoredSystemWebhookJob } from './system-webhook.js';
 import type { OwnedBusinessJobRuntime } from './runtime.js';
 
-export type BusinessQueueName = 'endedPollNotification' | 'deliver' | 'userWebhookDeliver' | 'systemWebhookDeliver' | 'system';
 export interface BusinessJobConfig {
 	redis: RedisConfig;
 	connectTimeoutMs: number;

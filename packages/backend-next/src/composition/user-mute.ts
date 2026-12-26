@@ -6,12 +6,11 @@ import { createUserMuting, UserMuteError } from '../modules/user-mute/public.js'
 import { createUserMuteStore } from '../platform/database/user-mute.js';
 import { createUserMuteCache } from '../platform/user-mute-cache.js';
 import { createIdCodec } from '../platform/id-codec.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { readRoleAuthorizationFacts } from '../platform/database/role-authorization-facts.js';
 import { evaluatePolicies, selectApplicableRoles } from '../modules/role/public.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
-import { ipRateActor } from './flash-http.js';
 import type { DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
 import type { Logger } from '../application/logger.js';

@@ -22,7 +22,7 @@ export function createAdminSendEmail(ports: Pick<AccountEmail, 'sendEmail'> & {
 }) {
 	return async (access: AccessRequest, input: unknown, now: number): Promise<void> => {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.readActor(actor.userId, now));
+		access.authorizeFacts(await ports.readActor(actor.userId, now));
 		const { to, subject, text } = readInput(input);
 		await ports.sendEmail(to, subject, text, text);
 	};

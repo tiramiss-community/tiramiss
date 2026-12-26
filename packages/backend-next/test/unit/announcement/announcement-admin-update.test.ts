@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test, vi } from 'vitest';
-import { createAnnouncementAdminUpdate } from '../../src/modules/announcement/admin-update.js';
-import { createAccessRequest } from '../../src/modules/access/public.js';
+import { createAnnouncementAdminUpdate } from '../../../src/modules/announcement/admin-update.js';
+import { createAccessRequest } from '../../../src/modules/access/public.js';
 
 const now = 1800000000000;
 const snapshot = { id: 'announcement', title: 'Title', text: 'Body', imageUrl: 'https://example.test/image', icon: 'info', display: 'normal', updatedAt: null as Date | null, userId: null as string | null, isActive: true, autoArchiveAt: new Date(now + 10000) as Date | null, forExistingUsers: true, needConfirmationToRead: true, silence: true };

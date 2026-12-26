@@ -26,7 +26,7 @@ export function createMutedChannelList(ports: {
 		if (facts.movedToUri) {
 			throw new ChannelMuteError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 		}
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 		validate(input);
 		const rows = await ports.list(actor.userId, now());
 		rows.sort((a, b) => a.id.localeCompare(b.id));

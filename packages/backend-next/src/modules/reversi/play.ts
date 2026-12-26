@@ -88,7 +88,7 @@ export function createReversiPlay(ports: ReversiPlayPorts) {
 		},
 		async surrender(access: AccessRequest, value: unknown, actor: (id: string) => Promise<AccessFacts>) {
 			const userId = requireCredential(access.credential).userId;
-			access.authorize(await actor(userId));
+			access.authorizeFacts(await actor(userId));
 			const { gameId } = surrenderInput(value);
 			const game = await ports.get(gameId);
 			if (!game) {

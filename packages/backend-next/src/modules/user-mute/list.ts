@@ -66,7 +66,7 @@ export function createUserMuteList(ports: MiUserMuteListPorts) {
 		packMany,
 		async list(kind: MuteKind, access: AccessRequest, raw: unknown, now: () => number) {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const { limit, ...cursors } = readInput(raw);
 			const rows = await ports.readPage(kind, actor.userId, planPagination(cursors, ports.idFromDate), limit);
 			return packMany(kind, rows, actor.userId, now());

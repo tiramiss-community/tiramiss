@@ -48,7 +48,7 @@ export function createChannelMuting(ports: ChannelMutePorts) {
 			if (facts.movedToUri) {
 				throw new ChannelMuteError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			const params = operation === 'create' ? createInput(raw) : deleteInput(raw);
 			if (!await ports.channelExists(params.channelId)) {
 				throw new ChannelMuteError('NO_SUCH_CHANNEL', operation === 'create' ? '7174361e-d58f-31d6-2e7c-6fb830786a3f' : 'e7998769-6e94-d9c2-6b8f-94a527314aba', 'No such Channel.');

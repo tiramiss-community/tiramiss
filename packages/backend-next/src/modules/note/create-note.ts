@@ -11,8 +11,9 @@ import { isVisibleForViewer } from './visibility.js';
 import type { ExtractedContents, MentionToken } from './extract-contents.js';
 import type {
 	MentionedRemoteUser, NewNote, NewPoll, NoteAttachableFile, NoteCreateActor, NoteCreateAuthor, NoteInput, NotePostSaveInput,
-	NoteVisibility, NoteWrites, RelatedChannel, RelatedNote,
+	NoteWrites, RelatedChannel, RelatedNote,
 } from './create-contract.js';
+import type { NoteVisibility } from './model.js';
 import type { Account, ResolvedUser, RemoteUserPorts } from '../federation/public.js';
 import type { TransactionRunner } from '../../application/transaction.js';
 

@@ -4,7 +4,8 @@
  */
 import { Ajv } from 'ajv';
 import { NoteCreateError } from './create-contract.js';
-import type { NoteInput, NoteReactionAcceptance, NoteVisibility } from './create-contract.js';
+import type { NoteInput, NoteReactionAcceptance } from './create-contract.js';
+import type { NoteVisibility } from './model.js';
 
 // INVALID_PARAM の info.param に schemaPath が出るため、本家 notes/create の paramDef を形ごと保つ。
 const paramDef = {

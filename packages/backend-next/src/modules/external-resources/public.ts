@@ -56,7 +56,7 @@ export function createExternalResources(ports: ExternalResourcePorts) {
 			const credential = requireCredential(access.credential);
 			const actor = await ports.readActor(credential.userId);
 			await ports.limit('fetch-external-resources', credential.userId, actor.rateLimitFactor);
-			access.authorize(actor.access);
+			access.authorizeFacts(actor.access);
 			const { url, hash } = readResourceInput(input);
 			const result = await ports.getJson(url) as { type: string; data: string };
 			if (!result.data || !result.type) {

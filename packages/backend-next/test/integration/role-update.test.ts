@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiMeta, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import type { DataSource, QueryRunner } from 'typeorm';
 import type { TransactionRunner } from '../../src/application/transaction.js';
-import type { RoleUpdateScope } from '../../src/modules/role/update-contract.js';
+import type { RoleUpdateScope } from '../../src/modules/role/public.js';
 import { createAttemptEvaluation, createUpdateRole } from '../../src/modules/role/public.js';
 import { AuthenticationFailed } from '../../src/modules/access/public.js';
 import { createRoleUpdateTransactions } from '../../src/platform/database/role-update.js';

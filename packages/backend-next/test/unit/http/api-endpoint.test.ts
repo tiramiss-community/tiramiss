@@ -27,7 +27,7 @@ function setup(options: {
 			errors: options.errors,
 			handle: options.handle ?? (async (access: AccessRequest, input: unknown) => {
 				inputs.push(input);
-				access.authorize(moderator);
+				access.authorizeFacts(moderator);
 				return { ok: true };
 			}),
 		}],
@@ -175,7 +175,7 @@ describe('endpoints without a credential requirement', () => {
 describe('handler results and errors', () => {
 	test('an undefined result is an empty 204', async () => {
 		const s = setup({ handle: async access => {
-			access.authorize(moderator);
+			access.authorizeFacts(moderator);
 		} });
 		const response = await s.post('{"i":"token"}');
 		expect(response.status).toBe(204);
@@ -257,7 +257,7 @@ test('only opted-in guest requests charge their quota after authentication and b
 		endpoints: [{ name: 'limited', access: { requireCredential: true }, limitGuest: async () => {
 			charged++;
 		}, handle: async access => {
-			access.authorize({ isSuspended: false, isModerator: false, isAdministrator: false });
+			access.authorizeFacts({ isSuspended: false, isModerator: false, isAdministrator: false });
 		} }, { name: 'unlimited', access: { requireCredential: true }, handle: async () => {} }],
 	});
 	for (const [path, token, status, count] of [['limited', 'invalid', 401, 0], ['limited', 'native', 204, 0], ['unlimited', null, 401, 0], ['limited', null, 401, 1]] as const) {

@@ -97,7 +97,7 @@ export function createDriveFolders(ports: DriveFolderPorts) {
 		if (limited && facts.rateLimitFactor > 0) {
 			await ports.limit(credential.userId, facts.rateLimitFactor);
 		}
-		return access.authorize(facts).userId;
+		return access.authorizeFacts(facts).userId;
 	}
 
 	return {
