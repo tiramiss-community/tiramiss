@@ -47,12 +47,14 @@ function collectImports(sources: Record<string, string>): Import[] {
 			const from = path.relative(sourceRoot, filename).split(path.sep).join('/');
 			const placeOf = (node: Rule.Node) => `${from}:${node.loc!.start.line}`;
 			return importVisitor(sourceCode, (node: Rule.Node, specifier: string) => {
-				const to = resolveImport(sourceRoot, filename, specifier).file;
-				if (to === undefined) {
+				const target = resolveImport(sourceRoot, filename, specifier).file;
+				// A file such as JSON imports nothing, so it cannot be part of a cycle.
+				if (target === undefined || !/\.[cm]?ts$/.test(target)) {
 					return;
 				}
-				if (!Object.hasOwn(sources, to)) {
-					throw new Error(`cycles: ${placeOf(node)} が import する \`${to}\` が無いため、検査できません。`);
+				const to = [target, target.replace(/\.ts$/, '.d.ts')].find(file => Object.hasOwn(sources, file));
+				if (to === undefined) {
+					throw new Error(`cycles: ${placeOf(node)} が import する \`${target}\` が無いため、検査できません。`);
 				}
 				imports.push({ from, to, place: placeOf(node) });
 			}, (node: Rule.Node) => {

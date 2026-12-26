@@ -66,6 +66,16 @@ describe('the edges of a cycle', () => {
 		})).toEqual(['modules: drive > role', 'modules: role > drive']);
 	});
 
+	test('an import of a declaration file is followed', () => {
+		const code = 'import type { B } from \'./b.js\';';
+		expect(edgesOf({ 'http/a.ts': code, 'http/b.d.ts': 'export type B = string;' })).toEqual([]);
+		expect(edgesOf({ 'http/a.ts': code, 'http/b.d.ts': 'import type { A } from \'./a.js\';' })).toEqual(['files: http/a.ts > http/b.d.ts', 'files: http/b.d.ts > http/a.ts']);
+	});
+
+	test('an import of a file that is not TypeScript makes no edge', () => {
+		expect(edgesOf({ 'http/a.ts': 'import data from \'./data.json\' with { type: \'json\' };' })).toEqual([]);
+	});
+
 	test('a one-way chain has none', () => {
 		expect(edgesOf({ 'modules/role/a.ts': 'import \'../drive/public.js\';', 'modules/drive/public.ts': 'export { c } from \'./c.js\';', 'modules/drive/c.ts': '' })).toEqual([]);
 	});
