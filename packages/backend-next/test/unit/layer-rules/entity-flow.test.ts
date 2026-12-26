@@ -53,6 +53,8 @@ const counted: Record<string, [string, number]> = {
 	'a port filled by a generic function': ['function cache<T>(read: () => Promise<T>) { return { get: () => read() }; } createUseCase({ find: cache(row0).get });', 1],
 	'ports of a transaction': ['createWriter({ transaction: work => work({ insert: async () => row }) });', 1],
 	'ports of a store given to one of several shapes': ['const store = { find: () => row0() }; useStore(store);', 1],
+	'ports of a store that itself has one of several shapes': ['type Store = { find(): Promise<MiUser | null> } | { disabled: true }; export function wire(store: Store) { useStore(store); }', 1],
+	'ports of the shape the store matches': ['const store = { enabled: true as const, find: () => row0() }; configure(store);', 1],
 	'a port written in place for one of several shapes': ['useStore({ find: () => row0() });', 1],
 	'nested ports': ['const users = { find: () => row0() }; createNested({ users });', 1],
 	'an argument that holds a row and a port that returns one': ['createWithSettings({ settings: row, find: () => row0() });', 2],
@@ -71,6 +73,8 @@ const uncounted: Record<string, string> = {
 	'a value narrowed to something other than a row': 'const read = (): MiUser | \'missing\' => maybe ?? \'missing\'; createLookup({ find: () => { const found = read(); if (found === \'missing\') { return found; } return { id: found.id, username: found.username }; } }); const other: MiUser | \'missing\' = read(); if (other === \'missing\') { log(other); }',
 	'a variable that shows the row it started with and is replaced by a view': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); let shown: MiUser | View = row; shown = toView(row); show(shown);',
 	'a method named map that is not of a collection': 'const adapter = { map(read: () => MiUser): View { const user = read(); return { id: user.id, username: user.username }; } }; show(adapter.map(() => row));',
+	'a port of a shape the store does not match': 'const store = { enabled: false as const, find: () => row0() }; configure(store);',
+	'ports of several shapes that return views': 'type Store = { find(): Promise<View | null> } | { disabled: true }; export function wire(store: Store) { useStore(store); } const copied = { enabled: true as const, find: async () => { const user = await row0(); return user && { id: user.id, username: user.username }; } }; configure(copied);',
 	'ports that copy the columns and a shape without ports': 'const store = { find: async () => { const user = await row0(); return user && { id: user.id, username: user.username }; } }; useStore(store); useStore({ disabled: true });',
 	'rows assigned as rows': 'let found: MiUser | null = null; found = row; const byId: Record<string, MiUser> = {}; byId[found.id] = row;',
 	'a function of the module called back with copied columns': 'const views: View[] = rowList.map(({ id, username }) => ({ id, username })); views.forEach(show);',
@@ -102,13 +106,14 @@ export declare function createUseCase(ports: Ports): void;
 export declare function createLists(ports: { list(): Promise<View[]> }): void;
 export declare function createLookup(ports: { find(): View | 'missing' }): void;
 export declare function useStore(ports: Ports | { disabled: true }): void;
+export declare function configure(options: { enabled: true; find(): Promise<View | null> } | { enabled: false }): void;
 export declare function createNested(ports: { users: Ports }): void;
 export declare function createWithSettings(ports: Ports & { settings: View }): void;
 export declare function createWriter(ports: { transaction(work: (ports: { insert(): Promise<View> }) => Promise<View>): Promise<View> }): void;
 `;
 const header = `
 import { MiUser } from 'backend-upstream/entities';
-import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createLookup, useStore, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
+import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createLookup, useStore, configure, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
 import type { Repository } from 'typeorm';
 import type { Ports, View } from '../../modules/note/layer-rules-example.js';
 declare const row: MiUser;

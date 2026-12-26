@@ -263,15 +263,20 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	/** Inspects the members that `modules` declared. The other members of a shared object do not reach it through a type. */
 	function inspectMembers(type: ts.Type, expected: ts.Type, place: ts.Node, ancestors: ts.Type[] = []) {
 		const target = checker.getNonNullableType(expected);
-		if (target.isUnion()) {
-			target.types.forEach(part => inspectMembers(type, part, place, ancestors));
+		const source = checker.getNonNullableType(type);
+		if (source.isUnion() || target.isUnion()) {
+			// A port of a shape the value does not have is never called.
+			for (const given of source.isUnion() ? source.types : [source]) {
+				(target.isUnion() ? target.types : [target]).filter(part => checker.isTypeAssignableTo(given, part))
+					.forEach(part => inspectMembers(given, part, place, ancestors));
+			}
 			return;
 		}
 		if (ancestors.includes(target) || !(target.flags & (ts.TypeFlags.Object | ts.TypeFlags.Intersection))) {
 			return;
 		}
 		for (const member of checker.getPropertiesOfType(target)) {
-			const property = checker.getPropertyOfType(checker.getNonNullableType(type), member.name);
+			const property = checker.getPropertyOfType(source, member.name);
 			if (property === undefined || !member.declarations?.some(declaration => fileOf(declaration).startsWith(sourceRoot + path.sep))) {
 				continue;
 			}
