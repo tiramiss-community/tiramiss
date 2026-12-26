@@ -28,19 +28,24 @@ export const explain = (numbers) => {
 	return `（規約 ${numbers.join('、')}。${quote(files)}）`;
 };
 
+const isFunction = (node) => ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression'].includes(node?.type);
+
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
 /** 値を変えない、型アサーションと `?.` の包みを取り除く。 */
 const unwrap = (node) => node?.type === 'ChainExpression' || typeAssertions.includes(node?.type) ? unwrap(node.expression) : node;
 
-/** 値の識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
-function definitionOf(node, sourceCode) {
+/** 値の識別子が指す変数を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
+function variableOf(node, sourceCode) {
 	let scope = sourceCode.getScope(node);
 	while (scope !== null && !scope.set.get(node.name)?.isValueVariable) {
 		scope = scope.upper;
 	}
-	return scope?.set.get(node.name).defs.find((definition) => definition.isVariableDefinition);
+	return scope?.set.get(node.name);
 }
+
+/** 値の識別子を宣言した箇所を返す。 */
+const definitionOf = (node, sourceCode) => variableOf(node, sourceCode)?.defs.find((definition) => definition.isVariableDefinition);
 
 /** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
 function staticString(expression, sourceCode, visited = new Set()) {
@@ -600,7 +605,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				return true;
 			}
 			const elements = checker.getIndexInfosOfType(type);
-			return elements.length > 0 && (checker.isArrayType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type, visited));
+			return elements.length > 0 && (checker.isArrayType(type) || checker.isTupleType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type, visited));
 		};
 		/** 変数・引数の型の注釈か、関数の戻り値の型が、行の列を書いているか。 */
 		const showsColumns = (annotation) => {
@@ -609,14 +614,62 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 		const isNumber = (type) => checker.typeToString(checker.getBaseTypeOfLiteralType(type)) === 'number';
 
+		/** 今たどっている変数と関数。互いに代入し合う変数や、呼び合う関数で止まる。 */
+		const visiting = new Set();
+		const visitOnce = (target, find) => {
+			if (visiting.has(target)) {
+				return false;
+			}
+			visiting.add(target);
+			const found = find();
+			visiting.delete(target);
+			return found;
+		};
+
+		/** 関数を使う箇所。同じファイルの中で、名前で呼ぶ箇所も含む。 */
+		const usesOf = (node) => {
+			const name = node.id ?? (node.parent.type === 'VariableDeclarator' ? node.parent.id : undefined);
+			const variable = name && context.sourceCode.getDeclaredVariables(node.id ? node : node.parent).find((declared) => declared.name === name.name);
+			return [node, ...variable?.references.map((reference) => reference.identifier) ?? []];
+		};
+		/** 識別子が指す、同じファイルの関数。 */
+		const functionNamed = (node) => {
+			const definition = node.type === 'Identifier' ? definitionOf(node, context.sourceCode)?.node : undefined;
+			return [definition, definition?.init].find((value) => isFunction(value));
+		};
+		const returnedBy = (node) => {
+			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
+				return [node.body];
+			}
+			const visit = (child) => child.type === 'ReturnStatement' ? [child.argument]
+				: isFunction(child) ? [] : context.sourceCode.visitorKeys[child.type].flatMap((key) => [child[key]].flat().filter(Boolean).flatMap(visit));
+			return visit(node.body);
+		};
+
+		/** 配列のメソッドが、`raw.map((row) => …)` の `row` のように、コールバックの引数へ行を渡すか。 */
+		const givesRow = (callback, index) => {
+			const call = callback.parent;
+			const callee = call.type === 'CallExpression' && call.arguments[0] === callback ? unwrap(call.callee) : undefined;
+			if (callee?.type !== 'MemberExpression') {
+				return false;
+			}
+			const name = staticName(callee, context.sourceCode);
+			// 初期値の無い `reduce` は、最初の行から始まる。
+			const startsWithRow = ['reduce', 'reduceRight'].includes(name) && index === 0 && call.arguments.length === 1;
+			return (startsWithRow || rowParameters[name]?.includes(index) === true) && isRow(callee.object);
+		};
+
 		/** 変数か引数の名前が、行か、行の配列を指すか。 */
 		const bindsRow = (node) => {
 			const { parent } = node;
 			switch (parent.type) {
 				case 'VariableDeclarator':
 					return parent.parent.parent.type === 'ForOfStatement' ? isRow(parent.parent.parent.right) : isRow(parent.init);
+				case 'AssignmentExpression':
+				case 'ForOfStatement':
+					return parent.left === node && isRow(parent.right);
 				case 'ArrayPattern': {
-					const loop = parent.parent.parent.parent;
+					const loop = parent.parent.parent?.parent;
 					const callee = loop?.type === 'ForOfStatement' && loop.right.type === 'CallExpression' ? unwrap(loop.right.callee) : undefined;
 					// `for (const [index, row] of raw.entries())` の `row`。
 					return bindsRow(parent) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries'
@@ -629,11 +682,10 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'Property':
 					return isRaw(typeOf(parent.parent), staticName(parent, context.sourceCode));
 				case 'ArrowFunctionExpression':
+				case 'FunctionDeclaration':
 				case 'FunctionExpression': {
-					// `raw.map((row) => …)` の `row`。
-					const call = parent.parent;
-					const callee = call.type === 'CallExpression' && call.arguments[0] === parent ? unwrap(call.callee) : undefined;
-					return callee?.type === 'MemberExpression' && rowParameters[staticName(callee, context.sourceCode)]?.some((index) => parent.params[index] === node) && isRow(callee.object);
+					const index = parent.params.indexOf(node);
+					return usesOf(parent).some((use) => givesRow(use, index) || (use.parent.type === 'CallExpression' && use.parent.callee === use && isRow(use.parent.arguments[index])));
 				}
 				default:
 					return false;
@@ -647,6 +699,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'TSNonNullExpression':
 				case 'TSSatisfiesExpression':
 					return isRow(node.expression);
+				case 'AwaitExpression':
+					return isRow(node.argument);
 				case 'LogicalExpression':
 					return (node.operator !== '&&' && isRow(node.left)) || isRow(node.right);
 				case 'ConditionalExpression':
@@ -660,11 +714,20 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				}
 				case 'CallExpression': {
 					const callee = unwrap(node.callee);
-					return callee.type === 'MemberExpression' && rowMethods.includes(staticName(callee, context.sourceCode)) && isRow(callee.object);
+					if (callee.type === 'MemberExpression') {
+						return rowMethods.includes(staticName(callee, context.sourceCode)) && isRow(callee.object);
+					}
+					const called = functionNamed(callee);
+					return called !== undefined && !showsColumns(called.returnType) && visitOnce(called, () => returnedBy(called).some(isRow));
 				}
 				case 'Identifier': {
+					const variable = variableOf(node, context.sourceCode);
 					const definition = definitionOf(node, context.sourceCode);
-					return ['Variable', 'Parameter'].includes(definition?.type) && !showsColumns(outermostPattern(definition.name).typeAnnotation) && bindsRow(definition.name);
+					if (!['Variable', 'Parameter'].includes(definition?.type) || showsColumns(outermostPattern(definition.name).typeAnnotation)) {
+						return false;
+					}
+					const assigned = variable.references.filter((reference) => reference.isWrite()).map((reference) => reference.identifier);
+					return visitOnce(variable, () => [...new Set([definition.name, ...assigned])].some(bindsRow));
 				}
 				default:
 					return false;
@@ -677,16 +740,25 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				violations.add(node);
 			}
 		};
-		const functionOf = (node) => /Function/.test(node.type) ? node : functionOf(node.parent);
+		const functionOf = (node) => isFunction(node) ? node : functionOf(node.parent);
 		// 戻り値の型を書いていない関数は、`platform/database` の中で行を渡しているだけのことがある。
 		const visitReturned = (node, { returnType }) => add(node, showsColumns(returnType) && isRow(node));
 		const visitFunction = (node) => {
-			node.params.forEach((parameter) => add(parameter, showsColumns(parameter.typeAnnotation) && bindsRow(parameter)));
+			// 名前で呼ぶ関数は、呼ぶ側の引数で見る。
+			node.params.forEach((parameter, index) => add(parameter, showsColumns(parameter.typeAnnotation) && givesRow(node, index)));
 			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
 				visitReturned(node.body, node);
 			}
 		};
+		/** `const { raw }: { raw: Row[] } = result` のように、結果の `raw` に列を書いた型を付けたか。 */
+		const retypesRaw = ({ id, init }) => {
+			const raw = id.typeAnnotation && init && isRaw(typeOf(init), 'raw') ? checker.getPropertyOfType(typeOf(id.typeAnnotation.typeAnnotation), 'raw') : undefined;
+			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
+		};
 		const visitArguments = (node) => {
+			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign') {
+				node.arguments.slice(1).forEach((argument) => add(argument, isRow(argument)));
+			}
 			const rows = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument));
 			if (rows.length === 0) {
 				return;
@@ -702,7 +774,9 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			TSAsExpression: (node) => add(node, isRow(node.expression)),
 			TSTypeAssertion: (node) => add(node, isRow(node.expression)),
 			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
-			VariableDeclarator: (node) => add(node, showsColumns(node.id.typeAnnotation) && isRow(node.init)),
+			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(node)),
+			// 残りの項目は、展開と同じく、読んだ列をすべて含む。
+			RestElement: (node) => add(node, node.parent.type === 'ObjectPattern' && bindsRow(node.parent)),
 			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
 			ReturnStatement: (node) => visitReturned(node.argument, functionOf(node)),
 			ArrowFunctionExpression: visitFunction,
