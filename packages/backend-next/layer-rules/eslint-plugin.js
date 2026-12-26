@@ -627,17 +627,23 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			calls = before;
 			return found;
 		};
-		/** 今たどっている変数。互いに代入し合う変数で止まる。 */
-		const visiting = new Set();
+		/** 今の問い合わせで、もう見た変数。どこか1つから行が来れば行なので、2度見る必要は無く、互いに代入し合う変数でも止まる。 */
+		const visited = new Set();
+		let isVisiting = false;
 		const visitOnce = (variable, find) => {
 			const [{ name }] = variable.defs;
 			const key = [name, ...calls.map(({ call }) => call)].map(({ range }) => range.join('-')).join(' ');
-			if (visiting.has(key)) {
+			if (visited.has(key)) {
 				return false;
 			}
-			visiting.add(key);
+			visited.add(key);
+			if (isVisiting) {
+				return find();
+			}
+			isVisiting = true;
 			const found = find();
-			visiting.delete(key);
+			isVisiting = false;
+			visited.clear();
 			return found;
 		};
 
