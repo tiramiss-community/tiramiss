@@ -10,6 +10,7 @@
 ## 仕組み
 
 - **9.1 機械が検査する決まりは、1つの設定ファイルに書く。ESLint の規則と、テストの両方が、このファイルを読む。**
+  - 置き場は `packages/backend-next/layer-rules/`。設定ファイルは `rules.json`、自作の ESLint の規則は `eslint-plugin.js`。検査のテストは、`packages/backend-next` の `test/unit/layer-rules/` に置く。
   - 人が読む決まりの一覧も、このファイルを正とする。`packages/backend-next/AGENTS.md` の「編集範囲と依存規則」から、ここを指す。
   - 規約の本文は、検査の条件を言い直さない。本文に書くのは、守り方と理由。
 - **9.2 1つのファイルを見れば分かる決まりは ESLint の規則で、全体を見ないと分からない決まりは `test/unit` のテストで検査する。**
@@ -36,21 +37,21 @@
 | `bannedPackages` | 層ごとの、import しないパッケージ | ESLint | 3.8、3.21、4.14、5.24 |
 | `entity` | Entity と `typeorm` を import できる場所 | ESLint | 3.17、3.20、6.1 |
 | `publicEntry` | モジュールの外からは `public.ts` だけ。中のファイルは自分の `public.ts` を import しない。入口は1つで、名前を並べるだけ | ESLint | 5.19、5.20 |
-| 名指しの向き | `federation` → `note` の操作、`access` → `role`、`drive` → `note` の import | ESLint | 5.22 |
-| 葉のモジュール | 葉が、自分の外を何も import していないこと | ESLint | 5.23 |
-| 時刻と乱数 | `modules` の `Date.now()`、引数なしの `new Date()`、`Math.random()` | ESLint | 5.12 |
+| `moduleDirections`（名指しの向き） | `federation` → `note` の操作、`access` → `role`、`drive` → `note` の import | ESLint | 5.22 |
+| `leafModules`（葉のモジュール） | 葉が、自分の外を何も import していないこと | ESLint | 5.23 |
+| `clockAndRandom`（時刻と乱数） | `modules` の `Date.now()`、引数なしの `new Date()`、`Math.random()` | ESLint | 5.12 |
 | `codeShape.errorIds` | `modules` と `composition` の、エラーの ID の直書き | ESLint | 4.5、5.13 |
 | `codeShape.router` | `createApiEndpoints` を呼ぶ場所 | ESLint | 3.5、3.7、4.2 |
 | `codeShape.rateLimit` | `'RATE_LIMIT_EXCEEDED'` を書く場所。`modules`・`composition`・`platform` も調べる | ESLint | 4.6 |
 | `codeShape.env` | `process.env` を読む場所（分割代入と、`node:process` からの `env` の import を含む）。`src` の全体を調べる | ESLint | 7.6 |
-| 接続の項目 | `composition` の、`typeorm` か `ioredis` が宣言した項目の参照。`DataSource` の `manager` と、9.2 で数えないとしたものを除く | ESLint | 3.19、3.21 |
-| 行のキャスト | `platform/database` の、`RETURNING *` の行を型のキャストや展開で返す書き方 | ESLint | 6.2 |
-| ファイルの名前 | `composition` のファイルと `http/*-api.ts` が、モジュール名で始まること。9.7 の一覧のファイルを除く | ESLint | 3.1、4.1 |
-| 認可の待ち忘れ | `modules` の、`access.authorize` が返した Promise を待たない呼び出し（文として置いただけのもの、`void` を付けたものを含む） | テスト | 5.6 |
+| `connectionMembers`（接続の項目） | `composition` の、`typeorm` か `ioredis` が宣言した項目の参照。`DataSource` の `manager` と、9.2 で数えないとしたものを除く | ESLint | 3.19、3.21 |
+| `returningRows`（行のキャスト） | `platform/database` の、`RETURNING *` の行を型のキャストや展開で返す書き方 | ESLint | 6.2 |
+| `fileNames`（ファイルの名前） | `composition` のファイルと `http/*-api.ts` が、モジュール名で始まること。9.7 の一覧のファイルを除く | ESLint | 3.1、4.1 |
+| `awaitAuthorize`（認可の待ち忘れ） | `modules` の、`access.authorize` が返した Promise を待たない呼び出し（文として置いただけのもの、`void` を付けたものを含む） | テスト | 5.6 |
 | `cycles` | `src` の全体の、import の循環。モジュール単位とファイル単位。型だけの import も数える | テスト | 3.11、5.21 |
-| Entity の値の流れ | Entity の値が、`modules` の関数・ポートへ渡る箇所 | テスト | 5.4、6.2 |
-| テストの import | `test` から、モジュールの内部への import | ESLint | 8.2 |
-| `vi.mock` のパス | `test` の、`src` のパスを文字列で書いた `vi.mock` | ESLint | 8.7 |
+| `entityFlow`（Entity の値の流れ） | Entity の値が、`modules` の関数・ポートへ渡る箇所 | テスト | 5.4、6.2 |
+| `testImports`（テストの import） | `test` から、モジュールの内部への import | ESLint | 8.2 |
+| `mockPaths`（`vi.mock` のパス） | `test` の、`src` のパスを文字列で書いた `vi.mock` | ESLint | 8.7 |
 | 動かさないファイルと、文書と `test` に書かれたパス | 動かさない3ファイルが今のパスにあること。現行の説明に書かれた `src`・`test` のパスが実在すること。`test` の `.ts` と `.mjs` に書かれた、backend-next の `built` のパスに、対応する `src` のファイルが実在すること | テスト | 10.1、10.3、10.5 |
 | 差し替えの反映 | 差し替えの引数のすべてのキーが、組み立ての結果に反映されること | テスト | 3.15 |
 | 設定ファイルの番号 | 設定ファイルに書いた決まりの番号が、この規約に実在すること | テスト | 9.4 |

@@ -26,10 +26,10 @@
   - `layers.allow`: この層から import してよい層。`composition` の中どうしの import に、向きの制限は無い。守り方は 3.28。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。守り方は 3.17、3.20。
-  - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる（→ 第6章）。
+  - `entityFlow`（Entity の値の流れ）: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる（→ 第6章）。
   - `bannedPackages`: import しないパッケージ（`inversify`、`ioredis`）。守り方は 3.8、3.21。
-  - 接続の項目: `typeorm` か `ioredis` が宣言した項目（メソッドとプロパティ）を参照している箇所。`DataSource` の `manager` だけを認める。接続の項目に数えないものは 9.2。守り方は 3.19、3.21。
-  - ファイルの名前: モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。検査から外すファイルは 9.7。守り方は 3.1。
+  - `connectionMembers`（接続の項目）: `typeorm` か `ioredis` が宣言した項目（メソッドとプロパティ）を参照している箇所。`DataSource` の `manager` だけを認める。接続の項目に数えないものは 9.2。守り方は 3.19、3.21。
+  - `fileNames`（ファイルの名前）: モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。検査から外すファイルは 9.7。守り方は 3.1。
   - `cycles`: import の循環。型だけの import も数える。守り方は 3.11。
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 3.5、3.7。
   - `codeShape.errorIds`: エラーの ID の直書き（→ 第4章）。

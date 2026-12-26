@@ -20,10 +20,10 @@
   - `layers.allow`: この層から import してよい層は、`modules`・`application`・`config`。`composition`・`http`・`processes` は import しない。型だけの import も同じ扱い。守り方は 6.16。
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。守り方は 6.1。
-  - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる。守り方は 6.2。
+  - `entityFlow`（Entity の値の流れ）: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる。守り方は 6.2。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（4.6）。この層にも適用する。
   - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
-  - 行のキャスト: `platform/database` で、`RETURNING *` の行を、型のキャストや展開で返す書き方。守り方は 6.2。
+  - `returningRows`（行のキャスト）: `platform/database` で、`RETURNING *` の行を、型のキャストや展開で返す書き方。守り方は 6.2。
   - `cycles`: import の循環。型だけの import も数える。
 
 ## `platform/database`

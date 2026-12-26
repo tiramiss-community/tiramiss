@@ -177,7 +177,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 - 14の課題が、共通の完了条件と、課題ごとの完了条件を満たしている。見送る課題は、理由を残している。
 - 章の作業表の行が、すべて消えている。[検査に足す決まりと、消す例外](checks.md) のすべての行に、済みの印が付いている。見送る作業は、理由を書く。
 - [後で判断すること](deferred.md) の項目が、すべて消えている。リファクタの後へ持ち越す項目は、引き継ぐ先を決めてから消す。
-- 章に出てくる仕組みの実名（未決の E-3・F-2・H-2）が、章に書き足されている。
+- 章に出てくる仕組みの実名（未決の E-3・F-2）が、章に書き足されている。
 - ここまで済んだら、規約の README の冒頭の注と、`worktable/` を消し、新しい機能の実装を再開する。親の Issue（#766）は、頼まれたときに閉じる。
 
 ## 調査の基準
@@ -214,18 +214,18 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
-| F01 | 契約テストが読む証拠を、基準の commit の内容に切り替える（#785）。範囲は、`packages/backend-next`、`pnpm-lock.yaml`、`docs/backend-next`、`docs/superpowers/specs`（10.7） | `scripts` に、基準の commit から読む関数と、基準の commit を書いたファイルを足す。`scripts/parallel-inputs.mjs` と、証拠を直接読む契約テスト2本の読み取りを替える。契約テストを1本足す。運用の文書3つを直す | — | なし |
-| F02 | `Logger` と `AccessLogMetadata` の型を `application` へ移す | `platform/logger.ts`、`platform/log-format.ts`、ほか56 | F01 | なし |
-| F03 | `DiagnosticError` を `application` へ移す | `platform/diagnostic-error.ts`、ほか31 | F02 | なし |
-| F04 | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
-| F05 | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
-| F06 | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
+| F01（#876） | 契約テストが読む証拠を、基準の commit の内容に切り替える（#785）。範囲は、`packages/backend-next`、`pnpm-lock.yaml`、`docs/backend-next`、`docs/superpowers/specs`（10.7） | `scripts` に、基準の commit から読む関数と、基準の commit を書いたファイルを足す。`scripts/parallel-inputs.mjs` と、証拠を直接読む契約テスト2本の読み取りを替える。契約テストを1本足す。運用の文書3つを直す | — | なし |
+| F02（#877） | `Logger` と `AccessLogMetadata` の型を `application` へ移す | `platform/logger.ts`、`platform/log-format.ts`、ほか56 | F01 | なし |
+| F03（#878） | `DiagnosticError` を `application` へ移す | `platform/diagnostic-error.ts`、ほか31 | F02 | なし |
+| F04（#879） | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
+| F05（#880） | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
+| F06（#882） | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
 | F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
 | F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
-| F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる。検査の実名を規約に書き足す | 検査の設定ファイル、例外の一覧、unit テスト、規約の第9章 | F07 | なし |
+| F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 
 - F04〜F06 は、最初の検査で例外に載せないと決めた違反（[検査に足す決まりと、消す例外](checks.md)）を、検査の前に消す。
-- 検査の設定ファイルと例外の一覧の名前は、F07 が決める（未決の H-2）。
+- 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `test/unit/layer-rules/` に置く。どれも F07 が作る。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。
 - F07〜F09 で、章の作業表の「検査の時期」に「#785 の直後」と書いた検査が、すべて入る。F10 より後の PR は、F07〜F09 がすべて済んでから始める（表の「先に要る PR」に F09 と書いた行は、F07〜F09 のすべてを指す）。
 
 **テスト（#779 の先行分）**
