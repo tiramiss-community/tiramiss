@@ -53,7 +53,7 @@ export function createJobProcessor<Payload, Input, Result>(options: JobProcessor
 export function parsePeriodicJob(data: unknown): void {
 	if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
 		const keys = Object.keys(data);
-		if (keys.length === 0 || (keys.length === 1 && 'schemaVersion' in data && data.schemaVersion === 1)) {
+		if (keys.length === 0 || (keys.length === 1 && keys[0] === 'schemaVersion' && (data as Record<string, unknown>).schemaVersion === 1)) {
 			return;
 		}
 	}
