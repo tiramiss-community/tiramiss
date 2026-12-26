@@ -23,6 +23,15 @@ export const sourceRoot = path.resolve(import.meta.dirname, '../src');
 const quote = (names) => names.map((name) => `\`${name}\``).join('、');
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
+/** 識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。 */
+function definitionOf(node, sourceCode) {
+	let scope = sourceCode.getScope(node);
+	while (scope !== null && !scope.set.has(node.name)) {
+		scope = scope.upper;
+	}
+	return scope?.set.get(node.name).defs[0];
+}
+
 /** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
 function staticString(node, sourceCode, visited = new Set()) {
 	if (node?.type === 'Literal') {
@@ -35,11 +44,7 @@ function staticString(node, sourceCode, visited = new Set()) {
 		return staticString(node.expression, sourceCode, visited);
 	}
 	if (node?.type === 'Identifier') {
-		let scope = sourceCode.getScope(node);
-		while (scope !== null && !scope.set.has(node.name)) {
-			scope = scope.upper;
-		}
-		const definition = scope?.set.get(node.name).defs[0];
+		const definition = definitionOf(node, sourceCode);
 		if (definition?.type === 'Variable' && definition.parent.kind === 'const' && definition.node.id.type === 'Identifier' && !visited.has(definition.node)) {
 			return staticString(definition.node.init, sourceCode, visited.add(definition.node));
 		}
@@ -82,12 +87,14 @@ function resolveImport(root, from, specifier) {
 	return { file: relative.split(path.sep).join('/').replace(/\.([cm]?)js$/, '.$1ts') };
 }
 
-/** import の書き方を問わず、参照先の文字列を集める。 */
-function importVisitor(sourceCode, visit) {
+/** import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。 */
+function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 	const visitLiteral = (node, source) => {
 		const specifier = staticString(source, sourceCode);
 		if (specifier !== undefined) {
 			visit(node, specifier);
+		} else if (source) {
+			visitUnknown(node);
 		}
 	};
 	return {
@@ -184,22 +191,27 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		},
 	});
 
-	const layersAllow = defineRule(({ context, file, layer, report }) => importVisitor(context.sourceCode, (node, specifier) => {
-		const target = resolveImport(sourceRoot, context.filename, specifier).file;
-		const targetLayer = target?.split('/')[0];
-		if (target === undefined || targetLayer === layer) {
-			return;
-		}
-
+	const layersAllow = defineRule(({ context, file, layer, report }) => {
 		const allow = rules.layers.allow[layer];
-		if (allow === undefined) {
-			const numbers = [...new Set(Object.values(rules.layers.allow).flatMap((entry) => entry.rules))];
-			report(node, ['layers', 'allow', file, target], `\`${layer}\` は層の表に無いので、\`${targetLayer}\` を import できません`, numbers);
-		} else if (!allow.layers.includes(targetLayer)) {
-			const allowed = allow.layers.length === 0 ? 'どの層も import できません' : `import してよい層は ${quote(allow.layers)} だけです`;
-			report(node, ['layers', 'allow', file, target], `\`${layer}\` は \`${targetLayer}\` を import できません。${allowed}`, allow.rules);
-		}
-	}));
+		const numbers = allow?.rules ?? [...new Set(Object.values(rules.layers.allow).flatMap((entry) => entry.rules))];
+		return importVisitor(context.sourceCode, (node, specifier) => {
+			const target = resolveImport(sourceRoot, context.filename, specifier).file;
+			const targetLayer = target?.split('/')[0];
+			if (target === undefined || targetLayer === layer) {
+				return;
+			}
+
+			if (allow === undefined) {
+				report(node, ['layers', 'allow', file, target], `\`${layer}\` は層の表に無いので、\`${targetLayer}\` を import できません`, numbers);
+			} else if (!allow.layers.includes(targetLayer)) {
+				const allowed = allow.layers.length === 0 ? 'どの層も import できません' : `import してよい層は ${quote(allow.layers)} だけです`;
+				report(node, ['layers', 'allow', file, target], `\`${layer}\` は \`${targetLayer}\` を import できません。${allowed}`, numbers);
+			}
+		}, (node) => {
+			// ほかの検査も同じ指定を調べられないが、1か所に同じエラーを重ねないため、ここだけで知らせる。
+			context.report({ node, message: `読み込み先を調べられません。文字列で書いてください${explain(numbers)}` });
+		});
+	});
 
 	const publicEntry = defineRule(({ context, file, report }) => {
 		const { entryRules, importRules } = rules.publicEntry;
@@ -300,7 +312,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				return [type];
 			}
 			if (names.length === 0) {
-				return null;
+				const indexed = checker.getIndexInfosOfType(type).map((info) => info.type);
+				return indexed.length === 0 ? null : indexed;
 			}
 			return combine(names, (name) => {
 				const property = propertyOf(type, name);
@@ -373,6 +386,9 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					const types = elementTypes([typeOf(parent.right)]);
 					return types && (parent.await ? types.map((type) => checker.getAwaitedType(type) ?? type) : types);
 				}
+				case 'ForInStatement':
+					// 渡るのは、項目の名前の文字列だけ。
+					return [];
 				case 'ArrayPattern':
 					return elementTypes(patternTypes(parent), parent.elements.indexOf(node));
 				case 'Property':
@@ -428,12 +444,12 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const globalName = (expression) => {
 			const node = unwrap(expression);
 			if (node.type === 'Identifier') {
-				return context.sourceCode.isGlobalReference(node) ? node.name : undefined;
+				return definitionOf(node, context.sourceCode) === undefined ? node.name : undefined;
 			}
 			if (node.type === 'MemberExpression') {
 				const object = globalName(node.object);
 				const name = staticName(node, context.sourceCode);
-				return object === undefined || name === undefined ? undefined : object === 'globalThis' ? name : `${object}.${name}`;
+				return object === undefined || name === undefined ? undefined : ['globalThis', 'global'].includes(object) ? name : `${object}.${name}`;
 			}
 			return undefined;
 		};

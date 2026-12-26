@@ -36,6 +36,24 @@ describe('every way of writing an import', () => {
 	});
 });
 
+describe('an import whose target cannot be determined', () => {
+	test.each([
+		'import(flag ? \'ioredis\' : \'typeorm\');',
+		'const name = flag ? \'ioredis\' : \'typeorm\';\nimport(name);',
+		'const name = flag ? \'ioredis\' : \'typeorm\';\nrequire(name);',
+		'import(`./${name}.js`);',
+	])('%s fails in one check only', code => {
+		expect(lint('layers.allow', 'modules/role/a.ts', code, { exceptions: { layers: { allow: { 'modules/role/a.ts': ['ioredis', 'typeorm'] } } } }).messages).toEqual([
+			'読み込み先を調べられません。文字列で書いてください（規約 5.18。`docs/backend-next/layer-rules/05-modules.md`）',
+		]);
+		expect(lint(['publicEntry', 'entity', 'bannedPackages'], 'modules/role/a.ts', code).messages).toEqual([]);
+	});
+
+	test.each(['flag ? import(\'./b.js\') : import(\'./c.js\');', 'require();', 'require.resolve(name);', 'ports.require(id);'])('%s passes', code => {
+		expect(lint('layers.allow', 'modules/role/a.ts', code).messages).toEqual([]);
+	});
+});
+
 describe('layers.allow', () => {
 	const layers = ['entrypoints', 'processes', 'composition', 'http', 'platform', 'modules', 'config', 'application'];
 
@@ -184,12 +202,12 @@ describe('bannedPackages', () => {
 });
 
 describe('clockAndRandom', () => {
-	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'Date[\'now\' as const]()', 'Math[\'random\' as const]()', 'globalThis.Date.now()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
+	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'Date[\'now\' as const]()', 'Math[\'random\' as const]()', 'globalThis.Date.now()', 'global.Date.now()', 'new global.Date()', 'global.Math.random()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toHaveLength(1);
 		expect(lint('clockAndRandom', 'platform/a.ts', `const a = ${code};`).messages).toEqual([]);
 	});
 
-	test.each(['new Date(now)', 'Date.parse(text)', 'Math.floor(1.5)', 'ports.clock()', '((Date: { now(): number }) => Date.now())'])('%s passes', code => {
+	test.each(['new Date(now)', 'new global.Date(now)', 'global.Math.floor(1.5)', '((global: { Date: { now(): number } }) => global.Date.now())', 'Date.parse(text)', 'Math.floor(1.5)', 'ports.clock()', '((Date: { now(): number }) => Date.now())'])('%s passes', code => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toEqual([]);
 	});
 });
