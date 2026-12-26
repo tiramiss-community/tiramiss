@@ -23,7 +23,7 @@
   - `entityFlow`（Entity の値の流れ）: Entity の値が `modules` の関数・ポートへ渡る箇所。型検査器を使うテストで調べる。守り方は 6.2。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（4.6）。この層にも適用する。
   - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
-  - `returningRows`（行のキャスト）: `platform/database` で、`RETURNING *` の行を、型のキャストや展開で返す書き方。守り方は 6.2。
+  - `returningRows`（行のキャスト）: `platform/database` の、`RETURNING *` の行の、型のキャストと展開。キャストした行を、後で業務の型へ写すものも含む。守り方は 6.2、6.18。
   - `cycles`: import の循環。型だけの import も数える。
 
 ## `platform/database`

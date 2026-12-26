@@ -64,5 +64,5 @@
 - [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
 - [ ] #777: Entity の値が業務コードへ渡る箇所（約138）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
-- [ ] F66: `RETURNING *` の行をキャストや展開で返す書き方（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。
+- [ ] F66: `RETURNING *` の行の、キャストと展開（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。
 - [ ] #770・#771・#775・#768: F74 が登録する行。共通ルータを呼ぶ場所（66ファイル）、エラーの ID（`modules` と `composition` の61ファイル・204件）、`RATE_LIMIT_EXCEEDED`（23ファイル・30件）、ファイルの名前（`composition` 49本、`http` 17本）。数は `3aeba0cad0` のもの。登録する行は、F74 の時点で数え直す。それぞれ、そのファイルを扱う機能の PR が消す。`composition/http-app-work.ts` は Z03 が消す。
