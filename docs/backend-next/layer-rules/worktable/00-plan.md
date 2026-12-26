@@ -251,7 +251,6 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F22 | 自分で準備を持つテスト | 5 |
 
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
-- 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
 
 **追跡（#794）**
 
