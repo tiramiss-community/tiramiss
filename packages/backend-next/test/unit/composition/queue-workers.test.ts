@@ -8,7 +8,7 @@ import { startQueueWorkers } from '../../../src/composition/queue-workers.js';
 import { testConfig } from '../../helpers/database.js';
 import type { BullmqManagerError } from '@mokurokujs/bullmq-adapter';
 import type { RuntimeResources } from '../../../src/composition/create-runtime.js';
-import type { BusinessQueueName } from '../../../src/platform/job-queue/business-jobs.js';
+import type { BusinessQueueName } from '../../../src/platform/job-queue/queue-names.js';
 
 const state = vi.hoisted(() => ({
 	onError: undefined as ((event: BullmqManagerError) => void) | undefined,
