@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createBackgroundWork } from '../../src/platform/background-work.js';
-import type { StartTiming } from '../../src/platform/background-work.js';
+import type { BackgroundWork, StartTiming } from '../../src/platform/background-work.js';
 
 const timings: StartTiming[] = ['now', 'microtask', 'nextTask'];
 
@@ -284,6 +284,28 @@ describe.each(['idle', 'close'] as const)('waiting with %s', method => {
 });
 
 describe('closing', () => {
+	test.each<[string, (work: BackgroundWork, run: () => Promise<void>) => void]>([
+		['start', (work, run) => work.start('now', run, unexpected)],
+		['createStarter', (work, run) => work.createStarter('now', run, unexpected)()],
+		['startAfter', (work, run) => {
+			work.startAfter(1000, run, unexpected);
+		}],
+	])('waits for the very work that closes it before its first await (%s)', async (_name, begin) => {
+		const work = createBackgroundWork();
+		const blocked = deferred();
+		const waits: ReturnType<typeof watch>[] = [];
+		begin(work, () => {
+			waits.push(watch(work.idle()), watch(work.close()));
+			return blocked.promise;
+		});
+
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(waits).toEqual([{ settled: false }, { settled: false }]);
+		blocked.resolve();
+		await flush();
+		expect(waits).toEqual([{ settled: true }, { settled: true }]);
+	});
+
 	test('stops the sources before waiting, so that nothing new starts', async () => {
 		const work = createBackgroundWork();
 		const blocked = deferred();
@@ -354,6 +376,43 @@ describe('closing', () => {
 		blocked.resolve();
 		await closing;
 		expect(stop).toHaveBeenCalledTimes(1);
+	});
+
+	test('waits for a source registered while closing to stop, and reports its failure', async () => {
+		const work = createBackgroundWork();
+		const running = deferred();
+		const stopping = deferred();
+		const error = new Error('stop failed');
+		work.track(running.promise, unexpected);
+		const promise = work.close();
+		const closing = watch(promise);
+
+		work.onClose(async () => {
+			await stopping.promise;
+			throw error;
+		});
+		running.resolve();
+		await flush();
+		expect(closing.settled).toBe(false);
+		stopping.resolve();
+		await expect(promise).rejects.toMatchObject({ code: 'BACKGROUND_SOURCE_STOP_FAILED', details: { failures: [error] } });
+	});
+
+	test('stops each source once when a source closes it again', async () => {
+		const work = createBackgroundWork();
+		const stop = vi.fn(() => {
+			// 二重に走ると再帰が止まらないので、壊れていても回数の確認まで進める。
+			if (stop.mock.calls.length < 5) {
+				void work.close();
+			}
+		});
+		const other = vi.fn();
+		work.onClose(stop);
+		work.onClose(other);
+
+		await work.close();
+		expect(stop).toHaveBeenCalledTimes(1);
+		expect(other).toHaveBeenCalledTimes(1);
 	});
 
 	test('stops each source once however often it is closed', async () => {

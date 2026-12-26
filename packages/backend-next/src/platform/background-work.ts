@@ -42,26 +42,34 @@ export function createBackgroundWork() {
 		}
 	}
 
-	function remember(task: Promise<unknown>, onError: (error: unknown) => void): void {
+	function remember(begin: () => Promise<unknown>, onError: (error: unknown) => void): void {
+		// 始めてから登録すると、処理の同期部分が close や idle を呼んだとき、その処理自身が待たれない。
+		let finish!: () => void;
+		const finished = new Promise<void>(resolve => {
+			finish = resolve;
+		});
+		running.add(finished);
+
 		// 失敗を書けないことを理由に、プロセスを落としたり、残りの処理の待ちを止めたりしない。
-		const settled = task.then(() => {}, onError).catch(() => {});
-		running.add(settled);
-		void settled.then(() => running.delete(settled));
+		void begin().then(() => {}, onError).catch(() => {}).then(() => {
+			running.delete(finished);
+			finish();
+		});
 	}
 
 	function track(task: Promise<unknown>, onError: (error: unknown) => void): void {
 		// 拒否するときも、処理はすでに始まっている。先に失敗を受けておかないと、unhandledRejection になる。
-		remember(task, onError);
+		remember(() => task, onError);
 		assertNotClosed();
 	}
 
 	function start(timing: StartTiming, run: () => Promise<unknown>, onError: (error: unknown) => void): void {
 		assertNotClosed();
-		remember(launch(timing, run), onError);
+		remember(() => launch(timing, run), onError);
 	}
 
 	function stopSource(stop: () => void | Promise<void>): void {
-		remember((async () => stop())(), error => {
+		remember(async () => stop(), error => {
 			stopFailures.push(error);
 		});
 	}
@@ -141,7 +149,14 @@ export function createBackgroundWork() {
 
 		/** 起動元を止め、始まっていない `startAfter` を取り消し、実行中の処理が無くなるまで待って、以後の登録を拒否する。 */
 		close(): Promise<void> {
-			closing ??= shutDown();
+			if (closing === undefined) {
+				// shutDown の戻り値を待って代入すると、停止関数が close を呼んだとき、停止が二重に走る。
+				let settle!: (result: Promise<void>) => void;
+				closing = new Promise<void>(resolve => {
+					settle = resolve;
+				});
+				settle(shutDown());
+			}
 			return closing;
 		},
 	};
