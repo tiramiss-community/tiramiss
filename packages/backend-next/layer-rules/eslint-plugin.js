@@ -89,6 +89,16 @@ function resolveImport(root, from, specifier) {
 	return { file: path.extname(target) === '' ? `${target}.ts` : target.replace(/\.([cm]?)js$/, '.$1ts') };
 }
 
+const isCreatedRequire = (node) => node?.type === 'CallExpression' && (node.callee.name ?? node.callee.property?.name) === 'createRequire';
+
+/** `require` と、`createRequire` で作った関数の呼び出しを見分ける。別の名前で受けたものも含む。 */
+function isRequire(callee, sourceCode) {
+	if (callee.type !== 'Identifier') {
+		return isCreatedRequire(callee);
+	}
+	return callee.name === 'require' || isCreatedRequire(definitionOf(callee, sourceCode)?.node.init);
+}
+
 /** import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。 */
 function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 	const visitLiteral = (node, source) => {
@@ -106,7 +116,7 @@ function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 		ImportExpression: (node) => visitLiteral(node, node.source),
 		TSImportType: (node) => visitLiteral(node, node.source ?? node.argument?.literal ?? node.argument),
 		TSExternalModuleReference: (node) => visitLiteral(node, node.expression),
-		'CallExpression[callee.name="require"]': (node) => visitLiteral(node, node.arguments[0]),
+		CallExpression: (node) => isRequire(node.callee, sourceCode) && visitLiteral(node, node.arguments[0]),
 	};
 }
 

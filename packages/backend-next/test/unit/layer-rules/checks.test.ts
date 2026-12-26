@@ -36,6 +36,20 @@ describe('every way of writing an import', () => {
 	});
 });
 
+test.each([
+	['another name', 'import { createRequire } from \'node:module\';\nconst localRequire = createRequire(import.meta.url);\nlocalRequire'],
+	['a namespace import', 'import * as nodeModule from \'node:module\';\nconst localRequire = nodeModule.createRequire(import.meta.url);\nlocalRequire'],
+	['no name', 'import { createRequire } from \'node:module\';\ncreateRequire(import.meta.url)'],
+])('a created require held under %s is checked', (_, callee) => {
+	const check = (checks: string, argument: string) => lint(checks, 'modules/role/a.ts', `${callee}(${argument});`).messages;
+	expect(check('layers.allow', 'name')).toHaveLength(1);
+	expect(check('layers.allow', '\'../../platform/b.js\'')).toHaveLength(1);
+	expect(check('entity', '\'typeorm\'')).toHaveLength(1);
+	expect(check('bannedPackages', '\'typeorm\'')).toHaveLength(1);
+	expect(check('publicEntry', '\'../drive/model.js\'')).toHaveLength(1);
+	expect(check('publicEntry', '\'../drive/public.js\'')).toEqual([]);
+});
+
 test('a require without an extension is checked like one with it', () => {
 	expect(lint('publicEntry', 'modules/role/a.ts', 'require(\'./public\');').messages).toHaveLength(1);
 	expect(lint('publicEntry', 'modules/drive/a.ts', 'require(\'../role/public\');').messages).toEqual([]);
@@ -55,7 +69,7 @@ describe('an import whose target cannot be determined', () => {
 		expect(lint(['publicEntry', 'entity', 'bannedPackages'], 'modules/role/a.ts', code).messages).toEqual([]);
 	});
 
-	test.each(['flag ? import(\'./b.js\') : import(\'./c.js\');', 'type Entry = string;\nconst Entry = \'./b.js\';\nimport(Entry);', 'const Entry = \'./b.js\';\ntype Entry = string;\nimport(Entry);', 'require();', 'require.resolve(name);', 'ports.require(id);'])('%s passes', code => {
+	test.each(['flag ? import(\'./b.js\') : import(\'./c.js\');', 'type Entry = string;\nconst Entry = \'./b.js\';\nimport(Entry);', 'const Entry = \'./b.js\';\ntype Entry = string;\nimport(Entry);', 'require();', 'require.resolve(name);', 'const load = create(import.meta.url);\nload(name);', 'ports.require(id);'])('%s passes', code => {
 		expect(lint('layers.allow', 'modules/role/a.ts', code).messages).toEqual([]);
 	});
 });
