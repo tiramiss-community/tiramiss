@@ -61,7 +61,9 @@ export function findStaleExceptions(exceptions: Exceptions, violations: Violatio
 	const visit = (value: Exceptions | string[] | number, keys: string[]) => {
 		if (typeof value === 'number') {
 			const count = found.get(keys.join(' > ')) ?? 0;
-			if (count !== value) {
+			if (value <= 0) {
+				stale.push(`${keys.join(' > ')}: registered ${value}, which admits nothing`);
+			} else if (count !== value) {
 				stale.push(`${keys.join(' > ')}: registered ${value}, found ${count}`);
 			}
 		} else if (Array.isArray(value)) {

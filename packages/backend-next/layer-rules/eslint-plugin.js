@@ -21,15 +21,32 @@ export const sourceRoot = path.resolve(import.meta.dirname, '../src');
  */
 
 const quote = (names) => names.map((name) => `\`${name}\``).join('、');
-const literalValue = (node) => {
+const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
+
+/** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
+function staticString(node, sourceCode, visited = new Set()) {
 	if (node?.type === 'Literal') {
-		return node.value;
+		return typeof node.value === 'string' ? node.value : undefined;
 	}
 	if (node?.type === 'TemplateLiteral' && node.expressions.length === 0) {
 		return node.quasis[0].value.cooked;
 	}
+	if (typeAssertions.includes(node?.type)) {
+		return staticString(node.expression, sourceCode, visited);
+	}
+	if (node?.type === 'Identifier') {
+		let scope = sourceCode.getScope(node);
+		while (scope !== null && !scope.set.has(node.name)) {
+			scope = scope.upper;
+		}
+		const definition = scope?.set.get(node.name).defs[0];
+		if (definition?.type === 'Variable' && definition.parent.kind === 'const' && definition.node.id.type === 'Identifier' && !visited.has(definition.node)) {
+			return staticString(definition.node.init, sourceCode, visited.add(definition.node));
+		}
+	}
 	return undefined;
-};
+}
+
 const packagePattern = (pattern) => (specifier) => pattern.endsWith('/*')
 	? specifier.startsWith(pattern.slice(0, -1))
 	: specifier === pattern || specifier.startsWith(`${pattern}/`);
@@ -66,10 +83,10 @@ function resolveImport(root, from, specifier) {
 }
 
 /** import の書き方を問わず、参照先の文字列を集める。 */
-function importVisitor(visit) {
+function importVisitor(sourceCode, visit) {
 	const visitLiteral = (node, source) => {
-		const specifier = literalValue(source);
-		if (typeof specifier === 'string') {
+		const specifier = staticString(source, sourceCode);
+		if (specifier !== undefined) {
 			visit(node, specifier);
 		}
 	};
@@ -87,14 +104,13 @@ function importVisitor(visit) {
 const moduleOf = (file) => /^modules\/([^/]+)\//.exec(file)?.[1] ?? null;
 const isEntry = (file) => /^modules\/[^/]+\/public\.ts$/.test(file);
 
-/** 型の位置を除き、項目の名前が決まるアクセスのキーを返す。 */
-function staticName(node) {
-	if (node.computed) {
-		const value = literalValue(node.property ?? node.key);
-		return typeof value === 'string' ? value : undefined;
-	}
+/** 項目へのアクセスと、分割代入の項目から、名前を求める。 */
+function staticName(node, sourceCode) {
 	const key = node.property ?? node.key;
-	return key.type === 'Identifier' ? key.name : literalValue(key);
+	if (node.computed) {
+		return staticString(key, sourceCode);
+	}
+	return key.type === 'Literal' ? String(key.value) : key.name;
 }
 
 const packageOfDeclaration = (declaration) => {
@@ -168,7 +184,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		},
 	});
 
-	const layersAllow = defineRule(({ context, file, layer, report }) => importVisitor((node, specifier) => {
+	const layersAllow = defineRule(({ context, file, layer, report }) => importVisitor(context.sourceCode, (node, specifier) => {
 		const target = resolveImport(sourceRoot, context.filename, specifier).file;
 		const targetLayer = target?.split('/')[0];
 		if (target === undefined || targetLayer === layer) {
@@ -206,7 +222,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					}
 				}
 			},
-			...importVisitor((node, specifier) => {
+			...importVisitor(context.sourceCode, (node, specifier) => {
 				const target = resolveImport(sourceRoot, context.filename, specifier).file;
 				if (target === undefined || !target.startsWith('modules/')) {
 					return;
@@ -222,7 +238,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 	});
 
-	const packageVisitor = (context, visit) => importVisitor((node, specifier) => {
+	const packageVisitor = (context, visit) => importVisitor(context.sourceCode, (node, specifier) => {
 		const name = resolveImport(sourceRoot, context.filename, specifier).package;
 		if (typeof name === 'string') {
 			visit(node, name);
@@ -268,14 +284,58 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 
 		const typeOf = (node) => checker.getTypeAtLocation(esTreeNodeToTSNodeMap.get(node));
 		const propertyOf = (type, name) => checker.getPropertyOfType(checker.getApparentType(checker.getNonNullableType(type)), name);
-		const elementType = (type, index) => {
-			const property = index === undefined ? undefined : checker.getPropertyOfType(type, String(index));
-			return property === undefined ? checker.getIndexTypeOfType(type, 1) : checker.getTypeOfSymbol(property);
+		const parts = (type) => {
+			const apparent = checker.getApparentType(checker.getNonNullableType(type));
+			return apparent.isUnion() ? apparent.types : [apparent];
 		};
+		const isAny = (type) => checker.typeToString(type) === 'any';
 
-		const collect = (node, type, names) => {
+		// 型が決まらないときは null を返す。
+		const combine = (types, map) => {
+			const mapped = types.map(map);
+			return mapped.includes(null) ? null : mapped.flat();
+		};
+		const memberTypes = (types, names) => types && combine(types.flatMap(parts), (type) => {
+			if (isAny(type)) {
+				return [type];
+			}
+			if (names.length === 0) {
+				return null;
+			}
+			return combine(names, (name) => {
+				const property = propertyOf(type, name);
+				const member = property === undefined ? checker.getIndexInfosOfType(type)[0]?.type : checker.getTypeOfSymbol(property);
+				return member === undefined ? null : [member];
+			});
+		});
+		const returnTypes = (type, matches) => {
+			const property = checker.getPropertiesOfType(type).find((candidate) => matches(String(candidate.escapedName)));
+			return property === undefined ? [] : checker.getTypeOfSymbol(property).getCallSignatures().map((signature) => signature.getReturnType());
+		};
+		const iteratedTypes = (type) => {
+			// 終わりの結果（done: true）の値は、分割代入に渡らない。
+			const values = returnTypes(type, (name) => /^__@(?:iterator|asyncIterator)@/.test(name))
+				.flatMap((iterator) => returnTypes(iterator, (name) => name === 'next'))
+				.flatMap((result) => parts(checker.getAwaitedType(result) ?? result))
+				.filter((result) => {
+					const done = propertyOf(result, 'done');
+					return done === undefined || checker.typeToString(checker.getTypeOfSymbol(done)) !== 'true';
+				})
+				.map((result) => propertyOf(result, 'value'));
+			return values.length === 0 || values.includes(undefined) ? null : values.map((value) => checker.getTypeOfSymbol(value));
+		};
+		const elementTypes = (types, index) => types && combine(types.flatMap(parts), (type) => {
+			if (isAny(type)) {
+				return [type];
+			}
+			const property = index === undefined ? undefined : propertyOf(type, String(index));
+			const element = property === undefined ? checker.getIndexInfosOfType(type)[0]?.type : checker.getTypeOfSymbol(property);
+			return element === undefined ? iteratedTypes(type) : [element];
+		});
+
+		const collect = (node, types, names) => {
 			for (const name of names) {
-				const declarations = propertyOf(type, name)?.declarations ?? [];
+				const declarations = types.flatMap((type) => propertyOf(type, name)?.declarations ?? []);
 				const used = Object.keys(packages).find((candidate) => declarations.some((declaration) => (
 					packageOfDeclaration(declaration) === candidate
 					&& !settings.has(declaration)
@@ -288,51 +348,55 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		};
 		const namesOf = (node) => {
-			const name = staticName(node);
-			if (name !== undefined || !node.computed) {
-				return name === undefined ? [] : [name];
+			const name = staticName(node, context.sourceCode);
+			if (name !== undefined) {
+				return [name];
 			}
 			const type = typeOf(node.property ?? node.key);
-			return (type.isUnion() ? type.types : [type]).filter((part) => part.isStringLiteral()).map((part) => part.value);
+			const constraint = checker.getBaseConstraintOfType(type) ?? type;
+			return (constraint.isUnion() ? constraint.types : [constraint])
+				.filter((part) => part.isStringLiteral() || part.isNumberLiteral())
+				.map((part) => String(part.value));
 		};
 
 		// 代入の分割代入は、TypeScript の木ではオブジェクトリテラルで、型検査器が元の値の型を返さないので、親からたどる。
-		const patternType = (node) => {
+		const patternTypes = (node) => {
 			const { parent } = node;
 			switch (parent.type) {
 				case 'AssignmentExpression':
-					return typeOf(parent.right);
-				case 'AssignmentPattern':
-					return patternType(parent);
-				case 'ForOfStatement':
-					return elementType(typeOf(parent.right));
-				case 'ArrayPattern': {
-					const type = patternType(parent);
-					return type && elementType(type, parent.elements.indexOf(node));
+					return [typeOf(parent.right)];
+				case 'AssignmentPattern': {
+					const types = patternTypes(parent);
+					return types && [...types, typeOf(parent.right)];
 				}
-				case 'Property': {
-					const type = patternType(parent.parent);
-					const property = type && namesOf(parent).map((name) => propertyOf(type, name)).find((candidate) => candidate !== undefined);
-					return property && checker.getTypeOfSymbol(property);
+				case 'ForOfStatement': {
+					const types = elementTypes([typeOf(parent.right)]);
+					return types && (parent.await ? types.map((type) => checker.getAwaitedType(type) ?? type) : types);
 				}
+				case 'ArrayPattern':
+					return elementTypes(patternTypes(parent), parent.elements.indexOf(node));
+				case 'Property':
+					return memberTypes(patternTypes(parent.parent), namesOf(parent));
 				default:
-					return undefined;
+					return null;
 			}
 		};
 
 		return {
 			MemberExpression(node) {
-				collect(node.property, typeOf(node.object), namesOf(node));
+				collect(node.property, [typeOf(node.object)], namesOf(node));
 			},
 			ObjectPattern(node) {
 				const isBinding = esTreeNodeToTSNodeMap.get(node).elements !== undefined;
-				const type = isBinding ? typeOf(node) : patternType(node);
-				if (type === undefined) {
+				const types = isBinding ? [typeOf(node)] : patternTypes(node);
+				if (types === null) {
+					const numbers = Object.values(packages).flatMap((entry) => entry.rules);
+					context.report({ node, message: `分割代入の元の値の型を読めないため、接続の項目を検査できません。値を変数に受けてから分割してください${explain(numbers)}` });
 					return;
 				}
 				for (const property of node.properties) {
 					if (property.type === 'Property') {
-						collect(property.key, type, namesOf(property));
+						collect(property.key, types, namesOf(property));
 					}
 				}
 			},
@@ -360,7 +424,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		if (layer !== rules.clockAndRandom.layer) {
 			return {};
 		}
-		const unwrap = (node) => ['ChainExpression', 'TSNonNullExpression', 'TSAsExpression', 'TSSatisfiesExpression'].includes(node.type) ? unwrap(node.expression) : node;
+		const unwrap = (node) => node.type === 'ChainExpression' || typeAssertions.includes(node.type) ? unwrap(node.expression) : node;
 		const globalName = (expression) => {
 			const node = unwrap(expression);
 			if (node.type === 'Identifier') {
@@ -368,7 +432,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 			if (node.type === 'MemberExpression') {
 				const object = globalName(node.object);
-				const name = staticName(node);
+				const name = staticName(node, context.sourceCode);
 				return object === undefined || name === undefined ? undefined : object === 'globalThis' ? name : `${object}.${name}`;
 			}
 			return undefined;

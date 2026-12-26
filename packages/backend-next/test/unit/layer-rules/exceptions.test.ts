@@ -41,4 +41,7 @@ test('a registration without a violation, a duplicate and a changed count are st
 	expect(findStaleExceptions(registered(['typeorm', 'typeorm'], 2), violations)).toEqual(['entity > composition/a.ts > typeorm: registered twice']);
 	expect(findStaleExceptions(registered(['typeorm'], 3), violations)).toEqual(['connectionMembers > composition/a.ts > typeorm > update: registered 3, found 2']);
 	expect(findStaleExceptions(registered(['typeorm'], 1), violations)).toEqual(['connectionMembers > composition/a.ts > typeorm > update: registered 1, found 2']);
+	for (const update of [0, -1]) {
+		expect(findStaleExceptions({ connectionMembers: { 'composition/a.ts': { typeorm: { update } } } }, [])).toEqual([`connectionMembers > composition/a.ts > typeorm > update: registered ${update}, which admits nothing`]);
+	}
 });

@@ -25,6 +25,14 @@ const reported: Record<string, [string, string[]]> = {
 	'nested destructuring assignment': ['let query: unknown; ({ manager: { query } } = db);', ['query']],
 	'destructuring assignment in an array': ['let query: unknown; [{ query }] = [db];', ['query']],
 	'destructuring assignment in a loop': ['let query: unknown; for ({ query } of [db]) {}', ['query']],
+	'destructuring assignment in a loop over a Set': ['let query: unknown; for ({ query } of new Set([db])) {}', ['query']],
+	'destructuring assignment in a loop over a Map': ['let query: unknown; for ([, { query }] of new Map([[\'a\', db]])) {}', ['query']],
+	'destructuring assignment in a loop over a generator': ['function* sources() { yield db; } let query: unknown; for ({ query } of sources()) {}', ['query']],
+	'destructuring assignment in an awaited loop': ['let query: unknown; async function f() { for await ({ query } of [Promise.resolve(db)]) {} }', ['query']],
+	'destructuring assignment with a default': ['let query: unknown; ({ source: { query } = db } = {} as { source?: DatabaseSource });', ['query']],
+	'destructuring assignment through an index signature': ['let query: unknown; ({ any: { query } } = {} as Record<string, DatabaseSource>);', ['query']],
+	'bracket access with a type parameter': ['function f<K extends \'query\'>(key: K) { return db[key]; }', ['query']],
+	'bracket access with an assertion': ['db[\'query\' as const](\'\');', ['query']],
 	'picked type': ['function f(source: Pick<DatabaseSource, \'query\'>) { return source.query(\'\'); }', ['query']],
 	'type parameter': ['function f<T extends DatabaseSource>(source: T) { return source.query(\'\'); }', ['query']],
 	'Redis command': ['redis.get(\'key\');', ['get']],
@@ -36,8 +44,10 @@ const passed: Record<string, string> = {
 	'manager of the source': 'const { manager } = db; const other = db.manager; let third: unknown; ({ manager: third } = db);',
 	'Entity columns': 'function f(user: MiUser) { const { username } = user; return user.id + username; }',
 	'Redis settings': 'function f(options: RedisOptions) { const { host } = options; return [host, options.keyPrefix, options.tls]; }',
+	'destructuring assignment of other values': 'let size: unknown; let length: unknown; for ({ size } of [new Set()]) {} ({ a: { length } } = JSON.parse(\'\'));',
 	'a member declared elsewhere': 'const port = { query() {}, get() {} }; port.query(); port.get();',
 };
+const unreadable = 'let query: unknown; [...{ 0: { query } }] = [db];';
 const header = `
 import type { Repository } from 'typeorm';
 import type { RedisOptions } from 'ioredis';
@@ -53,6 +63,7 @@ const examples = Object.fromEntries([
 	...Object.values(reported).map(([code]) => code),
 	...Object.values(passed),
 	'db.query(\'\');\ndb.query(\'\');\nredis.get(\'\');',
+	unreadable,
 ].map((code, index) => [`composition/layer-rules-example-${index}.ts`, `${header}${code}\nexport {};\n`]));
 const program = createProgram([], examples);
 const fileOf = (code: string) => Object.keys(examples).find(file => examples[file] === `${header}${code}\nexport {};\n`)!;
@@ -82,6 +93,13 @@ test('an exception admits up to the registered count of the registered member', 
 	expect(messagesWith({ typeorm: { query: 1 }, ioredis: { get: 1 } })).toEqual(Array(2).fill(
 		'`composition` は、接続を渡すだけにします。`typeorm` が宣言した `query` を参照できません。例外の一覧の登録は1件で、今は2件です（規約 3.19。`docs/backend-next/layer-rules/03-composition.md`）',
 	));
+});
+
+test('a destructuring assignment whose source type is unknown fails instead of passing', () => {
+	const { messages, violations } = lint('connectionMembers', fileOf(unreadable), examples[fileOf(unreadable)]!, { program });
+	expect(violations).toEqual([]);
+	expect(messages.length).toBeGreaterThan(0);
+	expect(messages.every(message => message.startsWith('分割代入の元の値の型を読めない'))).toBe(true);
 });
 
 test('the check fails instead of passing when it cannot read types', () => {

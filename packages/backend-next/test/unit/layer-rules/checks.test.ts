@@ -17,6 +17,12 @@ const importForms: [string, (specifier: string) => string][] = [
 	['import in a type', specifier => `type A = import('${specifier}').A;`],
 	['typeof import', specifier => `type A = typeof import('${specifier}');`],
 	['require', specifier => `const a = require('${specifier}');`],
+	['dynamic import with an assertion', specifier => `const a = await import('${specifier}' as const);`],
+	['dynamic import with nested assertions', specifier => `const a = await import(('${specifier}' satisfies string)!);`],
+	['dynamic import of a constant', specifier => `const name = '${specifier}' as const;\nconst a = await import(name);`],
+	['require with an assertion', specifier => `const a = require('${specifier}' as string);`],
+	['require of a constant', specifier => `const name = '${specifier}';\nfunction f() { return require(name); }`],
+	['require made by createRequire', specifier => `import { createRequire } from 'node:module';\nfunction f() { const require = createRequire(import.meta.url); return require('${specifier}'); }`],
 	['import require', specifier => `import a = require('${specifier}');`],
 ];
 
@@ -178,7 +184,7 @@ describe('bannedPackages', () => {
 });
 
 describe('clockAndRandom', () => {
-	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'globalThis.Date.now()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
+	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'Date[\'now\' as const]()', 'Math[\'random\' as const]()', 'globalThis.Date.now()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toHaveLength(1);
 		expect(lint('clockAndRandom', 'platform/a.ts', `const a = ${code};`).messages).toEqual([]);
 	});
