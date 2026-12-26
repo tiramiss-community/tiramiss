@@ -260,15 +260,25 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		}
 	}
 
+	/** Compares member by member, because an object literal as a whole is not assignable once it has a member too many. */
+	const fits = (given: ts.Type, shape: ts.Type) => checker.getPropertiesOfType(shape).every(member => {
+		const property = checker.getPropertyOfType(given, member.name);
+		return property === undefined
+			? (member.flags & ts.SymbolFlags.Optional) !== 0
+			: checker.isTypeAssignableTo(checker.getTypeOfSymbol(property), checker.getTypeOfSymbol(member));
+	});
+
 	/** Inspects the members that `modules` declared. The other members of a shared object do not reach it through a type. */
 	function inspectMembers(type: ts.Type, expected: ts.Type, place: ts.Node, ancestors: ts.Type[] = []) {
 		const target = checker.getNonNullableType(expected);
 		const source = checker.getNonNullableType(type);
 		if (source.isUnion() || target.isUnion()) {
-			// A port of a shape the value does not have is never called.
+			const shapes = target.isUnion() ? target.types : [target];
 			for (const given of source.isUnion() ? source.types : [source]) {
-				(target.isUnion() ? target.types : [target]).filter(part => checker.isTypeAssignableTo(given, part))
-					.forEach(part => inspectMembers(given, part, place, ancestors));
+				// A port of a shape the value does not have is never called. A flag typed as boolean fits no shape
+				// alone, so that the value can have any of them.
+				const matching = shapes.filter(shape => fits(given, shape));
+				(matching.length > 0 ? matching : shapes).forEach(shape => inspectMembers(given, shape, place, ancestors));
 			}
 			return;
 		}
