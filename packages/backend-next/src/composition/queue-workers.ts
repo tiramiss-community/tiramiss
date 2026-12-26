@@ -25,7 +25,7 @@ import { DiagnosticError } from '../application/diagnostic-error.js';
 import { createCleanRemoteNotesHandler } from './clean-remote-notes-job.js';
 import { createDeliverJobHandler } from './deliver-job.js';
 import { createPollEndedHandler } from './poll-ended-job.js';
-import type { BusinessQueueName } from '../platform/job-queue/business-jobs.js';
+import type { BusinessQueueName } from '../platform/job-queue/queue-names.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
