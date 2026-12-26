@@ -112,9 +112,9 @@
 
 | 決まり | 走り始める時期 | `modules` の既存の違反の扱い |
 | --- | --- | --- |
-| 名指しの向き（`federation` → `note` の操作、`access` → `role`、`drive` → `note`） | #785 の直後 | `federation` → `note` と `access` → `role` は、違反が0件。`drive` → `note` は、今の2行（`drive/attached-notes.ts:6,10`）を例外の一覧に登録し、#774 が消す |
+| 名指しの向き（`federation` → `note` の操作、`access` → `role`、`drive` → `note`） | 済み（F08） | `federation` → `note` と `access` → `role` は、違反が0件。`drive` → `note` は、今の import 2行（`drive/attached-notes.ts:6,10`。先が同じファイルなので、一覧では1行）を例外の一覧に登録した。消すのは #774 |
 | `publicEntry` | 済み（F07） | 違反を例外の一覧に登録した。消すのは #773。`drive/attached-notes.ts` と `audit/read.ts` への5行だけ、#774 |
-| `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774（一部は #773・#768） |
+| `cycles` | 済み（F08） | モジュール単位の循環（6モジュール・9辺）と、ファイル単位の循環（`federation` 2辺、`note` 2辺、`note-draft` 6辺）を例外の一覧に登録した。消すのは #774（一部は #773・#768） |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | 葉のモジュール | それぞれの葉ができたとき（`pagination` は #773、`audit` は #774、ノートの言葉と `hashtag` は #776） | 例外なしで入る |
 | 認可の待ち忘れ | 窓口ができたとき（F42） | 例外なしで入る。今の同期の形は、別の名前になっているので（F44）、対象にならない |
