@@ -291,6 +291,63 @@ describe('bannedPackages', () => {
 	});
 });
 
+describe('testImports', () => {
+	const check = (file: string, code: string, exceptions = {}) => lint('testImports', `../test/${file}`, code, { exceptions }).messages;
+
+	test.each([
+		['a unit test of the module', 'unit/role/a.test.ts', '../../../src/modules/role/model.js', 0],
+		['a nested unit test of the module', 'unit/role/nested/a.test.ts', '../../../../src/modules/role/model.js', 0],
+		['the public.ts of its own module', 'unit/role/a.test.ts', '../../../src/modules/role/public.js', 0],
+		['the public.ts of another module', 'unit/drive/a.test.ts', '../../../src/modules/role/public.js', 0],
+		['a unit test of another module', 'unit/drive/a.test.ts', '../../../src/modules/role/model.js', 1],
+		['a module whose name only starts the same', 'unit/role/a.test.ts', '../../../src/modules/role-other/model.js', 1],
+		['a public.ts below the module directory', 'unit/drive/a.test.ts', '../../../src/modules/role/nested/public.js', 1],
+		['another entry', 'unit/drive/a.test.ts', '../../../src/modules/role/lists-public.js', 1],
+		['a unit test outside the module directories', 'unit/role.test.ts', '../../src/modules/role/model.js', 1],
+		['a unit test of a layer', 'unit/composition/a.test.ts', '../../../src/modules/role/model.js', 1],
+		['a file directly under test', 'a.test.ts', '../src/modules/role/model.js', 1],
+		['a directory outside unit with the name of the module', 'integration/role/a.test.ts', '../../../src/modules/role/model.js', 1],
+		['another layer', 'integration/a.test.ts', '../../src/platform/database/role-update.js', 0],
+		['a package', 'integration/a.test.ts', 'typeorm', 0],
+		['a test file under a directory called modules', 'integration/a.test.ts', './modules/role/model.js', 0],
+	])('%s', (_, file, specifier, count) => {
+		expect(check(file, `import { a } from '${specifier}';`)).toHaveLength(count);
+	});
+
+	test.each(['integration/a.test.ts', 'processes/a.test.ts', 'acceptance/a.test.ts', 'replication/a.test.ts', 'helpers/a.ts', 'fixtures/a.ts', 'helpers/a.mjs', 'fixtures/a.mjs'])('%s imports only public.ts', file => {
+		expect(check(file, 'import \'../../src/modules/role/model.js\';')).toHaveLength(1);
+		expect(check(file, 'import \'../../src/modules/role/public.js\';')).toEqual([]);
+	});
+
+	test.each([...importForms, ['vi.mock of an import', specifier => `vi.mock(import('${specifier}'), () => ({}));`] satisfies typeof importForms[number]])('%s', (_, write) => {
+		expect(check('integration/a.test.ts', write('../../src/modules/role/model.js'))).toHaveLength(1);
+		expect(check('integration/a.test.ts', write('../../src/modules/role/public.js'))).toEqual([]);
+		expect(check('unit/role/a.test.ts', write('../../../src/modules/role/model.js'))).toEqual([]);
+	});
+
+	test('an import whose target cannot be determined fails', () => {
+		expect(check('integration/a.test.ts', 'import(`../../src/modules/${name}/model.js`);')).toEqual([unresolved]);
+	});
+
+	test('src is outside this check, and test is outside the checks of src', () => {
+		expect(lint('testImports', 'modules/drive/a.ts', 'import \'../role/model.js\';').messages).toEqual([]);
+		expect(lint(['layers.allow', 'publicEntry', 'moduleDirections', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows'], '../test/unit/drive/a.test.ts', 'import \'typeorm\';\nimport \'../../../src/modules/note/model.js\';\nDate.now();').messages).toEqual([]);
+	});
+
+	test('an exception admits only the registered pair', () => {
+		const exceptions = { testImports: { 'test/integration/a.test.ts': ['modules/role/model.ts'] } };
+		const code = 'import \'../../src/modules/role/model.js\';\nimport \'../../src/modules/role/other.js\';';
+		expect(check('integration/a.test.ts', code, exceptions)).toHaveLength(1);
+		expect(check('integration/b.test.ts', code, exceptions)).toHaveLength(2);
+	});
+
+	test('the message tells the rule, its number and the document', () => {
+		expect(check('integration/a.test.ts', 'import \'../../src/modules/role/model.js\';')).toEqual([
+			'モジュールの内部を import できるのは、`test/unit/<モジュール名>/` の、そのモジュールのテストだけです。ほかのテストは `public.ts` だけを import できます。`modules/role/model.ts` を import できません（規約 8.2。`docs/backend-next/layer-rules/08-test.md`）',
+		]);
+	});
+});
+
 describe('clockAndRandom', () => {
 	test.each(['type Date = string;', 'interface Date { a: string }'])('%s does not hide the global value', declaration => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `${declaration}\nDate.now();\nnew Date();`).messages).toHaveLength(2);

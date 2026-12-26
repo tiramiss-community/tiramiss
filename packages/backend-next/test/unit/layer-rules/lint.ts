@@ -13,12 +13,12 @@ export type Exceptions = { [key: string]: Exceptions | string[] | number };
 
 const linter = new Linter();
 
-/** Lints code as if it were stored at `file`, a path relative to `src`. */
+/** Lints code as if it were stored at `file`, a path relative to `src`. A test is `../test/…`. */
 export function lint(checks: string | string[], file: string, code: string, options: { exceptions?: Exceptions; program?: ts.Program } = {}) {
 	const violations: Violation[] = [];
 	const plugin = createLayerRulesPlugin({ exceptions: options.exceptions ?? {}, onViolation: violation => violations.push(violation) });
 	const messages = linter.verify(code, {
-		files: ['**/*.ts'],
+		files: ['**/*.{ts,mjs}'],
 		plugins: { 'layer-rules': plugin as never },
 		linterOptions: { noInlineConfig: true },
 		languageOptions: { parser, parserOptions: options.program === undefined ? {} : { programs: [options.program] } },

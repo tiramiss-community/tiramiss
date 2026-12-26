@@ -11,6 +11,7 @@ const readJson = (name) => JSON.parse(readFileSync(path.join(import.meta.dirname
 export const rules = readJson('rules.json');
 export const exceptions = readJson('exceptions.json');
 export const sourceRoot = path.resolve(import.meta.dirname, '../src');
+const testRoot = path.resolve(import.meta.dirname, '../test');
 
 /**
  * 検査が見つけた、例外の一覧に照らす前の違反。
@@ -271,10 +272,10 @@ export const rowParameters = {
 export function createLayerRulesPlugin({ exceptions: registered = exceptions, onViolation = () => {} } = {}) {
 	const lookup = (keys) => keys.reduce((value, key) => value !== undefined && Object.hasOwn(value, key) ? value[key] : undefined, registered);
 
-	const defineRule = (create) => ({
+	const defineRule = (create, root = sourceRoot) => ({
 		meta: { type: 'problem', schema: [] },
 		create(context) {
-			const relative = path.relative(sourceRoot, context.filename);
+			const relative = path.relative(root, context.filename);
 			if (relative.startsWith('..') || path.isAbsolute(relative)) {
 				return {};
 			}
@@ -301,6 +302,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		},
 	});
 
+	const reportUnresolved = (context, node) => context.report({ node, message: `読み込み先を調べられません。文字列で書き、\`createRequire\` には \`import.meta.url\` を渡してください${explain(rules.layers.unresolvedImportRules)}` });
+
 	const layersAllow = defineRule(({ context, file, layer, report }) => {
 		const allow = rules.layers.allow[layer];
 		const numbers = allow?.rules ?? [...new Set(Object.values(rules.layers.allow).flatMap((entry) => entry.rules))];
@@ -319,7 +322,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		}, (node) => {
 			// ほかの検査も同じ指定を調べられないが、1か所に同じエラーを重ねないため、ここだけで知らせる。
-			context.report({ node, message: `読み込み先を調べられません。文字列で書き、\`createRequire\` には \`import.meta.url\` を渡してください${explain(rules.layers.unresolvedImportRules)}` });
+			reportUnresolved(context, node);
 		});
 	});
 
@@ -914,6 +917,22 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 	});
 
+	const testImports = defineRule(({ context, file, report }) => {
+		const { unitDirectory, rules: numbers } = rules.testImports;
+		const testFile = `test/${file}`;
+		const ownModule = testFile.startsWith(`${unitDirectory}/`) ? moduleOf(testFile.replace(unitDirectory, 'modules')) : null;
+		return importVisitor(context.sourceCode, (node, specifier) => {
+			const target = resolveImport(sourceRoot, context.filename, specifier).file;
+			if (target === undefined || !target.startsWith('modules/') || isEntry(target)) {
+				return;
+			}
+			const module = moduleOf(target);
+			if (module === null || module !== ownModule) {
+				report(node, ['testImports', testFile, target], `モジュールの内部を import できるのは、\`${unitDirectory}/<モジュール名>/\` の、そのモジュールのテストだけです。ほかのテストは \`public.ts\` だけを import できます。\`${target}\` を import できません`, numbers);
+			}
+		}, (node) => reportUnresolved(context, node));
+	}, testRoot);
+
 	return {
 		meta: { name: 'layer-rules' },
 		rules: {
@@ -925,6 +944,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			connectionMembers,
 			clockAndRandom,
 			returningRows,
+			testImports,
 		},
 	};
 }
