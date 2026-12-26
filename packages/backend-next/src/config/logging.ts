@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 
 export const logLevels = ['debug', 'info', 'warn', 'error', 'fatal', 'off'] as const;
 export type LogLevelSetting = typeof logLevels[number];

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { writeWorkerLog } from './worker-logging.js';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { Logger } from '../../application/logger.js';
 

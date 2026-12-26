@@ -5,7 +5,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { parseLoggingConfig } from '../../src/config/logging.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
+import { DiagnosticError } from '../../src/application/diagnostic-error.js';
 
 afterEach(() => vi.useRealTimers());
 

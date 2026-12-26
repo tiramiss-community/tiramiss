@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
+import { DiagnosticError } from '../../src/application/diagnostic-error.js';
 test('writes structured events without credentials or raw error messages', () => {
 	const output: string[] = [];
 	const logger = createLogger('http', (line) => output.push(line));

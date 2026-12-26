@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import { migrationSources } from './migration-sources.js';
 import type { DatabaseConfig } from '../../config/types.js';
 

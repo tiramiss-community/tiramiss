@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { MiUserKeypair } from 'backend-upstream/entities';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import { upgradePkcs1PrivateKeyPem, type RsaKeyPair } from './key-pair.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';

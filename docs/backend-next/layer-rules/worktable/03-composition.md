@@ -15,7 +15,7 @@
 ```text
 #785  互換性の証拠の読み先を切り替える
   ↓
-#778  今のコードで守れる依存の決まりを検査に入れる。DiagnosticError を application へ移す
+#778  今のコードで守れる依存の決まりを検査に入れる
   ├─ #779 の先行分  integration 用の起動ヘルパを入れる
   └─ #794  追跡の仕組みを作る（#771 から切り出した作業）
         ↓ 両方が済んでから
@@ -24,7 +24,6 @@
 
 ほかに決まっている前後関係:
 
-- #778 の DiagnosticError の移動は、#768 が8ファイルを `modules` へ移すより前。
 - 中継の `idle` を消すのは、#771・#775・#776 のうち最後に終わった課題（全体の進め方の F48 と F60 が、先に消すものを除く）。
 - `codeShape.errorIds` の検査は、F74 が、今の違反を例外の一覧に登録して入れる。
 - #789（サーバーの設定とロールの材料の読み方をキャッシュへ切り替える）は、土台の F36・F43・F46・F61 の後に、各機能の PR が行う（Page の表示の分は F64）。ほかの PR では、F61 を除いて、読み方を変えない。
@@ -178,7 +177,7 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 
 **範囲**
 
-- #768 が8ファイル（`posting-*.ts` の6本、`user-hashtags.ts`、`actor-instance-registration.ts`）を `modules` へ移すとき、手順を後処理の UseCase か共通の手続きの形（5.1、5.5）に直し、呼び出し側も合わせる。始める順、失敗の扱い、保存する値は変えない。形を直すほかに要るのは、`platform` の型の参照をポートの型に置き換えること（`posting-antennas.ts`・`posting-timelines.ts`・`posting-role-timelines.ts` のキャッシュの型、`posting-timelines.ts` の読み取りの型（`platform/database/note-timelines.ts` の `createNoteTimelineReader`））と、`HashtagMention`・`HashtagRankingSettings` を `modules/hashtag` へ移すこと。8ファイルのうち6つは、今 `platform` を import している（7行）。3行（`DiagnosticError`）は、#778 の最初の作業で消える。#768 が移す時点で残るのは、上の3ファイル・4行。`DiagnosticError` を投げる3ファイル（`posting-hashtags.ts`・`posting-featured.ts`・`user-hashtags.ts`）は、`application` から import する。移した先の自分の `public.ts` への import は、内部のファイルへの import に替える。外から使う名前は、移した先の `public.ts` に並べる（#773）。
+- #768 が8ファイル（`posting-*.ts` の6本、`user-hashtags.ts`、`actor-instance-registration.ts`）を `modules` へ移すとき、手順を後処理の UseCase か共通の手続きの形（5.1、5.5）に直し、呼び出し側も合わせる。始める順、失敗の扱い、保存する値は変えない。形を直すほかに要るのは、`platform` の型の参照をポートの型に置き換えること（`posting-antennas.ts`・`posting-timelines.ts`・`posting-role-timelines.ts` のキャッシュの型、`posting-timelines.ts` の読み取りの型（`platform/database/note-timelines.ts` の `createNoteTimelineReader`））と、`HashtagMention`・`HashtagRankingSettings` を `modules/hashtag` へ移すこと。8ファイルのうち、今 `platform` を import しているのは、上の3ファイル（4行）。移した先の自分の `public.ts` への import は、内部のファイルへの import に替える。外から使う名前は、移した先の `public.ts` に並べる（#773）。
 - リバーシは別に扱う（#768）。WebSocket のコマンドの振り分け（メッセージの種類と中身の形を確かめて、操作を呼ぶ処理）を `modules/stream/reversi.ts` へ移し、`composition/reversi-setup-stream.ts` は組み立てだけにする。渡し先は `command(...)` の1つではなく、操作ごとの関数にする。`modules/stream` の既存のコードと、その単体テストに変更が入る。3秒後に対局を始めるタイマーは、追跡の「遅らせて起動する」へ移す。
 - UseCase のポートと、その unit テストは、規約の形に合わせて、機能の PR が直してよい。確かめる内容（応答、保存結果、始める順）は減らさない。`composition` の作業に伴ってポートが変わると分かっているのは、詳細表示を使う6つの UseCase の `MiDetailedUserReader`（全体の進め方の user-detail の行）、clip のタイマー（`modules/clip/updates.ts` と `test/unit/clip/management.test.ts`）、Outbox が読むタイムラインを `modules` で選ぶための変更（6.11。`modules/federation/local-outbox.ts` の `readTimelineIds`。ポートと、その unit テストを合わせて直す）。組み立て・再公開・登録の場所・終了時の待ち合わせを直接確かめているテストは、変更後の形に合わせて直す。
 - 通常の CI で動く確認用スクリプトが読み込む3ファイル（10.1）は、今のパスに残す。`platform/database/data-source.ts` の `createDataSource` の引数の形を保つ。

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { MiNote, MiPollVote, MiUserProfile } from 'backend-upstream/entities';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import { PostNotificationPersistence } from './notification/persistence.js';
 import { createTransactionRunner } from './transaction-runner.js';
 import type { DataSource, EntityManager } from 'typeorm';

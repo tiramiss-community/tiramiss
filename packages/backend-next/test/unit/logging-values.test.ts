@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'vitest';
 import { createLogger } from '../../src/platform/logger.js';
-import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
+import { DiagnosticError } from '../../src/application/diagnostic-error.js';
 
 function log(fields: Record<string, unknown>, format: 'json' | 'pretty' = 'json') {
 	const lines: string[] = [];

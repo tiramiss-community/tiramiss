@@ -5,7 +5,7 @@
 import { failedJobFields, safeJobDestination, writeWorkerLog } from './worker-logging.js';
 import { UnrecoverableError } from 'bullmq';
 import { createDigest } from '../../modules/federation/public.js';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import { baseWorkerOptions } from './connection.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { RedisConfig } from '../../config/types.js';

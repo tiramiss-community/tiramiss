@@ -5,7 +5,7 @@
 import { Not } from 'typeorm';
 import { MiInstance } from 'backend-upstream/entities';
 import { toPuny } from '../modules/federation/public.js';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { EntityManager } from 'typeorm';
 import type { Redis } from 'ioredis';
 import type { InstanceFacts, InstanceLedger, InstancePatch } from '../modules/federation/public.js';

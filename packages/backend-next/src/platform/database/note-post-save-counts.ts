@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { MiChannel, MiNote, MiUser } from 'backend-upstream/entities';
-import { DiagnosticError } from '../diagnostic-error.js';
+import { DiagnosticError } from '../../application/diagnostic-error.js';
 import type { EntityManager } from 'typeorm';
 import type { NotePostSaveInput } from '../../modules/note/public.js';
 

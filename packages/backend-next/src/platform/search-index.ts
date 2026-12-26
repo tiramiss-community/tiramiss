@@ -4,7 +4,7 @@
  */
 import { Meilisearch } from 'meilisearch';
 import { searchDocument, shouldUnindex } from '../modules/search/public.js';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { SearchNote } from '../modules/search/public.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { Logger } from '../application/logger.js';

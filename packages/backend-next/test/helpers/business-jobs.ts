@@ -7,7 +7,7 @@ import { createBusinessJobRuntime } from '../../src/platform/job-queue/runtime.j
 import { createDeliverProcessor } from '../../src/platform/job-queue/deliver.js';
 import { createPollEndedProcessor } from '../../src/platform/job-queue/ended-poll-notification.js';
 import { createUserWebhookJobProcessor } from '../../src/platform/job-queue/user-webhook.js';
-import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
+import { DiagnosticError } from '../../src/application/diagnostic-error.js';
 import type { BusinessJobConfig } from '../../src/platform/job-queue/business-jobs.js';
 import type { Logger } from '../../src/application/logger.js';
 

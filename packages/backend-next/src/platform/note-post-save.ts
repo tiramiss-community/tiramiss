@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { setImmediate } from 'node:timers/promises';
-import { DiagnosticError } from './diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import type { NotePostSaveInput } from '../modules/note/public.js';
 import type { Logger } from '../application/logger.js';
 

@@ -21,7 +21,7 @@ import { createPollEndedProcessor } from '../platform/job-queue/ended-poll-notif
 import { createAnnouncementArchiveProcessor } from '../platform/job-queue/announcement-archive.js';
 import { createBusinessJobDefinitions } from '../platform/job-queue/business-jobs.js';
 import { createBusinessJobRuntime } from '../platform/job-queue/runtime.js';
-import { DiagnosticError } from '../platform/diagnostic-error.js';
+import { DiagnosticError } from '../application/diagnostic-error.js';
 import { createCleanRemoteNotesHandler } from './clean-remote-notes-job.js';
 import { createDeliverJobHandler } from './deliver-job.js';
 import { createPollEndedHandler } from './poll-ended-job.js';
