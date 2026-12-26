@@ -9,7 +9,7 @@ import { startWorker } from '../../src/processes/worker.js';
 import { testConfig } from '../helpers/database.js';
 import type { Job } from 'bullmq';
 import type { RuntimeResources } from '../../src/composition/create-runtime.js';
-import type { BusinessQueueName } from '../../src/platform/job-queue/business-jobs.js';
+import type { BusinessQueueName } from '../../src/platform/job-queue/queue-names.js';
 
 const state = vi.hoisted(() => ({
 	workers: [] as { name: string; ready: () => Promise<void>; close: () => Promise<void>; process: (job: Job) => Promise<unknown>; emit: (event: string, error: Error) => boolean }[],
