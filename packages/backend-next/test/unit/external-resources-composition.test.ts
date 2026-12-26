@@ -10,7 +10,7 @@ import { testConfig } from '../helpers/database.js';
 import observations from '../../../../docs/superpowers/compatibility/external-resources/observations.json' with { type: 'json' };
 import type { RuntimeResources } from '../../src/composition/create-runtime.js';
 const mocks = vi.hoisted(() => ({ consume: vi.fn(), facts: vi.fn() }));
-vi.mock('../../src/platform/api-rate-limit.js', () => ({ createApiRateLimiter: () => mocks.consume }));
+vi.mock('../../src/platform/api-rate-limit.js', async importOriginal => ({ ...await importOriginal<object>(), createApiRateLimiter: () => mocks.consume }));
 vi.mock('../../src/platform/database/role-authorization-facts.js', () => ({ readRoleAuthorizationFacts: mocks.facts }));
 vi.mock('../../src/platform/database/authenticate.js', () => ({ createTokenAuthenticator: () => async (token: string | null) => token ? { credential: { userId: 'user', native: true } } : null }));
 beforeEach(() => {

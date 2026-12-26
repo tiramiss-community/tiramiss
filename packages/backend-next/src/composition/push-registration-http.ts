@@ -7,10 +7,9 @@ import { createPushRegistrationStore } from '../platform/database/push-registrat
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createIdCodec } from '../platform/id-codec.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { readRoleAuthorizationFacts } from '../platform/database/role-authorization-facts.js';
 import { evaluatePolicies, selectApplicableRoles } from '../modules/role/public.js';
-import { ipRateActor } from './flash-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createPushRegistrationHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis' | 'meta' | 'pushSubscriptions'>, config: RuntimeConfig) {
