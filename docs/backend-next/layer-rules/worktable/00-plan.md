@@ -251,6 +251,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F22 | 自分で準備を持つテスト | 5 |
 
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
+- 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
 
 **追跡（#794）**
 
@@ -261,6 +262,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F67 | `settleAll` を、`platform/settle-all.ts` から `application` へ移す（6.19、7.1）。全件の完了を待つこと、並びの順で最初の失敗を投げること、成功の値を元の並びで返すことを確かめる unit テストを足す。動きは変えない。再公開は残さない | `application/settle-all.ts`、使っている5ファイル（`platform/database` の `fanout-timeline.ts`・`note-reader.ts`・`streaming.ts`・`user-detail.ts`、`composition/pinned-users-http.ts`）、新しい unit テスト | F09 | なし |
 
 - F29 が移す部品は、連鎖が無いもの。お知らせの既読の発行（`platform/announcement-publisher.ts`）は、発行の Promise をそのまま待つ形で、中から別の処理を起動しない。投票の後の処理（`platform/poll-vote-effects.ts`）は選ばない。配送の中から、変換した鍵の保存（`platform/user-keypair.ts`）を待たずに起動するので、連鎖がある。
+- 追跡のファイルは `platform/background-work.ts`、追跡を作る関数は `createBackgroundWork`、資源の組に載せるときの名前（F29 から使う）は `backgroundWork`（2026-12-26 決定）。
 - F29 が F17 を待つのは、お知らせのテスト（`test/integration/announcements.test.ts`。HTTP のアプリを2つ作る）が起動ヘルパを使う形になってから、待ち方を替えるため。
 - 今は、HTTP の停止（`closeHttp(server)`）が、お知らせの既読の発行の完了を待っている（`test/integration/announcements.test.ts` が確かめている）。F29 の後は、資源の解放が待つ。プロセスの停止では、HTTP の停止の後に、必ず資源を解放するので、待たれる範囲は変わらない。テストは、資源の解放まで含めて確かめる形に替える。後の PR（F48、queue など）も、同じ。
 
@@ -278,6 +280,8 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F34 | `ipRateActor` を `platform` へ移す（`user-mute.ts` の循環を解く前提） | `composition/flash-http.ts`、`platform/api-rate-limit.ts`、ほか約10 | F09 | なし |
 | F66 | `RETURNING` の生の行を、`find` が返すのと同じ列の値に直す共通の関数を、`platform/database` に置く（6.18）。TypeORM のメタデータの列のうち、生の行に値があるものだけを、`driver.prepareHydratedValue` で直し、ふつうのオブジェクトに入れて返す。Entity のインスタンスは作らない（関連のプロパティが `undefined` で付き、展開したときに、元の値を消す。リバーシの対局のキャッシュから、対局者の行が消える）。`select: false` の列と、Entity に無い列は落とす。今の `RETURNING` の7件（5ファイル）が、この関数を使う形にし、例外の一覧から消す。行をそのまま返している `note-drafts.ts`・`user-webhook-management.ts`・`reversi-setup.ts` には、業務の型に写す関数も足す（6.2。リバーシは、対局の列だけを写し、対局者の行は、今の値を残す）。応答と、対局の準備の後のキャッシュの中身が変わらないことを確かめる。直す文書は、`docs/backend-next/upstream-findings` の UF-034（個別の文書の「新実装での扱い」と、`README.md` の表の行）と、`packages/backend-next/README.md` の、保存の後の読み取りがレプリカの遅れを受けるという段落。使う側を増やすのは、各機能の PR | 新しいファイル、`platform/database` の `chat-rooms.ts`・`note-drafts.ts`・`reversi-setup.ts`・`role-update.ts`・`user-webhook-management.ts`、unit と integration のテスト、上の文書 | F09、F11〜F22 | なし |
 | F58 | どのタイムラインかを、文字列の名前ではなく、種類と ID の値で渡す形に替える（6.11）。値の型（種類は、本家の `FanoutTimelineName` と同じ15種）を、ノートの言葉の葉のモジュールに宣言し、値を Redis のキーにする関数 `timelineKey` を、`platform` に作る。Redis のキーは変えない。キーを自分で書いている3か所は、機能の PR（antenna、note の段階6、federation の段階4）が直す。守ることは、第6章の作業表の「直すときに守ること」 | `modules/note` の `timeline-plan.ts`・`fanout-timeline.ts`・`public-timelines.ts`・`channel-timeline.ts`・`list-role-timelines.ts`、`composition/posting-antennas.ts`、`composition/posting-role-timelines.ts`、`platform/timeline-cache.ts`、`platform/timeline-list-reader.ts`、`platform` の新しいファイル1つ。F32 が作る葉のモジュールの、型のファイルと `public.ts`。直すテストは、`test/unit/note` の `timeline-plan.test.ts`・`timeline-cache.test.ts` と、`test/integration/note-timelines.test.ts`（端数の件数で切り詰める1本が、名前を直接渡している）。`timelineKey` の unit テストを足す。変えずに通ることを確かめるのは、`test/unit/note` の `antennas.test.ts`・`role-timelines.test.ts` | F32 | なし |
+
+- F31 の、共有する型の置き場（2026-12-26 決定）: `federation` は、新しい `modules/federation/model.ts`。`note` は、今ある `modules/note/model.ts`。ジョブのキューの名前の型（`BusinessQueueName`）は、新しい `platform/job-queue/queue-names.ts`。
 
 **共通の部品**
 

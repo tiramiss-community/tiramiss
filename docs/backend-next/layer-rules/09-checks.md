@@ -17,7 +17,7 @@
   - ESLint で検査するもの: 層の向き、禁止するパッケージ、`public.ts` の経由、葉のモジュール、名指しのモジュールの向き、接続の項目、コードの形、ファイルの名前。変更したファイルには `scripts/check-shipping.mjs` で、全体には CI の lint で走る。
   - テストで検査するもの: import の循環、Entity の値の流れ、認可の待ち忘れ、差し替えの反映、動かさないファイルと、文書と `test` に書かれたパス。`pnpm --filter backend-next test` と、CI の unit で走る。
   - import の決まりは、パッケージの中に置いた自作の規則で検査する。import を、実際のファイルのパスに解決してから、層とモジュールを判定する。対象は、`import`、`export … from`、動的 import、型の位置の `import('…')`、`require`。
-  - 動的 import と `require` の読み込み先は、文字列をそのまま書くか、同じファイルの `const` に、文字列をそのまま入れて書く。文字列の連結や、式を埋め込んだテンプレートでは書かない。条件で選ぶときは、`flag ? import('./b.js') : import('./c.js')` のように、文字列を渡した import のほうを選ぶ。読み込み先が決まらないときは、許されたパッケージや層を読む場合でも、検査を飛ばさずに失敗させる。
+  - 動的 import と `require` の読み込み先は、文字列をそのまま書くか、同じファイルの `const` に、文字列をそのまま入れて書く。文字列の連結や、式を埋め込んだテンプレートでは書かない。条件で選ぶときは、`flag ? import('./b.js') : import('./c.js')` のように、文字列を渡した import のほうを選ぶ。読み込み先が決まらないときは、許されたパッケージや層を読む場合でも、検査を飛ばさずに失敗させる。`createRequire` には `import.meta.url` を渡す。ほかの値を渡すと、相対パスの読み込み先が決まらない。
   - 接続の項目の検査は、参照した項目の宣言元を型検査器で調べる。接続の設定の型（`RedisOptions`）の項目と、Entity の列は、接続の項目に数えない。違反かどうかはその箇所だけで決まるので、ESLint の規則にする。型の情報を読めないときは、検査を飛ばさずに失敗させる。
   - 追加の依存は入れない。CI のワークフローも変えない。
   - なぜ: すべてを ESLint に入れると、規則が毎回 `src` の全体を読み、エディタの上の lint が遅くなる。すべてをテストにすると、手元の共通チェックで走らず、違反が CI まで見つからない。
@@ -46,7 +46,7 @@
 | `codeShape.rateLimit` | `'RATE_LIMIT_EXCEEDED'` を書く場所。`modules`・`composition`・`platform` も調べる | ESLint | 4.6 |
 | `codeShape.env` | `process.env` を読む場所（分割代入と、`node:process` からの `env` の import を含む）。`src` の全体を調べる | ESLint | 7.6 |
 | `connectionMembers`（接続の項目） | `composition` の、`typeorm` か `ioredis` が宣言した項目の参照。`DataSource` の `manager` と、9.2 で数えないとしたものを除く | ESLint | 3.19、3.21 |
-| `returningRows`（行のキャスト） | `platform/database` の、`RETURNING *` の行（結果の `raw`）の、型のキャストと展開。キャストした行を、後で業務の型へ写すものも含む | ESLint | 6.2、6.18 |
+| `returningRows`（行のキャスト） | `platform/database` の、`RETURNING *` の行（結果の `raw`）の、型のキャストと展開。列の型を書いた変数・引数・戻り値に、行を入れるものを含む。後で業務の型へ写す場合も、違反にする | ESLint | 6.2、6.18 |
 | `fileNames`（ファイルの名前） | `composition` のファイルと `http/*-api.ts` が、モジュール名で始まること。9.7 の一覧のファイルを除く | ESLint | 3.1、4.1 |
 | `awaitAuthorize`（認可の待ち忘れ） | `modules` の、`access.authorize` が返した Promise を待たない呼び出し（文として置いただけのもの、`void` を付けたものを含む） | テスト | 5.6 |
 | `cycles` | `src` の全体の、import の循環。モジュール単位とファイル単位。型だけの import も数える | テスト | 3.11、5.21 |
