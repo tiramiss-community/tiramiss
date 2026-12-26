@@ -48,8 +48,8 @@ function collectImports(sources: Record<string, string>): Import[] {
 			const placeOf = (node: Rule.Node) => `${from}:${node.loc!.start.line}`;
 			return importVisitor(sourceCode, (node: Rule.Node, specifier: string) => {
 				const target = resolveImport(sourceRoot, filename, specifier).file;
-				// A file such as JSON imports nothing, so it cannot be part of a cycle.
-				if (target === undefined || !/\.[cm]?ts$/.test(target)) {
+				// JSON imports nothing, so it cannot be part of a cycle. Any other file that was not read could be.
+				if (target === undefined || target.endsWith('.json')) {
 					return;
 				}
 				const to = [target, target.replace(/\.ts$/, '.d.ts')].find(file => Object.hasOwn(sources, file));

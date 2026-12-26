@@ -72,7 +72,7 @@ describe('the edges of a cycle', () => {
 		expect(edgesOf({ 'http/a.ts': code, 'http/b.d.ts': 'import type { A } from \'./a.js\';' })).toEqual(['files: http/a.ts > http/b.d.ts', 'files: http/b.d.ts > http/a.ts']);
 	});
 
-	test('an import of a file that is not TypeScript makes no edge', () => {
+	test('an import of JSON makes no edge', () => {
 		expect(edgesOf({ 'http/a.ts': 'import data from \'./data.json\' with { type: \'json\' };' })).toEqual([]);
 	});
 
@@ -104,6 +104,8 @@ test('an exception admits only the registered edge, and the message lists every 
 test('sources that cannot be followed fail instead of having no cycle', () => {
 	expect(() => checkCycles(readSources(import.meta.filename), {})).toThrow('ファイルを1つも読めない');
 	expect(() => checkCycles({ 'http/a.ts': '\nimport \'./missing.js\';' }, {})).toThrow('http/a.ts:2 が import する `http/missing.ts` が無い');
+	expect(() => checkCycles({ 'http/a.ts': 'const load = createRequire(import.meta.url);\nload(\'./user.service\');', 'http/user.service.ts': 'import \'./a.js\';' }, {})).toThrow('http/a.ts:2 が import する `http/user.service` が無い');
+	expect(() => checkCycles({ 'http/a.ts': 'import \'./b.mjs\';' }, {})).toThrow('http/a.ts:1 が import する `http/b.mts` が無い');
 	expect(() => checkCycles({ 'http/a.ts': 'import(name);' }, {})).toThrow('http/a.ts:1 の読み込み先を調べられません');
 	expect(() => checkCycles({ 'http/a.ts': 'import {' }, {})).toThrow('http/a.ts');
 });
