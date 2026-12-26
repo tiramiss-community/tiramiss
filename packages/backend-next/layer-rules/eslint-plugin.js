@@ -23,10 +23,10 @@ export const sourceRoot = path.resolve(import.meta.dirname, '../src');
 const quote = (names) => names.map((name) => `\`${name}\``).join('、');
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
-/** 識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。 */
+/** 値の識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
 function definitionOf(node, sourceCode) {
 	let scope = sourceCode.getScope(node);
-	while (scope !== null && !scope.set.has(node.name)) {
+	while (scope !== null && !scope.set.get(node.name)?.isValueVariable) {
 		scope = scope.upper;
 	}
 	return scope?.set.get(node.name).defs[0];
@@ -84,7 +84,9 @@ function resolveImport(root, from, specifier) {
 	if (relative.startsWith('..') || path.isAbsolute(relative)) {
 		return { package: packageSpecifierOf(file) };
 	}
-	return { file: relative.split(path.sep).join('/').replace(/\.([cm]?)js$/, '.$1ts') };
+	const target = relative.split(path.sep).join('/');
+	// `require` は拡張子を省ける。
+	return { file: path.extname(target) === '' ? `${target}.ts` : target.replace(/\.([cm]?)js$/, '.$1ts') };
 }
 
 /** import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。 */

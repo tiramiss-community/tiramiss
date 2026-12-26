@@ -36,6 +36,12 @@ describe('every way of writing an import', () => {
 	});
 });
 
+test('a require without an extension is checked like one with it', () => {
+	expect(lint('publicEntry', 'modules/role/a.ts', 'require(\'./public\');').messages).toHaveLength(1);
+	expect(lint('publicEntry', 'modules/drive/a.ts', 'require(\'../role/public\');').messages).toEqual([]);
+	expect(lint('publicEntry', 'modules/drive/a.ts', 'require(\'../role/model\');').messages).toHaveLength(1);
+});
+
 describe('an import whose target cannot be determined', () => {
 	test.each([
 		'import(flag ? \'ioredis\' : \'typeorm\');',
@@ -202,6 +208,10 @@ describe('bannedPackages', () => {
 });
 
 describe('clockAndRandom', () => {
+	test.each(['type Date = string;', 'interface Date { a: string }'])('%s does not hide the global value', declaration => {
+		expect(lint('clockAndRandom', 'modules/role/a.ts', `${declaration}\nDate.now();\nnew Date();`).messages).toHaveLength(2);
+	});
+
 	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'Date[\'now\' as const]()', 'Math[\'random\' as const]()', 'globalThis.Date.now()', 'global.Date.now()', 'new global.Date()', 'global.Math.random()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toHaveLength(1);
 		expect(lint('clockAndRandom', 'platform/a.ts', `const a = ${code};`).messages).toEqual([]);
