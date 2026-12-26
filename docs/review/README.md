@@ -18,6 +18,8 @@ Misskey のレビュー観点はこのディレクトリに書きます。人間
 
 `packages/backend-next/**` と `packages/backend-upstream/**` には共通観点に加え、[新バックエンド](../../packages/backend-next/AGENTS.md) と [本家定義の同期](../../packages/backend-upstream/AGENTS.md) の該当ガイドを適用します。旧 backend 専用の NestJS・migration 生成手順は適用しません。同期管理対象に差分があれば、同期元と生成手順を確認します。
 
+- **[Major]** `packages/backend-next/layer-rules/exceptions.json`（層の検査の、例外の一覧）に、行や件数を足していないか（新しい違反が、検査を通ってしまう）。足してよいのは、検査を入れる PR が、すでにある違反を登録するときと、ファイルの移動・分割・統合に伴い、違反の合計を増やさずに付け替えるときだけ。 → [検査に足す決まりと、消す例外](../backend-next/layer-rules/worktable/checks.md)
+
 変更領域に対応するファイルと `general.md` を読んでください。PR 全体をレビューするときは `pull-request.md` も読んでください (差分だけを見るレビューでは、PR のタイトルや説明文が前提の項目は適用できません)。
 
 ## 項目の書式

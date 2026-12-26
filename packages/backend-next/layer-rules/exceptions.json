@@ -1,0 +1,768 @@
+{
+	"layers": {
+		"allow": {
+			"platform/connect-resources.ts": [
+				"composition/actor-instance-registration.ts",
+				"composition/channel-follow.ts",
+				"composition/channel-mute.ts",
+				"composition/default-role-policies.ts",
+				"composition/favorite-achievements.ts",
+				"composition/federation-keys.ts",
+				"composition/instance-admin.ts",
+				"composition/outbound-http.ts",
+				"composition/posting-antennas.ts",
+				"composition/posting-featured.ts",
+				"composition/posting-hashtags.ts",
+				"composition/posting-note-charts.ts",
+				"composition/posting-notifications.ts",
+				"composition/posting-role-timelines.ts",
+				"composition/posting-search.ts",
+				"composition/posting-timelines.ts",
+				"composition/remote-emojis.ts",
+				"composition/user-hashtags.ts",
+				"composition/user-mute.ts"
+			]
+		}
+	},
+	"publicEntry": {
+		"internalImports": {
+			"composition/account-email-http.ts": [
+				"modules/account-email/admin-send.ts"
+			],
+			"composition/ad-admin-http.ts": [
+				"modules/ad/admin.ts"
+			],
+			"composition/admin-emojis-http.ts": [
+				"modules/emoji/admin-mutations.ts",
+				"modules/emoji/admin.ts"
+			],
+			"composition/admin-invites-http.ts": [
+				"modules/invite/admin.ts"
+			],
+			"composition/announcements-http.ts": [
+				"modules/announcement/admin-create.ts",
+				"modules/announcement/admin-delete.ts",
+				"modules/announcement/admin-list.ts",
+				"modules/announcement/admin-update.ts"
+			],
+			"composition/antenna-read-http.ts": [
+				"modules/antenna/read.ts"
+			],
+			"composition/avatar-decoration-admin-http.ts": [
+				"modules/avatar-decoration/admin.ts"
+			],
+			"composition/channel-follow-http.ts": [
+				"modules/channel/follow.ts"
+			],
+			"composition/channel-management-http.ts": [
+				"modules/channel/catalog.ts"
+			],
+			"composition/channel-mute-list-http.ts": [
+				"modules/channel-mute/list.ts"
+			],
+			"composition/channel-timeline-http.ts": [
+				"modules/note/channel-timeline.ts"
+			],
+			"composition/chat-rooms-http.ts": [
+				"modules/chat/rooms.ts"
+			],
+			"composition/clip-management-http.ts": [
+				"modules/clip/membership.ts",
+				"modules/clip/read.ts",
+				"modules/clip/updates.ts"
+			],
+			"composition/drive-file-update-http.ts": [
+				"modules/drive/file-update.ts",
+				"modules/drive/files.ts"
+			],
+			"composition/drive-files-http.ts": [
+				"modules/drive/attached-notes.ts",
+				"modules/drive/files.ts",
+				"modules/drive/list-usage.ts"
+			],
+			"composition/drive-folders-http.ts": [
+				"modules/drive/folders.ts"
+			],
+			"composition/favorite-achievements.ts": [
+				"modules/note-personal-state/favorite-achievement.ts"
+			],
+			"composition/featured-notes-http.ts": [
+				"modules/note/featured-notes.ts"
+			],
+			"composition/flash-lists-http.ts": [
+				"modules/flash/lists-public.ts"
+			],
+			"composition/gallery-lists-http.ts": [
+				"modules/gallery/lists-public.ts"
+			],
+			"composition/hashtag-catalog-http.ts": [
+				"modules/hashtag/catalog.ts"
+			],
+			"composition/list-role-timelines-http.ts": [
+				"modules/note/list-role-timelines.ts"
+			],
+			"composition/moderation-logs-http.ts": [
+				"modules/audit/read.ts"
+			],
+			"composition/note-search-http.ts": [
+				"modules/search/notes.ts"
+			],
+			"composition/reversi-play.ts": [
+				"modules/reversi/play.ts",
+				"modules/reversi/read.ts"
+			],
+			"composition/reversi-read-http.ts": [
+				"modules/reversi/matchmaking.ts",
+				"modules/reversi/play.ts",
+				"modules/reversi/read.ts"
+			],
+			"composition/reversi-setup-stream.ts": [
+				"modules/reversi/read.ts",
+				"modules/reversi/setup.ts"
+			],
+			"composition/user-lists-http.ts": [
+				"modules/user-list/browse.ts"
+			],
+			"composition/user-mute-list-http.ts": [
+				"modules/user-mute/list.ts"
+			],
+			"composition/user-search-http.ts": [
+				"modules/search/users.ts"
+			],
+			"composition/user-webhook-http.ts": [
+				"modules/user-webhook/test-delivery.ts"
+			],
+			"http/activitypub-actor-api.ts": [
+				"modules/federation/ap-context.ts"
+			],
+			"http/channel-timeline-api.ts": [
+				"modules/note/channel-timeline.ts"
+			],
+			"http/drive-attached-notes-api.ts": [
+				"modules/drive/attached-notes.ts",
+				"modules/drive/files.ts"
+			],
+			"http/drive-files-api.ts": [
+				"modules/drive/files.ts"
+			],
+			"http/drive-folders-api.ts": [
+				"modules/drive/folders.ts"
+			],
+			"http/drive-list-api.ts": [
+				"modules/drive/list-usage.ts"
+			],
+			"http/featured-notes-api.ts": [
+				"modules/note/featured-notes.ts"
+			],
+			"http/hashtag-catalog-api.ts": [
+				"modules/hashtag/catalog.ts"
+			],
+			"http/list-role-timelines-api.ts": [
+				"modules/note/list-role-timelines.ts"
+			],
+			"http/note-search-api.ts": [
+				"modules/search/notes.ts"
+			],
+			"http/reversi-matchmaking-api.ts": [
+				"modules/reversi/matchmaking.ts"
+			],
+			"http/reversi-read-api.ts": [
+				"modules/reversi/read.ts"
+			],
+			"modules/abuse-reports/public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/ad/admin.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/announcement/admin-list.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/announcement/public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/antenna/read.ts": [
+				"modules/note/joined-note-page.ts",
+				"modules/shared/pagination.ts"
+			],
+			"modules/audit/read.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/channel/catalog.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/channel/follow.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/chat/rooms.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/clip/read.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/drive/attached-notes.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/drive/list-usage.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/emoji/admin.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/flash/lists-public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/gallery/lists-public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/invite/public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note-draft/input.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note-draft/public.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/channel-timeline.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/fanout-timeline.ts": [
+				"modules/channel/note-relation.ts",
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/list-notes.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/list-role-timelines.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/public-timelines.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/note/related-notes.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/page/lists.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/reversi/read.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/search/notes.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"modules/user-feeds/public.ts": [
+				"modules/note/visibility.ts"
+			],
+			"modules/user-mute/list.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/abuse-reports.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/ad-admin.ts": [
+				"modules/ad/admin.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/admin-emoji-mutations.ts": [
+				"modules/emoji/admin-mutations.ts"
+			],
+			"platform/database/admin-emojis.ts": [
+				"modules/emoji/admin.ts"
+			],
+			"platform/database/announcement-admin-list.ts": [
+				"modules/announcement/admin-list.ts"
+			],
+			"platform/database/antenna-read.ts": [
+				"modules/antenna/read.ts"
+			],
+			"platform/database/avatar-decoration-admin.ts": [
+				"modules/avatar-decoration/admin.ts"
+			],
+			"platform/database/avatar-decorations.ts": [
+				"modules/avatar-decoration/admin.ts"
+			],
+			"platform/database/channel-catalog.ts": [
+				"modules/channel/catalog.ts",
+				"modules/drive/files-public.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/channel-follow.ts": [
+				"modules/channel/follow.ts"
+			],
+			"platform/database/channel-management.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/channel-mute-list.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/channel-timeline.ts": [
+				"modules/note/channel-timeline.ts"
+			],
+			"platform/database/chat-rooms.ts": [
+				"modules/chat/rooms.ts"
+			],
+			"platform/database/clip-management.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/clip-membership.ts": [
+				"modules/clip/membership.ts"
+			],
+			"platform/database/clip-read.ts": [
+				"modules/clip/read.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/drive-attached-notes.ts": [
+				"modules/drive/attached-notes.ts"
+			],
+			"platform/database/drive-file-update.ts": [
+				"modules/drive/file-update.ts",
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/drive-files.ts": [
+				"modules/drive/files-public.ts",
+				"modules/drive/files.ts",
+				"modules/drive/folders.ts"
+			],
+			"platform/database/drive-folders.ts": [
+				"modules/drive/folders.ts"
+			],
+			"platform/database/drive-list-usage.ts": [
+				"modules/drive/files-public.ts",
+				"modules/drive/list-usage.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/featured-notes.ts": [
+				"modules/note/featured-notes.ts"
+			],
+			"platform/database/flash-lists.ts": [
+				"modules/drive/files-public.ts",
+				"modules/flash/lists-public.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/flash.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/gallery-lists.ts": [
+				"modules/drive/files-public.ts",
+				"modules/gallery/lists-public.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/gallery.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/hashtag-catalog.ts": [
+				"modules/hashtag/catalog.ts"
+			],
+			"platform/database/invites.ts": [
+				"modules/invite/admin.ts"
+			],
+			"platform/database/list-role-timeline-store.ts": [
+				"modules/note/list-role-timelines.ts"
+			],
+			"platform/database/moderation-log.ts": [
+				"modules/audit/read.ts",
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/note-drafts.ts": [
+				"modules/shared/pagination.ts"
+			],
+			"platform/database/note-files.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/note-search.ts": [
+				"modules/search/notes.ts"
+			],
+			"platform/database/pages.ts": [
+				"modules/drive/files-public.ts"
+			],
+			"platform/database/reversi-matchmaking.ts": [
+				"modules/reversi/matchmaking.ts"
+			],
+			"platform/database/reversi-read.ts": [
+				"modules/reversi/read.ts"
+			],
+			"platform/database/reversi-setup.ts": [
+				"modules/reversi/read.ts"
+			],
+			"platform/database/user-feeds.ts": [
+				"modules/note/visibility.ts"
+			],
+			"platform/database/user-list-browse.ts": [
+				"modules/user-list/browse.ts"
+			],
+			"platform/database/user-mute-list.ts": [
+				"modules/user-mute/list.ts"
+			],
+			"platform/database/user-search.ts": [
+				"modules/search/users.ts"
+			],
+			"platform/drive-folder-publisher.ts": [
+				"modules/drive/folders.ts"
+			],
+			"platform/gallery-ranking.ts": [
+				"modules/gallery/lists-public.ts"
+			]
+		},
+		"ownEntryImports": [
+			"modules/account-email/admin-send.ts",
+			"modules/announcement/admin-create.ts",
+			"modules/announcement/admin-delete.ts",
+			"modules/announcement/admin-list.ts",
+			"modules/antenna/read.ts",
+			"modules/avatar-decoration/admin.ts",
+			"modules/channel-mute/list.ts",
+			"modules/channel/catalog.ts",
+			"modules/channel/follow.ts",
+			"modules/clip/membership.ts",
+			"modules/clip/read.ts",
+			"modules/emoji/admin.ts",
+			"modules/flash/lists-public.ts",
+			"modules/gallery/lists-public.ts",
+			"modules/hashtag/catalog.ts",
+			"modules/invite/admin.ts",
+			"modules/note-draft/input.ts",
+			"modules/note-draft/render.ts",
+			"modules/note-draft/validate.ts",
+			"modules/user-list/browse.ts",
+			"modules/user-mute/list.ts",
+			"modules/user-webhook/test-delivery.ts"
+		],
+		"otherEntries": [
+			"modules/drive/files-public.ts",
+			"modules/flash/lists-public.ts",
+			"modules/gallery/lists-public.ts"
+		],
+		"missingEntries": [
+			"ad",
+			"chat",
+			"reversi",
+			"shared"
+		],
+		"entriesWithImplementation": [
+			"abuse-reports",
+			"account-email",
+			"admin-stats",
+			"admin-users",
+			"announcement",
+			"antenna",
+			"audit",
+			"avatar-decoration",
+			"avatar-images",
+			"bubble-game",
+			"channel",
+			"channel-mute",
+			"clip",
+			"emoji",
+			"external-resources",
+			"flash",
+			"gallery",
+			"hashtag",
+			"invite",
+			"maintenance",
+			"nodeinfo",
+			"note-draft",
+			"note-personal-state",
+			"note-state-read",
+			"note-translate",
+			"pinned-users",
+			"promo",
+			"public-documents",
+			"public-status",
+			"push-registration",
+			"registry",
+			"retention",
+			"search",
+			"server-stats",
+			"stats",
+			"system-webhook",
+			"test-controls",
+			"user-detail",
+			"user-feeds",
+			"user-list",
+			"user-memo",
+			"user-mute",
+			"user-pins",
+			"user-relation",
+			"user-webhook",
+			"web"
+		]
+	},
+	"entity": {
+		"composition/account-email.ts": [
+			"backend-upstream"
+		],
+		"composition/announcements-http.ts": [
+			"backend-upstream"
+		],
+		"composition/antenna-management-http.ts": [
+			"backend-upstream"
+		],
+		"composition/antenna-read-http.ts": [
+			"backend-upstream"
+		],
+		"composition/channel-management-http.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"composition/chat-rooms-http.ts": [
+			"backend-upstream"
+		],
+		"composition/clip-management-http.ts": [
+			"backend-upstream"
+		],
+		"composition/default-role-policies.ts": [
+			"typeorm"
+		],
+		"composition/favorite-achievements.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"composition/federation-keys.ts": [
+			"typeorm"
+		],
+		"composition/http-app.ts": [
+			"backend-upstream"
+		],
+		"composition/instance-admin.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"composition/local-actor-materials.ts": [
+			"typeorm"
+		],
+		"composition/local-actor-tags.ts": [
+			"typeorm"
+		],
+		"composition/note.ts": [
+			"typeorm"
+		],
+		"composition/pinned-users-http.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"composition/posting-notifications.ts": [
+			"typeorm"
+		],
+		"composition/posting-search.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"composition/queue-workers.ts": [
+			"backend-upstream"
+		],
+		"composition/remote-users.ts": [
+			"typeorm"
+		],
+		"composition/role-crud.ts": [
+			"typeorm"
+		],
+		"composition/role-unassign.ts": [
+			"typeorm"
+		],
+		"composition/role.ts": [
+			"typeorm"
+		],
+		"composition/user-detail.ts": [
+			"backend-upstream"
+		],
+		"composition/user-lists-http.ts": [
+			"backend-upstream"
+		],
+		"composition/user-mute.ts": [
+			"typeorm"
+		],
+		"composition/user-search-http.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"platform/actor-emoji-cache.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"platform/admin-server-info.ts": [
+			"typeorm"
+		],
+		"platform/connect-resources.ts": [
+			"backend-upstream"
+		],
+		"platform/instance-ledger.ts": [
+			"backend-upstream",
+			"typeorm"
+		],
+		"platform/meta-cache.ts": [
+			"backend-upstream"
+		],
+		"platform/user-keypair.ts": [
+			"backend-upstream",
+			"typeorm"
+		]
+	},
+	"bannedPackages": {
+		"composition/create-runtime.ts": [
+			"inversify"
+		],
+		"composition/default-role-policies.ts": [
+			"ioredis"
+		],
+		"composition/federation-keys.ts": [
+			"ioredis"
+		],
+		"composition/posting-notifications.ts": [
+			"ioredis"
+		],
+		"composition/user-mute.ts": [
+			"ioredis"
+		]
+	},
+	"connectionMembers": {
+		"composition/account-email.ts": {
+			"typeorm": {
+				"existsBy": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/announcements-http.ts": {
+			"typeorm": {
+				"delete": 1,
+				"findOneBy": 1,
+				"findOneByOrFail": 2,
+				"findOneOrFail": 1,
+				"getRepository": 7,
+				"insert": 1,
+				"update": 1
+			}
+		},
+		"composition/antenna-management-http.ts": {
+			"typeorm": {
+				"findOneByOrFail": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/antenna-read-http.ts": {
+			"ioredis": {
+				"lrange": 1,
+				"lrem": 1
+			},
+			"typeorm": {
+				"findOneByOrFail": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/channel-management-http.ts": {
+			"typeorm": {
+				"findBy": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/chat-rooms-http.ts": {
+			"ioredis": {
+				"del": 1,
+				"exec": 1,
+				"pipeline": 1,
+				"srem": 1
+			},
+			"typeorm": {
+				"findOneByOrFail": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/clean-remote-notes-job.ts": {
+			"ioredis": {
+				"del": 1,
+				"get": 1,
+				"set": 1
+			}
+		},
+		"composition/clip-management-http.ts": {
+			"typeorm": {
+				"findOneByOrFail": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/default-role-policies.ts": {
+			"ioredis": {
+				"publish": 1
+			},
+			"typeorm": {
+				"transaction": 1
+			}
+		},
+		"composition/favorite-achievements.ts": {
+			"typeorm": {
+				"findOneOrFail": 1,
+				"getRepository": 1,
+				"transaction": 2,
+				"update": 1
+			}
+		},
+		"composition/http-app.ts": {
+			"typeorm": {
+				"createQueryBuilder": 1,
+				"execute": 1,
+				"getRepository": 1,
+				"insert": 1,
+				"orIgnore": 1,
+				"values": 1
+			}
+		},
+		"composition/instance-admin.ts": {
+			"typeorm": {
+				"findOneBy": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/list-role-timelines-http.ts": {
+			"ioredis": {
+				"lrange": 1
+			}
+		},
+		"composition/pinned-users-http.ts": {
+			"typeorm": {
+				"findOne": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/posting-search.ts": {
+			"typeorm": {
+				"findOneBy": 1
+			}
+		},
+		"composition/queue-workers.ts": {
+			"typeorm": {
+				"getRepository": 1,
+				"update": 1
+			}
+		},
+		"composition/reversi-play.ts": {
+			"ioredis": {
+				"exists": 1,
+				"setex": 1
+			}
+		},
+		"composition/test-controls-http.ts": {
+			"ioredis": {
+				"flushdb": 1
+			}
+		},
+		"composition/user-detail.ts": {
+			"typeorm": {
+				"findOne": 1,
+				"getRepository": 1
+			}
+		},
+		"composition/user-lists-http.ts": {
+			"typeorm": {
+				"findOneByOrFail": 2,
+				"getRepository": 2
+			}
+		},
+		"composition/user-search-http.ts": {
+			"typeorm": {
+				"findBy": 1,
+				"getRepository": 1
+			}
+		}
+	}
+}

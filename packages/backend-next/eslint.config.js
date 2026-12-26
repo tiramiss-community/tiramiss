@@ -5,6 +5,7 @@
 import parser from '@typescript-eslint/parser';
 import globals from 'globals';
 import shared from '../shared/eslint.config.js';
+import layerRules from './layer-rules/eslint-plugin.js';
 
 export default [
 	...shared,
@@ -27,5 +28,10 @@ export default [
 			curly: ['error', 'all'],
 			'@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
 		},
+	},
+	{
+		files: ['src/**/*.ts'],
+		plugins: { 'layer-rules': layerRules },
+		rules: Object.fromEntries(Object.keys(layerRules.rules).map((name) => [`layer-rules/${name}`, 'error'])),
 	},
 ];

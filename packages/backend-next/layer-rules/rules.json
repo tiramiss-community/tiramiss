@@ -1,0 +1,95 @@
+{
+	"documents": {
+		"2": "docs/backend-next/layer-rules/02-entrypoints.md",
+		"3": "docs/backend-next/layer-rules/03-composition.md",
+		"4": "docs/backend-next/layer-rules/04-http.md",
+		"5": "docs/backend-next/layer-rules/05-modules.md",
+		"6": "docs/backend-next/layer-rules/06-platform.md",
+		"7": "docs/backend-next/layer-rules/07-application-config.md"
+	},
+	"layers": {
+		"allow": {
+			"entrypoints": {
+				"layers": ["processes", "composition", "http", "platform", "modules", "config", "application"],
+				"rules": ["2.7"]
+			},
+			"processes": {
+				"layers": ["composition", "http", "platform", "modules", "config", "application"],
+				"rules": ["2.7"]
+			},
+			"composition": {
+				"layers": ["http", "platform", "modules", "config", "application"],
+				"rules": ["3.28"]
+			},
+			"http": {
+				"layers": ["modules", "config", "application"],
+				"rules": ["4.13"]
+			},
+			"platform": {
+				"layers": ["modules", "config", "application"],
+				"rules": ["6.16"]
+			},
+			"modules": {
+				"layers": ["application"],
+				"rules": ["5.18"]
+			},
+			"config": {
+				"layers": ["application"],
+				"rules": ["7.2", "7.5"]
+			},
+			"application": {
+				"layers": [],
+				"rules": ["7.5"]
+			}
+		}
+	},
+	"publicEntry": {
+		"entryRules": ["5.19"],
+		"importRules": ["5.20"]
+	},
+	"entity": {
+		"packages": ["backend-upstream", "typeorm"],
+		"allowedDirectory": "platform/database",
+		"rules": {
+			"composition": ["3.17", "3.20", "6.1"],
+			"default": ["6.1"]
+		}
+	},
+	"bannedPackages": {
+		"composition": [
+			{ "packages": ["inversify"], "rules": ["3.8"] },
+			{ "packages": ["ioredis"], "rules": ["3.21"] }
+		],
+		"http": [
+			{
+				"packages": ["typeorm", "backend-upstream", "bullmq", "ioredis", "pg", "ws", "inversify", "misskey-js"],
+				"rules": ["4.14"]
+			}
+		],
+		"modules": [
+			{
+				"packages": ["hono", "@hono/*", "typeorm", "backend-upstream", "bullmq", "ioredis", "pg", "ws", "inversify", "misskey-js"],
+				"rules": ["5.24"]
+			}
+		]
+	},
+	"connectionMembers": {
+		"layer": "composition",
+		"packages": {
+			"typeorm": {
+				"allowedMembers": [{ "type": "DataSource", "member": "manager" }],
+				"rules": ["3.19"]
+			},
+			"ioredis": {
+				"settingTypes": ["RedisOptions"],
+				"rules": ["3.21"]
+			}
+		}
+	},
+	"clockAndRandom": {
+		"layer": "modules",
+		"calls": ["Date.now", "Math.random"],
+		"constructorsWithoutArguments": ["Date"],
+		"rules": ["5.12"]
+	}
+}

@@ -1,0 +1,189 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+import { describe, expect, test } from 'vitest';
+import { lint } from './lint.js';
+
+const importForms: [string, (specifier: string) => string][] = [
+	['import', specifier => `import { a } from '${specifier}';`],
+	['type import', specifier => `import type { A } from '${specifier}';`],
+	['side effect import', specifier => `import '${specifier}';`],
+	['export from', specifier => `export { a } from '${specifier}';`],
+	['export type from', specifier => `export type { A } from '${specifier}';`],
+	['export all', specifier => `export * from '${specifier}';`],
+	['dynamic import', specifier => `const a = await import('${specifier}');`],
+	['dynamic import with a template', specifier => `const a = await import(\`${specifier}\`);`],
+	['import in a type', specifier => `type A = import('${specifier}').A;`],
+	['typeof import', specifier => `type A = typeof import('${specifier}');`],
+	['require', specifier => `const a = require('${specifier}');`],
+	['import require', specifier => `import a = require('${specifier}');`],
+];
+
+describe('every way of writing an import', () => {
+	test.each(importForms)('%s', (_, write) => {
+		expect(lint('layers.allow', 'http/a.ts', write('../platform/b.js')).messages).toHaveLength(1);
+		expect(lint('layers.allow', 'http/a.ts', write('../modules/role/public.js')).messages).toEqual([]);
+		expect(lint('publicEntry', 'http/a.ts', write('../modules/role/model.js')).messages).toHaveLength(1);
+		expect(lint('entity', 'http/a.ts', write('typeorm')).messages).toHaveLength(1);
+		expect(lint('bannedPackages', 'http/a.ts', write('ioredis')).messages).toHaveLength(1);
+	});
+});
+
+describe('layers.allow', () => {
+	const layers = ['entrypoints', 'processes', 'composition', 'http', 'platform', 'modules', 'config', 'application'];
+
+	test.each([
+		['entrypoints', ['processes', 'composition', 'http', 'platform', 'modules', 'config', 'application']],
+		['processes', ['composition', 'http', 'platform', 'modules', 'config', 'application']],
+		['composition', ['http', 'platform', 'modules', 'config', 'application']],
+		['http', ['modules', 'config', 'application']],
+		['platform', ['modules', 'config', 'application']],
+		['modules', ['application']],
+		['config', ['application']],
+		['application', []],
+	])('%s may import only %j', (from, allowed) => {
+		const passed = layers.filter(to => to !== from && lint('layers.allow', `${from}/a/b.ts`, `import type { A } from '../../${to}/c.js';`).messages.length === 0);
+		expect(passed).toEqual(allowed);
+		expect(lint('layers.allow', `${from}/a/b.ts`, 'import { a } from \'../c.js\';').messages).toEqual([]);
+	});
+
+	test('a directory outside the table can neither import a layer nor be imported by one', () => {
+		expect(lint('layers.allow', 'shared/a.ts', 'import \'../application/b.js\';').messages).toHaveLength(1);
+		expect(lint('layers.allow', 'composition/a.ts', 'import \'../shared/b.js\';').messages).toHaveLength(1);
+	});
+
+	test('the path is resolved before the layer is decided', () => {
+		expect(lint('layers.allow', 'http/a.ts', 'import \'./../http/../platform/b.js?fresh\';').messages).toHaveLength(1);
+		expect(lint('layers.allow', 'http/a.ts', 'import \'./platform/b.js\';').messages).toEqual([]);
+	});
+
+	test('an exception admits only the registered pair', () => {
+		const exceptions = { layers: { allow: { 'platform/a.ts': ['composition/b.ts'] } } };
+		const code = 'import \'../composition/b.js\';\nimport \'../composition/c.js\';';
+		expect(lint('layers.allow', 'platform/a.ts', code, { exceptions }).messages).toHaveLength(1);
+		expect(lint('layers.allow', 'platform/other.ts', code, { exceptions }).messages).toHaveLength(2);
+	});
+
+	test('the message tells the rule, its number and the document', () => {
+		expect(lint('layers.allow', 'http/a.ts', 'import \'../platform/b.js\';').messages).toEqual([
+			'`http` は `platform` を import できません。import してよい層は `modules`、`config`、`application` だけです（規約 4.13。`docs/backend-next/layer-rules/04-http.md`）',
+		]);
+	});
+});
+
+describe('publicEntry', () => {
+	test.each([
+		['another module', 'modules/drive/a.ts', '../role/public.js', 0],
+		['the inside of another module', 'modules/drive/a.ts', '../role/model.js', 1],
+		['another entry', 'platform/database/a.ts', '../../modules/drive/files-public.js', 1],
+		['a public.ts below the module directory', 'http/a.ts', '../modules/role/nested/public.js', 1],
+		['a file of its own module', 'modules/role/a.ts', './model.js', 0],
+		['its own public.ts', 'modules/role/a.ts', './public.js', 1],
+	])('importing %s', (_, file, specifier, count) => {
+		expect(lint('publicEntry', file, `import { a } from '${specifier}';`).messages).toHaveLength(count);
+	});
+
+	test('public.ts only lists names', () => {
+		expect(lint('publicEntry', 'modules/role/public.ts', 'export { a } from \'./a.js\';\nexport type { B } from \'./b.js\';').messages).toEqual([]);
+		for (const code of ['export const a = 1;', 'export function a() {}', 'export type A = string;', 'import { a } from \'./a.js\';\nexport { a };', 'export * from \'./a.js\';']) {
+			expect(lint('publicEntry', 'modules/role/public.ts', code).messages, code).toHaveLength(1);
+		}
+	});
+
+	test('a module has public.ts and no other entry', () => {
+		expect(lint('publicEntry', 'modules/no-such-module/a.ts', '').messages).toHaveLength(1);
+		expect(lint('publicEntry', 'modules/role/lists-public.ts', '').messages).toHaveLength(1);
+		expect(lint('publicEntry', 'modules/role/a.ts', '').messages).toEqual([]);
+	});
+
+	test('exceptions admit only the registered file or module', () => {
+		const exceptions = {
+			publicEntry: {
+				internalImports: { 'http/a.ts': ['modules/role/model.ts'] },
+				ownEntryImports: ['modules/role/a.ts'],
+				otherEntries: ['modules/role/lists-public.ts'],
+				missingEntries: ['no-such-module'],
+				entriesWithImplementation: ['role'],
+			},
+		};
+		const count = (file: string, code: string) => lint('publicEntry', file, code, { exceptions }).messages.length;
+
+		expect(count('http/a.ts', 'import \'../modules/role/model.js\';\nimport \'../modules/role/other.js\';')).toBe(1);
+		expect(count('modules/role/a.ts', 'import \'./public.js\';')).toBe(0);
+		expect(count('modules/role/b.ts', 'import \'./public.js\';')).toBe(1);
+		expect(count('modules/role/lists-public.ts', '')).toBe(0);
+		expect(count('modules/role/other-public.ts', '')).toBe(1);
+		expect(count('modules/no-such-module/a.ts', '')).toBe(0);
+		expect(count('modules/no-other-module/a.ts', '')).toBe(1);
+		expect(count('modules/role/public.ts', 'export const a = 1;')).toBe(0);
+		expect(count('modules/drive/public.ts', 'export const a = 1;')).toBe(1);
+	});
+});
+
+describe('entity', () => {
+	test.each([
+		['platform/database/a.ts', 0],
+		['platform/database/nested/a.ts', 0],
+		['platform/a.ts', 1],
+		['platform/database-tools/a.ts', 1],
+		['entrypoints/a.ts', 1],
+		['processes/a.ts', 1],
+		['composition/a.ts', 1],
+		['http/a.ts', 1],
+		['modules/role/a.ts', 1],
+		['config/a.ts', 1],
+		['application/a.ts', 1],
+	])('%s', (file, count) => {
+		for (const specifier of ['typeorm', 'typeorm/driver/postgres/PostgresDriver.js', 'backend-upstream/entities']) {
+			expect(lint('entity', file, `import type { A } from '${specifier}';`).messages, specifier).toHaveLength(count);
+		}
+		expect(lint('entity', file, 'import \'typeorm-extension\';').messages).toEqual([]);
+	});
+
+	test('a relative path into the package is the same import', () => {
+		expect(lint('entity', 'composition/a.ts', 'import \'../../../backend-upstream/built/exports/entities.js\';').messages).toHaveLength(1);
+		expect(lint('entity', 'composition/a.ts', 'import \'../../node_modules/typeorm/index.js\';').messages).toHaveLength(1);
+	});
+
+	test('an exception admits only the registered package', () => {
+		const exceptions = { entity: { 'composition/a.ts': ['typeorm'] } };
+		expect(lint('entity', 'composition/a.ts', 'import \'typeorm\';\nimport \'backend-upstream/entities\';', { exceptions }).messages).toHaveLength(1);
+	});
+});
+
+describe('bannedPackages', () => {
+	test.each([
+		['modules/role/a.ts', ['hono', 'hono/cors', '@hono/node-server', 'typeorm', 'backend-upstream/entities', 'bullmq', 'ioredis', 'pg', 'ws', 'inversify', 'misskey-js']],
+		['http/a.ts', ['typeorm', 'backend-upstream/entities', 'bullmq', 'ioredis', 'pg', 'ws', 'inversify', 'misskey-js']],
+		['composition/a.ts', ['ioredis', 'ioredis/built/redis/RedisOptions.js', 'inversify']],
+	])('%s', (file, packages) => {
+		for (const specifier of packages) {
+			expect(lint('bannedPackages', file, `import type { A } from '${specifier}';`).messages, specifier).toHaveLength(1);
+		}
+		for (const specifier of ['misskey-reversi', 'pg-types', 'node:crypto']) {
+			expect(lint('bannedPackages', file, `import '${specifier}';`).messages, specifier).toEqual([]);
+		}
+	});
+
+	test('http uses hono, and platform uses the drivers', () => {
+		expect(lint('bannedPackages', 'http/a.ts', 'import \'hono\';\nimport \'@hono/node-server\';').messages).toEqual([]);
+		expect(lint('bannedPackages', 'platform/a.ts', 'import \'ioredis\';\nimport \'bullmq\';').messages).toEqual([]);
+	});
+
+	test('an exception admits only the registered package', () => {
+		const exceptions = { bannedPackages: { 'composition/a.ts': ['ioredis'] } };
+		expect(lint('bannedPackages', 'composition/a.ts', 'import \'ioredis\';\nimport \'inversify\';', { exceptions }).messages).toHaveLength(1);
+	});
+});
+
+describe('clockAndRandom', () => {
+	test.each(['Date.now()', 'Date?.now()', 'Date[\'now\']()', 'globalThis.Date.now()', 'new Date()', 'new Date', 'new globalThis.Date()', 'Math.random()', '((now = Date.now()) => now)'])('%s is reported', code => {
+		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toHaveLength(1);
+		expect(lint('clockAndRandom', 'platform/a.ts', `const a = ${code};`).messages).toEqual([]);
+	});
+
+	test.each(['new Date(now)', 'Date.parse(text)', 'Math.floor(1.5)', 'ports.clock()', '((Date: { now(): number }) => Date.now())'])('%s passes', code => {
+		expect(lint('clockAndRandom', 'modules/role/a.ts', `const a = ${code};`).messages).toEqual([]);
+	});
+});

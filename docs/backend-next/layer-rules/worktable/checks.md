@@ -10,7 +10,7 @@
 - 複数の課題が受け持つ行は、課題ごとに、済んだ分をその行に書く。検査を足すのは、その行に書いた PR（F74 など）。PR を書いていない行は、要る実装を最後に終えた課題が足す。先に終えた課題は、自分の分を済ませ、残る作業と課題を書けば、自分の完了条件を満たす。
 
 - なぜ分けて書くか: 足す時期が課題ごとに違う。#778 の作業としてだけ書くと、各課題の実装のときに見落とす。
-- 例外の一覧は、`packages/backend-next/layer-rules/exceptions.json`（2026-12-26 決定。F07 が作る）。
+- 例外の一覧は、`packages/backend-next/layer-rules/exceptions.json`（F07 が作った）。
 - 例外の一覧を使うのは、リファクタの間だけ（終わった後の決まりは 9.5）。
 - 例外の一覧は、検査を入れた時点で、すでにあった違反を登録したもの。登録した違反は、検査を通る。検査を入れる PR が登録するときのほかは、行を足さない。一覧は、減る一方にする。
 - 例外の行は、その違反を消した課題が、同じ PR で消す。
@@ -59,7 +59,7 @@
   - Redis の14件は、すべて #771 が消す。
 - [ ] #772: `composition/chat-rooms-http.ts` の `readMoved` が使う `MiUser` の import と、`getRepository`・`findOneByOrFail` の参照。呼び出し元を読む共通の関数（6.6）ができた後、chat の PR が `readMoved` を無くし、例外から消す（第5章の作業表 5.9）。#771 は、この3件を受け持たない。上の2行の数に含まれる。同じファイルの Redis の4件は、#771 が消す。
 - [ ] #771・#768: `composition` の `ioredis` の import（4ファイル。`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`）。そのファイルを扱う課題が消す。
-- [ ] #773: `public.ts` を通らない import（165行。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（4つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
+- [ ] #773: `public.ts` を通らない import（F07 の時点で188行。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（4つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
 - [ ] #773: テストの例外5件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
 - [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。

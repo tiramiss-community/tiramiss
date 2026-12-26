@@ -8,7 +8,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
 		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
-		"lint": "eslint --quiet src test *.ts",
+		"lint": "eslint --quiet src test layer-rules *.ts",
 		"test": "vitest run --config vitest.config.ts",
 		"test:integration": "vitest run --config vitest.integration.config.ts",
 		"test:acceptance": "vitest run --config vitest.acceptance.config.ts",

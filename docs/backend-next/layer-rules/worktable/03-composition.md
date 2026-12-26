@@ -95,7 +95,7 @@
 | --- | --- | --- | --- |
 | 3.17 | — | `composition` で Entity を import するファイルが16。`composition` の中で DB を読み書きしている（例 `queue-workers.ts:108` の `MiWebhook` の更新）。Redis のコマンドを直接呼ぶファイルが7つある（3.21） | #771、一部 #768。認可の材料の読み取りに伴うもの（`readActor` の手書きのための `MiUser` の import。`antenna-management-http.ts`・`antenna-read-http.ts`・`clip-management-http.ts`・`user-lists-http.ts`）は #772。`chat-rooms-http.ts` の `MiUser` の import は、`readMoved` を無くす PR で消える（3.19 の行）。Entity の値が `modules` へ渡る箇所は #777 |
 | 3.18 | — | ポートを順に呼ぶ手順が `composition` にある（#768 が `modules` へ移す8ファイル。`posting-antennas.ts` など） | #768 と #771。ファイルごとの行き先は、下の「ファイルごとの行き先」 |
-| 3.19 | 接続の項目の検査（#778 の最初の検査。3.21 と同じ検査） | `3aeba0cad0` で、検査に当たる DB の参照は53件・17ファイル（`getRepository` 22、`transaction` 3、`createQueryBuilder` 1、`posting-search.ts` の `findOneBy` 1。残りの26件は、`getRepository` と `createQueryBuilder` の結果に続けて使う `findOneByOrFail`・`update`・`insert` など） | #771（9ファイル・33件）。#772（4ファイル・10件。認可の材料の読み取り `readActor` の手書き: `antenna-management-http.ts:23`・`antenna-read-http.ts:24`・`clip-management-http.ts:43`・`user-lists-http.ts:25,36`）。`readMoved` を無くす PR（`chat-rooms-http.ts` の2件。呼び出し元を読む共通の関数ができた後に、chat の PR が無くす。第5章の作業表 5.9）。#768（8件。`favorite-achievements.ts` 5、`instance-admin.ts` 2、`posting-search.ts` 1）。例外の行は、その違反を消した課題が、同じ PR で消す（[検査に足す決まりと、消す例外](checks.md)） |
+| 3.19 | — | `3aeba0cad0` で、検査に当たる DB の参照は53件・17ファイル（`getRepository` 22、`transaction` 3、`createQueryBuilder` 1、`posting-search.ts` の `findOneBy` 1。残りの26件は、`getRepository` と `createQueryBuilder` の結果に続けて使う `findOneByOrFail`・`update`・`insert` など） | #771（9ファイル・33件）。#772（4ファイル・10件。認可の材料の読み取り `readActor` の手書き: `antenna-management-http.ts:23`・`antenna-read-http.ts:24`・`clip-management-http.ts:43`・`user-lists-http.ts:25,36`）。`readMoved` を無くす PR（`chat-rooms-http.ts` の2件。呼び出し元を読む共通の関数ができた後に、chat の PR が無くす。第5章の作業表 5.9）。#768（8件。`favorite-achievements.ts` 5、`instance-admin.ts` 2、`posting-search.ts` 1）。例外の行は、その違反を消した課題が、同じ PR で消す（[検査に足す決まりと、消す例外](checks.md)） |
 | 3.20 | — | `typeorm` を import するのは17ファイル。型だけが14、値（`In`・`IsNull`）が3。`role.ts:9` も含む | 置き換えは #771（型だけの14のうち9。値の3は DB 操作を移すと消える）。残りの5は #768 |
 | 3.21 | — | `3aeba0cad0` で、検査に当たる Redis の参照は14件・7ファイル（`chat-rooms-http.ts` 4、`clean-remote-notes-job.ts` 3、`antenna-read-http.ts` 2、`reversi-play.ts` 2、`list-role-timelines-http.ts`・`default-role-policies.ts` の `publish`・`test-controls-http.ts` の `flushdb` が各1）。`ioredis` の型を import するのは4ファイル（`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`） | コマンドを `platform` へ移すのは #771。型の置き換えは、そのファイルを扱う課題（#771 か #768） |
 | 3.22 | 呼び出し元の行を読み、ロールの評価を後から行える `platform/database` の関数（今は `composition` の27ファイルと `platform` の28ファイルが `modules/role` を import して、それぞれつないでいる）。材料と基準時刻から、事実とポリシー値をまとめて返す `modules/role` の関数。共通ルータが基準時刻を渡す仕組み | `readRoleAuthorizationFacts`（`platform/database/role-authorization-facts.ts:12-38`）と `roleAccessFacts`（`modules/role/access.ts:14-27`）はある。前者は、ユーザー、サーバーの設定、ロール、割り当ての4クエリを順に待つ。ポリシー値は `selectApplicableRoles` と `evaluatePolicies` を各所で手書きしている。`readActor` は機能ごとのストアに個別にあり、`composition` に直書きしたものもある（例 `antenna-read-http.ts:24`）。レート制限の消費を、`composition` の15ファイルがポートとして作っている | 関数は #772（全体の進め方の F42（型と窓口）と F43（関数））。基準時刻を渡す仕組みは #775。`composition` の各ポートのつなぎ替えと、レート制限のポートの撤去は、機能の PR が行う |
@@ -107,7 +107,6 @@
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
 | 3.25〜3.27 | 定期ジョブをまとめて登録する `platform/job-queue` の関数。初期化をまとめる `composition/initialize-runtime.ts` | 定期ジョブの登録は `connect-resources.ts:340-353` にあり、`upsertJobScheduler` を直接呼ぶ。meta の先読みと予約の復元は `processes/lifecycle.ts:31-32` にある。今の順は、接続、一部の資源の組み立て（内部イベント、meta のキャッシュなど）、ジョブキューの接続、定期ジョブの登録、残りの資源の組み立て、migration の確認、先読みと復元 | #768。2つの関数を作るのは F49、登録を初期化の関数へ移すのは F68。ジョブキューの接続の前にある組み立ての一部（`connect-resources.ts` L271-316。`internalEvents`・`channelFollowing`・`userMuting`・`channelMuting`・`systemWebhooks`・`avatarDecorations`・`meta`・`defaultRolePolicies`・`roleMaterials` の9つ）は、F50 が、接続の後へ動かす。接続には、DB・Redis・ジョブキューの接続までを含める |
-| 3.28 | — | `composition` から `processes`・`entrypoints` への import は0件 | —（検査は #778。例外なしで入る） |
 
 ### 名前の仕分け（3.1）
 
@@ -209,14 +208,15 @@ HTTP 以外の実行時の部品で、追跡を #768 が置き換えるのは9�
 
 ## 検査の時期
 
-`packages/backend-next/eslint.config.js` に、依存の規則はまだ無い。解消した例外は、解消した PR で一覧から消す。
+F07 が入れた検査は、走り始める時期を「済み」と書く。解消した例外は、解消した PR で一覧から消す。
 
 | キー | 走り始める時期 | `composition` の既存の違反の扱い |
 | --- | --- | --- |
-| `layers.allow`、`bannedPackages`（`inversify`）、`entity`、`publicEntry`、`cycles` | #785 の直後 | 例外の一覧に登録する。一覧に行は足さない。ファイルを移す・分けるときは、違反の合計を増やさない範囲で、同じ PR で行を付け替える |
+| `bannedPackages`（`inversify`）、`entity`、`publicEntry` | 済み（F07） | 例外の一覧に登録した（`inversify` 1行、`entity` 33行・27ファイル、`publicEntry` 48行）。一覧に行は足さない。ファイルを移す・分けるときは、違反の合計を増やさない範囲で、同じ PR で行を付け替える |
+| `cycles` | #785 の直後（F08） | 例外の一覧に登録する。行の足し方と付け替え方は、上の行と同じ |
 | `entityFlow`（Entity の値の流れ） | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
-| `bannedPackages`（`composition` の `ioredis`） | #785 の直後 | 今 import している4ファイルを例外の一覧に登録する。消すのは、そのファイルを扱う課題（#771 か #768） |
-| `connectionMembers`（接続の項目） | #785 の直後 | 今の該当の67件・21ファイル（DB 53件・17ファイル、Redis 14件・7ファイル。3ファイルは両方）を例外の一覧に登録する。消すのは、その違反を消した課題（処理を `platform` へ移す #771 か #768。認可の材料の読み取りの4ファイルの DB の分は #772。`chat-rooms-http.ts` の DB の分は、`readMoved` を無くす PR） |
+| `bannedPackages`（`composition` の `ioredis`） | 済み（F07） | import している4ファイルを例外の一覧に登録した。消すのは、そのファイルを扱う課題（#771 か #768） |
+| `connectionMembers`（接続の項目） | 済み（F07） | 該当の67件・21ファイル（DB 53件・17ファイル、Redis 14件・7ファイル。3ファイルは両方）を例外の一覧に登録した。消すのは、その違反を消した課題（処理を `platform` へ移す #771 か #768。認可の材料の読み取りの4ファイルの DB の分は #772。`chat-rooms-http.ts` の DB の分は、`readMoved` を無くす PR） |
 | `fileNames`（ファイルの名前） | F74 | 改名か移動を待つファイルを、例外の一覧に登録する。消すのは、そのファイルを扱う PR。対象にしないファイルは、名前を挙げて、検査から外す一覧に書く（9.7。仕分けは、上の「名前の仕分け」） |
 | `codeShape.router` | F74 | 今の違反（`3aeba0cad0` で55ファイル）を例外の一覧に登録する。消すのは、自分の定義を共通ルータの一覧へ移す各機能の PR |
 | `codeShape.errorIds`（`composition` の分） | F74 | 今の違反（19ファイル・34件）を例外の一覧に登録する。消すのは、各機能の PR |
