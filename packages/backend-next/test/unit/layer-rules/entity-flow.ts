@@ -62,7 +62,7 @@ const plainTypes = ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike | ts.TypeFl
 
 const restMark = '...';
 /** The step to the members that `const { a, b, ...rest } = value` leaves. */
-const restWithout = (names: string[]) => restMark + names.join(',');
+const restWithout = (names: string[]) => restMark + [...new Set(names)].sort().join(',');
 const omittedBy = (step: string | undefined) => step?.startsWith(restMark) ? step.slice(restMark.length).split(',') : undefined;
 
 /** Goes further down from a value. The rest of an object does not lead to a member taken out of it. */
@@ -338,7 +338,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			}
 			// A variable outside a called function has its value from anywhere, and not from this call.
 			const around = calls.slice(0, calls.map(({ called }) => isInside(declaration, called)).lastIndexOf(true) + 1);
-			if (visited.some(other => other.declaration === declaration && isSameList(other.path, steps) && isSameList(callsOf(other), callsOf({ calls: around })))) {
+			if (visited.some(other => other.declaration === declaration && isCovered(steps, other.path) && isSameList(callsOf(other), callsOf({ calls: around })))) {
 				return [value];
 			}
 			visited.push({ declaration, path: steps, calls: around });
@@ -381,6 +381,13 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 
 	const isInside = (node: ts.Node, outer: ts.Node): boolean => ts.findAncestor(node, parent => parent === outer) !== undefined;
 	const functionAround = (node: ts.Node) => ts.findAncestor(node, ts.isFunctionLike);
+	/** Whether another path leads to the same or to more. The rest of an object is less than an object with fewer members taken out. */
+	const isCovered = (steps: string[], other: string[]) => {
+		const omitted = omittedBy(steps.at(-1));
+		const omittedByOther = omittedBy(other.at(-1));
+		return isSameList(omitted === undefined ? steps : steps.slice(0, -1), omittedByOther === undefined ? other : other.slice(0, -1))
+			&& (omittedByOther ?? []).every(name => omitted?.includes(name));
+	};
 	const callsOf = ({ calls }: Pick<Reached, 'calls'>) => calls.map(({ call }) => call);
 	const isSameList = <T>(one: T[], other: T[]) => one.length === other.length && one.every((item, index) => item === other[index]);
 
@@ -417,6 +424,16 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		return { results: steps.length === 0 ? [] : contentsOf({ expression: call, path: steps, calls }) };
 	}
 
+	/** The names that a part of an object literal always writes. A spread may leave out an optional member. */
+	function namesWritten(property: ts.ObjectLiteralElementLike): string[] {
+		if (!ts.isSpreadAssignment(property)) {
+			return [nameOf(property.name)];
+		}
+		const [first, ...others] = partsOf(checker.getTypeAtLocation(property.expression))
+			.map(part => checker.getPropertiesOfType(part).filter(({ flags }) => (flags & (ts.SymbolFlags.Optional | ts.SymbolFlags.Accessor | ts.SymbolFlags.Method)) === 0).map(({ name }) => name));
+		return first!.filter(name => others.every(names => names.includes(name)));
+	}
+
 	/** The values that an expression puts together, or those the path leads to. */
 	function contentsOf({ expression, path: steps, calls }: Value): Value[] {
 		const [step, ...rest] = steps;
@@ -424,15 +441,16 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		const isAny = step === undefined || step === anyElement || omitted !== undefined;
 		const inside = (child: ts.Expression): Value => ({ expression: child, path: rest });
 		if (ts.isObjectLiteralExpression(expression)) {
-			const named = isAny ? -1 : expression.properties.map(property => property.name && nameOf(property.name)).lastIndexOf(step);
-			// A member replaces what is written before it.
-			return expression.properties.slice(Math.max(named, 0)).flatMap((property, index) => {
+			return expression.properties.flatMap((property, index) => {
+				// A member replaces what is written before it.
+				const replaced = expression.properties.slice(index + 1).flatMap(namesWritten);
 				if (ts.isSpreadAssignment(property)) {
-					const replaced = expression.properties.slice(Math.max(named, 0) + index + 1).flatMap(({ name }) => name === undefined ? [] : [nameOf(name)]);
 					const isWhole = step === undefined || omitted !== undefined;
-					return [{ expression: property.expression, path: isWhole && replaced.length > 0 ? [restWithout([...omitted ?? [], ...replaced])] : steps }];
+					return !isAny && replaced.includes(step) ? []
+						: [{ expression: property.expression, path: isWhole && replaced.length > 0 ? [restWithout([...omitted ?? [], ...replaced])] : steps }];
 				}
-				if (omitted?.includes(nameOf(property.name)) || (!isAny && (named === -1 || index > 0))) {
+				const name = nameOf(property.name);
+				if (replaced.includes(name) || omitted?.includes(name) || (!isAny && name !== step)) {
 					return [];
 				}
 				return ts.isPropertyAssignment(property) ? [inside(property.initializer)] : ts.isShorthandPropertyAssignment(property) ? [inside(property.name)] : [];

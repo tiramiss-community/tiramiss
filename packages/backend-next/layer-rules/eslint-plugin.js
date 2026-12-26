@@ -596,6 +596,19 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const awaited = (type) => checker.getAwaitedType(type) ?? type;
 		const isRaw = (type, name) => name === 'raw' && checker.getPropertyOfType(checker.getNonNullableType(type), name)?.declarations?.some((declaration) => properties.has(declaration)) === true;
 
+		const isResult = (node) => isRaw(awaited(typeOf(node)), 'raw');
+		const withoutCast = (node) => {
+			const inner = unwrap(node);
+			return inner?.type === 'AwaitExpression' ? withoutCast(inner.argument) : inner;
+		};
+		/** `{ raw: unknown[] }` のように `raw` の型を緩めた値が、更新の結果か。型を付け直した変数の初期値までを見る。 */
+		const holdsResult = (node) => {
+			const value = withoutCast(node);
+			const definition = value.type === 'Identifier' ? definitionOf(value, context.sourceCode) : undefined;
+			const initial = definition?.type === 'Variable' && definition.node.id.type === 'Identifier' ? withoutCast(definition.node.init) : undefined;
+			return isResult(value) || (initial != null && isResult(initial));
+		};
+
 		/** 行の列を書いていない型か。`any` や `unknown` の行を渡しても、業務の型には見えない。 */
 		const isLoose = (type, visited = new Set()) => {
 			// 自分自身を指す型。ほかの部分に列が無ければ、列を書いていない。
@@ -612,9 +625,10 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			const elements = checker.getIndexInfosOfType(type);
 			return elements.length > 0 && (checker.isArrayType(type) || checker.isTupleType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type, visited));
 		};
+		const annotatedType = (annotation) => annotation && typeOf(annotation.typeAnnotation);
 		/** 変数・引数の型の注釈か、関数の戻り値の型が、行の列を書いているか。 */
 		const showsColumns = (annotation) => {
-			const type = annotation && typeOf(annotation.typeAnnotation);
+			const type = annotatedType(annotation);
 			return type !== undefined && !isLoose(awaited(type));
 		};
 		const isNumber = (type) => checker.typeToString(checker.getBaseTypeOfLiteralType(type)) === 'number';
@@ -727,8 +741,11 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					return bindsRow(parent, position);
 				case 'RestElement':
 					return parent.parent.type === 'ArrayPattern' ? bindsRow(parent.parent) : isFunction(parent.parent) && receivesRow(parent.parent, parent, position);
-				case 'Property':
-					return isRaw(typeOf(parent.parent), staticName(parent, context.sourceCode));
+				case 'Property': {
+					const name = staticName(parent, context.sourceCode);
+					const { parent: outer } = parent.parent;
+					return isRaw(typeOf(parent.parent), name) || (name === 'raw' && outer.type === 'VariableDeclarator' && outer.init !== null && holdsResult(outer.init));
+				}
 				case 'ArrowFunctionExpression':
 				case 'FunctionDeclaration':
 				case 'FunctionExpression':
@@ -788,8 +805,11 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'MemberExpression': {
 					const name = staticName(node, context.sourceCode);
 					const read = node.property.type === 'Literal' ? Number(node.property.value) : undefined;
+					if (isRaw(typeOf(node.object), name) || (name === 'raw' && isLoose(typeOf(node)) && holdsResult(node.object))) {
+						return true;
+					}
 					// 名前の付いた項目は、行の列。
-					return isRaw(typeOf(node.object), name) || (node.computed && (name === undefined ? isNumber(typeOf(node.property)) : /^\d+$/.test(name)) && isRow(node.object, read));
+					return node.computed && (name === undefined ? isNumber(typeOf(node.property)) : /^\d+$/.test(name)) && isRow(node.object, read);
 				}
 				case 'CallExpression': {
 					const callee = unwrap(node.callee);
@@ -801,7 +821,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'Identifier': {
 					const variable = variableOf(node, context.sourceCode);
 					const definition = definitionOf(node, context.sourceCode);
-					if (!['Variable', 'Parameter'].includes(definition?.type) || showsColumns(outermostPattern(definition.name).typeAnnotation)) {
+					if (!['Variable', 'Parameter'].includes(definition?.type) || (outermostPattern(definition.name).typeAnnotation !== undefined && !isLoose(awaited(typeOf(definition.name))))) {
 						return false;
 					}
 					const assigned = variable.references.filter((reference) => reference.isWrite()).map((reference) => reference.identifier);
@@ -824,12 +844,12 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		// 戻り値の型を書いていない関数は、`platform/database` の中で行を渡しているだけのことがある。
 		const visitReturned = (node, { returnType }) => add(node, showsColumns(returnType) && isRow(node));
 		/** `const { raw }: { raw: Row[] } = result` のように、結果の `raw` に列を書いた型を付けたか。 */
-		const retypesRaw = (annotation, given) => {
-			const raw = annotation && given && isRaw(awaited(given), 'raw') ? checker.getPropertyOfType(awaited(typeOf(annotation.typeAnnotation)), 'raw') : undefined;
+		const retypesRaw = (type, given) => {
+			const raw = type && given && isRaw(awaited(given), 'raw') ? checker.getPropertyOfType(checker.getNonNullableType(awaited(type)), 'raw') : undefined;
 			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
 		};
 		// `as unknown as { raw: Row[] }` は、包みを除いた元の値で見る。
-		const visitCast = (node) => add(node, isRow(node.expression) || retypesRaw(node, typeOf(unwrap(node.expression))));
+		const visitCast = (node) => add(node, isRow(node.expression) || retypesRaw(typeOf(node.typeAnnotation), typeOf(unwrap(node.expression))));
 		const visitFunction = (node) => {
 			const uses = usesOf(node);
 			// `then(({ raw }: { raw: Row[] }) => …)` のコールバックが受け取る値。
@@ -842,7 +862,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			node.params.forEach((parameter, index) => {
 				const { typeAnnotation } = parameter;
 				add(parameter, (showsColumns(typeAnnotation) && uses.some((use) => givesRow(use, index)))
-					|| received.some(({ [index]: given }) => retypesRaw(typeAnnotation, given && checker.getTypeOfSymbol(given))));
+					|| received.some(({ [index]: given }) => retypesRaw(annotatedType(typeAnnotation), given && checker.getTypeOfSymbol(given))));
 			});
 			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
 				visitReturned(node.body, node);
@@ -852,14 +872,15 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign') {
 				node.arguments.slice(1).forEach((argument) => add(argument, isRow(argument)));
 			}
-			const rows = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument));
-			if (rows.length === 0) {
+			const given = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument) || isResult(argument));
+			if (given.length === 0) {
 				return;
 			}
 			const parameters = checker.getResolvedSignature(esTreeNodeToTSNodeMap.get(node))?.parameters ?? [];
-			for (const [argument, index] of rows) {
+			for (const [argument, index] of given) {
 				const parameter = parameters[Math.min(index, parameters.length - 1)];
-				add(argument, parameter !== undefined && !isLoose(checker.getTypeOfSymbol(parameter)));
+				const type = parameter && checker.getTypeOfSymbol(parameter);
+				add(argument, type !== undefined && (retypesRaw(type, typeOf(argument)) || (isRow(argument) && !isLoose(type))));
 			}
 		};
 
@@ -867,7 +888,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			TSAsExpression: visitCast,
 			TSTypeAssertion: visitCast,
 			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
-			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(node.id.typeAnnotation, node.init && typeOf(node.init))),
+			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(annotatedType(node.id.typeAnnotation), node.init && typeOf(node.init))),
 			// 残りの項目は、展開と同じく、読んだ列をすべて含む。
 			RestElement: (node) => add(node, node.parent.type === 'ObjectPattern' && bindsRow(node.parent)),
 			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
