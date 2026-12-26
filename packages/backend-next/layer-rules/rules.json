@@ -7,7 +7,8 @@
 		"6": "docs/backend-next/layer-rules/06-platform.md",
 		"7": "docs/backend-next/layer-rules/07-application-config.md",
 		"8": "docs/backend-next/layer-rules/08-test.md",
-		"9": "docs/backend-next/layer-rules/09-checks.md"
+		"9": "docs/backend-next/layer-rules/09-checks.md",
+		"10": "docs/backend-next/layer-rules/10-moving-files.md"
 	},
 	"layers": {
 		"unresolvedImportRules": ["9.2"],
