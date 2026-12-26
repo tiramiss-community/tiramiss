@@ -5,7 +5,7 @@
 
 import path from 'node:path';
 import ts from 'typescript';
-import { explain, rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
+import { explain, rowMethods, rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
 import type { Violation } from '../../../layer-rules/eslint-plugin.js';
 
 const upstreamRoot = path.join(sourceRoot, '../../backend-upstream');
@@ -37,6 +37,7 @@ const isOutsideModules = (node: ts.Node) => fileOf(node).startsWith(sourceRoot +
 const assignments: ts.SyntaxKind[] = [
 	ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken,
 ];
+const isAssignment = (node: ts.Node): node is ts.BinaryExpression => ts.isBinaryExpression(node) && assignments.includes(node.operatorToken.kind);
 
 function returnExpressions(node: FunctionNode): ts.Expression[] {
 	if (!ts.isBlock(node.body)) {
@@ -60,14 +61,32 @@ function returnExpressions(node: FunctionNode): ts.Expression[] {
  * Finds where Entity values enter `modules`. One place is either an argument that holds an Entity, or
  * a function that implements a port and returns one, however many callers, columns or returns it has.
  * A port without a readable implementation is placed at the declaration of its member. An argument of
- * the standard library and an assignment also count where they give a row the type of a view, as in
- * `views.push(row)`.
+ * the standard library and an assignment to a member also count where they give a row the type of a
+ * view, as in `views.push(row)`. A variable only counts where it is passed on.
  */
 export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const checker = program.getTypeChecker();
 	const entities = readEntities(program);
 	const flows = new Set<ts.Node>();
 	const inspected = new Map<ts.Node, Set<ts.Type>>();
+	const files = program.getSourceFiles().filter(isOutsideModules);
+	const assigned = collectAssignedValues();
+
+	/** The values assigned to each variable after its declaration. */
+	function collectAssignedValues() {
+		const values = new Map<ts.Node, ts.Expression[]>();
+		const collect = (node: ts.Node) => {
+			if (isAssignment(node) && ts.isIdentifier(node.left)) {
+				const variable = declarationOf(checker.getSymbolAtLocation(node.left));
+				if (variable !== undefined) {
+					values.set(variable, [...values.get(variable) ?? [], node.right]);
+				}
+			}
+			ts.forEachChild(node, collect);
+		};
+		files.forEach(collect);
+		return values;
+	}
 
 	/** Whether a value of the type carries an Entity, or columns taken over from one by a spread. */
 	const holdsEntity = (type: ts.Type) => holds(type, declaration => entities.has(declaration));
@@ -106,15 +125,27 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				|| holds(checker.getTypeOfSymbol(property), isTarget, seen));
 	}
 
-	/** The expression and what it takes its value from, so that an assertion or an annotated constant does not hide a row. */
-	function sourcesOf(expression: ts.Expression): ts.Expression[] {
-		const next = (...children: ts.Expression[]) => [expression, ...children.flatMap(sourcesOf)];
+	const isStandard = (node: ts.Node | undefined) => node !== undefined && program.isSourceFileDefaultLibrary(node.getSourceFile());
+
+	/**
+	 * The expression and what it takes its value from, so that an assertion or an annotated variable does not
+	 * hide a row. A variable takes the values of all its assignments, whatever their order.
+	 */
+	function sourcesOf(expression: ts.Expression, visited = new Set<ts.Node>()): ts.Expression[] {
+		const next = (...children: ts.Expression[]) => [expression, ...children.flatMap(child => sourcesOf(child, visited))];
 		if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isTypeAssertionExpression(expression)
 			|| ts.isSatisfiesExpression(expression) || ts.isNonNullExpression(expression) || ts.isAwaitExpression(expression)) {
 			return next(expression.expression);
 		}
 		if (ts.isConditionalExpression(expression)) {
 			return next(expression.whenTrue, expression.whenFalse);
+		}
+		if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression)
+			&& rowMethods.includes(expression.expression.name.text) && isStandard(checker.getResolvedSignature(expression)?.declaration)) {
+			return next(expression.expression.expression);
+		}
+		if (isAssignment(expression) && ts.isIdentifier(expression.left)) {
+			return next(expression.left);
 		}
 		if (ts.isBinaryExpression(expression)) {
 			switch (expression.operatorToken.kind) {
@@ -125,12 +156,14 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 					return next(expression.right);
 			}
 		}
-		// After a check for null, the row the constant was read from is not there.
+		// After a check for null, the row the variable was read from is not there.
 		const isEmpty = () => (checker.getNonNullableType(checker.getTypeAtLocation(expression)).flags & ts.TypeFlags.Never) !== 0;
 		if (ts.isIdentifier(expression) && !isEmpty()) {
 			const declaration = declarationOf(checker.getSymbolAtLocation(expression));
-			if (declaration !== undefined && ts.isVariableDeclaration(declaration) && declaration.initializer !== undefined && ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const) {
-				return next(declaration.initializer);
+			if (declaration !== undefined && !visited.has(declaration)) {
+				visited.add(declaration);
+				const initial = ts.isVariableDeclaration(declaration) && declaration.initializer !== undefined ? [declaration.initializer] : [];
+				return next(...initial, ...assigned.get(declaration) ?? []);
 			}
 		}
 		return [expression];
@@ -152,8 +185,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		return [];
 	}
 
-	const passesEntity = (expression: ts.Expression): boolean => sourcesOf(expression)
-		.some(source => holdsEntity(checker.getTypeAtLocation(source)) || innerValues(source).some(passesEntity));
+	const passesEntity = (expression: ts.Expression, visited = new Set<ts.Node>()): boolean => sourcesOf(expression, visited)
+		.some(source => holdsEntity(checker.getTypeAtLocation(source)) || innerValues(source).some(value => passesEntity(value, visited)));
 
 	function declarationOf(symbol: ts.Symbol | undefined): ts.Declaration | undefined {
 		if (symbol === undefined) {
@@ -200,7 +233,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	/** Returns whether the function itself returns an Entity. */
 	function inspectFunction(node: FunctionNode, expected: ts.Type | undefined): boolean {
 		const returned = returnExpressions(node);
-		const returnsEntity = returned.some(passesEntity);
+		const returnsEntity = returned.some(expression => passesEntity(expression));
 		if (returnsEntity) {
 			flows.add(node);
 		}
@@ -267,14 +300,14 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const hidesEntity = (type: ts.Type, value: ts.Expression) => holds(type, isInModules) && !holdsEntity(type) && passesEntity(value);
 
 	/** Inspects a call of a function declared outside `modules`. */
-	function inspectOutsideCall(callee: ts.Expression, argument: ts.Expression, parameter: ts.Type, isStandard: boolean) {
-		const receiver = isStandard && ts.isPropertyAccessExpression(callee) ? callee.expression : undefined;
+	function inspectOutsideCall(callee: ts.Expression, argument: ts.Expression, parameter: ts.Type, isStandardCall: boolean) {
+		const receiver = isStandardCall && ts.isPropertyAccessExpression(callee) ? callee.expression : undefined;
 		const received = checker.getNonNullableType(parameter).getCallSignatures().flatMap(signature => signature.parameters);
 		const isCallback = sourcesOf(argument).some(source => checker.getTypeAtLocation(source).getCallSignatures()
 			.some(({ declaration, parameters }) => isInModules(declaration)
 				&& received.slice(0, parameters.length).map(value => checker.getTypeOfSymbol(value))
 					.some(value => holdsEntity(value) || (receiver !== undefined && hidesEntity(value, receiver)))));
-		if (isCallback || (isStandard && hidesEntity(parameter, argument))) {
+		if (isCallback || (isStandardCall && hidesEntity(parameter, argument))) {
 			flows.add(argument);
 		}
 	}
@@ -347,16 +380,16 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				if (isInModules(declaration)) {
 					inspectArgument(argument, checker.getTypeOfSymbol(parameter));
 				} else {
-					inspectOutsideCall(node.expression, argument, checker.getTypeOfSymbol(parameter), declaration !== undefined && program.isSourceFileDefaultLibrary(declaration.getSourceFile()));
+					inspectOutsideCall(node.expression, argument, checker.getTypeOfSymbol(parameter), isStandard(declaration));
 				}
 			});
-		} else if (ts.isBinaryExpression(node) && assignments.includes(node.operatorToken.kind) && hidesEntity(checker.getTypeAtLocation(node.left), node.right)) {
+		} else if (isAssignment(node) && !ts.isIdentifier(node.left) && hidesEntity(checker.getTypeAtLocation(node.left), node.right)) {
 			flows.add(node);
 		}
 		ts.forEachChild(node, visit);
 	}
 
-	program.getSourceFiles().filter(isOutsideModules).forEach(visit);
+	files.forEach(visit);
 	return [...flows].map(node => ({
 		file: path.relative(sourceRoot, fileOf(node)).split(path.sep).join('/'),
 		line: node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).line + 1,

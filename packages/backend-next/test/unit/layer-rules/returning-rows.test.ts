@@ -20,6 +20,7 @@ const reported: Record<string, [string, number]> = {
 	'a cast of a row with a default and of the remaining rows': ['const [first = null, ...others] = (await update.execute()).raw; export const views = [first as Row, others[0] as Row];', 2],
 	'a cast of an optional and an asserted row': ['const result = await update.execute(); export const views = [result?.raw?.[0] as Row, result.raw![0]! as Row, (result.raw.at(0)) as Row, result[\'raw\'][0] as Row];', 4],
 	'a cast of a row at a computed position': ['const { raw } = await update.execute(); export const f = (index: number) => raw[index] as Row; for (let i = 0; i < raw.length; i++) { toView(raw[i] as Row); }', 2],
+	'a row of the entries': ['const { raw } = await update.execute(); export const found: unknown[] = []; for (const [index, row] of raw.entries()) { found.push(index + 1, row as Row, { ...row }); }', 2],
 	'the last matching row': ['const { raw } = await update.execute(); const last = raw.findLast((row: any) => row.id === \'\'); export const view = last as Row; export const copy = { ...last };', 2],
 	'a cast in a loop': ['for (const row of (await update.execute()).raw) { toView(row as Row); }', 1],
 	'a cast in a callback': ['const result = await update.execute(); result.raw.map((row: unknown) => toView(row as Row)); void update.execute().then(({ raw }) => toView(raw[0] as Row));', 2],
@@ -43,13 +44,14 @@ const passed: Record<string, string> = {
 	'a copied array passed to a shared function': 'const { raw } = await update.execute(); const rows = [...raw]; export const views = hydrate(MiChatRoom, rows); export const names = [raw[0].name] as string[];',
 	'rows that stay inside the adapter': 'const { raw } = await update.execute(); export const byId = new Map(raw.map((row: Record<string, unknown>) => [row.id, row])); export const later = update.execute().then(({ raw }) => raw); const read = async () => { const result = await update.execute(); return result.raw; }; export const rows = hydrate(MiChatRoom, await read());',
 	'a row returned as an unknown row': 'const { raw } = await update.execute(); export const f = async (): Promise<Record<string, unknown> | null> => raw[0] ?? null; export function g(): unknown[] { return raw; } export function h(): Row[] { return raw.map((row: any) => { return row; }); }',
+	'the position of the entries': 'const { raw } = await update.execute(); for (const [index, row] of raw.entries()) { hydrateOne(row); console.log(index as number, row.id as string); }',
 	'a column chosen by its name': 'const { raw } = await update.execute(); const row = raw[0]; export const f = (key: \'id\' | \'name\') => row[key] as string; export const g = (key: string) => raw[0][key] as string;',
 	'columns written one by one': 'const [row] = (await update.execute()).raw; const { id } = row; export const f = () => ({ id: id as string, name: row.name as string });',
 	'an unknown row': 'const row: unknown = (await update.execute()).raw[0]; const rows: Record<string, unknown>[] = (await update.execute()).raw; export const f = () => [hydrateOne(rows[0]), row === null];',
 	'the affected count': 'export const f = async () => (await update.execute()).affected as number;',
 	'a raw of another type': 'const channel = { raw: { id: \'\' } }; export const copy = { ...channel.raw }; export const f = () => channel.raw as Row; const { raw } = channel; export const g = () => raw as Row;',
 	'the raw rows of a query': 'export const f = async () => (await select.getRawAndEntities()).raw as Row[];',
-	'another value with the same name in an inner scope': 'const { raw } = await update.execute(); export const count = raw.length; export const f = (raw: unknown) => raw as Row;',
+	'another value with the same name in an inner scope': 'const { raw } = await update.execute(); export const count = raw.length; export const f = (raw: unknown) => raw as Row; function first([raw]: unknown[]) { return raw as Row; } first([]);',
 };
 const header = `
 import { MiChatRoom } from 'backend-upstream/entities';

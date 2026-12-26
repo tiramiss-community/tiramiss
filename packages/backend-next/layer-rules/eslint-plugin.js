@@ -240,7 +240,7 @@ function readReturningProperties(program, results) {
 }
 
 /** 配列から、同じ行を取り出すメソッド。 */
-const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
+export const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
 
 /** コールバックが行を受け取るメソッドと、行の引数の位置。 */
 const rowParameters = { every: 0, filter: 0, find: 0, findIndex: 0, findLast: 0, flatMap: 0, forEach: 0, map: 0, reduce: 1, reduceRight: 1, some: 0 };
@@ -604,7 +604,13 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			switch (parent.type) {
 				case 'VariableDeclarator':
 					return parent.parent.parent.type === 'ForOfStatement' ? isRow(parent.parent.parent.right) : isRow(parent.init);
-				case 'ArrayPattern':
+				case 'ArrayPattern': {
+					const loop = parent.parent.parent.parent;
+					const callee = loop?.type === 'ForOfStatement' && loop.right.type === 'CallExpression' ? unwrap(loop.right.callee) : undefined;
+					// `for (const [index, row] of raw.entries())` の `row`。
+					return bindsRow(parent) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries'
+						&& parent.parent.type === 'VariableDeclarator' && parent.elements[1] === node && isRow(callee.object));
+				}
 				case 'AssignmentPattern':
 					return bindsRow(parent);
 				case 'RestElement':
