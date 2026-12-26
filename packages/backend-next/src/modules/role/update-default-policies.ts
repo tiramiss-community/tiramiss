@@ -21,7 +21,7 @@ export function createUpdateDefaultPolicies(dependencies: {
 	return {
 		async updateDefaultPolicies(access: AccessRequest, input: unknown): Promise<void> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await dependencies.authorizationFacts(actor.userId));
+			access.authorizeFacts(await dependencies.authorizationFacts(actor.userId));
 			const { policies } = parse(input);
 			const before = await dependencies.readPolicies();
 			await dependencies.replacePolicies(policies);

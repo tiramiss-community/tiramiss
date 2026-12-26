@@ -31,7 +31,7 @@ export function createAttachedNotes(ports: AttachedNotesPorts) {
 	return { async attachedNotes(access: AccessRequest, input: unknown, now: number) {
 		const credential = requireCredential(access.credential);
 		const actor = await ports.readActor(credential.userId, now);
-		access.authorize(actor);
+		access.authorizeFacts(actor);
 		const ps = parse(input);
 		if (!await ports.findFile(ps.fileId, actor.isModerator ? undefined : credential.userId)) {
 			throw new DriveFileError('NO_SUCH_FILE', 'c118ece3-2e4b-4296-99d1-51756e32d232', 'No such file.');

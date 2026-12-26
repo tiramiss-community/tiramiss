@@ -25,7 +25,7 @@ export function createShowRole(dependencies: {
 			const readInput = prepareRoleInput(rawInput, 'show');
 			const actor = requireCredential(access.credential);
 			const facts = await dependencies.authorizationFacts.read(actor.userId);
-			access.authorize(roleAccessFacts(actor.userId, facts, evaluation.atMs));
+			access.authorizeFacts(roleAccessFacts(actor.userId, facts, evaluation.atMs));
 
 			const { roleId } = readInput();
 			const data = await dependencies.roles.read(roleId, evaluation.atMs);

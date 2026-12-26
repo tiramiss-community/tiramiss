@@ -24,7 +24,7 @@ export function createUpdateRole(dependencies: {
 			// 資格の確認は、更新と同じトランザクションで読んだ現在の事実で行う。
 			const changedRoleId = await dependencies.transactions.run(async (tx) => {
 				const facts = await tx.authorizationFacts.read(actor.userId);
-				access.authorize(roleAccessFacts(actor.userId, facts, evaluation.atMs));
+				access.authorizeFacts(roleAccessFacts(actor.userId, facts, evaluation.atMs));
 
 				const { roleId, patch } = readInput();
 				const before = await tx.roles.getForUpdate(roleId);

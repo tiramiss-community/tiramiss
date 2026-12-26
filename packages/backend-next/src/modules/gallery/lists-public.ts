@@ -42,7 +42,7 @@ export function createGalleryLists(ports: GalleryListPorts) {
 		if (moved && facts.movedToUri) {
 			throw new GalleryError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 		}
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 		return credential.userId;
 	}
 

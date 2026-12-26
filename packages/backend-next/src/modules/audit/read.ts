@@ -66,7 +66,7 @@ export function createModerationLogReader(ports: ModerationLogReaderPorts) {
 		packMany,
 		async list(access: AccessRequest, raw: unknown, now: number) {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.authorizationFacts(actor.userId, now));
+			access.authorizeFacts(await ports.authorizationFacts(actor.userId, now));
 			const input = readInput(raw);
 			const rows = await ports.list(input, planPagination(input, ports.idFromDate));
 			return packMany(rows, now);

@@ -149,7 +149,7 @@ export function createUserWebhookTest(ports: {
 	const initializedAt = ports.clock();
 	return async (access: AccessRequest, raw: unknown): Promise<void> => {
 		const { userId } = requireCredential(access.credential);
-		access.authorize(await ports.readActor(userId));
+		access.authorizeFacts(await ports.readActor(userId));
 		const { webhookId, type, override } = testInput(raw);
 		const hook = await ports.find(webhookId, userId);
 		if (hook === null) {

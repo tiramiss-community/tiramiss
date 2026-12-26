@@ -85,7 +85,7 @@ export function createSystemWebhookManagement<Event extends string>(ports: {
 
 	async function authorize(access: AccessRequest, atMs: number): Promise<string> {
 		const { userId } = requireCredential(access.credential);
-		return access.authorize(await ports.readActor(userId, atMs)).userId;
+		return access.authorizeFacts(await ports.readActor(userId, atMs)).userId;
 	}
 
 	return {

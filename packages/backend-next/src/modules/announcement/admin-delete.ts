@@ -36,7 +36,7 @@ export function createAnnouncementAdminDelete(ports: {
 }) {
 	return async (access: AccessRequest, raw: unknown, now: number): Promise<void> => {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.readActor(actor.userId, now));
+		access.authorizeFacts(await ports.readActor(actor.userId, now));
 		const params = input(raw);
 		const announcement = await ports.find(params.id);
 		if (announcement === null) {

@@ -59,7 +59,7 @@ export function createAnnouncementAdminCreate(ports: {
 }) {
 	return async (access: AccessRequest, raw: unknown): Promise<AnnouncementCreated> => {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.readActor(actor.userId, ports.now()));
+		access.authorizeFacts(await ports.readActor(actor.userId, ports.now()));
 		const params = input(raw);
 		const autoArchiveAt = params.autoArchiveAt === null ? null : new Date(params.autoArchiveAt);
 		if (params.autoArchiveAt !== null && (params.autoArchiveAt <= ports.now() || Number.isNaN(autoArchiveAt?.getTime()))) {

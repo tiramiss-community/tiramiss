@@ -52,7 +52,7 @@ export function createQueueAdmin(ports: {
 		},
 		async execute(access: AccessRequest, operation: QueueOperation, rawInput: unknown, now: number): Promise<unknown> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId, now));
+			access.authorizeFacts(await ports.readActor(actor.userId, now));
 			const input = readQueueInput(operation, rawInput);
 			const { queues } = ports;
 			const audit = (type: QueueAudit['type']) => detached(ports.appendAudit({ actorId: actor.userId, type, occurredAtMs: now }), 'audit');
