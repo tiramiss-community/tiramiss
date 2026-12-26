@@ -2,11 +2,10 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import IPCIDR from 'ip-cidr';
 import { createFlashListsHttp } from './flash-lists-http.js';
 import { createFlash, FlashError } from '../modules/flash/public.js';
 import { createFlashStore } from '../platform/database/flash.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { appendModerationLog } from '../platform/database/moderation-log.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
@@ -65,12 +64,4 @@ export function createFlashHttp(resources: Pick<RuntimeResources, 'dataSource' |
 			await Promise.all([...pending]);
 		}
 	} };
-}
-
-export function ipRateActor(ip: string): string {
-	try {
-		return 'ip-' + BigInt('0b' + IPCIDR.createAddress(ip).mask(64)).toString(36);
-	} catch {
-		return 'ip-' + BigInt('0b' + IPCIDR.createAddress(ip.replace(/:[0-9]+$/, '')).mask(64)).toString(36);
-	}
 }

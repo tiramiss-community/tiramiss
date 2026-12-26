@@ -528,16 +528,8 @@
 			"composition/create-runtime.ts": [
 				"platform/connect-resources.ts"
 			],
-			"composition/flash-http.ts": [
-				"composition/create-runtime.ts",
-				"composition/flash-lists-http.ts"
-			],
-			"composition/flash-lists-http.ts": [
-				"composition/create-runtime.ts"
-			],
 			"composition/user-mute.ts": [
-				"composition/create-runtime.ts",
-				"composition/flash-http.ts"
+				"composition/create-runtime.ts"
 			],
 			"modules/federation/remote-actor.ts": [
 				"modules/federation/remote-user.ts"
