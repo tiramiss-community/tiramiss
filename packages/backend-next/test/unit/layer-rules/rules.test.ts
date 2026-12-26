@@ -88,3 +88,11 @@ test('ESLint reports a module internal imported by an .mjs helper', async () => 
 
 	expect(result!.messages.map(({ ruleId, line }) => [ruleId, line])).toEqual([['layer-rules/testImports', 1]]);
 });
+
+test('ESLint accepts an .mjs helper that loads allowed files through constants', async () => {
+	const eslint = new ESLint({ cwd: packageRoot });
+	const code = 'const entry = \'../../src/modules/role/public.js\';\nconst built = \'../../built/platform/logger.js\';\nawait import(entry);\nawait import(built);\n';
+	const [result] = await eslint.lintText(code, { filePath: path.join(packageRoot, 'test/helpers/example.mjs') });
+
+	expect(result!.messages).toEqual([]);
+});

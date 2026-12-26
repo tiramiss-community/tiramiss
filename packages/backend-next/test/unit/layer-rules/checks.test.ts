@@ -44,6 +44,8 @@ describe('every way of writing an import', () => {
 
 test.each([
 	['another name', 'import { createRequire } from \'node:module\';\nconst localRequire = createRequire(import.meta.url);\nlocalRequire'],
+	['an import under another name', 'import { createRequire as makeRequire } from \'node:module\';\nconst localRequire = makeRequire(import.meta.url);\nlocalRequire'],
+	['an import under another name and no name', 'import { createRequire as makeRequire } from \'node:module\';\nmakeRequire(import.meta.url)'],
 	['a namespace import', 'import * as nodeModule from \'node:module\';\nconst localRequire = nodeModule.createRequire(import.meta.url);\nlocalRequire'],
 	['no name', 'import { createRequire } from \'node:module\';\ncreateRequire(import.meta.url)'],
 	['a type assertion', 'const localRequire = createRequire(import.meta.url) as (id: string) => unknown;\nlocalRequire'],
@@ -59,6 +61,15 @@ test.each([
 	expect(check('bannedPackages', '\'typeorm\'')).toHaveLength(1);
 	expect(check('publicEntry', '\'../drive/model.js\'')).toHaveLength(1);
 	expect(check('publicEntry', '\'../drive/public.js\'')).toEqual([]);
+
+	const checkTest = (specifier: string) => lint('testImports', '../test/integration/a.test.ts', `${callee}('${specifier}');`).messages;
+	expect(checkTest('../../src/modules/role/model.js')).toHaveLength(1);
+	expect(checkTest('../../src/modules/role/public.js')).toEqual([]);
+});
+
+test('another function imported under another name is not createRequire', () => {
+	const code = 'import { create as makeRequire } from \'./loader.js\';\nconst load = makeRequire(import.meta.url);\nload(name);\nload(\'../../platform/b.js\');';
+	expect(lint('layers.allow', 'modules/role/a.ts', code).messages).toEqual([]);
 });
 
 test.each([

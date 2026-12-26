@@ -107,21 +107,27 @@ export function resolveImport(root, from, specifier) {
 	return { file: path.extname(target) === '' ? `${target}.ts` : target.replace(/\.([cm]?)js$/, '.$1ts') };
 }
 
+/** 別名で import した識別子なら、import した元の名前を返す。 */
+function importedName(node, sourceCode) {
+	const declaration = node?.type === 'Identifier' ? definitionOf(node, sourceCode)?.node : undefined;
+	return declaration?.type === 'ImportSpecifier' ? declaration.imported.name ?? declaration.imported.value : undefined;
+}
+
 /** `createRequire` の呼び出しなら、その式を返す。 */
-function createRequireCall(expression) {
+function createRequireCall(expression, sourceCode) {
 	const node = unwrap(expression);
 	const callee = node?.type === 'CallExpression' ? unwrap(node.callee) : undefined;
-	return (callee?.name ?? callee?.property?.name) === 'createRequire' ? node : undefined;
+	return [callee?.name ?? callee?.property?.name, importedName(callee, sourceCode)].includes('createRequire') ? node : undefined;
 }
 
 /** 呼び出す関数を作った `createRequire` の呼び出しを返す。別の名前で受けたものも含む。 */
 function createRequireOf(expression, sourceCode) {
 	const callee = unwrap(expression);
 	if (callee.type !== 'Identifier') {
-		return createRequireCall(callee);
+		return createRequireCall(callee, sourceCode);
 	}
 	const declaration = definitionOf(callee, sourceCode)?.node;
-	return declaration?.id?.type === 'Identifier' ? createRequireCall(declaration.init) : undefined;
+	return declaration?.id?.type === 'Identifier' ? createRequireCall(declaration.init, sourceCode) : undefined;
 }
 
 /** `createRequire` の基準が、今のファイルか。 */
