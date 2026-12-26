@@ -50,8 +50,6 @@ const passed: Record<string, string> = {
 	'a member declared elsewhere': 'const port = { query() {}, get() {} }; port.query(); port.get();',
 };
 const unreadable = 'let query: unknown; [...{ 0: { query } }] = [db];';
-// TypeScript rejects this, but the values are always strings, so it is not a connection check that should fail.
-const propertyNames = 'let length: unknown; for ({ length } in { a: 1 }) {}';
 const header = `
 import type { Repository } from 'typeorm';
 import type { RedisOptions } from 'ioredis';
@@ -68,7 +66,6 @@ const examples = Object.fromEntries([
 	...Object.values(passed),
 	'db.query(\'\');\ndb.query(\'\');\nredis.get(\'\');',
 	unreadable,
-	propertyNames,
 ].map((code, index) => [`composition/layer-rules-example-${index}.ts`, `${header}${code}\nexport {};\n`]));
 const program = createProgram([], examples);
 const fileOf = (code: string) => Object.keys(examples).find(file => examples[file] === `${header}${code}\nexport {};\n`)!;
@@ -84,10 +81,6 @@ test.each(Object.entries(reported))('%s is reported', (_, [code, members]) => {
 
 test.each(Object.entries(passed))('%s passes', (_, code) => {
 	expect(membersIn(code)).toEqual([]);
-});
-
-test('destructuring the property names of a for-in loop passes', () => {
-	expect(membersIn(propertyNames)).toEqual([]);
 });
 
 test('an exception admits up to the registered count of the registered member', () => {
@@ -122,7 +115,7 @@ test('the check fails instead of passing when it cannot read types', () => {
 });
 
 test('the examples are valid TypeScript, so that no reference is missed as an unknown type', () => {
-	const errors = Object.keys(examples).filter(file => file !== fileOf(propertyNames)).flatMap(file => ts.getPreEmitDiagnostics(program, program.getSourceFiles().find(source => source.fileName.endsWith(file)))
+	const errors = Object.keys(examples).flatMap(file => ts.getPreEmitDiagnostics(program, program.getSourceFiles().find(source => source.fileName.endsWith(file)))
 		.map(diagnostic => `${file}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`));
 	expect(errors).toEqual([]);
 });

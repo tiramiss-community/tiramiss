@@ -386,9 +386,6 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					const types = elementTypes([typeOf(parent.right)]);
 					return types && (parent.await ? types.map((type) => checker.getAwaitedType(type) ?? type) : types);
 				}
-				case 'ForInStatement':
-					// 渡るのは、項目の名前の文字列だけ。
-					return [];
 				case 'ArrayPattern':
 					return elementTypes(patternTypes(parent), parent.elements.indexOf(node));
 				case 'Property':
