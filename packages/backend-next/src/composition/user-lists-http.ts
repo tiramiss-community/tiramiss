@@ -41,7 +41,7 @@ export function createUserListsHttp(resources: Pick<RuntimeResources, 'dataSourc
 		authenticate: createTokenAuthenticator(manager, resources.logger), logger: resources.logger,
 		endpoints: [...(['create', 'update', 'delete'] as const).map<ApiEndpoint>(operation => ({
 			name: `users/lists/${operation}`, access: { requireCredential: true, kind: 'write:account' },
-			handle: (access, input) => application.execute(operation, access, input),
+			handle: (access, input) => application.execute(operation, access, input, Date.now()),
 			errors: error => error instanceof UserListError ? { code: error.code, id: error.id, message: error.message, kind: error.code === 'YOUR_ACCOUNT_MOVED' ? 'permission' : 'client' } : undefined,
 		})), ...(['show', 'list', 'favorite', 'unfavorite'] as const).map<ApiEndpoint>(operation => ({
 			name: `users/lists/${operation}`,

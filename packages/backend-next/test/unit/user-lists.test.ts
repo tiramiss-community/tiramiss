@@ -43,7 +43,7 @@ for (const observation of observations.cases) {
 		});
 		let result, error;
 		try {
-			result = await application.execute(item.operation as 'create' | 'update' | 'delete', createAccessRequest({ requireCredential: true, kind: 'write:account' }, { userId: corpus.actorId, native: true }), structuredClone(item.input));
+			result = await application.execute(item.operation as 'create' | 'update' | 'delete', createAccessRequest({ requireCredential: true, kind: 'write:account' }, { userId: corpus.actorId, native: true }), structuredClone(item.input), Date.UTC(2026, 0, 1));
 		} catch (caught) {
 			const e = caught as Error & { code?: string; id?: string };
 			error = e instanceof InputInvalid ? { code: 'INVALID_PARAM' } : e.code ? { code: e.code, id: e.id } : { message: e.message };

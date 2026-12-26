@@ -46,7 +46,7 @@ export function renderUserList(row: UserListRow, userIds: string[], createdAtFro
 export function createUserLists(ports: UserListPorts) {
 	const pack = async (row: UserListRow) => renderUserList(row, await ports.memberIds(row.id), ports.createdAtFromId);
 	return {
-		async execute(operation: UserListOperation, access: AccessRequest, input: unknown, now = Date.now()) {
+		async execute(operation: UserListOperation, access: AccessRequest, input: unknown, now: number) {
 			const actor = requireCredential(access.credential);
 			const facts = await ports.readActor(actor.userId);
 			if (facts.isSuspended) {
