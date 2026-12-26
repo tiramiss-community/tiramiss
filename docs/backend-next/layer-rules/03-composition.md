@@ -148,10 +148,10 @@ processes/lifecycle.ts
   - 検査は、名前ではなく型で判定する。`typeorm` が宣言した項目を参照していれば、メソッドを値として取り出すだけでも違反になる。
   - 接続を、自分で宣言した型や `any` で受け直すと、検査では見つからない。受け直して使わない。レビューで見る。
 - **3.20 `DataSource`・`EntityManager` にあたる引数の型には、`typeorm` の型ではなく、`platform` が公開する型を使う。**
-  - 公開する型は、`typeorm` の型を `platform/database` から別名で公開したもの。メソッドは型では隠していない。使うことは 3.19 で禁じている。
+  - 公開する型は、`typeorm` の型を `platform/database` から別名で公開したもの（`platform/database/connection.ts` の `DatabaseSource` と `DatabaseManager`）。メソッドは型では隠していない。使うことは 3.19 で禁じている。
 - **3.21 Redis も DB と同じ扱いにする。Redis の接続は渡すだけにし、コマンド（`get`・`lrange`・`pipeline` など）を呼ばない。`ioredis` を import しない。**
   - Redis のコマンドを呼ぶ処理は `platform` に置く。キーの文字列も `composition` に書かない。どのタイムラインかを表す値も、`composition` では作らない（6.11）。
-  - Redis の接続にあたる引数の型には、`platform` が公開する型を使う。
+  - Redis の接続にあたる引数の型には、`platform` が公開する型（`platform/redis-connection.ts` の `RedisConnection`）を使う。
   - なぜ: キーの文字列が `composition` に散ると、同じキーを使う `platform` の側と食い違っても気づけない。
   - `ioredis` の import と、`ioredis` が宣言した項目の参照は、検査される。判定の仕方は 3.19 と同じ。検査で見つからないのは、3.19 に書いた受け直しと、Node の `EventEmitter` から受け継いだ項目（`off`・`removeListener` など）の参照。どちらも書かず、レビューで見る。
   - `platform` の中の置き場は → 6.11。
