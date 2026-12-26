@@ -5,7 +5,7 @@
 import { MiAntenna, MiRole, MiUserList, MiUserListMembership, MiClip, MiBlocking, MiChannelFollowing, MiChannelMuting, MiFollowing, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { EntityNotFoundError, type EntityManager } from 'typeorm';
 import { readFromPrimary } from './primary-read.js';
-import { settleAll } from '../settle-all.js';
+import { settleAll } from '../../application/settle-all.js';
 import { emptyStreamFacts } from '../../modules/stream/public.js';
 import { readNotePlan, renderNote } from '../../modules/note/public.js';
 import { normalizeReaction } from '../../modules/note/public.js';

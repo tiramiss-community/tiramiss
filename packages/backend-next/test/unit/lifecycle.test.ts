@@ -5,11 +5,12 @@
 import { expect, test, vi } from 'vitest';
 import { testConfig } from '../helpers/database.js';
 import { startManagedProcess } from '../../src/processes/lifecycle.js';
+import type { RuntimeResources } from '../../src/composition/create-runtime.js';
 const resources = vi.hoisted(() => ({ announcementArchives: { restore: vi.fn(async () => {}) }, meta: { fetch: vi.fn(async () => ({})) }, close: vi.fn(async () => {}), logger: { info: vi.fn(), error: vi.fn() }, failure: new Promise<Error>(() => {}) }));
 const initialize = vi.hoisted(() => vi.fn(async () => resources));
 const check = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../../src/composition/create-runtime.js', () => ({ createRuntime: initialize }));
-vi.mock('../../src/platform/database/check-migrations.js', () => ({ assertMigrationsApplied: check }));
+vi.mock(import('../../src/composition/create-runtime.js'), () => ({ createRuntime: async () => await initialize() as unknown as RuntimeResources }));
+vi.mock(import('../../src/platform/database/check-migrations.js'), () => ({ assertMigrationsApplied: check }));
 
 test('does not accept traffic before dependency, history and Meta initialization, and stops once', async () => {
 	const calls: string[] = [];

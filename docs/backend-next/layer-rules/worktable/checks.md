@@ -61,7 +61,8 @@
 - [ ] #771・#768: `composition` の `ioredis` の import（4ファイル。`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`）。そのファイルを扱う課題が消す。
 - [ ] #773: `public.ts` を通らない import（F07 の時点で188行。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（4つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
 - [ ] #773: テストの例外6件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所、`channel` の `isChannelRelated` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
-- [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
+- [x] #774: ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）。F31 が消した。
+- [ ] #774: モジュール単位の循環（6モジュール）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
 - [ ] #777: Entity の値が業務コードへ渡る箇所（F09 の時点で141件・68ファイル。このうち `platform/search-index.ts` の1件は、`posting-search.ts` の読み取りを `platform/database` へ移す note の段階1（#768）が消す）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
 - [ ] F66: `RETURNING *` の行の、キャストと展開（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。

@@ -55,7 +55,7 @@ export function createChannelFollowing(ports: ChannelFollowingPorts) {
 					'You have moved your account.',
 				);
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 
 			if (operation === 'followed') {
 				const input = validateList(raw);

@@ -68,12 +68,12 @@ export async function authorizeEmojiAdmin(access: AccessRequest, atMs: number, r
 	const actor = requireCredential(access.credential);
 	const facts = await readActor(actor.userId, atMs);
 	if (facts.isSuspended) {
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 	}
 	if (!facts.isAdministrator && !facts.canManageCustomEmojis) {
 		throw new EmojiPolicyDenied();
 	}
-	access.authorize(facts);
+	access.authorizeFacts(facts);
 	return actor.userId;
 }
 

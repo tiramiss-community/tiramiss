@@ -31,7 +31,7 @@ export function createTranslateNote(ports: NoteTranslationPorts) {
 	return { async translateNote(access: AccessRequest, input: unknown, now: number) {
 		const credential = requireCredential(access.credential);
 		const actor = await ports.readActor(credential.userId);
-		access.authorize(actor);
+		access.authorizeFacts(actor);
 		const { noteId, targetLang } = readInput(input);
 		if (!await ports.canUseTranslator(actor.id, now)) {
 			throw new NoteTranslationError('UNAVAILABLE');

@@ -4,7 +4,7 @@
  */
 import { Any, In } from 'typeorm';
 import { MiNote, MiUser, MiPoll, MiPollVote, MiNoteReaction, MiFollowing, MiDriveFile, MiChannel, MiEmoji } from 'backend-upstream/entities';
-import { settleAll } from '../settle-all.js';
+import { settleAll } from '../../application/settle-all.js';
 import { toPuny } from '../../modules/federation/public.js';
 import { readNoteAuthors } from './note-authors.js';
 import { noteFileView } from './note-files.js';

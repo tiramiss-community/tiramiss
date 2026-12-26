@@ -39,7 +39,7 @@ export function createAnnouncementAdminList(ports: {
 }) {
 	return async (access: AccessRequest, raw: unknown, now: number) => {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.readActor(actor.userId, now));
+		access.authorizeFacts(await ports.readActor(actor.userId, now));
 		const params = input(raw);
 		const rows = await ports.list({ status: params.status, userId: params.userId ?? null, now: new Date(now), page: planPagination(params, ports.idFromDate), limit: params.limit });
 		return rows.map(row => ({

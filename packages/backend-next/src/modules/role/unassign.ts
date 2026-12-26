@@ -58,7 +58,7 @@ export function createUnassignRole(dependencies: {
 		}
 		const result = await dependencies.transactions.run(async tx => {
 			const facts = roleAccessFacts(actor.userId, await tx.authorizationFacts.read(actor.userId), evaluation.atMs);
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			const { roleId, userId } = readInput();
 			const role = await tx.roles.getForUpdate(roleId);
 			if (role === null) {

@@ -39,7 +39,7 @@ const cancelInput = compileInput<{ userId?: string | null }>({ type: 'object', p
 export function createReversiMatchmaking(ports: MatchmakingPorts) {
 	async function actor(access: AccessRequest) {
 		const me = requireCredential(access.credential).userId;
-		access.authorize(await ports.actor(me));
+		access.authorizeFacts(await ports.actor(me));
 		return me;
 	}
 

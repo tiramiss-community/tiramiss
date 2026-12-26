@@ -23,7 +23,7 @@ function setup(trustProxy: boolean | number | string | string[] | undefined = un
 		},
 		endpoints: [{ name: 'test', access: { requireCredential: false }, handle: async access => {
 			if (access.credential) {
-				access.authorize({ isSuspended: false, isModerator: false, isAdministrator: false });
+				access.authorizeFacts({ isSuspended: false, isModerator: false, isAdministrator: false });
 			}
 			if (failure) {
 				throw new InputInvalid('body', 'bad');
@@ -64,7 +64,7 @@ test('a failing observer cannot replace the successful API result', async () => 
 		});
 		await next();
 	}).route('/', createApiEndpoints({ logger, authenticate: async () => ({ credential: { userId: 'alice', native: true } }), endpoints: [{ name: 'test', access: { requireCredential: false }, handle: async access => {
-		access.authorize({ isSuspended: false, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ isSuspended: false, isModerator: false, isAdministrator: false });
 		return { ok: true };
 	} }] }));
 	expect(await (await app.request('/api/test', { method: 'POST', body: '{}' })).json()).toEqual({ ok: true });

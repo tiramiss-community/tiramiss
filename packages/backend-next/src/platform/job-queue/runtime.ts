@@ -9,7 +9,7 @@ import type { Logger } from '../../application/logger.js';
 import { baseQueueOptions } from './connection.js';
 import type { BullmqManagerError } from '@mokurokujs/bullmq-adapter';
 import type { RedisConfig } from '../../config/types.js';
-import type { BusinessQueueName } from './business-jobs.js';
+import type { BusinessQueueName } from './queue-names.js';
 import type { QueueDefinition } from '@mokurokujs/core';
 import type { Queue } from 'bullmq';
 

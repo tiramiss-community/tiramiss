@@ -80,7 +80,7 @@ export function createRegistry(ports: RegistryPorts) {
 	return {
 		async execute(operation: RegistryOperation, access: AccessRequest, raw: unknown): Promise<unknown> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const params = validators[operation](raw);
 			if (operation === 'scopes-with-domain') {
 				const result: { domain: string | null; scopes: string[][] }[] = [];
