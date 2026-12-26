@@ -3,13 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { EventEmitter } from 'node:events';
+import { JobRuntime } from '@mokurokujs/core';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { startWorker } from '../../src/processes/worker.js';
 import { testConfig } from '../helpers/database.js';
 import type { Job } from 'bullmq';
+import type { RuntimeResources } from '../../src/composition/create-runtime.js';
+import type { BusinessQueueName } from '../../src/platform/job-queue/business-jobs.js';
 
 const state = vi.hoisted(() => ({
-	workers: [] as { name: string; ready: () => Promise<void>; close: () => Promise<void>; process: (job: Job) => Promise<unknown>; emit: (event: string, ...args: unknown[]) => boolean }[],
+	workers: [] as { name: string; ready: () => Promise<void>; close: () => Promise<void>; process: (job: Job) => Promise<unknown>; emit: (event: string, error: Error) => boolean }[],
 	ready: new Map<string, () => Promise<void>>(),
 	close: new Map<string, () => Promise<void>>(),
 	events: [] as string[],
@@ -17,7 +20,7 @@ const state = vi.hoisted(() => ({
 	update: vi.fn(async () => {}),
 	releaseResources: vi.fn(async () => {}),
 }));
-vi.mock('../../src/composition/create-runtime.js', () => ({ createRuntime: async () => ({
+vi.mock(import('../../src/composition/create-runtime.js'), () => ({ createRuntime: async () => ({
 	announcementArchives: { archive: async () => false, restore: async () => {} },
 	userMuting: { eraseExpired: async () => {}, idle: async () => {} },
 	channelMuting: { eraseExpired: async () => {}, idle: async () => {} },
@@ -41,32 +44,43 @@ vi.mock('../../src/composition/create-runtime.js', () => ({ createRuntime: async
 		},
 	}) } }, logger: state.logger, close: state.releaseResources,
 	failure: new Promise(() => {}),
-}) }));
-vi.mock('../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
-vi.mock('../../src/platform/database/check-migrations.js', () => ({ assertMigrationsApplied: async () => {} }));
+} as unknown as RuntimeResources) }));
+vi.mock(import('../../src/composition/clean-remote-notes-job.js'), () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
+vi.mock(import('../../src/platform/database/check-migrations.js'), () => ({ assertMigrationsApplied: async () => {} }));
 vi.mock('node-fetch', () => ({ default: async () => {
 	throw new Error('network unavailable');
 } }));
 vi.mock('cacheable-lookup', () => ({ default: class {
 	lookup = vi.fn();
 } }));
-vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRuntime: (options: { onError(event: unknown): void }) => {
+vi.mock(import('../../src/platform/job-queue/runtime.js'), () => ({ createBusinessJobRuntime: options => {
+	const unexpected = (): never => {
+		throw new Error('Unexpected job runtime call');
+	};
+	const queueNames: BusinessQueueName[] = ['endedPollNotification', 'deliver', 'userWebhookDeliver', 'systemWebhookDeliver', 'system'];
 	const closed = new Set<string>();
 	const diagnostics: unknown[] = [];
-	const registrations: { queue: string; name: string; defaultForQueue: boolean; handler: (payload: unknown, context: unknown) => Promise<unknown> }[] = [];
+	const registrations: { queue: string; name: string; defaultForQueue: boolean; process: (job: Job) => Promise<unknown> }[] = [];
 	return {
-		runtime: {
-			handle: (definition: { name: string; options: { queue: { name: string } } }, handler: (payload: unknown, context: unknown) => Promise<unknown>, options?: { defaultForQueue?: boolean }) => {
-				registrations.push({ queue: definition.options.queue.name, name: definition.name, defaultForQueue: options?.defaultForQueue ?? false, handler });
+		runtime: new JobRuntime({
+			registerHandler: (definition, handler, registration) => {
+				const queue = definition.options.queue?.name;
+				if (queue === undefined) {
+					throw new Error('Job definition without a queue');
+				}
+				registrations.push({
+					queue, name: definition.name, defaultForQueue: registration?.defaultForQueue ?? false,
+					process: job => handler(job.data, { jobId: String(job.id), jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() }),
+				});
 			},
 			async start() {
 				for (const name of new Set(registrations.map(registration => registration.queue))) {
 					const client = new EventEmitter();
 					const worker = {
-						name, client, emit: (event: string, ...args: unknown[]) => {
+						name, client, emit: (event: string, error: Error) => {
 							if (event === 'error') {
-								diagnostics.push(args[0]);
-								options.onError({ queue: name, resource: 'worker', reason: 'cleanup', error: args[0] });
+								diagnostics.push(error);
+								options.onError({ queue: name, resource: 'worker', reason: 'cleanup', error });
 							}
 							return true;
 						},
@@ -84,16 +98,19 @@ vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRun
 							if (!registration) {
 								throw new Error('Unregistered job');
 							}
-							return await registration.handler(job.data, { jobId: job.id, jobName: job.name, attempt: job.attemptsMade + 1, timestamp: new Date() });
+							return await registration.process(job);
 						},
 					};
-					client.on('end', () => options.onError({ queue: name, resource: 'worker', reason: 'connection-ended', error: new Error('ended') }));
+					client.on('end', () => options.onError({ queue: name, resource: 'worker', reason: 'connection-ended', connection: 'command', error: new Error('ended') }));
 					state.events.push(`construct:${name}`);
 					state.workers.push(worker);
 				}
 				await Promise.all(state.workers.map(worker => worker.ready()));
 			},
-		},
+			stop: unexpected, enqueue: unexpected, enqueueBulk: unexpected, pauseAll: unexpected, resumeAll: unexpected, pauseQueue: unexpected, resumeQueue: unexpected,
+		}),
+		assertOpen: unexpected,
+		queue: unexpected,
 		async stop() {
 			const errors: unknown[] = [];
 			const results = await Promise.allSettled(state.workers.map(worker => worker.close()));
@@ -115,7 +132,7 @@ vi.mock('../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRun
 				throw new AggregateError(errors, 'cleanup');
 			}
 		},
-		closedWorkerQueues: async () => closed,
+		closedWorkerQueues: async () => new Set(queueNames.filter(name => closed.has(name))),
 	};
 } }));
 

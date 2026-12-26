@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { EventEmitter } from 'node:events';
+import { Agent as HttpAgent } from 'node:http';
+import { Agent as HttpsAgent } from 'node:https';
 import { BullMQQueueManager } from '@mokurokujs/bullmq-adapter';
 import { JobRuntime } from '@mokurokujs/core';
 import { MiEmoji } from 'backend-upstream/entities';
@@ -25,11 +27,17 @@ vi.mock('ioredis', () => ({
 	},
 }));
 
-vi.mock('../../src/composition/outbound-http.js', () => ({
+vi.mock(import('../../src/composition/outbound-http.js'), () => ({
 	createOutboundHttpClient: () => ({
-		defaultAgents: () => ({}),
+		defaultAgents: () => ({ http: new HttpAgent(), https: new HttpsAgent() }),
+		send: async () => {
+			throw new Error('Unexpected request in emoji resource test');
+		},
 		getJson: async () => {
 			throw new Error('Unexpected preview acquisition in emoji resource test');
+		},
+		getHtml: async () => {
+			throw new Error('Unexpected HTML acquisition in emoji resource test');
 		},
 		close: async () => {},
 	}),

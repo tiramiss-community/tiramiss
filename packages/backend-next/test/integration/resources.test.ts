@@ -14,8 +14,8 @@ const runtimeHooks = vi.hoisted(() => ({
 	afterReady: undefined as undefined | ((systemQueue: Queue) => Promise<void>),
 	onError: undefined as undefined | ((event: { reason: string; queue: string }) => void),
 }));
-vi.mock('../../src/platform/job-queue/runtime.js', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('../../src/platform/job-queue/runtime.js')>();
+vi.mock(import('../../src/platform/job-queue/runtime.js'), async (importOriginal) => {
+	const actual = await importOriginal();
 	return {
 		...actual,
 		createBusinessJobRuntime: (options: Parameters<typeof actual.createBusinessJobRuntime>[0]) => {
