@@ -1,0 +1,132 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+import { globSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+import { expect, test } from 'vitest';
+import { exceptions, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
+import { checkEntityFlow, findEntityFlows, upstreamPaths } from './entity-flow.js';
+import { createProgram, findStaleExceptions } from './lint.js';
+
+const counted: Record<string, [string, number]> = {
+	'an argument': ['show(row);', 1],
+	'an argument of a method': ['new Viewer().show(row); viewer.show(row);', 2],
+	'an argument typed as unknown': ['log(row);', 1],
+	'rows in an array, a promise, a Map and a nullable value': ['showAll([row]); showLater(rows()); showMap(new Map([[\'\', row]])); showMaybe(await row0());', 4],
+	'a row in a member of an object': ['showNote({ author: row });', 1],
+	'a spread row': ['show({ ...row }); show({ ...row, username: \'\' });', 2],
+	'the rest of a row': ['const { username, ...rest } = row; log(rest, username);', 1],
+	'a row behind an assertion': ['show(row as View); show(row as unknown as View); show((row as View)!); show(<View>row);', 4],
+	'a row behind a constant': ['const alias = row; const shown: View = row; const cast = row as View; show(alias); show(shown); show(cast);', 3],
+	'a row asserted in an element': ['showAll([row as View]); showAll(rowList.map(item => item as View)); showNote({ author: row as View });', 3],
+	'a row in one of two branches': ['show(Math.random() > 1 ? row as View : view); showMaybe(maybe as View | null ?? null);', 2],
+	'one port with several returns and callers': ['const find = async (id: string) => { if (id) { return row; } return (await rows())[0]!; }; createUseCase({ find }); createUseCase({ find });', 1],
+	'a port written in place': ['createUseCase({ find: () => row0() }); createUseCase({ async find() { return row0(); } }); createUseCase({ find: function () { return row0(); } });', 3],
+	'a port behind an assertion': ['createUseCase({ find: (() => row0()) as Ports[\'find\'] });', 1],
+	'a port that returns a row as a view': ['createUseCase({ find: async () => await row0() as View }); createUseCase({ find: async () => { const found: View | null = await row0(); return found; } });', 2],
+	'ports of a store, only those the use case declares': ['const store = { find: () => row0(), other: () => row0() }; createUseCase(store); createUseCase({ ...store }); createUseCase({ find: store.find }); const { find } = store; createUseCase({ find });', 1],
+	'ports of a store created by a function': ['function createStore() { return { find: () => row0(), list: () => rows() }; } createUseCase(createStore()); createLists(createStore());', 2],
+	'ports of a class': ['class Store { find() { return row0(); } } createUseCase(new Store());', 1],
+	'ports of a store with a declared type': ['interface Store { find(): Promise<MiUser | null> } declare const store: Store; createUseCase(store);', 1],
+	'ports of a store that promises the type of the module': ['export function createStore(): Ports { return { find: () => row0() }; } export function createOther(): Pick<Ports, \'find\'> { const store = { find: () => row0() }; return store; }', 2],
+	'a port filled with a function written elsewhere': ['function read() { return row0(); } export const ports: Ports = { find: read };', 1],
+	'a port that is a method of a repository': ['createUseCase({ find: () => repository.findOneBy({}) }); createUseCase({ find: repository.findOneByOrFail.bind(repository, {}) });', 2],
+	'a port filled by a generic function': ['function cache<T>(read: () => Promise<T>) { return { get: () => read() }; } createUseCase({ find: cache(row0).get });', 1],
+	'ports of a transaction': ['createWriter({ transaction: work => work({ insert: async () => row }) });', 1],
+	'nested ports': ['const users = { find: () => row0() }; createNested({ users });', 1],
+	'an argument that holds a row and a port that returns one': ['createWithSettings({ settings: row, find: () => row0() });', 2],
+	'a function that returns the type of the module': ['export async function read(): Promise<View | null> { return row0(); } type Local = View; export const readLocal = async (): Promise<Local | null> => row0();', 2],
+};
+const uncounted: Record<string, string> = {
+	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
+	'a value of a column': 'log(row.id); log(row.updatedAt); log(row.avatarDecorations);',
+	'a function that copies the columns': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); show(toView(row)); showAll(rowList.map(toView)); createUseCase({ find: async () => toView((await row0())!) });',
+	'a branch without a row': 'show(row ? { id: row.id, username: row.username } : view); showMaybe(maybe && { id: maybe.id, username: maybe.username });',
+	'a repository and a function that takes a row': 'log(repository); log((user: MiUser) => user.id);',
+	'a function used outside modules': 'const local = (user: MiUser) => user; local(row); const store = { find: () => row0() }; void store.find();',
+	'a helper that says it returns a row next to a view': 'export async function read(): Promise<{ row: MiUser; view: View }> { return { row, view }; } interface Local { read(): { row: MiUser; view: View } } export const local: Local = { read: () => ({ row, view }) };',
+	'a class and an interface named like an Entity': 'interface MiUser2 { id: string; username: string } class MiMeta { id = \'\'; username = \'\' } declare const other: MiUser2; show(other); show(new MiMeta());',
+	'another value with the same name in an inner scope': 'function f(row: View) { show(row); } f(view);',
+};
+
+const modules = `
+export interface View { id: string; username: string }
+export interface Ports { find(id: string): Promise<View | null> }
+export declare function show(view: View): void;
+export declare function showAll(views: View[]): void;
+export declare function showLater(views: Promise<View[]>): void;
+export declare function showMap(views: Map<string, View>): void;
+export declare function showMaybe(view: View | null): void;
+export declare function showNote(note: { author: View }): void;
+export declare function log(...values: unknown[]): void;
+export declare class Viewer { show(view: View): void }
+export declare const viewer: Viewer;
+export declare function createUseCase(ports: Ports): void;
+export declare function createLists(ports: { list(): Promise<View[]> }): void;
+export declare function createNested(ports: { users: Ports }): void;
+export declare function createWithSettings(ports: Ports & { settings: View }): void;
+export declare function createWriter(ports: { transaction(work: (ports: { insert(): Promise<View> }) => Promise<View>): Promise<View> }): void;
+`;
+const header = `
+import { MiUser } from 'backend-upstream/entities';
+import { show, showAll, showLater, showMap, showMaybe, showNote, log, Viewer, viewer, createUseCase, createLists, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
+import type { Repository } from 'typeorm';
+import type { Ports, View } from '../../modules/note/layer-rules-example.js';
+declare const row: MiUser;
+declare const maybe: MiUser | null;
+declare const rowList: MiUser[];
+declare const view: View;
+declare const repository: Repository<MiUser>;
+declare function rows(): Promise<MiUser[]>;
+declare function row0(): Promise<MiUser | null>;
+`;
+const codes = [...Object.values(counted).map(([code]) => code), ...Object.values(uncounted)];
+const exampleOf = (code: string) => `platform/database/layer-rules-example-${codes.indexOf(code)}.ts`;
+const examples = {
+	'modules/note/layer-rules-example.ts': modules,
+	...Object.fromEntries(codes.map(code => [exampleOf(code), `${header}${code}\nexport {};\n`])),
+};
+
+// Type checking is slow, so that the examples and src share one program.
+const files = globSync('**/*.ts', { cwd: sourceRoot }).map(name => name.split(path.sep).join('/'));
+const program = createProgram(files, examples, { paths: upstreamPaths });
+const flows = findEntityFlows(program);
+const flowsIn = (file: string) => flows.filter(flow => flow.file === file);
+
+test('no file of src passes more Entity values to modules than registered', () => {
+	const { messages, violations } = checkEntityFlow(flows.filter(flow => !(flow.file in examples)), exceptions.entityFlow);
+	expect(messages).toEqual([]);
+	expect(findStaleExceptions({ entityFlow: exceptions.entityFlow }, violations)).toEqual([]);
+});
+
+test.each(Object.entries(counted))('%s is counted', (_, [code, count]) => {
+	expect(flowsIn(exampleOf(code))).toHaveLength(count);
+});
+
+test.each(Object.entries(uncounted))('%s is not counted', (_, code) => {
+	expect(flowsIn(exampleOf(code))).toEqual([]);
+});
+
+test('an exception admits up to the registered count of the file', () => {
+	const found = [{ file: 'composition/a.ts', line: 3 }, { file: 'composition/a.ts', line: 8 }];
+	const messagesWith = (registered: Record<string, number>) => checkEntityFlow(found, registered).messages;
+
+	expect(messagesWith({ 'composition/a.ts': 2 })).toEqual([]);
+	expect(messagesWith({ 'composition/a.ts': 1 })).toEqual([
+		'composition/a.ts:3、8: Entity の値を、`modules` の関数かポートへ渡しています。項目を書いた業務の型に写してください。例外の一覧の登録は1件で、今は2件です（規約 5.4、6.2。`docs/backend-next/layer-rules/05-modules.md`、`docs/backend-next/layer-rules/06-platform.md`）',
+	]);
+	expect(messagesWith({ 'composition/b.ts': 2 })).toHaveLength(1);
+});
+
+test('the check fails instead of passing when it cannot read the Entity classes', () => {
+	expect(() => findEntityFlows(createProgram([], { 'composition/a.ts': 'export const a = 1;' }))).toThrow('Entity を読み込めない');
+});
+
+test('the examples are valid TypeScript, so that no Entity is missed as an unknown type', () => {
+	const errors = Object.keys(examples).flatMap(file => ts.getPreEmitDiagnostics(program, program.getSourceFile(path.join(sourceRoot, file)))
+		.map(diagnostic => `${file}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`));
+	expect(errors).toEqual([]);
+});

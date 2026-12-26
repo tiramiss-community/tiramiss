@@ -34,13 +34,14 @@ export function lint(checks: string | string[], file: string, code: string, opti
 }
 
 /** Type-checks real files under `src` together with `examples`, whose keys are paths relative to `src`. */
-export function createProgram(files: string[], examples: Record<string, string> = {}) {
+export function createProgram(files: string[], examples: Record<string, string> = {}, overrides: ts.CompilerOptions = {}) {
 	const packageRoot = path.dirname(sourceRoot);
-	const { options } = ts.parseJsonConfigFileContent(
+	const { options: configured } = ts.parseJsonConfigFileContent(
 		ts.readConfigFile(path.join(packageRoot, 'tsconfig.json'), ts.sys.readFile).config,
 		{ ...ts.sys, readDirectory: () => [] },
 		packageRoot,
 	);
+	const options = { ...configured, ...overrides };
 	const contents = new Map(Object.entries(examples).map(([file, code]) => [path.join(sourceRoot, file), code]));
 	const host = ts.createCompilerHost(options, true);
 	const { fileExists, readFile } = host;

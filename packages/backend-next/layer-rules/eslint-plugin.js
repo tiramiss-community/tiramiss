@@ -21,6 +21,13 @@ export const sourceRoot = path.resolve(import.meta.dirname, '../src');
  */
 
 const quote = (names) => names.map((name) => `\`${name}\``).join('、');
+
+/** 違反のメッセージの末尾に付ける、決まりの番号と文書のパス。 */
+export const explain = (numbers) => {
+	const files = [...new Set(numbers.map((number) => rules.documents[number.split('.')[0]]))];
+	return `（規約 ${numbers.join('、')}。${quote(files)}）`;
+};
+
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
 /** 値を変えない、型アサーションと `?.` の包みを取り除く。 */
@@ -198,16 +205,45 @@ function readConnectionTypes(program, packages) {
 	return result;
 }
 
+const returningProperties = new WeakMap();
+
+/** TypeORM の結果のクラスが宣言した `raw` を集める。1つでも見つからないと、違反が0件に見えるので、失敗させる。 */
+function readReturningProperties(program, results) {
+	const cached = returningProperties.get(program);
+	if (cached !== undefined) {
+		return cached;
+	}
+
+	const properties = new Set();
+	const missing = new Set(results);
+	for (const file of program.getSourceFiles()) {
+		if (packageOfDeclaration({ getSourceFile: () => file }) !== 'typeorm') {
+			continue;
+		}
+		for (const statement of file.statements) {
+			const raw = results.includes(statement.name?.text) ? statement.members?.find((member) => member.name?.text === 'raw') : undefined;
+			if (raw !== undefined) {
+				properties.add(raw);
+				missing.delete(statement.name.text);
+			}
+		}
+	}
+	if (missing.size > 0) {
+		throw new Error(`returningRows: \`typeorm\` の ${quote([...missing])} の \`raw\` の宣言を読み込めないため、検査できません。`);
+	}
+	returningProperties.set(program, properties);
+	return properties;
+}
+
+/** 配列から、同じ行を取り出すメソッド。 */
+const rowMethods = ['at', 'filter', 'find', 'pop', 'shift', 'slice'];
+
 /**
  * @param {object} [options]
  * @param {object} [options.exceptions] 例外の一覧。省くと `exceptions.json`
  * @param {(violation: Violation) => void} [options.onViolation] 例外に登録済みのものも含めて、見つけた違反ごとに呼ぶ
  */
 export function createLayerRulesPlugin({ exceptions: registered = exceptions, onViolation = () => {} } = {}) {
-	const explain = (numbers) => {
-		const files = [...new Set(numbers.map((number) => rules.documents[number.split('.')[0]]))];
-		return `（規約 ${numbers.join('、')}。${quote(files)}）`;
-	};
 	const lookup = (keys) => keys.reduce((value, key) => value !== undefined && Object.hasOwn(value, key) ? value[key] : undefined, registered);
 
 	const defineRule = (create) => ({
@@ -224,7 +260,19 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					context.report({ node, message: `${message}${explain(numbers)}` });
 				}
 			};
-			return create({ context, file, layer: file.split('/')[0], report });
+			const reportCounted = (nodes, keys, message, numbers) => {
+				nodes.forEach(() => onViolation({ path: keys, counted: true }));
+
+				const allowed = lookup(keys) ?? 0;
+				if (nodes.length <= allowed) {
+					return;
+				}
+				const count = allowed === 0 ? '' : `。例外の一覧の登録は${allowed}件で、今は${nodes.length}件です`;
+				for (const node of nodes) {
+					context.report({ node, message: `${message}${count}${explain(numbers)}` });
+				}
+			};
+			return create({ context, file, layer: file.split('/')[0], report, reportCounted });
 		},
 	});
 
@@ -319,7 +367,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		});
 	});
 
-	const connectionMembers = defineRule(({ context, file, layer }) => {
+	const connectionMembers = defineRule(({ context, file, layer, reportCounted }) => {
 		if (layer !== rules.connectionMembers.layer) {
 			return {};
 		}
@@ -453,17 +501,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			'Program:exit'() {
 				for (const [key, nodes] of references) {
 					const [name, member] = JSON.parse(key);
-					const keys = ['connectionMembers', file, name, member];
-					nodes.forEach(() => onViolation({ path: keys, counted: true }));
-
-					const allowed = lookup(keys) ?? 0;
-					if (nodes.length <= allowed) {
-						continue;
-					}
-					const count = allowed === 0 ? '' : `。例外の一覧の登録は${allowed}件で、今は${nodes.length}件です`;
-					for (const node of nodes) {
-						context.report({ node, message: `\`${layer}\` は、接続を渡すだけにします。\`${name}\` が宣言した \`${member}\` を参照できません${count}${explain(packages[name].rules)}` });
-					}
+					reportCounted(nodes, ['connectionMembers', file, name, member], `\`${layer}\` は、接続を渡すだけにします。\`${name}\` が宣言した \`${member}\` を参照できません`, packages[name].rules);
 				}
 			},
 		};
@@ -503,6 +541,137 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 	});
 
+	const returningRows = defineRule(({ context, file, reportCounted }) => {
+		const { directory, results, rules: numbers } = rules.returningRows;
+		if (!file.startsWith(`${directory}/`)) {
+			return {};
+		}
+		const { program, esTreeNodeToTSNodeMap } = context.sourceCode.parserServices ?? {};
+		if (!program || !esTreeNodeToTSNodeMap) {
+			throw new Error('returningRows: 型の情報を読めないため、検査できません。');
+		}
+		const properties = readReturningProperties(program, results);
+		const checker = program.getTypeChecker();
+		const violations = new Set();
+
+		const typeOf = (node) => checker.getTypeAtLocation(esTreeNodeToTSNodeMap.get(node));
+		const isRaw = (type, name) => name === 'raw' && checker.getPropertyOfType(checker.getNonNullableType(type), name)?.declarations?.some((declaration) => properties.has(declaration)) === true;
+
+		/** 行の列を書いていない型か。`any` や `unknown` の行を渡しても、業務の型には見えない。 */
+		const isLoose = (type) => {
+			if (type.isUnion()) {
+				return type.types.every(isLoose);
+			}
+			if (['any', 'unknown', 'null', 'undefined', 'void', '{}', 'object'].includes(checker.typeToString(type)) || type.isTypeParameter()) {
+				return true;
+			}
+			const elements = checker.getIndexInfosOfType(type);
+			return elements.length > 0 && (checker.isArrayType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type));
+		};
+		const isAnnotatedAsRow = (node) => node.typeAnnotation !== undefined && !isLoose(typeOf(node.typeAnnotation.typeAnnotation));
+
+		/** 変数か引数の名前が、行か、行の配列を指すか。 */
+		const bindsRow = (node) => {
+			const { parent } = node;
+			switch (parent.type) {
+				case 'VariableDeclarator':
+					return parent.parent.parent.type === 'ForOfStatement' ? isRow(parent.parent.parent.right) : isRow(parent.init);
+				case 'ArrayPattern':
+				case 'AssignmentPattern':
+					return bindsRow(parent);
+				case 'RestElement':
+					return parent.parent.type === 'ArrayPattern' && bindsRow(parent.parent);
+				case 'Property':
+					return isRaw(typeOf(parent.parent), staticName(parent, context.sourceCode));
+				case 'ArrowFunctionExpression':
+				case 'FunctionExpression': {
+					// `raw.map((row) => …)` の `row`。
+					const call = parent.parent;
+					return parent.params[0] === node && call.type === 'CallExpression' && call.arguments[0] === parent
+						&& unwrap(call.callee).type === 'MemberExpression' && isRow(unwrap(call.callee).object);
+				}
+				default:
+					return false;
+			}
+		};
+
+		/** `raw` か、そこから取り出した行か。型のキャストは、その場で違反にするので、先をたどらない。 */
+		const isRow = (node) => {
+			switch (node?.type) {
+				case 'ChainExpression':
+				case 'TSNonNullExpression':
+				case 'TSSatisfiesExpression':
+					return isRow(node.expression);
+				case 'LogicalExpression':
+					return (node.operator !== '&&' && isRow(node.left)) || isRow(node.right);
+				case 'ConditionalExpression':
+					return isRow(node.consequent) || isRow(node.alternate);
+				case 'MemberExpression': {
+					const name = staticName(node, context.sourceCode);
+					// 名前の付いた項目は、行の列。
+					return isRaw(typeOf(node.object), name) || (node.computed && (name === undefined || /^\d+$/.test(name)) && isRow(node.object));
+				}
+				case 'CallExpression': {
+					const callee = unwrap(node.callee);
+					return callee.type === 'MemberExpression' && rowMethods.includes(staticName(callee, context.sourceCode)) && isRow(callee.object);
+				}
+				case 'Identifier': {
+					const definition = definitionOf(node, context.sourceCode);
+					return ['Variable', 'Parameter'].includes(definition?.type) && !isAnnotatedAsRow(outermostPattern(definition.name)) && bindsRow(definition.name);
+				}
+				default:
+					return false;
+			}
+		};
+		const outermostPattern = (node) => ['ArrayPattern', 'ObjectPattern', 'AssignmentPattern', 'RestElement', 'Property'].includes(node.parent.type) ? outermostPattern(node.parent) : node;
+
+		const add = (node, matches) => {
+			if (matches) {
+				violations.add(node);
+			}
+		};
+		const visitReturned = (node) => {
+			if (node?.type === 'ObjectExpression') {
+				node.properties.filter((property) => property.type === 'Property').forEach((property) => visitReturned(property.value));
+			} else if (node?.type === 'ArrayExpression') {
+				node.elements.forEach((element) => visitReturned(element?.type === 'SpreadElement' ? element.argument : element));
+			} else if (node) {
+				add(node, isRow(node));
+			}
+		};
+		const visitFunction = (node) => {
+			node.params.forEach((parameter) => add(parameter, isAnnotatedAsRow(parameter) && bindsRow(parameter)));
+			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
+				visitReturned(node.body);
+			}
+		};
+		const visitArguments = (node) => {
+			const rows = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument));
+			if (rows.length === 0) {
+				return;
+			}
+			const parameters = checker.getResolvedSignature(esTreeNodeToTSNodeMap.get(node))?.parameters ?? [];
+			for (const [argument, index] of rows) {
+				const parameter = parameters[Math.min(index, parameters.length - 1)];
+				add(argument, parameter !== undefined && !isLoose(checker.getTypeOfSymbol(parameter)));
+			}
+		};
+
+		return {
+			TSAsExpression: (node) => add(node, isRow(node.expression)),
+			TSTypeAssertion: (node) => add(node, isRow(node.expression)),
+			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
+			VariableDeclarator: (node) => add(node, isAnnotatedAsRow(node.id) && isRow(node.init)),
+			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
+			ReturnStatement: (node) => visitReturned(node.argument),
+			ArrowFunctionExpression: visitFunction,
+			FunctionExpression: visitFunction,
+			CallExpression: visitArguments,
+			NewExpression: visitArguments,
+			'Program:exit': () => reportCounted([...violations], ['returningRows', file], '`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に型を付けたり、展開したり、そのまま返したりできません', numbers),
+		};
+	});
+
 	return {
 		meta: { name: 'layer-rules' },
 		rules: {
@@ -512,6 +681,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			bannedPackages,
 			connectionMembers,
 			clockAndRandom,
+			returningRows,
 		},
 	};
 }
