@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import type { InstanceMetadataTarget } from '../modules/federation/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export function createActorInstanceRegistration(ports: {
 	enabled(): Promise<boolean>;

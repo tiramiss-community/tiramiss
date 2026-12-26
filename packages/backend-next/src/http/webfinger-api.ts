@@ -6,7 +6,7 @@ import accepts from 'accepts';
 import { Hono } from 'hono';
 import { localWebfingerQuery, renderLocalWebfinger, renderWebfingerXrd } from '../modules/federation/public.js';
 import type { IncomingMessage } from 'node:http';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { LocalWebfingerFacts, LocalWebfingerQuery } from '../modules/federation/public.js';
 const path = '/.well-known/webfinger';
 const jrd = 'application/jrd+json';

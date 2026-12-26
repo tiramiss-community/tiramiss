@@ -7,7 +7,7 @@ import { planFavoriteAchievement, favoriteAchievement } from '../modules/note-pe
 import { PostNotificationPersistence } from '../platform/database/notification/persistence.js';
 import { createIdCodec } from '../platform/id-codec.js';
 import type { DataSource } from 'typeorm';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { createPostingStream } from '../platform/posting-stream.js';
 import type { RuntimeConfig } from '../config/types.js';
 

@@ -6,7 +6,7 @@ import { planUserHashtags } from '../modules/federation/public.js';
 import { DiagnosticError } from '../platform/diagnostic-error.js';
 import type { UserHashtagChange, UserHashtagSnapshot } from '../modules/federation/public.js';
 import type { HashtagMention, HashtagRankingSettings } from '../modules/note/public.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export function createUserHashtags(ports: {
 	change(input: UserHashtagChange): Promise<void>;

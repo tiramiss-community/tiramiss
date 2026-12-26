@@ -5,7 +5,7 @@
 import { setImmediate } from 'node:timers/promises';
 import { DiagnosticError } from './diagnostic-error.js';
 import type { NotePostSaveInput } from '../modules/note/public.js';
-import type { Logger } from './logger.js';
+import type { Logger } from '../application/logger.js';
 
 /** 本家 NoteCreateService.postNoteCreated のうち、実装済みの後続処理をまとめる。 */
 export function createNotePostSaveWork(steps: {

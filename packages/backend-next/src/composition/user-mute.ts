@@ -14,7 +14,7 @@ import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { ipRateActor } from './flash-http.js';
 import type { DataSource } from 'typeorm';
 import type { Redis } from 'ioredis';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 import type { MuteKind } from '../modules/user-mute/public.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RuntimeResources } from './create-runtime.js';

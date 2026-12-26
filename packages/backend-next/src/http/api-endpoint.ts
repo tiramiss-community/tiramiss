@@ -10,7 +10,7 @@ import { apiErrorResponse, AUTHENTICATION_FAILED, commonApiError, INTERNAL_ERROR
 import { readApiRequest, registerApiRoute } from './api-request.js';
 import type { AccessCredential, AccessRequest, AccessRequirement } from '../modules/access/public.js';
 import type { ApiErrorBody } from './api-error.js';
-import type { Logger } from '../platform/logger.js';
+import type { Logger } from '../application/logger.js';
 
 export interface ApiEndpoint {
 	/** `/api/`以降のendpoint名。 */

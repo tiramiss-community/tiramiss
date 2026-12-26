@@ -7,7 +7,7 @@ import { UnrecoverableError } from 'bullmq';
 import { OutboundStatusError } from '../../application/outbound-http.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { OutboundSend } from '../../application/outbound-http.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 import type { UserWebhookEvent, UserWebhookTarget } from '../../modules/user-webhook/public.js';
 
 export { NOTE_WEBHOOK_EVENTS, FOLLOW_WEBHOOK_EVENTS } from '../../modules/user-webhook/public.js';

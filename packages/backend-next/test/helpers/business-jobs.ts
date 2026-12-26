@@ -9,7 +9,7 @@ import { createPollEndedProcessor } from '../../src/platform/job-queue/ended-pol
 import { createUserWebhookJobProcessor } from '../../src/platform/job-queue/user-webhook.js';
 import { DiagnosticError } from '../../src/platform/diagnostic-error.js';
 import type { BusinessJobConfig } from '../../src/platform/job-queue/business-jobs.js';
-import type { Logger } from '../../src/platform/logger.js';
+import type { Logger } from '../../src/application/logger.js';
 
 type Connection = BusinessJobConfig & { logger: Logger };
 

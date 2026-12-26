@@ -7,7 +7,7 @@ import { writeWorkerLog } from './worker-logging.js';
 import type { Job } from 'bullmq';
 import type { JobHandler } from '@mokurokujs/core';
 import type { CleanRemoteNotesResult, CleanupProgress } from '../../modules/maintenance/public.js';
-import type { Logger } from '../logger.js';
+import type { Logger } from '../../application/logger.js';
 
 export const CLEAN_REMOTE_NOTES = 'cleanRemoteNotes';
 export const remoteNoteCleanupSchedule = {
