@@ -266,13 +266,13 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 **全機能にまたがる移動**
 
-機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33、`hashtag` は、機能の hashtag の PR。
+機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33、`hashtag` は、機能の hashtag の PR。検査の規則（`leafModules`）は F30 が作るので、F32 も F30 を待つ。
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
 | F30 | ページングを、`modules/shared` から独立したモジュールへ移す（5.17） | `modules/shared/pagination.ts`、ほか38 | F24 | なし |
 | F31 | Actor・投稿・ジョブの名前の、共有する型を分ける（循環を解く。#774） | `modules/federation/public.ts`、`modules/federation/remote-actor.ts`、`modules/federation/remote-user.ts`、`modules/note/antenna-plan.ts`、`modules/note/create-contract.ts`、`modules/note/public.ts`、`platform/job-queue/business-jobs.ts`、`platform/job-queue/runtime.ts`、`composition/queue-workers.ts` | F09 | なし |
-| F32 | 純粋な Renote の判定を、独立したモジュールへ移す（5.23） | `modules/federation/note-activity.ts`、`modules/federation/note-deletion.ts`、`modules/federation/public.ts`、`modules/note-draft/validate.ts`、`modules/note/delete-note.ts`、`composition/published-activity.ts`、`modules/stream` の6ファイル。同じ判定を手で書いている `modules/note/create-note.ts`・`modules/note/fanout-timeline.ts`・`platform/database/note-notifications.ts` も、同じ関数に替える。`isPureRenote` を公開の入口から読むテストの import も替える | F31 | なし |
+| F32 | 純粋な Renote の判定を、独立したモジュールへ移す（5.23） | `modules/federation/note-activity.ts`、`modules/federation/note-deletion.ts`、`modules/federation/public.ts`、`modules/note-draft/validate.ts`、`modules/note/delete-note.ts`、`composition/published-activity.ts`、`modules/stream` の6ファイル。同じ判定を手で書いている `modules/note/create-note.ts`・`modules/note/fanout-timeline.ts`・`platform/database/note-notifications.ts` も、同じ関数に替える。`isPureRenote` を公開の入口から読むテストの import も替える | F30、F31 | なし |
 | F33 | 監査の一覧を、`modules/audit` から独立したモジュールへ移す（`modules/audit` を、ほかのモジュールを import しない形にする。#774） | `modules/audit/read.ts`、`composition/moderation-logs-http.ts`、`platform/database/moderation-log.ts`、`test/integration/moderation-logs-read.test.ts`、例外の一覧 | F30 | なし |
 | F75 | 添付されたノートの一覧を、`modules/drive` から `modules/note` へ移す（5.22。#774）。中身は変えない。`note/public.ts` に、外から使う名前を並べ、移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。unit テストは、`test/unit/note` へ移す。F36 が `note` から `drive` の整形を呼ぶ前に、`drive` から `note` への import を無くすため。F33 を待つのは、`modules/audit` から `modules/user-detail` への型の import が残っていると、移した後も循環になるため。例外の一覧から、この移動で消える行を消し、モジュールの間の循環が無くなったことを確かめる。最終形への書き直しと、ほかの層のファイルの改名は、drive の段階2 | `modules/drive/attached-notes.ts`、`modules/drive/public.ts`、`modules/note/public.ts`、`composition/drive-files-http.ts`、`http/drive-attached-notes-api.ts`、`platform/database/drive-attached-notes.ts`、`test/unit/drive/attached-notes.test.ts`、例外の一覧 | F33 | なし |
 | F34 | `ipRateActor` を `platform` へ移す（`user-mute.ts` の循環を解く前提） | `composition/flash-http.ts`、`platform/api-rate-limit.ts`、ほか約10 | F09 | なし |
