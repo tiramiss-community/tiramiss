@@ -5,9 +5,9 @@
 import { STATUS_CODES } from 'node:http';
 import { Readable } from 'node:stream';
 import { Hono } from 'hono';
-import { ViteHeadersTimeout } from '../platform/static-assets.js';
+import { ViteHeadersTimeout } from '../application/static-assets.js';
 import { getAvatarImagesPath } from './avatar-images-api.js';
-import type { createStaticAssetReader } from '../platform/static-assets.js';
+import type { StaticAssetReader } from '../application/static-assets.js';
 
 function requestTarget(request: Request, bindings?: unknown) {
 	const incoming = bindings && typeof bindings === 'object' && 'incoming' in bindings ? bindings.incoming : undefined;
@@ -65,7 +65,7 @@ function viteDestination(target: string, prefix: string): string | null {
 
 export function createStaticAssetsApi(options: {
 	built: boolean;
-	file: ReturnType<typeof createStaticAssetReader>;
+	file: StaticAssetReader;
 	proxy(request: Request, target: string, embed: boolean): Promise<Response>;
 }) {
 	const app = new Hono({ getPath: getStaticAssetsPath });
