@@ -470,6 +470,18 @@ describe('closing', () => {
 		expect(run).not.toHaveBeenCalled();
 	});
 
+	test('does not wait for a started promise it refuses', async () => {
+		const work = createBackgroundWork();
+		const refused = deferred();
+		await work.close();
+
+		expect(() => work.track(refused.promise, unexpected)).toThrow();
+		const idle = watch(work.idle());
+		await flush();
+		expect(idle.settled).toBe(true);
+		refused.resolve();
+	});
+
 	test('still reports the failure of a started promise it refuses', async () => {
 		const work = createBackgroundWork();
 		const error = new Error('rejected');

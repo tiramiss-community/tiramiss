@@ -42,6 +42,11 @@ export function createBackgroundWork() {
 		}
 	}
 
+	function report(task: Promise<unknown>, onError: (error: unknown) => void): Promise<void> {
+		// 失敗を書けないことを理由に、プロセスを落としたり、残りの処理の待ちを止めたりしない。
+		return task.then(() => {}, onError).catch(() => {});
+	}
+
 	function remember(begin: () => Promise<unknown>, onError: (error: unknown) => void): void {
 		// 始めてから登録すると、処理の同期部分が close や idle を呼んだとき、その処理自身が待たれない。
 		let finish!: () => void;
@@ -50,17 +55,19 @@ export function createBackgroundWork() {
 		});
 		running.add(finished);
 
-		// 失敗を書けないことを理由に、プロセスを落としたり、残りの処理の待ちを止めたりしない。
-		void begin().then(() => {}, onError).catch(() => {}).then(() => {
+		void report(begin(), onError).then(() => {
 			running.delete(finished);
 			finish();
 		});
 	}
 
 	function track(task: Promise<unknown>, onError: (error: unknown) => void): void {
-		// 拒否するときも、処理はすでに始まっている。先に失敗を受けておかないと、unhandledRejection になる。
-		remember(() => task, onError);
+		if (state === 'closed') {
+			// 拒否するときも、処理はすでに始まっている。失敗を受けておかないと、unhandledRejection になる。
+			void report(task, onError);
+		}
 		assertNotClosed();
+		remember(() => task, onError);
 	}
 
 	function start(timing: StartTiming, run: () => Promise<unknown>, onError: (error: unknown) => void): void {
