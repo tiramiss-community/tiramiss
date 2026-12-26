@@ -240,7 +240,7 @@ function readReturningProperties(program, results) {
 }
 
 /** 配列から、同じ行を取り出すメソッド。 */
-const rowMethods = ['at', 'filter', 'find', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
+const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
 
 /** コールバックが行を受け取るメソッドと、行の引数の位置。 */
 const rowParameters = { every: 0, filter: 0, find: 0, findIndex: 0, findLast: 0, flatMap: 0, forEach: 0, map: 0, reduce: 1, reduceRight: 1, some: 0 };
@@ -591,7 +591,12 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			const elements = checker.getIndexInfosOfType(type);
 			return elements.length > 0 && (checker.isArrayType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type));
 		};
-		const isAnnotatedAsRow = (node) => node.typeAnnotation !== undefined && !isLoose(typeOf(node.typeAnnotation.typeAnnotation));
+		/** 変数・引数の型の注釈か、関数の戻り値の型が、行の列を書いているか。 */
+		const showsColumns = (annotation) => {
+			const type = annotation && typeOf(annotation.typeAnnotation);
+			return type !== undefined && !isLoose(checker.getAwaitedType(type) ?? type);
+		};
+		const isNumber = (type) => checker.typeToString(checker.getBaseTypeOfLiteralType(type)) === 'number';
 
 		/** 変数か引数の名前が、行か、行の配列を指すか。 */
 		const bindsRow = (node) => {
@@ -634,7 +639,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'MemberExpression': {
 					const name = staticName(node, context.sourceCode);
 					// 名前の付いた項目は、行の列。
-					return isRaw(typeOf(node.object), name) || (node.computed && (name === undefined || /^\d+$/.test(name)) && isRow(node.object));
+					return isRaw(typeOf(node.object), name) || (node.computed && (name === undefined ? isNumber(typeOf(node.property)) : /^\d+$/.test(name)) && isRow(node.object));
 				}
 				case 'CallExpression': {
 					const callee = unwrap(node.callee);
@@ -642,7 +647,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				}
 				case 'Identifier': {
 					const definition = definitionOf(node, context.sourceCode);
-					return ['Variable', 'Parameter'].includes(definition?.type) && !isAnnotatedAsRow(outermostPattern(definition.name)) && bindsRow(definition.name);
+					return ['Variable', 'Parameter'].includes(definition?.type) && !showsColumns(outermostPattern(definition.name).typeAnnotation) && bindsRow(definition.name);
 				}
 				default:
 					return false;
@@ -655,19 +660,13 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				violations.add(node);
 			}
 		};
-		const visitReturned = (node) => {
-			if (node?.type === 'ObjectExpression') {
-				node.properties.filter((property) => property.type === 'Property').forEach((property) => visitReturned(property.value));
-			} else if (node?.type === 'ArrayExpression') {
-				node.elements.forEach((element) => visitReturned(element?.type === 'SpreadElement' ? element.argument : element));
-			} else if (node) {
-				add(node, isRow(node));
-			}
-		};
+		const functionOf = (node) => /Function/.test(node.type) ? node : functionOf(node.parent);
+		// 戻り値の型を書いていない関数は、`platform/database` の中で行を渡しているだけのことがある。
+		const visitReturned = (node, { returnType }) => add(node, showsColumns(returnType) && isRow(node));
 		const visitFunction = (node) => {
-			node.params.forEach((parameter) => add(parameter, isAnnotatedAsRow(parameter) && bindsRow(parameter)));
+			node.params.forEach((parameter) => add(parameter, showsColumns(parameter.typeAnnotation) && bindsRow(parameter)));
 			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
-				visitReturned(node.body);
+				visitReturned(node.body, node);
 			}
 		};
 		const visitArguments = (node) => {
@@ -686,14 +685,14 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			TSAsExpression: (node) => add(node, isRow(node.expression)),
 			TSTypeAssertion: (node) => add(node, isRow(node.expression)),
 			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
-			VariableDeclarator: (node) => add(node, isAnnotatedAsRow(node.id) && isRow(node.init)),
+			VariableDeclarator: (node) => add(node, showsColumns(node.id.typeAnnotation) && isRow(node.init)),
 			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
-			ReturnStatement: (node) => visitReturned(node.argument),
+			ReturnStatement: (node) => visitReturned(node.argument, functionOf(node)),
 			ArrowFunctionExpression: visitFunction,
 			FunctionExpression: visitFunction,
 			CallExpression: visitArguments,
 			NewExpression: visitArguments,
-			'Program:exit': () => reportCounted([...violations], ['returningRows', file], '`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に型を付けたり、展開したり、そのまま返したりできません', numbers),
+			'Program:exit': () => reportCounted([...violations], ['returningRows', file], '`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に業務の型を付けたり、展開したりできません', numbers),
 		};
 	});
 

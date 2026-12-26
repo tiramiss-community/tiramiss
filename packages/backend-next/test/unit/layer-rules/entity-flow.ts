@@ -34,6 +34,10 @@ const fileOf = (node: ts.Node) => path.normalize(node.getSourceFile().fileName);
 const isInModules = (node: ts.Node | undefined) => node !== undefined && fileOf(node).startsWith(modulesRoot);
 const isOutsideModules = (node: ts.Node) => fileOf(node).startsWith(sourceRoot + path.sep) && !isInModules(node);
 
+const assignments: ts.SyntaxKind[] = [
+	ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+];
+
 function returnExpressions(node: FunctionNode): ts.Expression[] {
 	if (!ts.isBlock(node.body)) {
 		return [node.body];
@@ -56,7 +60,8 @@ function returnExpressions(node: FunctionNode): ts.Expression[] {
  * Finds where Entity values enter `modules`. One place is either an argument that holds an Entity, or
  * a function that implements a port and returns one, however many callers, columns or returns it has.
  * A port without a readable implementation is placed at the declaration of its member. An argument of
- * the standard library also counts where it gives a row the type of a view, as in `views.push(row)`.
+ * the standard library and an assignment also count where they give a row the type of a view, as in
+ * `views.push(row)`.
  */
 export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const checker = program.getTypeChecker();
@@ -120,7 +125,9 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 					return next(expression.right);
 			}
 		}
-		if (ts.isIdentifier(expression)) {
+		// After a check for null, the row the constant was read from is not there.
+		const isEmpty = () => (checker.getNonNullableType(checker.getTypeAtLocation(expression)).flags & ts.TypeFlags.Never) !== 0;
+		if (ts.isIdentifier(expression) && !isEmpty()) {
 			const declaration = declarationOf(checker.getSymbolAtLocation(expression));
 			if (declaration !== undefined && ts.isVariableDeclaration(declaration) && declaration.initializer !== undefined && ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const) {
 				return next(declaration.initializer);
@@ -256,14 +263,18 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		}
 	}
 
+	/** While the type still shows the Entity, the row can be found where it is passed on. */
+	const hidesEntity = (type: ts.Type, value: ts.Expression) => holds(type, isInModules) && !holdsEntity(type) && passesEntity(value);
+
 	/** Inspects a call of a function declared outside `modules`. */
-	function inspectOutsideCall(argument: ts.Expression, parameter: ts.Type, isStandard: boolean) {
+	function inspectOutsideCall(callee: ts.Expression, argument: ts.Expression, parameter: ts.Type, isStandard: boolean) {
+		const receiver = isStandard && ts.isPropertyAccessExpression(callee) ? callee.expression : undefined;
 		const received = checker.getNonNullableType(parameter).getCallSignatures().flatMap(signature => signature.parameters);
 		const isCallback = sourcesOf(argument).some(source => checker.getTypeAtLocation(source).getCallSignatures()
 			.some(({ declaration, parameters }) => isInModules(declaration)
-				&& received.slice(0, parameters.length).some(value => holdsEntity(checker.getTypeOfSymbol(value)))));
-		// While the parameter still shows the Entity, the row can be found where it is passed on.
-		if (isCallback || (isStandard && holds(parameter, isInModules) && !holdsEntity(parameter) && passesEntity(argument))) {
+				&& received.slice(0, parameters.length).map(value => checker.getTypeOfSymbol(value))
+					.some(value => holdsEntity(value) || (receiver !== undefined && hidesEntity(value, receiver)))));
+		if (isCallback || (isStandard && hidesEntity(parameter, argument))) {
 			flows.add(argument);
 		}
 	}
@@ -336,9 +347,11 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				if (isInModules(declaration)) {
 					inspectArgument(argument, checker.getTypeOfSymbol(parameter));
 				} else {
-					inspectOutsideCall(argument, checker.getTypeOfSymbol(parameter), declaration !== undefined && program.isSourceFileDefaultLibrary(declaration.getSourceFile()));
+					inspectOutsideCall(node.expression, argument, checker.getTypeOfSymbol(parameter), declaration !== undefined && program.isSourceFileDefaultLibrary(declaration.getSourceFile()));
 				}
 			});
+		} else if (ts.isBinaryExpression(node) && assignments.includes(node.operatorToken.kind) && hidesEntity(checker.getTypeAtLocation(node.left), node.right)) {
+			flows.add(node);
 		}
 		ts.forEachChild(node, visit);
 	}

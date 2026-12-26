@@ -19,6 +19,8 @@ const reported: Record<string, [string, number]> = {
 	'a cast of a destructured row': ['const { raw } = await update.execute(); const { raw: [first] } = await update.execute(); const [second] = raw; export const views = [raw as Row[], first as Row, second as Row];', 3],
 	'a cast of a row with a default and of the remaining rows': ['const [first = null, ...others] = (await update.execute()).raw; export const views = [first as Row, others[0] as Row];', 2],
 	'a cast of an optional and an asserted row': ['const result = await update.execute(); export const views = [result?.raw?.[0] as Row, result.raw![0]! as Row, (result.raw.at(0)) as Row, result[\'raw\'][0] as Row];', 4],
+	'a cast of a row at a computed position': ['const { raw } = await update.execute(); export const f = (index: number) => raw[index] as Row; for (let i = 0; i < raw.length; i++) { toView(raw[i] as Row); }', 2],
+	'the last matching row': ['const { raw } = await update.execute(); const last = raw.findLast((row: any) => row.id === \'\'); export const view = last as Row; export const copy = { ...last };', 2],
 	'a cast in a loop': ['for (const row of (await update.execute()).raw) { toView(row as Row); }', 1],
 	'a cast in a callback': ['const result = await update.execute(); result.raw.map((row: unknown) => toView(row as Row)); void update.execute().then(({ raw }) => toView(raw[0] as Row));', 2],
 	'a spread row': ['const result = await update.execute(); export const f = (game: Row) => ({ ...game, ...result.raw[0] });', 1],
@@ -30,8 +32,7 @@ const reported: Record<string, [string, number]> = {
 	'an annotated constant': ['const result = await update.execute(); const rows: Row[] = result.raw; const [row]: Row[] = result.raw; export const views = [rows[0], row];', 2],
 	'an annotated parameter of a callback': ['const result = await update.execute(); export const views = result.raw.map((row: Row) => toView(row)); export const others = result.raw.map(function (row: Row) { return toView(row); });', 2],
 	'an assignment to a typed variable': ['let row: Row | null = null; row = (await update.execute()).raw[0] ?? null; export const view = row;', 1],
-	'a returned row': ['export async function f() { const result = await update.execute(); if (!result.raw[0]) { return null; } return result.raw[0]; } export const g = async (): Promise<Row[]> => (await update.execute()).raw;', 2],
-	'a returned row in an object, an array and a branch': ['const { raw } = await update.execute(); export const f = () => ({ row: raw[0] }); export const g = () => [...raw]; export const h = () => raw.length === 0 ? null : raw[0]; export const i = () => [{ row: raw[0] }];', 4],
+	'a row returned as a declared type': ['export async function f(): Promise<Row | null> { const result = await update.execute(); if (!result.raw[0]) { return null; } return result.raw[0]; } export const g = async (): Promise<Row[]> => (await update.execute()).raw; const { raw } = await update.execute(); export const h = function (): Row[] { return [...raw]; };', 3],
 	'a row passed to a function that expects the columns': ['const result = await update.execute(); toView(result.raw[0]); [result.raw[0]].forEach(toView); export const view = new View(result.raw[0]);', 2],
 };
 const passed: Record<string, string> = {
@@ -40,6 +41,9 @@ const passed: Record<string, string> = {
 	'a check that a row exists': 'const result = await update.execute(); export const f = () => { if (!result.raw[0]) { throw new Error(); } return result.raw.length > 0; };',
 	'the accumulator of reduce': 'const result = await update.execute(); export const count = result.raw.reduce((total: number, row: unknown) => total + Number(row != null), 0); export const ids = result.raw.reduce((all: Row, row: any) => ({ ...all, id: row.id }), { id: \'\', name: \'\' });',
 	'a copied array passed to a shared function': 'const { raw } = await update.execute(); const rows = [...raw]; export const views = hydrate(MiChatRoom, rows); export const names = [raw[0].name] as string[];',
+	'rows that stay inside the adapter': 'const { raw } = await update.execute(); export const byId = new Map(raw.map((row: Record<string, unknown>) => [row.id, row])); export const later = update.execute().then(({ raw }) => raw); const read = async () => { const result = await update.execute(); return result.raw; }; export const rows = hydrate(MiChatRoom, await read());',
+	'a row returned as an unknown row': 'const { raw } = await update.execute(); export const f = async (): Promise<Record<string, unknown> | null> => raw[0] ?? null; export function g(): unknown[] { return raw; } export function h(): Row[] { return raw.map((row: any) => { return row; }); }',
+	'a column chosen by its name': 'const { raw } = await update.execute(); const row = raw[0]; export const f = (key: \'id\' | \'name\') => row[key] as string; export const g = (key: string) => raw[0][key] as string;',
 	'columns written one by one': 'const [row] = (await update.execute()).raw; const { id } = row; export const f = () => ({ id: id as string, name: row.name as string });',
 	'an unknown row': 'const row: unknown = (await update.execute()).raw[0]; const rows: Record<string, unknown>[] = (await update.execute()).raw; export const f = () => [hydrateOne(rows[0]), row === null];',
 	'the affected count': 'export const f = async () => (await update.execute()).affected as number;',
@@ -82,7 +86,7 @@ test.each(Object.entries(passed))('%s passes', (_, code) => {
 test('an exception admits up to the registered count of the file', () => {
 	expect(check(twice, { returningRows: { [fileOf(twice)]: 2 } }).messages).toEqual([]);
 	expect(check(twice, { returningRows: { [fileOf(twice)]: 1 } }).messages).toEqual(Array(2).fill(
-		'`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に型を付けたり、展開したり、そのまま返したりできません。例外の一覧の登録は1件で、今は2件です（規約 6.2、6.18。`docs/backend-next/layer-rules/06-platform.md`）',
+		'`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に業務の型を付けたり、展開したりできません。例外の一覧の登録は1件で、今は2件です（規約 6.2、6.18。`docs/backend-next/layer-rules/06-platform.md`）',
 	));
 });
 
