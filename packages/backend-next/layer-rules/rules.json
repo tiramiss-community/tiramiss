@@ -111,6 +111,10 @@
 	"entityFlow": {
 		"rules": ["5.4", "6.2"]
 	},
+	"testImports": {
+		"unitDirectory": "test/unit",
+		"rules": ["8.2"]
+	},
 	"returningRows": {
 		"directory": "platform/database",
 		"results": ["InsertResult", "UpdateResult", "DeleteResult", "QueryResult"],
