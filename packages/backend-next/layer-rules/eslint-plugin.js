@@ -242,8 +242,14 @@ function readReturningProperties(program, results) {
 /** 配列から、同じ行を取り出すメソッド。 */
 export const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
 
-/** コールバックが行を受け取るメソッドと、行の引数の位置。 */
-const rowParameters = { every: 0, filter: 0, find: 0, findIndex: 0, findLast: 0, flatMap: 0, forEach: 0, map: 0, reduce: 1, reduceRight: 1, some: 0 };
+/**
+ * コールバックが行を受け取るメソッドと、行の引数の位置。
+ * @type {Record<string, number[]>}
+ */
+export const rowParameters = {
+	every: [0], filter: [0], find: [0], findIndex: [0], findLast: [0], findLastIndex: [0], flatMap: [0], forEach: [0], map: [0],
+	reduce: [1], reduceRight: [1], some: [0], sort: [0, 1], toSorted: [0, 1],
+};
 
 /**
  * @param {object} [options]
@@ -627,7 +633,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					// `raw.map((row) => …)` の `row`。
 					const call = parent.parent;
 					const callee = call.type === 'CallExpression' && call.arguments[0] === parent ? unwrap(call.callee) : undefined;
-					return callee?.type === 'MemberExpression' && parent.params[rowParameters[staticName(callee, context.sourceCode)]] === node && isRow(callee.object);
+					return callee?.type === 'MemberExpression' && rowParameters[staticName(callee, context.sourceCode)]?.some((index) => parent.params[index] === node) && isRow(callee.object);
 				}
 				default:
 					return false;

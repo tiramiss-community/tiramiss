@@ -919,7 +919,8 @@
 		"platform/database/user-mute-list.ts": 2,
 		"platform/database/user-mute.ts": 2,
 		"platform/database/user-pins.ts": 1,
-		"platform/database/user-webhook-management.ts": 2
+		"platform/database/user-webhook-management.ts": 2,
+		"platform/search-index.ts": 1
 	},
 	"returningRows": {
 		"platform/database/chat-rooms.ts": 1,

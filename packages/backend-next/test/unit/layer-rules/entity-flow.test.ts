@@ -60,6 +60,24 @@ const counted: Record<string, [string, number]> = {
 	'nested ports': ['const users = { find: () => row0() }; createNested({ users });', 1],
 	'an argument that holds a row and a port that returns one': ['createWithSettings({ settings: row, find: () => row0() });', 2],
 	'a function that returns the type of the module': ['export async function read(): Promise<View | null> { return row0(); } type Local = View; export const readLocal = async (): Promise<Local | null> => row0();', 2],
+	'a row in a loop over rows declared as views': ['const views: View[] = rowList; for (const view of views) { show(view); }', 1],
+	'a row in a loop over the values and the entries': ['const views: View[] = rowList; for (const view of views.values()) { show(view); } for (const [index, view] of views.entries()) { log(index); show(view); }', 2],
+	'a row in a callback on rows declared as views': ['const views: View[] = rowList; views.forEach(view => show(view)); views.forEach(({ ...rest }) => show(rest)); void rows().then((found: View[]) => showAll(found));', 3],
+	'a destructured row': ['const views: View[] = rowList; const [first, ...others] = views; show(first!); showAll(others); let last: View | undefined; [last] = views; show(last!);', 3],
+	'a row at a position, by name and in a Map': ['const views: View[] = rowList; show(views[0]!); const pair: [View, View] = [view, row]; show(pair[0]); show(pair[1]); const byName: Record<string, View> = { first: row }; show(byName[view.id]!); const byId: Map<string, View> = new Map(rowList.map(item => [item.id, item])); show(byId.get(view.id)!);', 4],
+	'rows declared as views and joined with others': ['const views: View[] = rowList; showAll(views.concat(view)); showAll([view].concat(views));', 2],
+	'a row in a member declared as a view': ['const note: { author: View } = { author: row }; show(note.author); const { author } = note; show(author); let later: { author: View } = { author: view }; later = { author: row }; show(later.author);', 3],
+	'a row asserted before it is assigned to a variable that shows rows': ['let shown: MiUser | View = view; shown = row as View; show(shown);', 1],
+	'a row returned by a callback whose result is kept': ['showMaybe(rowList.reduce<View | null>((found, item) => found ?? (item as View), null)); showMaybe(rowList.reduceRight<View | null>((found, item) => found ?? (item as View), null)); show(await Promise.reject<View>().catch(() => row as View)); showAll(Array.from(rowList, item => item as View));', 4],
+	'a function of the module with bound arguments': ['rowList.forEach(show.bind(null)); show.bind(null, row); show.call(null, row);', 3],
+	'a row that a helper passes on': ['function helper(view: View) { show(view); } helper(row); helper(maybe!);', 1],
+	'a row that a helper receives in other ways': ['const inner = ({ author }: { author: View }) => show(author); inner({ author: row }); class Local { constructor(view: View) { show(view); } } new Local(row); function each(view: View) { show(view); } rowList.forEach(each); function called(view: View) { show(view); } called.call(null, row);', 4],
+	'a row that helpers calling each other pass on': ['function first(view: View, depth: number) { if (depth > 0) { second(view, depth - 1); } } function second(view: View, depth: number) { show(view); first(view, depth); } first(row, 3);', 1],
+	'a row in a list that refers to itself': ['interface Item { value: View; next?: Item } let item: Item = { value: view }; item = { value: row, next: item.next?.next }; show(item.next!.next!.value); show(item.value);', 1],
+	'ports of one of the modes of the store': ['export function wire(mode: \'database\' | \'cache\') { open({ mode, find: () => row0() }); }', 1],
+	'ports of a store that is enabled or not checked': ['declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); if (store.enabled) { configure(store); }', 1],
+	'ports of a store that is not checked': ['declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); configure(store);', 1],
+	'a function of the module called back with the rows of a Map': ['new Map<string, MiUser>().forEach(show);', 1],
 };
 const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
@@ -89,6 +107,18 @@ const uncounted: Record<string, string> = {
 	'a helper that says it returns a row next to a view': 'export async function read(): Promise<{ row: MiUser; view: View }> { return { row, view }; } interface Local { read(): { row: MiUser; view: View } } export const local: Local = { read: () => ({ row, view }) };',
 	'a class and an interface named like an Entity': 'interface MiUser2 { id: string; username: string } class MiMeta { id = \'\'; username = \'\' } declare const other: MiUser2; show(other); show(new MiMeta());',
 	'another value with the same name in an inner scope': 'function f(row: View) { show(row); } f(view);',
+	'copied columns in a loop, a callback, a pattern and a joined array': 'const views: View[] = rowList.map(({ id, username }) => ({ id, username })); for (const view of views) { show(view); } for (const [index, view] of views.entries()) { log(index); show(view); } views.forEach(view => show(view)); const [first] = views; show(first!); showAll(views.concat(view)); show(views[0]!);',
+	'the position of rows declared as views': 'const views: View[] = rowList; for (const [index, view] of views.entries()) { log(index, view.id); } views.forEach((view, index) => log(index, view.id));',
+	'the columns of a row in a member and the member next to it': 'const note: { author: View; other: View } = { author: row, other: view }; show({ id: note.author.id, username: note.author.username }); show(note.other); const { other } = note; show(other); const copied: { author: View } = { author: { id: row.id, username: row.username } }; show(copied.author);',
+	'a member that replaces the one of a spread object': 'const note: { author: View } = { ...{ author: row }, author: view }; show(note.author);',
+	'a view assigned to a variable that shows rows': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); let shown: MiUser | View = view; shown = toView(row); show(shown);',
+	'a condition on a row in a callback': 'const views: View[] = rowList.map(({ id, username }) => ({ id, username })); interface Item { id: string; author: MiUser | null } declare const items: Item[]; log(items.filter(item => item.author).length); showAll(views.filter(() => row)); show(views.find(() => row)!);',
+	'copied columns returned by a callback whose result is kept': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); showMaybe(rowList.reduce<View | null>((found, item) => found ?? toView(item), null)); show(await Promise.reject<View>().catch(() => toView(row))); showAll(Array.from(rowList, item => toView(item)));',
+	'a function of the module with bound copied columns': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); rowList.map(toView).forEach(show.bind(null)); show.bind(null, toView(row)); show.call(null, toView(row));',
+	'copied columns that a helper passes on': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); function helper(view: View) { show(view); } helper(toView(row)); function copy(view: View) { show({ id: view.id, username: view.username }); } copy(row); function first(view: View, depth: number) { show(view); if (depth > 0) { second(view, depth - 1); } } function second(view: View, depth: number) { first(view, depth); } first(toView(row), 3);',
+	'ports of a mode without ports': 'export function wire(mode: \'cache\' | \'disabled\') { const store = { mode, find: () => row0() }; open(store); }',
+	'ports of a store that is not enabled': 'declare function getStore(): { enabled: true; find(): Promise<MiUser | null> } | { enabled: false }; const store = getStore(); if (!store.enabled) { configure(store); }',
+	'views of a Map whose keys are rows': 'const views = new Map<MiUser, View>(); views.forEach(show); views.forEach(view => show(view));',
 };
 
 const modules = `
@@ -109,13 +139,14 @@ export declare function createLists(ports: { list(): Promise<View[]> }): void;
 export declare function createLookup(ports: { find(): View | 'missing' }): void;
 export declare function useStore(ports: Ports | { disabled: true }): void;
 export declare function configure(options: { enabled: true; find(): Promise<View | null> } | { enabled: false }): void;
+export declare function open(options: { mode: 'database'; find(): Promise<View | null> } | { mode: 'cache' } | { mode: 'disabled' }): void;
 export declare function createNested(ports: { users: Ports }): void;
 export declare function createWithSettings(ports: Ports & { settings: View }): void;
 export declare function createWriter(ports: { transaction(work: (ports: { insert(): Promise<View> }) => Promise<View>): Promise<View> }): void;
 `;
 const header = `
 import { MiUser } from 'backend-upstream/entities';
-import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createLookup, useStore, configure, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
+import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createLookup, useStore, configure, open, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
 import type { Repository } from 'typeorm';
 import type { Ports, View } from '../../modules/note/layer-rules-example.js';
 declare const row: MiUser;
