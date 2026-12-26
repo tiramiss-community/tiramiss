@@ -49,6 +49,18 @@
 		"entryRules": ["5.19"],
 		"importRules": ["5.20"]
 	},
+	"moduleDirections": {
+		"forbidden": {
+			"federation": ["note"],
+			"access": ["role"],
+			"drive": ["note"]
+		},
+		"rules": ["5.22"]
+	},
+	"cycles": {
+		"moduleRules": ["5.21"],
+		"fileRules": ["3.11", "5.21"]
+	},
 	"entity": {
 		"packages": ["backend-upstream", "typeorm"],
 		"allowedDirectory": "platform/database",

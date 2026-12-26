@@ -151,7 +151,7 @@
 | `publicEntry` | 済み（F07） | 64本を例外の一覧に登録した。62本は #773、2本は #774 が消す |
 | `codeShape.rateLimit` | F74 | 今の違反（`note-rate-limit.ts`・`note-delete-rate-limit.ts` の2件）を例外の一覧に登録する。消すのは、note の段階3 |
 | `codeShape.env` | F71 | 例外なしで入る。今の違反は、F70 と F71 が消す |
-| `cycles` | #785 の直後 | 今の循環を例外の一覧に登録する。消すのは #774 と #768 |
+| `cycles` | 済み（F08） | `job-queue` の循環（2辺）と、`composition` にまたがる循環（11辺）を例外の一覧に登録した。消すのは #774 と #768 |
 
 ## 未決のこと（第6章に関わるもの）
 

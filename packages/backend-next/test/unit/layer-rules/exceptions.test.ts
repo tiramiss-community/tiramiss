@@ -15,7 +15,7 @@ test('every registered exception still has its violation', () => {
 	const violations: Violation[] = [];
 
 	for (const file of globSync('**/*.ts', { cwd: sourceRoot }).map(name => name.split(path.sep).join('/'))) {
-		violations.push(...lint(['layers.allow', 'publicEntry', 'entity', 'bannedPackages'], file, read(file)).violations);
+		violations.push(...lint(['layers.allow', 'publicEntry', 'moduleDirections', 'entity', 'bannedPackages'], file, read(file)).violations);
 	}
 
 	// Type checking is slow, and a file without a registration cannot make one stale.
@@ -26,8 +26,8 @@ test('every registered exception still has its violation', () => {
 		violations.push(...lint([...typedChecks], file, read(file), { program }).violations);
 	}
 
-	// entity-flow.test.ts compares its own registrations, so that src is type-checked as a whole only once.
-	const { entityFlow: _, ...linted } = exceptions;
+	// cycles.test.ts and entity-flow.test.ts look for their own stale exceptions, because they read the whole of src for their checks.
+	const { cycles: _cycles, entityFlow: _entityFlow, ...linted } = exceptions;
 	expect(findStaleExceptions(linted, violations)).toEqual([]);
 }, 60000);
 

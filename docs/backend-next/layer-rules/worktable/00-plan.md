@@ -220,8 +220,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F04（#879） | 静的な資産と絵文字の画像を読む契約を `application` に置く（`http` と `platform` の間の import を消す） | `http/emoji-images-api.ts`、`http/static-assets-api.ts`、`platform/images/emoji-image-assets.ts`、`platform/static-assets.ts` | F01 | なし |
 | F05（#880） | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
 | F06（#882） | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
-| F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
-| F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
+| F07（#885） | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
+| F08（#886） | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 | F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の行のキャストと展開の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 
 - F04〜F06 は、最初の検査で例外に載せないと決めた違反（[検査に足す決まりと、消す例外](checks.md)）を、検査の前に消す。

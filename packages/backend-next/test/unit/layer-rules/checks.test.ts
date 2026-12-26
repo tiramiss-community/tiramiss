@@ -2,7 +2,10 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
 import { lint } from './lint.js';
 
 const unresolved = '読み込み先を調べられません。文字列で書き、`createRequire` には `import.meta.url` を渡してください（規約 9.2。`docs/backend-next/layer-rules/09-checks.md`）';
@@ -33,6 +36,7 @@ describe('every way of writing an import', () => {
 		expect(lint('layers.allow', 'http/a.ts', write('../platform/b.js')).messages).toHaveLength(1);
 		expect(lint('layers.allow', 'http/a.ts', write('../modules/role/public.js')).messages).toEqual([]);
 		expect(lint('publicEntry', 'http/a.ts', write('../modules/role/model.js')).messages).toHaveLength(1);
+		expect(lint('moduleDirections', 'modules/drive/a.ts', write('../note/public.js')).messages).toHaveLength(1);
 		expect(lint('entity', 'http/a.ts', write('typeorm')).messages).toHaveLength(1);
 		expect(lint('bannedPackages', 'http/a.ts', write('ioredis')).messages).toHaveLength(1);
 	});
@@ -191,6 +195,43 @@ describe('publicEntry', () => {
 		expect(count('modules/no-other-module/a.ts', '')).toBe(1);
 		expect(count('modules/role/public.ts', 'export const a = 1;')).toBe(0);
 		expect(count('modules/drive/public.ts', 'export const a = 1;')).toBe(1);
+	});
+});
+
+describe('moduleDirections', () => {
+	test.each([
+		['federation', 'note'],
+		['access', 'role'],
+		['drive', 'note'],
+	])('%s cannot import %s', (from, to) => {
+		for (const file of ['public', 'model', 'nested/a']) {
+			expect(lint('moduleDirections', `modules/${from}/a.ts`, `import type { A } from '../${to}/${file}.js';`).messages, file).toHaveLength(1);
+			expect(lint('moduleDirections', `modules/${from}/nested/a.ts`, `export { a } from '../../${to}/${file}.js';`).messages, file).toHaveLength(1);
+		}
+		expect(lint('moduleDirections', `modules/${to}/a.ts`, `import '../${from}/public.js';`).messages).toEqual([]);
+		expect(lint('moduleDirections', `platform/${from}/a.ts`, `import '../../modules/${to}/public.js';`).messages).toEqual([]);
+	});
+
+	test.each(['../note-draft/public.js', './note/public.js', './note.js', '../user/public.js', '../../application/note.js', 'note/public.js'])('drive may import %s', specifier => {
+		expect(lint('moduleDirections', 'modules/drive/a.ts', `import '${specifier}';`).messages).toEqual([]);
+	});
+
+	test('the table names only modules that exist', () => {
+		const names = Object.entries<string[]>(rules.moduleDirections.forbidden).flat(2);
+		expect(names.filter(name => !existsSync(path.join(sourceRoot, 'modules', name)))).toEqual([]);
+	});
+
+	test('an exception admits only the registered pair', () => {
+		const exceptions = { moduleDirections: { 'modules/drive/a.ts': ['modules/note/public.ts'] } };
+		const code = 'import \'../note/public.js\';\nimport \'../note/model.js\';';
+		expect(lint('moduleDirections', 'modules/drive/a.ts', code, { exceptions }).messages).toHaveLength(1);
+		expect(lint('moduleDirections', 'modules/drive/b.ts', code, { exceptions }).messages).toHaveLength(2);
+	});
+
+	test('the message tells the rule, its number and the document', () => {
+		expect(lint('moduleDirections', 'modules/drive/a.ts', 'import \'../note/public.js\';').messages).toEqual([
+			'`drive` は `note` を、型だけでも、`public.ts` を通しても import できません（規約 5.22。`docs/backend-next/layer-rules/05-modules.md`）',
+		]);
 	});
 });
 

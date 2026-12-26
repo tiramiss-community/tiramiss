@@ -68,7 +68,7 @@ test('ESLint applies every check to src as an error and keeps the shared import 
 	const eslint = new ESLint({ cwd: packageRoot });
 	const config = await eslint.calculateConfigForFile(path.join(sourceRoot, 'modules/example.ts')) as { rules: Record<string, unknown[]> };
 
-	expect(Object.keys(layerRules.rules)).toEqual(['layers.allow', 'publicEntry', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows']);
+	expect(Object.keys(layerRules.rules)).toEqual(['layers.allow', 'publicEntry', 'moduleDirections', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows']);
 	for (const name of Object.keys(layerRules.rules)) {
 		expect(config.rules[`layer-rules/${name}`], name).toEqual([2]);
 	}

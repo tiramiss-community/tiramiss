@@ -78,7 +78,7 @@ function packageSpecifierOf(file) {
 	return null;
 }
 
-function resolveImport(root, from, specifier) {
+export function resolveImport(root, from, specifier) {
 	let file;
 	if (specifier.startsWith('file:')) {
 		file = fileURLToPath(specifier);
@@ -120,8 +120,12 @@ function isOwnFile(expression) {
 	return node?.type === 'MemberExpression' && node.object.type === 'MetaProperty' && ['url', 'filename'].includes(node.property.name);
 }
 
-/** import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。 */
-function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
+/**
+ * import の書き方を問わず、参照先の文字列を集める。値が決まらない指定は、`visitUnknown` に渡す。
+ *
+ * @param {(node: any) => void} [visitUnknown]
+ */
+export function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 	const visitLiteral = (node, source) => {
 		const specifier = staticString(source, sourceCode);
 		if (specifier !== undefined) {
@@ -152,7 +156,7 @@ function importVisitor(sourceCode, visit, visitUnknown = () => {}) {
 	};
 }
 
-const moduleOf = (file) => /^modules\/([^/]+)\//.exec(file)?.[1] ?? null;
+export const moduleOf = (file) => /^modules\/([^/]+)\//.exec(file)?.[1] ?? null;
 const isEntry = (file) => /^modules\/[^/]+\/public\.ts$/.test(file);
 
 /** 項目へのアクセスと、分割代入の項目から、名前を求める。 */
@@ -336,6 +340,22 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				}
 			}),
 		};
+	});
+
+	const moduleDirections = defineRule(({ context, file, report }) => {
+		const { forbidden, rules: numbers } = rules.moduleDirections;
+		const module = moduleOf(file);
+		const targets = forbidden[module];
+		if (targets === undefined) {
+			return {};
+		}
+		return importVisitor(context.sourceCode, (node, specifier) => {
+			const target = resolveImport(sourceRoot, context.filename, specifier).file;
+			const targetModule = target === undefined ? null : moduleOf(target);
+			if (targets.includes(targetModule)) {
+				report(node, ['moduleDirections', file, target], `\`${module}\` は \`${targetModule}\` を、型だけでも、\`public.ts\` を通しても import できません`, numbers);
+			}
+		});
 	});
 
 	const packageVisitor = (context, visit) => importVisitor(context.sourceCode, (node, specifier) => {
@@ -682,6 +702,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		rules: {
 			'layers.allow': layersAllow,
 			publicEntry,
+			moduleDirections,
 			entity,
 			bannedPackages,
 			connectionMembers,
