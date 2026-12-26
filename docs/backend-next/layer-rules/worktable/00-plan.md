@@ -225,7 +225,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 
 - F04〜F06 は、最初の検査で例外に載せないと決めた違反（[検査に足す決まりと、消す例外](checks.md)）を、検査の前に消す。
-- 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `test/unit/layer-rules/` に置く。どれも F07 が作る。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。
+- 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `packages/backend-next/test/unit/layer-rules/` に置く。どれも F07 が作る。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。
 - F07〜F09 で、章の作業表の「検査の時期」に「#785 の直後」と書いた検査が、すべて入る。F10 より後の PR は、F07〜F09 がすべて済んでから始める（表の「先に要る PR」に F09 と書いた行は、F07〜F09 のすべてを指す）。
 
 **テスト（#779 の先行分）**

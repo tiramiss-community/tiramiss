@@ -10,7 +10,7 @@
 ## 仕組み
 
 - **9.1 機械が検査する決まりは、1つの設定ファイルに書く。ESLint の規則と、テストの両方が、このファイルを読む。**
-  - 置き場は `packages/backend-next/layer-rules/`。設定ファイルは `rules.json`、自作の ESLint の規則は `eslint-plugin.js`。検査のテストは、`packages/backend-next` の `test/unit/layer-rules/` に置く。
+  - 置き場は `packages/backend-next/layer-rules/`。設定ファイルは `rules.json`、自作の ESLint の規則は `eslint-plugin.js`。検査のテストは、`packages/backend-next/test/unit/layer-rules/` に置く。
   - 人が読む決まりの一覧も、このファイルを正とする。`packages/backend-next/AGENTS.md` の「編集範囲と依存規則」から、ここを指す。
   - 規約の本文は、検査の条件を言い直さない。本文に書くのは、守り方と理由。
 - **9.2 1つのファイルを見れば分かる決まりは ESLint の規則で、全体を見ないと分からない決まりは `test/unit` のテストで検査する。**
