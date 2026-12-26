@@ -34,7 +34,7 @@ function migrateInputDefault(value: unknown): unknown {
 }
 
 export function migratePageContent(original: readonly PageBlock[]): { content: PageBlock[]; migrated: boolean } {
-	// structuredClone and recursion reject nesting that JSON accepts, which would fail a save that has no other reason to fail.
+	// structuredClone rejects nesting that JSON accepts, which would fail a save that has no other reason to fail.
 	const content = JSON.parse(JSON.stringify(original)) as PageBlock[];
 	const pending: unknown[] = [content];
 	let migrated = false;

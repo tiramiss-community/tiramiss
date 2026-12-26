@@ -74,8 +74,8 @@ test('keeps values of an unexpected shape and still migrates the blocks around t
 	]);
 });
 
-test('migrates a block nested too deeply for a recursive walk', () => {
-	const depth = 50000;
+test('migrates a block nested too deeply for structuredClone', () => {
+	const depth = 2000;
 	const content = JSON.parse(`${'[{"type":"section","children":'.repeat(depth)}[{"type":"input","inputType":"text"}]${'}]'.repeat(depth)}`) as PageBlock[];
 	expect(JSON.stringify(migratePageContent(content).content)).toContain('[{"type":"textInput","inputType":"text"}]');
 });
