@@ -115,5 +115,18 @@
 		"directory": "platform/database",
 		"results": ["InsertResult", "UpdateResult", "DeleteResult", "QueryResult"],
 		"rules": ["6.2", "6.18"]
+	},
+	"paths": {
+		"fixedFiles": [
+			"src/platform/database/data-source.ts",
+			"test/helpers/notes-list-source-database.mjs",
+			"test/helpers/email-fakes.ts"
+		],
+		"fixedFileRules": ["10.1"],
+		"documentRules": ["10.3"],
+		"builtRules": ["10.5"]
+	},
+	"builtFreshness": {
+		"rules": ["8.8"]
 	}
 }

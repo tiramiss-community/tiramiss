@@ -3,13 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { describe, expect, test } from 'vitest';
-import { checkBuiltPaths, checkDocumentPaths, checkFixedFiles, fixedFiles, pastRecords, readDocuments, readTests } from './paths.js';
+import { rules } from '../../../layer-rules/eslint-plugin.js';
+import { checkBuiltPaths, checkDocumentPaths, checkFixedFiles, pastRecords, readDocuments, readTests } from './paths.js';
 
 /** Written apart, so that the check of this directory does not read the examples as paths. */
 const built = 'built';
 
 test('the files that scripts read by path have not moved', () => {
-	expect(checkFixedFiles(fixedFiles)).toEqual([]);
+	expect(checkFixedFiles(rules.paths.fixedFiles)).toEqual([]);
 });
 
 test('every path of src and test in the current documents exists', () => {

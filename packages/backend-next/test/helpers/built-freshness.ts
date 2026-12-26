@@ -5,7 +5,7 @@
 import { globSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { explain } from '../../layer-rules/eslint-plugin.js';
+import { explain, rules } from '../../layer-rules/eslint-plugin.js';
 
 const packagesRoot = path.resolve(import.meta.dirname, '../../..');
 const shownFiles = 5;
@@ -19,7 +19,7 @@ function readOutputs(packageRoot: string) {
 		},
 	});
 	if (parsed?.options.outDir === undefined || parsed.errors.length > 0) {
-		throw new Error(`${packageRoot} の tsconfig.json から、ビルドの対象を読めません${explain(['8.8'])}`);
+		throw new Error(`${packageRoot} の tsconfig.json から、ビルドの対象を読めません${explain(rules.builtFreshness.rules)}`);
 	}
 
 	const outputs = new Map<string, string>();
@@ -29,7 +29,7 @@ function readOutputs(packageRoot: string) {
 		}
 	}
 	if (outputs.size === 0) {
-		throw new Error(`${packageRoot} に、ビルドの対象が1つもありません${explain(['8.8'])}`);
+		throw new Error(`${packageRoot} に、ビルドの対象が1つもありません${explain(rules.builtFreshness.rules)}`);
 	}
 	return { outDir: path.resolve(parsed.options.outDir), outputs };
 }
@@ -57,7 +57,7 @@ export function assertFreshBuilt(packageRoots: string[]) {
 	const problems = packageRoots.flatMap(findStaleBuilt);
 	if (problems.length > 0) {
 		throw new Error([
-			`\`built\` が、今の \`src\` から作ったものではありません。リポジトリのルートで \`pnpm --filter backend-next... build\` を実行してください${explain(['8.8'])}`,
+			`\`built\` が、今の \`src\` から作ったものではありません。リポジトリのルートで \`pnpm --filter backend-next... build\` を実行してください${explain(rules.builtFreshness.rules)}`,
 			...problems.map(problem => `  ${problem}`),
 		].join('\n'));
 	}

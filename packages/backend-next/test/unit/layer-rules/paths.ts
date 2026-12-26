@@ -4,17 +4,10 @@
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { explain, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
+import { explain, rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
 
 const packageRoot = path.dirname(sourceRoot);
 const repositoryRoot = path.resolve(packageRoot, '../..');
-
-/** Scripts of the usual CI read these files by path. */
-export const fixedFiles = [
-	'src/platform/database/data-source.ts',
-	'test/helpers/notes-list-source-database.mjs',
-	'test/helpers/email-fakes.ts',
-];
 
 /** Documents that keep the facts of the time they were written, so that their paths are not corrected. */
 export const pastRecords = [
@@ -62,9 +55,9 @@ function exists(name: string) {
 
 export function checkFixedFiles(files: string[]): string[] {
 	if (files.length === 0) {
-		return [`動かさないファイルが、1つも挙げられていません${explain(['10.1'])}`];
+		return [`動かさないファイルが、1つも挙げられていません${explain(rules.paths.fixedFileRules)}`];
 	}
-	return files.filter(file => !exists(file)).map(file => `\`${file}\` は、今のパスから動かせません${explain(['10.1'])}`);
+	return files.filter(file => !exists(file)).map(file => `\`${file}\` は、今のパスから動かせません${explain(rules.paths.fixedFileRules)}`);
 }
 
 /**
@@ -75,7 +68,7 @@ const documentPath = /(?<![\w@.\-/}>])(?:\.{1,2}\/)*(?:packages\/backend-next\/)
 
 export function checkDocumentPaths(documents: Record<string, string>, records: string[]): string[] {
 	const messages = records.filter(file => documents[file] === undefined)
-		.map(file => `過去の記録に挙げた \`${file}\` がありません。一覧を直してください${explain(['10.3'])}`);
+		.map(file => `過去の記録に挙げた \`${file}\` がありません。一覧を直してください${explain(rules.paths.documentRules)}`);
 	let count = 0;
 
 	for (const [file, text] of Object.entries(documents)) {
@@ -89,11 +82,11 @@ export function checkDocumentPaths(documents: Record<string, string>, records: s
 			}
 			count++;
 			if (!exists(name)) {
-				messages.push(`${file}:${lineOf(text, match.index)}: \`${name}\` が、\`packages/backend-next\` にありません。今のパスに直してください。別のパッケージのファイルは、\`packages/\` から書いてください${explain(['10.3'])}`);
+				messages.push(`${file}:${lineOf(text, match.index)}: \`${name}\` が、\`packages/backend-next\` にありません。今のパスに直してください。別のパッケージのファイルは、\`packages/\` から書いてください${explain(rules.paths.documentRules)}`);
 			}
 		}
 	}
-	return count === 0 ? [...messages, `現行の説明から、\`src\`・\`test\` のパスを1つも読めません${explain(['10.3'])}`] : messages;
+	return count === 0 ? [...messages, `現行の説明から、\`src\`・\`test\` のパスを1つも読めません${explain(rules.paths.documentRules)}`] : messages;
 }
 
 /** The `built` of another package follows its name, and is not matched. */
@@ -109,9 +102,9 @@ export function checkBuiltPaths(tests: Record<string, string>): string[] {
 			const source = variable === undefined ? `src/${fixed}.ts` : path.posix.join('src', fixed.slice(0, fixed.lastIndexOf('/') + 1));
 			count++;
 			if (!exists(source)) {
-				messages.push(`${file}:${lineOf(text, match.index)}: \`${match[0]}\` に対応する \`${source}\` がありません。今のパスに直してください${explain(['10.5'])}`);
+				messages.push(`${file}:${lineOf(text, match.index)}: \`${match[0]}\` に対応する \`${source}\` がありません。今のパスに直してください${explain(rules.paths.builtRules)}`);
 			}
 		}
 	}
-	return count === 0 ? [`\`test\` から、\`built\` のパスを1つも読めません${explain(['10.5'])}`] : messages;
+	return count === 0 ? [`\`test\` から、\`built\` のパスを1つも読めません${explain(rules.paths.builtRules)}`] : messages;
 }
