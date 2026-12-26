@@ -23,7 +23,7 @@
   - `publicEntry`: `modules` を import するときの入口。
   - `entity`: Entity と `typeorm` を import できる場所。`http` は、どちらも import できない。
   - `bannedPackages`: import しないパッケージ。`modules` と同じ一覧を当てる。`hono` と `@hono/*` だけは、この層で使える。守り方は 4.14。
-  - ファイルの名前: `*-api.ts` が、モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。機能に属さないファイルは、名前を挙げて検査から外す。守り方は 4.1。
+  - `fileNames`（ファイルの名前）: `*-api.ts` が、モジュール名と同じか、モジュール名に `-` とまとまりの名前を続けた形で始まること。機能に属さないファイルは、名前を挙げて検査から外す。守り方は 4.1。
   - `codeShape.router`: `createApiEndpoints` を呼ぶ場所。守り方は 4.2。
   - `codeShape.errorIds`: エラーの ID の直書き。検査が調べるのは `modules` と `composition` で、この層は調べない。エラーの ID を書いてよいのは、この層だけ。守り方は 4.5。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` を書ける場所。守り方は 4.6。

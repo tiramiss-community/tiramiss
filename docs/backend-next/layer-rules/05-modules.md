@@ -25,13 +25,13 @@
   - `layers.allow`: この層から import してよい層。守り方は 5.18。
   - `bannedPackages`: import しないパッケージ（`hono`・`@hono/*`・`typeorm`・`backend-upstream`・`bullmq`・`ioredis`・`pg`・`ws`・`inversify`・`misskey-js`）。守り方は 5.24。
   - `entity`: Entity と `typeorm` を import できる場所。`modules` は、どちらも import できない。
-  - Entity の値の流れ: Entity の値が `modules` の関数・ポートへ渡る箇所（→ 第6章）。守り方は 5.4。
+  - `entityFlow`（Entity の値の流れ）: Entity の値が `modules` の関数・ポートへ渡る箇所（→ 第6章）。守り方は 5.4。
   - `publicEntry`: モジュールの外からは `public.ts` だけを import すること。モジュールの中のファイルが、自分の `public.ts` を import しないこと。入口が `public.ts` の1つで、名前を並べるだけであること。守り方は 5.19、5.20。
-  - 認可の待ち忘れ: `access.authorize` の結果を待たない呼び出し。守り方は 5.6。
+  - `awaitAuthorize`（認可の待ち忘れ）: `access.authorize` の結果を待たない呼び出し。守り方は 5.6。
   - `cycles`: import の循環。モジュール単位とファイル単位の両方。型だけの import も数える。守り方は 5.21。
-  - 名指しの向き: 5.22 の3つ。
-  - 葉のモジュール: 葉が何も import していないこと。守り方は 5.23。
-  - 時刻と乱数: `Date.now()`、引数なしの `new Date()`、`Math.random()` の呼び出し。守り方は 5.12。
+  - `moduleDirections`（名指しの向き）: 5.22 の3つ。
+  - `leafModules`（葉のモジュール）: 葉が、自分の外を何も import していないこと。守り方は 5.23。
+  - `clockAndRandom`（時刻と乱数）: `Date.now()`、引数なしの `new Date()`、`Math.random()` の呼び出し。守り方は 5.12。
   - `codeShape.errorIds`: エラーの ID の直書き。守り方は 5.13。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（4.6）。
   - `codeShape.env`: `process.env` を読む場所（→ 第7章）。
