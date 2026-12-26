@@ -39,7 +39,7 @@
 - [ ] #779: `built` を使うテストの開始の前に、`built` の古さを確かめる（8.8）。動かさない3ファイルが今のパスにあること（10.1）と、現行の説明に書いた `src`・`test` のパスが実在すること（10.3）を、unit テストで確かめる。F27 で足す。
 - [ ] #768: 差し替えの引数のすべてのキーが、組み立ての結果に反映されることを、unit テストで確かめる（3.15）。F56 で足す。
 - [ ] #768: `process.env` を読むのは、`config/load-config.ts`・`platform/logger.ts`・`platform/process-errors.ts` だけ（7.6）。F71 で足す。例外なしで入る。
-- [ ] #779: `test` の決まりを足す（unit テストは自分のモジュールの内部まで、ほかは `public.ts` だけ）。F24 で足す。先に直せる19件は、F23 で直した。残りのうち6件は、例外の一覧に載せる（下の 2.）。ほかに、直す課題が決まっていない1件がある（第8章の作業表の 8.2）。
+- [ ] #779: `test` の決まりを足す（unit テストは自分のモジュールの内部まで、ほかは `public.ts` だけ）。F24 で足す。先に直せる19件は、F23 で直した。残りの7件は、例外の一覧に載せる（下の 2.）。
 - [ ] #779: `test` で、`vi.mock` に `src` のパスを文字列で書く形を禁じる。20か所を `vi.mock(import('…'), …)` に書き換えた後に足す。
 - [ ] #771・#768: `composition` のファイル名と、`http/*-api.ts` のファイル名が、`modules` のディレクトリ名で始まる。F74 で、改名か移動を待つファイルを例外に登録して足す。対象にしないファイルは、検査から外す一覧に書く。仕分けは、第3章の作業表の「名前の仕分け」と、第4章の作業表の 4.1。
 
@@ -60,7 +60,7 @@
 - [ ] #772: `composition/chat-rooms-http.ts` の `readMoved` が使う `MiUser` の import と、`getRepository`・`findOneByOrFail` の参照。呼び出し元を読む共通の関数（6.6）ができた後、chat の PR が `readMoved` を無くし、例外から消す（第5章の作業表 5.9）。#771 は、この3件を受け持たない。上の2行の数に含まれる。同じファイルの Redis の4件は、#771 が消す。
 - [ ] #771・#768: `composition` の `ioredis` の import（4ファイル。`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`）。そのファイルを扱う課題が消す。
 - [ ] #773: `public.ts` を通らない import（F07 の時点で188行。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（4つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
-- [ ] #773: テストの例外5件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
+- [ ] #773: テストの例外6件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所、`channel` の `isChannelRelated` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
 - [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
 - [ ] #777: Entity の値が業務コードへ渡る箇所（F09 の時点で141件・68ファイル。このうち `platform/search-index.ts` の1件は、`posting-search.ts` の読み取りを `platform/database` へ移す note の段階1（#768）が消す）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
