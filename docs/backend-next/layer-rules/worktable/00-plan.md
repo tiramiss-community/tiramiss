@@ -547,7 +547,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | Z03 | 登録が空になった、HTTP の待ち合わせの仕組み（`composition/http-app-work.ts`、`http-app.ts` の登録の口、`processes/http.ts` の呼び出し、`test/unit/composition/http-app-work.test.ts`）を消す。`drainHttpAppWork` を呼ぶテストが残っていれば、呼び出しを消す。同じく空になった、worker のキューごとの待ち合わせ（`composition/queue-workers.ts` の `drains`、`platform/job-queue/runtime.ts` の `closedWorkerQueues` と、それを確かめるテスト2本）も消す（5.5） | #771 #775 #776 | なし |
 | Z04 | Inversify をやめる。文書を直す（第3章の作業表の 3.8 の行） | #769 | なし |
 | Z05 | 使われなくなった `limitGuest` の項目と、`authorizeFacts`（F44）を消す。共通ルータの、消費の部品の引数を必須にする（F45） | #770 #772 | なし |
-| Z08 | 例外の一覧が空であることを確かめ、一覧と、それを読み込む処理を消す | #768 #769 #770 #771 #772 #773 #774 #775 #776 #777 #778 | なし |
+| Z08 | 例外の一覧が空であることを確かめ、一覧と、それを読み込む処理を消す。一覧に行を足さないことを書いた案内（`docs/review/README.md`、`.agents/references/parallel-pr-delivery.md`、`packages/backend-next/AGENTS.md`）も消す | #768 #769 #770 #771 #772 #773 #774 #775 #776 #777 #778 | なし |
 | Z09 | 「終わりの条件」を照らす。14の課題の完了条件、章の作業表に残った行、[検査に足す決まりと、消す例外](checks.md) の済みの印、章に出てくる仕組みの実名。検査に載らない条件（トランザクションの外で、サーバーの設定とロールの材料を DB から直接読む箇所が無いこと（3.23。9.8 の表の除外を除く）、`isModerator: false` などの固定が、`modules/role` の関数の外に無いこと、6.13 が認めたものを除き、実行中の処理を覚える `Set` が無いこと（残したものは、認めた根拠と、完了を待つ箇所を確かめる）、#771 の全体の条件など）は、ここで数え直して確かめる。済んだら、規約の README の冒頭の注と、`worktable/` を消す。規約のゲートも終える。`.codex/agents/layer_rules_reviewer.toml` と `.claude/agents/layer-rules-reviewer.md`、`packages/backend-next/AGENTS.md` のゲートへの案内を消し、規約 9.8 の表の項目を、`docs/review/` に写す | — | なし |
 
 - [後で判断すること](deferred.md) の項目は、この一覧に載せない。判断の時期は、それぞれの項目に書いてある。Z09 の前に、すべての項目が消えていること。
