@@ -18,7 +18,6 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 7.1 | `application` に置いた `settleAll` | `settleAll` は、まだ `src/platform` にある | F67 が、`src/platform/settle-all.ts` から移す |
 | 7.3、7.4 | — | `modules` から `config` への import は0件 | — |
 | 7.6 | 環境変数から決まる設定の値。`process.env` を読む場所の検査 | `3aeba0cad0` で、`process.env` を読む行は22（`composition` 9、`platform` 8、`http` 2、`modules`・`config`・`processes` 各1）。規約に合うのは、`config/load-config.ts`・`platform/logger.ts`・`platform/process-errors.ts` の3行。残りは19行・18ファイル。`modules` の1行は `modules/federation/remote-actor.ts:261` | F70 が17行、F71 がレート制限の2行（`platform/api-rate-limit.ts:23`・`composition/note-draft-http.ts:36`）を替える。値の分け方と守ることは、[全体の計画](00-plan.md) の「環境変数」の表の下 |
 
