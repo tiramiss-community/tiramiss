@@ -4,9 +4,9 @@
  */
 import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
-import { ipRateActor } from '../../../src/composition/flash-http.js';
 import { createFlash, type FlashRow } from '../../../src/modules/flash/public.js';
 import { createAccessRequest, InputInvalid } from '../../../src/modules/access/public.js';
+import { ipRateActor } from '../../../src/platform/api-rate-limit.js';
 import corpus from '../../../../../docs/superpowers/compatibility/flash/corpus.json' with { type: 'json' };
 import observations from '../../../../../docs/superpowers/compatibility/flash/observations.json' with { type: 'json' };
 

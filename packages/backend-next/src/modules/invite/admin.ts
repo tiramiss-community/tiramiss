@@ -32,7 +32,7 @@ export function createAdminInvites(ports: AdminInvitePorts) {
 	return {
 		async execute(operation: 'create' | 'list', access: AccessRequest, raw: unknown, now: number) {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId, now));
+			access.authorizeFacts(await ports.readActor(actor.userId, now));
 			let rows: InviteRow[];
 			if (operation === 'create') {
 				const params = creation(raw);

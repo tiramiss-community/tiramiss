@@ -157,7 +157,7 @@
 - **4.12 リクエストの全体にかかる処理は、機能に属さないファイルに置く。機能のエンドポイント定義やエラーの表を、ここに書かない。**
   - 機能に属さないファイルにあたるもの: 共通ルータ（`api-endpoint.ts`）、共通のエラーの表（`api-error.ts`）、リクエストの読み取り（`api-request.ts`）、IP の記録（`api-ip-log.ts`）、アクセスログ（`access-log.ts`）、応答のヘッダ（`server-headers.ts`）、`health.ts`。
   - これらの名前は、`-api.ts` で終えない。ファイルの名前の検査は `*-api.ts` だけを調べるので、検査から外す一覧に書かなくてよい。
-  - 複数の定義のファイルが使う、`http` の中だけの小さな関数（クエリ文字列の解釈、エラーの表を引く関数）も、機能に属さないファイルに置く。
+  - 複数の定義のファイルが使う、`http` の中だけの小さな関数（生のクエリ文字列を読む `raw-query.ts` の `readRawQuery`、エラーの表を引く関数）も、機能に属さないファイルに置く。
 - **4.13 `http` が import してよい層は、`modules`・`application`・`config` だけ。`platform` と `composition` は import しない。型だけの import も同じ扱いにする。**
   - logger の型は `application` から import する。
   - `modules` は、各モジュールの `public.ts` から import する（→ 第5章「モジュールの境界」）。

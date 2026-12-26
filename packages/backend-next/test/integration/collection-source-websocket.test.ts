@@ -16,8 +16,8 @@ import { testConfig } from '../helpers/database.js';
 const completion = vi.hoisted(() => ({ sequence: 0 }));
 
 // Observe completion while forwarding the actual receiver, filters and channel lifecycle.
-vi.mock('../../src/modules/stream/public.js', async importOriginal => {
-	const original = await importOriginal<typeof import('../../src/modules/stream/public.js')>();
+vi.mock(import('../../src/modules/stream/public.js'), async importOriginal => {
+	const original = await importOriginal();
 	return { ...original, createStreamConnection(...args: Parameters<typeof original.createStreamConnection>) {
 		const connection = original.createStreamConnection(...args);
 		return { ...connection, async publish(value: unknown) {

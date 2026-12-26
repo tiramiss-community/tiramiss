@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test, vi } from 'vitest';
-import { createAnnouncementAdminList } from '../../src/modules/announcement/admin-list.js';
-import { createAccessRequest } from '../../src/modules/access/public.js';
+import { createAnnouncementAdminList } from '../../../src/modules/announcement/admin-list.js';
+import { createAccessRequest } from '../../../src/modules/access/public.js';
 
 const now = Date.parse('2026-12-03T00:00:00Z');
 const access = () => createAccessRequest({ requireCredential: true, requireModerator: true, kind: 'read:admin:announcements' }, { userId: 'moderator', native: true });

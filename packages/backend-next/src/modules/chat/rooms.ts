@@ -125,7 +125,7 @@ export function createChatRooms(ports: ChatRoomPorts) {
 			if (await ports.readMoved(actor.id)) {
 				throw new ChatCreatorMoved();
 			}
-			access.authorize(actor.facts);
+			access.authorizeFacts(actor.facts);
 			const { name, description = '' } = parseCreate(input);
 			checkAvailability(actor.facts, 'write');
 
@@ -136,7 +136,7 @@ export function createChatRooms(ports: ChatRoomPorts) {
 
 		async update(access: AccessRequest, input: unknown, now: number) {
 			const actor = await readActor(access, now);
-			access.authorize(actor.facts);
+			access.authorizeFacts(actor.facts);
 			const { roomId, name, description } = parseUpdate(input);
 			checkAvailability(actor.facts, 'write');
 
@@ -153,7 +153,7 @@ export function createChatRooms(ports: ChatRoomPorts) {
 
 		async delete(access: AccessRequest, input: unknown, now: number) {
 			const actor = await readActor(access, now);
-			access.authorize(actor.facts);
+			access.authorizeFacts(actor.facts);
 			const { roomId } = parseRoomId(input);
 			checkAvailability(actor.facts, 'write');
 
@@ -171,7 +171,7 @@ export function createChatRooms(ports: ChatRoomPorts) {
 
 		async show(access: AccessRequest, input: unknown, now: number) {
 			const actor = await readActor(access, now);
-			access.authorize(actor.facts);
+			access.authorizeFacts(actor.facts);
 			const { roomId } = parseRoomId(input);
 			checkAvailability(actor.facts, 'read');
 
@@ -189,7 +189,7 @@ export function createChatRooms(ports: ChatRoomPorts) {
 
 		async owned(access: AccessRequest, input: unknown, now: number) {
 			const actor = await readActor(access, now);
-			access.authorize(actor.facts);
+			access.authorizeFacts(actor.facts);
 			const params = parseOwned(input);
 			const untilId = params.untilId ?? (params.untilDate ? ports.newId(params.untilDate) : undefined);
 			const sinceId = params.sinceId ?? (params.sinceDate ? ports.newId(params.sinceDate) : undefined);

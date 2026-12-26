@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test } from 'vitest';
-import { createAccessRequest, InputInvalid } from '../../src/modules/access/public.js';
-import { createUserListBrowse } from '../../src/modules/user-list/browse.js';
-import corpus from '../../../../docs/superpowers/compatibility/user-list-browse/corpus.json' with { type: 'json' };
-import observations from '../../../../docs/superpowers/compatibility/user-list-browse/observations.json' with { type: 'json' };
-import type { UserListBrowseOperation } from '../../src/modules/user-list/browse.js';
+import { createAccessRequest, InputInvalid } from '../../../src/modules/access/public.js';
+import { createUserListBrowse } from '../../../src/modules/user-list/browse.js';
+import corpus from '../../../../../docs/superpowers/compatibility/user-list-browse/corpus.json' with { type: 'json' };
+import observations from '../../../../../docs/superpowers/compatibility/user-list-browse/observations.json' with { type: 'json' };
+import type { UserListBrowseOperation } from '../../../src/modules/user-list/browse.js';
 
 for (const observation of observations.cases) {
 	test(`list reference/favorite matches fixed source: ${observation.id}`, async () => {

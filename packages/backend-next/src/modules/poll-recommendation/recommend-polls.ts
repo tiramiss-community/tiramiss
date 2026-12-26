@@ -34,7 +34,7 @@ const readInput = compileInput<PollRecommendationInput>({
 export function createRecommendPolls(reader: PollRecommendationReader) {
 	return { async recommendPolls(access: AccessRequest, input: unknown, now: number) {
 		const actor = requireCredential(access.credential);
-		access.authorize(await reader.readAccessFacts(actor.userId));
+		access.authorizeFacts(await reader.readAccessFacts(actor.userId));
 		const { roots, reader: notesReader } = await reader.readPage(readInput(input), actor.userId, now);
 		const ids = roots.map(note => note.id);
 		if (ids.length === 0) {

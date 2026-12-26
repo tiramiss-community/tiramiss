@@ -4,6 +4,8 @@
  */
 export type JsonObject = { [key: string]: unknown };
 
+export type NoteVisibility = 'public' | 'home' | 'followers' | 'specified';
+
 export interface NoteFacts {
 	id: string;
 	createdAtMs: number;

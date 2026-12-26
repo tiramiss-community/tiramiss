@@ -5,22 +5,9 @@
 import { punyHost, toPuny } from './host.js';
 import type { StartUserHashtags, UserHashtagSnapshot } from './user-hashtags.js';
 import type { TransactionRunner } from '../../application/transaction.js';
+import type { Account, RemoteUserFacts, ResolvedUser } from './model.js';
 import type { RemoteActorCreateScope, RemoteActorPlan } from './remote-actor.js';
 
-export interface Account {
-	username: string;
-	host: string | null;
-}
-export interface ResolvedUser extends Account {
-	id: string;
-	uri: string | null;
-}
-export interface RemoteUserFacts extends ResolvedUser {
-	tags: readonly string[];
-	lastFetchedAtMs: number | null;
-	isDeleted: boolean;
-	movedToUri?: string | null;
-}
 export function normalizeAccount(account: Account, selfHost: string): Account {
 	const host = account.host === null ? null : toPuny(account.host);
 	return { username: account.username.toLowerCase(), host: host === toPuny(selfHost) ? null : host };

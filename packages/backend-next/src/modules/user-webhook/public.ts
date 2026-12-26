@@ -102,7 +102,7 @@ export function createUserWebhookManagement(ports: UserWebhookStore & {
 	return {
 		async execute(operation: UserWebhookOperation, access: AccessRequest, raw: unknown) {
 			const { userId } = requireCredential(access.credential);
-			access.authorize(await ports.readActor(userId));
+			access.authorizeFacts(await ports.readActor(userId));
 
 			switch (operation) {
 				case 'list':

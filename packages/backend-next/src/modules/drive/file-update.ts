@@ -41,7 +41,7 @@ export function createDriveFileMutations(ports: DriveFileMutationPorts) {
 	async function actor(access: AccessRequest, now: number) {
 		const credential = requireCredential(access.credential);
 		const facts = await ports.readActor(credential.userId, now);
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 		return { id: credential.userId };
 	}
 

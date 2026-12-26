@@ -31,7 +31,7 @@ const readRefresh = compileInput<{ host: string }>({ type: 'object', properties:
 
 async function authorize(ports: InstanceAdminPorts, access: AccessRequest): Promise<string> {
 	const actor = requireCredential(access.credential);
-	access.authorize(await ports.authorizationFacts(actor.userId));
+	access.authorizeFacts(await ports.authorizationFacts(actor.userId));
 	return actor.userId;
 }
 

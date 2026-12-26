@@ -94,7 +94,7 @@ export function createAnnouncements(ports: AnnouncementPorts) {
 		},
 		async read(access: AccessRequest, raw: unknown): Promise<void> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const { announcementId } = idInput(raw);
 			try {
 				await ports.insertRead(ports.newId(), actor.userId, announcementId);
