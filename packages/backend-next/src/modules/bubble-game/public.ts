@@ -45,7 +45,7 @@ export function createBubbleGame(ports: BubbleGamePorts) {
 			const actor = requireCredential(access.credential);
 			const facts = await ports.readActor(actor.userId, clock());
 			await ports.limit(actor.userId, facts.rateLimitFactor);
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			const ps = registerInput(raw);
 			const now = clock();
 			const seededAt = new Date(parseInt(ps.seed, 10));

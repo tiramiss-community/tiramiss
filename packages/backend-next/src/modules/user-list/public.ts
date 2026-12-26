@@ -55,7 +55,7 @@ export function createUserLists(ports: UserListPorts) {
 			if (operation === 'create' && facts.movedToUri) {
 				throw new UserListError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			if (operation === 'create') {
 				const ps = createInput(input);
 				const count = await ports.count(actor.userId);

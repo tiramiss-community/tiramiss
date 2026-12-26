@@ -65,7 +65,7 @@ export function createUserPins(ports: UserPinPorts) {
 		if (operation === 'pin' && !actor.isSuspended && actor.movedToUri) {
 			throw new UserPinError('moved');
 		}
-		access.authorize({ isSuspended: actor.isSuspended, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ isSuspended: actor.isSuspended, isModerator: false, isAdministrator: false });
 		const { noteId } = parseInput(input);
 		let note: OwnedNote;
 		if (operation === 'pin') {

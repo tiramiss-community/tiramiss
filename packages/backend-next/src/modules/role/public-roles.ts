@@ -34,7 +34,7 @@ export function createPublicRoles(dependencies: {
 		async listPublicRoles(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData[]> {
 			const actor = requireCredential(access.credential);
 			const facts = await dependencies.authorizationFacts.read(actor.userId);
-			access.authorize(roleAccessFacts(actor.userId, facts, evaluation.atMs));
+			access.authorizeFacts(roleAccessFacts(actor.userId, facts, evaluation.atMs));
 			parseListInput(input);
 			return dependencies.roles.listPublic(evaluation.atMs);
 		},

@@ -60,7 +60,7 @@ export function createRoleCrud(dependencies: {
 			// 入力は認可後に検証するが、ロック待ち中の呼出元による変更は取り込まない。
 			const snapshot = prepareRoleInput(input, 'create');
 			const created = await dependencies.transactions.run(async tx => {
-				access.authorize(roleAccessFacts(actor.userId, await tx.authorizationFacts.read(actor.userId), evaluation.atMs));
+				access.authorizeFacts(roleAccessFacts(actor.userId, await tx.authorizationFacts.read(actor.userId), evaluation.atMs));
 				const patch = parseCreate(snapshot());
 				const occurredAtMs = dependencies.clock();
 				const data = await tx.roles.create(patch, occurredAtMs);
@@ -74,7 +74,7 @@ export function createRoleCrud(dependencies: {
 			const actor = requireCredential(access.credential);
 			const readInput = prepareRoleInput(input, 'show');
 			const deleted = await dependencies.transactions.run(async tx => {
-				access.authorize(roleAccessFacts(actor.userId, await tx.authorizationFacts.read(actor.userId), evaluation.atMs));
+				access.authorizeFacts(roleAccessFacts(actor.userId, await tx.authorizationFacts.read(actor.userId), evaluation.atMs));
 				const { roleId } = readInput();
 				const role = await tx.roles.getForUpdate(roleId);
 				if (role === null) {
@@ -88,7 +88,7 @@ export function createRoleCrud(dependencies: {
 		},
 		async listAdminRoles(access: AccessRequest, input: unknown, evaluation: RoleEvaluation): Promise<RoleShowData[]> {
 			const actor = requireCredential(access.credential);
-			access.authorize(roleAccessFacts(actor.userId, await dependencies.authorizationFacts.read(actor.userId), evaluation.atMs));
+			access.authorizeFacts(roleAccessFacts(actor.userId, await dependencies.authorizationFacts.read(actor.userId), evaluation.atMs));
 			parseList(input);
 			return dependencies.roles.listAdmin(evaluation.atMs);
 		},

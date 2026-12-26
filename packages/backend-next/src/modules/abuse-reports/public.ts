@@ -162,7 +162,7 @@ export function createAbuseReportAdministration(ports: {
 
 	async function authorize(access: AccessRequest, now: number) {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.authorizationFacts(actor.userId, now));
+		access.authorizeFacts(await ports.authorizationFacts(actor.userId, now));
 		return actor.userId;
 	}
 

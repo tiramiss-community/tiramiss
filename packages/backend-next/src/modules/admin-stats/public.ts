@@ -17,7 +17,7 @@ const readInput = compileInput({ type: 'object', properties: {}, required: [] })
 export function createAdminStats(ports: AdminStatsPorts) {
 	async function authorize(access: AccessRequest, input: unknown) {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.authorizationFacts(actor.userId));
+		access.authorizeFacts(await ports.authorizationFacts(actor.userId));
 		readInput(input);
 	}
 

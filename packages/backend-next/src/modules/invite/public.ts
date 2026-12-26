@@ -51,7 +51,7 @@ export function createInvites(ports: InvitePorts) {
 			if (!facts.isAdministrator && !facts.policies.canInvite) {
 				throw new InviteError('ROLE_PERMISSION_DENIED', '7f86f06f-7e15-4057-8561-f4b6d4ac755a', 'You are not assigned to a required role.');
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			if (operation === 'delete') {
 				const { inviteId } = deletion(raw);
 				const row = await ports.find(inviteId);

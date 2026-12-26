@@ -58,7 +58,7 @@ export function createChannelCatalog(ports: ChannelCatalogPorts) {
 
 			if (channelCatalogRequiresCredential(operation)) {
 				const { userId } = requireCredential(access.credential);
-				access.authorize(await ports.readActor(userId));
+				access.authorizeFacts(await ports.readActor(userId));
 
 				if (operation === 'owned') {
 					const input = validateOwned(raw);

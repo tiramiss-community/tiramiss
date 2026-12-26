@@ -38,7 +38,7 @@ export function createPromo(ports: PromoPorts) {
 	return {
 		async create(access: AccessRequest, raw: unknown): Promise<void> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const params = input(raw);
 			const note = await ports.readNote(params.noteId);
 			if (note === null) {
@@ -78,7 +78,7 @@ export function createPromoRead(ports: PromoReadPorts) {
 	return {
 		async read(access: AccessRequest, raw: unknown): Promise<void> {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const params = readInput(raw);
 			if (!await ports.noteExists(params.noteId)) {
 				throw new PromoReadNoteMissing();

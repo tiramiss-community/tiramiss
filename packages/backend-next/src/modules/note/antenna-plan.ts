@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { NoteVisibility } from './create-contract.js';
+import type { NoteVisibility } from './model.js';
 export interface AntennaDefinition {
 	id: string;
 	userId: string;

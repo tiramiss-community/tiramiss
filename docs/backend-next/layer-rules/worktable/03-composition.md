@@ -29,7 +29,6 @@
 - #789（サーバーの設定とロールの材料の読み方をキャッシュへ切り替える）は、土台の F36・F43・F46・F61 の後に、各機能の PR が行う（Page の表示の分は F64）。ほかの PR では、F61 を除いて、読み方を変えない。
 - `composition` の認可の材料の組み立てをつなぎ替えるのは、#772。呼び出し元を読む共通の関数（6.6）を作り、`composition` の手書きを消すところまで行う。#776 が受け持つと書いてある「ユーザーの行だけを読む関数」も、この1つの関数にまとまった（2026-12-22 決定）。#771 は、認可の材料の組み立てに触らない。
 - #771 も、#778 の最初の検査と #794 の後に行う。#768 と #771 の前後は決まっていない。
-- #768 が `user-mute.ts` の循環を解くには、`ipRateActor` を `platform` へ移す作業（#776）が、先か同じ変更で要る。
 - 章に出てくる仕組みの実名（起動時の初期化の関数、追跡の公開口）は、実装した課題が、章へ書き足す。
 
 これ以外の順序は決まっていない。着手の時期は、未決のことがすべて決まり、あとは成果物を作るだけになったとき（2026-12-17 決定。#766）。未決は、各章の作業表の「未決のこと」にある。着手の条件に数えるのは、方針か担当が決まっていない未決だけ（B-6・B-8・B-9、E-2、F-1、G-2〜G-4、H-3・H-5〜H-7）。この12件は、2026-12-20 にすべて決まった（H-5 は、このとき判断の時期だけを決め、中身は 2026-12-23 に決めた。8.9）。担当が決まっていて、その課題の実装のときに決める名前・形・対象の範囲（E-3・F-2）は、着手を妨げない（2026-12-17 決定。H-2 は 2026-12-26 に決まった）。[後で判断すること](deferred.md) の項目は、共通の契約に関わるものを、着手の前に決める（2026-12-22 決定）。対象は、全体の進め方の「着手の前に決めること」の表にある。表に関わる PR は、その行が消えるまで着手しない。D-1・D-2 は、決定が済んでいて、Issue の文言が食い違っているだけなので、数えない。
@@ -81,11 +80,11 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 3.9 | 共有の部品をまとめて作る関数と、その置き場。監査ログを待たずに書く共通のポート | 各機能のファイルが自分で作る。`composition` の中で、`createIdCodec` を呼ぶのが68ファイル、`createTokenAuthenticator` が60ファイル、`createApiRateLimiter` が15ファイル。認証器は `platform/database/streaming.ts:24` でも作る。`RuntimeResources` には、どの部品も載っていない。連合先の台帳とメタデータの取得は、worker のプロセスに2つずつできる（`deliver-job.ts:23-24` と `platform/connect-resources.ts:439-440`。`3aeba0cad0`）。台帳はメモリにキャッシュを持つ | #768（資源の組ごとに1回作る）。連合先の台帳とメタデータの取得は、1つだけ作って資源の組に載せ、配送のジョブはそれを受け取る（federation の段階2）。共通ルータへ渡すのは #770。監査のポートの形は #775。`ipRateActor`（`flash-http.ts:70`）を `platform` へ移すのは #776 |
+| 3.9 | 共有の部品をまとめて作る関数と、その置き場。監査ログを待たずに書く共通のポート | 各機能のファイルが自分で作る。`composition` の中で、`createIdCodec` を呼ぶのが68ファイル、`createTokenAuthenticator` が60ファイル、`createApiRateLimiter` が15ファイル。認証器は `platform/database/streaming.ts:24` でも作る。`RuntimeResources` には、どの部品も載っていない。連合先の台帳とメタデータの取得は、worker のプロセスに2つずつできる（`deliver-job.ts:23-24` と `platform/connect-resources.ts:439-440`。`3aeba0cad0`）。台帳はメモリにキャッシュを持つ | #768（資源の組ごとに1回作る）。連合先の台帳とメタデータの取得は、1つだけ作って資源の組に載せ、配送のジョブはそれを受け取る（federation の段階2）。共通ルータへ渡すのは #770。監査のポートの形は #775 |
 | 3.10 | 土台をまとめる `composition` のファイル | `connect-resources.ts` の中で個別に作る（内部イベント L271-277、meta のキャッシュ L302-303、配信用の発行口 L239-269・L395、タイムラインのキャッシュ L414）。内部イベントの購読の側は `RuntimeResources` に出ていない | #768 |
-| 3.11 | — | `RuntimeResources` の全体を受け取るファイルが32 | #768。資源を作る側の3ファイルから `RuntimeResources` の import をなくす。`user-mute.ts`・`channel-mute.ts` は、結線を `<機能>-http.ts` へ分ける。`channel-follow.ts` は結線を持たないので、`openChannelFollowing` の引数を個別の引数に直す。`user-mute.ts` は `flash-http.ts` の `ipRateActor` を import していて、ここからも循環する。`ipRateActor` を `platform` へ移す作業（#776）を、先か同じ変更で行う。ジョブの組み立ての引数（`deliver-job.ts` など）は #771 が直す（3.4 の行） |
+| 3.11 | — | `RuntimeResources` の全体を受け取るファイルが32 | #768。資源を作る側の3ファイルから `RuntimeResources` の import をなくす。`user-mute.ts`・`channel-mute.ts` は、結線を `<機能>-http.ts` へ分ける。`channel-follow.ts` は結線を持たないので、`openChannelFollowing` の引数を個別の引数に直す。ジョブの組み立ての引数（`deliver-job.ts` など）は #771 が直す（3.4 の行） |
 | 3.12 | 3.9 の関数（戻り値から型を導く元） | `createdAtFromId` などの形を手で宣言するファイルが7（`role.ts:14-17` を含む） | #768 |
-| 3.15 | 型の付いた差し替え用の引数。反映し忘れを検出する仕組み。テストの共通の起動ヘルパ | `createRuntime` も `connectResources` も差し替えを受け取らない。`test/integration` で `connectResources` を直接呼ぶのは157ファイル。`vi.spyOn(resources…)` は55ファイル・109か所。`src` のパスを文字列で書いた `vi.mock` は unit に17か所、integration に3か所 | #768（引数と、検出の unit テスト）。#779（起動ヘルパ） |
+| 3.15 | 型の付いた差し替え用の引数。反映し忘れを検出する仕組み。テストの共通の起動ヘルパ | `createRuntime` も `connectResources` も差し替えを受け取らない。`test/integration` で `connectResources` を直接呼ぶのは157ファイル。`vi.spyOn(resources…)` は55ファイル・109か所。`src` のファイルを差し替える `vi.mock` は unit に17か所、integration に3か所 | #768（引数と、検出の unit テスト）。#779（起動ヘルパ） |
 | 3.16 | `composition` から解放処理を登録する口。解放の宣言の漏れを型エラーにする検査 | 登録の仕組み `ResourceScope`（`platform/resource-scope.ts:5-37`）はある。本番のコードで使うのは `connect-resources.ts` と `processes/lifecycle.ts` だけ。`connect-resources.ts` の登録は32か所で、形は揃っていない（返した `close` を登録する形が21、生成関数が登録口を受け取る形が4、その場に書いた関数が5、その他が2） | #768 |
 
 ### 組み立てに書かないもの

@@ -64,7 +64,7 @@ export function createUserRelation(ports: { reader: UserRelationReader; readActo
 	return {
 		async read(access: AccessRequest, raw: unknown) {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const params = input(raw);
 			const targets = Array.isArray(params.userId) ? params.userId : [params.userId];
 			return [...userRelationsFromMaterials(targets, await ports.reader.read(actor.userId)).values()];

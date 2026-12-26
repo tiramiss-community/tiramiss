@@ -47,13 +47,13 @@ export function createAvatarDecorationAdmin(ports: AvatarDecorationAdminPorts) {
 		const actor = requireCredential(access.credential);
 		const facts = await ports.readActor(actor.userId, atMs);
 		if (facts.isSuspended) {
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 		}
 		// ApiCallService checks requiredRolePolicy before the app scope, with root/admin bypass.
 		if (!facts.isAdministrator && !facts.canManageAvatarDecorations) {
 			throw new AvatarDecorationPolicyDenied();
 		}
-		return access.authorize(facts).userId;
+		return access.authorizeFacts(facts).userId;
 	}
 
 	function render(row: AdminAvatarDecoration) {

@@ -7,11 +7,10 @@ import { DraftError, createNoteDrafts, renderDraft } from '../modules/note-draft
 import { readNotePlan } from '../modules/note/public.js';
 import { createNoteDraftEndpoints } from '../http/note-draft-api.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createNoteDraftStore } from '../platform/database/note-drafts.js';
 import { createIdCodec } from '../platform/id-codec.js';
-import { ipRateActor } from './flash-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { NoteFactsReader } from '../modules/note/public.js';

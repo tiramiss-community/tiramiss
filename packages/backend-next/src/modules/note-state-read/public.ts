@@ -30,7 +30,7 @@ export function createNoteStateRead(ports: NoteStateReadPorts) {
 	return {
 		async state(access: AccessRequest, raw: unknown) {
 			const actor = requireCredential(access.credential);
-			access.authorize(await ports.readActor(actor.userId));
+			access.authorizeFacts(await ports.readActor(actor.userId));
 			const { noteId } = stateInput(raw);
 			const note = await ports.readStateNote(noteId);
 			const [isFavorited, isMutedThread] = await Promise.all([
