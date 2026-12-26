@@ -5,7 +5,7 @@
 
 import path from 'node:path';
 import ts from 'typescript';
-import { explain, rowMethods, rowParameters, rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
+import { explain, lastPosition, rowMethods, rowParameters, rules, sourceRoot } from '../../../layer-rules/eslint-plugin.js';
 import type { Violation } from '../../../layer-rules/eslint-plugin.js';
 
 const upstreamRoot = path.join(sourceRoot, '../../backend-upstream');
@@ -32,6 +32,8 @@ interface Value {
 	path: string[];
 	/** The position, if the value is one of those that a parameter like `...items` collects. */
 	collectedAt?: string;
+	/** The position of the first element, if the value is what `[a, ...rest] = value` leaves. */
+	startsAt?: number;
 	/** The call that gives the value to a parameter. */
 	givenBy?: ts.Node;
 	/** The calls whose results led into the functions around the expression, the innermost last. */
@@ -66,7 +68,10 @@ const restWithout = (names: string[]) => restMark + [...new Set(names)].sort().j
 const omittedBy = (step: string | undefined) => step?.startsWith(restMark) ? step.slice(restMark.length).split(',') : undefined;
 
 /** Goes further down from a value. The rest of an object does not lead to a member taken out of it. */
-function follow({ collectedAt, ...value }: Value, steps: string[]): Value[] {
+function follow({ collectedAt, startsAt = 0, ...value }: Value, written: string[]): Value[] {
+	// `[, ...list] = list` moves the position further each time.
+	const steps = written.map((step, index) => index > 0 || startsAt === 0 || step === anyElement || !isPosition(step) ? step
+		: Number(step) + startsAt > lastPosition ? anyElement : String(Number(step) + startsAt));
 	if (collectedAt !== undefined && steps.length > 0) {
 		const [position, ...inside] = steps;
 		return [position, collectedAt].includes(anyElement) || position === collectedAt ? follow(value, inside) : [];
@@ -146,7 +151,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				target.elements.forEach((element, index) => {
 					const isRest = ts.isSpreadElement(element) || (ts.isBindingElement(element) && element.dotDotDotToken !== undefined);
 					if (isRest) {
-						bind(element, value);
+						bind(element, { ...value, startsAt: (value.startsAt ?? 0) + index });
 					} else {
 						bindTo(element, String(index));
 					}

@@ -248,6 +248,9 @@ function readReturningProperties(program, results) {
 	return properties;
 }
 
+/** 値をたどるときに区別する、配列の位置の上限。`[, ...list] = list` では、たどるたびに位置が増える。 */
+export const lastPosition = 9;
+
 /** 配列から、同じ行を取り出すメソッド。 */
 export const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
 
@@ -596,6 +599,11 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const awaited = (type) => checker.getAwaitedType(type) ?? type;
 		const isRaw = (type, name) => name === 'raw' && checker.getPropertyOfType(checker.getNonNullableType(type), name)?.declarations?.some((declaration) => properties.has(declaration)) === true;
 
+		/** 標準ライブラリのメソッドの呼び出しか。`raw` は any で宣言が決まらないので、ほかの宣言に決まったときだけ外す。 */
+		const isStandardCall = (call) => {
+			const declaration = checker.getResolvedSignature(esTreeNodeToTSNodeMap.get(call))?.declaration;
+			return declaration === undefined || program.isSourceFileDefaultLibrary(declaration.getSourceFile());
+		};
 		const isResult = (node) => isRaw(awaited(typeOf(node)), 'raw');
 		const withoutCast = (node) => {
 			const inner = unwrap(node);
@@ -686,7 +694,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		const givesRow = (callback, index) => {
 			const call = callback.parent;
 			const callee = call.type === 'CallExpression' && call.arguments[0] === callback ? unwrap(call.callee) : undefined;
-			if (callee?.type !== 'MemberExpression') {
+			if (callee?.type !== 'MemberExpression' || !isStandardCall(call)) {
 				return false;
 			}
 			const name = staticName(callee, context.sourceCode);
@@ -695,7 +703,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 			// 初期値の無い `reduce` は、最初の行から始まる。
 			const startsWithRow = ['reduce', 'reduceRight'].includes(name) && index === 0 && call.arguments.length === 1;
-			return (startsWithRow || rowParameters[name]?.includes(index) === true) && isRow(callee.object);
+			return (startsWithRow || (Object.hasOwn(rowParameters, name) && rowParameters[name].includes(index))) && isRow(callee.object);
 		};
 
 		/** 関数が、引数に行を受け取るか。戻り値から中へ入ったときは、その呼び出しだけを見る。 */
@@ -734,13 +742,17 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					const loop = parent.parent.parent?.parent;
 					const callee = loop?.type === 'ForOfStatement' && loop.right.type === 'CallExpression' ? unwrap(loop.right.callee) : undefined;
 					// `for (const [index, row] of raw.entries())` の `row`。
-					return bindsRow(parent, parent.elements.indexOf(node)) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries'
+					return bindsRow(parent, parent.elements.indexOf(node)) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries' && isStandardCall(loop.right)
 						&& parent.elements[1] === node && isRow(callee.object));
 				}
 				case 'AssignmentPattern':
 					return bindsRow(parent, position);
 				case 'RestElement':
-					return parent.parent.type === 'ArrayPattern' ? bindsRow(parent.parent) : isFunction(parent.parent) && receivesRow(parent.parent, parent, position);
+					if (parent.parent.type === 'ArrayPattern') {
+						const moved = position === undefined ? undefined : position + parent.parent.elements.indexOf(parent);
+						return bindsRow(parent.parent, moved > lastPosition ? undefined : moved);
+					}
+					return isFunction(parent.parent) && receivesRow(parent.parent, parent, position);
 				case 'Property': {
 					const name = staticName(parent, context.sourceCode);
 					const { parent: outer } = parent.parent;
@@ -814,7 +826,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'CallExpression': {
 					const callee = unwrap(node.callee);
 					if (callee.type === 'MemberExpression') {
-						return keepsRow(node, staticName(callee, context.sourceCode), callee.object);
+						return isStandardCall(node) && keepsRow(node, staticName(callee, context.sourceCode), callee.object);
 					}
 					return returnsRow({ call: node, called: functionNamed(callee) });
 				}
@@ -869,7 +881,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		};
 		const visitArguments = (node) => {
-			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign') {
+			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign' && isStandardCall(node)) {
 				node.arguments.slice(1).forEach((argument) => add(argument, isRow(argument)));
 			}
 			const given = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument) || isResult(argument));
