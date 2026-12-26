@@ -37,6 +37,7 @@ const counted: Record<string, [string, number]> = {
 	'rows declared as views and picked by a method that keeps them': ['const views: View[] = rowList; showAll(views.slice(0, 10)); views.slice(0, 10).forEach(show); showAll(views.filter(item => item.id).sort()); show(views.at(0)!); showMaybe(views.find(item => item.id) ?? null);', 5],
 	'a function of the module called back with rows declared as views': ['const views: View[] = rowList; views.forEach(show); const copied: View[] = [...rowList]; copied.map(show); const later: Promise<View[]> = rows(); void later.then(showAll);', 3],
 	'a port that returns the row after a check for null': ['createUseCase({ find: async () => { const user: View | null = await row0(); if (user === null) { return null; } return user; } });', 1],
+	'rows picked from a mixed collection': ['const results: (MiUser | Error)[] = [row, new Error()]; log(results.filter((item): item is MiUser => item instanceof MiUser)); log(results.find((item): item is MiUser => item instanceof MiUser)); const found: MiUser | \'missing\' = maybe ?? \'missing\'; if (found !== \'missing\') { show(found); }', 3],
 	'one port with several returns and callers': ['const find = async (id: string) => { if (id) { return row; } return (await rows())[0]!; }; createUseCase({ find }); createUseCase({ find });', 1],
 	'a port written in place': ['createUseCase({ find: () => row0() }); createUseCase({ async find() { return row0(); } }); createUseCase({ find: function () { return row0(); } });', 3],
 	'a port passed by itself': ['load(row0); const read = async () => row0(); load(read);', 2],
@@ -64,6 +65,9 @@ const uncounted: Record<string, string> = {
 	'a row assigned to a variable whose columns are copied': 'let source: View; if (maybe !== null) { source = maybe; } else { source = view; } show({ id: source.id, username: source.username });',
 	'a variable assigned from itself without a row': 'let views: View[] = []; views = [...views, view]; showAll(views); let found: View | null = null; found = found ?? view; showMaybe(found);',
 	'copied columns picked by a method': 'const views: View[] = rowList.map(({ id, username }) => ({ id, username })); showAll(views.slice(0, 10)); views.slice(0, 10).forEach(show); log(row.username.slice(0, 10));',
+	'other values picked from a mixed collection': 'const results: (MiUser | Error)[] = [row, new Error()]; const errors = results.filter((item): item is Error => item instanceof Error); log(errors); log(results.find((item): item is Error => item instanceof Error));',
+	'a value narrowed to something other than a row': 'const read = (): MiUser | \'missing\' => maybe ?? \'missing\'; createLookup({ find: () => { const found = read(); if (found === \'missing\') { return found; } return { id: found.id, username: found.username }; } }); const other: MiUser | \'missing\' = read(); if (other === \'missing\') { log(other); }',
+	'a variable that shows the row it started with and is replaced by a view': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); let shown: MiUser | View = row; shown = toView(row); show(shown);',
 	'rows assigned as rows': 'let found: MiUser | null = null; found = row; const byId: Record<string, MiUser> = {}; byId[found.id] = row;',
 	'a function of the module called back with copied columns': 'const views: View[] = rowList.map(({ id, username }) => ({ id, username })); views.forEach(show);',
 	'a port that returns null where there is no row': 'createUseCase({ find: async () => { const user = await row0(); if (user === null) { return user; } return { id: user.id, username: user.username }; } }); createUseCase({ find: async () => { const user: View | null = await row0(); if (!user) { return user; } return { id: user.id, username: user.username }; } });',
@@ -92,13 +96,14 @@ export declare class Viewer { show(view: View): void }
 export declare const viewer: Viewer;
 export declare function createUseCase(ports: Ports): void;
 export declare function createLists(ports: { list(): Promise<View[]> }): void;
+export declare function createLookup(ports: { find(): View | 'missing' }): void;
 export declare function createNested(ports: { users: Ports }): void;
 export declare function createWithSettings(ports: Ports & { settings: View }): void;
 export declare function createWriter(ports: { transaction(work: (ports: { insert(): Promise<View> }) => Promise<View>): Promise<View> }): void;
 `;
 const header = `
 import { MiUser } from 'backend-upstream/entities';
-import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
+import { show, showAll, showLater, showMap, showMaybe, showNote, log, load, Viewer, viewer, createUseCase, createLists, createLookup, createNested, createWithSettings, createWriter } from '../../modules/note/layer-rules-example.js';
 import type { Repository } from 'typeorm';
 import type { Ports, View } from '../../modules/note/layer-rules-example.js';
 declare const row: MiUser;

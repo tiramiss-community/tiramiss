@@ -129,7 +129,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 
 	/**
 	 * The expression and what it takes its value from, so that an assertion or an annotated variable does not
-	 * hide a row. A variable takes the values of all its assignments, whatever their order.
+	 * hide a row. A variable takes the values of all its assignments, whatever their order. A variable or a
+	 * collection whose own type shows the Entity hides nothing, so that the type where it is used decides.
 	 */
 	function sourcesOf(expression: ts.Expression, visited = new Set<ts.Node>()): ts.Expression[] {
 		const next = (...children: ts.Expression[]) => [expression, ...children.flatMap(child => sourcesOf(child, visited))];
@@ -142,7 +143,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		}
 		if (ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression)
 			&& rowMethods.includes(expression.expression.name.text) && isStandard(checker.getResolvedSignature(expression)?.declaration)) {
-			return next(expression.expression.expression);
+			const receiver = expression.expression.expression;
+			return holdsEntity(checker.getTypeAtLocation(receiver)) ? [expression] : next(receiver);
 		}
 		if (isAssignment(expression) && ts.isIdentifier(expression.left)) {
 			return next(expression.left);
@@ -160,7 +162,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		const isEmpty = () => (checker.getNonNullableType(checker.getTypeAtLocation(expression)).flags & ts.TypeFlags.Never) !== 0;
 		if (ts.isIdentifier(expression) && !isEmpty()) {
 			const declaration = declarationOf(checker.getSymbolAtLocation(expression));
-			if (declaration !== undefined && !visited.has(declaration)) {
+			if (declaration !== undefined && !visited.has(declaration) && !holdsEntity(checker.getTypeAtLocation(declaration))) {
 				visited.add(declaration);
 				const initial = ts.isVariableDeclaration(declaration) && declaration.initializer !== undefined ? [declaration.initializer] : [];
 				return next(...initial, ...assigned.get(declaration) ?? []);
