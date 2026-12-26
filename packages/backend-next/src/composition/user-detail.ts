@@ -17,17 +17,14 @@ import type { MiDetailedUserReader } from '../modules/user-detail/public.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 
-export function createUserDetailReader(resources: RuntimeResources, config: RuntimeConfig): MiDetailedUserReader & { idle(): Promise<void> } {
+export function createUserDetailReader(resources: RuntimeResources, config: RuntimeConfig): MiDetailedUserReader {
 	const manager = resources.dataSource.manager;
 	const users = manager.getRepository(MiUser);
 	const ids = createIdCodec(config.id);
 	const media = { ...config.noteMedia, url: config.url, createdAtFromId: ids.createdAtFromId };
 	const { actorTransactions, ...remote } = createRemoteUsers(resources, config);
-	const pageStore = createPageStore(manager, media);
-	const pages = createPageReader({
-		...pageStore,
-		writeFailed: (error, pageId) => resources.logger.error('page.content-write-failed', { error, pageId }),
-	});
+	const pageStore = createPageStore(manager, resources.logger, media);
+	const pages = createPageReader(pageStore);
 	const authority = punyHost(config.url);
 
 	async function fetchPerson(uri: string) {
@@ -77,6 +74,5 @@ export function createUserDetailReader(resources: RuntimeResources, config: Runt
 		async readMany(userIds, viewerId, now) {
 			return (await store.readMany(userIds, viewerId, now)).map(materials => renderDetailedUser(materials, now));
 		},
-		idle: pages.idle,
 	};
 }

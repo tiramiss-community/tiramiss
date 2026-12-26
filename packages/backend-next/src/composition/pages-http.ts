@@ -16,13 +16,8 @@ import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 export function createPagesHttp(resources: Pick<RuntimeResources, 'dataSource' | 'logger' | 'redis'>, config: RuntimeConfig) {
 	const ids = createIdCodec(config.id);
-	const store = createPageStore(resources.dataSource.manager, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });
-	const reader = createPageReader({
-		...store,
-		writeFailed: (error, pageId) => {
-			resources.logger.error('page.content-write-failed', { error, pageId });
-		},
-	});
+	const store = createPageStore(resources.dataSource.manager, resources.logger, { url: config.url, ...config.noteMedia, createdAtFromId: ids.createdAtFromId });
+	const reader = createPageReader(store);
 	const interactions = createPageInteractions({ ...store, newId: ids.newId, countFailed: (error, pageId) => {
 		resources.logger.error('page.count-update-failed', { error, pageId });
 	} });
@@ -55,7 +50,5 @@ export function createPagesHttp(resources: Pick<RuntimeResources, 'dataSource' |
 		],
 		logger: resources.logger,
 	});
-	return { app, idle: async () => {
-		await Promise.all([reader.idle(), interactions.idle()]);
-	} };
+	return { app, idle: interactions.idle };
 }

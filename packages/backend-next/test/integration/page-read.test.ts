@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { setTimeout } from 'node:timers/promises';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiPage, MiPageLike, MiUser, MiMeta, MiDriveFile, MiAccessToken } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
@@ -88,7 +89,6 @@ for (const c of corpus.cases) {
 		let response: Response;
 		try {
 			response = await fetch(`${origin}/api/pages/show`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(c.actor ? { Authorization: `Bearer ${token(c.actor)}` } : {}) }, body: JSON.stringify(c.input) });
-			await drainHttpAppWork(app);
 		} finally {
 			read?.mockRestore();
 			if (c.failWrite) {
@@ -153,4 +153,67 @@ test('fixed Page modules use the pinned nullish-WHERE setup over real PostgreSQL
 	for (const row of observed) {
 		expect(row.result).toEqual(source.cases.find(c => c.id === row.id)!.expected.result);
 	}
+});
+
+const legacyContent = [{ type: 'section', children: [{ inputType: 'number', type: 'input', default: '12px', extra: { b: 1, aa: [1.5, 1e21] } }] }];
+const migratedContent = [{ type: 'section', children: [{ type: 'numberInput', inputType: 'number', default: 12, extra: { b: 1, aa: [1.5, 1e21] } }] }];
+
+async function insertLegacyPages(ids: string[]) {
+	const pages = resources.dataSource.getRepository(MiPage);
+	await pages.createQueryBuilder().delete().execute();
+	for (const id of ids) {
+		await pages.createQueryBuilder().insert().values({
+			id, userId: 'alice', updatedAt: new Date(0), title: id, name: id, alignCenter: false, font: 'serif', visibility: 'public', likedCount: 1,
+			content: () => 'CAST(:content AS jsonb)',
+		}).setParameter('content', JSON.stringify(legacyContent)).execute();
+	}
+	return pages;
+}
+
+async function post(endpoint: string, body: object, actor: string | null = null) {
+	const response = await fetch(`${origin}/api/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(actor === null ? {} : { Authorization: `Bearer ${token(actor)}` }) }, body: JSON.stringify(body) });
+	expect(response.status).toBe(200);
+	return response.json();
+}
+
+test('an update committed after the page was read is not overwritten by the write-back', async () => {
+	const id = corpus.pages[0].id;
+	const pages = await insertLegacyPages([id]);
+	const updated = [{ type: 'text', text: 'newer' }];
+	const start = diagnostics.length;
+	const writer = resources.dataSource.createQueryRunner();
+	let reading: Promise<{ content: unknown }> | undefined;
+	await writer.connect();
+	await writer.startTransaction();
+	try {
+		await writer.query('UPDATE page SET content = $1 WHERE id = $2', [JSON.stringify(updated), id]);
+		reading = post('pages/show', { pageId: id });
+		await vi.waitFor(async () => {
+			const waiting = await resources.dataSource.query(
+				"SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE 'UPDATE \"page\" SET \"content\"%'",
+			) as unknown[];
+			expect(waiting).toHaveLength(1);
+		}, { timeout: 5000 });
+		expect(await Promise.race([reading.then(() => 'answered'), setTimeout(50, 'waiting')])).toBe('waiting');
+		await writer.commitTransaction();
+	} finally {
+		if (writer.isTransactionActive) {
+			await writer.rollbackTransaction();
+		}
+		await writer.release();
+		await Promise.allSettled([reading]);
+	}
+	expect((await reading).content).toEqual(migratedContent);
+	expect((await pages.findOneByOrFail({ id })).content).toEqual(updated);
+	expect(diagnostics.slice(start).some(line => line.includes('page.content-write-failed'))).toBe(false);
+});
+
+test.each(['i/pages', 'users/pages', 'pages/featured', 'i/page-likes'])('%s answers after every legacy page in the list has been written back', async endpoint => {
+	const ids = corpus.pages.slice(0, 2).map(page => page.id);
+	const pages = await insertLegacyPages(ids);
+	await resources.dataSource.getRepository(MiPageLike).insert(ids.map((pageId, index) => ({ id: `listlike${index}`, pageId, userId: 'alice' })));
+	const rows = await post(endpoint, endpoint === 'users/pages' ? { userId: 'alice' } : {}, 'alice') as { content?: unknown; page?: { content: unknown } }[];
+	const stored = await pages.find();
+	expect(rows.map(row => (row.page ?? row).content)).toEqual([migratedContent, migratedContent]);
+	expect(stored.map(page => page.content)).toEqual([migratedContent, migratedContent]);
 });

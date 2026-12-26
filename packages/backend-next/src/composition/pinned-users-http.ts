@@ -28,7 +28,7 @@ export function createPinnedUsersHttp(resources: RuntimeResources, config: Runti
 		})),
 		users,
 	});
-	const app = createApiEndpoints({
+	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(manager, resources.logger),
 		logger: resources.logger,
 		endpoints: [{
@@ -37,5 +37,4 @@ export function createPinnedUsersHttp(resources: RuntimeResources, config: Runti
 			handle: (access, input) => application.list(access, input, Date.now()),
 		}],
 	});
-	return { app, idle: users.idle };
 }

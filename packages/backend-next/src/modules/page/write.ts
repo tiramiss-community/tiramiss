@@ -17,7 +17,8 @@ type WriteOperation = 'create' | 'update' | 'delete';
 export type PageRateLimitedOperation = Exclude<WriteOperation, 'delete'>;
 
 export interface PageWriteTransaction {
-	lock(id: string, operation: 'update' | 'delete'): Promise<PageSnapshot | null>;
+	lockForUpdate(id: string): Promise<PageRow | null>;
+	lockForDelete(id: string): Promise<{ page: PageRow; auditPage: PageSnapshot } | null>;
 	nameExists(userId: string, name: string, exceptId: string): Promise<boolean>;
 	update(id: string, changes: PageChanges): Promise<void>;
 	delete(id: string): Promise<void>;
@@ -155,7 +156,7 @@ export function createPageWriter(ports: PageWritePorts) {
 			await checkFile(userId, eyeCatchingImageId);
 
 			await ports.transactions.run(async transaction => {
-				const page = await transaction.lock(pageId, 'update');
+				const page = await transaction.lockForUpdate(pageId);
 				if (!page) {
 					throw new PageWriteError('missing');
 				}
@@ -184,10 +185,11 @@ export function createPageWriter(ports: PageWritePorts) {
 			const { pageId } = deleteInput(input);
 
 			await ports.transactions.run(async transaction => {
-				const page = await transaction.lock(pageId, 'delete');
-				if (!page) {
+				const locked = await transaction.lockForDelete(pageId);
+				if (!locked) {
 					throw new PageWriteError('missing');
 				}
+				const { page, auditPage } = locked;
 				if (!await transaction.isModerator(userId, ports.now()) && page.userId !== userId) {
 					throw new PageWriteError('denied');
 				}
@@ -197,7 +199,7 @@ export function createPageWriter(ports: PageWritePorts) {
 					const username = await transaction.ownerUsername(page.userId);
 					await transaction.appendAudit({
 						actorId: userId, type: 'deletePage', occurredAtMs: ports.now(),
-						info: { pageId: page.id, pageUserId: page.userId, pageUserUsername: username, page },
+						info: { pageId: page.id, pageUserId: page.userId, pageUserUsername: username, page: auditPage },
 					});
 				}
 				await transaction.changeNoteCounts([...referencedNotes(page.content)], -1);

@@ -17,8 +17,6 @@ export type PageQuery = { pageId: string | null } | { name: string; username: st
 export interface PagePorts {
 	findPage(query: PageQuery): Promise<PageRow | null>;
 	load(page: PageRow, attachmentIds: readonly (string | null | undefined)[], viewerId: string | null, now: number): Promise<PageMaterials>;
-	writeContent(id: string, content: PageBlock[]): Promise<void>;
-	writeFailed(error: unknown, id: string): void;
 	createdAtFromId(id: string): number;
 }
 export class PageMissing extends Error {
@@ -34,33 +32,6 @@ const input = compileInput<PageQuery>({
 		{ type: 'object', properties: { name: { type: 'string' }, username: { type: 'string' } }, required: ['name', 'username'] },
 	]
 });
-export function migratePageContent(original: readonly PageBlock[]): { content: PageBlock[]; migrated: boolean } {
-	const content = structuredClone(original) as PageBlock[];
-	let migrated = false;
-
-	function visit(blocks: PageBlock[]) {
-		for (const block of blocks) {
-			if (block.type === 'input') {
-				if (block.inputType === 'text') {
-					block.type = 'textInput';
-				}
-				if (block.inputType === 'number') {
-					block.type = 'numberInput';
-					if (block.default) {
-						block.default = parseInt(String(block.default), 10);
-					}
-				}
-				migrated = true;
-			}
-			if (block.children) {
-				visit(block.children);
-			}
-		}
-	}
-
-	visit(content);
-	return { content, migrated };
-}
 export function pageAttachmentIds(content: readonly PageBlock[]): (string | null | undefined)[] {
 	const ids: (string | null | undefined)[] = [];
 
@@ -88,22 +59,9 @@ export function renderPage(page: PageRow, content: PageBlock[], materials: PageM
 	};
 }
 export function createPageReader(ports: PagePorts) {
-	const pending = new Set<Promise<void>>();
-
 	async function pack(page: PageRow, viewerId: string | null, now: number) {
-		const attachments = pageAttachmentIds(page.content);
-		const { content, migrated } = migratePageContent(page.content);
-		if (migrated) {
-			const write = ports.writeContent(page.id, content).catch(error => {
-				ports.writeFailed(error, page.id);
-			});
-			pending.add(write);
-			void write.finally(() => {
-				pending.delete(write);
-			});
-		}
-		const materials = await ports.load(page, attachments, viewerId, now);
-		return renderPage(page, content, materials, ports.createdAtFromId);
+		const materials = await ports.load(page, pageAttachmentIds(page.content), viewerId, now);
+		return renderPage(page, page.content, materials, ports.createdAtFromId);
 	}
 
 	return {
@@ -116,9 +74,6 @@ export function createPageReader(ports: PagePorts) {
 				throw new PageMissing();
 			}
 			return pack(page, access.credential?.userId ?? null, now);
-		},
-		async idle() {
-			await Promise.all([...pending]);
 		},
 	};
 }

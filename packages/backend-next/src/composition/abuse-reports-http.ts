@@ -65,10 +65,5 @@ export function createAbuseReportsHttp(resources: RuntimeResources, config: Runt
 			} : undefined,
 		}],
 	});
-	return {
-		app,
-		async idle() {
-			await Promise.all([users.idle(), administration.idle()]);
-		},
-	};
+	return { app, idle: administration.idle };
 }

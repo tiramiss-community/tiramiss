@@ -25,7 +25,7 @@ export function createModerationLogsHttp(resources: RuntimeResources, config: Ru
 		idFromDate: ids.newId,
 		authorizationFacts: async (id, now) => roleAccessFacts(id, await readRoleAuthorizationFacts(manager, id, ids.createdAtFromId), now),
 	});
-	const app = createApiEndpoints({
+	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(manager, resources.logger),
 		logger: resources.logger,
 		endpoints: [{
@@ -34,5 +34,4 @@ export function createModerationLogsHttp(resources: RuntimeResources, config: Ru
 			handle: (access, input) => reader.list(access, input, Date.now()),
 		}],
 	});
-	return { app, idle: users.idle };
 }

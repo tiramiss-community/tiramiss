@@ -28,7 +28,7 @@ export function createAdminUsersHttp(resources: RuntimeResources, config: Runtim
 		uploadLimitBytes: config.maxFileSize ?? 250 * 1024 * 1024,
 	});
 	const moderator = { requireCredential: true, requireModerator: true, kind: 'read:admin:show-user' };
-	const app = createApiEndpoints({
+	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(manager, resources.logger),
 		logger: resources.logger,
 		endpoints: [{
@@ -57,5 +57,4 @@ export function createAdminUsersHttp(resources: RuntimeResources, config: Runtim
 			handle: (access, input) => reader.showUsers(access, input, Date.now()),
 		}],
 	});
-	return { app, idle: users.idle };
 }

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-export { createPageReader, migratePageContent, renderPage, PageMissing } from './read.js';
+export { createPageReader, renderPage, PageMissing } from './read.js';
 export type { PageBlock, PageRow, PageQuery, PageMaterials, PagePorts } from './read.js';
 export { createPageInteractions, PageInteractionError } from './interactions.js';
 export type { PageInteractionPorts } from './interactions.js';
