@@ -63,6 +63,8 @@ Codex と Claude Code の両方が使う。担当の起動方法・モデル・�
 
 ## 比較記録の保守を分離する
 
+`packages/backend-next/**`、`pnpm-lock.yaml`、`docs/backend-next/**`、`docs/superpowers/specs/**` を変えても、差分の記録（predecessor）と `scripts/compatibility-inputs/` への登録は足さない。契約テストは、これらのファイルを基準のcommit（`scripts/contract-baseline.txt`）の内容で読むので、書き換えや移動で照合は落ちない。基準のcommitは動かさない。既存の比較記録・契約テスト・確認用スクリプトは書き換えない。新しい証拠は、本家の観測データと、それを読むvitestのテストにし、現在のファイルのsha256を記録しない。下の2つの担当を使うのは、新しい観測データの追加と調査に限る。台帳（`docs/superpowers/compatibility/backend-inventory`）は今の内容が照合されるので、更新の方法が決まるまで書き換えない。
+
 小さな更新なら実装担当が行い、調査→保守の2人を毎回起動しない。調査はread-only、保守は指定ファイルだけ。次は取りまとめ役へ戻す:
 
 - 本家との差・完了条件・意図的差異の新しい判断
