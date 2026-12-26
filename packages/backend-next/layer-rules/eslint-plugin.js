@@ -30,6 +30,10 @@ export const explain = (numbers) => {
 
 const isFunction = (node) => ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression'].includes(node?.type);
 
+const contains = (outer, node) => outer.range[0] <= node.range[0] && node.range[1] <= outer.range[1];
+/** 関数の呼び出しを、戻り値から中へたどる深さ。呼び出しが枝分かれすると、道筋が増え続ける。 */
+const deepestCalls = 5;
+
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
 /** 値を変えない、型アサーションと `?.` の包みを取り除く。 */
@@ -614,15 +618,26 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 		const isNumber = (type) => checker.typeToString(checker.getBaseTypeOfLiteralType(type)) === 'number';
 
-		/** 今たどっている変数と関数。互いに代入し合う変数や、呼び合う関数で止まる。 */
+		/** 戻り値から中へ入った、同じファイルの関数の呼び出し。内側の呼び出しが後ろに並ぶ。 */
+		let calls = [];
+		const within = (next, find) => {
+			const before = calls;
+			calls = next;
+			const found = find();
+			calls = before;
+			return found;
+		};
+		/** 今たどっている変数。互いに代入し合う変数で止まる。 */
 		const visiting = new Set();
-		const visitOnce = (target, find) => {
-			if (visiting.has(target)) {
+		const visitOnce = (variable, find) => {
+			const [{ name }] = variable.defs;
+			const key = [name, ...calls.map(({ call }) => call)].map(({ range }) => range.join('-')).join(' ');
+			if (visiting.has(key)) {
 				return false;
 			}
-			visiting.add(target);
+			visiting.add(key);
 			const found = find();
-			visiting.delete(target);
+			visiting.delete(key);
 			return found;
 		};
 
@@ -685,10 +700,34 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'FunctionDeclaration':
 				case 'FunctionExpression': {
 					const index = parent.params.indexOf(node);
+					const entered = calls.findIndex(({ called }) => called === parent);
+					if (entered !== -1) {
+						// ほかの呼び出しの引数は、この戻り値にならない。
+						const { call } = calls[entered];
+						return within(calls.slice(0, entered), () => isRow(call.arguments[index]));
+					}
 					return usesOf(parent).some((use) => givesRow(use, index) || (use.parent.type === 'CallExpression' && use.parent.callee === use && isRow(use.parent.arguments[index])));
 				}
 				default:
 					return false;
+			}
+		};
+
+		/** メソッドの結果が行か。コールバックの戻り値が結果になるメソッドは、その戻り値を見る。 */
+		const keepsRow = (call, name, receiver) => {
+			const returns = (callback) => isFunction(callback) && !showsColumns(callback.returnType) && returnedBy(callback).some(isRow);
+			const [first, second] = call.arguments;
+			switch (name) {
+				case 'flatMap':
+				case 'then':
+					return returns(first) || returns(second);
+				case 'catch':
+					return isRow(receiver) || returns(first);
+				case 'reduce':
+				case 'reduceRight':
+					return returns(first) || isRow(second ?? receiver);
+				default:
+					return rowMethods.includes(name) && isRow(receiver);
 			}
 		};
 
@@ -715,10 +754,13 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				case 'CallExpression': {
 					const callee = unwrap(node.callee);
 					if (callee.type === 'MemberExpression') {
-						return rowMethods.includes(staticName(callee, context.sourceCode)) && isRow(callee.object);
+						return keepsRow(node, staticName(callee, context.sourceCode), callee.object);
 					}
 					const called = functionNamed(callee);
-					return called !== undefined && !showsColumns(called.returnType) && visitOnce(called, () => returnedBy(called).some(isRow));
+					if (called === undefined || showsColumns(called.returnType) || calls.length >= deepestCalls || calls.some((entered) => entered.called === called)) {
+						return false;
+					}
+					return within([...calls, { call: node, called }], () => returnedBy(called).some(isRow));
 				}
 				case 'Identifier': {
 					const variable = variableOf(node, context.sourceCode);
@@ -727,7 +769,9 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 						return false;
 					}
 					const assigned = variable.references.filter((reference) => reference.isWrite()).map((reference) => reference.identifier);
-					return visitOnce(variable, () => [...new Set([definition.name, ...assigned])].some(bindsRow));
+					// 関数の外の変数の値は、今の呼び出しで決まらない。
+					const around = calls.slice(0, calls.findLastIndex(({ called }) => contains(called, definition.name)) + 1);
+					return within(around, () => visitOnce(variable, () => [...new Set([definition.name, ...assigned])].some(bindsRow)));
 				}
 				default:
 					return false;

@@ -28,16 +28,47 @@ export interface EntityFlow {
 /** A value written in the code: an expression, or what is found in it by going down the path. */
 interface Value {
 	expression: ts.Expression;
-	/** Names of members, positions of an array as written, and `anyElement`. */
+	/** Names of members, positions of an array as written, `anyElement`, and `restWithout` at the end. */
 	path: string[];
+	/** The call that gives the value to a parameter. */
+	givenBy?: ts.Node;
+	/** The calls whose results led into the functions around the expression, the innermost last. */
+	calls?: ts.CallExpression[];
+}
+
+/** A variable or parameter that was already followed, so that a cycle ends. */
+interface Reached {
+	declaration: ts.Declaration;
+	path: string[];
+	calls: ts.CallExpression[];
 }
 
 const anyElement = '*';
 const isPosition = (step: string | undefined) => step === anyElement || /^\d+$/.test(step ?? '');
 /** `node = { next: node.next.next }` leads to longer and longer paths. */
 const longestPath = 5;
+/** Helpers that call several others lead to more and more ways through them. */
+const deepestCalls = 5;
 const plainTypes = ts.TypeFlags.StringLike | ts.TypeFlags.NumberLike | ts.TypeFlags.BooleanLike | ts.TypeFlags.BigIntLike | ts.TypeFlags.ESSymbolLike
 	| ts.TypeFlags.VoidLike | ts.TypeFlags.Null | ts.TypeFlags.Never;
+
+const restMark = '...';
+/** The step to the members that `const { a, b, ...rest } = value` leaves. */
+const restWithout = (names: string[]) => restMark + names.join(',');
+const omittedBy = (step: string | undefined) => step?.startsWith(restMark) ? step.slice(restMark.length).split(',') : undefined;
+
+/** Goes further down from a value. The rest of an object does not lead to a member taken out of it. */
+function follow(value: Value, steps: string[]): Value[] {
+	const omitted = omittedBy(value.path.at(-1));
+	if (omitted === undefined || steps.length === 0) {
+		return [{ ...value, path: [...value.path, ...steps] }];
+	}
+	const [step, ...others] = steps;
+	const omittedNext = omittedBy(step);
+	const kept = omittedNext === undefined ? step! : restWithout([...omitted, ...omittedNext]);
+	return omitted.includes(step!) ? [] : [{ ...value, path: [...value.path.slice(0, -1), kept, ...others] }];
+}
+
 const wholeOf = (expression: ts.Expression): Value => ({ expression, path: [] });
 
 type FunctionNode = ts.FunctionLikeDeclaration & { body: ts.ConciseBody };
@@ -91,7 +122,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	function collectBoundValues() {
 		const values = new Map<ts.Node, Value[]>();
 		const bind = (target: ts.Node, value: Value) => {
-			const pick = (step: string): Value => ({ ...value, path: [...value.path, step] });
+			const bindTo = (child: ts.Node, step: string) => follow(value, [step]).forEach(picked => bind(child, picked));
 			if (ts.isIdentifier(target)) {
 				const variable = declarationOf(checker.getSymbolAtLocation(target));
 				if (variable !== undefined) {
@@ -102,16 +133,21 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			} else if (ts.isArrayBindingPattern(target) || ts.isArrayLiteralExpression(target)) {
 				target.elements.forEach((element, index) => {
 					const isRest = ts.isSpreadElement(element) || (ts.isBindingElement(element) && element.dotDotDotToken !== undefined);
-					bind(element, isRest ? value : pick(String(index)));
+					if (isRest) {
+						bind(element, value);
+					} else {
+						bindTo(element, String(index));
+					}
 				});
 			} else if (ts.isObjectBindingPattern(target)) {
-				target.elements.forEach(element => bind(element, element.dotDotDotToken === undefined ? pick(nameOf(element.propertyName ?? element.name)) : value));
+				const names = target.elements.filter(element => element.dotDotDotToken === undefined).map(element => nameOf(element.propertyName ?? element.name));
+				target.elements.forEach((element, index) => bindTo(element, names[index] ?? restWithout(names)));
 			} else if (ts.isObjectLiteralExpression(target)) {
 				target.properties.forEach(property => {
 					if (ts.isPropertyAssignment(property)) {
-						bind(property.initializer, pick(nameOf(property.name)));
+						bindTo(property.initializer, nameOf(property.name));
 					} else if (ts.isShorthandPropertyAssignment(property)) {
-						bind(property.name, pick(property.name.text));
+						bindTo(property.name, property.name.text);
 					}
 				});
 			} else if (ts.isBindingElement(target) || ts.isParameter(target) || ts.isVariableDeclaration(target)) {
@@ -142,7 +178,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 					args.forEach((argument, index) => checker.getTypeAtLocation(argument).getCallSignatures().forEach(callback => {
 						if (callback.declaration !== undefined && isOutsideModules(callback.declaration)) {
 							callback.parameters.forEach((parameter, position) => receivedValues(node, index, position)
-								.forEach(value => bind(parameter.valueDeclaration!, value)));
+								.forEach(value => bind(parameter.valueDeclaration!, { ...value, givenBy: node })));
 						}
 					}));
 				} else if (declaration !== undefined && isOutsideModules(declaration)) {
@@ -150,7 +186,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 						const parameter = parameters[Math.min(index, parameters.length - 1)]?.valueDeclaration;
 						if (parameter !== undefined) {
 							const isElement = ts.isParameter(parameter) && parameter.dotDotDotToken === undefined;
-							bind(parameter, ts.isSpreadElement(argument) ? { expression: argument.expression, path: isElement ? [anyElement] : [] } : wholeOf(argument));
+							bind(parameter, ts.isSpreadElement(argument) ? { expression: argument.expression, path: isElement ? [anyElement] : [], givenBy: node } : { ...wholeOf(argument), givenBy: node });
 						}
 					});
 				}
@@ -205,13 +241,23 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	const isStandardMethod = (node: ts.Node): node is MethodCall => ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
 		&& isStandard(checker.getResolvedSignature(node)?.declaration);
 
-	const showsEntity = (value: Value) => typesOf(value).some(holdsEntity);
+	/** Whether what the path leads to in the type carries an Entity. */
+	const showsAlong = (type: ts.Type, steps: string[]) => {
+		const omitted = omittedBy(steps.at(-1));
+		return typesAlong(type, steps).some(found => omitted === undefined ? holdsEntity(found)
+			: checker.getPropertiesOfType(checker.getNonNullableType(awaited(found))).some(member => !omitted.includes(member.name)
+				&& (member.declarations?.some(({ parent }) => entities.has(parent)) || holdsEntity(checker.getTypeOfSymbol(member)))));
+	};
+	const showsEntity = ({ expression, path: steps }: Value) => showsAlong(checker.getTypeAtLocation(expression), steps);
 
 	/** The types found by going down the path. A path that the type does not know has none. */
 	const typesAlong = (type: ts.Type, steps: string[]) => steps.reduce((types, step) => types.flatMap(part => typesAt(part, step)), [type]);
 	const typesOf = ({ expression, path: steps }: Value) => typesAlong(checker.getTypeAtLocation(expression), steps);
 
 	function typesAt(type: ts.Type, step: string): ts.Type[] {
+		if (omittedBy(step) !== undefined) {
+			return [type];
+		}
 		const value = checker.getNonNullableType(awaited(type));
 		if (value.isUnion()) {
 			return value.types.flatMap(part => typesAt(part, step));
@@ -236,9 +282,9 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	 * Where the type of a variable or a collection shows the Entity, it hides nothing: a check may have ruled
 	 * the Entity out, so that the type where it is used decides.
 	 */
-	function sourcesOf(value: Value, visited = new Map<ts.Node, Set<string>>()): Value[] {
-		const { expression, path: steps } = value;
-		const next = (sources: Value[]) => [value, ...sources.flatMap(source => sourcesOf(source, visited))];
+	function sourcesOf(value: Value, visited: Reached[] = []): Value[] {
+		const { expression, path: steps, calls = [] } = value;
+		const next = (sources: Value[]) => [value, ...sources.flatMap(source => sourcesOf({ calls, ...source }, visited))];
 		const same = (...expressions: ts.Expression[]) => next(expressions.map(child => ({ expression: child, path: steps })));
 		const unlessShown = (source: Value) => showsEntity(source) ? [value] : next([source]);
 
@@ -273,22 +319,46 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		}
 		if (ts.isIdentifier(expression)) {
 			const declaration = declarationOf(checker.getSymbolAtLocation(expression));
-			const key = steps.join('.');
-			if (declaration === undefined || steps.length > longestPath || visited.get(declaration)?.has(key)) {
+			if (declaration === undefined || steps.length > longestPath) {
 				return [value];
 			}
-			visited.set(declaration, (visited.get(declaration) ?? new Set()).add(key));
-			const isShown = typesAlong(checker.getTypeAtLocation(declaration), steps).some(holdsEntity);
+			// A variable outside a called function has its value from anywhere, and not from this call.
+			const around = calls.slice(0, calls.map(call => isInside(declaration, calledBy(call)!)).lastIndexOf(true) + 1);
+			if (visited.some(other => other.declaration === declaration && isSameList(other.path, steps) && isSameList(other.calls, around))) {
+				return [value];
+			}
+			visited.push({ declaration, path: steps, calls: around });
+			// A parameter of a function that was entered by its result only has the arguments of that call.
+			const entered = around.findIndex(call => calledBy(call) === functionAround(declaration));
+			const isShown = showsAlong(checker.getTypeAtLocation(declaration), steps);
 			return next((bound.get(declaration) ?? [])
-				.map(source => ({ ...source, path: [...source.path, ...steps] }))
+				.filter(({ givenBy }) => givenBy === undefined || entered === -1 || givenBy === around[entered])
+				.flatMap(source => follow({ ...source, calls: source.givenBy === undefined || entered === -1 ? around : around.slice(0, entered) }, steps))
 				.filter(source => !isShown || !showsEntity(source)));
 		}
 		if (isStandardMethod(expression)) {
 			const { receiver, results } = resultsOf(expression, steps);
 			return next(receiver === undefined || showsEntity(receiver) ? results : [receiver, ...results]);
 		}
+		if (ts.isCallExpression(expression)) {
+			const called = calledBy(expression);
+			const isLeft = called === undefined || calls.length >= deepestCalls || calls.some(call => calledBy(call) === called);
+			// A function that says it returns a type of the module is counted itself.
+			return isLeft || showsEntity(value) || expectedReturn(called) !== undefined ? [value]
+				: next(returnExpressions(called).map(returned => ({ expression: returned, path: steps, calls: [...calls, expression] })));
+		}
 		return steps.length > 0 ? next(contentsOf(value)) : [value];
 	}
+
+	/** The function outside `modules` that a call runs, if its code can be read. */
+	function calledBy(call: ts.CallExpression): FunctionNode | undefined {
+		const declaration = checker.getResolvedSignature(call)?.declaration;
+		return declaration !== undefined && isFunctionNode(declaration) && isOutsideModules(declaration) ? declaration : undefined;
+	}
+
+	const isInside = (node: ts.Node, outer: ts.Node): boolean => ts.findAncestor(node, parent => parent === outer) !== undefined;
+	const functionAround = (node: ts.Node) => ts.findAncestor(node, ts.isFunctionLike);
+	const isSameList = <T>(one: T[], other: T[]) => one.length === other.length && one.every((item, index) => item === other[index]);
 
 	/** Where the result of a method of the standard library comes from: what it is called on, and the values of its callback. */
 	function resultsOf(call: MethodCall, steps: string[]): { receiver?: Value; results: Value[] } {
@@ -326,7 +396,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 	/** The values that an expression puts together, or those the path leads to. */
 	function contentsOf({ expression, path: steps }: Value): Value[] {
 		const [step, ...rest] = steps;
-		const isAny = step === undefined || step === anyElement;
+		const omitted = omittedBy(step);
+		const isAny = step === undefined || step === anyElement || omitted !== undefined;
 		const inside = (child: ts.Expression): Value => ({ expression: child, path: rest });
 		if (ts.isObjectLiteralExpression(expression)) {
 			const named = isAny ? -1 : expression.properties.map(property => property.name && nameOf(property.name)).lastIndexOf(step);
@@ -335,7 +406,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				if (ts.isSpreadAssignment(property)) {
 					return [{ expression: property.expression, path: steps }];
 				}
-				if (!isAny && (named === -1 || index > 0)) {
+				if (omitted?.includes(nameOf(property.name)) || (!isAny && (named === -1 || index > 0))) {
 					return [];
 				}
 				return ts.isPropertyAssignment(property) ? [inside(property.initializer)] : ts.isShorthandPropertyAssignment(property) ? [inside(property.name)] : [];
@@ -354,8 +425,8 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		return [];
 	}
 
-	const passesEntity = (value: Value, visited = new Map<ts.Node, Set<string>>()): boolean => sourcesOf(value, visited)
-		.some(source => showsEntity(source) || (source.path.length === 0 && contentsOf(source).some(content => passesEntity(content, visited))));
+	const passesEntity = (value: Value, visited: Reached[] = []): boolean => sourcesOf(value, visited)
+		.some(source => showsEntity(source) || (source.path.length === 0 && contentsOf(source).some(content => passesEntity({ calls: source.calls, ...content }, visited))));
 
 	/** What a method of the standard library gives to a parameter of the callback at the index. */
 	function receivedValues(call: ts.CallExpression | ts.NewExpression, index: number, position: number): Value[] {

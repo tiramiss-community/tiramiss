@@ -85,6 +85,12 @@ const counted: Record<string, [string, number]> = {
 	'ports of a parameter that says its store returns rows': ['interface Store { find(): Promise<MiUser | null> } function wire(store: Store) { createUseCase(store); } wire({ find: () => row0() });', 1],
 	'a store that can be read next to one that cannot': ['interface Store { find(): Promise<MiUser | null> } declare const other: Store; function wire(store: Store) { createUseCase(store); } wire({ find: () => row0() }); wire(other);', 2],
 	'ports of a store read from an unknown value': ['interface Store { find(): Promise<MiUser | null> } declare const loaded: any; const store: Store = loaded; createUseCase(store);', 1],
+	'the remaining members next to a row': ['const note = { author: row, id: \'1\', username: \'alice\' }; const { id, ...others } = note; log(others, id); const { username, ...hidden }: { username: string; author: View } = note; log(hidden, username);', 2],
+	'a row that a helper returns': ['function first(items: View[]) { return items[0]!; } show(first(rowList)); const kept = first(rowList); show(kept);', 2],
+	'a row that a helper returns to one of its callers': ['function first(items: View[]) { return items[0]!; } show(first([view])); show(first(rowList)); const local = (views: View[]) => { const found = views.map(item => item); return first(found); }; show(local(rowList)); show(local([view]));', 2],
+	'a row that a helper returns in an object or a promise': ['const wrap = (author: View) => ({ author }); showNote(wrap(row)); show(wrap(row).author); const later = async (item: View) => item; show(await later(row)); const plain = (user: MiUser): { id: string; username: string } => user; show(plain(row));', 4],
+	'a row that a helper with a return type of the module passes on': ['function first(items: View[]): View { return items[0]!; } show(first(rowList)); show(first(rowList));', 1],
+	'a row that helpers calling themselves and each other return': ['function pick(item: View, depth: number) { if (depth > 0) { return other(item, depth); } return item; } function other(item: View, depth: number): { id: string; username: string } { return pick(item, depth - 1); } show(pick(row, 1)); show(other(row, 1)); const same = (item: View) => item; show(same(same(row)));', 3],
 };
 const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
@@ -129,6 +135,8 @@ const uncounted: Record<string, string> = {
 	'copied columns in a Map': 'const views: Map<string, View> = new Map(rowList.map(({ id, username }) => [id, { id, username }])); for (const [id, view] of views) { log(id); show(view); } for (const [id, view] of views.entries()) { log(id); show(view); }',
 	'the keys of a Map of rows declared as views': 'const views: Map<string, View> = new Map(rowList.map(user => [user.id, user])); for (const [id] of views) { log(id); } for (const [id] of views.entries()) { log(id); }',
 	'a view destructured into a member of a view': 'const target: { view: View } = { view }; [target.view] = rowList.map(({ id, username }) => ({ id, username }));',
+	'the remaining members without the row': 'const note = { author: row, id: \'1\', username: \'alice\' }; const { author, ...summary } = note; show(summary); log(author.id); const { id, ...others } = note; const { author: removed, ...rest } = others; log(rest, id, removed.id); log(others.username);',
+	'a view that a helper returns': 'function first(items: View[]) { return items[0]!; } const toView = ({ id, username }: MiUser): View => ({ id, username }); show(first([view])); first(rowList); show(first(rowList.map(toView))); const copy = (item: View) => ({ id: item.id, username: item.username }); show(copy(row)); const pick = (item: View, other: View) => { log(item.id); return other; }; show(pick(row, view));',
 };
 
 const modules = `

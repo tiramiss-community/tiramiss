@@ -63,6 +63,6 @@
 - [ ] #773: テストの例外5件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
 - [ ] #774: モジュール単位の循環（6モジュール）、ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
 - [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
-- [ ] #777: Entity の値が業務コードへ渡る箇所（F09 の時点で140件・66ファイル。このうち `platform/search-index.ts` の1件は、`posting-search.ts` の読み取りを `platform/database` へ移す note の段階1（#768）が消す）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
+- [ ] #777: Entity の値が業務コードへ渡る箇所（F09 の時点で141件・68ファイル。このうち `platform/search-index.ts` の1件は、`posting-search.ts` の読み取りを `platform/database` へ移す note の段階1（#768）が消す）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
 - [ ] F66: `RETURNING *` の行の、キャストと展開（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。
 - [ ] #770・#771・#775・#768: F74 が登録する行。共通ルータを呼ぶ場所（66ファイル）、エラーの ID（`modules` と `composition` の61ファイル・204件）、`RATE_LIMIT_EXCEEDED`（23ファイル・30件）、ファイルの名前（`composition` 49本、`http` 17本）。数は `3aeba0cad0` のもの。登録する行は、F74 の時点で数え直す。それぞれ、そのファイルを扱う機能の PR が消す。`composition/http-app-work.ts` は Z03 が消す。

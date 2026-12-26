@@ -46,6 +46,10 @@ const reported: Record<string, [string, number]> = {
 	'a result annotated with the columns of its rows': ['const result = await update.execute(); const { raw }: { raw: Row[] } = result; const typed: { raw: Row[] } = await update.execute(); export const views = [raw[0], typed.raw[0]];', 2],
 	'an annotated parameter of a comparison and an annotated accumulator that starts with a row': ['const { raw } = await update.execute(); raw.sort((a: Row, b: any) => a.id < b.id ? -1 : 1); export const last = raw.reduce((found: Row, row: any) => found.id > row.id ? found : row);', 2],
 	'a result annotated in a callback': ['export const views = update.execute().then(({ raw }: { raw: Row[] }) => raw[0]);', 1],
+	'a row returned by a callback on the result': ['const first = await update.execute().then(result => result.raw[0]); export const views = [first as Row, { ...first }];', 2],
+	'a row returned by a callback of an array method': ['const { raw } = await update.execute(); const flat = raw.flatMap((row: any) => [row]); const last = raw.reduce((found: any, row: any) => row, null); const start = raw.reduce((found: any) => found); const caught = await Promise.resolve(null).then(() => raw[0]).catch(() => null); const failed = await Promise.resolve(null).catch(() => raw[0]); export const views = [flat[0] as Row, last as Row, start as Row, caught as Row, failed as Row];', 5],
+	'a row that a helper returns to one of its callers': ['const { raw } = await update.execute(); function first(items: any[]) { return items[0]; } const hydrated = hydrate(MiChatRoom, raw); export const views = [{ ...first(hydrated) }, { ...first(raw) }, first(raw) as Row];', 2],
+	'a row that goes through a helper twice': ['const { raw } = await update.execute(); const same = (row: any) => row; export const view = same(same(raw[0])) as Row;', 1],
 };
 const passed: Record<string, string> = {
 	'rows passed to a shared function that takes unknown rows': 'const { raw } = await update.execute(); export const rows = hydrate(MiChatRoom, raw); export const row = hydrateOne(raw[0]); export const all = raw.map((item: Record<string, unknown>) => hydrateOne(item)); export const f = () => hydrateGeneric(raw).map(toView);',
@@ -71,6 +75,8 @@ const passed: Record<string, string> = {
 	'a result annotated without the columns of its rows': 'const result = await update.execute(); const { raw }: { raw: unknown[] } = result; const typed: UpdateResult = result; export const f = () => [raw.length, typed.raw.length];',
 	'a comparison of unknown rows': 'const { raw } = await update.execute(); raw.sort((a: any, b: Record<string, unknown>) => a.id === b.id ? 0 : 1); export const last = raw.reduce((found: any, row: any) => found.id > row.id ? found : row);',
 	'a result annotated in a callback without the columns of its rows': 'export const rows = update.execute().then(({ raw }: { raw: unknown[] }) => raw.length); export const all = update.execute().then((result: UpdateResult) => result.raw.length);',
+	'columns returned by a callback': 'const first = await update.execute().then(result => ({ id: result.raw[0].id, name: \'\' })); const { raw } = await update.execute(); const all = raw.flatMap((row: any) => [{ id: row.id }]); const last = raw.reduce((found: any, row: any) => ({ id: row.id }), null); export const views = [first as Row, { ...first }, { ...all[0] }, { ...last }];',
+	'other values that a helper returns': 'const { raw } = await update.execute(); function first(items: any[]) { return items[0]; } const hydrated = hydrate(MiChatRoom, raw); first(raw); export const views = [{ ...first(hydrated) }, first(hydrated) as Row];',
 };
 const header = `
 import { MiChatRoom } from 'backend-upstream/entities';
