@@ -85,7 +85,7 @@
 | 3.10 | 土台をまとめる `composition` のファイル | `connect-resources.ts` の中で個別に作る（内部イベント L271-277、meta のキャッシュ L302-303、配信用の発行口 L239-269・L395、タイムラインのキャッシュ L414）。内部イベントの購読の側は `RuntimeResources` に出ていない | #768 |
 | 3.11 | — | `RuntimeResources` の全体を受け取るファイルが32 | #768。資源を作る側の3ファイルから `RuntimeResources` の import をなくす。`user-mute.ts`・`channel-mute.ts` は、結線を `<機能>-http.ts` へ分ける。`channel-follow.ts` は結線を持たないので、`openChannelFollowing` の引数を個別の引数に直す。ジョブの組み立ての引数（`deliver-job.ts` など）は #771 が直す（3.4 の行） |
 | 3.12 | 3.9 の関数（戻り値から型を導く元） | `createdAtFromId` などの形を手で宣言するファイルが7（`role.ts:14-17` を含む） | #768 |
-| 3.15 | 型の付いた差し替え用の引数。反映し忘れを検出する仕組み。テストの共通の起動ヘルパ | `createRuntime` も `connectResources` も差し替えを受け取らない。`test/integration` で `connectResources` を直接呼ぶのは157ファイル。`vi.spyOn(resources…)` は55ファイル・109か所。`src` のパスを文字列で書いた `vi.mock` は unit に17か所、integration に3か所 | #768（引数と、検出の unit テスト）。#779（起動ヘルパ） |
+| 3.15 | 型の付いた差し替え用の引数。反映し忘れを検出する仕組み。テストの共通の起動ヘルパ | `createRuntime` も `connectResources` も差し替えを受け取らない。`test/integration` で `connectResources` を直接呼ぶのは157ファイル。`vi.spyOn(resources…)` は55ファイル・109か所。`src` のファイルを差し替える `vi.mock` は unit に17か所、integration に3か所 | #768（引数と、検出の unit テスト）。#779（起動ヘルパ） |
 | 3.16 | `composition` から解放処理を登録する口。解放の宣言の漏れを型エラーにする検査 | 登録の仕組み `ResourceScope`（`platform/resource-scope.ts:5-37`）はある。本番のコードで使うのは `connect-resources.ts` と `processes/lifecycle.ts` だけ。`connect-resources.ts` の登録は32か所で、形は揃っていない（返した `close` を登録する形が21、生成関数が登録口を受け取る形が4、その場に書いた関数が5、その他が2） | #768 |
 
 ### 組み立てに書かないもの
