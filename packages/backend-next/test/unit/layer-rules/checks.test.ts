@@ -50,12 +50,12 @@ describe('an import whose target cannot be determined', () => {
 		'import(`./${name}.js`);',
 	])('%s fails in one check only', code => {
 		expect(lint('layers.allow', 'modules/role/a.ts', code, { exceptions: { layers: { allow: { 'modules/role/a.ts': ['ioredis', 'typeorm'] } } } }).messages).toEqual([
-			'読み込み先を調べられません。文字列で書いてください（規約 5.18。`docs/backend-next/layer-rules/05-modules.md`）',
+			'読み込み先を調べられません。文字列で書いてください（規約 9.2。`docs/backend-next/layer-rules/09-checks.md`）',
 		]);
 		expect(lint(['publicEntry', 'entity', 'bannedPackages'], 'modules/role/a.ts', code).messages).toEqual([]);
 	});
 
-	test.each(['flag ? import(\'./b.js\') : import(\'./c.js\');', 'require();', 'require.resolve(name);', 'ports.require(id);'])('%s passes', code => {
+	test.each(['flag ? import(\'./b.js\') : import(\'./c.js\');', 'type Entry = string;\nconst Entry = \'./b.js\';\nimport(Entry);', 'const Entry = \'./b.js\';\ntype Entry = string;\nimport(Entry);', 'require();', 'require.resolve(name);', 'ports.require(id);'])('%s passes', code => {
 		expect(lint('layers.allow', 'modules/role/a.ts', code).messages).toEqual([]);
 	});
 });

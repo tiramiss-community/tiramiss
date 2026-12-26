@@ -5,9 +5,11 @@
 		"4": "docs/backend-next/layer-rules/04-http.md",
 		"5": "docs/backend-next/layer-rules/05-modules.md",
 		"6": "docs/backend-next/layer-rules/06-platform.md",
-		"7": "docs/backend-next/layer-rules/07-application-config.md"
+		"7": "docs/backend-next/layer-rules/07-application-config.md",
+		"9": "docs/backend-next/layer-rules/09-checks.md"
 	},
 	"layers": {
+		"unresolvedImportRules": ["9.2"],
 		"allow": {
 			"entrypoints": {
 				"layers": ["processes", "composition", "http", "platform", "modules", "config", "application"],

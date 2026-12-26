@@ -29,7 +29,7 @@ function definitionOf(node, sourceCode) {
 	while (scope !== null && !scope.set.get(node.name)?.isValueVariable) {
 		scope = scope.upper;
 	}
-	return scope?.set.get(node.name).defs[0];
+	return scope?.set.get(node.name).defs.find((definition) => definition.isVariableDefinition);
 }
 
 /** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
@@ -211,7 +211,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		}, (node) => {
 			// ほかの検査も同じ指定を調べられないが、1か所に同じエラーを重ねないため、ここだけで知らせる。
-			context.report({ node, message: `読み込み先を調べられません。文字列で書いてください${explain(numbers)}` });
+			context.report({ node, message: `読み込み先を調べられません。文字列で書いてください${explain(rules.layers.unresolvedImportRules)}` });
 		});
 	});
 
