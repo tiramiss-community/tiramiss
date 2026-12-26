@@ -5,9 +5,10 @@
 import { readFileSync } from 'node:fs';
 import ipaddr from 'ipaddr.js';
 import { describe, expect, test } from 'vitest';
+import { parseAllowedPrivateNetworks } from '../../../src/application/allowed-private-networks.js';
 import { OutboundStatusError } from '../../../src/application/outbound-http.js';
 import { createOutboundAgents } from '../../../src/platform/outbound-http/agents.js';
-import { createAddressGuard, isPrivateAddress, parseAllowedPrivateNetworks } from '../../../src/platform/outbound-http/private-address.js';
+import { createAddressGuard, isPrivateAddress } from '../../../src/platform/outbound-http/private-address.js';
 
 type UnitCase =
 	| { fn: 'agentByUrl'; proxy: boolean; bypassListed: boolean; bypassProxy: boolean; allowLocalAddress: boolean; protocol: string; expected: string }

@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { IdMethod } from '../platform/id-codec.js';
+import type { IdMethod } from '../application/id-method.js';
+import type { SearchScope } from '../application/search-scope.js';
 import type { RedisOptions } from 'ioredis';
 
 export interface DatabaseConnectionConfig {
@@ -46,7 +47,7 @@ export interface DeliverJobConfig {
 
 export interface MeilisearchConfig {
 	host: string; port: string | number; apiKey: string; ssl?: boolean; index: string;
-	scope?: import('../modules/search/public.js').SearchScope;
+	scope?: SearchScope;
 }
 export interface RuntimeConfig {
 	pidFile?: string;

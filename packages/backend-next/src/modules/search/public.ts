@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-export type SearchScope = 'local' | 'global' | readonly string[];
+import type { SearchScope } from '../../application/search-scope.js';
+
 export interface SearchNote {
 	id: string; userId: string; userHost: string | null; channelId: string | null;
 	text: string | null; cw: string | null; tags: string[]; visibility: string;

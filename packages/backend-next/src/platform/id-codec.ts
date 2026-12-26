@@ -4,9 +4,7 @@
  */
 import { randomBytes, randomInt } from 'node:crypto';
 import { ulid } from 'ulid';
-
-export const idMethods = ['aid', 'aidx', 'meid', 'meidg', 'ulid', 'objectid'] as const;
-export type IdMethod = typeof idMethods[number];
+import type { IdMethod } from '../application/id-method.js';
 
 const epoch = 946684800000;
 const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
