@@ -6,7 +6,7 @@
 import { MiBlocking, MiChannelMuting, MiNote, MiUserProfile } from 'backend-upstream/entities';
 import { IsNull, MoreThan } from 'typeorm';
 import { noteFactsFromRow } from './note-reader.js';
-import { settleAll } from '../settle-all.js';
+import { settleAll } from '../../application/settle-all.js';
 import type { MiFanoutTimelinePorts } from '../../modules/note/public.js';
 import type { EntityManager } from 'typeorm';
 
