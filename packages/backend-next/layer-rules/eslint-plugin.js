@@ -811,14 +811,21 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			const raw = annotation && given && isRaw(given, 'raw') ? checker.getPropertyOfType(typeOf(annotation.typeAnnotation), 'raw') : undefined;
 			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
 		};
+		// `as unknown as { raw: Row[] }` は、包みを除いた元の値で見る。
+		const visitCast = (node) => add(node, isRow(node.expression) || retypesRaw(node, typeOf(unwrap(node.expression))));
 		const visitFunction = (node) => {
+			const uses = usesOf(node);
 			// `then(({ raw }: { raw: Row[] }) => …)` のコールバックが受け取る値。
-			const contextual = checker.getContextualType(esTreeNodeToTSNodeMap.get(node));
-			const received = contextual && checker.getNonNullableType(contextual).getCallSignatures()[0]?.parameters;
-			// 名前で呼ぶ関数は、呼ぶ側の引数で見る。
+			const received = uses.flatMap((use) => {
+				const contextual = checker.getContextualType(esTreeNodeToTSNodeMap.get(use));
+				const signature = contextual && checker.getNonNullableType(contextual).getCallSignatures()[0];
+				return signature === undefined ? [] : [signature.parameters];
+			});
+			// 名前で直接呼ぶ関数は、呼ぶ側の引数で見る。
 			node.params.forEach((parameter, index) => {
-				const given = received?.[index] && checker.getTypeOfSymbol(received[index]);
-				add(parameter, (showsColumns(parameter.typeAnnotation) && givesRow(node, index)) || retypesRaw(parameter.typeAnnotation, given));
+				const { typeAnnotation } = parameter;
+				add(parameter, (showsColumns(typeAnnotation) && uses.some((use) => givesRow(use, index)))
+					|| received.some(({ [index]: given }) => retypesRaw(typeAnnotation, given && checker.getTypeOfSymbol(given))));
 			});
 			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
 				visitReturned(node.body, node);
@@ -840,8 +847,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 
 		return {
-			TSAsExpression: (node) => add(node, isRow(node.expression)),
-			TSTypeAssertion: (node) => add(node, isRow(node.expression)),
+			TSAsExpression: visitCast,
+			TSTypeAssertion: visitCast,
 			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
 			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(node.id.typeAnnotation, node.init && typeOf(node.init))),
 			// 残りの項目は、展開と同じく、読んだ列をすべて含む。
@@ -849,6 +856,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
 			ReturnStatement: (node) => visitReturned(node.argument, functionOf(node)),
 			ArrowFunctionExpression: visitFunction,
+			FunctionDeclaration: visitFunction,
 			FunctionExpression: visitFunction,
 			CallExpression: visitArguments,
 			NewExpression: visitArguments,

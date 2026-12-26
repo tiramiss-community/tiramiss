@@ -100,6 +100,8 @@ const counted: Record<string, [string, number]> = {
 	'a port read by the name of its member': ['const store = { find: () => row0() }; createUseCase({ find: store[\'find\'] }); createUseCase({ find: store[\'find\'] });', 1],
 	'a port behind an assertion that changes its parameter': ['createUseCase({ find: (id: number) => id > 0 ? row0() : null } as unknown as Ports);', 1],
 	'a function of the module bound to its first argument': ['rowList.forEach(log.bind(null, \'user\'));', 1],
+	'a spread that brings the row back or leaves it': ['const note = { author: row }; showNote({ ...note }); const found: { author?: MiUser } = note; showNote({ author: view, ...found }); const both = { author: row, other: row }; log({ ...both, author: view });', 3],
+	'a row in the remaining parameters of a helper': ['function first(...items: View[]) { return items[0]!; } show(first(row)); function pass(id: string, ...items: View[]) { log(id); showAll(items); return items.slice(1)[0]!; } show(pass(\'\', view, row)); const [last] = [1].map(() => first(view, row)); show(last!);', 3],
 };
 const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
@@ -149,7 +151,36 @@ const uncounted: Record<string, string> = {
 	'copied columns that a named callback returns': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); const copy = ({ id, username }: View) => ({ id, username }); showAll(rowList.map(toView)); showAll(rowList.map(copy)); showAll(rowList.map(toView).map(copy)); showLater(rows().then(found => found.map(copy)));',
 	'the keys of a Map that are views': 'const views: Map<View, View> = new Map(rowList.map(user => [{ id: user.id, username: user.username }, user])); for (const [key] of views.entries()) { show(key); } for (const [key] of views) { show(key); }',
 	'the reason of a rejected promise of rows': 'void rows().then(found => log(found.length), (reason: View) => show(reason));',
+	'a member written after the spread that brought a row': 'const note = { author: row }; showNote({ ...note, author: view }); const copy = { ...note, author: view }; showNote({ ...copy }); const both = { author: row, other: row }; log({ ...both, author: view, other: view }); showNote({ ...{ ...note, id: \'\' }, author: view });',
+	'a view in the remaining parameters of a helper': 'function first(...items: View[]) { return items[0]!; } show(first(view)); show(first(view, row)); first(row);',
 };
+
+/** The same function written in place, declared, and kept in a constant, each used by `use`. */
+const writtenAs = (parameters: string, returned: string, body: string, use: (callback: string) => string) => ({
+	'written in place': use(`(${parameters})${returned} => ${body}`),
+	'declared': `function callback(${parameters})${returned} { return ${body}; } ${use('callback')}`,
+	'kept in a constant': `const callback = (${parameters})${returned} => ${body}; ${use('callback')}`,
+});
+const callbacks: Record<string, [parameters: string, body: string, use: (callback: string) => string]> = {
+	map: ['user: TYPE', 'user', callback => `showAll(rowList.map(${callback}));`],
+	then: ['users: TYPE[]', 'users[0]!', callback => `show(await rows().then(${callback}));`],
+	reduce: ['found: View, user: TYPE', 'user', callback => `show(rowList.reduce(${callback}, view));`],
+	forEach: ['user: TYPE', 'show(user)', callback => `rowList.forEach(${callback});`],
+};
+for (const [method, [parameters, body, use]] of Object.entries(callbacks)) {
+	for (const type of ['MiUser', 'View']) {
+		for (const returned of method === 'forEach' ? [''] : ['', ': View']) {
+			const name = `a callback of ${method} that takes ${type}${returned && ' and returns View'}`;
+			for (const [place, code] of Object.entries(writtenAs(parameters.replaceAll('TYPE', type), returned, body, use))) {
+				counted[`${name}, ${place}`] = [code, 1];
+			}
+			const copied = body.replace(/users\[0\]!|user/, value => `{ id: ${value}.id, username: ${value}.username }`);
+			for (const [place, code] of Object.entries(writtenAs(parameters.replaceAll('TYPE', type), returned, copied.startsWith('{') ? `(${copied})` : copied, use))) {
+				uncounted[`${name} with copied columns, ${place}`] = code;
+			}
+		}
+	}
+}
 
 const modules = `
 export interface View { id: string; username: string }

@@ -30,6 +30,8 @@ interface Value {
 	expression: ts.Expression;
 	/** Names of members, positions of an array as written, `anyElement`, and `restWithout` at the end. */
 	path: string[];
+	/** The position, if the value is one of those that a parameter like `...items` collects. */
+	collectedAt?: string;
 	/** The call that gives the value to a parameter. */
 	givenBy?: ts.Node;
 	/** The calls whose results led into the functions around the expression, the innermost last. */
@@ -64,7 +66,11 @@ const restWithout = (names: string[]) => restMark + names.join(',');
 const omittedBy = (step: string | undefined) => step?.startsWith(restMark) ? step.slice(restMark.length).split(',') : undefined;
 
 /** Goes further down from a value. The rest of an object does not lead to a member taken out of it. */
-function follow(value: Value, steps: string[]): Value[] {
+function follow({ collectedAt, ...value }: Value, steps: string[]): Value[] {
+	if (collectedAt !== undefined && steps.length > 0) {
+		const [position, ...inside] = steps;
+		return [position, collectedAt].includes(anyElement) || position === collectedAt ? follow(value, inside) : [];
+	}
 	const omitted = omittedBy(value.path.at(-1));
 	if (omitted === undefined || steps.length === 0) {
 		return [{ ...value, path: [...value.path, ...steps] }];
@@ -192,7 +198,9 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 						const parameter = parameters[Math.min(index, parameters.length - 1)]?.valueDeclaration;
 						if (parameter !== undefined) {
 							const isElement = ts.isParameter(parameter) && parameter.dotDotDotToken === undefined;
-							bind(parameter, ts.isSpreadElement(argument) ? { expression: argument.expression, path: isElement ? [anyElement] : [], givenBy: node } : { ...wholeOf(argument), givenBy: node });
+							const position = args.slice(0, index).some(ts.isSpreadElement) ? anyElement : String(index - parameters.length + 1);
+							bind(parameter, ts.isSpreadElement(argument) ? { expression: argument.expression, path: isElement ? [anyElement] : [], givenBy: node }
+								: { ...wholeOf(argument), collectedAt: isElement ? undefined : position, givenBy: node });
 						}
 					});
 				}
@@ -365,8 +373,10 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		if (callback === undefined) {
 			return [];
 		}
-		return isFunctionNode(callback) ? returnExpressions(callback).map(expression => ({ ...value, expression }))
-			: returnedBy(checker.getTypeAtLocation(callback).getCallSignatures()[0]?.declaration, call, value);
+		if (isFunctionNode(callback)) {
+			return expectedReturn(callback) !== undefined ? [] : returnExpressions(callback).map(expression => ({ ...value, expression }));
+		}
+		return returnedBy(checker.getTypeAtLocation(callback).getCallSignatures()[0]?.declaration, call, value);
 	}
 
 	const isInside = (node: ts.Node, outer: ts.Node): boolean => ts.findAncestor(node, parent => parent === outer) !== undefined;
@@ -418,7 +428,9 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			// A member replaces what is written before it.
 			return expression.properties.slice(Math.max(named, 0)).flatMap((property, index) => {
 				if (ts.isSpreadAssignment(property)) {
-					return [{ expression: property.expression, path: steps }];
+					const replaced = expression.properties.slice(Math.max(named, 0) + index + 1).flatMap(({ name }) => name === undefined ? [] : [nameOf(name)]);
+					const isWhole = step === undefined || omitted !== undefined;
+					return [{ expression: property.expression, path: isWhole && replaced.length > 0 ? [restWithout([...omitted ?? [], ...replaced])] : steps }];
 				}
 				if (omitted?.includes(nameOf(property.name)) || (!isAny && (named === -1 || index > 0))) {
 					return [];

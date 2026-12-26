@@ -55,6 +55,8 @@ const reported: Record<string, [string, number]> = {
 	'a row in a chain of callbacks on the result': ['export const a = update.execute().then(result => result.raw[0]).then(row => row as Row); export const b = update.execute().then(result => result.raw[0]).then(row => ({ ...row }));', 2],
 	'a cast of a checked row and of one returned after a failure': ['const { raw } = await update.execute(); const failed = await Promise.resolve(null).then(null, () => raw[0]); export const views = [(raw[0] satisfies unknown) as Row, failed as Row];', 2],
 	'an annotated array with a default': ['const { raw } = await update.execute(); const [first = null]: (Row | null)[] = raw; export const copy = { ...first };', 1],
+	'a cast of the whole result': ['const result = await update.execute() as { raw: Row[] }; export const view = result.raw[0]; export const other = (<{ raw: Row[] }> await update.execute()).raw; export const unsafe = (await update.execute()) as unknown as { raw: Row[] };', 3],
+	'a row given to an annotated function that is also called': ['const { raw } = await update.execute(); const copy = (row: Row) => ({ ...row }); raw.map(copy); export const view = copy(raw[0]);', 2],
 };
 const passed: Record<string, string> = {
 	'rows passed to a shared function that takes unknown rows': 'const { raw } = await update.execute(); export const rows = hydrate(MiChatRoom, raw); export const row = hydrateOne(raw[0]); export const all = raw.map((item: Record<string, unknown>) => hydrateOne(item)); export const f = () => hydrateGeneric(raw).map(toView);',
@@ -84,7 +86,32 @@ const passed: Record<string, string> = {
 	'other values that a helper returns': 'const { raw } = await update.execute(); function first(items: any[]) { return items[0]; } const hydrated = hydrate(MiChatRoom, raw); first(raw); export const views = [{ ...first(hydrated) }, first(hydrated) as Row];',
 	'columns that a callback of map returns': 'const { raw } = await update.execute(); const keep = (row: any) => row; const copy = (row: any) => ({ id: row.id, name: row.name }); export const views = [raw.map(copy)[0] as Row, { ...raw.map((row: any) => ({ id: row.id }))[0] }, { ...[{ id: \'\' }].map(keep)[0] }]; export const byId = new Map<string, Row>(raw.map((row: any) => [row.id, copy(row)]));',
 	'columns in a chain of callbacks on the result': 'export const f = () => update.execute().then(result => result.raw[0]).then(row => ({ id: row.id, name: \'\' })).then(row => ({ ...row }) as Row);',
+	'a cast of the whole result without the columns of its rows': 'export const a = (await update.execute() as { raw: unknown[] }).raw; export const b = (await update.execute()) as UpdateResult; export const c = (await update.execute() as { affected?: number }).affected;',
+	'an annotated function that is only used for copied rows': 'const { raw } = await update.execute(); function copy(row: Row) { return { ...row }; } const other = (row: Row) => ({ ...row }); hydrate(MiChatRoom, raw); export const views = [hydrateGeneric(raw).map(copy), hydrateGeneric(raw).map(other)];',
 };
+/** The same function written in place, declared, and kept in a constant. */
+const writtenAs = (parameters: string, body: string, use: (callback: string) => string) => ({
+	'written in place': use(`(${parameters}) => ${body}`),
+	'declared': `function callback(${parameters}) { return ${body}; } ${use('callback')}`,
+	'kept in a constant': `const callback = (${parameters}) => ${body}; ${use('callback')}`,
+});
+const callbacks: Record<string, [parameters: string, body: string, use: (callback: string) => string]> = {
+	'casts a row': ['row: any', 'row as Row', callback => `rows.map(${callback});`],
+	'spreads a row': ['row: any', '({ ...row })', callback => `rows.map(${callback});`],
+	'annotates a row': ['row: Row', '({ ...row })', callback => `rows.map(${callback});`],
+	'returns a row that is cast': ['row: any', 'row', callback => `export const view = rows.map(${callback})[0] as Row;`],
+	'annotates the compared rows': ['a: Row, b: any', 'a.id === b.id ? 0 : 1', callback => `rows.sort(${callback});`],
+	'annotates a row of a promise': ['row: Row', '({ ...row })', callback => `void Promise.resolve(null).then(() => rows[0]).then(${callback});`],
+};
+for (const [name, [parameters, body, use]] of Object.entries(callbacks)) {
+	for (const [place, code] of Object.entries(writtenAs(parameters, body, use))) {
+		reported[`a callback that ${name}, ${place}`] = [`const { raw: rows } = await update.execute(); ${code}`, 1];
+		passed[`a callback that ${name} on copied rows, ${place}`] = `const rows: any[] = hydrate(MiChatRoom, (await update.execute()).raw); ${code}`;
+	}
+}
+for (const [place, code] of Object.entries(writtenAs('{ raw }: { raw: Row[] }', 'raw[0]', callback => `export const view = update.execute().then(${callback});`))) {
+	reported[`a callback that annotates the result, ${place}`] = [code, 1];
+}
 const header = `
 import { MiChatRoom } from 'backend-upstream/entities';
 import type { DeleteQueryBuilder, InsertQueryBuilder, ObjectLiteral, SelectQueryBuilder, UpdateQueryBuilder, UpdateResult } from 'typeorm';
