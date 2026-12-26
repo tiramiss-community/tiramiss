@@ -655,7 +655,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 		/** 識別子が指す、同じファイルの関数。 */
 		const functionNamed = (node) => {
-			const definition = node.type === 'Identifier' ? definitionOf(node, context.sourceCode)?.node : undefined;
+			const definition = node?.type === 'Identifier' ? definitionOf(node, context.sourceCode)?.node : undefined;
 			return [definition, definition?.init].find((value) => isFunction(value));
 		};
 		const returnedBy = (node) => {
@@ -675,6 +675,9 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				return false;
 			}
 			const name = staticName(callee, context.sourceCode);
+			if (name === 'then') {
+				return index === 0 && isRow(callee.object);
+			}
 			// 初期値の無い `reduce` は、最初の行から始まる。
 			const startsWithRow = ['reduce', 'reduceRight'].includes(name) && index === 0 && call.arguments.length === 1;
 			return (startsWithRow || rowParameters[name]?.includes(index) === true) && isRow(callee.object);
@@ -688,13 +691,13 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					return parent.parent.parent.type === 'ForOfStatement' ? isRow(parent.parent.parent.right) : isRow(parent.init);
 				case 'AssignmentExpression':
 				case 'ForOfStatement':
-					return parent.left === node && isRow(parent.right);
+					return isRow(parent.right);
 				case 'ArrayPattern': {
 					const loop = parent.parent.parent?.parent;
 					const callee = loop?.type === 'ForOfStatement' && loop.right.type === 'CallExpression' ? unwrap(loop.right.callee) : undefined;
 					// `for (const [index, row] of raw.entries())` の `row`。
 					return bindsRow(parent) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries'
-						&& parent.parent.type === 'VariableDeclarator' && parent.elements[1] === node && isRow(callee.object));
+						&& parent.elements[1] === node && isRow(callee.object));
 				}
 				case 'AssignmentPattern':
 					return bindsRow(parent);
@@ -709,8 +712,8 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					const entered = calls.findIndex(({ called }) => called === parent);
 					if (entered !== -1) {
 						// ほかの呼び出しの引数は、この戻り値にならない。
-						const { call } = calls[entered];
-						return within(calls.slice(0, entered), () => isRow(call.arguments[index]));
+						const { call, callback } = calls[entered];
+						return within(calls.slice(0, entered), () => callback === undefined ? isRow(call.arguments[index]) : givesRow(callback, index));
 					}
 					return usesOf(parent).some((use) => givesRow(use, index) || (use.parent.type === 'CallExpression' && use.parent.callee === use && isRow(use.parent.arguments[index])));
 				}
@@ -719,11 +722,25 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			}
 		};
 
+		/** 同じファイルの関数が、その呼び出しに行を返すか。 */
+		const returnsRow = (entered, isResult = isRow) => {
+			const { called } = entered;
+			if (called === undefined || showsColumns(called.returnType) || calls.length >= deepestCalls || calls.some((outer) => outer.called === called)) {
+				return false;
+			}
+			return within([...calls, entered], () => returnedBy(called).some((node) => isResult(node)));
+		};
+
 		/** メソッドの結果が行か。コールバックの戻り値が結果になるメソッドは、その戻り値を見る。 */
 		const keepsRow = (call, name, receiver) => {
-			const returns = (callback) => isFunction(callback) && !showsColumns(callback.returnType) && returnedBy(callback).some(isRow);
+			const returns = (callback, isResult = isRow) => isFunction(callback)
+				? !showsColumns(callback.returnType) && returnedBy(callback).some((node) => isResult(node))
+				: returnsRow({ call, called: functionNamed(callback), callback }, isResult);
 			const [first, second] = call.arguments;
 			switch (name) {
+				case 'map':
+					// 配列を返すコールバックの結果は、`new Map(raw.map((row) => [row.id, row]))` のような組の並びで、行の並びではない。
+					return returns(first, (node) => node?.type !== 'ArrayExpression' && isRow(node));
 				case 'flatMap':
 				case 'then':
 					return returns(first) || returns(second);
@@ -762,11 +779,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					if (callee.type === 'MemberExpression') {
 						return keepsRow(node, staticName(callee, context.sourceCode), callee.object);
 					}
-					const called = functionNamed(callee);
-					if (called === undefined || showsColumns(called.returnType) || calls.length >= deepestCalls || calls.some((entered) => entered.called === called)) {
-						return false;
-					}
-					return within([...calls, { call: node, called }], () => returnedBy(called).some(isRow));
+					return returnsRow({ call: node, called: functionNamed(callee) });
 				}
 				case 'Identifier': {
 					const variable = variableOf(node, context.sourceCode);
@@ -777,7 +790,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					const assigned = variable.references.filter((reference) => reference.isWrite()).map((reference) => reference.identifier);
 					// 関数の外の変数の値は、今の呼び出しで決まらない。
 					const around = calls.slice(0, calls.findLastIndex(({ called }) => contains(called, definition.name)) + 1);
-					return within(around, () => visitOnce(variable, () => [...new Set([definition.name, ...assigned])].some(bindsRow)));
+					return within(around, () => visitOnce(variable, () => [definition.name, ...assigned].some(bindsRow)));
 				}
 				default:
 					return false;

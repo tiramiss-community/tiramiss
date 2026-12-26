@@ -91,6 +91,15 @@ const counted: Record<string, [string, number]> = {
 	'a row that a helper returns in an object or a promise': ['const wrap = (author: View) => ({ author }); showNote(wrap(row)); show(wrap(row).author); const later = async (item: View) => item; show(await later(row)); const plain = (user: MiUser): { id: string; username: string } => user; show(plain(row));', 4],
 	'a row that a helper with a return type of the module passes on': ['function first(items: View[]): View { return items[0]!; } show(first(rowList)); show(first(rowList));', 1],
 	'a row that helpers calling themselves and each other return': ['function pick(item: View, depth: number) { if (depth > 0) { return other(item, depth); } return item; } function other(item: View, depth: number): { id: string; username: string } { return pick(item, depth - 1); } show(pick(row, 1)); show(other(row, 1)); const same = (item: View) => item; show(same(same(row)));', 3],
+	'a row that a named callback returns': ['const keep = (user: View) => user; showAll(rowList.map(keep)); showAll(rowList.flatMap(keep)); showAll(Array.from(rowList, keep)); showLater(rows().then(found => found.map(keep)));', 4],
+	'a row that a named callback returns to one of its callers': ['const keep = (user: View) => user; showAll([view].map(keep)); show(keep(view)); showAll(rowList.map(keep)); const all = (users: View[]) => users.map(keep); showAll(all(rowList)); showAll(all([view]));', 2],
+	'a row that a named callback with a return type of the module returns': ['const keep = (user: View): View => user; showAll(rowList.map(keep));', 1],
+	'a row assigned through a pattern': ['const views: View[] = rowList; const note: { author: View; others: View[] } = { author: row, others: rowList }; let author: View; let others: View[]; let first: View; let rest: View[]; ({ author, others } = note); show(author); showAll(others); ({ author: first } = note); show(first); [first = view, ...rest] = views; showAll(rest); let kept: View; [kept = view] = views; show(kept);', 5],
+	'rows spread into the parameters of a helper': ['const views: View[] = rowList; function all(...items: View[]) { show(items[0]!); } all(...views); function one(item: View) { show(item); } one(...(views as [View]));', 2],
+	'a row written after a spread': ['const all: View[] = [...[view, view], row]; show(all[2]!);', 1],
+	'a port read by the name of its member': ['const store = { find: () => row0() }; createUseCase({ find: store[\'find\'] }); createUseCase({ find: store[\'find\'] });', 1],
+	'a port behind an assertion that changes its parameter': ['createUseCase({ find: (id: number) => id > 0 ? row0() : null } as unknown as Ports);', 1],
+	'a function of the module bound to its first argument': ['rowList.forEach(log.bind(null, \'user\'));', 1],
 };
 const uncounted: Record<string, string> = {
 	'columns written one by one': 'show({ id: row.id, username: row.username }); const { id, username } = row; show({ id, username });',
@@ -137,6 +146,9 @@ const uncounted: Record<string, string> = {
 	'a view destructured into a member of a view': 'const target: { view: View } = { view }; [target.view] = rowList.map(({ id, username }) => ({ id, username }));',
 	'the remaining members without the row': 'const note = { author: row, id: \'1\', username: \'alice\' }; const { author, ...summary } = note; show(summary); log(author.id); const { id, ...others } = note; const { author: removed, ...rest } = others; log(rest, id, removed.id); log(others.username);',
 	'a view that a helper returns': 'function first(items: View[]) { return items[0]!; } const toView = ({ id, username }: MiUser): View => ({ id, username }); show(first([view])); first(rowList); show(first(rowList.map(toView))); const copy = (item: View) => ({ id: item.id, username: item.username }); show(copy(row)); const pick = (item: View, other: View) => { log(item.id); return other; }; show(pick(row, view));',
+	'copied columns that a named callback returns': 'const toView = ({ id, username }: MiUser): View => ({ id, username }); const copy = ({ id, username }: View) => ({ id, username }); showAll(rowList.map(toView)); showAll(rowList.map(copy)); showAll(rowList.map(toView).map(copy)); showLater(rows().then(found => found.map(copy)));',
+	'the keys of a Map that are views': 'const views: Map<View, View> = new Map(rowList.map(user => [{ id: user.id, username: user.username }, user])); for (const [key] of views.entries()) { show(key); } for (const [key] of views) { show(key); }',
+	'the reason of a rejected promise of rows': 'void rows().then(found => log(found.length), (reason: View) => show(reason));',
 };
 
 const modules = `

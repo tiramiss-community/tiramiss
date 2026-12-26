@@ -33,14 +33,20 @@ interface Value {
 	/** The call that gives the value to a parameter. */
 	givenBy?: ts.Node;
 	/** The calls whose results led into the functions around the expression, the innermost last. */
-	calls?: ts.CallExpression[];
+	calls?: Entered[];
+}
+
+/** A function whose result was followed, and the call that runs it, also as a callback. */
+interface Entered {
+	call: ts.CallExpression;
+	called: FunctionNode;
 }
 
 /** A variable or parameter that was already followed, so that a cycle ends. */
 interface Reached {
 	declaration: ts.Declaration;
 	path: string[];
-	calls: ts.CallExpression[];
+	calls: Entered[];
 }
 
 const anyElement = '*';
@@ -150,7 +156,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 						bindTo(property.name, property.name.text);
 					}
 				});
-			} else if (ts.isBindingElement(target) || ts.isParameter(target) || ts.isVariableDeclaration(target)) {
+			} else if (ts.isBindingElement(target) || ts.isParameter(target)) {
 				bind(target.name, value);
 			} else if (ts.isSpreadElement(target)) {
 				bind(target.expression, value);
@@ -323,47 +329,55 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 				return [value];
 			}
 			// A variable outside a called function has its value from anywhere, and not from this call.
-			const around = calls.slice(0, calls.map(call => isInside(declaration, calledBy(call)!)).lastIndexOf(true) + 1);
-			if (visited.some(other => other.declaration === declaration && isSameList(other.path, steps) && isSameList(other.calls, around))) {
+			const around = calls.slice(0, calls.map(({ called }) => isInside(declaration, called)).lastIndexOf(true) + 1);
+			if (visited.some(other => other.declaration === declaration && isSameList(other.path, steps) && isSameList(callsOf(other), callsOf({ calls: around })))) {
 				return [value];
 			}
 			visited.push({ declaration, path: steps, calls: around });
 			// A parameter of a function that was entered by its result only has the arguments of that call.
-			const entered = around.findIndex(call => calledBy(call) === functionAround(declaration));
+			const entered = around.findIndex(({ called }) => called === functionAround(declaration));
 			const isShown = showsAlong(checker.getTypeAtLocation(declaration), steps);
 			return next((bound.get(declaration) ?? [])
-				.filter(({ givenBy }) => givenBy === undefined || entered === -1 || givenBy === around[entered])
+				.filter(({ givenBy }) => givenBy === undefined || entered === -1 || givenBy === around[entered]!.call)
 				.flatMap(source => follow({ ...source, calls: source.givenBy === undefined || entered === -1 ? around : around.slice(0, entered) }, steps))
 				.filter(source => !isShown || !showsEntity(source)));
 		}
 		if (isStandardMethod(expression)) {
-			const { receiver, results } = resultsOf(expression, steps);
+			const { receiver, results } = resultsOf(expression, value);
 			return next(receiver === undefined || showsEntity(receiver) ? results : [receiver, ...results]);
 		}
 		if (ts.isCallExpression(expression)) {
-			const called = calledBy(expression);
-			const isLeft = called === undefined || calls.length >= deepestCalls || calls.some(call => calledBy(call) === called);
-			// A function that says it returns a type of the module is counted itself.
-			return isLeft || showsEntity(value) || expectedReturn(called) !== undefined ? [value]
-				: next(returnExpressions(called).map(returned => ({ expression: returned, path: steps, calls: [...calls, expression] })));
+			return next(returnedBy(checker.getResolvedSignature(expression)?.declaration, expression, value));
 		}
 		return steps.length > 0 ? next(contentsOf(value)) : [value];
 	}
 
-	/** The function outside `modules` that a call runs, if its code can be read. */
-	function calledBy(call: ts.CallExpression): FunctionNode | undefined {
-		const declaration = checker.getResolvedSignature(call)?.declaration;
-		return declaration !== undefined && isFunctionNode(declaration) && isOutsideModules(declaration) ? declaration : undefined;
+	/** The values that the call gets from a function outside `modules`, unless the function is counted itself for returning a type of the module. */
+	function returnedBy(called: ts.Node | undefined, call: ts.CallExpression, { path: steps, calls = [] }: Omit<Value, 'expression'>): Value[] {
+		if (!isFunctionNode(called) || !isOutsideModules(called) || calls.length >= deepestCalls || calls.some(entered => entered.called === called) || expectedReturn(called) !== undefined) {
+			return [];
+		}
+		return returnExpressions(called).map(expression => ({ expression, path: steps, calls: [...calls, { call, called }] }));
+	}
+
+	/** The values that the call gets from its callback, which is written in place or named. */
+	function returnedByCallback(callback: ts.Expression | undefined, call: ts.CallExpression, value: Omit<Value, 'expression'>): Value[] {
+		if (callback === undefined) {
+			return [];
+		}
+		return isFunctionNode(callback) ? returnExpressions(callback).map(expression => ({ ...value, expression }))
+			: returnedBy(checker.getTypeAtLocation(callback).getCallSignatures()[0]?.declaration, call, value);
 	}
 
 	const isInside = (node: ts.Node, outer: ts.Node): boolean => ts.findAncestor(node, parent => parent === outer) !== undefined;
 	const functionAround = (node: ts.Node) => ts.findAncestor(node, ts.isFunctionLike);
+	const callsOf = ({ calls }: Pick<Reached, 'calls'>) => calls.map(({ call }) => call);
 	const isSameList = <T>(one: T[], other: T[]) => one.length === other.length && one.every((item, index) => item === other[index]);
 
 	/** Where the result of a method of the standard library comes from: what it is called on, and the values of its callback. */
-	function resultsOf(call: MethodCall, steps: string[]): { receiver?: Value; results: Value[] } {
+	function resultsOf(call: MethodCall, { path: steps, calls }: Omit<Value, 'expression'>): { receiver?: Value; results: Value[] } {
 		const { expression, name: { text: name } } = call.expression;
-		const returned = call.arguments.slice(0, 2).flatMap(argument => isFunctionNode(argument) ? returnExpressions(argument) : []).map(value => ({ expression: value, path: steps }));
+		const returned = call.arguments.slice(0, 2).flatMap(argument => returnedByCallback(argument, call, { path: steps, calls }));
 		const element: Value = { expression, path: [anyElement, ...steps] };
 		switch (name) {
 			case 'at':
@@ -390,11 +404,11 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			// The elements stay, but not their positions.
 			return { receiver: { expression, path: steps.length === 0 ? [] : [anyElement, ...steps.slice(1)] }, results: [] };
 		}
-		return { results: steps.length === 0 ? [] : contentsOf({ expression: call, path: steps }) };
+		return { results: steps.length === 0 ? [] : contentsOf({ expression: call, path: steps, calls }) };
 	}
 
 	/** The values that an expression puts together, or those the path leads to. */
-	function contentsOf({ expression, path: steps }: Value): Value[] {
+	function contentsOf({ expression, path: steps, calls }: Value): Value[] {
 		const [step, ...rest] = steps;
 		const omitted = omittedBy(step);
 		const isAny = step === undefined || step === anyElement || omitted !== undefined;
@@ -420,7 +434,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 		if (isStandardMethod(expression)) {
 			const { text: name } = expression.expression.name;
 			const callback = name === 'from' ? expression.arguments[1] : ['map', 'flatMap'].includes(name) ? expression.arguments[0] : undefined;
-			return isFunctionNode(callback) ? returnExpressions(callback).map(value => name === 'flatMap' ? { expression: value, path: steps } : inside(value)) : [];
+			return returnedByCallback(callback, expression, { path: name === 'flatMap' ? steps : rest, calls });
 		}
 		return [];
 	}
@@ -445,7 +459,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			return position === 0 ? [wholeOf(receiver)] : [];
 		}
 		if (['reduce', 'reduceRight'].includes(name) && position === 0) {
-			return resultsOf(call, []).results;
+			return resultsOf(call, { path: [] }).results;
 		}
 		return Object.hasOwn(rowParameters, name) && rowParameters[name]!.includes(position) ? [elementOf(receiver)] : [];
 	}
@@ -619,7 +633,7 @@ export function findEntityFlows(program: ts.Program): EntityFlow[] {
 			.some(({ declaration, parameters }) => isInModules(declaration)
 				&& received.slice(0, parameters.length).map(value => checker.getTypeOfSymbol(value))
 					.some((value, position) => holdsEntity(value) || (isStandardCall && receivedValues(call, index, position)
-						.some(source => !showsEntity(source) && hidesEntity(value, source))))));
+						.some(source => hidesEntity(value, source))))));
 		if (isCallback || (isStandardCall && hidesEntity(parameter, wholeOf(argument)))) {
 			flows.add(argument);
 		}
