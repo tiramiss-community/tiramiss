@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { describe, expect, test } from 'vitest';
-import { AccessDenied, authorizeAccess, compileInput, createAccessRequest, InputInvalid, requireCredential } from '../../../src/modules/access/public.js';
+import { authorizeAccess } from '../../../src/modules/access/authorize.js';
+import { AccessDenied, compileInput, createAccessRequest, InputInvalid, requireCredential } from '../../../src/modules/access/public.js';
 import type { AccessCredential, AccessFacts, AccessRequirement } from '../../../src/modules/access/public.js';
 
 const native: AccessCredential = { userId: 'u', native: true };
