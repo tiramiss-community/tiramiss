@@ -105,5 +105,13 @@
 		"calls": ["Date.now", "Math.random"],
 		"constructorsWithoutArguments": ["Date"],
 		"rules": ["5.12"]
+	},
+	"entityFlow": {
+		"rules": ["5.4", "6.2"]
+	},
+	"returningRows": {
+		"directory": "platform/database",
+		"results": ["InsertResult", "UpdateResult", "DeleteResult", "QueryResult"],
+		"rules": ["6.2", "6.18"]
 	}
 }

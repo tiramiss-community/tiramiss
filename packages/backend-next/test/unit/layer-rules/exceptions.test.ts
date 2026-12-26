@@ -19,14 +19,15 @@ test('every registered exception still has its violation', () => {
 	}
 
 	// Type checking is slow, and a file without a registration cannot make one stale.
-	const typed = Object.keys(exceptions.connectionMembers).filter(file => existsSync(path.join(sourceRoot, file)));
+	const typedChecks = ['connectionMembers', 'returningRows'] as const;
+	const typed = typedChecks.flatMap(check => Object.keys(exceptions[check])).filter(file => existsSync(path.join(sourceRoot, file)));
 	const program = createProgram(typed);
 	for (const file of typed) {
-		violations.push(...lint('connectionMembers', file, read(file), { program }).violations);
+		violations.push(...lint([...typedChecks], file, read(file), { program }).violations);
 	}
 
-	// cycles.test.ts reads the whole of src for the cycles, and looks for their stale exceptions there.
-	const { cycles: _, ...linted } = exceptions;
+	// cycles.test.ts and entity-flow.test.ts look for their own stale exceptions, because they read the whole of src for their checks.
+	const { cycles: _cycles, entityFlow: _entityFlow, ...linted } = exceptions;
 	expect(findStaleExceptions(linted, violations)).toEqual([]);
 }, 60000);
 

@@ -221,8 +221,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F05（#880） | ID の方式と、CIDR の解析と、検索の範囲の型（`SearchScope`）を `application` へ移す（`config` から上の層への import を消す。7.2） | `config/load-config.ts`、`config/types.ts`、`platform/id-codec.ts`、`platform/outbound-http/private-address.ts`、`modules/search/public.ts`（`SearchScope`。使うのは、これと `config` の2ファイルだけ）、これらを直接 import するテスト | F03 | なし |
 | F06（#882） | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
 | F07（#885） | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
-| F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
-| F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の行のキャストと展開の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
+| F08（#886） | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
+| F09（#887） | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の行のキャストと展開の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 
 - F04〜F06 は、最初の検査で例外に載せないと決めた違反（[検査に足す決まりと、消す例外](checks.md)）を、検査の前に消す。
 - 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `packages/backend-next/test/unit/layer-rules/` に置く。どれも F07 が作る。後から ESLint の検査を足す PR（F08・F09・F24・F26・F30 など）は、触るファイルに書いていなくても、`eslint-plugin.js` に自分の検査の規則を足してよい。F07 は、後の PR の検査の規則を、先に作らない。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。

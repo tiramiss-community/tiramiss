@@ -28,19 +28,28 @@ export const explain = (numbers) => {
 	return `（規約 ${numbers.join('、')}。${quote(files)}）`;
 };
 
+const isFunction = (node) => ['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression'].includes(node?.type);
+
+const contains = (outer, node) => outer.range[0] <= node.range[0] && node.range[1] <= outer.range[1];
+/** 関数の呼び出しを、戻り値から中へたどる深さ。呼び出しが枝分かれすると、道筋が増え続ける。 */
+const deepestCalls = 5;
+
 const typeAssertions = ['TSAsExpression', 'TSSatisfiesExpression', 'TSNonNullExpression', 'TSTypeAssertion'];
 
 /** 値を変えない、型アサーションと `?.` の包みを取り除く。 */
 const unwrap = (node) => node?.type === 'ChainExpression' || typeAssertions.includes(node?.type) ? unwrap(node.expression) : node;
 
-/** 値の識別子を宣言した箇所を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
-function definitionOf(node, sourceCode) {
+/** 値の識別子が指す変数を返す。ファイルの中に宣言が無ければ、グローバルの名前なので undefined を返す。型だけの宣言は、同じ名前のグローバルの値を隠さない。 */
+function variableOf(node, sourceCode) {
 	let scope = sourceCode.getScope(node);
 	while (scope !== null && !scope.set.get(node.name)?.isValueVariable) {
 		scope = scope.upper;
 	}
-	return scope?.set.get(node.name).defs.find((definition) => definition.isVariableDefinition);
+	return scope?.set.get(node.name);
 }
+
+/** 値の識別子を宣言した箇所を返す。 */
+const definitionOf = (node, sourceCode) => variableOf(node, sourceCode)?.defs.find((definition) => definition.isVariableDefinition);
 
 /** 同じファイルの中だけで決まる文字列を求める。`const` は初期値までをたどり、関数の戻り値や連結は追わない。 */
 function staticString(expression, sourceCode, visited = new Set()) {
@@ -209,6 +218,51 @@ function readConnectionTypes(program, packages) {
 	return result;
 }
 
+const returningProperties = new WeakMap();
+
+/** TypeORM の結果のクラスが宣言した `raw` を集める。1つでも見つからないと、違反が0件に見えるので、失敗させる。 */
+function readReturningProperties(program, results) {
+	const cached = returningProperties.get(program);
+	if (cached !== undefined) {
+		return cached;
+	}
+
+	const properties = new Set();
+	const missing = new Set(results);
+	for (const file of program.getSourceFiles()) {
+		if (packageOfDeclaration({ getSourceFile: () => file }) !== 'typeorm') {
+			continue;
+		}
+		for (const statement of file.statements) {
+			const raw = results.includes(statement.name?.text) ? statement.members?.find((member) => member.name?.text === 'raw') : undefined;
+			if (raw !== undefined) {
+				properties.add(raw);
+				missing.delete(statement.name.text);
+			}
+		}
+	}
+	if (missing.size > 0) {
+		throw new Error(`returningRows: \`typeorm\` の ${quote([...missing])} の \`raw\` の宣言を読み込めないため、検査できません。`);
+	}
+	returningProperties.set(program, properties);
+	return properties;
+}
+
+/** 値をたどるときに区別する、配列の位置の上限。`[, ...list] = list` では、たどるたびに位置が増える。 */
+export const lastPosition = 9;
+
+/** 配列から、同じ行を取り出すメソッド。 */
+export const rowMethods = ['at', 'filter', 'find', 'findLast', 'pop', 'reverse', 'shift', 'slice', 'sort', 'toReversed', 'toSorted'];
+
+/**
+ * コールバックが行を受け取るメソッドと、行の引数の位置。
+ * @type {Record<string, number[]>}
+ */
+export const rowParameters = {
+	every: [0], filter: [0], find: [0], findIndex: [0], findLast: [0], findLastIndex: [0], flatMap: [0], forEach: [0], map: [0],
+	reduce: [1], reduceRight: [1], some: [0], sort: [0, 1], toSorted: [0, 1],
+};
+
 /**
  * @param {object} [options]
  * @param {object} [options.exceptions] 例外の一覧。省くと `exceptions.json`
@@ -231,7 +285,19 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 					context.report({ node, message: `${message}${explain(numbers)}` });
 				}
 			};
-			return create({ context, file, layer: file.split('/')[0], report });
+			const reportCounted = (nodes, keys, message, numbers) => {
+				nodes.forEach(() => onViolation({ path: keys, counted: true }));
+
+				const allowed = lookup(keys) ?? 0;
+				if (nodes.length <= allowed) {
+					return;
+				}
+				const count = allowed === 0 ? '' : `。例外の一覧の登録は${allowed}件で、今は${nodes.length}件です`;
+				for (const node of nodes) {
+					context.report({ node, message: `${message}${count}${explain(numbers)}` });
+				}
+			};
+			return create({ context, file, layer: file.split('/')[0], report, reportCounted });
 		},
 	});
 
@@ -342,7 +408,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		});
 	});
 
-	const connectionMembers = defineRule(({ context, file, layer }) => {
+	const connectionMembers = defineRule(({ context, file, layer, reportCounted }) => {
 		if (layer !== rules.connectionMembers.layer) {
 			return {};
 		}
@@ -476,17 +542,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			'Program:exit'() {
 				for (const [key, nodes] of references) {
 					const [name, member] = JSON.parse(key);
-					const keys = ['connectionMembers', file, name, member];
-					nodes.forEach(() => onViolation({ path: keys, counted: true }));
-
-					const allowed = lookup(keys) ?? 0;
-					if (nodes.length <= allowed) {
-						continue;
-					}
-					const count = allowed === 0 ? '' : `。例外の一覧の登録は${allowed}件で、今は${nodes.length}件です`;
-					for (const node of nodes) {
-						context.report({ node, message: `\`${layer}\` は、接続を渡すだけにします。\`${name}\` が宣言した \`${member}\` を参照できません${count}${explain(packages[name].rules)}` });
-					}
+					reportCounted(nodes, ['connectionMembers', file, name, member], `\`${layer}\` は、接続を渡すだけにします。\`${name}\` が宣言した \`${member}\` を参照できません`, packages[name].rules);
 				}
 			},
 		};
@@ -526,6 +582,338 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		};
 	});
 
+	const returningRows = defineRule(({ context, file, reportCounted }) => {
+		const { directory, results, rules: numbers } = rules.returningRows;
+		if (!file.startsWith(`${directory}/`)) {
+			return {};
+		}
+		const { program, esTreeNodeToTSNodeMap } = context.sourceCode.parserServices ?? {};
+		if (!program || !esTreeNodeToTSNodeMap) {
+			throw new Error('returningRows: 型の情報を読めないため、検査できません。');
+		}
+		const properties = readReturningProperties(program, results);
+		const checker = program.getTypeChecker();
+		const violations = new Set();
+
+		const typeOf = (node) => checker.getTypeAtLocation(esTreeNodeToTSNodeMap.get(node));
+		const awaited = (type) => checker.getAwaitedType(type) ?? type;
+		const isRaw = (type, name) => name === 'raw' && checker.getPropertyOfType(checker.getNonNullableType(type), name)?.declarations?.some((declaration) => properties.has(declaration)) === true;
+
+		/** 標準ライブラリのメソッドの呼び出しか。`raw` は any で宣言が決まらないので、ほかの宣言に決まったときだけ外す。 */
+		const isStandardCall = (call) => {
+			const declaration = checker.getResolvedSignature(esTreeNodeToTSNodeMap.get(call))?.declaration;
+			return declaration === undefined || program.isSourceFileDefaultLibrary(declaration.getSourceFile());
+		};
+		const isResult = (node) => isRaw(awaited(typeOf(node)), 'raw');
+		const withoutCast = (node) => {
+			const inner = unwrap(node);
+			return inner?.type === 'AwaitExpression' ? withoutCast(inner.argument) : inner;
+		};
+		/** `{ raw: unknown[] }` のように `raw` の型を緩めた値が、更新の結果か。型を付け直した変数の初期値までを見る。 */
+		const holdsResult = (node) => {
+			const value = withoutCast(node);
+			const definition = value.type === 'Identifier' ? definitionOf(value, context.sourceCode) : undefined;
+			const initial = definition?.type === 'Variable' && definition.node.id.type === 'Identifier' ? withoutCast(definition.node.init) : undefined;
+			return isResult(value) || (initial != null && isResult(initial));
+		};
+
+		/** 行の列を書いていない型か。`any` や `unknown` の行を渡しても、業務の型には見えない。 */
+		const isLoose = (type, visited = new Set()) => {
+			// 自分自身を指す型。ほかの部分に列が無ければ、列を書いていない。
+			if (visited.has(type)) {
+				return true;
+			}
+			visited.add(type);
+			if (type.isUnion()) {
+				return type.types.every((part) => isLoose(part, visited));
+			}
+			if (['any', 'unknown', 'null', 'undefined', 'void', '{}', 'object'].includes(checker.typeToString(type))) {
+				return true;
+			}
+			const elements = checker.getIndexInfosOfType(type);
+			return elements.length > 0 && (checker.isArrayType(type) || checker.isTupleType(type) || checker.getPropertiesOfType(type).length === 0) && elements.every((element) => isLoose(element.type, visited));
+		};
+		const annotatedType = (annotation) => annotation && typeOf(annotation.typeAnnotation);
+		/** 変数・引数の型の注釈か、関数の戻り値の型が、行の列を書いているか。 */
+		const showsColumns = (annotation) => {
+			const type = annotatedType(annotation);
+			return type !== undefined && !isLoose(awaited(type));
+		};
+		const isNumber = (type) => checker.typeToString(checker.getBaseTypeOfLiteralType(type)) === 'number';
+
+		/** 戻り値から中へ入った、同じファイルの関数の呼び出し。内側の呼び出しが後ろに並ぶ。 */
+		let calls = [];
+		const within = (next, find) => {
+			const before = calls;
+			calls = next;
+			const found = find();
+			calls = before;
+			return found;
+		};
+		/** 今の問い合わせで、もう見た変数。どこか1つから行が来れば行なので、2度見る必要は無く、互いに代入し合う変数でも止まる。 */
+		const visited = new Set();
+		let isVisiting = false;
+		const visitOnce = (variable, position, find) => {
+			const [{ name }] = variable.defs;
+			const key = [name, ...calls.map(({ call }) => call)].map(({ range }) => range.join('-')).concat(position ?? []).join(' ');
+			if (visited.has(key)) {
+				return false;
+			}
+			visited.add(key);
+			if (isVisiting) {
+				return find();
+			}
+			isVisiting = true;
+			const found = find();
+			isVisiting = false;
+			visited.clear();
+			return found;
+		};
+
+		/** 関数を使う箇所。同じファイルの中で、名前で呼ぶ箇所も含む。 */
+		const usesOf = (node) => {
+			const name = node.id ?? (node.parent.type === 'VariableDeclarator' ? node.parent.id : undefined);
+			const variable = name && context.sourceCode.getDeclaredVariables(node.id ? node : node.parent).find((declared) => declared.name === name.name);
+			return [node, ...variable?.references.map((reference) => reference.identifier) ?? []];
+		};
+		/** 識別子が指す、同じファイルの関数。 */
+		const functionNamed = (node) => {
+			const definition = node?.type === 'Identifier' ? definitionOf(node, context.sourceCode)?.node : undefined;
+			return [definition, definition?.init].find((value) => isFunction(value));
+		};
+		const returnedBy = (node) => {
+			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
+				return [node.body];
+			}
+			const visit = (child) => child.type === 'ReturnStatement' ? [child.argument]
+				: isFunction(child) ? [] : context.sourceCode.visitorKeys[child.type].flatMap((key) => [child[key]].flat().filter(Boolean).flatMap(visit));
+			return visit(node.body);
+		};
+
+		/** 配列のメソッドが、`raw.map((row) => …)` の `row` のように、コールバックの引数へ行を渡すか。 */
+		const givesRow = (callback, index) => {
+			const call = callback.parent;
+			const callee = call.type === 'CallExpression' && call.arguments[0] === callback ? unwrap(call.callee) : undefined;
+			if (callee?.type !== 'MemberExpression' || !isStandardCall(call)) {
+				return false;
+			}
+			const name = staticName(callee, context.sourceCode);
+			if (name === 'then') {
+				return index === 0 && isRow(callee.object);
+			}
+			// 初期値の無い `reduce` は、最初の行から始まる。
+			const startsWithRow = ['reduce', 'reduceRight'].includes(name) && index === 0 && call.arguments.length === 1;
+			return (startsWithRow || (Object.hasOwn(rowParameters, name) && rowParameters[name].includes(index))) && isRow(callee.object);
+		};
+
+		/** 関数が、引数に行を受け取るか。戻り値から中へ入ったときは、その呼び出しだけを見る。 */
+		const receivesRow = (called, parameter, position) => {
+			const index = called.params.indexOf(parameter);
+			const read = parameter.type === 'RestElement' ? index + (position ?? 0) : index;
+			const isGiven = (call) => {
+				if (parameter.type !== 'RestElement') {
+					return isRow(call.arguments[index], position);
+				}
+				const collected = call.arguments.slice(index);
+				// 展開の後ろの引数は、位置が決まらない。
+				const isExact = position !== undefined && !collected.slice(0, position + 1).some(({ type }) => type === 'SpreadElement');
+				return (isExact ? collected.slice(position, position + 1) : collected).some((argument) => isRow(argument.type === 'SpreadElement' ? argument.argument : argument));
+			};
+			const entered = calls.findIndex((outer) => outer.called === called);
+			if (entered !== -1) {
+				// ほかの呼び出しの引数は、この戻り値にならない。
+				const { call, callback } = calls[entered];
+				return within(calls.slice(0, entered), () => callback === undefined ? isGiven(call) : givesRow(callback, read));
+			}
+			return usesOf(called).some((use) => givesRow(use, read) || (use.parent.type === 'CallExpression' && use.parent.callee === use && isGiven(use.parent)));
+		};
+
+		/** 変数か引数の名前が、行か、行の配列を指すか。`position` は、`...rows` で受けた引数のうち、読む位置。 */
+		const bindsRow = (node, position) => {
+			const { parent } = node;
+			switch (parent.type) {
+				case 'VariableDeclarator':
+					return parent.parent.parent.type === 'ForOfStatement' ? isRow(parent.parent.parent.right) : isRow(parent.init, position);
+				case 'AssignmentExpression':
+					return isRow(parent.right, position);
+				case 'ForOfStatement':
+					return isRow(parent.right);
+				case 'ArrayPattern': {
+					const loop = parent.parent.parent?.parent;
+					const callee = loop?.type === 'ForOfStatement' && loop.right.type === 'CallExpression' ? unwrap(loop.right.callee) : undefined;
+					// `for (const [index, row] of raw.entries())` の `row`。
+					return bindsRow(parent, parent.elements.indexOf(node)) || (callee?.type === 'MemberExpression' && staticName(callee, context.sourceCode) === 'entries' && isStandardCall(loop.right)
+						&& parent.elements[1] === node && isRow(callee.object));
+				}
+				case 'AssignmentPattern':
+					return bindsRow(parent, position);
+				case 'RestElement':
+					if (parent.parent.type === 'ArrayPattern') {
+						const moved = position === undefined ? undefined : position + parent.parent.elements.indexOf(parent);
+						return bindsRow(parent.parent, moved > lastPosition ? undefined : moved);
+					}
+					return isFunction(parent.parent) && receivesRow(parent.parent, parent, position);
+				case 'Property': {
+					const name = staticName(parent, context.sourceCode);
+					const { parent: outer } = parent.parent;
+					return isRaw(typeOf(parent.parent), name) || (name === 'raw' && outer.type === 'VariableDeclarator' && outer.init !== null && holdsResult(outer.init));
+				}
+				case 'ArrowFunctionExpression':
+				case 'FunctionDeclaration':
+				case 'FunctionExpression':
+					return receivesRow(parent, node, position);
+				default:
+					return false;
+			}
+		};
+
+		/** 同じファイルの関数が、その呼び出しに行を返すか。 */
+		const returnsRow = (entered, isResult = isRow) => {
+			const { called } = entered;
+			if (called === undefined || showsColumns(called.returnType) || calls.length >= deepestCalls || calls.some((outer) => outer.called === called)) {
+				return false;
+			}
+			return within([...calls, entered], () => returnedBy(called).some((node) => isResult(node)));
+		};
+
+		/** メソッドの結果が行か。コールバックの戻り値が結果になるメソッドは、その戻り値を見る。 */
+		const keepsRow = (call, name, receiver) => {
+			const returns = (callback, isResult = isRow) => isFunction(callback)
+				? !showsColumns(callback.returnType) && returnedBy(callback).some((node) => isResult(node))
+				: returnsRow({ call, called: functionNamed(callback), callback }, isResult);
+			const [first, second] = call.arguments;
+			switch (name) {
+				case 'map':
+					// 配列を返すコールバックの結果は、`new Map(raw.map((row) => [row.id, row]))` のような組の並びで、行の並びではない。
+					return returns(first, (node) => node?.type !== 'ArrayExpression' && isRow(node));
+				case 'flatMap':
+				case 'then':
+					return returns(first) || returns(second);
+				case 'catch':
+					return isRow(receiver) || returns(first);
+				case 'reduce':
+				case 'reduceRight':
+					return returns(first) || isRow(second ?? receiver);
+				default:
+					return rowMethods.includes(name) && isRow(receiver);
+			}
+		};
+
+		/** `raw` か、そこから取り出した行か。型のキャストは、その場で違反にするので、先をたどらない。 */
+		const isRow = (node, position) => {
+			switch (node?.type) {
+				case 'ChainExpression':
+				case 'TSNonNullExpression':
+				case 'TSSatisfiesExpression':
+					return isRow(node.expression, position);
+				case 'AwaitExpression':
+					return isRow(node.argument);
+				case 'LogicalExpression':
+					return (node.operator !== '&&' && isRow(node.left)) || isRow(node.right);
+				case 'ConditionalExpression':
+					return isRow(node.consequent) || isRow(node.alternate);
+				case 'ArrayExpression':
+					return node.elements.some((element) => isRow(element?.type === 'SpreadElement' ? element.argument : element));
+				case 'MemberExpression': {
+					const name = staticName(node, context.sourceCode);
+					const read = node.property.type === 'Literal' ? Number(node.property.value) : undefined;
+					if (isRaw(typeOf(node.object), name) || (name === 'raw' && isLoose(typeOf(node)) && holdsResult(node.object))) {
+						return true;
+					}
+					// 名前の付いた項目は、行の列。
+					return node.computed && (name === undefined ? isNumber(typeOf(node.property)) : /^\d+$/.test(name)) && isRow(node.object, read);
+				}
+				case 'CallExpression': {
+					const callee = unwrap(node.callee);
+					if (callee.type === 'MemberExpression') {
+						return isStandardCall(node) && keepsRow(node, staticName(callee, context.sourceCode), callee.object);
+					}
+					return returnsRow({ call: node, called: functionNamed(callee) });
+				}
+				case 'Identifier': {
+					const variable = variableOf(node, context.sourceCode);
+					const definition = definitionOf(node, context.sourceCode);
+					if (!['Variable', 'Parameter'].includes(definition?.type) || (outermostPattern(definition.name).typeAnnotation !== undefined && !isLoose(awaited(typeOf(definition.name))))) {
+						return false;
+					}
+					const assigned = variable.references.filter((reference) => reference.isWrite()).map((reference) => reference.identifier);
+					// 関数の外の変数の値は、今の呼び出しで決まらない。
+					const around = calls.slice(0, calls.findLastIndex(({ called }) => contains(called, definition.name)) + 1);
+					return within(around, () => visitOnce(variable, position, () => [definition.name, ...assigned].some((name) => bindsRow(name, position))));
+				}
+				default:
+					return false;
+			}
+		};
+		const outermostPattern = (node) => ['ArrayPattern', 'ObjectPattern', 'AssignmentPattern', 'RestElement', 'Property'].includes(node.parent.type) ? outermostPattern(node.parent) : node;
+
+		const add = (node, matches) => {
+			if (matches) {
+				violations.add(node);
+			}
+		};
+		const functionOf = (node) => isFunction(node) ? node : functionOf(node.parent);
+		// 戻り値の型を書いていない関数は、`platform/database` の中で行を渡しているだけのことがある。
+		const visitReturned = (node, { returnType }) => add(node, showsColumns(returnType) && isRow(node));
+		/** `const { raw }: { raw: Row[] } = result` のように、結果の `raw` に列を書いた型を付けたか。 */
+		const retypesRaw = (type, given) => {
+			const raw = type && given && isRaw(awaited(given), 'raw') ? checker.getPropertyOfType(checker.getNonNullableType(awaited(type)), 'raw') : undefined;
+			return raw !== undefined && !isLoose(checker.getTypeOfSymbol(raw));
+		};
+		// `as unknown as { raw: Row[] }` は、包みを除いた元の値で見る。
+		const visitCast = (node) => add(node, isRow(node.expression) || retypesRaw(typeOf(node.typeAnnotation), typeOf(unwrap(node.expression))));
+		const visitFunction = (node) => {
+			const uses = usesOf(node);
+			// `then(({ raw }: { raw: Row[] }) => …)` のコールバックが受け取る値。
+			const received = uses.flatMap((use) => {
+				const contextual = checker.getContextualType(esTreeNodeToTSNodeMap.get(use));
+				const signature = contextual && checker.getNonNullableType(contextual).getCallSignatures()[0];
+				return signature === undefined ? [] : [signature.parameters];
+			});
+			// 名前で直接呼ぶ関数は、呼ぶ側の引数で見る。
+			node.params.forEach((parameter, index) => {
+				const { typeAnnotation } = parameter;
+				add(parameter, (showsColumns(typeAnnotation) && uses.some((use) => givesRow(use, index)))
+					|| received.some(({ [index]: given }) => retypesRaw(annotatedType(typeAnnotation), given && checker.getTypeOfSymbol(given))));
+			});
+			if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') {
+				visitReturned(node.body, node);
+			}
+		};
+		const visitArguments = (node) => {
+			if (node.type === 'CallExpression' && context.sourceCode.getText(node.callee) === 'Object.assign' && isStandardCall(node)) {
+				node.arguments.slice(1).forEach((argument) => add(argument, isRow(argument)));
+			}
+			const given = node.arguments.map((argument, index) => [argument, index]).filter(([argument]) => isRow(argument) || isResult(argument));
+			if (given.length === 0) {
+				return;
+			}
+			const parameters = checker.getResolvedSignature(esTreeNodeToTSNodeMap.get(node))?.parameters ?? [];
+			for (const [argument, index] of given) {
+				const parameter = parameters[Math.min(index, parameters.length - 1)];
+				const type = parameter && checker.getTypeOfSymbol(parameter);
+				add(argument, type !== undefined && (retypesRaw(type, typeOf(argument)) || (isRow(argument) && !isLoose(type))));
+			}
+		};
+
+		return {
+			TSAsExpression: visitCast,
+			TSTypeAssertion: visitCast,
+			ObjectExpression: (node) => node.properties.forEach((property) => add(property, property.type === 'SpreadElement' && isRow(property.argument))),
+			VariableDeclarator: (node) => add(node, (showsColumns(node.id.typeAnnotation) && isRow(node.init)) || retypesRaw(annotatedType(node.id.typeAnnotation), node.init && typeOf(node.init))),
+			// 残りの項目は、展開と同じく、読んだ列をすべて含む。
+			RestElement: (node) => add(node, node.parent.type === 'ObjectPattern' && bindsRow(node.parent)),
+			AssignmentExpression: (node) => add(node, isRow(node.right) && !isLoose(typeOf(node.left))),
+			ReturnStatement: (node) => visitReturned(node.argument, functionOf(node)),
+			ArrowFunctionExpression: visitFunction,
+			FunctionDeclaration: visitFunction,
+			FunctionExpression: visitFunction,
+			CallExpression: visitArguments,
+			NewExpression: visitArguments,
+			'Program:exit': () => reportCounted([...violations], ['returningRows', file], '`RETURNING` の行は、項目を書いた業務の型に写します。`raw` の行に業務の型を付けたり、展開したりできません', numbers),
+		};
+	});
+
 	return {
 		meta: { name: 'layer-rules' },
 		rules: {
@@ -536,6 +924,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			bannedPackages,
 			connectionMembers,
 			clockAndRandom,
+			returningRows,
 		},
 	};
 }
