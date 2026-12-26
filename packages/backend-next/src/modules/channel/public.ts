@@ -182,7 +182,7 @@ export function createChannelManagement(ports: ChannelPorts) {
 						'You are not assigned to a required role.',
 					);
 				}
-				access.authorize(facts);
+				access.authorizeFacts(facts);
 				isModerator = () => facts.isModerator;
 			}
 			const ps =

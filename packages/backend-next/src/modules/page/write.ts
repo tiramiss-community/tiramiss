@@ -115,7 +115,7 @@ export function createPageWriter(ports: PageWritePorts) {
 		if (operation !== 'delete' && facts.movedToUri) {
 			throw new PageWriteError('moved');
 		}
-		access.authorize({ ...facts, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ ...facts, isModerator: false, isAdministrator: false });
 		return userId;
 	}
 

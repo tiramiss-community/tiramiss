@@ -80,7 +80,7 @@ export function createNoteDrafts(ports: DraftPorts) {
 		if (!actor.isSuspended && actor.movedToUri) {
 			throw new DraftError('moved');
 		}
-		access.authorize({ isSuspended: actor.isSuspended, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ isSuspended: actor.isSuspended, isModerator: false, isAdministrator: false });
 		return userId;
 	}
 

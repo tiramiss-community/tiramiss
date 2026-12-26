@@ -13,7 +13,7 @@ const administrator: AccessFacts = { isSuspended: false, isModerator: true, isAd
 
 function reason(requirement: AccessRequirement, credential: AccessCredential | null, facts: AccessFacts): string | undefined {
 	try {
-		createAccessRequest(requirement, credential).authorize(facts);
+		createAccessRequest(requirement, credential).authorizeFacts(facts);
 		return undefined;
 	} catch (error) {
 		if (error instanceof AccessDenied) {
@@ -70,7 +70,7 @@ describe('createAccessRequest', () => {
 	test('reports whether authorization was performed', () => {
 		const request = createAccessRequest({ requireModerator: true, kind: 'read:admin:queue' }, native);
 		expect(request.authorized).toBe(false);
-		expect(request.authorize({ ...ordinary, isModerator: true })).toBe(native);
+		expect(request.authorizeFacts({ ...ordinary, isModerator: true })).toBe(native);
 		expect(request.authorized).toBe(true);
 	});
 
@@ -82,7 +82,7 @@ describe('createAccessRequest', () => {
 
 	test('a rejected authorization is not reported as performed', () => {
 		const request = createAccessRequest({ requireModerator: true }, native);
-		expect(() => request.authorize(ordinary)).toThrow(AccessDenied);
+		expect(() => request.authorizeFacts(ordinary)).toThrow(AccessDenied);
 		expect(request.authorized).toBe(false);
 	});
 });

@@ -40,7 +40,7 @@ export function createUserListBrowse(ports: UserListBrowsePorts) {
 			let actorId = access.credential?.userId ?? null;
 			if (operation === 'favorite' || operation === 'unfavorite') {
 				actorId = requireCredential(access.credential).userId;
-				access.authorize(await ports.readActor(actorId));
+				access.authorizeFacts(await ports.readActor(actorId));
 			}
 
 			if (operation === 'list') {
