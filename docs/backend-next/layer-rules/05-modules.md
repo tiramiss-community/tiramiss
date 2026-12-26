@@ -30,7 +30,7 @@
   - `awaitAuthorize`（認可の待ち忘れ）: `access.authorize` の結果を待たない呼び出し。守り方は 5.6。
   - `cycles`: import の循環。モジュール単位とファイル単位の両方。型だけの import も数える。守り方は 5.21。
   - `moduleDirections`（名指しの向き）: 5.22 の3つ。
-  - `leafModules`（葉のモジュール）: 葉が何も import していないこと。守り方は 5.23。
+  - `leafModules`（葉のモジュール）: 葉が、自分の外を何も import していないこと。守り方は 5.23。
   - `clockAndRandom`（時刻と乱数）: `Date.now()`、引数なしの `new Date()`、`Math.random()` の呼び出し。守り方は 5.12。
   - `codeShape.errorIds`: エラーの ID の直書き。守り方は 5.13。
   - `codeShape.rateLimit`: `'RATE_LIMIT_EXCEEDED'` の直書き（4.6）。

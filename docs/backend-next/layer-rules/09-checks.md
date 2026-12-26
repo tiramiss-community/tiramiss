@@ -10,7 +10,7 @@
 ## 仕組み
 
 - **9.1 機械が検査する決まりは、1つの設定ファイルに書く。ESLint の規則と、テストの両方が、このファイルを読む。**
-  - 置き場は `packages/backend-next/layer-rules/`。設定ファイルは `rules.json`、自作の ESLint の規則は `eslint-plugin.js`。検査のテストは、`packages/backend-next` の `test/unit/layer-rules/` に置く。
+  - 置き場は `packages/backend-next/layer-rules/`。設定ファイルは `rules.json`、自作の ESLint の規則は `eslint-plugin.js`。検査のテストは、`packages/backend-next/test/unit/layer-rules/` に置く。
   - 人が読む決まりの一覧も、このファイルを正とする。`packages/backend-next/AGENTS.md` の「編集範囲と依存規則」から、ここを指す。
   - 規約の本文は、検査の条件を言い直さない。本文に書くのは、守り方と理由。
 - **9.2 1つのファイルを見れば分かる決まりは ESLint の規則で、全体を見ないと分からない決まりは `test/unit` のテストで検査する。**
@@ -45,7 +45,7 @@
 | `codeShape.rateLimit` | `'RATE_LIMIT_EXCEEDED'` を書く場所。`modules`・`composition`・`platform` も調べる | ESLint | 4.6 |
 | `codeShape.env` | `process.env` を読む場所（分割代入と、`node:process` からの `env` の import を含む）。`src` の全体を調べる | ESLint | 7.6 |
 | `connectionMembers`（接続の項目） | `composition` の、`typeorm` か `ioredis` が宣言した項目の参照。`DataSource` の `manager` と、9.2 で数えないとしたものを除く | ESLint | 3.19、3.21 |
-| `returningRows`（行のキャスト） | `platform/database` の、`RETURNING *` の行を型のキャストや展開で返す書き方 | ESLint | 6.2 |
+| `returningRows`（行のキャスト） | `platform/database` の、`RETURNING *` の行（結果の `raw`）の、型のキャストと展開。キャストした行を、後で業務の型へ写すものも含む | ESLint | 6.2、6.18 |
 | `fileNames`（ファイルの名前） | `composition` のファイルと `http/*-api.ts` が、モジュール名で始まること。9.7 の一覧のファイルを除く | ESLint | 3.1、4.1 |
 | `awaitAuthorize`（認可の待ち忘れ） | `modules` の、`access.authorize` が返した Promise を待たない呼び出し（文として置いただけのもの、`void` を付けたものを含む） | テスト | 5.6 |
 | `cycles` | `src` の全体の、import の循環。モジュール単位とファイル単位。型だけの import も数える | テスト | 3.11、5.21 |

@@ -146,7 +146,7 @@
 | --- | --- | --- |
 | `layers.allow`（`platform` → `composition`） | 済み（F07） | `connect-resources.ts` の19行を例外の一覧に登録した。消すのは #768 |
 | `entity` | 済み（F07） | `platform` の直下の6ファイルを例外の一覧に登録した。消すのは #768 と #777 |
-| 行のキャスト（`RETURNING *` の行をキャストや展開で返す書き方） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは F66 |
+| `returningRows`（行のキャスト） | #785 の直後 | 今の7件（5ファイル）を例外の一覧に登録する。消すのは F66 |
 | Entity の値の流れ | #785 の直後 | ファイルごとの件数を例外に登録する。消すのは #777 |
 | `publicEntry` | 済み（F07） | 64本を例外の一覧に登録した。62本は #773、2本は #774 が消す |
 | `codeShape.rateLimit` | F74 | 今の違反（`note-rate-limit.ts`・`note-delete-rate-limit.ts` の2件）を例外の一覧に登録する。消すのは、note の段階3 |

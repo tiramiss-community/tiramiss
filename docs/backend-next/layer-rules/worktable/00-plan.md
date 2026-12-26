@@ -222,10 +222,10 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F06（#882） | `modules/user-list/public.ts` の `Date.now()` を引数に替える。接続の型の別名を `platform` に置く（3.20、3.21） | `modules/user-list/public.ts`、`composition/user-lists-http.ts`、`test/unit/user-lists.test.ts`、型の別名を公開する `platform/database` と `platform` のファイル | F05 | なし |
 | F07 | 層の向き、公開の入口、Entity の import、禁止するパッケージ、接続の項目、`modules` の時刻と乱数の直接の使用の検査を入れる。今の違反を、例外の一覧に登録する。違反が無くなった例外の行を知らせるテストと、設定ファイルに書いた決まりの番号が実在することのテストを入れる | 検査の設定ファイル、例外の一覧、`packages/backend-next/eslint.config.js`、unit テスト | F02〜F06 | なし |
 | F08 | import の循環と、モジュールの間の、名指しで決めた向き（5.22）の検査を入れる（型だけの import も数える） | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
-| F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の結果をキャストや展開で返す書き方の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
+| F09 | Entity の値が `modules` へ渡る箇所と、`RETURNING *` の行のキャストと展開の検査を入れる | 検査の設定ファイル、例外の一覧、unit テスト | F07 | なし |
 
 - F04〜F06 は、最初の検査で例外に載せないと決めた違反（[検査に足す決まりと、消す例外](checks.md)）を、検査の前に消す。
-- 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `test/unit/layer-rules/` に置く。どれも F07 が作る。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。
+- 検査の設定ファイルは `packages/backend-next/layer-rules/rules.json`、例外の一覧は同じディレクトリの `exceptions.json`、自作の ESLint の規則は `eslint-plugin.js`（2026-12-26 決定。規約 9.1）。検査のテストは `packages/backend-next/test/unit/layer-rules/` に置く。どれも F07 が作る。後から ESLint の検査を足す PR（F08・F09・F24・F26・F30 など）は、触るファイルに書いていなくても、`eslint-plugin.js` に自分の検査の規則を足してよい。F07 は、後の PR の検査の規則を、先に作らない。設定ファイルのキーの名前は、第9章の「検査の一覧」のとおり。
 - F07〜F09 で、章の作業表の「検査の時期」に「#785 の直後」と書いた検査が、すべて入る。F10 より後の PR は、F07〜F09 がすべて済んでから始める（表の「先に要る PR」に F09 と書いた行は、F07〜F09 のすべてを指す）。
 
 **テスト（#779 の先行分）**
@@ -266,13 +266,13 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 **全機能にまたがる移動**
 
-機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33、`hashtag` は、機能の hashtag の PR。
+機能の PR が1回で済むように、多くの機能が import する型と関数の置き場を、先に動かす。中身は変えない。葉のモジュールの検査（[検査に足す決まりと、消す例外](checks.md)）は、モジュールを作った PR が足す: `pagination` は F30、ノートの言葉のモジュールは F32、`audit` は F33、`hashtag` は、機能の hashtag の PR。検査の規則（`leafModules`）は F30 が作るので、F32 も F30 を待つ。
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
 | F30 | ページングを、`modules/shared` から独立したモジュールへ移す（5.17） | `modules/shared/pagination.ts`、ほか38 | F24 | なし |
 | F31 | Actor・投稿・ジョブの名前の、共有する型を分ける（循環を解く。#774） | `modules/federation/public.ts`、`modules/federation/remote-actor.ts`、`modules/federation/remote-user.ts`、`modules/note/antenna-plan.ts`、`modules/note/create-contract.ts`、`modules/note/public.ts`、`platform/job-queue/business-jobs.ts`、`platform/job-queue/runtime.ts`、`composition/queue-workers.ts` | F09 | なし |
-| F32 | 純粋な Renote の判定を、独立したモジュールへ移す（5.23） | `modules/federation/note-activity.ts`、`modules/federation/note-deletion.ts`、`modules/federation/public.ts`、`modules/note-draft/validate.ts`、`modules/note/delete-note.ts`、`composition/published-activity.ts`、`modules/stream` の6ファイル。同じ判定を手で書いている `modules/note/create-note.ts`・`modules/note/fanout-timeline.ts`・`platform/database/note-notifications.ts` も、同じ関数に替える。`isPureRenote` を公開の入口から読むテストの import も替える | F31 | なし |
+| F32 | 純粋な Renote の判定を、独立したモジュールへ移す（5.23） | `modules/federation/note-activity.ts`、`modules/federation/note-deletion.ts`、`modules/federation/public.ts`、`modules/note-draft/validate.ts`、`modules/note/delete-note.ts`、`composition/published-activity.ts`、`modules/stream` の6ファイル。同じ判定を手で書いている `modules/note/create-note.ts`・`modules/note/fanout-timeline.ts`・`platform/database/note-notifications.ts` も、同じ関数に替える。`isPureRenote` を公開の入口から読むテストの import も替える | F30、F31 | なし |
 | F33 | 監査の一覧を、`modules/audit` から独立したモジュールへ移す（`modules/audit` を、ほかのモジュールを import しない形にする。#774） | `modules/audit/read.ts`、`composition/moderation-logs-http.ts`、`platform/database/moderation-log.ts`、`test/integration/moderation-logs-read.test.ts`、例外の一覧 | F30 | なし |
 | F75 | 添付されたノートの一覧を、`modules/drive` から `modules/note` へ移す（5.22。#774）。中身は変えない。`note/public.ts` に、外から使う名前を並べ、移したファイルが使う `DriveFileError` を `drive/public.ts` に並べる。unit テストは、`test/unit/note` へ移す。F36 が `note` から `drive` の整形を呼ぶ前に、`drive` から `note` への import を無くすため。F33 を待つのは、`modules/audit` から `modules/user-detail` への型の import が残っていると、移した後も循環になるため。例外の一覧から、この移動で消える行を消し、モジュールの間の循環が無くなったことを確かめる。最終形への書き直しと、ほかの層のファイルの改名は、drive の段階2 | `modules/drive/attached-notes.ts`、`modules/drive/public.ts`、`modules/note/public.ts`、`composition/drive-files-http.ts`、`http/drive-attached-notes-api.ts`、`platform/database/drive-attached-notes.ts`、`test/unit/drive/attached-notes.test.ts`、例外の一覧 | F33 | なし |
 | F34 | `ipRateActor` を `platform` へ移す（`user-mute.ts` の循環を解く前提） | `composition/flash-http.ts`、`platform/api-rate-limit.ts`、ほか約10 | F09 | なし |
