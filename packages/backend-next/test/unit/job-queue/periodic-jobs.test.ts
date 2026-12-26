@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { EventEmitter } from 'node:events';
+import { UnrecoverableError } from 'bullmq';
 import { expect, test, vi } from 'vitest';
 import { createCleanChartsProcessor } from '../../../src/platform/job-queue/clean-charts.js';
 import { createCleanRemoteNotesProcessor } from '../../../src/platform/job-queue/clean-remote-notes.js';
@@ -74,11 +75,11 @@ test.each(processors)('$job logs a failure once with the finished attempts and r
 	expect(Object.keys(events.at(-1)?.[2] as object)).toEqual(['queue', 'jobId', 'jobName', 'attemptsMade', 'error']);
 });
 
-test.each(processors.flatMap(row => [null, undefined, [], 'text', 1, { schemaVersion: 2 }, { schemaVersion: '1' }, { schemaVersion: undefined }, { extra: true }, { schemaVersion: 1, extra: true }].map(data => ({ ...row, data }))))('$job rejects payload $data without starting', async ({ create, data }) => {
+test.each(processors.flatMap(row => [null, undefined, [], 'text', 1, { schemaVersion: 2 }, { schemaVersion: '1' }, { schemaVersion: undefined }, { extra: true }, { schemaVersion: 1, extra: true }].map(data => ({ ...row, data }))))('$job rejects payload $data without starting or retrying', async ({ create, data }) => {
 	const { events, logger } = recorder();
 	const run = vi.fn();
 
-	await expect(create(run, logger)(data as never, context)).rejects.toThrow(/^INVALID_JOB_PAYLOAD$/);
+	await expect(create(run, logger)(data as never, context)).rejects.toEqual(new UnrecoverableError('INVALID_JOB_PAYLOAD'));
 	expect(run).not.toHaveBeenCalled();
 	expect(events).toEqual([['error', 'job.failed', {
 		queue: 'system', jobId: 'job', jobName: 'periodic', attemptsMade: 2,

@@ -2,8 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { DiagnosticError } from '../../application/diagnostic-error.js';
-import { writeWorkerLog } from './worker-logging.js';
+import { createJobProcessor, parsePeriodicJob } from './processor.js';
 import type { JobHandler } from '@mokurokujs/core';
 import type { Logger } from '../../application/logger.js';
 
@@ -14,21 +13,12 @@ export const resyncChartsJob = {
 	opts: { removeOnComplete: { age: 604800 }, removeOnFail: { age: 604800 } },
 };
 export function createResyncChartsProcessor(resync: () => Promise<void>, logger: Logger): JobHandler<Record<string, unknown>, void> {
-	return async (data, context) => {
-		try {
-			if (!data || typeof data !== 'object' || Array.isArray(data)) {
-				throw new DiagnosticError('INVALID_JOB_PAYLOAD', { queue: 'system' });
-			}
-			const keys = Object.keys(data);
-			if (keys.length !== 0 && (keys.length !== 1 || keys[0] !== 'schemaVersion' || data.schemaVersion !== 1)) {
-				throw new DiagnosticError('INVALID_JOB_PAYLOAD', { queue: 'system' });
-			}
-			writeWorkerLog(() => logger.info('charts.resync-started'));
-			await resync();
-			writeWorkerLog(() => logger.info('charts.resync-completed'));
-		} catch (error) {
-			writeWorkerLog(() => logger.error('job.failed', { queue: 'system', jobId: context.jobId, jobName: context.jobName, attemptsMade: context.attempt - 1, error }));
-			throw error;
-		}
-	};
+	return createJobProcessor({
+		queue: 'system',
+		parse: parsePeriodicJob,
+		process: () => resync(),
+		logStarted: () => logger.info('charts.resync-started'),
+		logCompleted: () => logger.info('charts.resync-completed'),
+		logger,
+	});
 }

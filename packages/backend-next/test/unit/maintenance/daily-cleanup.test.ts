@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { UnrecoverableError } from 'bullmq';
 import { expect, test, vi } from 'vitest';
 import { createDailyCleanup } from '../../../src/modules/maintenance/public.js';
 import { createDailyCleanupSource } from '../../helpers/daily-cleanup-source.js';
@@ -111,6 +112,6 @@ test.each([{}, { schemaVersion: 1 }])('clean accepts supported payload %j', asyn
 });
 test.each([null, [], { schemaVersion: 2 }, { schemaVersion: 1, extra: true }])('clean rejects unknown payload before effects %j', async (payload) => {
 	const clean = vi.fn(async () => { });
-	await expect(createDailyCleanupProcessor(clean, createLogger('test', () => { }))(payload as never, { jobName: 'clean', jobId: 'c', attempt: 1, timestamp: new Date() })).rejects.toMatchObject({ code: 'INVALID_JOB_PAYLOAD' });
+	await expect(createDailyCleanupProcessor(clean, createLogger('test', () => { }))(payload as never, { jobName: 'clean', jobId: 'c', attempt: 1, timestamp: new Date() })).rejects.toEqual(new UnrecoverableError('INVALID_JOB_PAYLOAD'));
 	expect(clean).not.toHaveBeenCalled();
 });
