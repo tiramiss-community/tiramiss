@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test } from 'vitest';
-import { createAnnouncementAdminCreate } from '../../src/modules/announcement/admin-create.js';
-import { createAccessRequest } from '../../src/modules/access/public.js';
-import type { AnnouncementCreateRow, AnnouncementCreated } from '../../src/modules/announcement/admin-create.js';
-import type { ModerationLogEntry } from '../../src/modules/audit/public.js';
+import { createAnnouncementAdminCreate } from '../../../src/modules/announcement/admin-create.js';
+import { createAccessRequest } from '../../../src/modules/access/public.js';
+import type { AnnouncementCreateRow, AnnouncementCreated } from '../../../src/modules/announcement/admin-create.js';
+import type { ModerationLogEntry } from '../../../src/modules/audit/public.js';
 
 const now = 1800000000000;
 const access = () => createAccessRequest({ requireCredential: true, requireModerator: true, kind: 'write:admin:announcements' }, { userId: 'moderator', native: true });

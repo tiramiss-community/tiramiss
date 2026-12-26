@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { readFileSync } from 'node:fs';
-import type { FollowCollectionDirection, FollowCollectionReader } from '../../src/modules/federation/local-follow-collections.js';
+import type { FollowCollectionDirection, FollowCollectionReader } from '../../src/modules/federation/public.js';
 
 export interface FollowCollectionCase {
 	id: string;

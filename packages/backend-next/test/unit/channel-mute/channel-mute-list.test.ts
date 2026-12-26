@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test } from 'vitest';
-import { createMutedChannelList } from '../../src/modules/channel-mute/list.js';
-import { createAccessRequest, InputInvalid } from '../../src/modules/access/public.js';
+import { createMutedChannelList } from '../../../src/modules/channel-mute/list.js';
+import { createAccessRequest, InputInvalid } from '../../../src/modules/access/public.js';
 
 function fixture(overrides: { movedToUri?: string | null; isSuspended?: boolean } = {}) {
 	return createMutedChannelList({
