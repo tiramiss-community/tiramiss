@@ -443,6 +443,29 @@ describe('mockPaths', () => {
 		expect(check(`vi.${name}(import('../../src/platform/a.js'));\nvi.${name}('ioredis');\nports.${name}('../../src/platform/a.js');`)).toEqual([]);
 	});
 
+	test.each([
+		['a template with an expression', 'vi.mock(`../../src/platform/${name}.js`);'],
+		['a template that names a package', 'vi.mock(`@scope/${name}`);'],
+		['a concatenation', 'vi.mock(\'../../src/platform/\' + name);'],
+		['a loop variable', 'for (const name of [\'../../src/platform/a.js\']) {\n\tvi.doMock(name);\n}'],
+		['a variable that can change', 'let name = \'ioredis\';\nvi.mock(name);'],
+		['a choice of two', 'vi.mock(flag ? \'ioredis\' : \'../../src/platform/a.js\');'],
+		['the result of a function', 'vi.mock(resolve(\'../../src/platform/a.js\'));'],
+		['an import kept in a constant', 'const target = import(\'../../src/platform/a.js\');\nvi.mock(target);'],
+		['spread arguments', 'vi.mock(...targets);'],
+	])('a mock whose target cannot be read is reported with %s', (_, code) => {
+		expect(check(code)).toEqual([expect.stringContaining('で差し替える先を調べられません')]);
+	});
+
+	test.each([
+		['an import with a type assertion', 'vi.mock(import(\'../../src/platform/a.js\') as never);'],
+		['a package kept in a constant', 'const name = \'ioredis\';\nvi.mock(name);'],
+		// 読み込み先を調べられない `import()` は、`testImports` が知らせる。
+		['an import whose own target cannot be read', 'vi.mock(import(`../../src/platform/${name}.js`));'],
+	])('a mock is not reported as unreadable with %s', (_, code) => {
+		expect(check(code)).toEqual([]);
+	});
+
 	test('vi.doMock inside a test is checked', () => {
 		expect(check('test(\'a\', async () => {\n\tusing mock = vi.doMock(\'../../src/platform/a.js\', () => ({}));\n\tawait import(\'../../src/platform/b.js\');\n});')).toHaveLength(1);
 	});

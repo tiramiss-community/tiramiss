@@ -972,6 +972,10 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 				return;
 			}
 			const specifier = staticString(node.arguments[0], context.sourceCode);
+			if (specifier === undefined && unwrap(node.arguments[0])?.type !== 'ImportExpression') {
+				context.report({ node, message: `\`vi.${name}\` で差し替える先を調べられません。\`import('…')\` を引数に直接書くか、文字列で書いてください${explain(rules.mockPaths.rules)}` });
+				return;
+			}
 			// Vitest は、`/src/` で始まるパスを、パッケージのルートからのパスとして読む。
 			const target = specifier === undefined ? undefined : resolveImport(sourceRoot, context.filename, specifier.replace(/^\/src(?=\/)/, () => sourceRoot)).file;
 			if (target !== undefined) {
