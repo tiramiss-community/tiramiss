@@ -5,24 +5,14 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiBubbleGameRecord, MiEmoji, MiMeta, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { createBubbleGameSource, SourceBubbleError } from '../helpers/bubble-game-source.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const now = 1800000000000;
 const input = { score: 123, seed: String(now), logs: [[1, 2.5], [], [-2]], gameMode: 'normal', gameVersion: 7 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let productionApp: typeof app;
-let server: Server;
-let productionServer: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 let productionOrigin: string;
 let source: ReturnType<typeof createBubbleGameSource>;
@@ -30,9 +20,8 @@ let productionSource: typeof source;
 const actor = { id: 'alice', isSuspended: false };
 const token = 'alicenativetoken';
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('bubble-game-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'Alice', usernameLower: 'alice', token, movedToUri: 'https://other.test/users/alice' },
@@ -47,31 +36,18 @@ beforeAll(async () => {
 	]);
 	source = createBubbleGameSource(resources.dataSource.manager, resources.redis, { now: () => now, newId: () => 'sourcerecord' });
 	productionSource = createBubbleGameSource(resources.dataSource.manager, resources.redis, { now: () => now, newId: () => 'sourcerecord', production: true, enableIpRateLimit: true });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 	vi.stubEnv('NODE_ENV', 'production');
 	try {
-		productionApp = createBackendHttpApp(resources, database.config);
+		const productionHttp = await startTestHttpApp(runtime);
+		productionOrigin = productionHttp.url;
 	} finally {
 		vi.unstubAllEnvs();
 	}
-	productionServer = await listenHttp(productionApp, { port: 0 });
-	productionOrigin = `http://127.0.0.1:${(productionServer.address() as { port: number }).port}`;
 });
 afterAll(async () => {
-	for (const item of [server, productionServer]) {
-		if (item) {
-			await closeHttp(item);
-		}
-	}
-	for (const item of [app, productionApp]) {
-		if (item) {
-			await drainHttpAppWork(item);
-		}
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, value: object, bearer: string | null = token, base = origin, method = 'POST') {
@@ -291,8 +267,8 @@ test('DB outage propagates for both endpoints and preserves rows; source and pro
 	expect(await records().count()).toBe(0);
 });
 test('migrations and schema stay aligned and upstream user cascade deletes records', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await reset();
 	await request('register', input);
 	expect(await records().count()).toBe(1);

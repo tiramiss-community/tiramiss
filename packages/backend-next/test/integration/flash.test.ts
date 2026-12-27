@@ -4,32 +4,24 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiEmoji, MiFlash, MiFlashLike, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
 import corpus from '../../../../docs/superpowers/compatibility/flash/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/flash/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const logged: string[] = [];
 const tokens = { alice: 'alicetoken123456', bob: 'bobtoken12345678', moderator: 'moderatortoken12' };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('flash-test', line => {
+	runtime = await startTestRuntime({ logger: createLogger('flash-test', line => {
 		logged.push(line);
-	}));
+	}) });
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
 	await resources.dataSource.getRepository(MiRole).insert({ id: 'modrole', name: 'moderator', description: '', updatedAt: new Date(), lastUsedAt: new Date(), isModerator: true });
 	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: 'modassign', userId: 'moderator', roleId: 'modrole' });
@@ -37,19 +29,11 @@ beforeAll(async () => {
 		{ id: 'writeflash', userId: 'alice', token: 'flashwritetoken', hash: 'flashwritetoken', permission: ['write:flash'] },
 		{ id: 'readflash', userId: 'alice', token: 'flashreadtoken', hash: 'flashreadtoken', permission: ['read:flash'] },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, input: object, token: string | null = tokens.alice, headers: Record<string, string> = {}) {
@@ -57,7 +41,7 @@ async function request(operation: string, input: object, token: string | null = 
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await resources.dataSource.getRepository(MiFlash).createQueryBuilder().delete().execute();
 	await resources.dataSource.getRepository(MiModerationLog).createQueryBuilder().delete().execute();
 	await resources.dataSource.getRepository(MiFlash).insert({ ...corpus.row, visibility: 'private', updatedAt: new Date(corpus.row.updatedAt) });
@@ -93,7 +77,7 @@ for (const item of corpus.cases) {
 			expect(response.status).toBe(204);
 			expect(await response.text()).toBe('');
 		}
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		const rows = await resources.dataSource.getRepository(MiFlash).find();
 		const normalized = rows.map(row => ({ ...row, id: row.id === 'flash' ? row.id : corpus.newId, updatedAt: row.id === 'flash' && (item.operation !== 'update' || expected.error) ? row.updatedAt.toISOString() : corpus.time }));
 		expect(JSON.parse(JSON.stringify(normalized))).toEqual(expected.rows);
@@ -163,7 +147,7 @@ test('audit failure leaves moderator deletion committed and is drained at HTTP s
 	await resources.dataSource.query('CREATE TRIGGER reject_flash_audit BEFORE INSERT ON moderation_log FOR EACH ROW EXECUTE FUNCTION reject_flash_audit()');
 	try {
 		expect((await request('delete', { flashId: 'flash' }, tokens.moderator)).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await resources.dataSource.getRepository(MiFlash).count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 		expect(logged.some(line => line.includes('flash.audit-failed'))).toBe(true);
@@ -180,7 +164,7 @@ test('moderator deletion records the Flash author ID and distinct username', asy
 	await flashes.update('flash', { userId: 'flashowner' });
 
 	expect((await request('delete', { flashId: 'flash' }, tokens.moderator)).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await flashes.existsBy({ id: 'flash' })).toBe(false);
 	const logs = await source.getRepository(MiModerationLog).find();
 	expect(logs).toMatchObject([{
@@ -202,8 +186,8 @@ test('a rendering failure after create retains the inserted row', async () => {
 });
 
 test('Flash entities match the migrated upstream schema and retain upstream foreign-key cascades', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await reset();
 	await resources.dataSource.getRepository(MiFlashLike).insert({ id: 'like', userId: 'bob', flashId: 'flash' });
 	await expect(resources.dataSource.getRepository(MiFlashLike).insert({ id: 'duplicate', userId: 'bob', flashId: 'flash' })).rejects.toThrow();
@@ -216,12 +200,11 @@ test('Flash entities match the migrated upstream schema and retain upstream fore
 test('production rate windows are endpoint-specific and consume invalid requests before suspension and scope', async () => {
 	const previous = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
-	let rateServer: Server | undefined;
+	let rateHttp: TestHttpApp | undefined;
 	const originalUrl = url;
 	try {
-		const rateApp = createBackendHttpApp(resources, database.config);
-		rateServer = await listenHttp(rateApp, { port: 0 });
-		url = `http://127.0.0.1:${(rateServer.address() as { port: number }).port}`;
+		rateHttp = await startTestHttpApp(runtime);
+		url = rateHttp.url;
 		for (const [operation, max] of [['create', 10], ['update', 300]] as const) {
 			for (let i = 0; i < max; i++) {
 				expect((await request(operation, {})).status).toBe(400);
@@ -231,12 +214,10 @@ test('production rate windows are endpoint-specific and consume invalid requests
 			expect((await response.json()).error.code).toBe('RATE_LIMIT_EXCEEDED');
 			expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
 		}
-		await drainHttpAppWork(rateApp);
+		await waitForBackgroundWork(runtime);
 	} finally {
 		url = originalUrl;
-		if (rateServer) {
-			await closeHttp(rateServer);
-		}
+		await rateHttp?.close();
 		if (previous === undefined) {
 			delete process.env.NODE_ENV;
 		} else {
@@ -253,7 +234,7 @@ test('an owner lookup failure after moderator deletion returns an error without 
 	await resources.dataSource.query('CREATE TRIGGER remove_flash_owner AFTER DELETE ON flash FOR EACH ROW EXECUTE FUNCTION remove_flash_owner()');
 	try {
 		expect((await request('delete', { flashId: 'goneflash' }, tokens.moderator)).status).toBe(500);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await resources.dataSource.getRepository(MiFlash).countBy({ id: 'goneflash' })).toBe(0);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 	} finally {
@@ -302,9 +283,8 @@ test('production guest Flash quotas use trusted client IP before credential deni
 	try {
 		for (const configured of [undefined, false]) {
 			const enabled = configured !== false;
-			const guestApp = createBackendHttpApp(resources, { ...database.config, trustProxy: true, enableIpRateLimit: configured });
-			const guestServer = await listenHttp(guestApp, { port: 0 });
-			url = `http://127.0.0.1:${(guestServer.address() as { port: number }).port}`;
+			const guestHttp = await startTestHttpApp(runtime, { config: { ...runtime.config, trustProxy: true, enableIpRateLimit: configured } });
+			url = guestHttp.url;
 			try {
 				for (let i = 0; i < 11; i++) {
 					const response = await request('create', {}, null, { 'X-Forwarded-For': '198.51.100.23' });
@@ -331,18 +311,17 @@ test('production guest Flash quotas use trusted client IP before credential deni
 					expect((await request('create', { title: 'user quota', summary: '', script: '', permissions: [] }, tokens.bob, { 'X-Forwarded-For': '198.51.100.23' })).status).toBe(200);
 				}
 			} finally {
-				await closeHttp(guestServer);
+				await guestHttp.close();
 			}
 		}
-		const untrustedApp = createBackendHttpApp(resources, { ...database.config, trustProxy: false });
-		const untrustedServer = await listenHttp(untrustedApp, { port: 0 });
-		url = `http://127.0.0.1:${(untrustedServer.address() as { port: number }).port}`;
+		const untrustedHttp = await startTestHttpApp(runtime, { config: { ...runtime.config, trustProxy: false } });
+		url = untrustedHttp.url;
 		try {
 			for (let i = 0; i < 11; i++) {
 				expect((await request('create', {}, null, { 'X-Forwarded-For': `198.51.100.${100 + i}` })).status).toBe(i === 10 ? 429 : 401);
 			}
 		} finally {
-			await closeHttp(untrustedServer);
+			await untrustedHttp.close();
 		}
 	} finally {
 		url = originalUrl;
@@ -418,7 +397,7 @@ test('create and update timestamp after blocked authorization and lookup, and au
 	try {
 		const began = Date.now();
 		expect((await request('delete', { flashId: 'flash' }, tokens.moderator)).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		const audit = await resources.dataSource.getRepository(MiModerationLog).findOneByOrFail({ type: 'deleteFlash' });
 		expect(createIdCodec('aidx').createdAtFromId(audit.id)).toBeGreaterThanOrEqual(began + 100);
 	} finally {

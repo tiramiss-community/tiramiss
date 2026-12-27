@@ -4,38 +4,29 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiMeta, MiUser, MiUserIp } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let url: string;
 const diagnostics: string[] = [];
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('ip-log-test', line => diagnostics.push(line)));
+	runtime = await startTestRuntime({ logger: createLogger('ip-log-test', line => diagnostics.push(line)) });
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token: 'bobtoken12345678' },
 	]);
 	await resources.dataSource.getRepository(MiMeta).upsert({ id: 'x', enableIpLogging: false }, ['id']);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server?.listening) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function call(token: string | null, ip = '203.0.113.1', path = '/api/notes', input: object = {}) {
@@ -83,13 +74,13 @@ test('hourly history reset still honors database user/IP uniqueness without repl
 	const repository = resources.dataSource.getRepository(MiUserIp);
 	const before = await repository.findOneByOrFail({ userId: 'alice', ip: '203.0.113.1' });
 	// A fresh HTTP process has the same empty histories as an hourly clear.
-	const second = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
+	const second = await startTestHttpApp(runtime);
 	try {
-		const response = await fetch(`http://127.0.0.1:${(second.address() as { port: number }).port}/api/notes`, { method: 'POST', headers: { 'X-Forwarded-For': '203.0.113.1' }, body: JSON.stringify({ i: 'alicetoken123456' }) });
+		const response = await fetch(`${second.url}/api/notes`, { method: 'POST', headers: { 'X-Forwarded-For': '203.0.113.1' }, body: JSON.stringify({ i: 'alicetoken123456' }) });
 		expect(response.status).toBe(200);
 		await response.text();
 	} finally {
-		await closeHttp(second);
+		await second.close();
 	}
 	expect(await repository.findOneByOrFail({ userId: 'alice', ip: '203.0.113.1' })).toEqual(before);
 });
@@ -116,7 +107,7 @@ test('HTTP close drains accepted writes and migrated schema has no pending DDL',
 	try {
 		expect(await call('bobtoken12345678', '203.0.113.100')).toBe(200);
 		let closed = false;
-		const closing = closeHttp(server).then(() => {
+		const closing = http.close().then(() => {
 			closed = true;
 		});
 		await new Promise(resolve => setTimeout(resolve, 30));
@@ -130,5 +121,5 @@ test('HTTP close drains accepted writes and migrated schema has no pending DDL',
 		await blocker.release();
 	}
 	expect(await resources.dataSource.getRepository(MiUserIp).findOneBy({ userId: 'bob', ip: '203.0.113.100' })).not.toBeNull();
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });

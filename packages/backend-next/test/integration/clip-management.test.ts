@@ -5,20 +5,17 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiAccessToken, MiClip, MiClipNote, MiClipFavorite, MiMeta, MiNote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/clip-management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/clip-management/observations.json' with { type: 'json' };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let subscriber: Redis;
 const messages: Array<{
 	channel: string;
@@ -28,10 +25,12 @@ const messages: Array<{
 	};
 }> = [];
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('clip-test', () => { }));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
@@ -44,19 +43,18 @@ beforeAll(async () => {
 		{ id: 'write', userId: 'alice', token: 'writetoken12345678', hash: 'writetoken12345678', permission: ['write:account'] },
 	]);
 	await manager.getRepository(MiNote).insert([1, 2, 3].map(n => ({ id: `note${n}`, userId: 'alice', visibility: 'public' as const })));
-	subscriber = new Redis(database.config.redisForPubsub);
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_channel, payload) => {
 		const message = JSON.parse(payload);
 		if (message.channel.startsWith('clipStream:')) {
 			messages.push(message);
 		}
 	});
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 });
 afterAll(async () => {
 	await subscriber?.quit();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function receivedUpdates(count: number) {
@@ -75,17 +73,13 @@ async function seed() {
 }
 
 async function withHttp(run: (call: (operation: string, body?: object, token?: string | null) => Promise<Response>, url: string) => Promise<void>) {
-	const app = createBackendHttpApp(resources, database.config);
-	const server = await listenHttp(app, { port: 0 });
-	const url = `http://127.0.0.1:${(server.address() as {
-		port: number;
-	}).port}`;
+	const http = await startTestHttpApp(runtime);
+	const url = http.url;
 	const call = (operation: string, body: object = {}, token: string | null = 'alicetoken123456') => fetch(`${url}/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...body }) });
 	try {
 		await run(call, url);
 	} finally {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
+		await http.close();
 	}
 }
 
@@ -123,13 +117,13 @@ for (const item of corpus.cases) {
 			} else {
 				expect(response.status, JSON.stringify(body)).toBe(item.operation === 'delete' ? 204 : 200);
 				if ('result' in expected) {
-					expect(body.createdAt).toBe(new Date(createIdCodec(database.config.id).createdAtFromId(body.id)).toISOString());
+					expect(body.createdAt).toBe(new Date(createIdCodec(runtime.config.id).createdAtFromId(body.id)).toISOString());
 					expect(body.user.username).toBe(actorId === 'bob' || item.input.clipId === 'public' ? 'bob' : 'alice');
 					expect(normalize(body)).toEqual(expected.result);
 				}
 			}
 			if (createdId) {
-				expect(createIdCodec(database.config.id).createdAtFromId(createdId)).toBeGreaterThanOrEqual(before);
+				expect(createIdCodec(runtime.config.id).createdAtFromId(createdId)).toBeGreaterThanOrEqual(before);
 			}
 			const fields = Object.keys(corpus.rows[0]);
 			const actual = rows.map(row => Object.fromEntries(fields.map(key => [key, row[key as keyof MiClip]])));
@@ -200,14 +194,14 @@ test('real timer emits one trailing notification three seconds after final updat
 	expect(messages).toHaveLength(before);
 });
 test('new synchronized clip entities match historical migrations with no pending schema DDL', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 test('Redis failure preserves saved update/delete results, diagnoses each started publication and drains', async () => {
 	await seed();
 	const failed = vi.spyOn(resources.postingStream, 'clip').mockRejectedValue(Error('redis unavailable'));
 	const error = vi.fn();
-	const app = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error } }, database.config);
+	const app = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error } }, runtime.config);
 	const call = (operation: string) => app.request(`/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', clipId: 'clip', name: 'saved' }) });
 	try {
 		expect((await call('update')).status).toBe(200);
