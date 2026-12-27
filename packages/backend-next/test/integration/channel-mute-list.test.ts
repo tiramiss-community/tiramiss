@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { WebSocket } from 'ws';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createPinnedMutedChannelList } from '../helpers/channel-mute-list-source.js';
 import { createChannelMuteListStore } from '../../src/platform/database/channel-mute-list.js';
@@ -20,7 +21,7 @@ let websocketServer: Awaited<ReturnType<typeof openPostingWebSocket>>;
 const token = 'mutelistalice123';
 
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('channel-mute-list') });
 	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token },

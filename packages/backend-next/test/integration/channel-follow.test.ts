@@ -12,6 +12,7 @@ import {
 	MiMeta,
 	MiUser,
 } from 'backend-upstream/entities';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createNoteTimelineReader } from '../../src/platform/database/note-timelines.js';
@@ -30,7 +31,7 @@ const ids = createIdCodec('aidx');
 const token = 'chalicetoken1234';
 
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('channel-follow') });
 	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token },

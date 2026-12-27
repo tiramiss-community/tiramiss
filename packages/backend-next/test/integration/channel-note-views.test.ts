@@ -162,10 +162,13 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-	if (sourceServer) {
-		await close(sourceServer);
+	try {
+		if (sourceServer) {
+			await close(sourceServer);
+		}
+	} finally {
+		await runtime?.close();
 	}
-	await runtime?.close();
 	vi.useRealTimers();
 });
 

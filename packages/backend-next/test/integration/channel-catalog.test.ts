@@ -7,6 +7,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { pinnedCatalogEndpoint } from '../helpers/channel-catalog-source.js';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { CatalogEndpoint } from '../helpers/channel-catalog-source.js';
 import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
@@ -32,7 +33,7 @@ let url: string;
 const oracle = new Map<CatalogEndpoint, ReturnType<typeof pinnedCatalogEndpoint>>();
 
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('channel-catalog') });
 	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert([
