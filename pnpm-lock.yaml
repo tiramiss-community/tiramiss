@@ -545,8 +545,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       probe-image-size:
-        specifier: 7.4.0
-        version: 7.4.0(supports-color@8.1.1)
+        specifier: 7.5.0
+        version: 7.5.0(supports-color@8.1.1)
       promise-limit:
         specifier: 2.7.0
         version: 2.7.0
@@ -801,24 +801,18 @@ importers:
 
   packages/backend-next:
     dependencies:
-      os-utils:
-        specifier: 0.0.14
-        version: 0.0.14
       '@fastify/proxy-addr':
         specifier: 5.1.1
         version: 5.1.1
       '@fastify/send':
         specifier: 4.1.1
         version: 4.1.1
-      '@misskey-dev/emoji-assets':
-        specifier: 17.0.3
-        version: 17.0.3
-      fluent-ffmpeg:
-        specifier: 2.1.3
-        version: 2.1.3
       '@hono/node-server':
         specifier: 2.1.4
         version: 2.1.4(hono@4.13.13)
+      '@misskey-dev/emoji-assets':
+        specifier: 17.0.3
+        version: 17.0.3
       '@misskey-dev/sharp-read-bmp':
         specifier: 1.3.1
         version: 1.3.1(@types/node@26.6.4)
@@ -831,18 +825,15 @@ importers:
       '@mokurokujs/core':
         specifier: 0.2.0
         version: 0.2.0
+      '@napi-rs/canvas':
+        specifier: 1.0.10
+        version: 1.0.10
       accepts:
         specifier: 1.3.8
         version: 1.3.8
       ajv:
         specifier: 8.20.0
         version: 8.20.0
-      '@napi-rs/canvas':
-        specifier: 1.0.10
-        version: 1.0.10
-      random-seed:
-        specifier: 0.3.0
-        version: 0.3.0
       backend-upstream:
         specifier: workspace:*
         version: link:../backend-upstream
@@ -867,6 +858,9 @@ importers:
       file-type:
         specifier: 22.1.1
         version: 22.1.1(supports-color@10.2.2)
+      fluent-ffmpeg:
+        specifier: 2.1.3
+        version: 2.1.3
       hono:
         specifier: 4.13.13
         version: 4.13.13
@@ -915,24 +909,30 @@ importers:
       nodemailer:
         specifier: 10.0.14
         version: 10.0.14
+      os-utils:
+        specifier: 0.0.14
+        version: 0.0.14
       pg:
         specifier: 8.23.1
         version: 8.23.1
       probe-image-size:
-        specifier: 7.4.0
-        version: 7.4.0(supports-color@10.2.2)
+        specifier: 7.5.0
+        version: 7.5.0(supports-color@10.2.2)
+      random-seed:
+        specifier: 0.3.0
+        version: 0.3.0
       ratelimiter:
         specifier: 3.4.1
         version: 3.4.1
       re2:
         specifier: 1.27.0
         version: 1.27.0
-      rss-parser:
-        specifier: 3.13.0
-        version: 3.13.0
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
+      rss-parser:
+        specifier: 3.13.0
+        version: 3.13.0
       sanitize-html:
         specifier: 2.18.0
         version: 2.18.0
@@ -970,15 +970,12 @@ importers:
       '@kitajs/html':
         specifier: 4.2.13
         version: 4.2.13
-      fastify:
-        specifier: 5.12.5
-        version: 5.12.5
-      '@types/fluent-ffmpeg':
-        specifier: 2.1.28
-        version: 2.1.28
       '@types/accepts':
         specifier: 1.3.7
         version: 1.3.7
+      '@types/fluent-ffmpeg':
+        specifier: 2.1.28
+        version: 2.1.28
       '@types/js-yaml':
         specifier: 4.0.9
         version: 4.0.9
@@ -991,6 +988,9 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+      '@types/random-seed':
+        specifier: 0.3.5
+        version: 0.3.5
       '@types/ratelimiter':
         specifier: 3.4.6
         version: 3.4.6
@@ -1012,9 +1012,9 @@ importers:
       eslint:
         specifier: 9.39.5
         version: 9.39.5(supports-color@10.2.2)
-      '@types/random-seed':
-        specifier: 0.3.5
-        version: 0.3.5
+      fastify:
+        specifier: 5.12.5
+        version: 5.12.5
       typescript:
         specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -7844,8 +7844,8 @@ packages:
     resolution: {integrity: sha512-HzMy3Geq23nVALD/M2LliU+F+M+gVNsvkQWWqeBZ8HDiCgzo6YPJ/Omrmtq24EFrIsk0a3EkQGEd7bDOo+IhGA==}
     engines: {node: '>=18'}
 
-  probe-image-size@7.4.0:
-    resolution: {integrity: sha512-cdEprVtZxV+awMde9X+4jILBFYh4CARxVrQaMl4wY4YcPWbul9jntXrIW95NInBDyJwcVUP3U0T6yukN8rMBaQ==}
+  probe-image-size@7.5.0:
+    resolution: {integrity: sha512-ietdx4XPgmnzHRZOq1/KtcnsBkL4bRsBe+Szj5Tuq1/KPqDG42OspG1IhJb7vz6Z9pSzhp0J6UPnw6hujJTWoQ==}
 
   proc-log@7.0.0:
     resolution: {integrity: sha512-FYgfaA69XZ93zaXLoMNQ+ViDXGGBgR8aLh03txzcFhV+9xOXx7+8DLCULrKKpR9+GsH9ZfHm82aSUPpozX0Ztg==}
@@ -8648,9 +8648,6 @@ packages:
 
   stream-browserify@3.0.0:
     resolution: {integrity: sha512-H73RAHsVBapbim0tU2JwwOiXUj+fikfiaoYAKHF3VJfA0pe2BCzkhAHBlLG6REzE+2WNZcxOXjK7lkso+9euLA==}
-
-  stream-parser@0.3.1:
-    resolution: {integrity: sha512-bJ/HgKq41nlKvlhccD5kaCr/P+Hu0wPNKPJOH7en+YrJu/9EgqUF+88w5Jb6KNcjOFMhfX4B2asfeAtIGuHObQ==}
 
   streamx@2.28.1:
     resolution: {integrity: sha512-zEzXb0s5Cds7tqMH6rhZ05lcJydCWiQPEwiNngVqzsxCc962vLY4Uw+mW7od8kDH258k2Uz/JrOkdIAAhSh9VA==}
@@ -13653,12 +13650,6 @@ snapshots:
 
   dayjs@1.11.23: {}
 
-  debug@2.6.9(supports-color@10.2.2):
-    dependencies:
-      ms: 2.0.0
-    optionalDependencies:
-      supports-color: 10.2.2
-
   debug@2.6.9(supports-color@8.1.1):
     dependencies:
       ms: 2.0.0
@@ -16727,19 +16718,17 @@ snapshots:
     dependencies:
       parse-ms: 4.0.0
 
-  probe-image-size@7.4.0(supports-color@10.2.2):
+  probe-image-size@7.5.0(supports-color@10.2.2):
     dependencies:
       lodash.merge: 4.6.2
       needle: 2.9.1(supports-color@10.2.2)
-      stream-parser: 0.3.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  probe-image-size@7.4.0(supports-color@8.1.1):
+  probe-image-size@7.5.0(supports-color@8.1.1):
     dependencies:
       lodash.merge: 4.6.2
       needle: 2.9.1(supports-color@8.1.1)
-      stream-parser: 0.3.1(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -17643,18 +17632,6 @@ snapshots:
     dependencies:
       inherits: 2.0.4
       readable-stream: 3.6.2
-
-  stream-parser@0.3.1(supports-color@10.2.2):
-    dependencies:
-      debug: 2.6.9(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
-
-  stream-parser@0.3.1(supports-color@8.1.1):
-    dependencies:
-      debug: 2.6.9(supports-color@8.1.1)
-    transitivePeerDependencies:
-      - supports-color
 
   streamx@2.28.1:
     dependencies:
