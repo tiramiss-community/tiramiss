@@ -7,27 +7,21 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import {
 	MiAccessToken, MiMeta, MiModerationLog, MiNote, MiRole, MiRoleAssignment, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile,
 } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
 import { createModerationLogReader } from '../../src/modules/audit/read.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createModerationLogStore } from '../../src/platform/database/moderation-log.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createModerationLogsSource } from '../helpers/moderation-logs-source.js';
 import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
 import type { SourceModerationLogActor } from '../helpers/moderation-logs-source.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const time = Date.UTC(2022, 8, 1);
 const kind = 'read:admin:show-moderation-log';
 const endpoint = 'admin/show-moderation-logs';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let actors: Awaited<ReturnType<typeof seedRoleHttp>>['actors'];
 let source: ReturnType<typeof createModerationLogsSource>;
@@ -35,9 +29,8 @@ let reader: ReturnType<typeof createModerationLogReader>;
 let logIds: string[];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('moderation-logs-read', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	const { actors: seededActors, codec } = await seedRoleHttp(db);
 	actors = seededActors;
@@ -97,7 +90,7 @@ beforeAll(async () => {
 	const fetchPerson = (uri: string) => users.findOneBy({ uri });
 	const userEntityService = createPinnedUserDetail({
 		usersRepository: users, userProfilesRepository: profiles, userNotePiningsRepository: pins,
-		config: { url: database.config.url, host: 'example.test' },
+		config: { url: runtime.config.url, host: 'example.test' },
 		meta: await db.getRepository(MiMeta).findOneByOrFail({ rootUserId: rootId }),
 		idService: { parse: (id: string) => ({ date: new Date(codec.createdAtFromId(id)) }) },
 		roleService: {
@@ -114,22 +107,18 @@ beforeAll(async () => {
 	source = createModerationLogsSource(db.manager, codec, userEntityService, rootId);
 	reader = createModerationLogReader({
 		...createModerationLogStore(db.manager),
-		users: createUserDetailReader(resources, database.config),
+		users: createUserDetailReader(resources, runtime.config),
 		createdAtFromId: codec.createdAtFromId, idFromDate: codec.newId,
 		async authorizationFacts() {
 			throw new Error('Unexpected HTTP authorization when packing a log directly');
 		},
 	});
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/${endpoint}`;
+	const http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/${endpoint}`;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function post(input: object = {}, token: string | null = actors.root.token) {

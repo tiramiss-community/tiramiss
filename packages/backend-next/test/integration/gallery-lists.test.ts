@@ -4,58 +4,34 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiGalleryPost, MiGalleryLike, MiUser, MiAccessToken, MiDriveFile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { loadPinnedGalleryLists } from '../helpers/pinned-gallery-lists.js';
 import { createGalleryRanking } from '../../src/platform/gallery-ranking.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const pinned = loadPinnedGalleryLists();
 const codec = createIdCodec('aidx');
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const tokens = { alice: 'alicetoken123456', bob: 'bobtoken12345678' };
 const posts = () => resources.dataSource.getRepository(MiGalleryPost);
 const likes = () => resources.dataSource.getRepository(MiGalleryLike);
 const paths = { like: 'gallery/posts/like', unlike: 'gallery/posts/unlike', featured: 'gallery/featured', popular: 'gallery/popular', posts: 'gallery/posts', my: 'i/gallery/posts', likes: 'i/gallery/likes', users: 'users/gallery/posts' };
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('gallery-lists'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
 	await resources.dataSource.getRepository(MiAccessToken).insert([
 		{ id: 'read', token: 'readonlytoken', hash: 'readonlytoken', userId: 'bob', permission: ['read:gallery'] },
 		{ id: 'readlikes', token: 'readlikestoken', hash: 'readlikestoken', userId: 'bob', permission: ['read:gallery-likes'] },
 		{ id: 'write', token: 'writelikestoken', hash: 'writelikestoken', userId: 'bob', permission: ['write:gallery-likes'] },
 	]);
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	try {
-		if (server) {
-			await closeHttp(server);
-		}
-	} finally {
-		try {
-			if (app) {
-				await drainHttpAppWork(app);
-			}
-		} finally {
-			try {
-				await resources?.close();
-			} finally {
-				await database?.close();
-			}
-		}
-	}
+	await runtime?.close();
 });
 
 async function request(operation: keyof typeof paths, input: object = {}, token: string | null = tokens.bob) {
@@ -63,7 +39,7 @@ async function request(operation: keyof typeof paths, input: object = {}, token:
 }
 
 async function reset() {
-	await drainHttpAppWork(app); await posts().deleteAll();
+	await waitForBackgroundWork(runtime); await posts().deleteAll();
 	await posts().insert(Array.from({ length: 13 }, (_, i) => ({ id: `000000${String(i + 1).padStart(2, '0')}aa`, userId: i === 12 ? 'bob' : 'alice', updatedAt: new Date(i * 1000), title: `post${i}`, description: null, fileIds: [], tags: [], isSensitive: false, likedCount: i })));
 	await likes().insert([{ id: 'like01', postId: '00000001aa', userId: 'bob' }, { id: 'like02', postId: '00000003aa', userId: 'bob' }, { id: 'like03', postId: '00000002aa', userId: 'alice' }]);
 }
@@ -140,7 +116,7 @@ test('mutation errors and repeat operations match source; saves change count and
 	const notificationCount = await resources.dataSource.query('SELECT count(*) AS count FROM backend_internal.notification');
 	for (const operation of ['like', 'unlike', 'like'] as const) {
 		const response = await request(operation, { postId: '00000002aa' }, 'writelikestoken'); expect(response.status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await likes().existsBy({ postId: '00000002aa', userId: 'bob' })).toBe(operation === 'like');
 		expect((await posts().findOneByOrFail({ id: '00000002aa' })).likedCount).toBe(operation === 'like' ? 2 : 1);
 	}
@@ -192,7 +168,7 @@ test('like insert/delete failure leaves count unchanged; count failure retains s
 	await resources.dataSource.query('CREATE FUNCTION reject_gallery_count() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION \'count unavailable\'; END $$');
 	await resources.dataSource.query('CREATE TRIGGER reject_gallery_count BEFORE UPDATE ON gallery_post FOR EACH ROW EXECUTE FUNCTION reject_gallery_count()');
 	try {
-		expect((await request('like', { postId: '00000002aa' })).status).toBe(204); await drainHttpAppWork(app);
+		expect((await request('like', { postId: '00000002aa' })).status).toBe(204); await waitForBackgroundWork(runtime);
 		expect(await likes().existsBy({ postId: '00000002aa', userId: 'bob' })).toBe(true);
 		expect((await posts().findOneByOrFail({ id: '00000002aa' })).likedCount).toBe(1);
 	} finally {
@@ -227,7 +203,7 @@ test('recent likes update real ranking after save; Redis rejection retains like 
 	const window = Math.floor((Date.now() - Date.parse('2023-01-01T00:00:00Z')) / 259200000);
 	const key = `featuredGalleryPostsRanking:${window}`;
 	for (const [operation, score] of [['like', '1'], ['unlike', '0']] as const) {
-		expect((await request(operation, { postId: id })).status).toBe(204); await drainHttpAppWork(app);
+		expect((await request(operation, { postId: id })).status).toBe(204); await waitForBackgroundWork(runtime);
 		expect(await resources.redis.zscore(key, id)).toBe(score);
 		expect(await resources.redis.ttl(key)).toBeGreaterThan(777000);
 	}
@@ -269,7 +245,7 @@ test('batch hydration preserves show materials and uses a constant number of SQL
 	await resources.dataSource.getRepository(MiDriveFile).insert({ id: 'batchFile', userId: 'alice', storedInternal: true, name: 'gallery.png', type: 'image/png', md5: '0'.repeat(32), size: 1, url: 'https://storage.test/gallery', webpublicUrl: 'https://storage.test/gallery-public', properties: { width: 10, height: 20, orientation: 6 }, requestIp: '192.0.2.1' });
 	await posts().update('00000013aa', { fileIds: ['batchFile', 'missing'] });
 	const { createGalleryListStore } = await import('../../src/platform/database/gallery-lists.js');
-	const store = createGalleryListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, ...database.config.noteMedia, createdAtFromId: codec.createdAtFromId });
+	const store = createGalleryListStore(resources.dataSource.manager, codec.newId, { url: runtime.config.url, ...runtime.config.noteMedia, createdAtFromId: codec.createdAtFromId });
 	const rows = (await store.list('posts', { limit: 100 }, 'bob')).map(item => item.row);
 	const query = vi.spyOn(resources.dataSource.logger, 'logQuery');
 	expect(await store.loadMany([], 'bob', Date.now())).toEqual(new Map());
@@ -324,7 +300,7 @@ test('parallel unlike preserves pinned source deletion/count/ranking results, in
 			} else {
 				expect(result).toEqual([{ result: null }, { result: null }]);
 			}
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 			expect(affected.sort()).toEqual([0, 1]);
 			expect(await likes().existsBy({ postId: id, userId: 'bob' })).toBe(false);
 			expect((await posts().findOneByOrFail({ id })).likedCount).toBe(-1);

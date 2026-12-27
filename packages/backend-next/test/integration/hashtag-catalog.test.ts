@@ -4,40 +4,29 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiHashtag, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createNoteHashtagWriter } from '../../src/platform/database/note-hashtags.js';
 import { createUserHashtagWriter } from '../../src/platform/database/user-hashtags.js';
 import { createHashtagCatalogReader } from '../../src/platform/database/hashtag-catalog.js';
 import { canonicalizeHashtagResult } from '../../../../docs/superpowers/compatibility/hashtag-catalog/comparison.mjs';
 import corpus from '../../../../docs/superpowers/compatibility/hashtag-catalog/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/hashtag-catalog/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('hashtag-catalog-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiHashtag).insert(corpus.rows);
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'reader', username: 'reader', usernameLower: 'reader', token: 'reader0123456789', isSuspended: true });
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: 'scoped', userId: 'reader', token: 'hashtagscopedaccesstoken', hash: 'hashtagscopedaccesstoken', permission: [] });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(endpoint: string, input: unknown, token?: string) {

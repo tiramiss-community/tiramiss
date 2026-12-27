@@ -7,19 +7,14 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { MiAccessToken, MiInstance, MiModerationLog } from 'backend-upstream/entities';
 import observations from '../../../../docs/superpowers/compatibility/remote-user/instance-admin-observations.json' with { type: 'json' };
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let server: Server;
 let origin: string;
 let instanceId: string;
 const diagnostics: string[] = [];
@@ -35,16 +30,15 @@ beforeAll(async () => {
 	expect(observations.source).toBe('8e07cf085adf7009583d234a208e30436f020e26');
 	const probe = readFileSync(new URL('../../../../docs/superpowers/compatibility/remote-user/instance-admin-source-probe.mjs', import.meta.url));
 	expect(createHash('sha256').update(probe).digest('hex')).toBe(observations.probeSha256);
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('instance-audit-test', line => diagnostics.push(line)));
+	runtime = await startTestRuntime({ logger: createTestLogger('instance-audit-test', line => diagnostics.push(line)) });
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	seed.actors.federationScope = { id: seed.actors.root.id, token: 'instance-audit-federation-scope' };
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.root.id,
 		token: seed.actors.federationScope.token, hash: 'instance-audit-federation-hash', permission: ['write:admin:federation'] });
 	instanceId = seed.codec.newId();
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 
 beforeEach(async () => {
@@ -57,11 +51,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 // Replay the recorded literal upstream callbacks against the normal HTTP root and actual PG writes.
