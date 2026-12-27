@@ -6,17 +6,12 @@
 import { writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiBlocking, MiChannel, MiFollowing, MiMeta, MiMuting, MiNote, MiPoll, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
 import { loadNoteSearchSource } from '../helpers/note-search-source.js';
-import type { Server } from 'node:http';
+import { createMigratedTestDatabase, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { EntityManager } from 'typeorm';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const at = Date.UTC(2026, 0, 12);
@@ -36,11 +31,11 @@ const channelId = codec.newId(at);
 const accessToken = 'note-search-test-empty-scope';
 const metaId = 'singleton';
 
-let db: Awaited<ReturnType<typeof createTestDatabase>>;
-let sourceDb: Awaited<ReturnType<typeof createTestDatabase>> | undefined;
+let runtime: TestRuntime;
+let sourceDb: Awaited<ReturnType<typeof createMigratedTestDatabase>> | undefined;
 let sourceData: ReturnType<typeof createDataSource> | undefined;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-const servers = new Map<string | undefined, Server>();
+let resources: RuntimeResources;
+const apps = new Map<string | undefined, TestHttpApp>();
 let sourceFactory: ReturnType<typeof loadNoteSearchSource> | undefined;
 let initialNotes: MiNote[] = [];
 const noteNames = new Map<string, string>();
@@ -141,14 +136,12 @@ async function seed(manager: EntityManager, enablePgroonga: boolean) {
 }
 
 beforeAll(async () => {
-	db = await createTestDatabase();
-	await migrateDatabase(db.config.database);
-	resources = await connectResources(db.config, createTestLogger('note-search-sql', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await seed(resources.dataSource.manager, pgroonga);
 	initialNotes = await resources.dataSource.getRepository(MiNote).find({ order: { id: 'ASC' } });
 	if (verifySource) {
-		sourceDb = await createTestDatabase();
-		await migrateDatabase(sourceDb.config.database);
+		sourceDb = await createMigratedTestDatabase();
 		sourceData = await createDataSource(sourceDb.config.database).initialize();
 		await seed(sourceData.manager, pgroonga);
 		sourceFactory = loadNoteSearchSource();
@@ -157,13 +150,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
 	try {
-		for (const server of servers.values()) {
-			await closeHttp(server);
-		}
+		await runtime?.close();
 	} finally {
-		await resources?.close();
 		await sourceData?.destroy();
-		await db?.close();
 		await sourceDb?.close();
 	}
 	if (verifySource && observationsPath) {
@@ -175,14 +164,14 @@ type Endpoint = 'search' | 'search-by-tag';
 
 async function post(endpoint: Endpoint, input: object, options: { provider?: string; viewer?: Username; access?: boolean; bearer?: string } = {}) {
 	const { provider, viewer, access, bearer } = options;
-	let server = servers.get(provider);
-	if (!server) {
-		const config = { ...db.config, fulltextSearch: provider === undefined ? undefined : { provider } };
-		server = await listenHttp(createBackendHttpApp(resources, config), { port: 0 });
-		servers.set(provider, server);
+	let http = apps.get(provider);
+	if (!http) {
+		const config = { ...runtime.config, fulltextSearch: provider === undefined ? undefined : { provider } };
+		http = await startTestHttpApp(runtime, { config });
+		apps.set(provider, http);
 	}
 	const credential = bearer ?? (access ? accessToken : viewer ? token(viewer) : undefined);
-	const response = await fetch(`http://127.0.0.1:${(server.address() as { port: number }).port}/api/notes/${endpoint}`, {
+	const response = await fetch(`${http.url}/api/notes/${endpoint}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...(credential ? { Authorization: `Bearer ${credential}` } : {}) },
 		body: JSON.stringify(input),
