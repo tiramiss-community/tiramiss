@@ -4,6 +4,7 @@
  */
 import { In, IsNull } from 'typeorm';
 import { MiFollowing, MiMuting, MiNote, MiNoteThreadMuting, MiRenoteMuting, MiUser, MiUserListMembership, MiUserProfile } from 'backend-upstream/entities';
+import { isPureRenote } from '../../modules/note-terms/public.js';
 import type { EntityManager } from 'typeorm';
 import type { NoteCreatedSnapshot, NoteNotificationPlanInput } from '../../modules/note/public.js';
 import type { NotificationReception, PostNotificationType } from '../../modules/notification/public.js';
@@ -21,7 +22,7 @@ export function createNoteNotificationReader(manager: EntityManager) {
 			return {
 				id: note.id, userId: note.userId, channelId: note.channelId, visibility: note.visibility, visibleUserIds: note.visibleUserIds, mentions: note.mentions, threadId: note.threadId ?? note.id, replyThreadId: reply?.threadId ?? note.threadId ?? note.replyId ?? undefined,
 				reply: note.replyId === null ? null : { id: note.replyId, userId: note.replyUserId! }, renote: note.renoteId === null ? null : { id: note.renoteId, userId: note.renoteUserId! },
-				pureRenote: note.renoteId !== null && note.text === null && note.cw === null && note.replyId === null && !note.hasPoll && note.fileIds.length === 0,
+				pureRenote: isPureRenote({ renoteId: note.renoteId, text: note.text, replyId: note.replyId, cw: note.cw, hasPoll: note.hasPoll, fileIds: note.fileIds }),
 				localUserIds: new Set(local.map(u => u.id)), threadMutedUserIds: new Set<string>(),
 				subscribers: [],
 			};

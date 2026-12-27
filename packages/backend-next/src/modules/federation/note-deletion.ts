@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { apContext } from './ap-context.js';
-import { isPureRenote, renderNoteActivity } from './note-activity.js';
+import { isPureRenote } from '../note-terms/public.js';
+import { renderNoteActivity } from './note-activity.js';
 import { collectInboxes } from './deliver-recipients.js';
 import type { NoteActivityNote } from './note-activity.js';
 import type { DeliveryUser } from './note-delivery.js';

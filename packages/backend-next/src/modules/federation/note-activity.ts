@@ -5,6 +5,7 @@
 import { publicFileUrl } from '../drive/public.js';
 import type { PublicFileFacts, PublicFileUrlOptions } from '../drive/public.js';
 import { escapeHtml, getNoteHtml } from '../mfm/public.js';
+import { isPureRenote } from '../note-terms/public.js';
 import { apContext } from './ap-context.js';
 import { renderApEmoji, renderApHashtag } from './ap-tags.js';
 import type { ApEmojiFacts } from './ap-tags.js';
@@ -67,16 +68,6 @@ export interface PreparedApNoteMaterials extends Omit<NoteActivityMaterials, 'fi
 	tag: Record<string, unknown>[];
 	embeddedReply: Record<string, unknown> | null;
 	html: ReturnType<typeof getNoteHtml>;
-}
-
-/** 本家 NoteCreateService.isRenote && !isQuote。本家は作成時の入力で判定するが、判定に使う値はすべて同じ値のまま保存される。 */
-export function isPureRenote(note: Pick<NoteActivityNote, 'renoteId' | 'text' | 'replyId' | 'cw' | 'hasPoll' | 'fileIds'>): boolean {
-	return note.renoteId !== null
-		&& note.text === null
-		&& note.replyId === null
-		&& note.cw === null
-		&& !note.hasPoll
-		&& note.fileIds.length === 0;
 }
 
 function localUserUri(selfUrl: string, userId: string): string {

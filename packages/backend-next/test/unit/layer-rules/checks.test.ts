@@ -459,7 +459,7 @@ describe('mockPaths', () => {
 
 	test.each([
 		['an import with a type assertion', 'vi.mock(import(\'../../src/platform/a.js\') as never);'],
-		['a package kept in a constant', 'const name = \'ioredis\';\nvi.mock(name);'],
+		['a package kept in a constant', 'const name = \'ioredis\';\nvi.doMock(name);'],
 		// 読み込み先を調べられない `import()` は、`testImports` が知らせる。
 		['an import whose own target cannot be read', 'vi.mock(import(`../../src/platform/${name}.js`));'],
 	])('a mock is not reported as unreadable with %s', (_, code) => {
