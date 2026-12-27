@@ -4,50 +4,33 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiAd, MiModerationLog } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createAdAdminStore } from '../../src/platform/database/ad-admin.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { adSourceAccess, AdSourceError, createAdSource } from '../helpers/ad-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 const attributes = { url: 'arbitrary URL', imageUrl: 'image', memo: '広告 🌟', place: 'arbitrary', priority: 'high', ratio: -2, expiresAt: 2000000000000, startsAt: 0, dayOfWeek: 999 };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('ad-admin-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const scope of ['read', 'write']) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.moderator.id, token: `ad-${scope}-token`, hash: `ad-${scope}-token`, permission: [`${scope}:admin:ad`] });
 	}
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await resources.dataSource.getRepository(MiAd).clear();
 	await resources.dataSource.getRepository(MiModerationLog).clear();
 });
@@ -57,7 +40,7 @@ async function call(operation: string, params: object = {}, token: string | null
 }
 
 async function logs() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	return json((await resources.dataSource.getRepository(MiModerationLog).find({ order: { id: 'ASC' } })).map(row => ({ actorId: row.userId, type: row.type, info: row.info })));
 }
 
@@ -238,7 +221,7 @@ test('audit DB and diagnostic failure retain saved HTTP success and drain accept
 	});
 	try {
 		expect((await call('create', attributes)).status).toBe(200);
-		await expect(drainHttpAppWork(app)).resolves.toBeUndefined();
+		await expect(waitForBackgroundWork(runtime)).resolves.toBeUndefined();
 		expect(await resources.dataSource.getRepository(MiAd).count()).toBe(1);
 		expect(await logs()).toEqual([]);
 		expect(diagnostic).toHaveBeenCalled();

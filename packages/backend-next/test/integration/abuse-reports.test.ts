@@ -5,31 +5,23 @@
 
 import { MiAbuseUserReport, MiAccessToken, MiMeta, MiModerationLog, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createAbuseReportWriter, renderAbuseReport } from '../../src/modules/abuse-reports/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createAbuseReportStore } from '../../src/platform/database/abuse-reports.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createAbuseReportsSource } from '../helpers/abuse-reports-source.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
 import type { Repository } from 'typeorm';
 import type { MiAbuseReportFacts } from '../../src/modules/abuse-reports/public.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const start = Date.UTC(2022, 9, 1);
 const endpoints = { list: 'admin/abuse-user-reports', update: 'admin/update-abuse-user-report' };
 const readPermission = 'read:admin:abuse-user-reports';
 const writePermission = 'write:admin:resolve-abuse-user-report';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let actors: Awaited<ReturnType<typeof seedRoleHttp>>['actors'];
 let reportIds: string[];
@@ -44,9 +36,8 @@ let queuedIds: string[];
 let consumedIds: string[];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('abuse-reports', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	const seeded = await seedRoleHttp(db);
 	const { codec } = seeded;
@@ -93,7 +84,7 @@ beforeAll(async () => {
 	})));
 	const userEntityService = createPinnedUserDetail({
 		usersRepository: users, userProfilesRepository: profiles, userNotePiningsRepository: pins,
-		config: { url: database.config.url, host: 'example.test' },
+		config: { url: runtime.config.url, host: 'example.test' },
 		meta: await db.getRepository(MiMeta).findOneByOrFail({ id: 'singleton' }),
 		idService: { parse: (userId: string) => ({ date: new Date(codec.createdAtFromId(userId)) }) },
 		roleService: {
@@ -115,17 +106,12 @@ beforeAll(async () => {
 	};
 	source = createAbuseReportsSource(db.manager, codec, nextId, userEntityService, actors.root.id);
 	writer = createAbuseReportWriter({ newId: nextId, ...createAbuseReportStore(db.manager) });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api`;
+	const http = await startTestHttpApp(runtime);
+	url = `${http.url}/api`;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function post(endpoint: keyof typeof endpoints, input: object, token: string | null = actors.root.token) {
@@ -230,7 +216,7 @@ test('matches the note update, the pre-write audit snapshot, a repeated note and
 
 		const response = await post('update', input, actors.writeOnly.token);
 		expect(response.status).toBe(expected.status);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await repository.findOneByOrFail({ id: reportId })).toEqual(after);
 		expect((await logs.findBy(toLog)).map(log => log.info)).toEqual(upstreamAudit);
 		expect(upstreamAudit).toEqual(before === moderationNote ? [] : [{
@@ -266,7 +252,7 @@ test('matches a missing row, missing note, invalid note and scope denial without
 			expect(body).toEqual(expected.body);
 		}
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await repository.findOneByOrFail({ id: reportId })).toEqual(row);
 	expect(await logs.countBy({ type: 'updateAbuseReportNote' })).toBe(0);
 });
@@ -275,7 +261,7 @@ test('source and HTTP audit IDs use the time after a blocked note update', async
 	const db = resources.dataSource;
 	const reportId = reportIds[6];
 	const where = { type: 'updateAbuseReportNote', userId: actors.moderator.id };
-	const ids = createIdCodec(database.config.id);
+	const ids = createIdCodec(runtime.config.id);
 	const runs = [
 		async () => {
 			const result = await source.call('update', { reportId, moderationNote: 'Source note' }, { id: actors.moderator.id, isModerator: true });
@@ -285,7 +271,7 @@ test('source and HTTP audit IDs use the time after a blocked note update', async
 		async () => {
 			const result = await post('update', { reportId, moderationNote: 'HTTP note' }, actors.moderator.token);
 			expect(result.status).toBe(204);
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 		},
 	];
 
@@ -371,7 +357,7 @@ test.each(['changed', 'deleted'] as const)('matches source when the report is %s
 	});
 	const actual = await observe(async () => {
 		const response = await post('update', input, actors.moderator.token);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		return response;
 	});
 	expect(actual.result.status).toBe(pinned.result.status);
@@ -397,7 +383,7 @@ test('keeps a saved note when its detached audit insert fails', async () => {
 	try {
 		const response = await post('update', { reportId, moderationNote: 'Saved before audit failure' }, actors.moderator.token);
 		expect(response.status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await repository.findOneByOrFail({ id: reportId })).toMatchObject({ moderationNote: 'Saved before audit failure' });
 		expect(await logs.countBy({ type: 'updateAbuseReportNote' })).toBe(0);
 	} finally {

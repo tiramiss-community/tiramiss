@@ -8,51 +8,34 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiModerationLog, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 vi.mock('node:os', async importOriginal => ({ ...await importOriginal<object>(), hostname: () => 'fixed-machine', platform: () => 'linux', cpus: () => [{ model: 'fixed-cpu' }, { model: 'fixed-cpu' }] }));
 vi.mock('systeminformation', () => ({ mem: async () => ({ total: 8589934592 }), fsSize: async () => [{ size: 123456789, used: 654321 }], networkInterfaceDefault: async () => 'eth-fixed' }));
 const systemInfo = { mem: async () => ({ total: 8589934592 }), fsSize: async () => [{ size: 123456789, used: 654321 }], networkInterfaceDefault: async () => 'eth-fixed' };
 const fixture = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/admin-stats/observations.json', import.meta.url), 'utf8'));
 const endpoints = ['get-index-stats', 'get-table-stats', 'server-info'] as const;
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let server: Server;
 let origin: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('admin-stats-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const endpoint of endpoints) {
 		const kind = endpoint === 'server-info' ? 'server-info' : endpoint === 'get-index-stats' ? 'index-stats' : 'table-stats';
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(Date.now()), userId: seed.actors.root.id, token: `scope-${endpoint}`, hash: `hash-${endpoint}`, permission: [`read:admin:${kind}`] });
 	}
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
-	try {
-		if (server) {
-			await closeHttp(server);
-		}
-	} finally {
-		try {
-			await resources?.close();
-		} finally {
-			await database?.close();
-		}
-	}
+	await runtime?.close();
 });
 
 function post(endpoint: string, token: string | null = seed.actors.root.token, body: unknown = {}, bearer?: string) {

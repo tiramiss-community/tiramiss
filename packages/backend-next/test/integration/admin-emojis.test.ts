@@ -4,25 +4,18 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiEmoji, MiMeta, MiRole, MiRoleAssignment } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { adminEmojiSourceAccess, createAdminEmojiSource, SourceEmojiInputInvalid } from '../helpers/admin-emoji-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('admin-emojis-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiMeta).createQueryBuilder().update().set({ rootUserId: seed.actors.root.id }).execute();
 	await resources.dataSource.getRepository(MiEmoji).insert(rows.map(row => ({ originalUrl: 'https://original.test/image', publicUrl: '', ...row })));
@@ -32,15 +25,11 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: seed.codec.newId(), roleId, userId: seed.actors.ordinary.id });
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.ordinary.id, token: 'emoji-read-scoped-token', hash: 'emoji-read-scoped-token', permission: ['read:admin:emoji'] });
 	await resources.dataSource.getRepository(MiEmoji).update('cccccccccc', { roleIdsThatCanBeUsedThisEmojiAsReaction: [seed.roleId, roleId, 'missing', seed.roleId] });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function call(endpoint: string, input: object = {}, token: string | null = seed.actors.root.token) {

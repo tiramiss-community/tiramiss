@@ -4,36 +4,25 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAvatarDecoration, MiRole, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import source from '../../../../docs/superpowers/compatibility/avatar-decorations/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const token = '0123456789abcdef';
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('avatar-decorations-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiAvatarDecoration).insert(source.rows.map(row => ({ ...row, updatedAt: row.updatedAt ? new Date(row.updatedAt) : null })));
 	await resources.dataSource.getRepository(MiRole).insert(source.roles.map(role => ({ ...role, name: role.id, description: '', updatedAt: new Date(0), lastUsedAt: new Date(0) })));
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'viewer', username: 'viewer', usernameLower: 'viewer', token });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server); 
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 const request = (input: Record<string, unknown> = {}) => fetch(url + '/api/get-avatar-decorations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
 
@@ -60,7 +49,7 @@ for (const type of ['avatarDecorationCreated', 'avatarDecorationUpdated', 'avata
 		await resources.avatarDecorations.getAll(true);
 		await resources.dataSource.getRepository(MiAvatarDecoration).update('second', { description: type });
 		expect((await resources.avatarDecorations.getAll()).find(row => row.id === 'second')!.description).not.toBe(type);
-		await resources.redis.publish(new URL(database.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body: {} } }));
+		await resources.redis.publish(new URL(runtime.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body: {} } }));
 		await vi.waitFor(async () => {
 			expect((await resources.avatarDecorations.getAll()).find(row => row.id === 'second')!.description).toBe(type); 
 		});

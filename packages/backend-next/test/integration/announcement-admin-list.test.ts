@@ -4,20 +4,14 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiAnnouncement, MiAnnouncementRead } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createAnnouncementAdminListSource } from '../helpers/announcement-admin-list-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let server: Server;
 let url: string;
 let source: ReturnType<typeof createAnnouncementAdminListSource>;
 let ids: string[];
@@ -25,9 +19,8 @@ const now = Date.parse('2026-12-03T00:00:00Z');
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('announcement-admin-list-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const scope of ['read', 'write']) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.moderator.id, token: `announcement-admin-${scope}`, hash: `announcement-admin-${scope}`, permission: [`${scope}:admin:announcements`] });
@@ -48,16 +41,12 @@ beforeAll(async () => {
 	]);
 	source = createAnnouncementAdminListSource(resources.dataSource.manager, now, seed.codec);
 	vi.spyOn(Date, 'now').mockReturnValue(now);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/admin/announcements/list`;
+	const http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/admin/announcements/list`;
 });
 afterAll(async () => {
 	vi.restoreAllMocks();
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(input: object = {}, token: string | null = seed.actors.moderator.token) {

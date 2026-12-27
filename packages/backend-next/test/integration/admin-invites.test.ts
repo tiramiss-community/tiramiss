@@ -7,15 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiRegistrationTicket, MiModerationLog, MiUser, MiMeta, MiRole, MiRoleAssignment, MiApp, MiAccessToken } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { compareUsedAtTies, createTicketNormalizer } from '../helpers/admin-invite-comparison.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/admin-invites/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	now: number; users: { id: string; username: string; usernameLower: string; host: null }[];
@@ -23,24 +17,21 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 	cases: { id: string; endpoint: string; actor: string; input: object; failAt?: number; auditFail?: boolean; userLoadFail?: boolean }[];
 };
 let source: { cases: { id: string; result: unknown; state: unknown; audit: unknown }[] };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const token = (id: string) => `invite${id.padEnd(10, '0')}`;
 beforeAll(async () => {
 	process.env.TZ = 'Asia/Tokyo';
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('admin-invites-http', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: token(user.id) })));
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', rootUserId: 'admin', policies: () => "'{\"canInvite\":false}'::jsonb" });
 	await resources.dataSource.getRepository(MiRole).insert({ id: 'moderator', name: 'Moderator', description: '', target: 'manual', updatedAt: new Date(), lastUsedAt: new Date(), isModerator: true });
 	await resources.dataSource.getRepository(MiRoleAssignment).insert({ id: 'modassignment', roleId: 'moderator', userId: 'mod' });
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
 		const observed = execFileSync(process.execPath, [fileURLToPath(new URL('source-probe.mjs', directory)), '--pg'], {
-			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024,
+			input: JSON.stringify({ database: runtime.config.database }), encoding: 'utf8', timeout: 120000, maxBuffer: 16 * 1024 * 1024,
 			env: { ...process.env, TZ: 'Asia/Tokyo', UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
 		});
 		if (process.env.ADMIN_INVITES_WRITE_OBSERVATIONS === '1') {
@@ -51,20 +42,12 @@ beforeAll(async () => {
 		}
 	}
 	source = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as typeof source;
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
 	vi.restoreAllMocks();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function reset() {
@@ -102,7 +85,7 @@ for (const c of corpus.cases) {
 			const response = await call(c.endpoint, c.input, token(c.actor));
 			const body = await response.json();
 			await Promise.allSettled(pending);
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 			const saved = await tickets.find({ order: { id: 'ASC' } });
 			const normalize = createTicketNormalizer(saved, corpus.tickets);
 			const result = body.error ? { error: body.error.code === 'INTERNAL_ERROR' ? { code: body.error.code } : body.error } : { status: response.status, result: normalize(body) };
