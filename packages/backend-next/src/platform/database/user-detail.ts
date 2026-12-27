@@ -14,7 +14,7 @@ import { createUserRelationStore } from './user-relation.js';
 import { createUserMemoReader } from './user-memo.js';
 import { readUserRoleMaterials, userRoleFacts } from './user-role-facts.js';
 import { readMeta } from './meta.js';
-import { settleAll } from '../settle-all.js';
+import { settleAll } from '../../application/settle-all.js';
 import type { EntityManager } from 'typeorm';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { NoteFacts, NoteFactsReader, NoteViewMaterials } from '../../modules/note/public.js';

@@ -93,7 +93,7 @@ export function createAntennaRead(ports: AntennaReadPorts) {
 		if (operation === 'remove-note' && actor.movedToUri) {
 			throw new AntennaError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 		}
-		access.authorize({ ...actor, isModerator: false, isAdministrator: false });
+		access.authorizeFacts({ ...actor, isModerator: false, isAdministrator: false });
 
 		if (operation === 'remove-note') {
 			const { antennaId, noteId } = removeInput(raw);

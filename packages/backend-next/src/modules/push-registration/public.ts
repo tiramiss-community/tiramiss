@@ -47,7 +47,7 @@ const view = (row: PushSubscription) => ({ userId: row.userId, endpoint: row.end
 export function createPushRegistration(ports: PushRegistrationPorts) {
 	async function actor(access: AccessRequest) {
 		const credential = requireCredential(access.credential);
-		access.authorize(await ports.readActor(credential.userId));
+		access.authorizeFacts(await ports.readActor(credential.userId));
 		return credential.userId;
 	}
 

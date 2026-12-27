@@ -62,7 +62,7 @@ function render(row: Ad) {
 export function createAdAdmin(ports: AdAdminPorts) {
 	async function authorize(access: AccessRequest, atMs: number) {
 		const actor = requireCredential(access.credential);
-		return access.authorize(await ports.readActor(actor.userId, atMs)).userId;
+		return access.authorizeFacts(await ports.readActor(actor.userId, atMs)).userId;
 	}
 
 	async function find(id: string) {

@@ -59,7 +59,7 @@ export function createFlash(ports: FlashPorts) {
 		if (operation !== 'delete' && facts.movedToUri) {
 			throw new FlashError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 		}
-		access.authorize(facts);
+		access.authorizeFacts(facts);
 		return { userId: credential.userId, facts };
 	}
 

@@ -51,7 +51,7 @@ const clipNotesInput = compileInput<MiClipNotePage>({
 export function createClipRead(ports: MiClipReadPorts, idFromDate: (date: number) => string) {
 	async function authorize(access: AccessRequest) {
 		const actor = requireCredential(access.credential);
-		access.authorize(await ports.readActor(actor.userId));
+		access.authorizeFacts(await ports.readActor(actor.userId));
 		return actor.userId;
 	}
 

@@ -85,7 +85,7 @@ export function createAntennaManagement(ports: AntennaPorts) {
 			if ((operation === 'create' || operation === 'update') && facts.movedToUri) {
 				throw new AntennaError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			if (operation === 'list') {
 				listInput(raw);
 				return (await ports.list(actor.userId)).map(pack);

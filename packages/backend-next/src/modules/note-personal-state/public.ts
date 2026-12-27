@@ -54,7 +54,7 @@ export function createNotePersonalState(ports: NotePersonalStatePorts) {
 			if (operation.endsWith('/create')) {
 				await ports.limit(operation, actor.userId, facts.rateLimitFactor);
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			if (operation === 'favorites/create' && facts.movedToUri) {
 				throw new NotePersonalStateError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 			}

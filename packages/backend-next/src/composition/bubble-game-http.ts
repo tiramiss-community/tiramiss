@@ -6,9 +6,8 @@ import { createBubbleGame, InvalidBubbleGameSeed } from '../modules/bubble-game/
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createBubbleGameStore } from '../platform/database/bubble-game.js';
-import { createApiRateLimiter } from '../platform/api-rate-limit.js';
+import { createApiRateLimiter, ipRateActor } from '../platform/api-rate-limit.js';
 import { createIdCodec } from '../platform/id-codec.js';
-import { ipRateActor } from './flash-http.js';
 import type { RuntimeResources } from './create-runtime.js';
 import type { RuntimeConfig } from '../config/types.js';
 class BubbleGameRateExceeded extends Error {

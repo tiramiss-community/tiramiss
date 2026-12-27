@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import IPCIDR from 'ip-cidr';
 import Limiter from 'ratelimiter';
 import type { Redis } from 'ioredis';
 
@@ -51,4 +52,12 @@ export function createApiRateLimiter(redis: Redis) {
 		}
 		return null;
 	};
+}
+
+export function ipRateActor(ip: string): string {
+	try {
+		return 'ip-' + BigInt('0b' + IPCIDR.createAddress(ip).mask(64)).toString(36);
+	} catch {
+		return 'ip-' + BigInt('0b' + IPCIDR.createAddress(ip.replace(/:[0-9]+$/, '')).mask(64)).toString(36);
+	}
 }

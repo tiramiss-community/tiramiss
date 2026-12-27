@@ -4,10 +4,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createUrlPreview } from '../../src/modules/url-preview/preview.js';
-import { createUrlPreviewApi } from '../../src/http/url-preview-api.js';
-import { createPreviewFetcher } from '../../src/platform/url-preview.js';
-import type { PreviewSettings, PreviewSummary } from '../../src/modules/url-preview/preview.js';
+import { createUrlPreview } from '../../../src/modules/url-preview/preview.js';
+import { createUrlPreviewApi } from '../../../src/http/url-preview-api.js';
+import { createPreviewFetcher } from '../../../src/platform/url-preview.js';
+import type { PreviewSettings, PreviewSummary } from '../../../src/modules/url-preview/preview.js';
 import type { SummalyOptions } from '@misskey-dev/summaly';
 
 const state = vi.hoisted(() => ({ fetch: undefined as unknown as (url: string, options: unknown) => Promise<PreviewSummary> }));
@@ -16,7 +16,7 @@ interface Step {
 	path: string; method?: string; settings?: Partial<PreviewSettings>; result?: object; delete?: string[];
 	fail?: boolean; advance?: number; gc?: boolean;
 }
-const directory = new URL('../../../../docs/superpowers/compatibility/url-preview/', import.meta.url);
+const directory = new URL('../../../../../docs/superpowers/compatibility/url-preview/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	defaults: { url: string; mediaProxy: string; settings: PreviewSettings; summary: PreviewSummary };
 	cases: { id: string; steps: Step[] }[];

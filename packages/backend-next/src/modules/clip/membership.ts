@@ -49,7 +49,7 @@ export function createClipMembership(ports: ClipMembershipPorts) {
 			if (facts.movedToUri) {
 				throw new ClipMembershipError('YOUR_ACCOUNT_MOVED', '56f20ec9-fd06-4fa5-841b-edd6d7d4fa31', 'You have moved your account.');
 			}
-			access.authorize(facts);
+			access.authorizeFacts(facts);
 			const membership = operation === 'add-note' || operation === 'remove-note';
 			const input = membership ? noteInput(raw) : referenceInput(raw);
 			const clip = await ports.find(input.clipId, membership ? actor.userId : undefined);

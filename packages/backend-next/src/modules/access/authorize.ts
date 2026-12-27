@@ -24,12 +24,12 @@ export interface AccessFacts {
 
 /**
  * endpointの要件を束縛した認可の窓口。資格必須のendpointでは、UseCaseが事実を読んだ位置
- * （必要なら同じトランザクション内）で`authorize`を呼ぶ。要件の定義はendpoint側に置き、判定の位置だけをUseCaseが決める。
+ * （必要なら同じトランザクション内）で`authorizeFacts`を呼ぶ。要件の定義はendpoint側に置き、判定の位置だけをUseCaseが決める。
  * 資格不要のendpointは凍結・ロールを判定しないため、作成時に判定を終える。
  */
 export interface AccessRequest {
 	readonly credential: AccessCredential | null;
-	authorize(facts: AccessFacts): AccessCredential;
+	authorizeFacts(facts: AccessFacts): AccessCredential;
 }
 
 export function requiresCredential(requirement: AccessRequirement): boolean {
@@ -86,7 +86,7 @@ export function createAccessRequest(requirement: AccessRequirement, credential: 
 		get authorized() {
 			return authorized;
 		},
-		authorize(facts) {
+		authorizeFacts(facts) {
 			const result = authorizeAccess(requirement, requireCredential(credential), facts);
 			authorized = true;
 			return result;

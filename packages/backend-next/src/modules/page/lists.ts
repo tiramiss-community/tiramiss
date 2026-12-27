@@ -29,7 +29,7 @@ export function createPageLists(ports: PageListPorts) {
 	return {
 		async execute(operation: PageList, access: AccessRequest, raw: unknown, now: number) {
 			if (operation.startsWith('i/')) {
-				access.authorize(await ports.readActor(requireCredential(access.credential).userId));
+				access.authorizeFacts(await ports.readActor(requireCredential(access.credential).userId));
 			}
 			if (operation === 'pages/featured') {
 				featuredInput(raw);

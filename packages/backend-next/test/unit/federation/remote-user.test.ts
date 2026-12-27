@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test } from 'vitest';
-import { createCreateNote } from '../../../src/modules/note/create-note.js';
+import { createCreateNote } from '../../../src/modules/note/public.js';
 import { readMeta } from '../../../src/platform/database/meta.js';
 import { createRemoteUsers } from '../../../src/composition/remote-users.js';
 import { createDataSource } from '../../../src/platform/database/data-source.js';

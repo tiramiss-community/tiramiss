@@ -103,7 +103,7 @@ export function createSystemWebhookTest(ports: {
 }) {
 	return async (access: AccessRequest, input: unknown, atMs: number): Promise<void> => {
 		const { userId } = requireCredential(access.credential);
-		access.authorize(await ports.readActor(userId, atMs));
+		access.authorizeFacts(await ports.readActor(userId, atMs));
 		const { webhookId, type, override } = testInput(input);
 		const target = await ports.find(webhookId);
 		if (target === null) {

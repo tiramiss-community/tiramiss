@@ -9,7 +9,7 @@ import { createUserDetailReader } from './user-detail.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
 import { createPinnedUsers } from '../modules/pinned-users/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
-import { settleAll } from '../platform/settle-all.js';
+import { settleAll } from '../application/settle-all.js';
 import type { RuntimeConfig } from '../config/types.js';
 import type { RuntimeResources } from './create-runtime.js';
 

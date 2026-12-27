@@ -2,29 +2,37 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { JobRuntime } from '@mokurokujs/core';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { startQueueWorkers } from '../../../src/composition/queue-workers.js';
 import { testConfig } from '../../helpers/database.js';
 import type { BullmqManagerError } from '@mokurokujs/bullmq-adapter';
 import type { RuntimeResources } from '../../../src/composition/create-runtime.js';
+import type { BusinessQueueName } from '../../../src/platform/job-queue/queue-names.js';
 
 const state = vi.hoisted(() => ({
 	onError: undefined as ((event: BullmqManagerError) => void) | undefined,
 	start: vi.fn(async () => {}), stop: vi.fn(async () => {}),
 	handle: vi.fn(), userMuteIdle: vi.fn(async () => {}), channelMuteIdle: vi.fn(async () => {}), retentionIdle: vi.fn(async () => {}), cleanupIdle: vi.fn(async () => {}), deliverIdle: vi.fn(async () => {}), webhookIdle: vi.fn(async () => {}),
-	closed: new Set<string>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),
+	closed: new Set<BusinessQueueName>(['deliver', 'userWebhookDeliver', 'endedPollNotification', 'system']),
 }));
-vi.mock('../../../src/platform/job-queue/runtime.js', () => ({ createBusinessJobRuntime: (options: { onError: typeof state.onError }) => {
+vi.mock(import('../../../src/platform/job-queue/runtime.js'), () => ({ createBusinessJobRuntime: options => {
 	state.onError = options.onError;
-	return { runtime: { handle: state.handle, start: state.start }, stop: state.stop, closedWorkerQueues: async () => state.closed };
+	const unexpected = (): never => {
+		throw new Error('Unexpected job runtime call');
+	};
+	return {
+		runtime: new JobRuntime({ registerHandler: state.handle, start: state.start, stop: unexpected, enqueue: unexpected, enqueueBulk: unexpected, pauseAll: unexpected, resumeAll: unexpected, pauseQueue: unexpected, resumeQueue: unexpected }),
+		assertOpen: unexpected, queue: unexpected, stop: state.stop, closedWorkerQueues: async () => state.closed,
+	};
 } }));
-vi.mock('../../../src/composition/deliver-job.js', () => ({ createDeliverJobHandler: () => ({ process: async () => ({ kind: 'done', result: 'Success' }), idle: state.deliverIdle }) }));
-vi.mock('../../../src/composition/retention-job.js', () => ({ createRetentionHandler: () => ({ process: async () => {}, idle: state.retentionIdle }) }));
-vi.mock('../../../src/composition/daily-cleanup-job.js', () => ({ createDailyCleanupHandler: () => ({ process: async () => {}, idle: state.cleanupIdle }) }));
-vi.mock('../../../src/composition/clean-remote-notes-job.js', () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
-vi.mock('../../../src/composition/poll-ended-job.js', () => ({ createPollEndedHandler: () => async () => {} }));
-vi.mock('../../../src/platform/job-queue/user-webhook.js', async original => ({
-	...await original<typeof import('../../../src/platform/job-queue/user-webhook.js')>(),
+vi.mock(import('../../../src/composition/deliver-job.js'), () => ({ createDeliverJobHandler: () => ({ process: async () => ({ kind: 'done', result: 'Success' }), idle: state.deliverIdle }) }));
+vi.mock(import('../../../src/composition/retention-job.js'), () => ({ createRetentionHandler: () => ({ process: async () => {}, idle: state.retentionIdle }) }));
+vi.mock(import('../../../src/composition/daily-cleanup-job.js'), () => ({ createDailyCleanupHandler: () => ({ process: async () => {}, idle: state.cleanupIdle }) }));
+vi.mock(import('../../../src/composition/clean-remote-notes-job.js'), () => ({ createCleanRemoteNotesHandler: () => async () => ({ deletedCount: 0, oldest: null, newest: null, cursor: null, skipped: false, transientErrors: 0 }) }));
+vi.mock(import('../../../src/composition/poll-ended-job.js'), () => ({ createPollEndedHandler: () => async () => {} }));
+vi.mock(import('../../../src/platform/job-queue/user-webhook.js'), async original => ({
+	...await original(),
 	createUserWebhookProcessor: () => ({ process: async () => 'Success', idle: state.webhookIdle }),
 }));
 const logger = { error: vi.fn() };

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test, vi } from 'vitest';
-import { createHashtagCatalog } from '../../src/modules/hashtag/catalog.js';
+import { createHashtagCatalog } from '../../../src/modules/hashtag/catalog.js';
 
 function setup() {
 	const ports = { list: vi.fn(async () => []), search: vi.fn(async () => []), find: vi.fn(async () => null) };
