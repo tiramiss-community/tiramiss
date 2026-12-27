@@ -8,30 +8,31 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { WebSocket } from 'ws';
 import { MiAccessToken, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { openQueueHttp } from '../../src/composition/queue-http.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { baseQueueOptions, baseWorkerOptions } from '../../src/platform/job-queue/connection.js';
 import { openQueueAdministration } from '../../src/platform/job-queue/administration.js';
 import { openQueueStats } from '../../src/platform/queue-stats.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { QueueName } from '../../src/modules/queue/public.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const corpus = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/queue-admin/observations.json', import.meta.url), 'utf8')) as { observations: { id: string; layer: string; input: any; expected: any }[] };
 const logger = { info() { }, error() { } };
 const delay = () => new Promise(resolve => setTimeout(resolve, 25));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForJobQueue = { ...database.config.redis, db: 2, prefix: `${database.config.redis.prefix}-queues` };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, logger);
+	runtime = await startTestRuntime({
+		logger,
+		beforeConnect: config => {
+			config.redisForJobQueue = { ...config.redis, db: 2, prefix: `${config.redis.prefix}-queues` };
+		},
+	});
+	resources = runtime.resources;
 	seeded = await seedRoleHttp(resources.dataSource);
 	for (const actor of Object.values(seeded.actors)) {
 		if (actor.id && !actor.token.includes('access') && !actor.token.includes('APP')) {
@@ -41,22 +42,21 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seeded.codec.newId(Date.now()), userId: seeded.actors.ordinary.id, token: 'queue-ws-read-account', hash: 'queue-ws-read-account-hash', permission: ['read:account'] });
 });
 afterAll(async () => {
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 afterEach(() => {
 	vi.useRealTimers();
 });
 
 async function start() {
-	const queueHttp = await openQueueHttp(resources, database.config, () => { });
-	const server = await listenHttp(createBackendHttpApp(resources, database.config, queueHttp.api), database.config.http);
-	const streaming = await openPostingWebSocket(server, resources, database.config, () => { }, queueHttp.stats);
-	registerHttpDrain(server, streaming.close);
-	const port = (server.address() as { port: number }).port;
+	const queueHttp = await openQueueHttp(resources, runtime.config, () => { });
+	const http = await startTestHttpApp(runtime, { queueApi: queueHttp.api });
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, () => { }, queueHttp.stats);
+	registerHttpDrain(http.server, streaming.close);
 	let closing: Promise<void> | undefined;
 	return {
-		queueHttp, port, close: () => closing ??= (async () => {
-			await closeHttp(server); await queueHttp.close();
+		queueHttp, port: http.port, close: () => closing ??= (async () => {
+			await http.close(); await queueHttp.close();
 		})()
 	};
 }
@@ -105,9 +105,9 @@ test('guest and read-account-only actor receive real active stats and log with i
 	const running = await start();
 	const guest = await connect(running.port);
 	const member = await connect(running.port, 'queue-ws-read-account');
-	const q = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
-	const inbox = new Queue('inbox', baseQueueOptions(database.config.redisForJobQueue, 'inbox', 5000));
-	const control = new Redis({ ...database.config.redisForJobQueue, keyPrefix: undefined });
+	const q = new Queue('deliver', baseQueueOptions(runtime.config.redisForJobQueue, 'deliver', 5000));
+	const inbox = new Queue('inbox', baseQueueOptions(runtime.config.redisForJobQueue, 'inbox', 5000));
+	const control = new Redis({ ...runtime.config.redisForJobQueue, keyPrefix: undefined });
 	let release!: () => void;
 	const held = new Promise<void>(resolve => {
 		release = resolve;
@@ -119,10 +119,10 @@ test('guest and read-account-only actor receive real active stats and log with i
 		await vi.waitFor(() => {
 			expect(guest.messages).toHaveLength(1); expect(member.messages).toHaveLength(1);
 		});
-		await vi.waitFor(async () => expect(String(await control.client('LIST')).split('\n').filter(line => line.includes(database.config.redisForJobQueue.prefix!) && line.includes('cmd=xread'))).toHaveLength(2));
+		await vi.waitFor(async () => expect(String(await control.client('LIST')).split('\n').filter(line => line.includes(runtime.config.redisForJobQueue.prefix!) && line.includes('cmd=xread'))).toHaveLength(2));
 		await q.add('active', { content: 'private-payload-never-in-stats' });
 		await q.add('waiting', {}); await q.add('delayed', {}, { delay: 600000 }); await inbox.add('incoming', {}, { delay: 600000 });
-		worker = new Worker('deliver', async () => held, { ...baseWorkerOptions(database.config.redisForJobQueue, 'deliver', 5000), concurrency: 1 });
+		worker = new Worker('deliver', async () => held, { ...baseWorkerOptions(runtime.config.redisForJobQueue, 'deliver', 5000), concurrency: 1 });
 		await vi.waitFor(async () => expect((await q.getJobCounts('active')).active).toBe(1));
 		await vi.waitFor(async () => {
 			await vi.advanceTimersByTimeAsync(10000); await delay(); expect(guest.messages.some(message => message.body?.body?.deliver?.activeSincePrevTick === 1)).toBe(true);
@@ -146,12 +146,12 @@ test('guest and read-account-only actor receive real active stats and log with i
 });
 
 test('failed registry and QueueEvents startup release owned Redis connections', async () => {
-	const wrong = { ...database.config.redisForJobQueue, username: 'missing-test-user', password: 'incorrect' };
+	const wrong = { ...runtime.config.redisForJobQueue, username: 'missing-test-user', password: 'incorrect' };
 	await expect(openQueueAdministration({ redis: wrong, connectTimeoutMs: 1000, logger, onLost() { } })).rejects.toThrow();
 	await expect(openQueueStats({ redis: wrong, connectTimeoutMs: 1000, logger, counts: async () => ({}), onLost() { } })).rejects.toThrow();
-	const control = new Redis(database.config.redis);
+	const control = new Redis(runtime.config.redis);
 	try {
-		expect(String(await control.client('LIST'))).not.toContain(`name=${database.config.redisForJobQueue.prefix}:queue-admin:`);
+		expect(String(await control.client('LIST'))).not.toContain(`name=${runtime.config.redisForJobQueue.prefix}:queue-admin:`);
 	} finally {
 		control.disconnect();
 	}

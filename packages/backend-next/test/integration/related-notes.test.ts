@@ -7,13 +7,10 @@ import { once } from 'node:events';
 import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiPoll, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createRelatedNotesSource } from '../helpers/related-notes-source.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const kinds = ['children', 'conversation', 'replies', 'renotes'] as const;
 const cursorKinds = ['children', 'replies', 'renotes'] as const;
@@ -31,9 +28,9 @@ const dates: Record<string, number> = {};
 const nativeToken = (user: User) => `related-${users[user].slice(-8)}`;
 const channelId = makeId();
 const unknownId = makeId();
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let nextServer: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let sourceServer: ReturnType<typeof serve>;
 let meta: MiMeta;
 const db = () => resources.dataSource.manager;
@@ -77,7 +74,7 @@ function select({ id, text, cw, visibility, isHidden, fileIds, visibleUserIds, p
 
 function compareResponses(kind: Kind, input: object, user?: User) {
 	const token = user ? nativeToken(user) : undefined;
-	return Promise.all([request(sourceServer, kind, input, token), request(nextServer, kind, input, token)]);
+	return Promise.all([request(sourceServer, kind, input, token), request(http.server, kind, input, token)]);
 }
 
 async function compare(kind: Kind, input: object, user?: User, expected?: string[]) {
@@ -94,9 +91,8 @@ async function compare(kind: Kind, input: object, user?: User, expected?: string
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('related-notes', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	meta = { ...await resources.meta.fetch() };
 	await db().getRepository(MiMeta).update(meta.id, { blockedHosts: ['blocked.test'], enableReactionsBuffering: false });
 	await settings('all');
@@ -153,17 +149,18 @@ beforeAll(async () => {
 	await note('private-reply', 'owner', { replyId: ids['private-target'] });
 	await note('private-quote', 'owner', { renoteId: ids['private-target'] });
 
-	const next = createBackendHttpApp(resources, database.config);
 	const source = createRelatedNotesSource(db(), codec, meta, resources.reactionsRedis);
-	nextServer = serve({ fetch: next.fetch, hostname: '127.0.0.1', port: 0 });
+	http = await startTestHttpApp(runtime);
 	sourceServer = serve({ fetch: source.fetch, hostname: '127.0.0.1', port: 0 });
-	await Promise.all([once(nextServer, 'listening'), once(sourceServer, 'listening')]);
+	await once(sourceServer, 'listening');
 });
 
 afterAll(async () => {
-	await Promise.all([sourceServer, nextServer].map(server => server && new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))));
-	await resources?.close();
-	await database?.close();
+	await Promise.all([
+		sourceServer && new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve())),
+		http?.close(),
+	]);
+	await runtime?.close();
 });
 
 test('direct children and Renotes honor the entry-specific quote predicate and avoid duplicate rows', async () => {
@@ -289,7 +286,7 @@ test('invalid credentials and invalid inputs fail before selection', async () =>
 			expect(next).toMatchObject(source);
 		}
 		const input = { noteId: ids.target };
-		const [source, next] = await Promise.all([sourceServer, nextServer].map(server => request(server, kind, input, 'invalid-token')));
+		const [source, next] = await Promise.all([sourceServer, http.server].map(server => request(server, kind, input, 'invalid-token')));
 		expect(source).toMatchObject({ status: 401, body: { error: { code: 'AUTHENTICATION_FAILED' } } });
 		expect(next).toMatchObject(source);
 	}

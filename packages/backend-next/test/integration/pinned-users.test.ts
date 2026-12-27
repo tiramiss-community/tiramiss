@@ -14,22 +14,16 @@ import {
 	MiAccessToken, MiBlocking, MiFollowing, MiFollowRequest, MiMeta, MiMuting, MiNote,
 	MiRenoteMuting, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile, MiUserSecurityKey,
 } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
 import { deferred } from '../helpers/remote-peer.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let publisher: Redis;
 let url: string;
 let meta: MiMeta;
@@ -69,9 +63,8 @@ function compileSource(receiver: object) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('pinned-users'));
+	runtime = await startTestRuntime({ logger: createTestLogger('pinned-users') });
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	const users = db.getRepository(MiUser);
 	const profiles = db.getRepository(MiUserProfile);
@@ -96,7 +89,7 @@ beforeAll(async () => {
 	await metas.insert({ id: 'z', pinnedUsers: accounts, rootUserId: moderator });
 	meta = await metas.findOneByOrFail({ id: 'z' });
 	const userEntityService = createPinnedUserDetail({
-		config: { url: database.config.url, host: new URL(database.config.url).host }, meta,
+		config: { url: runtime.config.url, host: new URL(runtime.config.url).host }, meta,
 		usersRepository: users,
 		userProfilesRepository: profiles,
 		userSecurityKeysRepository: db.getRepository(MiUserSecurityKey),
@@ -126,20 +119,15 @@ beforeAll(async () => {
 		getHasPendingReceivedFollowRequest: () => false,
 	});
 	source = compileSource({ serverSettings: meta, usersRepository: users, userEntityService });
-	publisher = new Redis(database.config.redisForPubsub);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	publisher = new Redis(runtime.config.redisForPubsub);
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	publisher?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(raw: unknown, bearer?: string) {
@@ -232,15 +220,15 @@ test('HTTP shutdown waits for a pending account lookup after another lookup fail
 		}
 		return findOne(options);
 	});
-	const listener = await listenHttp(app, { port: 0 });
-	const port = (listener.address() as { port: number }).port;
-	const response = fetch(`http://127.0.0.1:${port}/api/pinned-users`, {
-		method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-	});
-	let closing: Promise<void> | undefined;
+	let listener: TestHttpApp | undefined;
+	let response: Promise<Response> | undefined;
 	try {
+		listener = await startTestHttpApp(runtime);
+		response = fetch(`${listener.url}/api/pinned-users`, {
+			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+		});
 		await accepted.promise;
-		closing = closeHttp(listener);
+		const closing = listener.close();
 		allowFailure.resolve();
 		await failed.promise;
 		expect(await Promise.race([closing.then(() => 'closed'), setTimeout(100, 'waiting')])).toBe('waiting');
@@ -253,14 +241,14 @@ test('HTTP shutdown waits for a pending account lookup after another lookup fail
 	} finally {
 		allowFailure.resolve();
 		release.resolve();
-		await Promise.allSettled([response, closing ?? closeHttp(listener)]);
+		await Promise.allSettled([response, listener?.close()]);
 		lookup.mockRestore();
 	}
 });
 
 test('Meta changes are observed through Redis for a missing-only and an empty configuration', async () => {
 	const metas = resources.dataSource.getRepository(MiMeta);
-	const topic = new URL(database.config.url).host;
+	const topic = new URL(runtime.config.url).host;
 	for (const pinnedUsers of [['missing', 'alice@REMOTE.TEST'], []]) {
 		await metas.update(meta.id, { pinnedUsers });
 		const before = { ...meta };

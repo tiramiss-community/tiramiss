@@ -8,20 +8,17 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Queue, UnrecoverableError, Worker } from 'bullmq';
 import { MiAccessToken, MiApp, MiModerationLog, MiRole, MiRoleAssignment } from 'backend-upstream/entities';
 import { baseQueueOptions, baseWorkerOptions } from '../../src/platform/job-queue/connection.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openBusinessJobProducers, openDeliverWorker } from '../helpers/business-jobs.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { openQueueHttp } from '../../src/composition/queue-http.js';
 import type { QueueName } from '../../src/modules/queue/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let queueHttp: Awaited<ReturnType<typeof openQueueHttp>>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
 let url: string;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 const errors: { event: string; fields?: Record<string, unknown> }[] = [];
@@ -36,7 +33,7 @@ const logger = {
 
 function queue(name: QueueName) {
 	if (!queues.has(name)) {
-		queues.set(name, new Queue(name, baseQueueOptions(database.config.redisForJobQueue, name, 5000)));
+		queues.set(name, new Queue(name, baseQueueOptions(runtime.config.redisForJobQueue, name, 5000)));
 	}
 	return queues.get(name)!;
 }
@@ -52,10 +49,13 @@ function deferred() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForJobQueue = { ...database.config.redis, db: 1, prefix: `${database.config.redis.prefix}-queues` };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, logger);
+	runtime = await startTestRuntime({
+		logger,
+		beforeConnect: config => {
+			config.redisForJobQueue = { ...config.redis, db: 1, prefix: `${config.redis.prefix}-queues` };
+		},
+	});
+	resources = runtime.resources;
 	seeded = await seedRoleHttp(resources.dataSource);
 	for (const [name, permission] of [['read', ['read:admin:queue']], ['write', ['write:admin:queue']], ['none', []]] as const) {
 		tokens[name] = `queue-access-${name}-token`;
@@ -65,9 +65,9 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiApp).insert({ id: appId, name: 'queue-app', description: '', secret: 'test-only', permission: ['read:admin:queue'] });
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seeded.codec.newId(Date.now()), userId: seeded.actors.root.id, appId, token: 'queue-app-test-token', hash: 'queue-app-test-hash', permission: ['write:admin:queue'] });
 	tokens.app = 'QUEUE-APP-TEST-HASH';
-	queueHttp = await openQueueHttp(resources, database.config, () => { });
-	server = await listenHttp(createBackendHttpApp(resources, database.config, queueHttp.api), database.config.http);
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	queueHttp = await openQueueHttp(resources, runtime.config, () => { });
+	http = await startTestHttpApp(runtime, { queueApi: queueHttp.api });
+	url = http.url;
 });
 beforeEach(async () => {
 	errors.length = 0; for (const q of queues.values()) {
@@ -75,11 +75,12 @@ beforeEach(async () => {
 	}
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await queueHttp?.close(); for (const q of queues.values()) {
+	await http?.close();
+	await queueHttp?.close();
+	for (const q of queues.values()) {
 		await q.obliterate({ force: true }); await q.close();
-	} await resources?.close(); await database?.close();
+	}
+	await runtime?.close();
 });
 
 test('normal HTTP app registers the source queue routes', async () => {
@@ -100,7 +101,7 @@ test.each(names)('every source selector reads only %s, including queues without 
 
 test.each(names)('%s HTTP terminal history and clear preserve opposite state, unfinished work and neighbors', async name => {
 	const q = queue(name);
-	const foreign = new Queue(name, baseQueueOptions({ ...database.config.redisForJobQueue, prefix: `${database.config.redisForJobQueue.prefix}-terminal-neighbor` }, name, 5000));
+	const foreign = new Queue(name, baseQueueOptions({ ...runtime.config.redisForJobQueue, prefix: `${runtime.config.redisForJobQueue.prefix}-terminal-neighbor` }, name, 5000));
 	const neighbor = queue(names[(names.indexOf(name) + 1) % names.length]);
 	const releaseSentinel = deferred();
 	let worker: Worker | undefined;
@@ -120,7 +121,7 @@ test.each(names)('%s HTTP terminal history and clear preserve opposite state, un
 				await releaseSentinel.promise;
 			}
 			return 'synthetic result';
-		}, baseWorkerOptions(database.config.redisForJobQueue, name, 5000));
+		}, baseWorkerOptions(runtime.config.redisForJobQueue, name, 5000));
 		await vi.waitFor(async () => expect(await q.getJobCounts('completed', 'failed')).toEqual({ completed: 1, failed: 1 }));
 		await vi.waitFor(async () => expect(await sentinel.getState()).toBe('active'));
 		await q.pause();
@@ -242,14 +243,14 @@ test('delayed host groups, four queue stats and INFO details come from the queue
 	expect(Object.keys(stats)).toEqual(['deliver', 'inbox', 'db', 'objectStorage']);
 	expect(stats.deliver.delayed).toBe(2);
 	const details = await (await request('queue-stats', { queue: 'deliver' })).json() as any;
-	expect(details).toMatchObject({ name: 'deliver', qualifiedName: `${database.config.redisForJobQueue.prefix}:queue:deliver:deliver`, counts: { delayed: 2 }, isPaused: false, db: { mode: 'standalone', port: 6379 } });
+	expect(details).toMatchObject({ name: 'deliver', qualifiedName: `${runtime.config.redisForJobQueue.prefix}:queue:deliver:deliver`, counts: { delayed: 2 }, isPaused: false, db: { mode: 'standalone', port: 6379 } });
 	expect(details.metrics).toHaveProperty('completed.data');
 	expect(Number.isInteger(details.db.memory.fragmentationRatio)).toBe(true);
 });
 
 test('missing jobs, queue isolation and remove/clear leave foreign prefixes intact', async () => {
 	const q = queue('relationship');
-	const foreign = new Queue('relationship', baseQueueOptions({ ...database.config.redisForJobQueue, prefix: `${database.config.redis.prefix}-foreign` }, 'relationship', 5000));
+	const foreign = new Queue('relationship', baseQueueOptions({ ...runtime.config.redisForJobQueue, prefix: `${runtime.config.redis.prefix}-foreign` }, 'relationship', 5000));
 	try {
 		const job = await q.add('selected', {}, { jobId: 'same-id' });
 		await foreign.add('foreign', {}, { jobId: 'same-id' });
@@ -288,7 +289,7 @@ test('global pause preserves waiting work, lets active work finish, and resume r
 		seen.push(job.name); if (job.name === 'first') {
 			entered.resolve(); await release.promise;
 		} return 'done';
-	}, baseWorkerOptions(database.config.redisForJobQueue, 'objectStorage', 5000));
+	}, baseWorkerOptions(runtime.config.redisForJobQueue, 'objectStorage', 5000));
 	try {
 		await worker.waitUntilReady();
 		expect(await q.isPaused()).toBe(true); expect(await first.getState()).toBe('waiting'); expect(seen).toEqual([]);
@@ -318,10 +319,10 @@ test('real deliver producer/worker retries an administratively retried failed pa
 	});
 	target.listen(0, '127.0.0.1'); await once(target, 'listening');
 	const to = `http://127.0.0.1:${(target.address() as { port: number }).port}/inbox`;
-	const producer = openBusinessJobProducers({ redis: database.config.redisForJobQueue, connectTimeoutMs: 5000, logger, onLost() { }, deliverJobMaxAttempts: 1 });
+	const producer = openBusinessJobProducers({ redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger, onLost() { }, deliverJobMaxAttempts: 1 });
 	await producer.ready();
 	const stop = await openDeliverWorker({
-		redis: database.config.redisForJobQueue, connectTimeoutMs: 5000, logger, config: { deliverJobConcurrency: 1 }, reportFailure() { }, process: async job => {
+		redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger, config: { deliverJobConcurrency: 1 }, reportFailure() { }, process: async job => {
 			const response = await fetch(job.to, { method: 'POST', body: job.content });
 			return response.ok ? { kind: 'done', result: 'Success' } : { kind: 'retry', error: new Error('fake target rejected') };
 		},
@@ -352,7 +353,7 @@ test('locked active remove acknowledges204, logs detached failure, and preserves
 	const q = queue('db'); const entered = deferred(); const release = deferred();
 	const worker = new Worker('db', async () => {
 		entered.resolve(); await release.promise;
-	}, baseWorkerOptions(database.config.redisForJobQueue, 'db', 5000));
+	}, baseWorkerOptions(runtime.config.redisForJobQueue, 'db', 5000));
 	try {
 		const job = await q.add('locked', {}); await entered.promise;
 		expect((await request('remove-job', { queue: 'db', jobId: job.id })).status).toBe(204);

@@ -6,23 +6,18 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiDriveFile, MiEmoji, MiInstance, MiFollowing, MiMeta, MiNote, MiPoll, MiUser, MiUserProfile, MiUserPublickey, MiUserKeypair } from 'backend-upstream/entities';
 import { noteChartSchemas } from '../../src/platform/database/chart/schema.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { startRemotePeer, plainActor, deferred } from '../helpers/remote-peer.js';
 import { remoteSource, decode } from '../helpers/remote-source.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let peer: Awaited<ReturnType<typeof startRemotePeer>>;
-let server: Server;
-let app: ReturnType<typeof createBackendHttpApp>;
 const codec = createIdCodec('aidx');
 const realNow = Date.now;
 const clock = vi.spyOn(Date, 'now');
@@ -38,12 +33,15 @@ let actorBarrier: { paths: Set<string>; count: number; entered: ReturnType<typeo
 
 beforeAll(async () => {
 	vi.stubEnv('MISSKEY_WEBFINGER_USE_HTTP', 'true');
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	peer = await startRemotePeer();
-	database.config.url = 'http://local.test';
-	database.config.outboundHttp.proxy = peer.proxy;
-	resources = await connectResources(database.config, createLogger('remote-test', line => hashtagLogs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('remote-test', line => hashtagLogs.push(line)),
+		beforeConnect: async config => {
+			peer = await startRemotePeer();
+			config.url = 'http://local.test';
+			config.outboundHttp.proxy = peer.proxy;
+		},
+	});
+	resources = runtime.resources;
 	authorId = codec.newId(Date.now() - 100000);
 	const pair = await generateRsaKeyPair();
 	await resources.dataSource.getRepository(MiUser).insert({ id: authorId, username: 'author', usernameLower: 'author', token });
@@ -51,8 +49,8 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: authorId, publicKey: pair.publicKeyPem, privateKey: pair.privateKeyPem });
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await resources.meta.fetch(true);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 }); port = (server.address() as { port: number; }).port;
+	http = await startTestHttpApp(runtime);
+	port = http.port;
 	peer.route('local.test', port);
 	peer.respond(async req => {
 		const url = new URL(req.path, peer.origin);
@@ -81,9 +79,11 @@ beforeAll(async () => {
 	});
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await resources?.close(); await peer?.close(); await database?.close(); vi.unstubAllEnvs(); clock.mockRestore();
+	try {
+		await runtime?.close();
+	} finally {
+		await peer?.close(); vi.unstubAllEnvs(); clock.mockRestore();
+	}
 });
 
 function register(name: string, patch: Record<string, unknown> = {}) {
@@ -124,7 +124,7 @@ test.each(['text', 'cw', 'poll'])('native token unknown success in %s saves acto
 	const saved = await resources.dataSource.getRepository(MiNote).findOneByOrFail({ id: result.body.createdNote.id });
 	expect(saved.mentions).toEqual([row.id]);
 	expect(JSON.parse(saved.mentionedRemoteUsers)).toEqual([{ uri: row.uri, url: profile.url, username: name, host: 'remote.test' }]);
-	const shown = await app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: token, noteId: saved.id }) });
+	const shown = await http.app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: token, noteId: saved.id }) });
 	expect((await shown.json()).text).toBe(saved.text);
 	const acquisition = peer.requests.find(r => r.path === `/users/${name}`)!;
 	expect(acquisition.signature).toBe(true); expect(acquisition.headers.accept).toContain('application/activity+json');
@@ -747,7 +747,7 @@ test('public actor emoji create/fresh/stale writes reach packed remote author UR
 	const noteId = codec.newId(Date.now());
 	// A fixture remote-author Note checks existing packing; no remote Note reception is claimed.
 	await resources.dataSource.getRepository(MiNote).insert({ id: noteId, userId: actor.id, userHost: actor.host, text: ':emojiflow:', visibility: 'public' });
-	const shown = await app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: token, noteId }) });
+	const shown = await http.app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: token, noteId }) });
 	expect(shown.status).toBe(200);
 	expect((await shown.json()).user.emojis).toEqual({ emojiflow: 'https://remote.test/new.png' });
 	expect(peer.requests.some(r => r.path.endsWith('.png'))).toBe(false);
