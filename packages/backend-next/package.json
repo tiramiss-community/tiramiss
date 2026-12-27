@@ -6,7 +6,7 @@
 	},
 	"name": "backend-next",
 	"scripts": {
-		"build": "tsc -p tsconfig.json",
+		"build": "node -e \"fs.rmSync('built', { recursive: true, force: true })\" && tsc -p tsconfig.json",
 		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
 		"lint": "eslint --quiet src test layer-rules *.ts",
 		"test": "vitest run --config vitest.config.ts",

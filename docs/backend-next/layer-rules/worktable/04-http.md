@@ -59,7 +59,7 @@
 直すときに一緒に変わる共有のテスト（#770）:
 
 - `../test/unit/note/create-api.test.ts`、`../test/unit/chart/api.test.ts`。
-- UseCase を直接呼ぶ5ファイル（`../test/unit/note/` の `create-note`・`delete-note`・`unrenote`、`../test/integration/note-application`、`../test/unit/federation/remote-user`）。
+- UseCase を直接呼ぶ5ファイル（`../test/unit/note/` の `create-note`・`delete-note`・`unrenote`、`../test/integration/note-application.test.ts`、`../test/unit/federation/remote-user.test.ts`）。
 - ログのイベント名を見る `../test/integration/` の `note-create-relations`・`note-hashtags`。
 - 機能ごとの Hono を直接作るテスト（Role など）は、配列を共通ルータに渡す形へ書き換える。
 

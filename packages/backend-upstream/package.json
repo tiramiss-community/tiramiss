@@ -18,7 +18,7 @@
 	"scripts": {
 		"sync": "node scripts/sync.mjs",
 		"sync:check": "node scripts/sync.mjs --check",
-		"build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
+		"build": "node -e \"fs.rmSync('built', { recursive: true, force: true })\" && tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"lint": "eslint --quiet scripts",
 		"test": "node --test scripts/sync.test.mjs"
