@@ -207,6 +207,7 @@ physical standby の専用試験は [#567 の比較資料](../../docs/superpower
 
 ```sh
 pnpm --filter backend-next test test/unit/job-queue/retention.test.ts test/unit/job-queue/deliver.test.ts test/unit/job-queue/ended-poll-notification.test.ts test/unit/job-queue/user-webhook.test.ts
+pnpm --filter backend-next... build
 pnpm --filter backend-next test:integration test/integration/queue-retention.test.ts test/integration/queue-admin.test.ts
 ```
 
@@ -214,8 +215,8 @@ pnpm --filter backend-next test:integration test/integration/queue-retention.tes
 
 ```sh
 pnpm --filter backend-next test test/unit/job-queue/handoff.test.ts
-pnpm --filter backend-next test:integration test/integration/queue-handoff.test.ts
 pnpm --filter backend-next... build
+pnpm --filter backend-next test:integration test/integration/queue-handoff.test.ts
 pnpm --filter backend-next test:process test/processes/queue-handoff.test.ts
 ```
 
@@ -386,7 +387,7 @@ meilisearch:
 
 作成はpack/mention準備成功後にsnapshotを登録し、public/homeかつtextまたはcw非nullを対象とする。削除はpublic/homeならscope/contentに関係なくDB DELETE前に解除を開始する。失敗は`search-index.failed`/`search-unindex.failed`にnoteIdと安全なerror情報を残し、保存済みHTTP成功を取り消さない。終了時は開始済みHTTP要求を既存期限まで待つ。SDK成功はtask受付であり、engine側の適用完了を保証しない。
 
-専用Compose起動後、`test:integration test/integration/note-search-index.test.ts`で実HTTP handler/PG/Redis/Meiliのdocument・settingsと削除を確認し、`test:process test/processes/note-search-index.test.ts`で実HTTP子の開始/停止/障害を確認する。task完了待ちは試験だけで行う。[固定source比較・制約・再構築材料](../../docs/superpowers/compatibility/note/search/README.md)を参照。検索API #186、再構築 #132/#133、#174/#172/#176全体の完成は含めない。
+専用Composeの起動とビルドの後、`test:integration test/integration/note-search-index.test.ts`で実HTTP handler/PG/Redis/Meiliのdocument・settingsと削除を確認し、`test:process test/processes/note-search-index.test.ts`で実HTTP子の開始/停止/障害を確認する。task完了待ちは試験だけで行う。[固定source比較・制約・再構築材料](../../docs/superpowers/compatibility/note/search/README.md)を参照。検索API #186、再構築 #132/#133、#174/#172/#176全体の完成は含めない。
 
 
 ## antenna producerと通常派生集計（#174）
@@ -399,8 +400,8 @@ channel集計はpack/mention準備成功後の3つの独立SQL。remote Instance
 
 ```sh
 pnpm --filter backend-next test test/unit/note/antennas.test.ts test/unit/note/antenna-lifecycle.test.ts test/unit/note/instance-counts.test.ts test/unit/note/post-save.test.ts test/unit/note/created-events.test.ts
-pnpm --filter backend-next test:integration test/integration/note-antennas.test.ts test/integration/note-instance-counts.test.ts test/integration/migrations.test.ts
 pnpm --filter backend-next... build
+pnpm --filter backend-next test:integration test/integration/note-antennas.test.ts test/integration/note-instance-counts.test.ts test/integration/migrations.test.ts
 pnpm --filter backend-next test:process test/processes/note-antennas.test.ts
 ```
 
@@ -408,9 +409,10 @@ pnpm --filter backend-next test:process test/processes/note-antennas.test.ts
 
 ## N7投稿検証（#176）
 
-[証拠の種類・実測・残るblocker](../../docs/superpowers/compatibility/note/n7/README.md)を参照。既存の検証手順で専用依存を準備し、repo rootで実行する。既定portを使い、並行時だけ既存の`BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` / `BACKEND_NEXT_TEST_MEILI_PORT`を上書きする。依存のinstallや共有DBへのmigrationは以下に含めない。process試験はbuild済み成果物が必要。 `note-delete-integration.test.ts`は`/proc/<pid>/stat`と`SIGSTOP`/`SIGCONT`を使うLinux専用のため、CIやWSLなどのLinux環境で実行する。
+[証拠の種類・実測・残るblocker](../../docs/superpowers/compatibility/note/n7/README.md)を参照。既存の検証手順で専用依存を準備し、repo rootで実行する。既定portを使い、並行時だけ既存の`BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` / `BACKEND_NEXT_TEST_MEILI_PORT`を上書きする。依存のinstallや共有DBへのmigrationは以下に含めない。integrationとprocessの試験は、今の`src`からbuildした成果物が必要。 `note-delete-integration.test.ts`は`/proc/<pid>/stat`と`SIGSTOP`/`SIGCONT`を使うLinux専用のため、CIやWSLなどのLinux環境で実行する。
 
 ```sh
+pnpm --filter backend-next... build
 pnpm --filter backend-next... typecheck
 pnpm --filter backend-next test:integration test/integration/note-create.test.ts test/integration/note-posting-lifecycle.test.ts test/integration/note-create-relations.test.ts test/integration/note-show.test.ts test/integration/note-delete.test.ts test/integration/deliver-queue.test.ts test/integration/user-webhook.test.ts
 pnpm --filter backend-next test:process test/processes/note-delete-integration.test.ts
@@ -427,7 +429,7 @@ Supervisor自然retry試験は通常の60–72秒backoffを待つ（test timeout
 
 通常HTTP compositionの `GET` / `HEAD /.well-known/webfinger` がローカルアカウント・actor/profile URLからJRD/XRDを返し、self linkを既存actor GETへ接続する。OPTIONSは204。固定本家のparser/XML/Accept/CORS/cacheの挙動と、専用PGの実User/Profile/Keyからの発見→actor取得・DB障害を検証する。[実測・証跡・比較限界](../../docs/superpowers/compatibility/remote-user/local-webfinger-results.md)。
 
-専用検証環境で `pnpm --filter backend-next test:integration test/integration/webfinger.test.ts test/integration/http-app.test.ts test/integration/activitypub-actor.test.ts` を実行する。並行時は既存の `BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` / `BACKEND_NEXT_TEST_MEILI_PORT` を設定する。Metaは既存DB readerを使い、通知/cache鮮度の同等性は#217へ残す。host-meta・NodeInfo・authorize-follow本体・collections・inbox、#176/#127/#195全体の完成は含めない。
+専用検証環境で、ビルド後に `pnpm --filter backend-next test:integration test/integration/webfinger.test.ts test/integration/http-app.test.ts test/integration/activitypub-actor.test.ts` を実行する。並行時は既存の `BACKEND_NEXT_TEST_DB_PORT` / `BACKEND_NEXT_TEST_REDIS_PORT` / `BACKEND_NEXT_TEST_MEILI_PORT` を設定する。Metaは既存DB readerを使い、通知/cache鮮度の同等性は#217へ残す。host-meta・NodeInfo・authorize-follow本体・collections・inbox、#176/#127/#195全体の完成は含めない。
 
 #323（actor acct別名・公開鍵）は実装と証跡が完了しmerge待ち。次は#324。[有限の比較・実測](../../docs/superpowers/compatibility/remote-user/local-actor-alias-key-results.md)を参照。
 
