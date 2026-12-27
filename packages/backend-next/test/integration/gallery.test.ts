@@ -4,34 +4,26 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiGalleryPost, MiGalleryLike, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { packPinnedGalleryFiles } from '../helpers/pinned-gallery-drive.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const tokens = { alice: 'alicetoken123456', bob: 'bobtoken12345678', moderator: 'moderatortoken12' };
 const posts = () => resources.dataSource.getRepository(MiGalleryPost);
 const auditFailures: unknown[] = [];
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('gallery', line => {
+	runtime = await startTestRuntime({ logger: createTestLogger('gallery', line => {
 		const entry = JSON.parse(line);
 		if (entry.event === 'gallery.audit-failed') {
 			auditFailures.push(entry);
 		}
-	}));
+	}) });
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => {
 		const username = id === 'alice' ? 'gallery_author' : id;
 		return { id, username, usernameLower: username, token };
@@ -43,21 +35,11 @@ beforeAll(async () => {
 		{ id: 'readgallery', userId: 'alice', token: 'galleryread', hash: 'galleryread', permission: ['read:gallery'] },
 	]);
 	await resources.dataSource.getRepository(MiDriveFile).insert(['file', 'file2', 'foreign'].map(id => ({ id, userId: id === 'foreign' ? 'bob' : 'alice', storedInternal: true, name: `${id}.png`, type: 'image/png', md5: '0'.repeat(32), size: 1, url: `https://storage/${id}`, webpublicUrl: `https://storage/public-${id}`, properties: { width: 10, height: 20, orientation: 6 }, requestIp: '192.0.2.1' })));
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as {
-		port: number;
-	}).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function call(operation: string, input: object, token: string | null = tokens.alice, method = 'POST') {
@@ -65,15 +47,15 @@ function call(operation: string, input: object, token: string | null = tokens.al
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await posts().createQueryBuilder().delete().execute();
 	await resources.dataSource.getRepository(MiModerationLog).createQueryBuilder().delete().execute();
 	await posts().insert({ id: 'post', userId: 'alice', updatedAt: new Date(0), title: 'original', description: 'old', fileIds: ['file', 'missing', 'file2'], isSensitive: true, tags: ['tag'], likedCount: 1 });
 }
 
 test('schema and migrations include synchronized gallery definitions', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 test('create filters foreign/missing attachments in input order and renders saved public Drive data', async () => {
 	await reset();
@@ -155,13 +137,13 @@ test('delete errors and moderator audit snapshot, like cascade, owner has no aud
 		const response = await call('delete', input, token);
 		expect(response.status).toBe(400);
 		expect((await response.json()).error).toMatchObject({ code, id });
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await posts().find()).toEqual([post]);
 		expect(await likes.countBy({ postId: 'post' })).toBe(1);
 		expect(await audits.count()).toBe(0);
 	}
 	expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await posts().count()).toBe(0);
 	expect(await likes.count()).toBe(0);
 	expect((await audits.find()).map(({ userId, type, info }) => ({ userId, type, info }))).toStrictEqual([{
@@ -172,7 +154,7 @@ test('delete errors and moderator audit snapshot, like cascade, owner has no aud
 		await reset();
 		await posts().update('post', { userId: owner });
 		expect((await call('delete', { postId: 'post' }, tokens[owner])).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await posts().count()).toBe(0);
 		expect(await audits.count()).toBe(0);
 	}
@@ -199,11 +181,8 @@ test('production Redis gives create20/update300 separate user and guest quotas',
 	const previous = process.env.NODE_ENV;
 	const originalUrl = url;
 	process.env.NODE_ENV = 'production';
-	const limited = createBackendHttpApp(resources, database.config);
-	const listener = await listenHttp(limited, { port: 0 });
-	url = `http://127.0.0.1:${(listener.address() as {
-		port: number;
-	}).port}`;
+	const limited = await startTestHttpApp(runtime);
+	url = limited.url;
 	try {
 		for (const [operation, maximum] of [['create', 20], ['update', 300]] as const) {
 			for (let i = 0; i < maximum; i++) {
@@ -220,8 +199,7 @@ test('production Redis gives create20/update300 separate user and guest quotas',
 		expect((await call('create', {}, null)).status).toBe(429);
 		expect((await call('create', {}, tokens.alice)).status).toBe(400);
 	} finally {
-		await closeHttp(listener);
-		await drainHttpAppWork(limited);
+		await limited.close();
 		url = originalUrl;
 		if (previous === undefined) {
 			delete process.env.NODE_ENV;
@@ -239,7 +217,7 @@ test('delete failure retains post/likes; audit failure retains committed deletio
 		expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(500);
 		expect(await posts().count()).toBe(1);
 		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(1);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_gallery_delete ON gallery_post');
@@ -250,7 +228,7 @@ test('delete failure retains post/likes; audit failure retains committed deletio
 	const failureCount = auditFailures.length;
 	try {
 		expect((await call('delete', { postId: 'post' }, tokens.moderator)).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await posts().count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
@@ -282,7 +260,7 @@ test('a failed owner lookup leaves the Gallery deletion committed without an aud
 		const response = await call('delete', { postId: 'post' }, tokens.moderator);
 		expect(response.status).toBe(500);
 		expect(await response.json()).toHaveProperty('error.code', 'INTERNAL_ERROR');
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await posts().count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiGalleryLike).count()).toBe(0);
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);

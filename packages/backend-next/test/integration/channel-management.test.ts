@@ -4,29 +4,20 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiNote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/channel-management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/channel-management/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const tokens = { alice: 'chalicetoken1234', bob: 'channelbobtoken1' };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('channels'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
 	await manager.getRepository(MiRole).insert({ id: 'modrole', name: 'moderator', description: '', updatedAt: new Date(), lastUsedAt: new Date(), isModerator: true });
@@ -39,18 +30,11 @@ beforeAll(async () => {
 		{ id: 'writechannel', userId: 'alice', token: 'channel-write-scoped-token', hash: 'channel-write-scoped-token', permission: ['write:channels'] },
 		{ id: 'readchannel', userId: 'alice', token: 'channel-read-scoped-token', hash: 'channel-read-scoped-token', permission: ['read:channels'] },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, input: object, token: string | null = tokens.alice, bearer?: string) {
@@ -141,8 +125,8 @@ test('suspended and moved mutation gates retain the source update exception', as
 test('synced channel favorite definition matches migrated schema and cascade deletion', async () => {
 	await reset();
 	await resources.dataSource.getRepository(MiChannelFavorite).insert({ id: 'fav', userId: 'alice', channelId: 'channel' });
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await resources.dataSource.getRepository(MiChannel).delete('channel');
 	expect(await resources.dataSource.getRepository(MiChannelFavorite).count()).toBe(0);
 });
@@ -189,9 +173,8 @@ test('production Redis charges the source create ten-per-hour user and guest quo
 	const previous = process.env.NODE_ENV;
 	const originalUrl = url;
 	process.env.NODE_ENV = 'production';
-	const limited = createBackendHttpApp(resources, database.config);
-	const listener = await listenHttp(limited, { port: 0 });
-	url = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
+	const limited = await startTestHttpApp(runtime);
+	url = limited.url;
 	try {
 		for (let i = 0; i < 10; i++) {
 			expect((await request('create', {}, tokens.bob)).status).toBe(400);
@@ -206,8 +189,7 @@ test('production Redis charges the source create ten-per-hour user and guest quo
 		expect((await request('create', {}, null)).status).toBe(429);
 		expect((await request('create', {}, tokens.alice)).status).toBe(400);
 	} finally {
-		await closeHttp(listener);
-		await drainHttpAppWork(limited);
+		await limited.close();
 		url = originalUrl;
 		if (previous === undefined) {
 			delete process.env.NODE_ENV;
