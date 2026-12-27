@@ -329,10 +329,11 @@ test('production rate limit consumes invalid input first and precedes suspended/
 	await db.query('UPDATE role SET policies=$1 WHERE id=$2', [{ rateLimitFactor: { useDefault: false, priority: 1, value: 300 } }, roleId]);
 	await db.getRepository(MiRoleAssignment).insert({ id: codec.newId(Date.now()), roleId, userId });
 	resources.roleMaterials.changes.invalidateLocal({ kind: 'role-definitions-changed', roleId });
+	let production: TestHttpApp | undefined;
 	vi.stubEnv('NODE_ENV', 'production');
 	try {
-		const production = await startTestHttpApp(runtime);
-		const request = (i: string) => production.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i }) });
+		production = await startTestHttpApp(runtime);
+		const request = (i: string) => production!.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i }) });
 		const notesBefore = await db.getRepository(MiNote).count();
 		const first = await request(token);
 		expect({ status: first.status, body: await first.json(), wwwAuthenticate: first.headers.get('www-authenticate') }).toEqual(rateGolden['C2-rate-first-invalid']);
@@ -349,6 +350,7 @@ test('production rate limit consumes invalid input first and precedes suspended/
 		expect({ notes: await db.getRepository(MiNote).count() - notesBefore }).toEqual(rateGolden['C2-rate-db-delta']);
 	} finally {
 		vi.unstubAllEnvs();
+		await production?.close();
 	}
 });
 

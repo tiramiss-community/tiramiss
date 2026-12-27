@@ -143,10 +143,11 @@ test('a failed DELETE leaves note and earlier reply decrement, without moderator
 test('production minInterval and hourly quota run before input validation and use a separate delete key', async () => {
 	const mode = process.env.NODE_ENV;
 	const { createNoteDeleteRateLimiter } = await import('../../src/platform/note-delete-rate-limit.js');
+	let production: TestHttpApp | undefined;
 	process.env.NODE_ENV = 'production';
-	const production = await startTestHttpApp(runtime);
 	const limiter = createNoteDeleteRateLimiter(resources.redis);
 	try {
+		production = await startTestHttpApp(runtime);
 		const input = JSON.stringify({ i: actors.get('alice')!.token });
 		const first = await production.app.request('/api/notes/delete', { method: 'POST', body: input });
 		expect((await first.json()).error.code).toBe('INVALID_PARAM');
@@ -164,6 +165,7 @@ test('production minInterval and hourly quota run before input validation and us
 		await expect(limiter(limited, 0)).resolves.toBeUndefined();
 	} finally {
 		process.env.NODE_ENV = mode;
+		await production?.close();
 	}
 });
 
@@ -223,8 +225,9 @@ test('pure Renote original SELECT failure preserves the already-published delete
 	});
 	const audits = await resources.dataSource.getRepository(MiModerationLog).count();
 	const started = vi.spyOn(resources.notePostDelete, 'start');
-	const http = await startTestHttpApp(runtime);
+	let http: TestHttpApp | undefined;
 	try {
+		http = await startTestHttpApp(runtime);
 		const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: actors.get('moderator')!.token, noteId: target }) });
 		expect(response.status).toBe(500);
 		await resources.notePostDelete.idle();
@@ -235,6 +238,7 @@ test('pure Renote original SELECT failure preserves the already-published delete
 		expect(started.mock.calls.map(([work]) => work.kind)).toEqual(['stream']);
 	} finally {
 		failing.mockRestore(); started.mockRestore(); subscriber.disconnect();
+		await http?.close();
 	}
 });
 

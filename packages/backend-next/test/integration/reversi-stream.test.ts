@@ -53,8 +53,11 @@ beforeAll(async () => {
 });
 afterAll(async () => {
 	await source?.close();
-	await runtime?.close();
-	vi.restoreAllMocks(); vi.useRealTimers();
+	try {
+		await runtime?.close();
+	} finally {
+		vi.restoreAllMocks(); vi.useRealTimers();
+	}
 });
 
 function origin(server: Server) {

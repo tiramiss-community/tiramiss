@@ -263,9 +263,10 @@ test('shutdown waits for a blocked result write while a rejected write leaves de
 });
 
 test('production test endpoint enforces its per-user quota before validation', async () => {
+	let production: TestHttpApp | undefined;
 	vi.stubEnv('NODE_ENV', 'production');
-	const production = await startTestHttpApp(runtime);
 	try {
+		production = await startTestHttpApp(runtime);
 		for (let index = 0; index < 60; index++) {
 			const response = await production.app.request('/api/admin/system-webhook/test', {
 				method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: seed.actors.administrator.token }),
@@ -281,6 +282,6 @@ test('production test endpoint enforces its per-user quota before validation', a
 		expect(denied.headers.get('Retry-After')).not.toBeNull();
 	} finally {
 		vi.unstubAllEnvs();
-		await production.close();
+		await production?.close();
 	}
 });

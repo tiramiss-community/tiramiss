@@ -82,10 +82,13 @@ beforeAll(async () => {
 	await tasksApplied();
 });
 afterAll(async () => {
-	await runtime?.close();
 	try {
- await client.tasks.waitForTask(await index.delete()); 
-} catch { /* Setup may not have created the index. */ }
+		await runtime?.close();
+	} finally {
+		try {
+			await client.tasks.waitForTask(await index.delete());
+		} catch { /* Setup may not have created the index. */ }
+	}
 });
 
 test('real HTTP/PG selection, deletion, counters and existing side effects match pinned callback/delete method', async () => {
@@ -117,8 +120,8 @@ test('real HTTP/PG selection, deletion, counters and existing side effects match
 	await subscriber.subscribe(new URL(runtime.config.url).host);
 	const started = vi.spyOn(resources.notePostDelete, 'start');
 	const removals = vi.spyOn(resources.notePostDelete, 'trackRemoval');
-	http = await startTestHttpApp(runtime);
 	try {
+		http = await startTestHttpApp(runtime);
 		for (const [i, input] of inputs.entries()) {
 			const actor = [...actors].find(([, user]) => user.id === input.userId)![0];
 			const from = removals.mock.calls.length;
@@ -210,8 +213,8 @@ test('moved actor is allowed; authentication, suspension, scope and validation p
 test('production rate limit uses its own hourly/minInterval key before validation', async () => {
 	const mode = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
-	http = await startTestHttpApp(runtime);
 	try {
+		http = await startTestHttpApp(runtime);
 		expect((await (await call(null)).json()).error.code).toBe('INVALID_PARAM');
 		expect((await (await call(null)).json()).error.code).toBe('RATE_LIMIT_EXCEEDED');
 		expect((await (await call(null, 'alice', {}, 'delete')).json()).error.code).toBe('INVALID_PARAM');

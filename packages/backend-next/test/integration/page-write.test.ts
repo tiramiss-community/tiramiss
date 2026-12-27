@@ -12,8 +12,9 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiMeta, MiModerationLog, MiNote, MiPage, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
-import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 import type { InsertEvent } from 'typeorm';
 
 const tokens: Record<string, string> = {
@@ -60,7 +61,7 @@ let origin: string;
 const createPayload = corpus.cases[0].input;
 
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('page-write') });
 	resources = runtime.resources;
 	const source = resources.dataSource;
 	await source.getRepository(MiMeta).insert({ id: 'singleton' });
@@ -529,8 +530,13 @@ test('a real update committed after the create insert changes the pinned reread 
 test('production quotas enforce the pinned create and update limits and keep deletion separate', async () => {
 	const originalOrigin = origin;
 	vi.stubEnv('NODE_ENV', 'production');
-	const quota = await startTestHttpApp(runtime);
-	vi.unstubAllEnvs();
+	let starting: Promise<TestHttpApp>;
+	try {
+		starting = startTestHttpApp(runtime);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+	const quota = await starting;
 	origin = quota.url;
 	try {
 		for (let i = 0; i < expected.metadata.create.limit!.max; i++) {

@@ -225,8 +225,13 @@ test('applies secure native authentication before validation and lookup', async 
 
 test('counts requests against the source production rate window even when the hook is unknown', async () => {
 	vi.stubEnv('NODE_ENV', 'production');
-	const limited = await startTestHttpApp(runtime);
-	vi.unstubAllEnvs();
+	let starting: Promise<TestHttpApp>;
+	try {
+		starting = startTestHttpApp(runtime);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+	const limited = await starting;
 	try {
 		const { max } = observations.access.limit;
 		for (let i = 0; i < max; i++) {
