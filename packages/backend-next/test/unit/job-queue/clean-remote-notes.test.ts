@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { UnrecoverableError } from 'bullmq';
 import { expect, test, vi } from 'vitest';
 import { createCleanRemoteNotesProcessor, remoteNoteCleanupJob } from '../../../src/platform/job-queue/clean-remote-notes.js';
 import { createTestLogger as createLogger } from '../../helpers/logger.js';
@@ -30,7 +31,7 @@ test.each([
 	const clean = vi.fn(async () => result);
 	const logs: Record<string, unknown>[] = [];
 	const process = createCleanRemoteNotesProcessor(clean, createLogger('test', line => logs.push(JSON.parse(line))));
-	await expect(process(payload as never, context)).rejects.toMatchObject({ code: 'INVALID_JOB_PAYLOAD' });
+	await expect(process(payload as never, context)).rejects.toEqual(new UnrecoverableError('INVALID_JOB_PAYLOAD'));
 	expect(clean).not.toHaveBeenCalled();
 	expect(logs).toEqual([expect.objectContaining({ event: 'job.failed', jobId: 'cleanup', error: expect.objectContaining({ code: 'INVALID_JOB_PAYLOAD' }) })]);
 });
