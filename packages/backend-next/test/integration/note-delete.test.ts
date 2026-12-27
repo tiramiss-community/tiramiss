@@ -8,19 +8,15 @@ import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiAccessToken, MiChannel, MiFollowing, MiRelay, MiUserKeypair, MiMeta, MiModerationLog, MiNote, MiNoteReaction, MiPoll, MiPollVote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 const golden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/observations.json', import.meta.url), 'utf8'));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const actors = new Map<string, { id: string; token: string }>();
-const logs: string[] = [];
 const id = () => codec.newId(Date.now());
 
 async function note(owner = 'alice', fields: Partial<MiNote> = {}) {
@@ -30,13 +26,12 @@ async function note(owner = 'alice', fields: Partial<MiNote> = {}) {
 }
 
 function call(noteId: unknown, actor = 'alice', extra: object = {}, authorization?: string) {
-	return app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify({ i: actors.get(actor)?.token, noteId, ...extra }) });
+	return http.app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify({ i: actors.get(actor)?.token, noteId, ...extra }) });
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('delete-test', line => logs.push(line)));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	for (const [index, name] of ['alice', 'bob', 'moderator', 'moved', 'suspended'].entries()) {
 		const user = { id: id(), token: `delete${String(index).padStart(10, '0')}` };
 		actors.set(name, user);
@@ -44,10 +39,10 @@ beforeAll(async () => {
 	}
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', rootUserId: actors.get('moderator')!.id });
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: id(), userId: actors.get('alice')!.id, token: 'delete-no-scope', hash: 'delete-no-scope', permission: [] });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 afterAll(async () => {
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 test('C10 other, author, repeat and deleted show match fixed upstream', async () => {
@@ -57,7 +52,7 @@ test('C10 other, author, repeat and deleted show match fixed upstream', async ()
 		const body = response.status === 204 ? null : await response.json();
 		expect({ status: response.status, body }).toEqual(golden[key]);
 	}
-	const response = await app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: actors.get('alice')!.token, noteId: target }) });
+	const response = await http.app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ i: actors.get('alice')!.token, noteId: target }) });
 	expect(response.status).toBe(400);
 	expect((await response.json()).error.code).toBe('NO_SUCH_NOTE');
 });
@@ -138,7 +133,7 @@ test('a failed DELETE leaves note and earlier reply decrement, without moderator
 		const jobs = await queued(target);
 		expect(jobs.map(job => job.to).sort()).toEqual(['https://failure.test/personal', 'https://failure.test/shared', 'https://relay-failure.test/inbox']);
 		const relay = jobs.find(job => job.to === 'https://relay-failure.test/inbox')!;
-		expect(JSON.parse(relay.content).signature.creator).toBe(`${database.config.url}/users/${actors.get('alice')!.id}#main-key`);
+		expect(JSON.parse(relay.content).signature.creator).toBe(`${runtime.config.url}/users/${actors.get('alice')!.id}#main-key`);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER fail_note_delete ON note');
 		await resources.dataSource.query('DROP FUNCTION fail_note_delete()');
@@ -149,13 +144,13 @@ test('production minInterval and hourly quota run before input validation and us
 	const mode = process.env.NODE_ENV;
 	const { createNoteDeleteRateLimiter } = await import('../../src/platform/note-delete-rate-limit.js');
 	process.env.NODE_ENV = 'production';
-	const production = createBackendHttpApp(resources, database.config);
+	const production = await startTestHttpApp(runtime);
 	const limiter = createNoteDeleteRateLimiter(resources.redis);
 	try {
 		const input = JSON.stringify({ i: actors.get('alice')!.token });
-		const first = await production.request('/api/notes/delete', { method: 'POST', body: input });
+		const first = await production.app.request('/api/notes/delete', { method: 'POST', body: input });
 		expect((await first.json()).error.code).toBe('INVALID_PARAM');
-		const next = await production.request('/api/notes/delete', { method: 'POST', body: input });
+		const next = await production.app.request('/api/notes/delete', { method: 'POST', body: input });
 		const body = await next.json();
 		expect(next.status).toBe(429);
 		expect(body.error).toMatchObject({ code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef' });
@@ -203,7 +198,7 @@ test('concerned recipients use stored URI, renote author and remaining remote re
 });
 
 async function queued(noteId: string): Promise<{ to: string; content: string }[]> {
- const inspect = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
+ const inspect = new Queue('deliver', baseQueueOptions(runtime.config.redisForJobQueue, 'deliver', 5000));
  try {
  return (await inspect.getJobs(['waiting'])).map(job => job.data).filter(data => data.content.includes(`/notes/${noteId}`));
 } finally {
@@ -214,10 +209,10 @@ async function queued(noteId: string): Promise<{ to: string; content: string }[]
 test('pure Renote original SELECT failure preserves the already-published deleted stream and stored Note', async () => {
 	const original = await note('bob');
 	const target = await note('alice', { text: null, renoteId: original, localOnly: false });
-	const subscriber = new Redis({ ...database.config.redisForPubsub, keyPrefix: undefined });
+	const subscriber = new Redis({ ...runtime.config.redisForPubsub, keyPrefix: undefined });
 	const messages: { channel: string; message: { type: string } }[] = [];
 	subscriber.on('message', (_channel, value) => messages.push(JSON.parse(value)));
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 	const repository = resources.dataSource.getRepository(MiNote);
 	const findOneBy = repository.findOneBy.bind(repository);
 	const failing = vi.spyOn(repository, 'findOneBy').mockImplementation(async where => {
@@ -228,9 +223,9 @@ test('pure Renote original SELECT failure preserves the already-published delete
 	});
 	const audits = await resources.dataSource.getRepository(MiModerationLog).count();
 	const started = vi.spyOn(resources.notePostDelete, 'start');
-	const http = createBackendHttpApp(resources, database.config);
+	const http = await startTestHttpApp(runtime);
 	try {
-		const response = await http.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: actors.get('moderator')!.token, noteId: target }) });
+		const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: actors.get('moderator')!.token, noteId: target }) });
 		expect(response.status).toBe(500);
 		await resources.notePostDelete.idle();
 		await vi.waitFor(() => expect(messages.filter(message => message.channel === `noteStream:${target}`).map(message => message.message.type)).toEqual(['deleted']));

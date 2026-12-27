@@ -5,35 +5,30 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createNoteCharts } from '../../src/modules/chart/public.js';
 import { createNoteChartStore } from '../../src/platform/database/chart/store.js';
 import { noteChartSchemas } from '../../src/platform/database/chart/schema.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 const codec = createIdCodec('aidx');
 const token = 'notechartuser001';
 let userId: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('note-chart-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	userId = codec.newId(Date.now() - 100000);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'none' });
 	await resources.dataSource.getRepository(MiUser).insert({ id: userId, username: 'chartuser', usernameLower: 'chartuser', token });
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function clear() {
@@ -45,19 +40,19 @@ async function clear() {
 }
 
 test('generated metadata matches the inherited migration schema without DDL', async () => {
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('real notes/create and notes/delete reach chart APIs only after flush, including specified asymmetry', async () => {
 	await clear();
-	const app = createBackendHttpApp(resources, database.config);
-	const call = (path: string, input: object) => app.request('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
+	const http = await startTestHttpApp(runtime);
+	const call = (path: string, input: object) => http.app.request('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
 	const created = await call('notes/create', { text: 'chart integration', localOnly: true });
 	expect(created.status).toBe(200);
 	const { createdNote } = await created.json() as { createdNote: { id: string } };
 	await resources.notePostSave.idle();
 	const read = async (user = false) => {
-		const response = await app.request(`/api/charts/${user ? 'user/' : ''}notes?span=hour&limit=1${user ? '&userId=' + userId : ''}`);
+		const response = await http.app.request(`/api/charts/${user ? 'user/' : ''}notes?span=hour&limit=1${user ? '&userId=' + userId : ''}`);
 		expect(response.status).toBe(200);
 		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
 		return await response.json() as any;
@@ -88,9 +83,9 @@ test('real notes/create and notes/delete reach chart APIs only after flush, incl
 
 test('independent clients race first creation safely and increment existing histories with clamping', async () => {
 	await clear();
-	const db = createDataSource(database.config.database);
+	const db = createDataSource(runtime.config.database);
 	await db.initialize();
-	const redis = new Redis({ host: database.config.redis.host, port: database.config.redis.port, keyPrefix: database.config.redis.keyPrefix });
+	const redis = new Redis({ host: runtime.config.redis.host, port: runtime.config.redis.port, keyPrefix: runtime.config.redis.keyPrefix });
 	try {
 		const now = Date.UTC(2026, 10, 18, 12, 50);
 		const hour = Math.floor(now / 3600000) * 3600;
@@ -226,8 +221,8 @@ test('deletion uses the persisted note host for global metrics and the author ho
 	await clear();
 	const id = codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiNote).insert({ id, userId, userHost: 'historic.remote', visibility: 'specified', text: 'host history', localOnly: true });
-	const app = createBackendHttpApp(resources, database.config);
-	const response = await app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, noteId: id }) });
+	const http = await startTestHttpApp(runtime);
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, noteId: id }) });
 	expect(response.status).toBe(204);
 	await resources.notePostDelete.idle();
 	await resources.noteCharts.flush();
@@ -237,11 +232,11 @@ test('deletion uses the persisted note host for global metrics and the author ho
 
 test('resource close drains accepted posting work and flushes before disconnecting PostgreSQL', async () => {
 	await clear();
-	const app = createBackendHttpApp(resources, database.config);
-	const response = await app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'shutdown', localOnly: true }) });
+	const http = await startTestHttpApp(runtime);
+	const response = await http.app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'shutdown', localOnly: true }) });
 	expect(response.status).toBe(200);
 	await resources.close();
-	const db = createDataSource(database.config.database);
+	const db = createDataSource(runtime.config.database);
 	await db.initialize();
 	try {
 		expect(await db.getRepository(noteChartSchemas.notes.hour).find()).toMatchObject([{ ___local_total: 1, ___local_inc: 1 }]);

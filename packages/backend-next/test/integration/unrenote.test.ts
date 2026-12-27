@@ -6,26 +6,21 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { Queue } from 'bullmq';
-import { serve } from '@hono/node-server';
 import { Redis } from 'ioredis';
 import { Meilisearch } from 'meilisearch';
 import { MiAccessToken, MiFollowing, MiMeta, MiModerationLog, MiNote, MiUser, MiUserKeypair } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
 import { createPostingSearch } from '../../src/composition/posting-search.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createNoteDeleteRateLimiter } from '../../src/platform/note-delete-rate-limit.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: ReturnType<typeof serve>;
-let origin: string;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const actors = new Map<string, { id: string; token: string }>();
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -48,12 +43,12 @@ async function note(owner: string, fields: Partial<MiNote> = {}) {
 }
 
 function call(noteId: unknown, actor = 'alice', extra: object = {}, endpoint = 'unrenote') {
-	return fetch(`${origin}/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: actors.get(actor)?.token, noteId, ...extra }) });
+	return fetch(`${http.url}/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: actors.get(actor)?.token, noteId, ...extra }) });
 }
 
 function source(inputs: { noteId: string; userId: string }[]) {
 	return JSON.parse(execFileSync(process.execPath, [new URL('../../../../docs/superpowers/compatibility/unrenote/source-probe.mjs', import.meta.url).pathname, '--pg'], {
-		input: JSON.stringify({ database: database.config.database, inputs }), encoding: 'utf8', timeout: 20000,
+		input: JSON.stringify({ database: runtime.config.database, inputs }), encoding: 'utf8', timeout: 20000,
 	}));
 }
 
@@ -62,11 +57,14 @@ async function responseValue(response: Response) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.fulltextSearch = { provider: 'meilisearch' };
-	database.config.meilisearch = { host: '127.0.0.1', port: process.env.BACKEND_NEXT_TEST_MEILI_PORT ?? '57779', apiKey: '', index: indexName };
-	resources = await connectResources(database.config, createLogger('unrenote-test', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('unrenote-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.fulltextSearch = { provider: 'meilisearch' };
+			config.meilisearch = { host: '127.0.0.1', port: process.env.BACKEND_NEXT_TEST_MEILI_PORT ?? '57779', apiKey: '', index: indexName };
+		},
+	});
+	resources = runtime.resources;
 	for (const [i, name] of ['alice', 'bob', 'moved', 'suspended'].entries()) {
 		const user = { id: id(), token: `unrenote${String(i).padStart(8, '0')}` };
 		actors.set(name, user);
@@ -79,21 +77,12 @@ beforeAll(async () => {
 	const remote = id();
 	await resources.dataSource.getRepository(MiUser).insert({ id: remote, host: 'unrenote.test', username: 'remote', usernameLower: 'remote', inbox: 'https://unrenote.test/inbox', sharedInbox: 'https://unrenote.test/inbox' });
 	await resources.dataSource.getRepository(MiFollowing).insert({ id: id(), followerId: remote, followeeId: actors.get('alice')!.id, followerHost: 'unrenote.test', followerInbox: 'https://unrenote.test/inbox', followerSharedInbox: 'https://unrenote.test/inbox' });
-	app = createBackendHttpApp(resources, database.config);
-	await new Promise<void>(resolve => {
-		server = serve({ fetch: request => app.fetch(request), hostname: '127.0.0.1', port: 0 }, address => {
-			origin = `http://127.0.0.1:${address.port}`;
-			resolve();
-		});
-	});
+	http = await startTestHttpApp(runtime);
 	await vi.waitFor(async () => expect((await client.tasks.getTasks({ indexUids: [index.uid] })).results.length).toBeGreaterThan(0), { timeout: 10000 });
 	await tasksApplied();
 });
 afterAll(async () => {
-	if (server) {
- await new Promise<void>(resolve => server.close(() => resolve())); 
-}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 	try {
  await client.tasks.waitForTask(await index.delete()); 
 } catch { /* Setup may not have created the index. */ }
@@ -115,20 +104,20 @@ test('real HTTP/PG selection, deletion, counters and existing side effects match
 	const fixture = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/unrenote/source-observations.json', import.meta.url), 'utf8'));
 	expect(upstream.identity).toEqual(fixture.identity);
 	expect(upstream.observations.every((observation: { nonWaiting: boolean }) => observation.nonWaiting)).toBe(true);
-	const search = createPostingSearch(resources.dataSource.manager, database.config, createLogger('unrenote-index', () => {}));
+	const search = createPostingSearch(resources.dataSource.manager, runtime.config, createLogger('unrenote-index', () => {}));
 	try {
  await search.index(quote); await tasksApplied(); 
 } finally {
  await search.close(); 
 }
 	expect((await index.getDocument(quote)).id).toBe(quote);
-	const subscriber = new Redis({ ...database.config.redisForPubsub, keyPrefix: undefined });
+	const subscriber = new Redis({ ...runtime.config.redisForPubsub, keyPrefix: undefined });
 	const messages: { channel: string; message: { type: string } }[] = [];
 	subscriber.on('message', (_channel, value) => messages.push(JSON.parse(value)));
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 	const started = vi.spyOn(resources.notePostDelete, 'start');
 	const removals = vi.spyOn(resources.notePostDelete, 'trackRemoval');
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 	try {
 		for (const [i, input] of inputs.entries()) {
 			const actor = [...actors].find(([, user]) => user.id === input.userId)![0];
@@ -145,11 +134,11 @@ test('real HTTP/PG selection, deletion, counters and existing side effects match
 		await vi.waitFor(() => expect(messages.filter(m => [pure, quote].some(n => m.channel === `noteStream:${n}`)).map(m => m.message.type)).toEqual(['deleted', 'deleted']));
 		await tasksApplied();
 		await expect(index.getDocument(quote)).rejects.toThrow();
-		const queue = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
+		const queue = new Queue('deliver', baseQueueOptions(runtime.config.redisForJobQueue, 'deliver', 5000));
 		try {
 			const jobs = (await queue.getJobs(['waiting'])).map(job => JSON.parse(job.data.content));
 			expect(jobs.filter(activity => activity.type === 'Undo').map(activity => activity.object.type)).toContain('Announce');
-			expect(jobs.filter(activity => activity.type === 'Delete').map(activity => activity.object.id)).toContain(`${database.config.url}/notes/${quote}`);
+			expect(jobs.filter(activity => activity.type === 'Delete').map(activity => activity.object.id)).toContain(`${runtime.config.url}/notes/${quote}`);
 		} finally {
  await queue.close(); 
 }
@@ -221,7 +210,7 @@ test('moved actor is allowed; authentication, suspension, scope and validation p
 test('production rate limit uses its own hourly/minInterval key before validation', async () => {
 	const mode = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 	try {
 		expect((await (await call(null)).json()).error.code).toBe('INVALID_PARAM');
 		expect((await (await call(null)).json()).error.code).toBe('RATE_LIMIT_EXCEEDED');
