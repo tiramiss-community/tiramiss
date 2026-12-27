@@ -253,13 +253,15 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 - F27 の検査の設定も、`rules.json` に書く（9.1。2026-12-26 決定）。`paths` に、動かさない3ファイルの一覧と、10.1・10.3・10.5 の番号を置く。`builtFreshness` に、8.8 の番号を置く。過去の記録にあたる文書の名前は、10.3 のとおり、確認のテストに書く。
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
 - 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
+- 起動ヘルパから、待機の関数 `waitForBackgroundWork(runtime)` を出す（8.5。2026-12-27 決定）。中では、渡した資源の組で起動したアプリのすべてについて、今の `drainHttpAppWork(app)` を待つ。追跡も待つ形にするのは、資源の組に追跡を持たせる F29。
+- F11〜F22 は、テストが呼ぶ `drainHttpAppWork(app)` を、`waitForBackgroundWork(runtime)` に替える。同じ資源の組の、1つのアプリの処理だけを待つことを確かめるテストは、今の呼び方のまま残す。
 
 **追跡（#794）**
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
 | F28（#897） | 追跡の仕組みを `platform` に作る（6.12〜6.14）。「遅らせて起動する」と、「待つ前に呼ぶ、起動元を止める処理」の登録を含む | `platform` に新しいファイル1つと、その unit テスト | F09 | なし |
-| F29 | 資源の組に追跡を1つ持たせ、資源の解放の中で待つ。お知らせの既読の発行を、追跡を使う形に移す。発行を待っているテストの待ち方を、追跡を待つ形に替える（`closeHttp(server)` は、待たずに起動した処理を待たなくなる。待つのは、資源の解放） | `platform/connect-resources.ts`、`platform/announcement-publisher.ts`、`composition/announcements-http.ts`、`test/integration/announcements.test.ts` と、発行の unit テスト | F28、F17 | なし |
+| F29 | 資源の組に追跡を1つ持たせ、資源の解放の中で待つ。お知らせの既読の発行を、追跡を使う形に移す。発行を待っているテストの待ち方を、追跡を待つ形に替える（`closeHttp(server)` は、待たずに起動した処理を待たなくなる。待つのは、資源の解放） | `platform/connect-resources.ts`、`platform/announcement-publisher.ts`、`composition/announcements-http.ts`、`test/helpers/runtime.ts`（`waitForBackgroundWork` が、追跡も待つ形にする）、`test/integration/announcements.test.ts` と、発行の unit テスト | F28、F17 | なし |
 | F67（#892） | `settleAll` を、`platform/settle-all.ts` から `application` へ移す（6.19、7.1）。全件の完了を待つこと、並びの順で最初の失敗を投げること、成功の値を元の並びで返すことを確かめる unit テストを足す。動きは変えない。再公開は残さない | `application/settle-all.ts`、使っている5ファイル（`platform/database` の `fanout-timeline.ts`・`note-reader.ts`・`streaming.ts`・`user-detail.ts`、`composition/pinned-users-http.ts`）、新しい unit テスト | F09 | なし |
 
 - F29 が移す部品は、連鎖が無いもの。お知らせの既読の発行（`platform/announcement-publisher.ts`）は、発行の Promise をそのまま待つ形で、中から別の処理を起動しない。投票の後の処理（`platform/poll-vote-effects.ts`）は選ばない。配送の中から、変換した鍵の保存（`platform/user-keypair.ts`）を待たずに起動するので、連鎖がある。
