@@ -6,18 +6,17 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiApp, MiMeta, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createAttemptEvaluation } from '../../src/modules/role/public.js';
 import { evaluationReader } from '../helpers/role-evaluation.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let local: Awaited<ReturnType<typeof connectResources>>;
-let remote: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let local: RuntimeResources;
+let remoteRuntime: TestRuntime;
+let remote: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 let server: Server;
 let origin: string;
@@ -37,18 +36,18 @@ const policies = async (resources = local) => {
 	}
 };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	local = await connectResources(database.config, createLogger('test', () => {}));
-	remote = await connectResources(database.config, createLogger('test', () => {}));
-	server = await listenHttp(createRoleHttpApp(local, database.config), { port: 0 });
+	runtime = await startTestRuntime();
+	local = runtime.resources;
+	remoteRuntime = await connectTestRuntime(runtime.config);
+	remote = remoteRuntime.resources;
+	server = await listenHttp(createRoleHttpApp(local, runtime.config), { port: 0 });
 	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => {
 	if (server) {
 		await closeHttp(server);
 	}
-	await remote?.close(); await local?.close(); await database?.close();
+	await remoteRuntime?.close(); await runtime?.close();
 });
 beforeEach(async () => {
 	await local.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT IF EXISTS unassign_audit_failure');

@@ -7,25 +7,24 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiMeta, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { createAttemptEvaluation, createRequestEvaluation } from '../../src/modules/role/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createRoleMaterialReader } from '../../src/platform/database/role-materials.js';
 import { openRoleMaterials } from '../../src/platform/role-materials.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { evaluationReader } from '../helpers/role-evaluation.js';
 import { configuration, freePort, launch } from '../helpers/process.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 import type { RoleFactsReader, RolePolicies } from '../../src/modules/role/public.js';
 
 const flow: { name: string; patch: object; expected: Partial<RolePolicies> }[] = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/role/policy-flow-cases.json', import.meta.url), 'utf8'));
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let local: Awaited<ReturnType<typeof connectResources>>;
-let remote: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let local: RuntimeResources;
+let remoteRuntime: TestRuntime;
+let remote: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 let server: Server;
 let base: string;
@@ -49,15 +48,18 @@ const stored = () => local.dataSource.getRepository(MiRole).findOneByOrFail({ id
 const audits = () => local.dataSource.getRepository(MiModerationLog).find({ order: { id: 'ASC' } });
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	const prefix = `role121-${randomUUID()}`;
-	for (const redis of [database.config.redis, database.config.redisForPubsub, database.config.redisForJobQueue]) {
-		redis.prefix = prefix;
-	}
-	await migrateDatabase(database.config.database);
-	local = await connectResources(database.config, createLogger('test', () => {}));
-	remote = await connectResources(database.config, createLogger('test', () => {}));
-	server = await listenHttp(createRoleHttpApp(local, database.config), { port: 0 });
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			const prefix = `role121-${randomUUID()}`;
+			for (const redis of [config.redis, config.redisForPubsub, config.redisForJobQueue]) {
+				redis.prefix = prefix;
+			}
+		},
+	});
+	local = runtime.resources;
+	remoteRuntime = await connectTestRuntime(runtime.config);
+	remote = remoteRuntime.resources;
+	server = await listenHttp(createRoleHttpApp(local, runtime.config), { port: 0 });
 	base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 	localReader = evaluationReader(local.dataSource, local.roleMaterials);
 	remoteReader = evaluationReader(remote.dataSource, remote.roleMaterials);
@@ -66,9 +68,8 @@ afterAll(async () => {
 	if (server) {
 		await closeHttp(server);
 	}
-	await remote?.close();
-	await local?.close();
-	await database?.close();
+	await remoteRuntime?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
 	const db = local.dataSource;
@@ -155,12 +156,12 @@ test('assignment expiry uses the operation time independently of a warm real DB 
 test('actual post-commit pre-publish process death preserves writes and recovers missed notification at TTL', async () => {
 	let time = 0;
 	const materials = await openRoleMaterials({ source: createRoleMaterialReader(remote.dataSource.manager), publisher: remote.redis,
-		subscriberConfig: database.config.redisForPubsub, config: { rolesTtlMs: 100, assignmentsTtlMs: 1000, assignmentsMaxEntries: 10 }, clock: () => time });
+		subscriberConfig: runtime.config.redisForPubsub, config: { rolesTtlMs: 100, assignmentsTtlMs: 1000, assignmentsMaxEntries: 10 }, clock: () => time });
 	const reader = evaluationReader(remote.dataSource, materials);
 	const boundary = createRequestEvaluation(Date.now);
 	const session = boundary.openSession(reader, 20 * 1024 * 1024);
 	const port = await freePort();
-	const config = await configuration({ ...database.config, http: { port } });
+	const config = await configuration({ ...runtime.config, http: { port } });
 	const child = launch('test/fixtures/role-before-publish.mjs', config.path);
 	try {
 		expect((await session.getEffectivePolicies(seeded.actors.ordinary.id)).canInvite).toBe(false);
