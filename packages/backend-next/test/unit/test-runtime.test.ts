@@ -141,16 +141,15 @@ test('an additional connection leaves the database when it closes or fails to op
 	expect(steps).toEqual(['connect', 'close resources', 'connect']);
 });
 
-test('the app is built from the runtime unless a part is replaced', async () => {
+test('the app is built from the runtime, with its own config and queue API when given', async () => {
 	const runtime = await startTestRuntime();
 	const first = await startTestHttpApp(runtime);
 	expect(createBackendHttpApp).toHaveBeenLastCalledWith(runtime.resources, runtime.config, undefined);
 
 	const config = { ...runtime.config, trustProxy: true };
-	const resources = fakeResources();
 	const queueApi = new Hono();
-	const second = await startTestHttpApp(runtime, { config, resources, queueApi });
-	expect(createBackendHttpApp).toHaveBeenLastCalledWith(resources, config, queueApi);
+	const second = await startTestHttpApp(runtime, { config, queueApi });
+	expect(createBackendHttpApp).toHaveBeenLastCalledWith(runtime.resources, config, queueApi);
 
 	expect(second.port).not.toBe(first.port);
 	for (const http of [first, second]) {

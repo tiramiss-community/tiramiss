@@ -71,10 +71,9 @@ export async function connectTestRuntime(config: RuntimeConfig, options: { logge
 	return connect(config, new ResourceScope(), options.logger);
 }
 
-/** Listens on `config.http`. The options replace what the app receives, not what the runtime holds. */
+/** Listens on `config.http`. A given config reaches only the app: the runtime's resources keep theirs. */
 export async function startTestHttpApp(runtime: TestRuntime, options: {
 	config?: RuntimeConfig;
-	resources?: RuntimeResources;
 	queueApi?: Hono;
 } = {}): Promise<TestHttpApp> {
 	const { scope, apps } = findOwned(runtime);
@@ -91,7 +90,7 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
 	// Registered first: a closed runtime refuses here, and one closed during the start waits for it.
 	scope.defer(close);
 	const starting = (async (): Promise<TestHttpApp> => {
-		const app = createBackendHttpApp(options.resources ?? runtime.resources, config, options.queueApi);
+		const app = createBackendHttpApp(runtime.resources, config, options.queueApi);
 		let server: Server;
 		try {
 			server = await listenHttp(app, config.http);
