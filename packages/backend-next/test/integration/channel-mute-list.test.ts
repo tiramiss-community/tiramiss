@@ -5,30 +5,23 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { WebSocket } from 'ws';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createPinnedMutedChannelList } from '../helpers/channel-mute-list-source.js';
 import { createChannelMuteListStore } from '../../src/platform/database/channel-mute-list.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { createPostingStream } from '../../src/platform/posting-stream.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let websocketServer: Awaited<ReturnType<typeof openPostingWebSocket>>;
 const token = 'mutelistalice123';
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('channel-mute-list'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token: 'mutelistbob12345' },
@@ -38,20 +31,16 @@ beforeAll(async () => {
 		{ id: 'writechannel', userId: 'alice', token: 'mute-list-write-token', hash: 'mute-list-write-token', permission: ['write:channels'] },
 	]);
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: 'alice' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-	websocketServer = await openPostingWebSocket(server, resources, database.config, error => {
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	websocketServer = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
 });
 
 afterAll(async () => {
 	await websocketServer?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(credential: string | null = token, input: object = {}, bearer?: string) {
@@ -90,7 +79,7 @@ test('literal list and packMany match ordinary HTTP for expiry, duplicates, view
 	await manager.getRepository(MiChannelMuting).insert({ id: 'duplicate', userId: 'alice', channelId: 'zchannel', expiresAt: new Date(now + 1) });
 	await manager.getRepository(MiChannelFollowing).insert({ id: 'following', followerId: 'alice', followeeId: 'zchannel' });
 	await manager.getRepository(MiChannelFavorite).insert({ id: 'favorite', userId: 'alice', channelId: 'achannel' });
-	const ids = createIdCodec(database.config.id);
+	const ids = createIdCodec(runtime.config.id);
 	const expected = await createPinnedMutedChannelList(manager, now, ids.createdAtFromId)({}, { id: 'alice' });
 	expect(expected.map(row => row.id)).toEqual(['achannel', 'zchannel']);
 	const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
@@ -113,9 +102,9 @@ test('strict expiry query preserves the source null/equal/future boundary in rea
 	const now = 1800000000000;
 	await manager.getRepository(MiChannel).insert(['before', 'equal', 'after', 'forever'].map(id => ({ id, userId: 'alice', name: id })));
 	await manager.getRepository(MiChannelMuting).insert([-1, 0, 1, null].map((offset, index) => ({ id: `boundary${index}`, userId: 'alice', channelId: ['before', 'equal', 'after', 'forever'][index], expiresAt: offset === null ? null : new Date(now + offset) })));
-	const store = createChannelMuteListStore(manager, { url: database.config.url, createdAtFromId: createIdCodec(database.config.id).createdAtFromId });
+	const store = createChannelMuteListStore(manager, { url: runtime.config.url, createdAtFromId: createIdCodec(runtime.config.id).createdAtFromId });
 	for (const at of [now - 1, now, now + 1]) {
-		const expected = await createPinnedMutedChannelList(manager, at, createIdCodec(database.config.id).createdAtFromId)({}, { id: 'alice' });
+		const expected = await createPinnedMutedChannelList(manager, at, createIdCodec(runtime.config.id).createdAtFromId)({}, { id: 'alice' });
 		expect((await store.list('alice', at)).map(row => row.id).sort()).toEqual(expected.map(row => row.id).sort());
 	}
 });
@@ -161,7 +150,7 @@ test('expiry refresh releases channel notes through the normal timeline socket w
 	await manager.getRepository(MiChannelFollowing).insert({ id: 'expiryfollow', followerId: 'alice', followeeId: 'expiryflow' });
 	await manager.getRepository(MiChannelMuting).insert({ id: 'expiryflowmute', userId: 'alice', channelId: 'expiryflow', expiresAt: new Date(0) });
 	await resources.channelMuting.cache.refresh('alice');
-	const publisher = createPostingStream(resources.redis, database.config.url);
+	const publisher = createPostingStream(resources.redis, runtime.config.url);
 
 	async function observe(visible: boolean) {
 		const socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=${token}`);
@@ -200,7 +189,7 @@ test.each(['channel_muting', 'drive_file', 'note'])('source and HTTP expose %s r
 	const manager = resources.dataSource.manager;
 	await manager.query(`ALTER TABLE "${table}" RENAME TO unavailable_list_table`);
 	try {
-		await expect(createPinnedMutedChannelList(manager, Date.now(), createIdCodec(database.config.id).createdAtFromId)({}, { id: 'alice' })).rejects.toThrow();
+		await expect(createPinnedMutedChannelList(manager, Date.now(), createIdCodec(runtime.config.id).createdAtFromId)({}, { id: 'alice' })).rejects.toThrow();
 		const response = await request();
 		expect(response.status).toBe(500);
 		expect((await response.json()).error.code).toBe('INTERNAL_ERROR');

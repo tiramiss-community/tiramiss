@@ -4,12 +4,7 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { MiChannel, MiChannelMuting, MiUser, MiUserProfile, MiChannelFollowing, MiAccessToken } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import type { Server } from 'node:http';
 import { createPinnedChannelCache, createPinnedChannelMuteService } from '../helpers/channel-mute-source.js';
 import { createChannelMuteCache } from '../../src/platform/channel-mute-cache.js';
 import { WebSocket } from 'ws';
@@ -19,36 +14,29 @@ import { createChannelMuteRuntime, createChannelMuteHttp } from '../../src/compo
 import { createChannelMuteStore } from '../../src/platform/database/channel-mute.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { createPostingStream } from '../../src/platform/posting-stream.js';
-import { createTestDatabase } from '../helpers/database.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let websocketServer: Awaited<ReturnType<typeof openPostingWebSocket>>;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('channel-mute-test', () => { }));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' });
 	await resources.dataSource.getRepository(MiChannel).insert({ id: 'channel', userId: 'alice', name: 'channel' });
 	await resources.dataSource.getRepository(MiAccessToken).insert([{ id: 'scoped', userId: 'alice', token: 'channelswriteaccess', hash: 'channelswriteaccess', permission: ['write:channels'] }, { id: 'denied', userId: 'alice', token: 'accountreadaccess', hash: 'accountreadaccess', permission: ['read:account'] }]);
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: 'alice' });
 	await resources.dataSource.getRepository(MiChannelFollowing).insert({ id: 'following', followerId: 'alice', followeeId: 'channel' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as {
-		port: number;
-	}).port}`;
-	websocketServer = await openPostingWebSocket(server, resources, database.config, error => {
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	websocketServer = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
 });
 afterAll(async () => {
 	await websocketServer?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
 	await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: false, movedToUri: null });
@@ -220,7 +208,7 @@ test('real Redis cold, warm, TTL and refresh behavior agree with literal upstrea
 	await expect(fork.fetch('cacheuser')).rejects.toThrow('closed');
 });
 test('public mute and unmute operations control channel notes through the normal websocket cache consumer', async () => {
-	const publisher = createPostingStream(resources.redis, database.config.url);
+	const publisher = createPostingStream(resources.redis, runtime.config.url);
 
 	async function observe(muted: boolean) {
 		const socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=alicetoken123456`);
@@ -265,13 +253,13 @@ test('public mute and unmute operations control channel notes through the normal
 	await observe(false);
 });
 test('Redis refresh failure preserves completed expiry deletion and rerun, matching source memory-before-Redis write behavior', async () => {
-	const redis = new Redis({ ...database.config.redis, lazyConnect: true, enableOfflineQueue: false, retryStrategy: () => null });
+	const redis = new Redis({ ...runtime.config.redis, lazyConnect: true, enableOfflineQueue: false, retryStrategy: () => null });
 	await redis.connect();
 	const errors: unknown[] = [];
 	const events: object[] = [];
 	const store = createChannelMuteStore(resources.dataSource.manager);
 	const cache = createChannelMuteCache({ redis, events: { register: () => () => { } }, read: store.read, onError: error => errors.push(error) });
-	const runtime = createChannelMuteRuntime({ store, cache, id: database.config.id,
+	const channelMuting = createChannelMuteRuntime({ store, cache, id: runtime.config.id,
 		onError: error => {
 			errors.push(error);
 		}, publish: async (type, body) => {
@@ -282,20 +270,20 @@ test('Redis refresh failure preserves completed expiry deletion and rerun, match
 	await cache.fetch('alice');
 	redis.disconnect();
 	try {
-		await runtime.eraseExpired(2);
-		await runtime.idle();
+		await channelMuting.eraseExpired(2);
+		await channelMuting.idle();
 		expect(await resources.dataSource.getRepository(MiChannelMuting).count()).toBe(0);
 		expect(errors).toHaveLength(1);
 		expect(events).toEqual([]);
 		// The pinned cache sets memory before attempting Redis; the failed refresh still replaced local material.
 		expect([...(await cache.get('alice'))!]).toEqual([]);
-		await runtime.eraseExpired(2);
-		await runtime.idle();
+		await channelMuting.eraseExpired(2);
+		await channelMuting.idle();
 		expect(errors).toHaveLength(1);
 		expect(events).toEqual([]);
 		await expect(cache.get('uncached')).rejects.toThrow();
 	} finally {
-		await runtime.close();
+		await channelMuting.close();
 	}
 });
 test('a PostgreSQL DELETE failure after selection preserves rows and cache; a later erase succeeds', async () => {
@@ -333,7 +321,7 @@ test('publication rejection is diagnostic after successful HTTP create and delet
 		errors.push(error); 
 	} });
 	const channelMuting = createChannelMuteRuntime({
-		store, cache, id: database.config.id, onError: error => {
+		store, cache, id: runtime.config.id, onError: error => {
 			errors.push(error); 
 		},
 		publish: async () => {
