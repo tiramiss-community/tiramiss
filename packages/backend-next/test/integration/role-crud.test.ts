@@ -8,22 +8,21 @@ import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import type { Server } from 'node:http';
 import { openInternalEvents } from '../../src/platform/internal-events.js';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createAttemptEvaluation } from '../../src/modules/role/public.js';
 import { evaluationReader } from '../helpers/role-evaluation.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const input = {
 	name: 'created', description: '', color: null, iconUrl: null, target: 'conditional',
 	condFormula: { type: 'isLocal' }, isPublic: true, isModerator: false, isAdministrator: false,
 	asBadge: false, canEditMembersByModerator: false, displayOrder: 1, policies: { canInvite: { useDefault: false, priority: 1, value: true }, unknown: null },
 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let local: Awaited<ReturnType<typeof connectResources>>;
-let remote: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let local: RuntimeResources;
+let remoteRuntime: TestRuntime;
+let remote: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 let receiver: Awaited<ReturnType<typeof openInternalEvents>>;
 let server: Server;
@@ -41,15 +40,15 @@ const effective = async (resources = remote) => {
 	}
 };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	local = await connectResources(database.config, createLogger('test', () => {}));
-	remote = await connectResources(database.config, createLogger('test', () => {}));
-	receiver = await openInternalEvents({ subscriberConfig: database.config.redisForPubsub, url: database.config.url, onError: () => {} });
+	runtime = await startTestRuntime();
+	local = runtime.resources;
+	remoteRuntime = await connectTestRuntime(runtime.config);
+	remote = remoteRuntime.resources;
+	receiver = await openInternalEvents({ subscriberConfig: runtime.config.redisForPubsub, url: runtime.config.url, onError: () => {} });
 	receiver.register({ onInternal: event => {
  events.push(event); 
 } });
-	server = await listenHttp(createRoleHttpApp(local, database.config), { port: 0 });
+	server = await listenHttp(createRoleHttpApp(local, runtime.config), { port: 0 });
 	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => {
@@ -57,9 +56,8 @@ afterAll(async () => {
 		await closeHttp(server);
 	}
 	await receiver?.close();
-	await remote?.close();
-	await local?.close();
-	await database?.close();
+	await remoteRuntime?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
 	await local.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT IF EXISTS role_crud_audit_failure');

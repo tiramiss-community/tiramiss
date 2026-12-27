@@ -2,21 +2,15 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { Server } from 'node:http';
 import { webfingerCorpus as corpus } from '../helpers/webfinger-source.js';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiMeta, MiUser, MiUserKeypair, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { freePort } from '../helpers/process.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let selfUrl: string;
 let host: string;
 let publicKey: string;
@@ -26,13 +20,16 @@ const cors = {
 	'access-control-allow-origin': '*', 'access-control-expose-headers': 'Vary',
 };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	const port = await freePort();
-	selfUrl = `http://localhost:${port}`;
-	host = `localhost:${port}`;
-	database.config.url = selfUrl;
-	resources = await connectResources(database.config, createLogger('webfinger-test', () => {}));
+	let port!: number;
+	runtime = await startTestRuntime({
+		beforeConnect: async config => {
+			port = await freePort();
+			selfUrl = `http://localhost:${port}`;
+			host = `localhost:${port}`;
+			config.url = selfUrl;
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: localId, username: 'Alice', usernameLower: 'alice', host: null },
@@ -47,14 +44,10 @@ beforeAll(async () => {
 	publicKey = pair.publicKeyPem;
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: localId });
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: localId, publicKey: publicKey, privateKey: pair.privateKeyPem });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port });
+	await startTestHttpApp(runtime, { config: { ...runtime.config, http: { port } } });
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(resource: string | null, options: RequestInit = {}) {
@@ -208,18 +201,19 @@ test('actual User-table fault yields uncached CORS 500, while early rejection pe
 });
 
 test('warm Meta remains usable during a DB fault; a cold HTTP cache returns uncached CORS 500', async () => {
-	const cold = await connectResources(database.config, createLogger('cold-meta-test', () => {}));
-	const coldServer = await listenHttp(createBackendHttpApp(cold, database.config), { port: 0 });
-	const coldPort = (coldServer.address() as { port: number }).port;
-	await resources.dataSource.query('ALTER TABLE "meta" RENAME TO "webfinger_fault_meta"');
+	const cold = await connectTestRuntime(runtime.config);
 	try {
-		headers(await request('alice'), 200);
-		await expect(resources.meta.fetch(true)).rejects.toThrow();
-		headers(await fetch(`http://127.0.0.1:${coldPort}/.well-known/webfinger?resource=alice`), 500);
-		headers(await request(null, { method: 'OPTIONS' }), 204);
+		const coldHttp = await startTestHttpApp(cold);
+		await resources.dataSource.query('ALTER TABLE "meta" RENAME TO "webfinger_fault_meta"');
+		try {
+			headers(await request('alice'), 200);
+			await expect(resources.meta.fetch(true)).rejects.toThrow();
+			headers(await fetch(`${coldHttp.url}/.well-known/webfinger?resource=alice`), 500);
+			headers(await request(null, { method: 'OPTIONS' }), 204);
+		} finally {
+			await resources.dataSource.query('ALTER TABLE "webfinger_fault_meta" RENAME TO "meta"');
+		}
 	} finally {
-		await resources.dataSource.query('ALTER TABLE "webfinger_fault_meta" RENAME TO "meta"');
-		await closeHttp(coldServer);
 		await cold.close();
 	}
 	headers(await request('alice'), 200);
