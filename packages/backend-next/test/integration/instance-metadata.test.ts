@@ -4,27 +4,22 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiInstance, MiMeta, MiUser, MiUserProfile, MiUserKeypair } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
 import { createDeliverJobHandler } from '../../src/composition/deliver-job.js';
 import { createInstanceMetadata } from '../../src/platform/instance-metadata.js';
 import { createInstanceLedger } from '../../src/platform/instance-ledger.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, createMigratedTestDatabase, startTestHttpApp } from '../helpers/runtime.js';
 import { plainActor, deferred } from '../helpers/remote-peer.js';
 import { startMetadataPeer, metadataReply, expectedMetadata } from '../helpers/instance-metadata-peer.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let peer: Awaited<ReturnType<typeof startMetadataPeer>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let app: ReturnType<typeof createBackendHttpApp>;
-let port: number;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let author: string;
 const codec = createIdCodec('aidx');
 const token = 'metadata243test1';
@@ -32,12 +27,13 @@ const logs: string[] = [];
 const lockKey = 'fetchInstanceMetadata:mutex:v2:remote.test';
 beforeAll(async () => {
 	vi.stubEnv('MISSKEY_WEBFINGER_USE_HTTP', 'true');
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 	peer = await startMetadataPeer(); database.config.url = 'http://local.test'; database.config.outboundHttp.proxy = peer.proxy;
 });
 beforeEach(async () => {
 	peer.requests.length = 0; peer.respond(async path => metadataReply(path));
-	resources = await connectResources(database.config, createLogger('metadata-test', line => logs.push(line)));
+	runtime = await connectTestRuntime(database.config, { logger: createLogger('metadata-test', line => logs.push(line)) });
+	resources = runtime.resources;
 	await resources.redis.del(lockKey, 'kvcache:federatedInstance:remote.test');
 	await resources.dataSource.getRepository(MiInstance).delete({ host: 'remote.test' });
 	await resources.dataSource.getRepository(MiMeta).upsert({ id: 'singleton', federation: 'all', enableStatsForFederatedInstances: true }, ['id']);
@@ -48,8 +44,8 @@ beforeEach(async () => {
 	await resources.dataSource.getRepository(MiUser).insert({ id: author, username: author, usernameLower: author, token });
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: author });
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: author, publicKey: pair.publicKeyPem, privateKey: pair.privateKeyPem });
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 }); port = (server.address() as { port: number }).port;
-	peer.actor.route('local.test', port); peer.actor.clearKeys();
+	http = await startTestHttpApp(runtime);
+	peer.actor.route('local.test', http.port); peer.actor.clearKeys();
 	peer.actor.respond(async req => {
 		const url = new URL(req.path, peer.actor.origin);
 		if (req.method === 'POST') {
@@ -63,16 +59,15 @@ beforeEach(async () => {
 	});
 });
 afterEach(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await resources?.close();
+	await http?.close();
+	await runtime?.close();
 });
 afterAll(async () => {
 	await peer?.close(); await database?.close(); vi.unstubAllEnvs();
 });
 
 async function post(name: string) {
-	const response = await fetch(`http://127.0.0.1:${port}/api/notes/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: `@${name}@remote.test`, localOnly: true }) });
+	const response = await fetch(`${http.url}/api/notes/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: `@${name}@remote.test`, localOnly: true }) });
 	expect(response.status, await response.clone().text()).toBe(200); return response.json();
 }
 
@@ -88,19 +83,22 @@ test('public actor create and canonical duplicate both acquire actual HTTPS fiel
 	await post(name); await resources.actorInstanceRegistration.idle();
 	expect(await resources.dataSource.getRepository(MiInstance).findOneByOrFail({ host: 'remote.test' })).toMatchObject({ ...expectedMetadata, usersCount: 1 });
 	// Replace caller composition to get a cold source-compatible ledger, just as a new HTTP process would.
-	await resources.close(); resources = await connectResources(database.config, createLogger('metadata-test', line => logs.push(line)));
+	// Not runtime.close(): it would also stop the old HTTP app, which stays up until its replacement below.
+	await resources.close();
+	runtime = await connectTestRuntime(database.config, { logger: createLogger('metadata-test', line => logs.push(line)) });
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiInstance).update({ host: 'remote.test' }, { infoUpdatedAt: null, name: null });
 	await resources.redis.del('kvcache:federatedInstance:remote.test');
 	await resources.dataSource.query("CREATE FUNCTION metadata_increment_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.\"usersCount\" <> OLD.\"usersCount\" THEN RAISE EXCEPTION 'increment rejected'; END IF; RETURN NEW; END $$");
 	await resources.dataSource.query('CREATE TRIGGER metadata_increment_fail BEFORE UPDATE ON instance FOR EACH ROW EXECUTE FUNCTION metadata_increment_fail()');
-	await closeHttp(server); app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 }); port = (server.address() as { port: number }).port; peer.actor.route('local.test', port);
+	await http.close(); http = await startTestHttpApp(runtime); peer.actor.route('local.test', http.port);
 	try {
 		await post('alias_' + name); await resources.actorInstanceRegistration.idle();
 		expect(await resources.dataSource.getRepository(MiUser).countBy({ usernameLower: name, host: 'remote.test' })).toBe(1);
 		expect(await resources.dataSource.getRepository(MiInstance).findOneByOrFail({ host: 'remote.test' })).toMatchObject({ ...expectedMetadata, usersCount: 1 });
 		expect(logs.some(line => line.includes('actor-instance-registration.failed') && line.includes('increment'))).toBe(true);
 		const actor = await resources.dataSource.getRepository(MiUser).findOneByOrFail({ usernameLower: name, host: 'remote.test' });
-		const shown = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: token, text: 'remote', localOnly: true }) });
+		const shown = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: token, text: 'remote', localOnly: true }) });
 		expect(shown.status).toBe(200);
 		const { readNoteAuthors } = await import('../../src/platform/database/note-authors.js');
 		const meta = await resources.dataSource.getRepository(MiMeta).findOneByOrFail({ id: 'singleton' });
