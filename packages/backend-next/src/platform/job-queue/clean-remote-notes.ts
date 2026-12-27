@@ -23,17 +23,23 @@ export function createCleanRemoteNotesProcessor(clean: (progress?: CleanupProgre
 	return createJobProcessor({
 		queue: 'system',
 		parse: parsePeriodicJob,
-		process: (_input, context) => {
+		process: async (_input, context) => {
 			const job = context.rawJob as Pick<Job, 'log' | 'updateProgress'> | undefined;
 			const report = (error: unknown) => writeWorkerLog(() => logger.error('job.progress-failed', { queue: 'system', jobId: context.jobId, error }));
-			return clean(job ? {
-				log: message => {
-					void job.log(message).catch(report);
-				},
-				updateProgress: progress => {
-					void job.updateProgress(progress).catch(report);
-				},
-			} : undefined);
+			const pending = new Set<Promise<unknown>>();
+			const track = (write: Promise<unknown>) => {
+				const handled = write.catch(report).finally(() => pending.delete(handled));
+				pending.add(handled);
+			};
+
+			try {
+				return await clean(job ? {
+					log: message => track(job.log(message)),
+					updateProgress: progress => track(job.updateProgress(progress)),
+				} : undefined);
+			} finally {
+				await Promise.all(pending);
+			}
 		},
 		logCompleted: result => logger.info('remote-notes.cleaned', { ...result }),
 		logger,
