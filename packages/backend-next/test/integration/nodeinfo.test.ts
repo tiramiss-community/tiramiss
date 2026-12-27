@@ -2,43 +2,34 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import type { Server } from 'node:http';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiMeta, MiSystemAccount, MiUser, MiUserKeypair, MiUserProfile, MiUsedUsername } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createNoteChartStore } from '../../src/platform/database/chart/store.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { nodeInfoSource } from '../helpers/nodeinfo-source.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let base: string;
 const meta = nodeInfoSource.observations[0].meta;
-const address = (listener: Server) => `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = 'https://local.test:8443';
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('nodeinfo-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'https://local.test:8443';
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).save({ id: 'singleton', ...meta, federation: 'all' });
 	const chartStore = createNoteChartStore(resources.dataSource, resources.redis);
 	await chartStore.save({ series: 'notes', group: null, now: Date.now(), diff: {}, absolute: { 'local.total': 42, 'remote.total': 999 } });
 	await chartStore.save({ series: 'users', group: null, now: Date.now(), diff: {}, absolute: { 'local.total': 7, 'remote.total': 999 } });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	base = address(server);
+	const http = await startTestHttpApp(runtime);
+	base = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('normal HTTP reads persisted hourly charts and fresh Meta, lazily creates proxy, and matches the pinned version sequence', async () => {
@@ -68,9 +59,9 @@ test('discovery reflects federation none immediately while document generation s
 	const observation = nodeInfoSource.observations.find(o => o.scenario === 'federation-none')!;
 	await resources.dataSource.getRepository(MiMeta).save({ id: 'singleton', ...observation.meta, federation: 'none' });
 	await resources.meta.fetch(true);
-	const freshServer = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
+	const freshHttp = await startTestHttpApp(runtime);
 	try {
-		const url = address(freshServer);
+		const url = freshHttp.url;
 		for (const method of ['GET', 'HEAD', 'OPTIONS']) {
 			const discovery = await fetch(`${url}/.well-known/nodeinfo`, { method });
 			expect(discovery.status).toBe(method === 'OPTIONS' ? 204 : 403);
@@ -81,16 +72,16 @@ test('discovery reflects federation none immediately while document generation s
 		expect(document.status).toBe(200);
 		expect(await document.json()).toEqual(observation.body);
 	} finally {
-		await closeHttp(freshServer);
+		await freshHttp.close();
 	}
 });
 
 test('2.0-first uses hub homepage for the shared cached 2.1 and discovers versions in source order', async () => {
 	await resources.dataSource.getRepository(MiMeta).save({ id: 'singleton', ...meta, federation: 'all' });
 	await resources.meta.fetch(true);
-	const freshServer = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
+	const freshHttp = await startTestHttpApp(runtime);
 	try {
-		const url = address(freshServer);
+		const url = freshHttp.url;
 		const discovery = await fetch(`${url}/.well-known/nodeinfo`);
 		expect(discovery.status).toBe(200);
 		expect(discovery.headers.get('content-type')).toBe('application/json; charset=utf-8');
@@ -101,37 +92,36 @@ test('2.0-first uses hub homepage for the shared cached 2.1 and discovers versio
 			expect(await response.json()).toEqual(observation.body);
 		}
 	} finally {
-		await closeHttp(freshServer);
+		await freshHttp.close();
 	}
 });
 
 for (const [table, stage] of [['__chart__notes', 'notes'], ['__chart__users', 'users'], ['meta', 'meta'], ['system_account', 'proxy']]) {
 	test(`cold document returns uncached empty500 on persisted ${stage} read failure; warm document survives`, async () => {
-		const cold = await connectResources(database.config, createLogger('nodeinfo-cold-test', () => {}));
-		const coldServer = await listenHttp(createBackendHttpApp(cold, database.config), { port: 0 });
-		await resources.dataSource.query(`ALTER TABLE "${table}" RENAME TO "nodeinfo_fault"`);
+		const cold = await connectTestRuntime(runtime.config);
 		try {
+			const coldHttp = await startTestHttpApp(cold);
+			await resources.dataSource.query(`ALTER TABLE "${table}" RENAME TO "nodeinfo_fault"`);
 			try {
 				expect((await fetch(`${base}/nodeinfo/2.1`)).status).toBe(200);
-				const response = await fetch(`${address(coldServer)}/nodeinfo/2.1`);
+				const response = await fetch(`${coldHttp.url}/nodeinfo/2.1`);
 				expect(response.status).toBe(500);
 				expect(response.headers.get('cache-control')).toBeNull();
 				expect(response.headers.get('access-control-allow-origin')).toBeNull();
 				expect(await response.text()).toBe('');
 				if (stage === 'meta') {
-					const discovery = await fetch(`${address(coldServer)}/.well-known/nodeinfo`);
+					const discovery = await fetch(`${coldHttp.url}/.well-known/nodeinfo`);
 					expect(discovery.status).toBe(500);
 					expect(discovery.headers.get('access-control-allow-origin')).toBe('*');
 					expect(await discovery.text()).toBe('');
 				}
-				const preflight = await fetch(`${address(coldServer)}/.well-known/nodeinfo`, { method: 'OPTIONS' });
+				const preflight = await fetch(`${coldHttp.url}/.well-known/nodeinfo`, { method: 'OPTIONS' });
 				expect(preflight.status).toBe(204);
 			} finally {
 				await resources.dataSource.query(`ALTER TABLE "nodeinfo_fault" RENAME TO "${table}"`);
 			}
-			expect((await fetch(`${address(coldServer)}/nodeinfo/2.1`)).status).toBe(200);
+			expect((await fetch(`${coldHttp.url}/nodeinfo/2.1`)).status).toBe(200);
 		} finally {
-			await closeHttp(coldServer);
 			await cold.close();
 		}
 	});

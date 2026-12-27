@@ -10,29 +10,26 @@ import { createChannelMuteStore } from '../../src/platform/database/channel-mute
 import { createChannelMuteCache } from '../../src/platform/channel-mute-cache.js';
 import { Queue } from 'bullmq';
 import { MiUser, MiMuting, MiRenoteMuting, MiChannel, MiChannelMuting } from 'backend-upstream/entities';
-import { createTestDatabase } from '../helpers/database.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createLogger } from '../../src/platform/logger.js';
+import { connectTestRuntime, startTestRuntime } from '../helpers/runtime.js';
 import { createExpiredMutingsHandler } from '../../src/composition/expired-mutings-job.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { expiredMutingsSource, scheduleExpiredMutingsSource } from '../helpers/expired-mutings-source.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let queue: Queue;
 const now = 2000000000000;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('expiry-test', () => {}));
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert(['alice', 'bob', 'carol', 'dan', 'eve'].map(id => ({ id, username: id, usernameLower: id })));
 	await manager.getRepository(MiChannel).insert(['past', 'equal', 'future', 'null'].map(id => ({ id, userId: 'alice', name: id })));
 });
 afterAll(async () => {
-	await queue?.obliterate({ force: true }); await queue?.close(); await resources?.close(); await database?.close();
+	await queue?.obliterate({ force: true }); await queue?.close(); await runtime?.close();
 });
 beforeEach(async () => {
 	await resources.userMuting.idle(); await resources.channelMuting.idle();
@@ -79,11 +76,11 @@ test('literal pinned processor and both services match strict past deletion, equ
 	expect(JSON.parse((await resources.redis.get('kvcache:channelMutingChannels:alice'))!)).toEqual(expect.arrayContaining(['equal', 'future', 'null']));
 });
 test('normal startup installs one source-compatible five minute scheduler and removes obsolete definitions', async () => {
-	const pinned = new Queue('pinned-system', baseQueueOptions(database.config.redisForJobQueue, 'pinned-system', 5000));
+	const pinned = new Queue('pinned-system', baseQueueOptions(runtime.config.redisForJobQueue, 'pinned-system', 5000));
 	try {
 		await scheduleExpiredMutingsSource(pinned);
 		await queue.upsertJobScheduler('obsolete-expiry', { pattern: '* * * * *' }, { name: 'obsolete-expiry', data: {} });
-		const duplicate = await connectResources(database.config, createLogger('expiry-duplicate', () => {})); await duplicate.close();
+		const duplicate = await connectTestRuntime(runtime.config); await duplicate.close();
 		const expected = (await pinned.getJobSchedulers()).find(row => row.name === 'checkExpiredMutings')!;
 		const schedules = await queue.getJobSchedulers();
 		const current = schedules.find(row => row.name === 'checkExpiredMutings')!;
@@ -100,7 +97,7 @@ test.each(['muting', 'channel_muting'])('real worker preserves %s DB failure, re
 	await seed(Date.now() - 10000);
 	await resources.dataSource.query(`CREATE FUNCTION expiry_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'expiry injected failure'; END $$`);
 	await resources.dataSource.query(`CREATE TRIGGER expiry_fail BEFORE DELETE ON ${table} FOR EACH ROW EXECUTE FUNCTION expiry_fail()`);
-	const stop = await startQueueWorkers(resources, database.config, error => {
+	const stop = await startQueueWorkers(resources, runtime.config, error => {
  throw error; 
 });
 	try {
@@ -126,7 +123,7 @@ test.each(['muting', 'channel_muting'])('real worker preserves %s DB failure, re
 
 test('cache-only Redis loss does not turn committed deletion into failed work; retry cannot refresh users with no expired rows', async () => {
 	await seed(Date.now() - 10000);
-	const redis = new Redis({ ...database.config.redis, lazyConnect: true, maxRetriesPerRequest: 0, enableOfflineQueue: false });
+	const redis = new Redis({ ...runtime.config.redis, lazyConnect: true, maxRetriesPerRequest: 0, enableOfflineQueue: false });
 	redis.on('error', () => {});
 	await redis.connect();
 	await redis.ping();
@@ -149,13 +146,13 @@ test('cache-only Redis loss does not turn committed deletion into failed work; r
 	const logger = { info() {}, error(_event: string, fields?: Record<string, unknown>) {
  failures.push(fields?.error); 
 } };
-	const userMuting = openUserMuting({ dataSource: resources.dataSource, redis, logger }, database.config);
+	const userMuting = openUserMuting({ dataSource: resources.dataSource, redis, logger }, runtime.config);
 	const store = createChannelMuteStore(resources.dataSource.manager);
-	const channelMuting = createChannelMuteRuntime({ store, id: database.config.id,
+	const channelMuting = createChannelMuteRuntime({ store, id: runtime.config.id,
 		cache: createChannelMuteCache({ redis, events: { register: () => () => {} }, read: store.read, onError: error => failures.push(error) }),
 		publish: async () => {}, onError: error => failures.push(error),
 	});
-	const stop = await startQueueWorkers({ ...resources, userMuting, channelMuting }, database.config, error => {
+	const stop = await startQueueWorkers({ ...resources, userMuting, channelMuting }, runtime.config, error => {
  throw error; 
 });
 	try {

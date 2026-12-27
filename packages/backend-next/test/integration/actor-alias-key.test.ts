@@ -4,24 +4,19 @@
  */
 import { readFileSync } from 'node:fs';
 import { createPrivateKey } from 'node:crypto';
-import { request, type Server } from 'node:http';
+import { request } from 'node:http';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiMeta, MiUser, MiUserProfile, MiUserKeypair } from 'backend-upstream/entities';
-import { createTestDatabase } from '../helpers/database.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const evidence = new URL('../../../../docs/superpowers/compatibility/remote-user/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('local-actor-alias-key-corpus.json', evidence), 'utf8')) as { cases: Array<{ id: string; path: string; method?: string; accept?: string; kind?: string; federation?: string; allow?: boolean }> };
 const source = JSON.parse(readFileSync(new URL('local-actor-alias-key-observations.json', evidence), 'utf8'));
 const key = JSON.parse(readFileSync(new URL('local-actor-alias-key-key.json', evidence), 'utf8'));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 let privateKey: string;
 let reads: string[] = [];
@@ -29,9 +24,12 @@ const ordinary = ['alias', 'double-at', 'self', 'remote', 'extra-at', 'encoded',
 const cases = corpus.cases.filter(c => ordinary.includes(c.id) || c.id.startsWith('key-accept-') || c.id.startsWith('alias-accept-') || c.id.startsWith('guard-2') || c.id === 'guard-30');
 
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	database.config.url = 'https://local.test';
-	resources = await connectResources(database.config, createLogger('alias-key-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'https://local.test';
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await resources.meta.fetch(true);
 	privateKey = (await generateRsaKeyPair()).privateKeyPem;
@@ -48,14 +46,11 @@ beforeAll(async () => {
 	vi.spyOn(resources.outboundHttp, 'send').mockImplementation(async () => {
 		throw Error('GET must not resolve remote');
 	});
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close(); await database?.close(); vi.restoreAllMocks();
+	await runtime?.close(); vi.restoreAllMocks();
 });
 
 async function seed(kind?: string) {
@@ -80,7 +75,7 @@ test.each(cases)('$id real listening HTTP/PG consumes source result and preserve
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { federation: row.federation === 'none' ? 'none' : 'all', allowExternalApRedirect: row.allow ?? true });
 	await resources.meta.fetch(true);
 	const before = await state();
-	const queueKeys = await resources.redis.keys(`${database.config.redis.prefix}:queue:*`);
+	const queueKeys = await resources.redis.keys(`${runtime.config.redis.prefix}:queue:*`);
 	reads = [];
 	const response = await fetch(origin + row.path, { headers: { Accept: row.accept ?? 'application/activity+json' }, redirect: 'manual' });
 	expect(response.status).toBe(expected.status);
@@ -98,7 +93,7 @@ test.each(cases)('$id real listening HTTP/PG consumes source result and preserve
 	}
 	expect(reads.filter(sql => /^\s*(INSERT|UPDATE|DELETE|MERGE)\b/i.test(sql))).toEqual([]);
 	expect(await state()).toEqual(before);
-	expect(await resources.redis.keys(`${database.config.redis.prefix}:queue:*`)).toEqual(queueKeys);
+	expect(await resources.redis.keys(`${runtime.config.redis.prefix}:queue:*`)).toEqual(queueKeys);
 	expect(resources.outboundHttp.send).not.toHaveBeenCalled();
 	expect(resources.outboundHttp.getJson).not.toHaveBeenCalled();
 	expect(resources.outboundHttp.getHtml).not.toHaveBeenCalled();
@@ -148,21 +143,19 @@ test('legacy private-key upgrade finishes once and warm GET retains the upgraded
 });
 
 test('cold HTTP Meta cache retains existing missing-row initialization rather than an unconditional no-write claim', async () => {
-	const cold = await connectResources(database.config, createLogger('alias-key-cold-meta-test', () => {}));
-	const original = cold.dataSource.logger.logQuery.bind(cold.dataSource.logger);
-	const query = vi.spyOn(cold.dataSource.logger, 'logQuery').mockImplementation((sql, params, runner) => {
+	const cold = await connectTestRuntime(runtime.config);
+	const original = cold.resources.dataSource.logger.logQuery.bind(cold.resources.dataSource.logger);
+	const query = vi.spyOn(cold.resources.dataSource.logger, 'logQuery').mockImplementation((sql, params, runner) => {
 		reads.push(sql); original(sql, params, runner);
 	});
-	const coldServer = await listenHttp(createBackendHttpApp(cold, database.config), { port: 0 });
-	const port = (coldServer.address() as { port: number }).port;
-	await resources.dataSource.getRepository(MiMeta).deleteAll(); reads = [];
 	try {
-		const response = await fetch(`http://127.0.0.1:${port}/users/local/publickey`);
+		const coldHttp = await startTestHttpApp(cold);
+		await resources.dataSource.getRepository(MiMeta).deleteAll(); reads = [];
+		const response = await fetch(`${coldHttp.url}/users/local/publickey`);
 		expect(response.status).toBe(403);
 		expect(await resources.dataSource.getRepository(MiMeta).count()).toBe(1);
 		expect(reads.some(sql => /^INSERT /i.test(sql))).toBe(true);
 	} finally {
-		await closeHttp(coldServer);
 		await cold.close();
 		query.mockRestore();
 	}

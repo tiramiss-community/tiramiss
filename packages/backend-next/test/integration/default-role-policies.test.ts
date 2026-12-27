@@ -5,23 +5,19 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiMeta, MiModerationLog, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
 import { createDefaultRolePolicies } from '../../src/composition/default-role-policies.js';
 import { createAccessRequest } from '../../src/modules/access/public.js';
 import { createAttemptEvaluation, DEFAULT_POLICIES } from '../../src/modules/role/public.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { evaluationReader } from '../helpers/role-evaluation.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let remote: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let remoteRuntime: TestRuntime;
+let remote: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
-let server: Server;
+let http: TestHttpApp;
 let base: string;
 let subscriber: Redis;
 const events: {
@@ -45,25 +41,26 @@ async function effective(userId: string | null, runtime = resources) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	// Internal host topics are global, so isolate them as well as the DB and private topics.
-	database.config.url = `http://${database.config.database.database.replaceAll('_', '-')}.test`;
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('default-policies', () => { }));
-	remote = await connectResources(database.config, createLogger('default-policies-remote', () => { }));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			// Internal host topics are global, so isolate them as well as the DB and private topics.
+			config.url = `http://${config.database.database.replaceAll('_', '-')}.test`;
+		},
+	});
+	resources = runtime.resources;
+	remoteRuntime = await connectTestRuntime(runtime.config);
+	remote = remoteRuntime.resources;
 	seeded = await seedRoleHttp(resources.dataSource);
-	subscriber = new Redis(database.config.redisForPubsub);
-	await subscriber.subscribe(new URL(database.config.url).host);
+	subscriber = new Redis(runtime.config.redisForPubsub);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 	subscriber.on('message', (_topic, payload) => {
 		const event = JSON.parse(payload);
 		if (event.channel === 'internal') {
 			events.push(event.message);
 		}
 	});
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	base = `http://127.0.0.1:${(server.address() as {
-		port: number;
-	}).port}`;
+	http = await startTestHttpApp(runtime);
+	base = http.url;
 });
 beforeEach(async () => {
 	await resources.defaultRolePolicies.idle();
@@ -74,13 +71,10 @@ beforeEach(async () => {
 	events.length = 0;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	subscriber?.disconnect();
-	await remote?.close();
-	await resources?.close();
-	await database?.close();
+	await remoteRuntime?.close();
+	await runtime?.close();
 });
 test.each([
 	['ordinary', 403, 'ROLE_PERMISSION_DENIED'], ['moderator', 403, 'ROLE_PERMISSION_DENIED'],
@@ -245,7 +239,7 @@ test('post-commit publish failures are diagnosed and cannot undo the saved polic
 		throw new Error('diagnostics unavailable');
 	}) };
 	const publisher = { publish: vi.fn().mockRejectedValue(new Error('notification unavailable')) };
-	const application = createDefaultRolePolicies({ dataSource: resources.dataSource, meta: resources.meta, publisher, logger, ids: seeded.codec, url: database.config.url });
+	const application = createDefaultRolePolicies({ dataSource: resources.dataSource, meta: resources.meta, publisher, logger, ids: seeded.codec, url: runtime.config.url });
 	await application.updateDefaultPolicies(createAccessRequest({ requireCredential: true, requireAdmin: true, kind: 'write:admin:roles' }, { userId: seeded.actors.root.id, native: true }), { policies: {} });
 	await application.close();
 	expect((await stored()).policies).toEqual({});
