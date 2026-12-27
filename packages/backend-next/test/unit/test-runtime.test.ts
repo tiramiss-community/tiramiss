@@ -198,7 +198,7 @@ test('every step of closing runs and every failure is reported', async () => {
 	expect(steps).toEqual(names);
 });
 
-test('a port in use rejects the app and leaves the runtime to its owner', async () => {
+test('a port in use finishes the work of the rejected app and leaves the runtime to its owner', async () => {
 	const occupied = createServer().listen(0);
 	await once(occupied, 'listening');
 	try {
@@ -206,7 +206,15 @@ test('a port in use rejects the app and leaves the runtime to its owner', async 
 		const runtime = await startTestRuntime({ beforeConnect: config => {
 			config.http = { port };
 		} });
+		steps.length = 0;
 		await expect(startTestHttpApp(runtime)).rejects.toMatchObject({ code: 'EADDRINUSE' });
+		expect(steps).toEqual(['finish work']);
+
+		failures.set('finish work', new Error('finish work'));
+		await expect(startTestHttpApp(runtime)).rejects.toMatchObject({
+			errors: [expect.objectContaining({ code: 'EADDRINUSE' }), failures.get('finish work')],
+		});
+
 		steps.length = 0;
 		await runtime.close();
 		expect(steps).toEqual(['close resources', 'drop database']);
@@ -215,13 +223,33 @@ test('a port in use rejects the app and leaves the runtime to its owner', async 
 	}
 });
 
-test('an app started after the runtime closed does not keep listening', async () => {
+test('a closed runtime rejects an app before building it', async () => {
 	const runtime = await startTestRuntime();
 	await runtime.close();
-	steps.length = 0;
 
 	await expect(startTestHttpApp(runtime)).rejects.toThrow('already closing');
-	expect(steps).toEqual(['finish work']);
+	expect(createBackendHttpApp).not.toHaveBeenCalled();
+});
+
+test('a runtime closed while an app starts closes that app before its connection', async () => {
+	const reserved = createServer().listen(0);
+	await once(reserved, 'listening');
+	const { port } = reserved.address() as { port: number };
+	reserved.close();
+	await once(reserved, 'close');
+	const runtime = await startTestRuntime({ beforeConnect: config => {
+		config.http = { port };
+	} });
+	steps.length = 0;
+
+	const starting = expect(startTestHttpApp(runtime)).rejects.toThrow('closed while the app was starting');
+	await runtime.close();
+	expect(steps).toEqual(['finish work', 'close resources', 'drop database']);
+	await starting;
+
+	const next = createServer().listen(port);
+	await once(next, 'listening');
+	next.close();
 });
 
 test.each([false, true])('waiting covers the work of every app on the runtime (first app fails: %s)', async fails => {

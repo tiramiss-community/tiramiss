@@ -79,16 +79,30 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
 } = {}): Promise<TestHttpApp> {
 	const { scope, apps } = findOwned(runtime);
 	const config = options.config ?? runtime.config;
-	const app = createBackendHttpApp(options.resources ?? runtime.resources, config, options.queueApi);
-	const server = await listenHttp(app, config.http);
 	let closing: Promise<void> | undefined;
-	const close = () => closing ??= closeHttp(server);
+	const close = () => closing ??= (async () => {
+		// A failed start has already cleaned up and reported to its caller.
+		const started = await starting.catch(() => undefined);
+		if (started) {
+			await closeHttp(started.server);
+		}
+	})();
 
-	try {
-		scope.defer(close);
-	} catch (error) {
-		await close();
-		throw error;
+	// Registered first: a closed runtime refuses here, and one closed during the start waits for it.
+	scope.defer(close);
+	const starting = (async () => {
+		const app = createBackendHttpApp(options.resources ?? runtime.resources, config, options.queueApi);
+		try {
+			return { app, server: await listenHttp(app, config.http) };
+		} catch (error) {
+			return failAfterCleanup(error, () => drainHttpAppWork(app));
+		}
+	})();
+
+	const { app, server } = await starting;
+	if (closing) {
+		await closing;
+		throw new Error('The runtime closed while the app was starting');
 	}
 	apps.push(app);
 
