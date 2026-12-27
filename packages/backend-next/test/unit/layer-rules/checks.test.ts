@@ -436,6 +436,17 @@ describe('mockPaths', () => {
 		expect(check(code)).toEqual([]);
 	});
 
+	test.each(['mock', 'unmock', 'doMock', 'doUnmock'])('vi.%s takes src only as an import', name => {
+		expect(check(`vi.${name}('../../src/platform/a.js');`)).toEqual([
+			`\`vi.${name}\` で \`src\` のファイルを指すときは、\`vi.${name}(import('…'))\` のように、\`import('…')\` で渡します。\`platform/a.ts\` のパスを文字列で書けません（規約 8.7。\`docs/backend-next/layer-rules/08-test.md\`）`,
+		]);
+		expect(check(`vi.${name}(import('../../src/platform/a.js'));\nvi.${name}('ioredis');\nports.${name}('../../src/platform/a.js');`)).toEqual([]);
+	});
+
+	test('vi.doMock inside a test is checked', () => {
+		expect(check('test(\'a\', async () => {\n\tusing mock = vi.doMock(\'../../src/platform/a.js\', () => ({}));\n\tawait import(\'../../src/platform/b.js\');\n});')).toHaveLength(1);
+	});
+
 	test('a mock method of something else is outside this check', () => {
 		expect(check('ports.mock(\'../../src/platform/a.js\');\nmock(\'../../src/platform/a.js\');')).toEqual([]);
 	});
@@ -451,12 +462,6 @@ describe('mockPaths', () => {
 	test('an exception cannot be registered', () => {
 		const exceptions = { mockPaths: { 'test/unit/a.test.ts': ['platform/a.ts'] } };
 		expect(check('vi.mock(\'../../src/platform/a.js\');', 'unit/a.test.ts', exceptions)).toHaveLength(1);
-	});
-
-	test('the message tells the rule, its number and the document', () => {
-		expect(check('vi.mock(\'../../src/platform/a.js\');')).toEqual([
-			'`vi.mock` で `src` のファイルを指すときは、`vi.mock(import(\'…\'), …)` の形で書きます。`platform/a.ts` のパスを文字列で書けません（規約 8.7。`docs/backend-next/layer-rules/08-test.md`）',
-		]);
 	});
 });
 

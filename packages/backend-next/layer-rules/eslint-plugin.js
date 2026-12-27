@@ -120,15 +120,16 @@ function createRequireCall(expression, sourceCode) {
 	return [callee?.name ?? callee?.property?.name, importedName(callee, sourceCode)].includes('createRequire') ? node : undefined;
 }
 
-/** 呼び出す関数が、Vitest の `vi.mock` か。`vitest` は、`vi` と同じものの別の名前。 */
-function isVitestMock(expression, sourceCode) {
+/** 呼び出す関数が、差し替えるファイルを受け取る Vitest の関数なら、その名前を返す。`vitest` は、`vi` と同じものの別の名前。 */
+function vitestMockName(expression, sourceCode) {
 	const callee = unwrap(expression);
-	if (callee.type !== 'MemberExpression' || staticName(callee, sourceCode) !== 'mock') {
-		return false;
+	const name = callee.type === 'MemberExpression' ? staticName(callee, sourceCode) : undefined;
+	if (!rules.mockPaths.functions.includes(name)) {
+		return undefined;
 	}
 	const object = unwrap(callee.object);
 	const names = object.type === 'MemberExpression' ? [staticName(object, sourceCode)] : [object.name, importedName(object, sourceCode)];
-	return names.some((name) => ['vi', 'vitest'].includes(name));
+	return names.some((owner) => ['vi', 'vitest'].includes(owner)) ? name : undefined;
 }
 
 /** 呼び出す関数を作った `createRequire` の呼び出しを返す。別の名前で受けたものも含む。 */
@@ -966,14 +967,15 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 
 	const mockPaths = defineRule(({ context }) => ({
 		CallExpression(node) {
-			if (!isVitestMock(node.callee, context.sourceCode)) {
+			const name = vitestMockName(node.callee, context.sourceCode);
+			if (name === undefined) {
 				return;
 			}
 			const specifier = staticString(node.arguments[0], context.sourceCode);
 			// Vitest は、`/src/` で始まるパスを、パッケージのルートからのパスとして読む。
 			const target = specifier === undefined ? undefined : resolveImport(sourceRoot, context.filename, specifier.replace(/^\/src(?=\/)/, () => sourceRoot)).file;
 			if (target !== undefined) {
-				context.report({ node, message: `\`vi.mock\` で \`src\` のファイルを指すときは、\`vi.mock(import('…'), …)\` の形で書きます。\`${target}\` のパスを文字列で書けません${explain(rules.mockPaths.rules)}` });
+				context.report({ node, message: `\`vi.${name}\` で \`src\` のファイルを指すときは、\`vi.${name}(import('…'))\` のように、\`import('…')\` で渡します。\`${target}\` のパスを文字列で書けません${explain(rules.mockPaths.rules)}` });
 			}
 		},
 	}), testRoot);
