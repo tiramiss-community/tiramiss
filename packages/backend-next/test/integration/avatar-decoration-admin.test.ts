@@ -4,36 +4,31 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiAvatarDecoration, MiMeta, MiModerationLog, MiRole, MiRoleAssignment } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { openInternalEvents } from '../../src/platform/internal-events.js';
 import { createAvatarDecorationCache } from '../../src/platform/avatar-decoration-cache.js';
 import { createAvatarDecorationReader } from '../../src/platform/database/avatar-decorations.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { avatarDecorationSourceAccess, createAvatarDecorationSource } from '../helpers/avatar-decoration-source.js';
-import type { Server } from 'node:http';
 import type { InternalEvent } from '../../src/platform/internal-events.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let events: Awaited<ReturnType<typeof openInternalEvents>>;
 let peer: ReturnType<typeof createAvatarDecorationCache>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 const received: InternalEvent[] = [];
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('decoration-admin-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiMeta).createQueryBuilder().update().set({ rootUserId: seed.actors.root.id }).execute();
 	const roleId = seed.codec.newId();
@@ -44,31 +39,24 @@ beforeAll(async () => {
 		{ id: seed.codec.newId(), userId: seed.actors.ordinary.id, token: 'decoration-read-token', hash: 'decoration-read-token', permission: ['read:admin:avatar-decorations'] },
 		{ id: seed.codec.newId(), userId: seed.actors.ordinary.id, token: 'decoration-write-token', hash: 'decoration-write-token', permission: ['write:admin:avatar-decorations'] },
 	]);
-	events = await openInternalEvents({ subscriberConfig: database.config.redisForPubsub, url: database.config.url, onError: error => {
+	events = await openInternalEvents({ subscriberConfig: runtime.config.redisForPubsub, url: runtime.config.url, onError: error => {
 		throw error;
 	} });
 	events.register({ onInternal(event) {
 		received.push(event);
 	} });
 	peer = createAvatarDecorationCache({ events, read: createAvatarDecorationReader(resources.dataSource.manager) });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	await peer?.close();
 	await events?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await resources.dataSource.getRepository(MiAvatarDecoration).clear();
 	await resources.dataSource.getRepository(MiModerationLog).clear();
 	received.length = 0;
@@ -80,7 +68,7 @@ async function call(operation: string, params: object = {}, token: string | null
 }
 
 async function logs() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	return json((await resources.dataSource.getRepository(MiModerationLog).find({ order: { id: 'ASC' } })).map(row => ({ actorId: row.userId, type: row.type, info: row.info })));
 }
 
@@ -202,7 +190,7 @@ test('failed event publication and diagnostic logger preserve saved HTTP success
 	try {
 		const response = await call('create', attributes);
 		expect(response.status).toBe(200);
-		await expect(drainHttpAppWork(app)).resolves.toBeUndefined();
+		await expect(waitForBackgroundWork(runtime)).resolves.toBeUndefined();
 		expect(await resources.dataSource.getRepository(MiAvatarDecoration).count()).toBe(1);
 		expect(await logs()).toHaveLength(1);
 		expect(diagnostic).toHaveBeenCalled();

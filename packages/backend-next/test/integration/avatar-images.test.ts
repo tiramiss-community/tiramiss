@@ -5,27 +5,24 @@
 import { MiDriveFile, MiEmoji, MiMeta, MiUser } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { expectImageObservation, imageCorpus as corpus, imageRequest } from '../helpers/avatar-images.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let publisher: Redis;
 let origin: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = corpus.config.url;
-	database.config.noteMedia = { mediaProxy: corpus.config.mediaProxy, externalMediaProxyEnabled: true };
-	resources = await connectResources(database.config, createLogger('avatar-images-test', () => {}));
-	publisher = new Redis(database.config.redisForPubsub);
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = corpus.config.url;
+			config.noteMedia = { mediaProxy: corpus.config.mediaProxy, externalMediaProxyEnabled: true };
+		},
+	});
+	resources = runtime.resources;
+	publisher = new Redis(runtime.config.redisForPubsub);
 	await resources.dataSource.getRepository(MiEmoji).insert(corpus.emojis.map((emoji, index) => ({ ...emoji, id: `emoji${index}` })));
 	for (const [index, user] of corpus.users.entries()) {
 		const id = `imageuser${index}`;
@@ -36,16 +33,13 @@ beforeAll(async () => {
 			await resources.dataSource.getRepository(MiUser).update(id, { avatarId: fileId });
 		}
 	}
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	publisher?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 // Controlled renderer/repository errors and invalid proxy configuration belong

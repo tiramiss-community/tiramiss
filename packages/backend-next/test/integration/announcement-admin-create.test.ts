@@ -11,21 +11,16 @@ import { Redis } from 'ioredis';
 import { MiAccessToken, MiAnnouncement, MiModerationLog, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { createAnnouncementAdminCreateSource } from '../helpers/announcement-admin-create-source.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp, registerHttpDrain } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let url: string;
 let queue: Queue;
 let queueUser: string;
@@ -53,9 +48,9 @@ async function snapshot() {
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await queue.obliterate({ force: true });
-	for (const key of await aclAdmin.keys(`${database.config.redis.prefix}:queue:system:*`)) {
+	for (const key of await aclAdmin.keys(`${runtime.config.redis.prefix}:queue:system:*`)) {
 		await aclAdmin.del(key);
 	}
 	await resources.dataSource.getRepository(MiModerationLog).deleteAll();
@@ -70,17 +65,20 @@ const request = (input: object = {}, token: string | null = seed.actors.moderato
 });
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	queueUser = `create-queue-${randomUUID()}`;
-	pubUser = `create-pub-${randomUUID()}`;
-	aclAdmin = new Redis({ host: database.config.redis.host, port: database.config.redis.port });
-	for (const user of [queueUser, pubUser]) {
-		await aclAdmin.acl('SETUSER', user, 'on', '>test-only', '~*', '&*', '+@all');
-	}
-	database.config.redisForJobQueue = { ...database.config.redis, username: queueUser, password: 'test-only' };
-	database.config.redisForPubsub = { ...database.config.redis, username: pubUser, password: 'test-only' };
-	resources = await connectResources(database.config, { ...createLogger('announcement-create-test', () => {}), error: logError });
+	runtime = await startTestRuntime({
+		logger: { ...createLogger('announcement-create-test', () => {}), error: logError },
+		beforeConnect: async config => {
+			queueUser = `create-queue-${randomUUID()}`;
+			pubUser = `create-pub-${randomUUID()}`;
+			aclAdmin = new Redis({ host: config.redis.host, port: config.redis.port });
+			for (const user of [queueUser, pubUser]) {
+				await aclAdmin.acl('SETUSER', user, 'on', '>test-only', '~*', '&*', '+@all');
+			}
+			config.redisForJobQueue = { ...config.redis, username: queueUser, password: 'test-only' };
+			config.redisForPubsub = { ...config.redis, username: pubUser, password: 'test-only' };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const name of ['ordinary', 'moderator']) {
 		await resources.dataSource.getRepository(MiUserProfile).insert({ userId: seed.actors[name].id });
@@ -88,16 +86,15 @@ beforeAll(async () => {
 	for (const scope of ['read', 'write']) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.moderator.id, token: `create-${scope}`, hash: `create-${scope}`, permission: [`${scope}:admin:announcements`] });
 	}
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
-	subscriber = new Redis({ host: database.config.redis.host, port: database.config.redis.port });
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
+	subscriber = new Redis({ host: runtime.config.redis.host, port: runtime.config.redis.port });
 	subscriber.on('message', (topic, value) => events.push({ topic, ...JSON.parse(value) }));
 	await subscriber.subscribe('example.test');
 	source = createAnnouncementAdminCreateSource(resources.dataSource.manager, queue, aclAdmin, seed.codec.newId, seed.codec.createdAtFromId);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/admin/announcements/create`;
-	const streaming = await openPostingWebSocket(server, resources, database.config, () => {});
-	registerHttpDrain(server, streaming.close);
+	http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/admin/announcements/create`;
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, () => {});
+	registerHttpDrain(http.server, streaming.close);
 });
 beforeEach(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
@@ -106,21 +103,15 @@ beforeEach(async () => {
 });
 afterAll(async () => {
 	vi.useRealTimers();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	subscriber?.disconnect();
 	await queue?.obliterate({ force: true });
 	await queue?.close();
-	await resources?.close();
+	await runtime?.close();
 	if (aclAdmin) {
 		await aclAdmin.acl('DELUSER', queueUser, pubUser);
 		await aclAdmin.quit();
 	}
-	await database?.close();
 });
 
 test('moderator creates an announcement through canonical HTTP', async () => {
@@ -145,7 +136,7 @@ test.each(cases.flatMap((edit, index) => ['global', 'local', 'remote'].map(targe
 	expect(response.status).toBe(200);
 	const actual = await response.json();
 	expect({ ...actual, id: 'created' }).toEqual({ ...json(packed), id: 'created' });
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await snapshot()).toEqual(expected);
 	expect(expected.rows).toHaveLength(1);
 	expect(expected.rows[0]).toMatchObject({ updatedAt: null, isActive: true, imageUrl: edit.imageUrl ?? null });
@@ -217,7 +208,7 @@ test('Redis publication failure keeps HTTP success, reservation and audit', asyn
 	await aclAdmin.acl('SETUSER', pubUser, '-publish');
 	try {
 		expect((await request({ ...input, autoArchiveAt: deadline })).status).toBe(200);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await snapshot()).toMatchObject({ rows: [expect.anything()], jobs: [expect.anything()], logs: [expect.anything()], events: [] });
 		expect(logError).toHaveBeenCalledWith('announcement.publish-failed', expect.objectContaining({ error: expect.any(Error) }));
 	} finally {
@@ -228,7 +219,7 @@ test('audit write rejection keeps HTTP success, reservation and publication', as
 	await resources.dataSource.query("ALTER TABLE moderation_log ADD CONSTRAINT create_audit_failure CHECK (type NOT IN ('createGlobalAnnouncement', 'createUserAnnouncement'))");
 	try {
 		expect((await request({ ...input, autoArchiveAt: deadline })).status).toBe(200);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await snapshot()).toMatchObject({ rows: [expect.anything()], jobs: [expect.anything()], logs: [], events: [expect.anything()] });
 		expect(logError).toHaveBeenCalledWith('announcement.audit-failed', expect.objectContaining({ error: expect.any(Error) }));
 	} finally {
@@ -252,7 +243,7 @@ test('HTTP completes while audit is blocked and application drain waits for its 
 			const waiting = await resources.dataSource.query("SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%INSERT INTO%moderation_log%'");
 			expect(waiting.length).toBeGreaterThan(0);
 		});
-		draining = drainHttpAppWork(app);
+		draining = waitForBackgroundWork(runtime);
 		expect(await Promise.race([draining.then(() => 'completed'), new Promise<string>(resolve => setTimeout(() => resolve('pending'), 100))])).toBe('pending');
 		expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 	} finally {

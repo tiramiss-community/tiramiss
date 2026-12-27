@@ -7,25 +7,19 @@ import { once } from 'node:events';
 import { MiAccessToken, MiDriveFile, MiEmoji, MiModerationLog, MiRoleAssignment } from 'backend-upstream/entities';
 import { WebSocket } from 'ws';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { createEmojiMutationSource } from '../helpers/admin-emoji-mutation-source.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { createMigratedTestDatabase, startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let reference: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let reference: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
+let resources: RuntimeResources;
 let sourceDb: ReturnType<typeof createDataSource>;
 let source: ReturnType<typeof createEmojiMutationSource>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
 let ws: WebSocket;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
@@ -39,12 +33,14 @@ const initialRows = [
 ];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	reference = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await Promise.all([migrateDatabase(database.config.database), migrateDatabase(reference.config.database)]);
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
+	reference = await createMigratedTestDatabase();
 	sourceDb = await createDataSource(reference.config.database).initialize();
-	resources = await connectResources(database.config, createLogger('admin-emoji-mutations', () => {}));
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.query('UPDATE role SET policies = $1 WHERE id = $2', [
 		JSON.stringify({ canManageCustomEmojis: { priority: 1, useDefault: false, value: true } }), seed.roleId,
@@ -61,13 +57,12 @@ beforeAll(async () => {
 		]);
 	}
 
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
+	registerHttpDrain(http.server, streaming.close);
 	ws = new WebSocket(`${url.replace('http:', 'ws:')}/streaming`);
 	ws.on('message', data => messages.push(JSON.parse(data.toString())));
 	await once(ws, 'open');
@@ -86,15 +81,8 @@ beforeEach(async () => {
 
 afterAll(async () => {
 	ws?.terminate();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
+	await runtime?.close();
 	await sourceDb?.destroy();
-	await database?.close();
 	await reference?.close();
 });
 
@@ -124,7 +112,7 @@ async function compare(operation: Operation, input: object, actor: SourceActor =
 }
 
 async function compareEffects() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	const marker = ++fence;
 	await resources.postingStream.broadcast('emojiFence', marker);
 	await vi.waitFor(() => expect(messages).toContainEqual({ type: 'emojiFence', body: marker }));
