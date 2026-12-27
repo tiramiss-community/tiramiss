@@ -4,18 +4,14 @@
  */
 import { expect, test, vi } from 'vitest';
 import { MiMeta, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import * as notificationTransactions from '../../src/platform/database/poll-ended.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { PostNotificationWrites } from '../../src/modules/notification/public.js';
+import type { TestRuntime } from '../helpers/runtime.js';
 
 test('HTTP posting expires save before publication and later notifications keep working', async () => {
-	const database = await createTestDatabase();
-	let resources: Awaited<ReturnType<typeof connectResources>> | undefined;
+	let runtime: TestRuntime | undefined;
 	const createTransactions = notificationTransactions.createNotificationTransactions;
 	const scopes: PostNotificationWrites[] = [];
 	vi.spyOn(notificationTransactions, 'createNotificationTransactions').mockImplementation(db => {
@@ -26,8 +22,8 @@ test('HTTP posting expires save before publication and later notifications keep 
 		}) };
 	});
 	try {
-		await migrateDatabase(database.config.database);
-		resources = await connectResources(database.config, createLogger('notification-lifetime-test', () => {}));
+		runtime = await startTestRuntime();
+		const resources = runtime.resources;
 		const source = resources.dataSource;
 		const codec = createIdCodec('aidx');
 		const alice = codec.newId(Date.now());
@@ -38,7 +34,7 @@ test('HTTP posting expires save before publication and later notifications keep 
 		]);
 		await source.getRepository(MiUserProfile).insert([{ userId: alice }, { userId: bob }]);
 		await source.getRepository(MiMeta).insert({ id: 'singleton' });
-		const app = createBackendHttpApp(resources, database.config);
+		const http = await startTestHttpApp(runtime);
 		const publish = resources.postingStream.main;
 		const published: unknown[] = [];
 		vi.spyOn(resources.postingStream, 'main').mockImplementation(async (recipientId, type, body) => {
@@ -49,7 +45,7 @@ test('HTTP posting expires save before publication and later notifications keep 
 			}
 			await publish(recipientId, type, body);
 		});
-		const response = await app.request('/api/notes/create', {
+		const response = await http.app.request('/api/notes/create', {
 			method: 'POST', body: JSON.stringify({ i: 'lifetimealice000', localOnly: true, text: '@bob lifetime' }),
 		});
 		expect(response.status).toBe(200);
@@ -72,7 +68,6 @@ test('HTTP posting expires save before publication and later notifications keep 
 			.toEqual([]);
 	} finally {
 		vi.restoreAllMocks();
-		await resources?.close();
-		await database.close();
+		await runtime?.close();
 	}
 });

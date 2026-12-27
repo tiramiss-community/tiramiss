@@ -9,12 +9,10 @@ import ts from 'typescript';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { MiAccessToken, MiApp, MiMeta, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const fixture = readFileSync(new URL('../fixtures/role-crud/RoleService.methods.ts.txt', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../fixtures/role-crud/manifest.json', import.meta.url), 'utf8'));
@@ -25,8 +23,8 @@ const input = {
 	isPublic: false, isModerator: false, isAdministrator: false, isExplorable: true,
 	asBadge: true, preserveAssignmentOnMoveAccount: true, canEditMembersByModerator: false, displayOrder: 3,
 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 let server: Server;
 let origin: string;
@@ -72,18 +70,16 @@ throw new Error('storage failure');
 beforeAll(async () => {
 	expect(manifest.commit).toBe('8e07cf085adf7009583d234a208e30436f020e26');
 	expect(createHash('sha256').update(fixture).digest('hex')).toBe(manifest.files['RoleService.methods.ts.txt']);
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('role-audit-test', () => {}));
-	server = await listenHttp(createRoleHttpApp(resources, database.config), { port: 0 });
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
+	server = await listenHttp(createRoleHttpApp(resources, runtime.config), { port: 0 });
 	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => {
 	if (server) {
 await closeHttp(server);
 }
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
 	await resources.dataSource.query('DROP TRIGGER IF EXISTS role_audit_storage_failure ON role');

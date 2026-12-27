@@ -6,21 +6,19 @@ import { request } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 interface HttpCase { name: string; endpoint: 'show' | 'update'; actor: string; params?: object; status: number; code?: string; id?: string; message?: string; kind?: string; info?: object; wwwAuthenticate?: string }
 const cases: HttpCase[] = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/role/http-cases.json', import.meta.url), 'utf8'));
 const intentional: { name: string; endpoints: string[]; params: object; nextExpected: { status: number; bodyText: string } }[] = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/role/intentional-http-cases.json', import.meta.url), 'utf8'));
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 let server: Server;
 let base: string;
@@ -31,19 +29,17 @@ async function call(endpoint: string, input: unknown, token: unknown = seeded.ac
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seeded = await seedRoleHttp(resources.dataSource);
-	server = await listenHttp(createRoleHttpApp(resources, database.config), { port: 0 });
+	server = await listenHttp(createRoleHttpApp(resources, runtime.config), { port: 0 });
 	base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(async () => {
 	if (server) {
 		await closeHttp(server);
 	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each(cases)('$name matches pinned upstream response and write side effects', async entry => {
