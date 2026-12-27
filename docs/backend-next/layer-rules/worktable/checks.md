@@ -59,11 +59,11 @@
   - Redis の14件は、すべて #771 が消す。
 - [ ] #772: `composition/chat-rooms-http.ts` の `readMoved` が使う `MiUser` の import と、`getRepository`・`findOneByOrFail` の参照。呼び出し元を読む共通の関数（6.6）ができた後、chat の PR が `readMoved` を無くし、例外から消す（第5章の作業表 5.9）。#771 は、この3件を受け持たない。上の2行の数に含まれる。同じファイルの Redis の4件は、#771 が消す。
 - [ ] #771・#768: `composition` の `ioredis` の import（4ファイル。`default-role-policies.ts`・`federation-keys.ts`・`posting-notifications.ts`・`user-mute.ts`）。そのファイルを扱う課題が消す。
-- [ ] #773: `public.ts` を通らない import（F07 の時点で188行。うち `modules/shared` への60行は、F30 が消した。うち5行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（3つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
+- [ ] #773: `public.ts` を通らない import（F07 の時点で188行。うち `modules/shared` への60行は、F30 が消した。`audit/read.ts` への2行は、F33 が消した。うち3行は下の #774 の分で、#774 が終わるまで残る）、自分の `public.ts` の import（32行）、`*-public.ts`（3ファイル）、`public.ts` の無いモジュール（3つ）、名前を並べるだけになっていない `public.ts`（46ファイル）、`note-draft` の循環。
 - [ ] #773: テストの例外6件（`public.ts` にまだ載っていない名前を使うテスト。`drive` の型3つを4か所、`user-mute` の `createUserMuteList` を1か所、`channel` の `isChannelRelated` を1か所）。名前を `public.ts` に載せたときに、テストを直して消す。
 - [x] #774: ファイル単位の循環（`federation`・`note`・`platform/job-queue` の3つ）。F31 が消した。
-- [ ] #774: モジュール単位の循環（6モジュール）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` と `audit/read.ts` への直接の import（5行）。
-- [ ] #774: テストの例外1件（`audit/read.ts` を直接読む `test/integration/moderation-logs-read.test.ts`）。ファイルを新しいモジュールへ移したときに、テストを直して消す。
+- [ ] #774: モジュール単位の循環（`note`・`federation`・`drive` の3つ）、`drive` から `note` への import（2行）、`drive/attached-notes.ts` への直接の import（3行）。F75 が消す。循環の `audit`・`role`・`user-detail` の分と、`audit/read.ts` への2行は、F33 が消した。
+- [x] #774: テストの例外1件（`test/integration/moderation-logs-read.test.ts`）。F33 が、監査の一覧を `modules/moderation-logs` へ移したときに消した。
 - [ ] #777: Entity の値が業務コードへ渡る箇所（F09 の時点で141件・68ファイル。このうち `platform/search-index.ts` の1件は、`posting-search.ts` の読み取りを `platform/database` へ移す note の段階1（#768）が消す）、`platform` の直下の Entity・`typeorm` の import（5ファイル）。
 - [ ] F66: `RETURNING *` の行の、キャストと展開（7件・5ファイル。`raw` の値をキャストする形が6件、キャストを書かずに展開して返す形が1件）。
 - [ ] #770・#771・#775・#768: F74 が登録する行。共通ルータを呼ぶ場所（66ファイル）、エラーの ID（`modules` と `composition` の61ファイル・204件）、`RATE_LIMIT_EXCEEDED`（23ファイル・30件）、ファイルの名前（`composition` 49本、`http` 17本）。数は `3aeba0cad0` のもの。登録する行は、F74 の時点で数え直す。それぞれ、そのファイルを扱う機能の PR が消す。`composition/http-app-work.ts` は Z03 が消す。

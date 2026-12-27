@@ -5,7 +5,7 @@
 
 import { createUserDetailReader } from './user-detail.js';
 import { createApiEndpoints } from '../http/api-endpoint.js';
-import { createModerationLogReader } from '../modules/audit/read.js';
+import { createModerationLogReader } from '../modules/moderation-logs/public.js';
 import { roleAccessFacts } from '../modules/role/public.js';
 import { createTokenAuthenticator } from '../platform/database/authenticate.js';
 import { createModerationLogStore } from '../platform/database/moderation-log.js';

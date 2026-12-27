@@ -5,7 +5,7 @@
 import { MiModerationLog } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { ModerationLogEntry } from '../../modules/audit/public.js';
-import type { ModerationLogInput } from '../../modules/audit/read.js';
+import type { ModerationLogInput } from '../../modules/moderation-logs/public.js';
 import type { PaginationPlan } from '../../modules/pagination/public.js';
 
 /**
