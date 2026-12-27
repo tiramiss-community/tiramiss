@@ -7,6 +7,7 @@ import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChan
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/channel-management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/channel-management/observations.json' with { type: 'json' };
@@ -16,7 +17,7 @@ let resources: RuntimeResources;
 let url: string;
 const tokens = { alice: 'chalicetoken1234', bob: 'channelbobtoken1' };
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('channels') });
 	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));

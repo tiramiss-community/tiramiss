@@ -401,20 +401,24 @@ test('a Date cursor shares the AIDX sequence of a Note created in the same milli
 
 test('an unrepresentable ULID cursor fails before looking up a missing antenna', async () => {
 	const config = { ...runtime.config, id: 'ulid' as const };
-	const { app: ulidApp } = await startTestHttpApp(runtime, { config });
-	const pinned = createAntennaReadSource(db(), createIdCodec('ulid'), await resources.meta.fetch(), resources.reactionsRedis, resources.timelinesRedis, () => {});
-	for (const server of [pinned, ulidApp]) {
-		const call = (params: object) => server.request('/api/antennas/notes', {
-			method: 'POST', headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ i: tokenFor('owner'), antennaId: deletedAntenna, sinceDate: -1, ...params }),
-		});
-		const invalidDate = await call({});
-		expect(invalidDate.status).toBe(500);
-		expect(await invalidDate.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
+	const ulid = await startTestHttpApp(runtime, { config });
+	try {
+		const pinned = createAntennaReadSource(db(), createIdCodec('ulid'), await resources.meta.fetch(), resources.reactionsRedis, resources.timelinesRedis, () => {});
+		for (const server of [pinned, ulid.app]) {
+			const call = (params: object) => server.request('/api/antennas/notes', {
+				method: 'POST', headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ i: tokenFor('owner'), antennaId: deletedAntenna, sinceDate: -1, ...params }),
+			});
+			const invalidDate = await call({});
+			expect(invalidDate.status).toBe(500);
+			expect(await invalidDate.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
 
-		const withId = await call({ sinceId: newId() });
-		expect(withId.status).toBe(400);
-		expect(await withId.json()).toMatchObject({ error: { code: 'NO_SUCH_ANTENNA' } });
+			const withId = await call({ sinceId: newId() });
+			expect(withId.status).toBe(400);
+			expect(await withId.json()).toMatchObject({ error: { code: 'NO_SUCH_ANTENNA' } });
+		}
+	} finally {
+		await ulid.close();
 	}
 });
 
