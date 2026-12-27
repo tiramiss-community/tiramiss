@@ -4,40 +4,37 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createDisposableRedis } from '../helpers/disposable-redis.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let runtime: TestRuntime;
 let disposableRedis: ReturnType<typeof createDisposableRedis>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let port: number;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let otherRedis: Redis;
 let pubsubRedis: Redis;
 const notifications: { type: string; body: { after: { name: string | null } } }[] = [];
 let histories: unknown[];
-const post = (name: string, input: unknown = {}) => fetch(`http://127.0.0.1:${port}/api/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+const post = (name: string, input: unknown = {}) => fetch(`${http.url}/api/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
 const bind = () => vi.stubEnv('BACKEND_NEXT_TEST_RESET_TARGET', JSON.stringify({
-	database: { host: database.config.database.host, port: database.config.database.port, database: database.config.database.database },
-	redis: { host: database.config.redis.host, port: database.config.redis.port, db: database.config.redis.db ?? 0 },
-	pubsub: { host: database.config.redisForPubsub.host, port: database.config.redisForPubsub.port, db: database.config.redisForPubsub.db ?? 0, topic: new URL(database.config.url).host },
+	database: { host: runtime.config.database.host, port: runtime.config.database.port, database: runtime.config.database.database },
+	redis: { host: runtime.config.redis.host, port: runtime.config.redis.port, db: runtime.config.redis.db ?? 0 },
+	pubsub: { host: runtime.config.redisForPubsub.host, port: runtime.config.redisForPubsub.port, db: runtime.config.redisForPubsub.db ?? 0, topic: new URL(runtime.config.url).host },
 }));
 const stored = () => resources.dataSource.query('SELECT * FROM ONLY public.reset_sentinel');
 const history = () => resources.dataSource.query('SELECT \'public\' AS schema, * FROM public.migrations UNION ALL SELECT \'backend_internal\' AS schema, * FROM backend_internal.migrations ORDER BY schema, id');
 
 beforeAll(async () => {
-	database = await createTestDatabase();
+	// Started before the migration, which gives it time to accept the connection: the helper does not wait for it.
 	disposableRedis = createDisposableRedis();
-	Object.assign(database.config.redis, { host: disposableRedis.host, port: disposableRedis.port });
-	database.config.redisForPubsub = { ...database.config.redis, db: 2 };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('test-controls-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			Object.assign(config.redis, { host: disposableRedis.host, port: disposableRedis.port });
+			config.redisForPubsub = { ...config.redis, db: 2 };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.query('CREATE TABLE public.reset_sentinel (id integer PRIMARY KEY)');
 	await resources.dataSource.query('CREATE TABLE backend_internal.reset_sentinel (id integer PRIMARY KEY)');
 	await resources.dataSource.query('CREATE SCHEMA unrelated');
@@ -46,19 +43,18 @@ beforeAll(async () => {
 	await resources.dataSource.query('CREATE TABLE unrelated.inherited () INHERITS (public.reset_sentinel)');
 	await resources.dataSource.query('INSERT INTO unrelated.inherited VALUES (99)');
 	histories = await history();
-	otherRedis = new Redis({ ...database.config.redis, db: 1, keyPrefix: undefined });
-	await otherRedis.set(`${database.config.redis.prefix}:reset-unrelated-db`, 'retained');
-	pubsubRedis = new Redis({ ...database.config.redisForPubsub, keyPrefix: undefined });
-	await pubsubRedis.set(`${database.config.redis.prefix}:pubsub-retained`, 'retained');
+	otherRedis = new Redis({ ...runtime.config.redis, db: 1, keyPrefix: undefined });
+	await otherRedis.set(`${runtime.config.redis.prefix}:reset-unrelated-db`, 'retained');
+	pubsubRedis = new Redis({ ...runtime.config.redisForPubsub, keyPrefix: undefined });
+	await pubsubRedis.set(`${runtime.config.redis.prefix}:pubsub-retained`, 'retained');
 	pubsubRedis.on('message', (_topic, payload) => {
 		const event = JSON.parse(payload);
 		if (event.channel === 'internal') {
 			notifications.push(event.message);
 		}
 	});
-	await pubsubRedis.subscribe(new URL(database.config.url).host);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	port = (server.address() as { port: number }).port;
+	await pubsubRedis.subscribe(new URL(runtime.config.url).host);
+	http = await startTestHttpApp(runtime);
 });
 beforeEach(async () => {
 	await resources.dataSource.query('INSERT INTO public.reset_sentinel VALUES (1)');
@@ -78,20 +74,14 @@ afterEach(async () => {
 });
 afterAll(async () => {
 	try {
-		if (server) {
-			await closeHttp(server);
-		}
+		await http?.close();
 	} finally {
 		otherRedis?.disconnect();
 		pubsubRedis?.disconnect();
 		try {
-			await resources?.close();
+			await runtime?.close();
 		} finally {
-			try {
-				await database?.close();
-			} finally {
-				disposableRedis?.close();
-			}
+			disposableRedis?.close();
 		}
 	}
 });
@@ -137,10 +127,10 @@ test('reset clears both runtime schemas, preserves histories and other storage, 
 	expect(await resources.dataSource.query('SELECT * FROM unrelated.keep')).toEqual([{ id: 1 }]);
 	expect(await resources.dataSource.query('SELECT * FROM unrelated.inherited')).toEqual([{ id: 99 }]);
 	expect(await resources.redis.get('reset-sentinel')).toBe(null);
-	expect(await otherRedis.get(`${database.config.redis.prefix}:reset-unrelated-db`)).toBe('retained');
+	expect(await otherRedis.get(`${runtime.config.redis.prefix}:reset-unrelated-db`)).toBe('retained');
 	const pubsubData = otherRedis.duplicate({ db: 2 });
 	try {
-		expect(await pubsubData.get(`${database.config.redis.prefix}:pubsub-retained`)).toBe('retained');
+		expect(await pubsubData.get(`${runtime.config.redis.prefix}:pubsub-retained`)).toBe('retained');
 	} finally {
 		pubsubData.disconnect();
 	}

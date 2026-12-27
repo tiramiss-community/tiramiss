@@ -8,32 +8,30 @@ import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { WebSocket } from 'ws';
 import { MiAccessToken, MiApp, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { openQueueHttp } from '../../src/composition/queue-http.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { createServerStats } from '../../src/platform/server-stats.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { ServerStatsReader } from '../../src/modules/server-stats/public.js';
 import type { QueueStatsReader } from '../../src/modules/queue/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const corpus = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/stats-channels/corpus.json', import.meta.url), 'utf8'));
-const logger = { info() {}, error() {} };
 const delay = () => new Promise(resolve => setTimeout(resolve, 25));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seeded: Awaited<ReturnType<typeof seedRoleHttp>>;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForJobQueue = { ...database.config.redis, db: 2, prefix: `${database.config.redis.prefix}-queues` };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, logger);
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForJobQueue = { ...config.redis, db: 2, prefix: `${config.redis.prefix}-queues` };
+		},
+	});
+	resources = runtime.resources;
 	seeded = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiUserProfile).upsert({ userId: seeded.actors.ordinary.id, userHost: null }, ['userId']);
 	for (const allowed of [true, false]) {
@@ -44,12 +42,7 @@ beforeAll(async () => {
 	}
 });
 afterAll(async () => {
-	const results = await Promise.allSettled([resources?.close()]);
-	results.push(...await Promise.allSettled([database?.close()]));
-	const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
-	if (failures.length) {
-		throw new AggregateError(failures, 'Stats channel database fixture cleanup failed');
-	}
+	await runtime?.close();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -64,23 +57,20 @@ function counted<T extends ServerStatsReader | QueueStatsReader>(reader: T, coun
 	} };
 }
 
-async function start(overrides: Partial<{ listen: typeof listenHttp; streaming: typeof openPostingWebSocket }> = {}) {
-	const queue = await openQueueHttp(resources, database.config, () => {});
+async function start(overrides: Partial<{ listen: typeof startTestHttpApp; streaming: typeof openPostingWebSocket }> = {}) {
+	const queue = await openQueueHttp(resources, runtime.config, () => {});
 	let sequence = 0;
 	const errors: unknown[] = [];
 	const serverStats = createServerStats({ enabled: true, metrics: {
 		cpu: async () => sequence++, mem: async () => ({ total: 20, available: 5, active: 10 }),
 		net: async () => ({ rx_sec: 3, tx_sec: 4 }), fs: async () => ({ rIO_sec: 5, wIO_sec: 6 }),
 	}, onError: error => errors.push(error) });
-	let server: Awaited<ReturnType<typeof listenHttp>> | undefined;
-	let app: ReturnType<typeof createBackendHttpApp> | undefined;
+	let http: TestHttpApp | undefined;
 	let closing: Promise<void> | undefined;
 	const close = () => closing ??= (async () => {
 		const results: PromiseSettledResult<void>[] = [];
-		if (server) {
-			results.push(...await Promise.allSettled([closeHttp(server)]));
-		} else if (app) {
-			results.push(...await Promise.allSettled([drainHttpAppWork(app)]));
+		if (http) {
+			results.push(...await Promise.allSettled([http.close()]));
 		}
 		results.push(...await Promise.allSettled([queue.close(), serverStats.close()]));
 		const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
@@ -92,13 +82,11 @@ async function start(overrides: Partial<{ listen: typeof listenHttp; streaming: 
 		// Complete producer startup before any client subscribes, so only later ticks reach sockets.
 		await vi.waitFor(() => expect(queue.stats.readLog(1)).toHaveLength(1));
 		await vi.waitFor(() => expect(serverStats.readLog(1)).toHaveLength(1));
-		app = createBackendHttpApp(resources, database.config, queue.api);
-		server = await (overrides.listen ?? listenHttp)(app, database.config.http);
+		http = await (overrides.listen ?? startTestHttpApp)(runtime, { queueApi: queue.api });
 		const subscriptions = { server: { value: 0 }, queue: { value: 0 } };
-		const streaming = await (overrides.streaming ?? openPostingWebSocket)(server, resources, database.config, error => errors.push(error), counted(queue.stats, subscriptions.queue), counted(serverStats, subscriptions.server));
-		registerHttpDrain(server, streaming.close);
-		const port = (server.address() as { port: number }).port;
-		return { port, queue, serverStats, subscriptions, errors, close };
+		const streaming = await (overrides.streaming ?? openPostingWebSocket)(http.server, resources, runtime.config, error => errors.push(error), counted(queue.stats, subscriptions.queue), counted(serverStats, subscriptions.server));
+		registerHttpDrain(http.server, streaming.close);
+		return { port: http.port, queue, serverStats, subscriptions, errors, close };
 	} catch (error) {
 		try {
 			await close();
@@ -133,7 +121,7 @@ test('guest, native and read-account app share one queue observer and preserve j
 	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 	const running = await start();
 	const sockets: Awaited<ReturnType<typeof connect>>[] = [];
-	const queue = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
+	const queue = new Queue('deliver', baseQueueOptions(runtime.config.redisForJobQueue, 'deliver', 5000));
 	try {
 		const appToken = await resources.dataSource.getRepository(MiAccessToken).findOneByOrFail({ token: 'stats468-read-account' });
 		expect(appToken.appId).not.toBeNull();
@@ -148,7 +136,7 @@ test('guest, native and read-account app share one queue observer and preserve j
 			await vi.waitFor(() => expect(socket.messages.filter(message => message.type === 'connected')).toHaveLength(2));
 		}
 		expect([running.subscriptions.server.value, running.subscriptions.queue.value]).toEqual([3, 3]);
-		const observerCount = async () => String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(database.config.redisForJobQueue.prefix!) && line.includes('cmd=xread')).length;
+		const observerCount = async () => String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(runtime.config.redisForJobQueue.prefix!) && line.includes('cmd=xread')).length;
 		await vi.waitFor(async () => expect(await observerCount()).toBe(2));
 		await queue.add('waiting-468', { hidden: 'payload-not-in-stats' });
 		const [guest, native, app] = sockets;
@@ -275,16 +263,24 @@ test('app-linked token cannot upgrade when only its token row grants read:accoun
 
 test.each(['listen', 'streaming'] as const)('fixture %s setup failure releases already opened HTTP, observers and intervals', async phase => {
 	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-	let server: Awaited<ReturnType<typeof listenHttp>> | undefined;
+	let http: TestHttpApp | undefined;
 	let unexpected: Awaited<ReturnType<typeof start>> | undefined;
 	try {
 		const result = await start({
-			listen: async (...args) => {
+			listen: async (target, options) => {
 				if (phase === 'listen') {
-					throw new Error('Injected stats fixture listen failure');
+					// Throwing before the app exists would leave its cleanup unchecked, so the port is what fails.
+					return startTestHttpApp(target, { ...options, config: { ...target.config, http: { port: 65536 } } })
+						.catch(cause => {
+							// Only the injected failure gets the expected message, so a failed cleanup still fails the test.
+							if (cause.code !== 'ERR_SOCKET_BAD_PORT') {
+								throw cause;
+							}
+							throw new Error('Injected stats fixture listen failure', { cause });
+						});
 				}
-				server = await listenHttp(...args);
-				return server;
+				http = await startTestHttpApp(target, options);
+				return http;
 			},
 			streaming: async () => {
 				throw new Error('Injected stats fixture streaming failure');
@@ -295,8 +291,8 @@ test.each(['listen', 'streaming'] as const)('fixture %s setup failure releases a
 		}, error => error);
 		expect(result).toBeInstanceOf(Error);
 		expect(result.message).toBe(`Injected stats fixture ${phase} failure`);
-		expect(server?.listening ?? false).toBe(false);
-		const observers = String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(database.config.redisForJobQueue.prefix!) && line.includes('cmd=xread'));
+		expect(http?.server.listening ?? false).toBe(false);
+		const observers = String(await resources.redis.client('LIST')).split('\n').filter(line => line.includes(runtime.config.redisForJobQueue.prefix!) && line.includes('cmd=xread'));
 		expect(observers).toEqual([]);
 		expect(vi.getTimerCount()).toBe(0);
 	} finally {

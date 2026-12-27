@@ -7,15 +7,10 @@ import { readFileSync } from 'node:fs';
 import { Queue } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiFollowing, MiNote, MiRole, MiRoleAssignment, MiUser, MiUserNotePining } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 type Operation = 'pin' | 'unpin';
 interface ComparisonCase {
@@ -38,34 +33,29 @@ interface ComparisonCase {
 const observations = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/user-pins/observations.json', import.meta.url), 'utf8')) as { cases: Record<string, ComparisonCase> };
 const comparable = Object.entries(observations.cases)
 	.filter(([name]) => name !== 'parallel-over-limit' && name !== 'remove-before-commit');
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let fixtures: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
-let port: number;
+let http: TestHttpApp;
 let queue: Queue;
 let noteId: string;
 let otherId: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('user-pins-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	fixtures = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiUser).update(fixtures.actors.expired.id, { host: 'peer.test', uri: 'https://peer.test/users/remote' });
 	await resources.dataSource.getRepository(MiFollowing).insert({
 		id: fixtures.codec.newId(Date.now()), followerId: fixtures.actors.expired.id, followeeId: fixtures.actors.ordinary.id,
 		followerHost: 'peer.test', followerInbox: 'https://peer.test/inbox/individual',
 	});
-	queue = new Queue('deliver', baseQueueOptions(database.config.redisForJobQueue, 'deliver', 5000));
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	port = (server.address() as { port: number }).port;
+	queue = new Queue('deliver', baseQueueOptions(runtime.config.redisForJobQueue, 'deliver', 5000));
+	http = await startTestHttpApp(runtime);
 });
 
 beforeEach(async () => {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await queue.drain(true);
 	const source = resources.dataSource;
 	await source.getRepository(MiUserNotePining).delete({ userId: fixtures.actors.ordinary.id });
@@ -76,16 +66,13 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	await queue?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(operation: Operation, input: object, actor = 'ordinary') {
-	return fetch(`http://127.0.0.1:${port}/api/i/${operation}`, {
+	return fetch(`${http.url}/api/i/${operation}`, {
 		method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ i: fixtures.actors[actor]?.token, ...input }),
 	});
@@ -142,7 +129,7 @@ test.each(comparable)('real HTTP and PostgreSQL match fixed source %s', async (_
 		});
 	}
 	expect(await rowIds()).toEqual(normalizeIds(observation.saved!));
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	const jobs = await queue.getJobs(['waiting']);
 	expect(jobs.map(job => new URL(job.data.to).pathname)).toEqual(observation.activities!.filter(activity => activity.to === '/inbox/individual').map(activity => activity.to));
 });
@@ -274,7 +261,7 @@ test('a role that expires while pin waits for the user lock cannot grant pinLimi
 		expect(response.status).toBe(400);
 		expect(await response.json()).toEqual(observations.cases['add-zero-limit'].observation.response);
 		expect(await rowIds()).toEqual([]);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await queue.count()).toBe(0);
 	} finally {
 		clock.mockRestore();
@@ -315,7 +302,7 @@ test('unpin waits for a blocked DELETE and a failed DELETE saves the existing ro
 		expect(await queue.count()).toBe(0);
 		await lock.commitTransaction();
 		expect((await pending).status).toBe(500);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await rowIds()).toEqual([noteId]);
 		expect(await queue.count()).toBe(0);
 	} finally {

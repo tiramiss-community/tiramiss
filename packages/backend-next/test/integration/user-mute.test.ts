@@ -7,33 +7,23 @@ import { MiAccessToken, MiMuting, MiRenoteMuting, MiUser, MiUserProfile, MiFollo
 import { In } from 'typeorm';
 import { WebSocket } from 'ws';
 import { Redis } from 'ioredis';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createStreamingReader } from '../../src/platform/database/streaming.js';
 import { createNoteNotificationReader } from '../../src/platform/database/note-notifications.js';
 import { createUserMuteStore } from '../../src/platform/database/user-mute.js';
 import { userMuteService } from '../helpers/user-mute-source.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { createPostingStream } from '../../src/platform/posting-stream.js';
 import { openUserMuting, createUserMuteRuntime, createUserMuteHttp } from '../../src/composition/user-mute.js';
 import { createUserMuteCache } from '../../src/platform/user-mute-cache.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let websocket: Awaited<ReturnType<typeof openPostingWebSocket>>;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(
-		database.config,
-		createLogger('user-mute-test', () => {}),
-	);
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource
 		.getRepository(MiUser)
 		.insert(['alice', 'bob', 'carol'].map((id) => ({ id, username: id, usernameLower: id, token: `${id}token123456`.padEnd(16, 'x') })));
@@ -42,19 +32,15 @@ beforeAll(async () => {
 		{ id: 'mutescope', userId: 'alice', token: 'mutes-write-access-token', hash: 'mutes-write-access-token', permission: ['write:mutes'] },
 		{ id: 'denied', userId: 'alice', token: 'accountreadaccess', hash: 'accountreadaccess', permission: ['read:account'] },
 	]);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-	websocket = await openPostingWebSocket(server, resources, database.config, (error) => {
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	websocket = await openPostingWebSocket(http.server, resources, runtime.config, (error) => {
 		throw error;
 	});
 });
 afterAll(async () => {
 	await websocket?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 beforeEach(async () => {
 	await resources.userMuting.idle();
@@ -89,7 +75,7 @@ for (const kind of ['mute', 'renote-mute'] as const) {
 			resources.dataSource.manager,
 			resources.redis,
 			resources.logger,
-			{ url: database.config.url, createdAtFromId: () => 0 },
+			{ url: runtime.config.url, createdAtFromId: () => 0 },
 			resources.actorEmojis,
 			resources.channelMuting.cache,
 			resources.userMuting,
@@ -191,7 +177,7 @@ test('storage failure leaves rows/cache unchanged and a later request can retry 
 
 test('normal WebSocket uses warm user/renote cache even when database rows are independently removed', async () => {
 	await resources.dataSource.getRepository(MiFollowing).insert({ id: 'alicebob', followerId: 'alice', followeeId: 'bob' });
-	const publisher = createPostingStream(resources.redis, database.config.url);
+	const publisher = createPostingStream(resources.redis, runtime.config.url);
 
 	async function observe(kind: 'mute' | 'renote-mute', hidden: boolean) {
 		const socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=alicetoken123456`);
@@ -251,13 +237,13 @@ test('normal WebSocket uses warm user/renote cache even when database rows are i
 	}
 });
 test('real Redis refresh failure preserves writes; normal succeeds with diagnostics and renote returns an error', async () => {
-	const redis = new Redis({ ...database.config.redis, lazyConnect: true, retryStrategy: () => null, enableOfflineQueue: false });
+	const redis = new Redis({ ...runtime.config.redis, lazyConnect: true, retryStrategy: () => null, enableOfflineQueue: false });
 	await redis.connect();
 	const store = createUserMuteStore(resources.dataSource.manager);
 	const errors: unknown[] = [];
 	const muted = createUserMuteCache({ redis, namespace: 'userMutings', read: (userId) => store.read('mute', userId) });
 	const renoteMuted = createUserMuteCache({ redis, namespace: 'renoteMutings', read: (userId) => store.read('renote-mute', userId) });
-	const runtime = createUserMuteRuntime({
+	const muteRuntime = createUserMuteRuntime({
 		store,
 		muted,
 		renoteMuted,
@@ -265,7 +251,7 @@ test('real Redis refresh failure preserves writes; normal succeeds with diagnost
 		newId: () => 'failure-row',
 		onError: (error) => errors.push(error),
 	});
-	const app = createUserMuteHttp({ ...resources, userMuting: { ...runtime, limitGuest: async () => {} } });
+	const app = createUserMuteHttp({ ...resources, userMuting: { ...muteRuntime, limitGuest: async () => {} } });
 	redis.disconnect();
 	try {
 		for (const kind of ['mute', 'renote-mute'] as const) {
@@ -275,26 +261,26 @@ test('real Redis refresh failure preserves writes; normal succeeds with diagnost
 				body: JSON.stringify({ i: 'alicetoken123456', userId: 'bob' }),
 			});
 			expect(response.status).toBe(kind === 'mute' ? 204 : 500);
-			await runtime.idle();
+			await muteRuntime.idle();
 			expect(await resources.dataSource.getRepository(kind === 'mute' ? MiMuting : MiRenoteMuting).count()).toBe(1);
 			expect([...(await (kind === 'mute' ? muted : renoteMuted).fetch('alice'))]).toEqual(['bob']);
 		}
 		expect(errors).toHaveLength(1);
 	} finally {
-		await runtime.close();
+		await muteRuntime.close();
 	}
 });
 
 test('production create quotas use distinct source keys and delete does not consume a create quota', async () => {
 	const environment = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
-	let runtime: ReturnType<typeof openUserMuting>;
+	let muteRuntime: ReturnType<typeof openUserMuting>;
 	try {
-		runtime = openUserMuting(resources, database.config);
+		muteRuntime = openUserMuting(resources, runtime.config);
 	} finally {
 		process.env.NODE_ENV = environment;
 	}
-	const app = createUserMuteHttp({ ...resources, userMuting: runtime });
+	const app = createUserMuteHttp({ ...resources, userMuting: muteRuntime });
 	try {
 		for (let index = 0; index < 21; index++) {
 			const response = await app.request('/api/mute/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', userId: 'bob', expiresAt: 1 }) });
@@ -308,10 +294,10 @@ test('production create quotas use distinct source keys and delete does not cons
 		const remove = await app.request('/api/renote-mute/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', userId: 'bob' }) });
 		expect(remove.status).toBe(204);
 		for (let index = 0; index < 20; index++) {
-			await runtime.limitGuest('renote-mute', '192.0.2.1');
+			await muteRuntime.limitGuest('renote-mute', '192.0.2.1');
 		}
-		await expect(runtime.limitGuest('renote-mute', '192.0.2.1')).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED' });
+		await expect(muteRuntime.limitGuest('renote-mute', '192.0.2.1')).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED' });
 	} finally {
-		await runtime.close();
+		await muteRuntime.close();
 	}
 });

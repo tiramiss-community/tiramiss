@@ -6,26 +6,19 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiUser, MiFollowing, MiFollowRequest, MiBlocking, MiMuting, MiRenoteMuting } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createUserRelationStore } from '../../src/platform/database/user-relation.js';
 import { userRelationsFromMaterials } from '../../src/modules/user-relation/public.js';
 import corpus from '../../../../docs/superpowers/compatibility/user-relation/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/user-relation/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('user-relation-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(['alice', 'bob', 'carol', 'empty'].map(id => ({ id, username: id, usernameLower: id, token: `${id}token1234567`.padEnd(16, '0').slice(0, 16) })));
 	await resources.dataSource.getRepository(MiAccessToken).insert([
 		{ id: 'scoped', userId: 'alice', token: 'accountreadaccesstoken', hash: 'accountreadaccesstoken', permission: ['read:account'] },
@@ -39,15 +32,11 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiBlocking).insert([{ id: 'ab', blockerId: 'alice', blockeeId: 'bob' }, { id: 'ca', blockerId: 'carol', blockeeId: 'alice' }]);
 	await resources.dataSource.getRepository(MiMuting).insert([{ id: 'ab', muterId: 'alice', muteeId: 'bob', expiresAt: new Date(0) }, { id: 'ca', muterId: 'carol', muteeId: 'alice' }]);
 	await resources.dataSource.getRepository(MiRenoteMuting).insert([{ id: 'ac', muterId: 'alice', muteeId: 'carol' }, { id: 'ba', muterId: 'bob', muteeId: 'alice' }]);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function call(input: unknown, token: string | null = 'alicetoken123456') {
@@ -76,7 +65,7 @@ for (const observation of observations.cases) {
 
 test('literal pinned single/multiple methods run over the same PostgreSQL rows as normal HTTP', async () => {
 	const output = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/user-relation/source-probe.mjs', import.meta.url)), '--pg'], {
-		input: JSON.stringify({ database: database.config.database, cases: corpus.cases }), encoding: 'utf8',
+		input: JSON.stringify({ database: runtime.config.database, cases: corpus.cases }), encoding: 'utf8',
 	});
 	expect(JSON.parse(output)).toEqual(observations.cases);
 });
@@ -129,7 +118,7 @@ test('more unique targets than the PostgreSQL parameter limit retain source outp
 	const actual = await response.json();
 	const item = { id: 'large-unique', viewerId: 'alice', input: { userId: targets } };
 	const output = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/user-relation/source-probe.mjs', import.meta.url)), '--pg'], {
-		input: JSON.stringify({ database: database.config.database, cases: [item] }), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+		input: JSON.stringify({ database: runtime.config.database, cases: [item] }), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
 	});
 	expect(actual).toEqual(JSON.parse(output)[0].result);
 	expect(actual).toHaveLength(targets.length);

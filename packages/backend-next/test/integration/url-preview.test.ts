@@ -3,19 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { createServer } from 'node:http';
-import { serve } from '@hono/node-server';
 import { MiMeta } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { AddressInfo } from 'node:net';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 let peerOrigin: string;
 const requests: URL[] = [];
@@ -30,24 +25,26 @@ const peer = createServer((request, response) => {
 	response.end('<html><head><title>Real DB Summaly title</title></head></html>');
 });
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	await new Promise<void>(resolve => peer.listen(0, '127.0.0.1', resolve));
-	peerOrigin = `http://127.0.0.1:${(peer.address() as AddressInfo).port}`;
-	database.config.noteMedia = { mediaProxy: 'https://media.test', externalMediaProxyEnabled: true };
-	resources = await connectResources(database.config, createLogger('preview-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: async config => {
+			await new Promise<void>(resolve => peer.listen(0, '127.0.0.1', resolve));
+			peerOrigin = `http://127.0.0.1:${(peer.address() as AddressInfo).port}`;
+			config.noteMedia = { mediaProxy: 'https://media.test', externalMediaProxyEnabled: true };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', urlPreviewSummaryProxyUrl: `${peerOrigin}/summary` });
-	const app = createBackendHttpApp(resources, database.config);
-	server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
-	await new Promise<void>(resolve => server.once('listening', resolve));
-	origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	await new Promise<void>((resolve, reject) => server?.close(error => error ? reject(error) : resolve()));
-	await resources?.close();
-	await new Promise<void>((resolve, reject) => {
-		peer.closeAllConnections(); peer.close(error => error ? reject(error) : resolve()); 
-	});
-	await database?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		await new Promise<void>((resolve, reject) => {
+			peer.closeAllConnections(); peer.close(error => error ? reject(error) : resolve());
+		});
+	}
 });
 test('ordinary public HTTP uses persisted eight Meta settings, cached conversion and current settings updates', async () => {
 	const repository = resources.dataSource.getRepository(MiMeta);

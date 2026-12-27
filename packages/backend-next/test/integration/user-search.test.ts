@@ -8,26 +8,19 @@ import { MiAccessToken, MiApp, MiFollowing, MiMeta, MiMuting, MiRole, MiRoleAssi
 import { fixtureRows } from '../../../../docs/superpowers/compatibility/user-search/fixtures.mjs';
 import corpus from '../../../../docs/superpowers/compatibility/user-search/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/user-search/observations.json' with { type: 'json' };
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let rows: ReturnType<typeof fixtureRows>;
 let usersBefore: MiUser[];
 let profilesBefore: MiUserProfile[];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('user-search-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	rows = fixtureRows(corpus, Date.now());
 	await manager.getRepository(MiUser).insert(rows.users);
@@ -59,16 +52,12 @@ beforeAll(async () => {
 
 	usersBefore = await manager.getRepository(MiUser).find({ order: { id: 'ASC' } });
 	profilesBefore = await manager.getRepository(MiUserProfile).find({ order: { userId: 'ASC' } });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function post(endpoint: string, input: object, bearer?: string) {

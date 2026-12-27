@@ -8,24 +8,19 @@ import {
 	MiAccessToken, MiBlocking, MiFollowing, MiFollowRequest, MiMeta, MiMuting, MiRenoteMuting, MiUser, MiUserMemo,
 	MiUserNotePining, MiUserProfile, MiUserSecurityKey,
 } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
 import { createUserMuteList } from '../../src/modules/user-mute/list.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createUserMuteListStore } from '../../src/platform/database/user-mute-list.js';
 import { createUserRelationStore } from '../../src/platform/database/user-relation.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { createPinnedUserDetail } from '../helpers/pinned-user-detail.js';
 import { createPinnedMuteList } from '../helpers/user-mute-list-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let users: ReturnType<typeof createUserDetailReader>;
 let sourceUsers: ReturnType<typeof createPinnedUserDetail>;
@@ -47,9 +42,8 @@ const writeToken = 'scoped-write-mutes-token';
 const expiry = [new Date(now - 1), new Date(now), new Date(now + 86400000)];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('user-mute-list'));
+	runtime = await startTestRuntime({ logger: createTestLogger('user-mute-list') });
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	await db.getRepository(MiUser).insert([
 		{ id: viewer, username: 'viewer', usernameLower: 'viewer', token: viewerToken },
@@ -101,7 +95,7 @@ beforeAll(async () => {
 	]);
 	const meta = await db.getRepository(MiMeta).findOneBy({ id: 'singleton' }) ?? {};
 	sourceUsers = createPinnedUserDetail({
-		config: { url: database.config.url, host: new URL(database.config.url).host }, meta,
+		config: { url: runtime.config.url, host: new URL(runtime.config.url).host }, meta,
 		usersRepository: db.getRepository(MiUser), userProfilesRepository: db.getRepository(MiUserProfile),
 		userSecurityKeysRepository: db.getRepository(MiUserSecurityKey), userNotePiningsRepository: db.getRepository(MiUserNotePining),
 		followingsRepository: db.getRepository(MiFollowing), followRequestsRepository: db.getRepository(MiFollowRequest),
@@ -117,17 +111,13 @@ beforeAll(async () => {
 		noteEntityService: { packMany: async () => [] },
 		isLocalUser: (user: MiUser) => user.host === null,
 	});
-	users = createUserDetailReader(resources, database.config);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	users = createUserDetailReader(resources, runtime.config);
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(kind: typeof kinds[number], input: object = {}, token: string | null = viewerToken, bearer?: string) {
@@ -263,7 +253,7 @@ test.each(kinds)('%s enforces native/scoped credential and validates input after
 		const suspended = await request(kind, { limit: 0 }, writeToken);
 		expect(suspended.status).toBe(403);
 		expect(await suspended.json()).toHaveProperty('error.code', 'YOUR_ACCOUNT_SUSPENDED');
-		await viewerRepository.update(viewer, { isSuspended: false, movedToUri: `${database.config.url}/users/${other}` });
+		await viewerRepository.update(viewer, { isSuspended: false, movedToUri: `${runtime.config.url}/users/${other}` });
 		const moved = await request(kind, { limit: 1 }, readToken);
 		expect(moved.status).toBe(200);
 	} finally {

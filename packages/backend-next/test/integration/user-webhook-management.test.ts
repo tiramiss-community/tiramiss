@@ -6,21 +6,13 @@
 import { Redis } from 'ioredis';
 import { MiAccessToken, MiMeta, MiRole, MiRoleAssignment, MiUser, MiWebhook } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/user-webhook/management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/user-webhook/management/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let subscriber: Redis;
 let url: string;
 const tokens = { alice: 'alicewebhook0000', bob: 'bobwebhook000000', carol: 'carolwebhook0000' };
@@ -28,37 +20,33 @@ const settings = { name: 'limit test', url: 'https://hook.example.test', on: ['n
 const messages: { type: string; body: { id: string } }[] = [];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = 'http://user-webhook-management.test';
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('webhook-management-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'http://user-webhook-management.test';
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, token, username: id, usernameLower: id })));
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiAccessToken).insert([
 		{ id: 'read', userId: 'alice', token: 'webhookreadaccesstoken', hash: 'webhookreadaccesstoken', permission: ['read:account'] },
 		{ id: 'write', userId: 'alice', token: 'webhookwriteaccesstoken', hash: 'webhookwriteaccesstoken', permission: ['write:account'] },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-	subscriber = new Redis(database.config.redisForPubsub);
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_topic, payload) => {
 		const envelope = JSON.parse(payload);
 		if (envelope.channel === 'internal') {
 			messages.push(envelope.message);
 		}
 	});
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 });
 
 afterAll(async () => {
 	subscriber?.disconnect();
-	if (server) {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(operation: string, input: object = {}, token: string | null = tokens.alice) {
@@ -69,7 +57,7 @@ function request(operation: string, input: object = {}, token: string | null = t
 }
 
 async function observePublications(id: string) {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	// The production publisher gives the observation socket a FIFO boundary for earlier messages.
 	await resources.publishInternalEvent('comparisonBarrier', { id });
 	await vi.waitFor(() => expect(messages).toContainEqual({ type: 'comparisonBarrier', body: { id } }));
