@@ -5,23 +5,18 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { MiUser, MiUserProfile, MiMeta, MiReversiGame } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openReversiSetupSource } from '../helpers/reversi-setup-source.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let source: Awaited<ReturnType<typeof openReversiSetupSource>>;
-let server: Server;
 const token = (id: string) => id.padEnd(16, '0');
 
 async function waitFor(assertion: () => unknown | Promise<unknown>) {
@@ -44,27 +39,21 @@ const map = ['--------', '--------', '--------', '---wb---', '---bw---', '------
 beforeAll(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
 	vi.spyOn(Math, 'random').mockReturnValue(0.9);
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('reversi-stream-test'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(['alice', 'bob', 'carol'].map(id => ({ id, username: id, usernameLower: id, name: id, token: token(id) })));
 	await resources.dataSource.getRepository(MiUserProfile).insert(['alice', 'bob', 'carol'].map(userId => ({ userId })));
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	http = await startTestHttpApp(runtime);
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
-	source = await openReversiSetupSource(resources.dataSource, resources.redis, database.config);
+	registerHttpDrain(http.server, streaming.close);
+	source = await openReversiSetupSource(resources.dataSource, resources.redis, runtime.config);
 });
 afterAll(async () => {
 	await source?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 	vi.restoreAllMocks(); vi.useRealTimers();
 });
 
@@ -74,9 +63,9 @@ function origin(server: Server) {
 
 async function reset(options: Partial<MiReversiGame> = {}) {
 	await resources.dataSource.getRepository(MiReversiGame).createQueryBuilder().delete().execute();
-	const keys = await resources.redis.keys(`${database.config.redis.keyPrefix}reversi:*`);
+	const keys = await resources.redis.keys(`${runtime.config.redis.keyPrefix}reversi:*`);
 	if (keys.length) {
-		await resources.redis.del(...keys.map(key => key.slice(database.config.redis.keyPrefix!.length)));
+		await resources.redis.del(...keys.map(key => key.slice(runtime.config.redis.keyPrefix!.length)));
 	}
 	const id = fixedId(now);
 	await resources.dataSource.getRepository(MiReversiGame).insert({ id, user1Id: 'alice', user2Id: 'bob', user1Ready: false, user2Ready: false, isStarted: false, isEnded: false, logs: [], map, bw: 'random', ...options });
@@ -143,7 +132,7 @@ async function started(options: Partial<MiReversiGame> = {}, withCache = true) {
 
 test('a game subscription replaces its target and disconnect releases only that subscription', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const first = await reset();
 		const second = fixedId(now - 10000);
 		await resources.dataSource.getRepository(MiReversiGame).insert({ id: second, user1Id: 'alice', user2Id: 'bob', map, bw: 'random' });
@@ -179,7 +168,7 @@ test('a game subscription replaces its target and disconnect releases only that 
 
 test('an actual legal move reaches both participants, signed-in spectator and guest only for its game', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await started();
 		const clients = await Promise.all(['alice', 'bob', 'carol', null].map(actor => client(running, id, actor)));
 		const other = await client(running, fixedId(now - 10000), null);
@@ -203,7 +192,7 @@ test('an actual legal move reaches both participants, signed-in spectator and gu
 
 test('two sockets reading the same turn retain the pinned non-atomic duplicate publication outcome', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await started();
 		const a = await client(running, id);
 		const b = await client(running, id);
@@ -246,21 +235,20 @@ test('two sockets reading the same turn retain the pinned non-atomic duplicate p
 
 test('stopping the normal websocket composition closes clients and releases its Redis subscription', async () => {
 	const id = await started();
-	const appForStop = createBackendHttpApp(resources, database.config);
-	const stopping = await listenHttp(appForStop, { port: 0 });
-	const topic = new URL(database.config.url).host;
+	const stopping = await startTestHttpApp(runtime);
+	const topic = new URL(runtime.config.url).host;
 	const count = async () => Number((await resources.redis.pubsub('NUMSUB', topic) as [string, number])[1]);
 	const before = await count();
-	const streaming = await openPostingWebSocket(stopping, resources, database.config, error => {
+	const streaming = await openPostingWebSocket(stopping.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(stopping, streaming.close);
-	const c = await client(stopping, id, null);
+	registerHttpDrain(stopping.server, streaming.close);
+	const c = await client(stopping.server, id, null);
 	try {
 		expect(await count()).toBe(before + 1);
 		await resources.postingStream.reversiGame(id, 'log', { id: 'before-stop' });
 		await waitFor(() => expect(c.events()).toHaveLength(1));
-		await closeHttp(stopping);
+		await stopping.close();
 		await waitFor(() => expect(c.ws.readyState).toBe(WebSocket.CLOSED));
 		await waitFor(async () => expect(await count()).toBe(before));
 		await resources.postingStream.reversiGame(id, 'log', { id: 'after-stop' });
@@ -268,9 +256,6 @@ test('stopping the normal websocket composition closes clients and releases its 
 		expect(await resources.redis.exists(`reversi:game:turnTimer:${id}:1`)).toBe(1);
 	} finally {
 		c.ws.terminate();
-		if (stopping.listening) {
-			await closeHttp(stopping);
-		}
-		await drainHttpAppWork(appForStop);
+		await stopping.close();
 	}
 });
