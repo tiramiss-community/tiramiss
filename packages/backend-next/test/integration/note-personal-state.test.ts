@@ -4,25 +4,21 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiFollowing, MiNote, MiNoteFavorite, MiNoteThreadMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createNotePersonalStateHttp } from '../../src/composition/note-personal-state-http.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { migrationSources } from '../../src/platform/database/migration-sources.js';
 import { createNotePersonalStateStore } from '../../src/platform/database/note-personal-state.js';
 import { createNoteNotificationReader } from '../../src/platform/database/note-notifications.js';
 import { PostNotificationPersistence } from '../../src/platform/database/notification/persistence.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/note-personal-state/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/note-personal-state/observations.json' with { type: 'json' };
 import type { MockInstance } from 'vitest';
-import type { Server } from 'node:http';
 import type { PersonalStateNote } from '../../src/modules/note-personal-state/public.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 interface CorpusCase {
 	id: string;
@@ -36,17 +32,15 @@ interface CorpusCase {
 	fail?: string;
 }
 const cases = corpus.cases as CorpusCase[];
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let stream: MockInstance<typeof resources.postingStream.main>;
 const codec = createIdCodec('aidx');
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('personal-state-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'viewer', username: 'viewer', usernameLower: 'viewer', token: 'viewertoken12345' },
 		{ id: 'other', username: 'other', usernameLower: 'other', token: 'othertoken123456' },
@@ -60,15 +54,11 @@ beforeAll(async () => {
 		{ id: 'denied', userId: 'viewer', token: 'readaccesstoken123', hash: 'readaccesstoken123', permission: ['read:account'] },
 	]);
 	stream = vi.spyOn(resources.postingStream, 'main');
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, input: object = { noteId: 'targetnote' }, token: string | null = 'viewertoken12345') {
@@ -223,9 +213,9 @@ test('achievement schema/migration preserves note invariants, retention, flush a
 	await expect(source.query("UPDATE backend_internal.notification SET notifier_id=NULL WHERE notification_id='mention'")).rejects.toThrow();
 	await source.transaction(manager => persistence.save(manager, { ...base, id: 'newachievement', createdAtMs: 3 }));
 	expect(await source.query('SELECT notification_id FROM backend_internal.notification ORDER BY created_at')).toEqual([{ notification_id: 'mention' }, { notification_id: 'newachievement' }]);
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
-	const internal = await migrationSources(database.config.database).internal.initialize();
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
+	const internal = await migrationSources(runtime.config.database).internal.initialize();
 	try {
 		await internal.undoLastMigration();
 		expect(await source.query('SELECT notification_id FROM backend_internal.notification')).toEqual([{ notification_id: 'mention' }]);
@@ -233,7 +223,7 @@ test('achievement schema/migration preserves note invariants, retention, flush a
 	} finally {
 		await internal.destroy();
 	}
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await source.transaction(manager => persistence.flush(manager, 'author'));
 	expect(await source.query('SELECT notification_id FROM backend_internal.notification')).toEqual([]);
 });
@@ -293,7 +283,7 @@ test('production Redis limits use separate create windows and leave both deletes
 	process.env.NODE_ENV = 'production';
 	let app: ReturnType<typeof createNotePersonalStateHttp>;
 	try {
-		app = createNotePersonalStateHttp(resources, database.config);
+		app = createNotePersonalStateHttp(resources, runtime.config);
 	} finally {
 		process.env.NODE_ENV = previous;
 	}

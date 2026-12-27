@@ -6,21 +6,19 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiChannel, MiHashtag, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createUserHashtags } from '../../src/composition/user-hashtags.js';
 import { createUserHashtagWriter } from '../../src/platform/database/user-hashtags.js';
 import { createNoteHashtagWriter } from '../../src/platform/database/note-hashtags.js';
 import { createHashtagRanking } from '../../src/platform/hashtag-ranking.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let timeline: Redis;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -34,7 +32,7 @@ const chartKey = (tag: string, time = Date.now()) => {
 };
 
 async function create(input: object, actor = 'alice') {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[actor].token, localOnly: true, ...input }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[actor].token, localOnly: true, ...input }) });
 	expect(response.status, `${await response.clone().text()} ${logs.join('')}`).toBe(200);
 	const result = await response.json();
 	await resources.notePostSave.idle();
@@ -42,27 +40,30 @@ async function create(input: object, actor = 'alice') {
 }
 
 async function remove(noteId: string) {
-	const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId }) });
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId }) });
 	expect(response.status, await response.clone().text()).toBe(204);
 	await resources.notePostDelete.idle();
 }
 
 const row = (name: string) => resources.dataSource.getRepository(MiHashtag).findOneBy({ name });
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-timeline`, keyPrefix: `${database.config.redis.prefix}-timeline:` };
-	resources = await connectResources(database.config, createLogger('hashtag-test', line => logs.push(line)));
-	timeline = new Redis(database.config.redisForTimelines);
+	runtime = await startTestRuntime({
+		logger: createLogger('hashtag-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.redisForTimelines = { ...config.redis, db: 6, prefix: `${config.redis.prefix}-timeline`, keyPrefix: `${config.redis.prefix}-timeline:` };
+		},
+	});
+	resources = runtime.resources;
+	timeline = new Redis(runtime.config.redisForTimelines!);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 beforeEach(async () => {
 	await resources.notePostSave.idle();
 	await resources.userHashtags.idle();
 	await resources.dataSource.getRepository(MiHashtag).clear();
 	// Remove only this test database's namespace on the shared test Redis.
-	const prefix = database.config.redis.keyPrefix!;
+	const prefix = runtime.config.redis.keyPrefix!;
 	const keys = await resources.redis.keys(`${prefix}*`);
 	if (keys.length > 0) {
 		await resources.redis.del(...keys.map(key => key.slice(prefix.length)));
@@ -78,8 +79,7 @@ beforeEach(async () => {
 });
 afterAll(async () => {
 	timeline?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each(['public', 'home', 'followers', 'specified'])('HTTP %s uses saved text/cw/poll tags with exact Redis outputs', async visibility => {
@@ -232,7 +232,7 @@ test.each(['featured', 'chart', 'membership'])('%s WRONGTYPE leaves independent 
 	expect(logs.join('')).not.toContain(users.alice.token);
 });
 test('normalization expansion retains schema rejection at Note INSERT before any post-save work', async () => {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, text: `#${'㍿'.repeat(128)} #later`, localOnly: true }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, text: `#${'㍿'.repeat(128)} #later`, localOnly: true }) });
 	expect(response.status).toBe(500);
 	await resources.notePostSave.idle();
 	expect(await resources.dataSource.getRepository(MiHashtag).count()).toBe(0);

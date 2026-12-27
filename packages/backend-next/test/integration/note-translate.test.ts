@@ -6,18 +6,15 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { MiAccessToken, MiFollowing, MiMeta, MiNote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let fake: Server;
 let url: string;
 const codec = createIdCodec('aidx');
@@ -32,9 +29,8 @@ let responseBody = JSON.stringify({ translations: [{ detected_source_language: '
 let noteId: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('translate-test', line => log.push(line)));
+	runtime = await startTestRuntime({ logger: createLogger('translate-test', line => log.push(line)) });
+	resources = runtime.resources;
 	await resources.meta.fetch();
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: viewer, username: 'translator', usernameLower: 'translator', token },
@@ -58,8 +54,8 @@ beforeAll(async () => {
 	const fakeUrl = `http://127.0.0.1:${(fake.address() as { port: number }).port}`;
 	const send = resources.outboundHttp.send;
 	resources.outboundHttp.send = (destination, options, extra) => send(`${fakeUrl}/${new URL(destination).host}`, { ...options, allowLocalAddress: true }, extra);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/notes/translate`;
+	http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/notes/translate`;
 });
 beforeEach(async () => {
 	requests.length = 0;
@@ -77,14 +73,11 @@ beforeEach(async () => {
 	await manager.getRepository(MiNote).insert({ id: noteId, userId: author, text: 'Hello & goodbye', cw: 'CW', visibility: 'public' });
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	if (fake) {
 		await new Promise<void>(resolve => fake.close(() => resolve()));
 	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function call(input: object = {}, credential: string | null = token, method = 'POST') {
@@ -108,7 +101,7 @@ test('normal listening HTTP uses real token, migrated DB and outbound HTTP form/
 		const sent = requests.at(-1)!;
 		expect(sent.url).toBe(`/${pro ? 'api' : 'api-free'}.deepl.com`);
 		expect(sent.body).toBe('text=CW%0A-----%0AHello+%26+goodbye&target_lang=JA');
-		expect(sent.headers).toMatchObject({ authorization: `DeepL-Auth-Key ${secret}`, 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json, */*', 'user-agent': database.config.userAgent });
+		expect(sent.headers).toMatchObject({ authorization: `DeepL-Auth-Key ${secret}`, 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json, */*', 'user-agent': runtime.config.userAgent });
 	}
 	expect(await resources.dataSource.getRepository(MiNote).findOneByOrFail({ id: noteId })).toEqual(before);
 });

@@ -6,21 +6,19 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiFollowing, MiMeta, MiMuting, MiNote, MiNoteThreadMuting, MiPoll, MiPollVote, MiRenoteMuting, MiUser, MiUserList, MiUserListMembership, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openBusinessJobProducers, openPollEndedWorker } from '../helpers/business-jobs.js';
 import { createNoteNotificationReader } from '../../src/platform/database/note-notifications.js';
 import { createPollEndedHandler } from '../../src/composition/poll-ended-job.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let subscriber: Redis;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -31,7 +29,7 @@ const golden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/com
 const bodies = (noteId: string) => resources.dataSource.query('SELECT * FROM backend_internal.notification WHERE note_id=$1 ORDER BY notification_type', [noteId]);
 
 async function create(input: object, who = 'alice') {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[who].token, localOnly: true, ...input }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[who].token, localOnly: true, ...input }) });
 	expect(response.status).toBe(200);
 	const result = await response.json();
 	await resources.notePostSave.idle();
@@ -50,18 +48,18 @@ async function receive(user: string, type: string, mode: string, extra = {}) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('notifications-test', line => logs.push(line)));
+	runtime = await startTestRuntime({ logger: createLogger('notifications-test', line => logs.push(line)) });
+	resources = runtime.resources;
 	for (const name of ['alice', 'bob', 'carol']) {
 		users[name] = { id: id(), token: `noti${name.padEnd(12, '0')}` };
 		await resources.dataSource.getRepository(MiUser).insert({ ...users[name], username: name, usernameLower: name });
 		await resources.dataSource.getRepository(MiUserProfile).insert({ userId: users[name].id });
 	}
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
-	subscriber = new Redis({ ...database.config.redisForPubsub, keyPrefix: undefined });
+	http = await startTestHttpApp(runtime);
+	subscriber = new Redis({ ...runtime.config.redisForPubsub, keyPrefix: undefined });
 	subscriber.on('message', (_channel, value) => messages.push(JSON.parse(value)));
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 });
 beforeEach(async () => {
 	await resources.notePostSave.idle(); await resources.notePostDelete.idle();
@@ -71,7 +69,7 @@ beforeEach(async () => {
 	messages.length = 0; logs.length = 0;
 });
 afterAll(async () => {
-	subscriber?.disconnect(); await resources?.close(); await database?.close();
+	subscriber?.disconnect(); await runtime?.close();
 });
 
 test('exact producer notes/main/notification payloads and preincrement related count snapshot', async () => {
@@ -134,7 +132,7 @@ test('specified raw producer event is unhidden; recipient detail still follows v
 test('successful author deletion matches the complete upstream deleted stream', async () => {
 	const note = await create({ text: 'delete', visibility: 'public', localOnly: false });
 	const startedAt = Date.now();
-	const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
 	const endedAt = Date.now();
 	expect(response.status).toBe(204);
 	await resources.notePostDelete.idle();
@@ -158,7 +156,7 @@ test('deletion publishes exact deleted payload even when later DB delete fails',
 	await resources.dataSource.query('CREATE FUNCTION refuse_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION \'injected\'; END $$');
 	await resources.dataSource.query('CREATE TRIGGER refuse_delete BEFORE DELETE ON note FOR EACH ROW EXECUTE FUNCTION refuse_delete()');
 	try {
-		const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
+		const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
 		expect(response.status).toBe(500); await resources.notePostDelete.idle();
 		await vi.waitFor(() => expect(messages.some(m => m.channel === `noteStream:${note.id}`)).toBe(true));
 		expect(messages.find(m => m.channel === `noteStream:${note.id}`)).toEqual({ channel: `noteStream:${note.id}`, message: { type: 'deleted', body: { id: note.id, userId: users.alice.id, visibility: 'public', visibleUserIds: [], body: { deletedAt: expect.any(String) } } } });
@@ -181,12 +179,12 @@ test('orphaned reply remains a reply and never becomes a subscribed note', async
 test('poll-ended emits notification without user fields after PG save and schema matches synced entities', async () => {
 	const note = await create({ text: 'poll', poll: { choices: ['a', 'b'] } });
 	const logger = createLogger('notification-poll-worker', line => logs.push(line));
-	const producer = openBusinessJobProducers({ redis: database.config.redisForJobQueue, connectTimeoutMs: 5000, logger, onLost: () => { } });
+	const producer = openBusinessJobProducers({ redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger, onLost: () => { } });
 	await producer.ready();
 	const stop = await openPollEndedWorker({
-		redis: database.config.redisForJobQueue, connectTimeoutMs: 5000, logger, reportFailure: error => {
+		redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger, reportFailure: error => {
 			throw error;
-		}, handle: createPollEndedHandler(resources, database.config),
+		}, handle: createPollEndedHandler(resources, runtime.config),
 	});
 	try {
 		await producer.schedulePollEnded({ noteId: note.id, delayMs: 50 });
@@ -199,7 +197,7 @@ test('poll-ended emits notification without user fields after PG save and schema
 	expect(notification).toMatchObject({ type: 'pollEnded', note: { id: note.id } });
 	expect(notification).not.toHaveProperty('user'); expect(notification).not.toHaveProperty('userId');
 	expect(await bodies(note.id)).toHaveLength(1);
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('notification publication failure retains committed body and HTTP success while other work continues', async () => {
@@ -241,7 +239,7 @@ async function deferredCreate(input: object) {
 		saved = value;
 	});
 	try {
-		const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, localOnly: true, ...input }) });
+		const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, localOnly: true, ...input }) });
 		expect(response.status).toBe(200);
 		return { note: (await response.json()).createdNote, saved };
 	} finally {

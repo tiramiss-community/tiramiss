@@ -5,45 +5,41 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiChannel, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createNoteContract } from '../helpers/note-contract.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const golden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/observations.json', import.meta.url), 'utf8'));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const actors: Record<string, { id: string; token: string }> = {};
 const { ids, prepare } = createNoteContract({
-	idFields: new Set(), timeFields: new Set(), origin: () => database.config.url,
+	idFields: new Set(), timeFields: new Set(), origin: () => runtime.config.url,
 	create: (input, actor) => api('create', input, actor), settle: () => resources.notePostSave.idle(),
 });
 
 function api(endpoint: string, input: object, actor: string) {
-	return app.request(`/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: actors[actor].token, ...input }) });
+	return http.app.request(`/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: actors[actor].token, ...input }) });
 }
 
 beforeAll(async () => {
 	// Historical counters survive deletion; keep them away from tests comparing live rows.
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('posting-lifecycle-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	for (const name of ['outsider', 'alice', 'bob']) {
 		actors[name] = { id: codec.newId(Date.now() - 100000), token: `life${name}`.padEnd(16, '0') };
 		await resources.dataSource.getRepository(MiUser).insert({ id: actors[name].id, username: name, usernameLower: name, token: actors[name].token });
 		await resources.dataSource.getRepository(MiUserProfile).insert({ userId: actors[name].id });
 	}
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 
 afterAll(async () => {
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 test('C1-user-count matches fixed upstream create/delete history', async () => {

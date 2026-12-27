@@ -2,21 +2,16 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { serve } from '@hono/node-server';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiNote, MiUser, MiMeta, MiPoll } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const codec = createIdCodec('aidx');
 const time = Date.now() - 100000;
@@ -36,28 +31,19 @@ async function list(input: object = {}, authenticated = false): Promise<string[]
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('notes-list', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', ugcVisibilityForVisitor: 'all' });
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: author, username: 'author', usernameLower: 'author', token },
 		{ id: remote, username: 'remote', usernameLower: 'remote', host: 'remote.test' },
 	]);
 	await resources.dataSource.getRepository(MiNote).insert(ids.map((id, i) => ({ id, userId: author, text: `note ${i}`, visibility: 'public' as const })));
-	const app = createBackendHttpApp(resources, database.config);
-	server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
-	await new Promise<void>(resolve => server.on('listening', resolve));
-	const address = server.address();
-	if (!address || typeof address === 'string') {
-throw new Error('no address');
-}
-	origin = `http://127.0.0.1:${address.port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	await new Promise<void>((resolve, reject) => server ? server.close(error => error ? reject(error) : resolve()) : resolve());
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('normal HTTP defaults, limit and exclusive ID/date precedence and direction', async () => {
@@ -126,7 +112,7 @@ test.skipIf(!process.env.BACKEND_NEXT_UPSTREAM_PATH)('pinned notes callback and 
 		ugc, authenticated, input, dateIds: { [String(time)]: codec.newId(time), [String(time + 250)]: codec.newId(time + 250), [String(time + 450)]: codec.newId(time + 450), [String(time + 5000)]: codec.newId(time + 5000) },
 	}))));
 	const expected = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/notes-pagination/source-probe.mjs', import.meta.url)), '--pg'], {
-		input: JSON.stringify({ database: database.config.database, cases }), encoding: 'utf8',
+		input: JSON.stringify({ database: runtime.config.database, cases }), encoding: 'utf8',
 	}));
 	for (const [index, item] of cases.entries()) {
 		await resources.dataSource.getRepository(MiMeta).update('singleton', { ugcVisibilityForVisitor: item.ugc as 'all' | 'local' | 'none' });
@@ -173,7 +159,7 @@ test.each(['update', 'delete', 'shared-author', 'delete-reference-author'])('joi
 	}
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
 		const result = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/notes-pagination/source-probe.mjs', import.meta.url)), '--pg'], {
-			input: JSON.stringify({ snapshot: true, database: database.config.database,
+			input: JSON.stringify({ snapshot: true, database: runtime.config.database,
 				...(change === 'shared-author' ? { changeUserAfterSelection: { id: userId, patch: { name: 'changed author', requireSigninToViewContents: true } } } : {}),
 				...(change === 'delete-reference-author' ? { deleteUserAfterSelection: referenceAuthor } : {}),
 				cases: [{ ugc: 'all', authenticated: false, input: { limit: 1 }, dateIds: {} }] }), encoding: 'utf8',

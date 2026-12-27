@@ -5,17 +5,15 @@
 import { afterAll, beforeAll, beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiChannel, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let timeline: Redis;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -33,7 +31,7 @@ async function target(options: Partial<MiNote> = {}) {
 }
 
 async function create(input: object, actor = 'alice') {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[actor].token, localOnly: true, ...input }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[actor].token, localOnly: true, ...input }) });
 	expect(response.status, await response.clone().text()).toBe(200);
 	const result = await response.json();
 	await resources.notePostSave.idle();
@@ -41,19 +39,22 @@ async function create(input: object, actor = 'alice') {
 }
 
 async function remove(noteId: string, actor = 'bob') {
-	const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users[actor].token, noteId }) });
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users[actor].token, noteId }) });
 	expect(response.status, await response.clone().text()).toBe(204);
 	await resources.notePostDelete.idle();
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-timeline`, keyPrefix: `${database.config.redis.prefix}-timeline:` };
-	resources = await connectResources(database.config, createLogger('featured-test', line => logs.push(line)));
-	timeline = new Redis(database.config.redisForTimelines);
+	runtime = await startTestRuntime({
+		logger: createLogger('featured-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.redisForTimelines = { ...config.redis, db: 6, prefix: `${config.redis.prefix}-timeline`, keyPrefix: `${config.redis.prefix}-timeline:` };
+		},
+	});
+	resources = runtime.resources;
+	timeline = new Redis(runtime.config.redisForTimelines!);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 beforeEach(async () => {
 	await resources.notePostSave.idle();
@@ -73,8 +74,7 @@ afterEach(() => {
 });
 afterAll(async () => {
 	timeline?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each([false, true])('authenticated HTTP pure/quote (%s) scores retained original in normal Redis only', async quote => {
@@ -145,7 +145,7 @@ test('global WRONGTYPE preserves per-user score, note/count and HTTP200 with saf
 	const error = logs.map(line => JSON.parse(line)).find(line => line.event === 'note-post-save.failed');
 	expect(error).toMatchObject({ noteId: note.id, error: { code: 'NOTE_POST_SAVE_FAILED', details: { failures: [{ step: 'featured', error: { code: 'NOTE_FEATURED_FAILED', details: { failures: [{ kind: 'global', error: { code: 'NOTE_FEATURED_REDIS_FAILED', details: { failures: [{ command: 'zincrby' }] } } }] } } }] } } });
 	expect(logs.join('')).not.toContain(users.alice.token);
-	expect(logs.join('')).not.toContain(database.config.database.password);
+	expect(logs.join('')).not.toContain(runtime.config.database.password);
 });
 
 test('DB count rejection does not block already independent ranking work', async () => {

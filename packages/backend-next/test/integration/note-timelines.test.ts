@@ -5,21 +5,19 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiChannel, MiChannelFollowing, MiFollowing, MiMeta, MiNote, MiUser, MiUserList, MiUserListMembership } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
 import { createNoteTimelineReader } from '../../src/platform/database/note-timelines.js';
 import { createPostingTimelines } from '../../src/composition/posting-timelines.js';
 import { createTimelineCache } from '../../src/platform/timeline-cache.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let timelineRedis: Redis;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -28,7 +26,7 @@ const logs: string[] = [];
 const list = (name: string) => timelineRedis.lrange(`list:${name}`, 0, -1);
 
 async function create(input: object = {}, name = 'alice') {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[name].token, text: 'timeline', localOnly: true, ...input }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users[name].token, text: 'timeline', localOnly: true, ...input }) });
 	expect(response.status).toBe(200);
 	const result = await response.json();
 	await resources.notePostSave.idle();
@@ -47,18 +45,21 @@ async function userList(owner: string) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	// 別db/prefixへ書くことでredisForTimelinesとbase Redisの取り違えも観測する。
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-tl`, keyPrefix: `${database.config.redis.prefix}-tl:` };
-	resources = await connectResources(database.config, createLogger('timelines-test', line => logs.push(line)));
-	timelineRedis = new Redis(database.config.redisForTimelines);
+	runtime = await startTestRuntime({
+		logger: createLogger('timelines-test', line => logs.push(line)),
+		beforeConnect: config => {
+			// 別db/prefixへ書くことでredisForTimelinesとbase Redisの取り違えも観測する。
+			config.redisForTimelines = { ...config.redis, db: 6, prefix: `${config.redis.prefix}-tl`, keyPrefix: `${config.redis.prefix}-tl:` };
+		},
+	});
+	resources = runtime.resources;
+	timelineRedis = new Redis(runtime.config.redisForTimelines!);
 	for (const name of ['alice', 'bob', 'carol', 'dormant', 'remote']) {
 		users[name] = { id: id(), token: `tl${name.padEnd(14, '0')}` };
 		await resources.dataSource.getRepository(MiUser).insert({ ...users[name], username: name, usernameLower: name, host: name === 'remote' ? 'remote.test' : null });
 	}
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 beforeEach(async () => {
 	await resources.notePostSave.idle();
@@ -66,15 +67,14 @@ beforeEach(async () => {
 	await resources.dataSource.query('TRUNCATE following, user_list, channel_following CASCADE');
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { enableFanoutTimeline: true, perUserHomeTimelineCacheMax: 300 });
 	await resources.dataSource.getRepository(MiUser).createQueryBuilder().update().set({ isHibernated: false, lastActiveDate: null }).execute();
-	for (const key of await timelineRedis.keys(`${database.config.redisForTimelines!.keyPrefix}list:*`)) {
-		await timelineRedis.del(key.slice(database.config.redisForTimelines!.keyPrefix!.length));
+	for (const key of await timelineRedis.keys(`${runtime.config.redisForTimelines!.keyPrefix}list:*`)) {
+		await timelineRedis.del(key.slice(runtime.config.redisForTimelines!.keyPrefix!.length));
 	}
 	logs.length = 0;
 });
 afterAll(async () => {
 	timelineRedis?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test('ordinary HTTP fanout reaches local/user/home/list and skips remote or dormant followers', async () => {
 	await following('bob');
@@ -121,7 +121,7 @@ test('channel subscribers bypass ordinary host/hibernation filters and schema ma
 	expect(await list(`userTimelineWithChannel:${users.alice.id}`)).toContain(note.id);
 	expect(await list(`homeTimeline:${users.remote.id}`)).toContain(note.id);
 	expect(await list('localTimeline')).not.toContain(note.id);
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 test('disabled fanout writes nothing and later Meta changes take effect', async () => {
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { enableFanoutTimeline: false });
@@ -142,7 +142,7 @@ test('deletion leaves cached IDs, including delayed post-save insertion from the
 	} finally {
 		spy.mockRestore();
 	}
-	const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
 	expect(response.status).toBe(204);
 	resources.notePostSave.start(saved);
 	await resources.notePostSave.idle();

@@ -5,21 +5,18 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiNote, MiUser, MiMeta, MiDriveFile, MiPoll, MiPollVote, MiNoteReaction, MiFollowing, MiAccessToken, MiRole, MiRoleAssignment, MiAvatarDecoration, MiInstance, MiEmoji, MiChannel, MiApp } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
 import { createNoteReader } from '../../src/platform/database/note-reader.js';
 import { readNotePlan, renderNote } from '../../src/modules/note/public.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const golden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/observations.json', import.meta.url), 'utf8'));
 const codec = createIdCodec('aidx');
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const ids: Record<string, string> = {};
 const tokens: Record<string, string> = {};
 const symbols = new Map<string, string>();
@@ -39,7 +36,7 @@ function normalize(value: unknown, key = ''): unknown {
 		if (['createdAt', 'expiresAt'].includes(key)) {
 			return '$time';
 		}
-		return value.replaceAll(database.config.url, '$origin');
+		return value.replaceAll(runtime.config.url, '$origin');
 	}
 	return value;
 }
@@ -52,15 +49,17 @@ function remember(name: string) {
 }
 
 async function call(name: string, actor: string | null = 'alice', extra: object = {}, authorization?: string) {
-	return app.request('/api/notes/show', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify({ noteId: ids[name] ?? name, i: actor ? tokens[actor] : undefined, ...extra }) });
+	return http.app.request('/api/notes/show', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify({ noteId: ids[name] ?? name, i: actor ? tokens[actor] : undefined, ...extra }) });
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = 'http://127.0.0.1:61167';
-	await migrateDatabase(database.config.database);
-	await assertSchemaMatches(database.config.database);
-	resources = await connectResources(database.config, createLogger('note-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: async config => {
+			config.url = 'http://127.0.0.1:61167';
+			await assertSchemaMatches(config.database);
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	for (const [index, name] of ['alice', 'bob', 'follower', 'outsider', 'suspended', 'moved'].entries()) {
 		tokens[name] = `native${String(index).padStart(10, '0')}`;
@@ -82,11 +81,10 @@ beforeAll(async () => {
 	await db.getRepository(MiNoteReaction).insert({ id: codec.newId(Date.now()), noteId: ids['detail-note'], userId: ids.alice, reaction: '❤' });
 	await db.getRepository(MiAccessToken).insert({ id: codec.newId(Date.now()), userId: ids.alice, token: 'empty-scope-token', hash: 'empty-scope-hash', permission: [] });
 	tokens.emptyScope = 'empty-scope-token';
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each(['followers', 'specified'].flatMap(visibility => ['bob', 'follower', 'alice', 'outsider', null].map(actor => ({ visibility, actor }))))('C5 $visibility/$actor equals pinned full JSON', async ({ visibility, actor }) => {
@@ -129,7 +127,7 @@ test('show accepts suspended/moved/scope-free identities, rejects invalid bearer
 	const schema = await call('base', null, { noteId: null });
 	expect(schema.status).toBe(400);
 	expect(await schema.json()).toHaveProperty('error.code', 'INVALID_PARAM');
-	const get = await app.request('/api/notes/show');
+	const get = await http.app.request('/api/notes/show');
 	expect(get.status).toBe(405);
 	expect(await get.text()).toBe('');
 });
@@ -225,7 +223,7 @@ test('one and twenty roots with distinct authors use the same bounded SQL count 
 	await db.getRepository(MiUser).insert(userRows);
 	const noteRows = userRows.map(u => ({ id: codec.newId(Date.now() - 10000), userId: u.id, text: 'batch', visibility: 'public' as const, replyId: ids.base, renoteId: ids['detail-note'], fileIds: [] }));
 	await db.getRepository(MiNote).insert(noteRows);
-	const reader = createNoteReader(db.manager, resources.reactionsRedis, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const reader = createNoteReader(db.manager, resources.reactionsRedis, { url: runtime.config.url, createdAtFromId: codec.createdAtFromId });
 	const logger = db.logger;
 	const original = logger.logQuery;
 	let count = 0;
@@ -277,7 +275,7 @@ test('browser JSON requests receive upstream CORS/preflight and private cache he
 	const response = await call('base');
 	expect(response.headers.get('access-control-allow-origin')).toBe('*');
 	expect(response.headers.get('cache-control')).toBe('private, max-age=0, must-revalidate');
-	const options = await app.request('/api/notes/show', { method: 'OPTIONS', headers: { Origin: 'https://client.test', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' } });
+	const options = await http.app.request('/api/notes/show', { method: 'OPTIONS', headers: { Origin: 'https://client.test', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' } });
 	expect(options.status).toBe(204);
 	expect(options.headers.get('access-control-allow-origin')).toBe('*');
 	expect(options.headers.get('access-control-allow-methods')).toBe('GET,HEAD,POST');
