@@ -7,45 +7,33 @@ import { Redis } from 'ioredis';
 import { MiAccessToken, MiAnnouncement, MiAnnouncementRead, MiUser } from 'backend-upstream/entities';
 import corpus from '../../../../docs/superpowers/compatibility/announcements/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/announcements/observations.json' with { type: 'json' };
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let url: string;
 let subscriber: Redis;
 const events: unknown[] = [];
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('announcement-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, usernameLower: user.username })));
 	await resources.dataSource.getRepository(MiAccessToken).insert([
 		{ id: 'scoped', userId: corpus.users[0].id, token: 'announcementwritetoken', hash: 'announcementwritetoken', permission: ['write:account'] },
 		{ id: 'denied', userId: corpus.users[0].id, token: 'announcementreadtoken', hash: 'announcementreadtoken', permission: ['read:account'] },
 	]);
-	subscriber = new Redis({ host: database.config.redisForPubsub.host, port: database.config.redisForPubsub.port });
+	subscriber = new Redis({ host: runtime.config.redisForPubsub.host, port: runtime.config.redisForPubsub.port });
 	subscriber.on('message', (topic, value) => events.push({ topic, ...JSON.parse(value) }));
 	await subscriber.subscribe('example.test');
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	subscriber?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(endpoint: string, input: object = {}) {
@@ -92,7 +80,7 @@ for (const item of corpus.cases) {
 					await resources.dataSource.query('ALTER TABLE announcement_read_unavailable RENAME TO announcement_read');
 				}
 			}
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 			await subscriber.ping();
 			const sourceStep = expected.steps[index];
 			if ('error' in sourceStep && sourceStep.error) {
@@ -138,7 +126,7 @@ test('concurrent duplicate reads persist one row and emit one all-read message',
 	events.length = 0;
 	const responses = await Promise.all(Array.from({ length: 5 }, () => request('i/read-announcement', { i: corpus.users[0].token, announcementId: '6000000000000001' })));
 	expect(responses.map(response => response.status)).toEqual([204, 204, 204, 204, 204]);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await subscriber.ping();
 	expect(await reads.count()).toBe(1);
 	expect(await announcements.findOneByOrFail({ id: '6000000000000001' })).toMatchObject({ isActive: false });
@@ -159,12 +147,12 @@ test('Redis publication rejection preserves successful reads and duplicate reque
 	try {
 		const response = await request('i/read-announcement', { i: corpus.users[0].token, announcementId });
 		expect(response.status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await reads.findOneBy({ userId: corpus.users[0].id, announcementId })).not.toBeNull();
 		expect(await announcements.findOneByOrFail({ id: announcementId })).toMatchObject({ isActive: false, updatedAt: null });
 		const duplicate = await request('i/read-announcement', { i: corpus.users[0].token, announcementId });
 		expect(duplicate.status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(publish).toHaveBeenCalledTimes(1);
 		expect(log).toHaveBeenCalledWith('announcement-publish.failed', expect.objectContaining({ userId: corpus.users[0].id }));
 		expect(events).toEqual([]);
@@ -187,17 +175,17 @@ test('normal HTTP finishes before publication and shutdown waits for accepted se
 		rejectDelivery = reject;
 	});
 	const publish = vi.spyOn(resources.postingStream, 'main').mockReturnValueOnce(pending);
-	const local = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
+	const local = await startTestHttpApp(runtime);
 	let closing: Promise<void> | undefined;
 	try {
-		const response = await fetch(`http://127.0.0.1:${(local.address() as { port: number }).port}/api/i/read-announcement`, {
+		const response = await fetch(`${local.url}/api/i/read-announcement`, {
 			method: 'POST', headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ i: corpus.users[0].token, announcementId }), signal: AbortSignal.timeout(2000),
 		});
 		expect(response.status).toBe(204);
 		expect(await reads.countBy({ userId: corpus.users[0].id, announcementId })).toBe(1);
 		let closed = false;
-		closing = closeHttp(local).then(() => {
+		closing = local.close().then(() => {
 			closed = true;
 		});
 		await new Promise<void>(resolve => setImmediate(resolve));
@@ -208,7 +196,7 @@ test('normal HTTP finishes before publication and shutdown waits for accepted se
 		expect(publish).toHaveBeenCalledTimes(1);
 	} finally {
 		rejectDelivery(Error('test cleanup'));
-		await (closing ?? closeHttp(local));
+		await (closing ?? local.close());
 		publish.mockRestore();
 	}
 });

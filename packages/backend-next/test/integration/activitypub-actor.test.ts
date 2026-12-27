@@ -11,23 +11,17 @@ import { MiDriveFile, MiEmoji, MiMeta, MiUser, MiUserKeypair, MiUserProfile } fr
 import * as federation from '../../src/modules/federation/public.js';
 import { loadConfig } from '../../src/config/load-config.js';
 import { createRemoteUsers } from '../../src/composition/remote-users.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
 import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
 import { createActivitySession } from '../../src/modules/federation/public.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { startRemotePeer, deferred } from '../helpers/remote-peer.js';
 import { remoteSource } from '../helpers/remote-source.js';
 import { actorFieldsCorpus, actorFieldsProjection, actorFieldsSource } from '../helpers/local-actor-fields.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let peer: Awaited<ReturnType<typeof startRemotePeer>>;
 let port: number;
 let signerId: string;
@@ -35,11 +29,15 @@ let privateKeyPem: string;
 const codec = createIdCodec('aidx');
 const ids = new Map<string, string>();
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	database.config.url = 'http://local.test'; peer = await startRemotePeer(); database.config.outboundHttp.proxy = peer.proxy;
-	resources = await connectResources(database.config, createLogger('actor-test', () => { }));
+	runtime = await startTestRuntime({
+		beforeConnect: async config => {
+			config.url = 'http://local.test'; peer = await startRemotePeer(); config.outboundHttp.proxy = peer.proxy;
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 }); port = (server.address() as { port: number; }).port;
+	const http = await startTestHttpApp(runtime);
+	port = http.port;
 	peer.route('local.test', port);
 	for (const fixture of remoteSource.cases.filter((c: { area: string; }) => c.area === 'publication')) {
 		if (fixture.input.missing) {
@@ -56,9 +54,11 @@ beforeAll(async () => {
 	}
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await resources?.close(); await peer?.close(); await database?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		await peer?.close();
+	}
 });
 
 test.each(remoteSource.cases.filter((c: { area: string; }) => c.area === 'publication'))('$id measures real HTTP negotiation, source row filtering and signer publication', async fixture => {
@@ -126,7 +126,7 @@ test.each(actorFieldsCorpus.cases.filter(row => !row.fail))('$id retains stored 
 		expect(response.status).toBe(200);
 		expect(response.headers.get('cache-control')).toBe('public, max-age=180');
 		expect(actorFieldsProjection(await response.json() as Record<string, unknown>)).toEqual(expected);
-		const plan = await createRemoteUsers(resources, database.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused');
+		const plan = await createRemoteUsers(resources, runtime.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused');
 		expect(plan.kind).toBe('create');
 		expect(document).toBeDefined();
 		expect(actorFieldsProjection(document!)).toEqual(expected);
@@ -183,7 +183,7 @@ test('real 5000ms acquisition timeout cancels the response and normal direct SSR
 	} finally {
 		gate.resolve();
 	}
-	const direct = createOutboundHttpClient({ ...database.config, outboundHttp: {} }, { checkPrivateAddress: true });
+	const direct = createOutboundHttpClient({ ...runtime.config, outboundHttp: {} }, { checkPrivateAddress: true });
 	try {
 		await expect(direct.send(`http://127.0.0.1:${port}/users/${signerId}`)).rejects.toThrow('Blocked address');
 	} finally {
@@ -202,7 +202,7 @@ test('real Profile row reaches HTTP and actual createRemoteUsers local acquireAc
 	const response = await fetch(`http://127.0.0.1:${port}/users/${signerId}`, { headers: { Accept: 'application/activity+json' } });
 	expect(response.status).toBe(200);
 	expect(await response.json()).toMatchObject({ name: 'Alice', summary: '<b>profile</b>', _misskey_summary: '**profile**', _misskey_followedMessage: 'hello', attachment: [{ type: 'PropertyValue', name: 'site', value: '<a href="https://example.com/" rel="me nofollow noopener" target="_blank">https://example.com</a> tail' }], 'vcard:bday': '2000-01-02', 'vcard:Address': 'Tokyo' });
-	const remote = createRemoteUsers(resources, database.config);
+	const remote = createRemoteUsers(resources, runtime.config);
 	const plan = await remote.acquireActor(`http://local.test/users/${signerId}`, null, () => Date.now(), () => 'unused');
 	expect(plan.user.name).toBe('Alice');
 	expect(plan.profile).toMatchObject({ description: '**profile**', followedMessage: 'hello', birthday: '2000-01-02', location: 'Tokyo', fields: [{ name: 'site', value: '[https://example.com](https://example.com/) tail' }] });
@@ -250,7 +250,7 @@ test('stored local actor tags reach actual HTTP and acquireActor without remote-
 	const remote = createRemoteUsers({ ...resources, remoteEmojis: { extract: async tags => {
 		acquiredTags = tags;
 		return [];
-	} } }, database.config);
+	} } }, runtime.config);
 	const plan = await remote.acquireActor(`http://local.test/users/${signerId}`, null, Date.now, () => 'unused');
 	expect(acquiredTags).toEqual(expected);
 	expect(plan.user.tags).toEqual(['mixed', '日本 語/#', 'mixed']);
@@ -276,8 +276,8 @@ async function normalizedActorConfig(mediaProxy?: string) {
 	try {
 		const path = join(dir, 'test.yml');
 		await writeFile(path, JSON.stringify({ url: imageCorpus.defaults.config.url, port: 3000, mediaProxy,
-			db: { host: database.config.database.host, port: database.config.database.port, db: database.config.database.database, user: database.config.database.username, pass: database.config.database.password },
-			redis: { host: database.config.redis.host, port: database.config.redis.port },
+			db: { host: runtime.config.database.host, port: runtime.config.database.port, db: runtime.config.database.database, user: runtime.config.database.username, pass: runtime.config.database.password },
+			redis: { host: runtime.config.redis.host, port: runtime.config.redis.port },
 		}));
 		return await loadConfig({ configFile: path, env: {} });
 	} finally {
@@ -342,7 +342,7 @@ for (const c of imageCorpus.cases.filter((row: { fail?: unknown; id: string }) =
 		await resources.meta.fetch(true);
 		const retained = await imageActorState(id, fileIds);
 		const expected = imageSource.cases.find((row: { id: string }) => row.id === c.id).expected.json;
-		const imageServer = await listenHttp(createBackendHttpApp(resources, config), { port: 0 });
+		const imageHttp = await startTestHttpApp(runtime, { config: { ...config, http: runtime.config.http } });
 		let document: unknown;
 		const originalValidate = federation.validateActor;
 		const observe = vi.spyOn(federation, 'validateActor').mockImplementation((value, uri) => {
@@ -350,8 +350,7 @@ for (const c of imageCorpus.cases.filter((row: { fail?: unknown; id: string }) =
 			return originalValidate(value, uri);
 		});
 		try {
-			const actualPort = (imageServer.address() as { port: number }).port;
-			const response = await fetch(`http://127.0.0.1:${actualPort}/users/${id}`, { headers: { Accept: 'application/activity+json' } });
+			const response = await fetch(`${imageHttp.url}/users/${id}`, { headers: { Accept: 'application/activity+json' } });
 			expect(response.status).toBe(200);
 			const body = await response.json() as Record<string, unknown>;
 			expect({ icon: body.icon, image: body.image }).toEqual(expected);
@@ -364,7 +363,7 @@ for (const c of imageCorpus.cases.filter((row: { fail?: unknown; id: string }) =
 			expect(await imageActorState(id, fileIds)).toEqual(retained);
 		} finally {
 			observe.mockRestore();
-			await closeHttp(imageServer);
+			await imageHttp.close();
 			await removeImageActor(id, fileIds);
 		}
 	});
@@ -385,7 +384,7 @@ test('actor image eligibility preserves suspended public/internal distinction an
 	const get = (userId = id, accept = 'application/activity+json') => fetch(`http://127.0.0.1:${port}/users/${userId}`, { headers: { Accept: accept }, redirect: 'manual' });
 	try {
 		expect((await get()).status).toBe(404);
-		const plan = await createRemoteUsers(resources, database.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused');
+		const plan = await createRemoteUsers(resources, runtime.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused');
 		expect(document).toMatchObject({ icon: { type: 'Image', url: 'https://files.test/original', sensitive: true, name: null }, image: null });
 		expect(plan.bothImagesAbsent).toBe(false);
 		expect(await imageActorState(id, fileIds)).toEqual(retained);
@@ -408,7 +407,7 @@ test('actor image eligibility preserves suspended public/internal distinction an
 		const redirect = await get();
 		expect(redirect.status).toBe(301);
 		expect(redirect.headers.get('location')).toBe('https://remote.test/actor');
-		await expect(createRemoteUsers(resources, database.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused')).rejects.toThrow('local user not found');
+		await expect(createRemoteUsers(resources, runtime.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused')).rejects.toThrow('local user not found');
 		await resources.dataSource.getRepository(MiUser).update(id, { uri: null });
 		expect((await get()).status).toBe(500);
 		await resources.dataSource.getRepository(MiUser).update(id, { host: 'local.test', uri: 'https://local.test/actor' });
@@ -440,7 +439,7 @@ test('Drive DB rejection precedes tags/key in both callers and leaves User/Drive
 		const response = await fetch(`http://127.0.0.1:${port}/users/${id}`, { headers: { Accept: 'application/activity+json' } });
 		expect(response.status).toBe(500);
 		expect(response.headers.get('cache-control')).toBeNull();
-		await expect(createRemoteUsers(resources, database.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused')).rejects.toMatchObject({ driverError: { code: '25P02' } });
+		await expect(createRemoteUsers(resources, runtime.config).acquireActor(`http://local.test/users/${id}`, null, Date.now, () => 'unused')).rejects.toMatchObject({ driverError: { code: '25P02' } });
 		expect(tags).not.toHaveBeenCalled();
 		expect(key).not.toHaveBeenCalled();
 	} finally {
@@ -454,19 +453,18 @@ test('Drive DB rejection precedes tags/key in both callers and leaves User/Drive
 test('absent optional noteMedia uses local effective defaults for both stored-file callers', async () => {
 	const c = imageCorpus.cases.find((row: { id: string }) => row.id === 'external-off-stored');
 	const { id, fileIds } = await seedImageActor(c);
-	const config = { ...database.config, url: imageCorpus.defaults.config.url, noteMedia: undefined };
+	const config = { ...runtime.config, url: imageCorpus.defaults.config.url, noteMedia: undefined };
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { federation: 'all', ...imageCorpus.defaults.meta });
 	await resources.meta.fetch(true);
 	const retained = await imageActorState(id, fileIds);
-	const imageServer = await listenHttp(createBackendHttpApp(resources, config), { port: 0 });
+	const imageHttp = await startTestHttpApp(runtime, { config });
 	const originalValidate = federation.validateActor;
 	let document: unknown;
 	const observe = vi.spyOn(federation, 'validateActor').mockImplementation((value, uri) => {
 		document = structuredClone(value); return originalValidate(value, uri);
 	});
 	try {
-		const actualPort = (imageServer.address() as { port: number }).port;
-		const response = await fetch(`http://127.0.0.1:${actualPort}/users/${id}`, { headers: { Accept: 'application/activity+json' } });
+		const response = await fetch(`${imageHttp.url}/users/${id}`, { headers: { Accept: 'application/activity+json' } });
 		expect(response.status).toBe(200);
 		const expected = imageSource.cases.find((row: { id: string }) => row.id === c.id).expected.json;
 		expect(await response.json()).toMatchObject(expected);
@@ -476,7 +474,7 @@ test('absent optional noteMedia uses local effective defaults for both stored-fi
 		expect(await imageActorState(id, fileIds)).toEqual(retained);
 	} finally {
 		observe.mockRestore();
-		await closeHttp(imageServer);
+		await imageHttp.close();
 		await removeImageActor(id, fileIds);
 	}
 });
