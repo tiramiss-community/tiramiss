@@ -139,7 +139,7 @@ test('legacy private-key upgrade finishes once and warm GET retains the upgraded
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: id, publicKey: key.pkcs1, privateKey: createPrivateKey(privateKey).export({ type: 'pkcs1', format: 'pem' }).toString() });
 	reads = [];
 	expect((await fetch(`${origin}/users/${id}/publickey`)).status).toBe(200);
-	await vi.waitFor(async () => expect((await resources.dataSource.getRepository(MiUserKeypair).findOneByOrFail({ userId: id })).privateKey).toMatch(/^-----BEGIN PRIVATE KEY-----/));
+	expect((await resources.dataSource.getRepository(MiUserKeypair).findOneByOrFail({ userId: id })).privateKey).toMatch(/^-----BEGIN PRIVATE KEY-----/);
 	expect(reads.filter(sql => /^UPDATE /i.test(sql))).toHaveLength(1);
 	const before = await state(); reads = [];
 	expect((await fetch(`${origin}/users/${id}/publickey`)).status).toBe(200);
