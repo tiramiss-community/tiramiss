@@ -4,6 +4,7 @@
  */
 import accepts from 'accepts';
 import { Hono } from 'hono';
+import { readRawQuery } from './raw-query.js';
 import type { IncomingMessage } from 'node:http';
 import { FollowCollectionNotFoundError, FollowCollectionPrivateError } from '../modules/federation/public.js';
 import type { FollowCollectionDirection, FollowCollectionResult } from '../modules/federation/public.js';
@@ -11,32 +12,6 @@ import type { Logger } from '../application/logger.js';
 
 const activity = 'application/activity+json; charset=utf-8';
 const ld = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"; charset=utf-8';
-
-function decodeQueryComponent(raw: string): string {
-	const value = raw.replace(/\+/g, ' ');
-	try {
-		return decodeURIComponent(value);
-	} catch {
-		// Pinned fast-querystring 1.1.2 keeps the entire component on invalid escapes/UTF-8.
-		return value;
-	}
-}
-
-function followCollectionQuery(url: string): { cursor?: string[]; page?: string[] } {
-	const query: { cursor?: string[]; page?: string[] } = {};
-	const start = url.indexOf('?');
-	if (start === -1) {
-		return query;
-	}
-	for (const pair of url.slice(start + 1).split('&')) {
-		const equals = pair.indexOf('=');
-		const key = decodeQueryComponent(equals === -1 ? pair : pair.slice(0, equals));
-		if (key === 'cursor' || key === 'page') {
-			(query[key] ??= []).push(decodeQueryComponent(equals === -1 ? '' : pair.slice(equals + 1)));
-		}
-	}
-	return query;
-}
 
 export function createActivityPubFollowCollectionsApi(parts: {
 	federationEnabled(): Promise<boolean>;
@@ -62,12 +37,12 @@ export function createActivityPubFollowCollectionsApi(parts: {
 				if (!await parts.federationEnabled()) {
 					return c.body(null, 403);
 				}
-				const { cursor: cursors, page: pages } = followCollectionQuery(c.req.url);
-				if (cursors && cursors.length !== 1) {
+				const query = readRawQuery(c.req.url);
+				if (Array.isArray(query.cursor)) {
 					return c.body(null, 400);
 				}
-				const page = pages?.length === 1 && pages[0] === 'true';
-				const result = await parts.readCollection(id, direction, page, cursors?.[0]);
+				const page = query.page === 'true';
+				const result = await parts.readCollection(id, direction, page, query.cursor);
 				if (!page) {
 					c.header('Cache-Control', 'public, max-age=180');
 				}
