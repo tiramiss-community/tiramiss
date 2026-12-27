@@ -9,25 +9,20 @@ import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { MiMeta, MiUser, MiUserProfile, MiWebhook } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { readFromPrimary } from '../../src/platform/database/primary-read.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { createUserWebhookProcessor, USER_WEBHOOK_DELIVER } from '../../src/platform/job-queue/user-webhook.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { inspectQueueHandoff } from '../../src/platform/job-queue/handoff.js';
 import { openUserWebhooks } from '../../src/platform/user-webhooks.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, createMigratedTestDatabase, startTestHttpApp } from '../helpers/runtime.js';
 import { openBusinessJobProducers, openUserWebhookWorker } from '../helpers/business-jobs.js';
 import type { UserWebhookEvent } from '../../src/platform/job-queue/user-webhook.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
 const readActive = () => readFromPrimary(source, manager => manager.getRepository(MiWebhook).findBy({ active: true }));
 let server: ReturnType<typeof createServer>;
@@ -37,8 +32,7 @@ let responseStatus = 204;
 const statusByPath = new Map<string | undefined, number>();
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 	source = createDataSource(database.config.database);
 	await source.initialize();
 	server = createServer(async (req, res) => {
@@ -307,8 +301,8 @@ test('settings changed through HTTP affect future note delivery and leave queued
 		redisForJobQueue: { ...database.config.redisForJobQueue, prefix: `${database.config.redisForJobQueue.prefix}-settings` },
 	};
 	const logger = createLogger('webhook-settings-delivery', () => {});
-	const resources = await connectResources(config, logger);
-	const app = createBackendHttpApp(resources, config);
+	const runtime = await connectTestRuntime(config);
+	const resources = runtime.resources;
 	const ids = createIdCodec(config.id);
 	const userId = ids.newId(Date.now());
 	const token = 'deliverysettings';
@@ -323,7 +317,6 @@ test('settings changed through HTTP affect future note delivery and leave queued
 		report: () => {},
 	});
 	const messages: { channel: string; message: { type: string; body: { id: string } } }[] = [];
-	let listener: Awaited<ReturnType<typeof listenHttp>> | undefined;
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		await source.getRepository(MiUser).insert({ id: userId, username: 'deliverysettings', usernameLower: 'deliverysettings', token });
@@ -331,9 +324,8 @@ test('settings changed through HTTP affect future note delivery and leave queued
 		await source.getRepository(MiMeta).insert({ id: 'singleton' });
 		subscriber.on('message', (_channel, value) => messages.push(JSON.parse(value)));
 		await subscriber.subscribe(new URL(config.url).host);
-		listener = await listenHttp(app, { port: 0 });
-		const base = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
-		const request = (path: string, body: object) => fetch(`${base}/api/${path}`, {
+		const http = await startTestHttpApp(runtime);
+		const request = (path: string, body: object) => fetch(`${http.url}/api/${path}`, {
 			method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
 			body: JSON.stringify(body),
 		});
@@ -389,10 +381,6 @@ test('settings changed through HTTP affect future note delivery and leave queued
 		await stop?.();
 		await processor.idle();
 		await queue.close();
-		if (listener) {
-			await closeHttp(listener);
-			await drainHttpAppWork(app);
-		}
-		await resources.close();
+		await runtime.close();
 	}
 });

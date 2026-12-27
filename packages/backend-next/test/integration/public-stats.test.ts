@@ -2,27 +2,20 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { serve } from '@hono/node-server';
 import { MiDriveFile, MiInstance, MiNote, MiNoteReaction, MiUser } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { noteChartSchemas } from '../../src/platform/database/chart/schema.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, createMigratedTestDatabase, startTestHttpApp } from '../helpers/runtime.js';
 import { pinnedPublicStats } from '../helpers/pinned-public-stats.js';
 import { createPinnedDiagnosticSource } from '../helpers/pinned-database-diagnostics.js';
-import type { RuntimeConfig } from '../../src/config/types.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 const logger = createTestLogger('public-stats', () => {});
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 });
 afterAll(async () => {
 	await database?.close();
@@ -31,41 +24,8 @@ afterEach(() => {
 	vi.restoreAllMocks(); vi.unstubAllEnvs();
 });
 
-async function start(config: RuntimeConfig) {
-	const resources = await connectResources(config, logger);
-	const app = createBackendHttpApp(resources, config);
-	let url = '';
-	let server: ReturnType<typeof serve> | undefined;
-	try {
-		await new Promise<void>((resolve, reject) => {
-			server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, address => {
-				url = `http://127.0.0.1:${address.port}`; resolve();
-			});
-			server.once('error', reject);
-		});
-	} catch (error) {
-		await resources.close(); throw error;
-	}
-	return {
-		resources,
-		request: (method = 'POST', body: unknown = {}) => fetch(url + '/api/stats', { method, ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(10000) }),
-		async close() {
-			try {
-				if (server && 'closeAllConnections' in server) {
-					server.closeAllConnections();
-				}
-				if (server) {
-					await new Promise<void>((resolve, reject) => server!.close(error => error ? reject(error) : resolve()));
-				}
-			} finally {
-				try {
-					await drainHttpAppWork(app);
-				} finally {
-					await resources.close();
-				}
-			}
-		},
-	};
+function request(url: string, method = 'POST', body: unknown = {}) {
+	return fetch(url + '/api/stats', { method, ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(10000) });
 }
 
 async function reset(source: ReturnType<typeof createDataSource>) {
@@ -102,11 +62,12 @@ async function snapshot(source: ReturnType<typeof createDataSource>) {
 }
 
 test('normal HTTP uses hour charts rather than current rows, preserves empty/history values, auth and storage', async () => {
-	const running = await start(database.config);
-	const source = running.resources.dataSource;
+	const runtime = await connectTestRuntime(database.config);
+	const source = runtime.resources.dataSource;
 	try {
+		const http = await startTestHttpApp(runtime);
 		await reset(source);
-		expect(await (await running.request()).json()).toEqual(expected());
+		expect(await (await request(http.url)).json()).toEqual(expected());
 		await seed(source);
 		const now = Date.now(), hour = Math.floor(now / 3600000) * 3600;
 		for (const [series, local, remote] of [['notes', 29, 17], ['users', 9, 4]] as const) {
@@ -114,31 +75,31 @@ test('normal HTTP uses hour charts rather than current rows, preserves empty/his
 			await source.getRepository(noteChartSchemas[series].day).insert({ date: Math.floor(now / 86400000) * 86400, ___local_total: 999, ___remote_total: 999 });
 		}
 		const before = await snapshot(source);
-		const post = await running.request();
+		const post = await request(http.url);
 		expect(post.status).toBe(200);
 		expect(await post.json()).toEqual(expected(29, 17, 9, 4, 1, 1));
 		expect(post.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
-		const get = await running.request('GET');
+		const get = await request(http.url, 'GET');
 		expect(get.status).toBe(405);
 		expect(await get.text()).toBe('');
 		expect(get.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
-		expect((await running.request('POST', { i: 'bad' })).status).toBe(401);
-		const signed = await running.request('POST', { i: 'statsreader00001' });
+		expect((await request(http.url, 'POST', { i: 'bad' })).status).toBe(401);
+		const signed = await request(http.url, 'POST', { i: 'statsreader00001' });
 		expect(signed.status).toBe(200);
 		expect(await signed.json()).toEqual(expected(29, 17, 9, 4, 1, 1));
 		expect(await snapshot(source)).toEqual(before);
 		await source.getRepository(noteChartSchemas.notes.hour).insert({ date: hour, ___local_total: 41, ___remote_total: 6 });
-		expect(await (await running.request()).json()).toEqual(expected(41, 6, 9, 4, 1, 1));
+		expect(await (await request(http.url)).json()).toEqual(expected(41, 6, 9, 4, 1, 1));
 		await source.query('ALTER TABLE __chart__notes RENAME TO stats_hidden_notes');
 		try {
-			const response = await running.request();
+			const response = await request(http.url);
 			expect(response.status).toBe(500);
 			expect(await response.json()).toMatchObject({ error: { code: 'INTERNAL_ERROR' } });
 		} finally {
 			await source.query('ALTER TABLE stats_hidden_notes RENAME TO __chart__notes');
 		}
 	} finally {
-		await running.close();
+		await runtime.close();
 	}
 });
 
@@ -146,31 +107,32 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 	vi.stubEnv('NODE_ENV', 'production');
 	const connectionName = `stats-query-${database.config.database.database}`;
 	const config = { ...database.config, redis: { ...database.config.redis, connectionName } };
-	const running = await start(config);
-	const source = running.resources.dataSource;
+	const runtime = await connectTestRuntime(config);
+	const source = runtime.resources.dataSource;
 	const redis = new Redis({ ...config.redis, keyPrefix: '', connectionName: 'stats-observer' });
 	const pinnedConfig = { ...config, redis: { ...config.redis, prefix: `${config.redis.prefix}-pinned`, connectionName: `${connectionName}-pinned` } };
 	const pinned = createPinnedDiagnosticSource(pinnedConfig, { environment: 'production', disableCache: false, sink: { info() {}, warn() {}, error() {} } });
 	const keys = () => redis.keys(`${config.redis.prefix}*:query:*`);
 	const readPinned = () => pinnedPublicStats({
-		notesChart: { getChart: () => running.resources.noteCharts.read('notes', 'hour', 1, null, null) },
-		usersChart: { getChart: () => running.resources.noteCharts.read('users', 'hour', 1, null, null) },
+		notesChart: { getChart: () => runtime.resources.noteCharts.read('notes', 'hour', 1, null, null) },
+		usersChart: { getChart: () => runtime.resources.noteCharts.read('users', 'hour', 1, null, null) },
 		noteReactionsRepository: pinned.getRepository(MiNoteReaction), instancesRepository: pinned.getRepository(MiInstance),
 	});
 	try {
+		const http = await startTestHttpApp(runtime);
 		await pinned.initialize();
 		await reset(source);
-		expect(await (await running.request()).json()).toEqual(await readPinned());
+		expect(await (await request(http.url)).json()).toEqual(await readPinned());
 		expect(await keys()).toHaveLength(4);
 		for (const key of await keys()) {
 			expect(await redis.pttl(key)).toBeGreaterThan(3500000);
 		}
 		await seed(source);
-		expect(await (await running.request()).json()).toEqual(expected());
+		expect(await (await request(http.url)).json()).toEqual(expected());
 		expect(await readPinned()).toEqual(expected());
 		const hour = Math.floor(Date.now() / 3600000) * 3600;
 		await source.getRepository(noteChartSchemas.notes.hour).insert({ date: hour, ___local_total: 33, ___remote_total: 12 });
-		expect(await (await running.request()).json()).toEqual(expected(33, 12));
+		expect(await (await request(http.url)).json()).toEqual(expected(33, 12));
 		expect(await readPinned()).toEqual(expected(33, 12));
 		expect(await source.getRepository(MiNoteReaction).count()).toBe(1);
 		expect(await source.getRepository(MiInstance).count()).toBe(1);
@@ -179,26 +141,26 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 			await redis.pexpire(key, 1);
 		}
 		await vi.waitFor(async () => expect(await keys()).toHaveLength(0));
-		expect(await (await running.request()).json()).toEqual(expected(33, 12, 0, 0, 1, 1));
+		expect(await (await request(http.url)).json()).toEqual(expected(33, 12, 0, 0, 1, 1));
 		expect(await readPinned()).toEqual(expected(33, 12, 0, 0, 1, 1));
 		const before = await snapshot(source);
 		// A live Redis error must fail the endpoint rather than fall back to the database.
 		for (const key of await keys()) {
 			await redis.del(key); await redis.lpush(key, 'wrong-type');
 		}
-		expect((await running.request()).status).toBe(500);
+		expect((await request(http.url)).status).toBe(500);
 		await expect(readPinned()).rejects.toThrow('WRONGTYPE');
 		const invalidKeys = await keys();
 		await redis.del(...invalidKeys);
 		await source.query('ALTER TABLE note_reaction RENAME TO stats_hidden_reactions');
 		try {
-			expect((await running.request()).status).toBe(500);
+			expect((await request(http.url)).status).toBe(500);
 			await expect(readPinned()).rejects.toThrow();
 		} finally {
 			await source.query('ALTER TABLE stats_hidden_reactions RENAME TO note_reaction');
 		}
 		expect(await snapshot(source)).toEqual(before);
-		expect((await running.request()).status).toBe(200);
+		expect((await request(http.url)).status).toBe(200);
 	} finally {
 		try {
 			if (pinned.isInitialized) {
@@ -206,7 +168,7 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 			}
 		} finally {
 			try {
-				await running.close();
+				await runtime.close();
 			} finally {
 				const clients = await redis.client('LIST') as string;
 				expect(clients).not.toContain(`name=${connectionName} `);
@@ -223,15 +185,16 @@ test('normal production stats and pinned endpoint share cached count, one-hour T
 
 test.each([['production', true], ['test', false]] as const)('normal stats bypasses query cache for %s disableCache=%s', async (environment, disableCache) => {
 	vi.stubEnv('NODE_ENV', environment);
-	const running = await start({ ...database.config, database: { ...database.config.database, disableCache } });
+	const runtime = await connectTestRuntime({ ...database.config, database: { ...database.config.database, disableCache } });
 	try {
-		await reset(running.resources.dataSource);
-		expect(running.resources.dataSource.options.cache).toBe(false);
-		expect(await (await running.request()).json()).toEqual(expected());
-		await seed(running.resources.dataSource);
-		expect(await (await running.request()).json()).toEqual(expected(0, 0, 0, 0, 1, 1));
+		const http = await startTestHttpApp(runtime);
+		await reset(runtime.resources.dataSource);
+		expect(runtime.resources.dataSource.options.cache).toBe(false);
+		expect(await (await request(http.url)).json()).toEqual(expected());
+		await seed(runtime.resources.dataSource);
+		expect(await (await request(http.url)).json()).toEqual(expected(0, 0, 0, 0, 1, 1));
 	} finally {
-		await running.close();
+		await runtime.close();
 	}
 });
 
