@@ -123,7 +123,9 @@ test('remote note cleanup reports a failed progress write without failing the jo
 	]);
 });
 
-test.each(['completes', 'fails'] as const)('remote note cleanup that $0 waits for every log and progress write before it finishes', async outcome => {
+test.each([
+	['completes', 'log'], ['completes', 'progress'], ['fails', 'log'], ['fails', 'progress'],
+] as const)('remote note cleanup that %s waits for every write when the %s write ends first', async (outcome, first) => {
 	const { events, logger } = recorder();
 	const failure = new Error('database');
 	const progressFailure = new Error('progress');
@@ -148,13 +150,14 @@ test.each(['completes', 'fails'] as const)('remote note cleanup that $0 waits fo
 	}, logger)({}, { ...context, rawJob });
 	void work.then(settled, settled);
 
-	failProgress();
+	const [endFirst, endLast] = first === 'log' ? [finishLog, failProgress] : [failProgress, finishLog];
+	endFirst();
 	await new Promise(resolve => setImmediate(resolve));
 	const progressFailed = ['error', 'job.progress-failed', { queue: 'system', jobId: 'job', error: progressFailure }];
-	expect(events).toEqual([progressFailed]);
+	expect(events).toEqual(first === 'log' ? [] : [progressFailed]);
 	expect(settled).not.toHaveBeenCalled();
 
-	finishLog();
+	endLast();
 	if (outcome === 'fails') {
 		await expect(work).rejects.toBe(failure);
 		expect(events).toEqual([progressFailed, ['error', 'job.failed', expect.objectContaining({ error: failure })]]);
