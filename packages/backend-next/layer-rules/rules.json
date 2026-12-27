@@ -119,6 +119,9 @@
 		"unitDirectory": "test/unit",
 		"rules": ["8.2"]
 	},
+	"mockPaths": {
+		"rules": ["8.7"]
+	},
 	"returningRows": {
 		"directory": "platform/database",
 		"results": ["InsertResult", "UpdateResult", "DeleteResult", "QueryResult"],
