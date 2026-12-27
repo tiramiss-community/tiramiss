@@ -4,6 +4,7 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiGalleryPost, MiGalleryLike, MiUser, MiAccessToken, MiDriveFile } from 'backend-upstream/entities';
+import { createTestLogger } from '../helpers/logger.js';
 import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { loadPinnedGalleryLists } from '../helpers/pinned-gallery-lists.js';
 import { createGalleryRanking } from '../../src/platform/gallery-ranking.js';
@@ -19,7 +20,7 @@ const posts = () => resources.dataSource.getRepository(MiGalleryPost);
 const likes = () => resources.dataSource.getRepository(MiGalleryLike);
 const paths = { like: 'gallery/posts/like', unlike: 'gallery/posts/unlike', featured: 'gallery/featured', popular: 'gallery/popular', posts: 'gallery/posts', my: 'i/gallery/posts', likes: 'i/gallery/likes', users: 'users/gallery/posts' };
 beforeAll(async () => {
-	runtime = await startTestRuntime();
+	runtime = await startTestRuntime({ logger: createTestLogger('gallery-lists') });
 	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
 	await resources.dataSource.getRepository(MiAccessToken).insert([
