@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { isPureRenote } from '../federation/public.js';
 import { isVisibleForViewer } from '../note/public.js';
+import { isPureRenote } from '../note-terms/public.js';
 import { DraftError } from './errors.js';
 import type { DraftContents, DraftValidationPorts } from './public.js';
 

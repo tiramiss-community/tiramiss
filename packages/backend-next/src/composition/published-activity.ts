@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { isPureRenote, renderNoteActivity } from '../modules/federation/public.js';
+import { renderNoteActivity } from '../modules/federation/public.js';
+import { isPureRenote } from '../modules/note-terms/public.js';
 import { preparePublishedNote } from './published-note.js';
 import type { NotePublicationReader, NotePublicationRow } from '../modules/federation/public.js';
 

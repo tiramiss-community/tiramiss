@@ -60,7 +60,7 @@
 		"rules": ["5.22"]
 	},
 	"leafModules": {
-		"modules": ["pagination", "audit"],
+		"modules": ["pagination", "note-terms", "audit"],
 		"rules": ["5.23"]
 	},
 	"cycles": {

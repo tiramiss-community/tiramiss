@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { expect, test } from 'vitest';
-import { isPureRenote, renderNoteActivity } from '../../../src/modules/federation/public.js';
+import { renderNoteActivity } from '../../../src/modules/federation/public.js';
 import { loadApDeliverCases, renderMaterialsFor, withMentionTagsAsSet } from '../../helpers/ap-deliver-cases.js';
 import type { NoteActivityMaterials } from '../../../src/modules/federation/public.js';
 import type { RenderCases } from '../../helpers/ap-deliver-cases.js';
@@ -59,22 +59,6 @@ test('a pure renote whose remote target vanished before rendering is not announc
 	const materials = { ...materialsFor(c), renote: null };
 
 	expect(() => renderNoteActivity(materials, options)).toThrow('renderAnnounce: renote target is gone');
-});
-
-type RenoteColumns = Parameters<typeof isPureRenote>[0];
-
-test.for<[string, Partial<RenoteColumns>]>([
-	['text', { text: 'x' }],
-	['cw', { cw: '' }],
-	['reply', { replyId: 'reply' }],
-	['poll', { hasPoll: true }],
-	['files', { fileIds: ['file'] }],
-])('a renote with %s is a quote, not a pure renote', ([, change]) => {
-	const base: RenoteColumns = { renoteId: 'renote', text: null, replyId: null, cw: null, hasPoll: false, fileIds: [] };
-
-	expect(isPureRenote(base)).toBe(true);
-	expect(isPureRenote({ ...base, ...change })).toBe(false);
-	expect(isPureRenote({ ...base, renoteId: null })).toBe(false);
 });
 
 test('publication can reuse prepared rendering without adding nested context while delivery keeps context', () => {

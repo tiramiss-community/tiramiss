@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { isPureRenoteView } from '../note-terms/public.js';
 import { object } from './channel.js';
-import { hideStreamNote, noteMuted, noteVisible, pureRenote } from './policy.js';
+import { hideStreamNote, noteMuted, noteVisible } from './policy.js';
 import type { StreamChannelDefinition, StreamPorts } from './channel.js';
 import type { StreamFacts, StreamNote } from './policy.js';
 
@@ -31,7 +32,7 @@ function matches(name: Timeline, note: StreamNote, facts: StreamFacts, params: R
 				return false;
 			}
 		}
-		if (pureRenote(note) && note.renote && (!(params.withRenotes ?? true) || (note.renote.reply && privateReply(note.renote.reply)))) {
+		if (isPureRenoteView(note) && note.renote && (!(params.withRenotes ?? true) || (note.renote.reply && privateReply(note.renote.reply)))) {
 			return false;
 		}
 	} else {
@@ -47,7 +48,7 @@ function matches(name: Timeline, note: StreamNote, facts: StreamFacts, params: R
 		if (name === 'localTimeline' && note.reply && facts.userId !== null && !facts.following.get(note.userId)?.withReplies && !params.withReplies && note.reply.userId !== facts.userId && note.userId !== facts.userId && note.reply.userId !== note.userId) {
 			return false;
 		}
-		if (pureRenote(note) && !(params.withRenotes ?? true)) {
+		if (isPureRenoteView(note) && !(params.withRenotes ?? true)) {
 			return false;
 		}
 	}
@@ -90,7 +91,7 @@ export function createTimelineChannel(name: Timeline, ports: StreamPorts): Strea
 					if (!filtered) {
 						return;
 					}
-					if (facts.userId !== null && pureRenote(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
+					if (facts.userId !== null && isPureRenoteView(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
 						filtered.renote.myReaction = await ports.reaction(filtered.renote);
 					}
 					send('note', filtered);
