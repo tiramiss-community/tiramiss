@@ -11,10 +11,10 @@
 | 根拠 | 確認対象 |
 | --- | --- |
 | `packages/backend/src/server/api/endpoints/admin/roles/{show,update}.ts` | 認可条件、入力、対象なしのエラー |
-| `packages/backend/src/server/api/{ApiServerService,ApiCallService,AuthenticateService,endpoint-base,error}.ts`、`src/misc/token.ts` | HTTP、認証、scope、検証、エラー形式 |
+| `packages/backend/src/server/api/{ApiServerService,ApiCallService,AuthenticateService,endpoint-base,error}.ts`、`packages/backend/src/misc/token.ts` | HTTP、認証、scope、検証、エラー形式 |
 | `packages/backend/src/core/{RoleService,IdService}.ts` | 条件、期限、集約、資格、更新、副作用、ID由来の日時 |
 | `packages/backend/src/core/entities/RoleEntityService.ts` | showの出力と割り当て人数 |
-| `packages/backend/src/core/ModerationLogService.ts`、`src/models/ModerationLog.ts`、`src/types.ts` | 監査の保存形式と削除連鎖 |
+| `packages/backend/src/core/ModerationLogService.ts`、`packages/backend/src/models/ModerationLog.ts`、`packages/backend/src/types.ts` | 監査の保存形式と削除連鎖 |
 | `packages/backend/test/unit/RoleService.ts` | 本家が持つ47件のRoleテスト |
 
 実行用の追加probe、機械可読のHTTPケース、既定ポリシー全件は[比較資料](../compatibility/role/README.md)へ置く。参照checkoutの本家ソースを改変せず、追加のテストだけをコピーして実行する。コード読解で確認した事項とprobeの実行範囲は第8節で区別する。

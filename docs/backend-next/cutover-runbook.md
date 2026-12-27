@@ -111,6 +111,7 @@ docker compose -p "$cutover_project" -f "$cutover_compose" --profile '*' down -v
 
 ```sh
 pnpm --filter backend-next test test/unit/job-queue/handoff.test.ts
+pnpm --filter backend-next... build
 pnpm --filter backend-next test:integration test/integration/queue-handoff.test.ts test/integration/migrations.test.ts test/integration/retire-durable-work.test.ts
 ```
 
