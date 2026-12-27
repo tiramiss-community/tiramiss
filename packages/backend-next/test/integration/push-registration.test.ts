@@ -4,29 +4,20 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiSwSubscription, MiUser, MiMeta } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/push-registration/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/push-registration/observations.json' with { type: 'json' };
 import { createPushRegistrationHttp } from '../../src/composition/push-registration-http.js';
 import { openPushCacheProcess } from '../helpers/push-cache-process.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let app: ReturnType<typeof createBackendHttpApp>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('push-test', () => { }));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token: 'bobtoken12345678' },
@@ -34,19 +25,11 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: 'app', userId: 'alice', token: 'applicationaccesstoken', hash: 'applicationaccesstoken', permission: ['read:account', 'write:account'] });
 	await resources.dataSource.getRepository(MiMeta).update((await resources.meta.fetch()).id, { swPublicKey: corpus.publicKey });
 	await resources.meta.fetch(true);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, input: unknown, token: string | null) {
@@ -135,25 +118,23 @@ test('production unregister charges user and guest quotas before malformed input
 	const previous = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
 	try {
-		const rateApp = createBackendHttpApp(resources, { ...database.config, enableIpRateLimit: true });
-		const rateServer = await listenHttp(rateApp, { port: 0 });
-		const rateUrl = `http://127.0.0.1:${(rateServer.address() as { port: number }).port}`;
+		const limited = await startTestHttpApp(runtime, { config: { ...runtime.config, enableIpRateLimit: true } });
 		try {
 			for (const token of [null, 'alicetoken123456']) {
 				for (let i = 0; i < 30; i++) {
-					const response = await fetch(`${rateUrl}/api/sw/unregister`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });
+					const response = await fetch(`${limited.url}/api/sw/unregister`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });
 					expect(response.status).toBe(400);
 					expect((await response.json()).error.code).toBe('INVALID_PARAM');
 				}
-				const response = await fetch(`${rateUrl}/api/sw/unregister`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });
+				const response = await fetch(`${limited.url}/api/sw/unregister`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token }) });
 				expect(response.status).toBe(429);
 				expect((await response.json()).error.code).toBe('RATE_LIMIT_EXCEEDED');
 				expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
 			}
 		} finally {
-			await closeHttp(rateServer); await drainHttpAppWork(rateApp);
+			await limited.close();
 		}
-		const bypass = createPushRegistrationHttp(resources, { ...database.config, enableIpRateLimit: false });
+		const bypass = createPushRegistrationHttp(resources, { ...runtime.config, enableIpRateLimit: false });
 		expect((await bypass.request('/api/sw/unregister', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status).toBe(400);
 	} finally {
 		if (previous === undefined) {
@@ -170,11 +151,11 @@ test('two real processes preserve fixed cache refresh, memory expiry and Redis e
 		await repository.clear();
 		await resources.redis.del('kvcache:userSwSubscriptions:alice');
 		await repository.insert({ id: 'cached', userId: 'alice', endpoint: 'https://push.example/cache', auth: 'x', publickey: 'y', sendReadMessage: false });
-		const a = await openPushCacheProcess(mode, database.config);
+		const a = await openPushCacheProcess(mode, runtime.config);
 		let b: Awaited<ReturnType<typeof openPushCacheProcess>> | undefined;
 		const observed = [];
 		try {
-			b = await openPushCacheProcess(mode, database.config);
+			b = await openPushCacheProcess(mode, runtime.config);
 			observed.push(await a.send('fetch'), await b.send('fetch'));
 			await repository.update('cached', { sendReadMessage: true });
 			await a.send('refresh');
@@ -200,8 +181,8 @@ test('two real processes preserve fixed cache refresh, memory expiry and Redis e
 	expect(comparisons[1]).toEqual(comparisons[0]);
 });
 test('upstream schema, column bounds and user cascade remain intact', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	const repository = resources.dataSource.getRepository(MiSwSubscription);
 	await repository.clear();
 	await expect(repository.insert({ id: 'bad', userId: 'alice', endpoint: 'x'.repeat(513), auth: 'x', publickey: 'y' })).rejects.toThrow();
