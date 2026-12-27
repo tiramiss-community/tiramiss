@@ -112,7 +112,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F57・F60 | 古い保存の形（Page の内容、古い形式の秘密鍵）の書き戻しを、保存されている値が、読んだときのままの場合だけ行う（2026-12-24 決定。6.2）。読んでから書き戻すまでの間に保存された値が、古い内容で上書きされなくなる。応答は変わらない。本家は、ID だけを条件に書く |
 | F60 | 古い種類のブロックを含む内容で Page を作成・更新したとき、最初の表示のときではなく、保存のときに、新しい形になる（2026-12-22 決定）。応答は変わらない。作成の後の書き戻しと、その失敗のログ（`page.content-write-failed`）は無くなる。作成で、参照ノートの件数の更新に失敗したときに残る Page も、新しい形になる。表示される前に管理者が削除したときの、監査ログの内容も、新しい形になる |
 | F60 | 数値の入力ブロック（`inputType` が `number`）の既定値が、数値に直す途中で例外になる値（`{"toString":1}` など。文字列にできないオブジェクト）のとき、その値を残したまま、残りを新しい形に直して、Page を表示する（2026-12-27 決定）。今は（本家も）、変換が例外になり、その Page を含む応答の全体が 500 になる（`pages/show`、Page の一覧といいねの一覧、ピン留めの Page を含むユーザーの詳細表示、作成の応答）。ほかの理由で表示に失敗する Page は、500 のまま |
-| F60 | 内容に、古い種類のブロックと、表示を失敗させる値（配列の中の `null` など）の両方を含む Page は、書き戻しが済んでから、表示が 500 になる（2026-12-27 決定）。今は（本家も）、書き戻しの前に失敗し、保存されている内容は古い形のまま。応答は変わらない |
+| F60 | 内容に、古い種類のブロックと、表示を失敗させる値（配列の中の `null` など）の両方を含む Page は、書き戻しが済んでから、表示が 500 になる（2026-12-27 決定）。今は（本家も）、書き戻しの前に失敗し、保存されている内容は古い形のまま。応答は変わらない。入れ子が深すぎて、読んだ行を業務の型に写すときに失敗する Page は、今と同じく書き戻さない |
+| F60 | 入れ子が深すぎて、読んだ行を業務の型に写せない内容や変数を持つ Page にも、いいねと、その取り消しができる（いいねの操作が、ID と作者だけを読むため）。今は 500 になる。本家は、写さないので、成功する |
 | F60 | `jsonb` に保存できない文字（NUL、対になっていないサロゲート）が、古い種類の数値の入力ブロックの既定値（文字列のほか、配列やオブジェクトの中も含む）だけにあり、数値への変換で無くなるとき、作成と更新が成功する（2026-12-27 決定）。保存する値は、今の書き戻しと同じ変換の結果（`"12\u0000"` は `12`。数値にならなければ `null`）。今は（本家も）、変換の前の内容を保存しようとして失敗し、500 になる。変換の後にも残るときは、今と同じく保存に失敗する |
 | user-detail | ユーザーの詳細表示の `movedTo` は、保存済みのユーザーだけから求める（2026-12-22 決定。`alsoKnownAs` と同じ扱い）。移行先が未登録のときは、`null` を返し、取得と登録を、後処理として待たずに始める。登録が済み、移行先の URI で保存済みのユーザーが見つかる表示から、ID が入る。今は（本家も）、表示の中で取得と登録を待ち、最初の表示から ID を返す。登録の失敗は、今は捨てているが、ログに書く。登録を始めるのは、表示の材料をすべて読めたときだけ（今は、ほかの材料と並べて始めているので、ほかの材料の読み取りに失敗しても、登録は進む） |
 | federation の段階3・段階4 | 公開する Note と Activity、featured、Outbox は、材料を読み切ってから整形する（5.16。2026-12-22 決定）。整形に失敗する行があるときも、残りの材料を読む。読み取りと整形の両方が失敗するときは、読み取りの失敗が先になる。応答（500）とログ（種類と経路だけ）は変わらない |
@@ -241,7 +242,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F24（#900） | テストから `src` の内部への import の検査を入れる。残る違反（7件。第8章の作業表の 8.2）を、例外の一覧に登録する | 検査の設定ファイル、例外の一覧、unit テスト | F23 | なし |
 | F25（#893） | 文字列で `src` のファイルを指す `vi.mock`（20か所）を、`vi.mock(import('…'), …)` の形に替える | `test/unit` と `test/integration` の8本 | F09 | なし |
 | F26 | 文字列で `src` のファイルを指す `vi.mock` を、検査で禁じる | 検査の設定ファイル | F25 | なし |
-| F27 | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた3ファイルが今のパスにあることの検査、現行の説明に書いた `src`・`test` のパスが実在することの検査（過去の記録にあたる文書を分けて、名前を挙げて外す。10.3）、`test` の `.ts` と `.mjs` に書かれた、backend-next の `built/….js` に対応する `src/….ts` が実在することの検査（変数を含むパスは、ディレクトリの実在だけ。本家の写しの `.txt` は対象外。10.5）を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
+| F27（#902） | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた3ファイルが今のパスにあることの検査、現行の説明に書いた `src`・`test` のパスが実在することの検査（過去の記録にあたる文書を分けて、名前を挙げて外す。10.3）、`test` の `.ts` と `.mjs` に書かれた、backend-next の `built/….js` に対応する `src/….ts` が実在することの検査（変数を含むパスは、ディレクトリの実在だけ。本家の写しの `.txt` は対象外。10.5）を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
 
 F11〜F22 の分け方。`test/integration` のファイルを、起動の形ごとに分ける。複数の形にあてはまるテストは、表の下の行に入れる。
 
@@ -255,7 +256,9 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 
 - F27 の検査の設定も、`rules.json` に書く（9.1。2026-12-26 決定）。`paths` に、動かさない3ファイルの一覧と、10.1・10.3・10.5 の番号を置く。`builtFreshness` に、8.8 の番号を置く。過去の記録にあたる文書の名前は、10.3 のとおり、確認のテストに書く。
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
-- 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
+- 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。4つの関数（規約 8.3）の名前は、DB を作って migration を適用する関数が `createMigratedTestDatabase`（2026-12-27 決定）、そこから接続まで行う関数が `startTestRuntime`、作成済みの DB へ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
+- テストごとに接続する7本（`test/integration/announcement-archive.test.ts`・`test/integration/daily-cleanup.test.ts`・`test/integration/instance-metadata.test.ts`・`test/integration/public-stats.test.ts`・`test/integration/remote-note-cleanup.test.ts`・`test/integration/retention.test.ts`・`test/integration/user-webhook.test.ts`）は、最初に `createMigratedTestDatabase` で DB を用意し、各テストの中で `connectTestRuntime` を呼ぶ。
+- role のアプリだけを待ち受ける6本（`test/integration/role-acceptance.test.ts`・`test/integration/role-audit.test.ts`・`test/integration/role-crud.test.ts`・`test/integration/role-http.test.ts`・`test/integration/role-public.test.ts`・`test/integration/role-unassign.test.ts`）は、F11〜F22 では接続だけをヘルパに替える。`createRoleHttpApp` を呼んで待ち受ける部分は、role の PR が直す。
 - 起動ヘルパから、待機の関数 `waitForBackgroundWork(runtime)` を出す（8.5。2026-12-27 決定）。中では、渡した資源の組で起動したアプリのすべてについて、今の `drainHttpAppWork(app)` を待つ。追跡も待つ形にするのは、資源の組に追跡を持たせる F29。
 - F11〜F22 は、テストが呼ぶ `drainHttpAppWork(app)` を、`waitForBackgroundWork(runtime)` に替える。同じ資源の組の、1つのアプリの処理だけを待つことを確かめるテストは、今の呼び方のまま残す。
 - `drainHttpAppWork` は、待つだけでなく、IP の記録器を閉じ（`platform/api-ip-log.ts` の `close`）、clip の遅らせた通知のタイマーを取り消す（`modules/clip/updates.ts` の `close`）。`waitForBackgroundWork` は、これを、同じ資源の組のすべてのアプリに行う。待った後に、別のアプリで、IP の記録か、clip の遅らせた通知を確かめるテストは、`drainHttpAppWork(app)` を使う（2026-12-27 の時点で、あてはまるテストは無い）。IP の記録の分は F48 で、clip の分は clip の PR で無くなる。
