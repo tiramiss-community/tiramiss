@@ -75,7 +75,7 @@
 		"misskey-reversi": "workspace:*",
 		"deep-email-validator": "0.1.27",
 		"juice": "12.2.0",
-		"nodemailer": "10.0.14",
+		"nodemailer": "10.1.4",
 		"sanitize-html": "2.18.0"
 	},
 	"devDependencies": {
