@@ -11,7 +11,7 @@ import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestDatabase, testConfig } from '../helpers/database.js';
-import { connectTestRuntime, startTestHttpApp, startTestRuntime, type RuntimeResources } from '../helpers/runtime.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime, waitForBackgroundWork, type RuntimeResources } from '../helpers/runtime.js';
 
 vi.mock(import('../../src/composition/http-app.js'), () => ({ createBackendHttpApp: vi.fn() }));
 vi.mock(import('../../src/platform/connect-resources.js'), () => ({ connectResources: vi.fn() }));
@@ -189,6 +189,48 @@ test('an app started after the runtime closed does not keep listening', async ()
 
 	await expect(startTestHttpApp(runtime)).rejects.toThrow('already closing');
 	expect(steps).toEqual(['finish work']);
+});
+
+test.each([false, true])('waiting covers the work of every app on the runtime (first app fails: %s)', async fails => {
+	const runtime = await startTestRuntime();
+	const failure = new Error('first work');
+	let release!: () => void;
+	const released = new Promise<void>(resolve => {
+		release = resolve;
+	});
+	const finished: string[] = [];
+	for (const name of ['first', 'second']) {
+		const { app } = await startTestHttpApp(runtime);
+		registerHttpAppWork(app, async () => {
+			if (name === 'second') {
+				await released;
+			}
+			finished.push(name);
+			if (fails && name === 'first') {
+				throw failure;
+			}
+		});
+	}
+
+	let settled = false;
+	const waiting = waitForBackgroundWork(runtime).then(() => undefined, (error: unknown) => error).finally(() => {
+		settled = true;
+	});
+	await new Promise(resolve => setImmediate(resolve));
+	expect(finished).toEqual(['first']);
+	expect(settled).toBe(false);
+
+	release();
+	expect(await waiting).toBe(fails ? failure : undefined);
+	expect(finished).toEqual(['first', 'second']);
+	await runtime.close().catch(() => {});
+});
+
+test('waiting on a copy of the runtime is rejected', async () => {
+	const runtime = await startTestRuntime();
+	await startTestHttpApp(runtime);
+	await expect(waitForBackgroundWork({ ...runtime })).rejects.toThrow('not a copy');
+	await runtime.close();
 });
 
 test('a copy of the runtime is rejected before anything listens', async () => {

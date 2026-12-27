@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { settleAll } from '../../src/application/settle-all.js';
+import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
@@ -33,7 +35,7 @@ export interface TestHttpApp {
 	close(): Promise<void>;
 }
 
-const scopes = new WeakMap<TestRuntime, ResourceScope>();
+const owned = new WeakMap<TestRuntime, { scope: ResourceScope; apps: Hono[] }>();
 
 /** Creates and migrates a database, then connects to it. Closing the runtime also drops the database. */
 export async function startTestRuntime(options: {
@@ -70,11 +72,7 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
 	resources?: RuntimeResources;
 	queueApi?: Hono;
 } = {}): Promise<TestHttpApp> {
-	const scope = scopes.get(runtime);
-	if (!scope) {
-		throw new Error('Pass the runtime itself, not a copy: the copy cannot close the app');
-	}
-
+	const { scope, apps } = findOwned(runtime);
 	const config = options.config ?? runtime.config;
 	const app = createBackendHttpApp(options.resources ?? runtime.resources, config, options.queueApi);
 	const server = await listenHttp(app, config.http);
@@ -87,9 +85,26 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
 		await close();
 		throw error;
 	}
+	apps.push(app);
 
 	const { port } = server.address() as { port: number };
 	return { app, server, port, url: `http://127.0.0.1:${port}`, close };
+}
+
+/**
+ * Waits for the work that every app from startTestHttpApp(runtime) started without awaiting.
+ * An app built in another way is unknown to the runtime: call drainHttpAppWork(app) for it.
+ */
+export async function waitForBackgroundWork(runtime: TestRuntime): Promise<void> {
+	await settleAll(findOwned(runtime).apps.map(app => drainHttpAppWork(app)));
+}
+
+function findOwned(runtime: TestRuntime) {
+	const found = owned.get(runtime);
+	if (!found) {
+		throw new Error('Pass the runtime itself, not a copy: a copy does not know its apps');
+	}
+	return found;
 }
 
 async function connect(config: RuntimeConfig, scope: ResourceScope, logger: Logger = createLogger('test', () => {})): Promise<TestRuntime> {
@@ -97,6 +112,6 @@ async function connect(config: RuntimeConfig, scope: ResourceScope, logger: Logg
 	scope.defer(() => resources.close());
 
 	const runtime = { config, resources, close: () => scope.close() };
-	scopes.set(runtime, scope);
+	owned.set(runtime, { scope, apps: [] });
 	return runtime;
 }
