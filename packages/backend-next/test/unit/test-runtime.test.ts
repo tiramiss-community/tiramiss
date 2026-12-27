@@ -11,7 +11,7 @@ import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestDatabase, testConfig } from '../helpers/database.js';
-import { connectTestRuntime, startTestHttpApp, startTestRuntime, waitForBackgroundWork, type RuntimeResources } from '../helpers/runtime.js';
+import { connectTestRuntime, createMigratedTestDatabase, startTestHttpApp, startTestRuntime, waitForBackgroundWork, type RuntimeResources } from '../helpers/runtime.js';
 
 vi.mock(import('../../src/composition/http-app.js'), () => ({ createBackendHttpApp: vi.fn() }));
 vi.mock(import('../../src/platform/connect-resources.js'), () => ({ connectResources: vi.fn() }));
@@ -59,6 +59,39 @@ beforeEach(() => {
 		registerHttpAppWork(app, () => step('finish work'));
 		return app;
 	});
+});
+
+test('a migrated database is ready without a connection and outlives those made to it', async () => {
+	const database = await createMigratedTestDatabase();
+	expect(migrateDatabase).toHaveBeenCalledExactlyOnceWith(database.config.database);
+	expect(steps).toEqual(['create database', 'migrate']);
+
+	for (let count = 0; count < 2; count++) {
+		steps.length = 0;
+		await (await connectTestRuntime(database.config)).close();
+		expect(steps).toEqual(['connect', 'close resources']);
+	}
+
+	steps.length = 0;
+	await database.close();
+	expect(steps).toEqual(['drop database']);
+});
+
+test.each([false, true])('a failed migration drops the database (drop fails: %s)', async dropFails => {
+	const failure = new Error('migrate');
+	failures.set('migrate', failure);
+	if (dropFails) {
+		failures.set('drop database', new Error('drop'));
+	}
+
+	const error = await createMigratedTestDatabase().catch((reason: unknown) => reason);
+	expect(steps).toEqual(['create database', 'migrate', 'drop database']);
+	if (dropFails) {
+		expect(error).toBeInstanceOf(AggregateError);
+		expect((error as AggregateError).errors).toEqual([failure, failures.get('drop database')]);
+	} else {
+		expect(error).toBe(failure);
+	}
 });
 
 test('the config changed before connecting and the logger reach the connection', async () => {

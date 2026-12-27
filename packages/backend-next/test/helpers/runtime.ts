@@ -37,27 +37,32 @@ export interface TestHttpApp {
 
 const owned = new WeakMap<TestRuntime, { scope: ResourceScope; apps: Hono[] }>();
 
+/** Creates and migrates a database without connecting. Pass its config to connectTestRuntime in each test. */
+export async function createMigratedTestDatabase() {
+	const database = await createTestDatabase();
+	try {
+		await migrateDatabase(database.config.database);
+	} catch (error) {
+		return failAfterCleanup(error, database.close);
+	}
+	return database;
+}
+
 /** Creates and migrates a database, then connects to it. Closing the runtime also drops the database. */
 export async function startTestRuntime(options: {
 	logger?: Logger;
 	/** Runs after migration. Change the config in place, or insert the rows that startup reads. */
 	beforeConnect?: (config: RuntimeConfig) => void | Promise<void>;
 } = {}): Promise<TestRuntime> {
-	const database = await createTestDatabase();
+	const database = await createMigratedTestDatabase();
 	const scope = new ResourceScope();
 	scope.defer(database.close);
 
 	try {
-		await migrateDatabase(database.config.database);
 		await options.beforeConnect?.(database.config);
 		return await connect(database.config, scope, options.logger);
 	} catch (error) {
-		try {
-			await scope.close();
-		} catch (cleanupError) {
-			throw new AggregateError([error, cleanupError], 'Test runtime startup and cleanup failed');
-		}
-		throw error;
+		return failAfterCleanup(error, () => scope.close());
 	}
 }
 
@@ -97,6 +102,15 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
  */
 export async function waitForBackgroundWork(runtime: TestRuntime): Promise<void> {
 	await settleAll(findOwned(runtime).apps.map(app => drainHttpAppWork(app)));
+}
+
+async function failAfterCleanup(error: unknown, cleanup: () => Promise<void>): Promise<never> {
+	try {
+		await cleanup();
+	} catch (cleanupError) {
+		throw new AggregateError([error, cleanupError], 'Test startup and cleanup failed');
+	}
+	throw error;
 }
 
 function findOwned(runtime: TestRuntime) {
