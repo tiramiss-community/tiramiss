@@ -4,25 +4,18 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiMeta, MiRole, MiRoleAssignment, MiUser, MiUserList, MiUserListMembership } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createUserListStore } from '../../src/platform/database/user-lists.js';
 import corpus from '../../../../docs/superpowers/compatibility/user-lists/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/user-lists/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('user-lists-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
@@ -32,15 +25,11 @@ beforeAll(async () => {
 		{ id: 'scoped', userId: 'alice', token: 'accountwriteaccesstoken', hash: 'accountwriteaccesstoken', permission: ['write:account'] },
 		{ id: 'denied', userId: 'alice', token: 'accountreadaccesstoken', hash: 'accountreadaccesstoken', permission: ['read:account'] },
 	]);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(operation: string, input: object, token: string | null = 'alicetoken123456') {
