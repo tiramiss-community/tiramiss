@@ -6,14 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiPage, MiPageLike, MiUser, MiMeta, MiAccessToken, MiApp } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/page-likes/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	users: { id: string; username: string; usernameLower: string; host: null }[];
@@ -23,23 +18,23 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 };
 interface Observation { id: string; results: { status?: number; result?: unknown; error?: { code: string } }[]; state: unknown; countFailures: number }
 let source: { cases: Observation[] };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const diagnostics: string[] = [];
 const token = (id: string) => `page${id.padEnd(12, '0')}`;
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('page-likes-http', line => {
-		diagnostics.push(line);
-	}));
+	runtime = await startTestRuntime({
+		logger: createLogger('page-likes-http', line => {
+			diagnostics.push(line);
+		}),
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: token(user.id) })));
 	if (process.env.BACKEND_NEXT_UPSTREAM_PATH) {
 		const observed = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname, '--pg'], {
-			input: JSON.stringify({ database: database.config.database }), encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
+			input: JSON.stringify({ database: runtime.config.database }), encoding: 'utf8', timeout: 60000, maxBuffer: 4 * 1024 * 1024,
 			env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH },
 		});
 		if (process.env.PAGE_LIKES_WRITE_OBSERVATIONS === '1') {
@@ -49,17 +44,11 @@ beforeAll(async () => {
 		}
 	}
 	source = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as typeof source;
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 async function reset() {
@@ -112,7 +101,7 @@ for (const c of corpus.cases) {
 		let responses: Response[];
 		try {
 			responses = await Promise.all((c.parallel ?? [c.actor]).map(actor => call(c.endpoint, c.input, actor ? token(actor) : null).finally(release)));
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 		} finally {
 			spy?.mockRestore();
 			if (c.fail) {
@@ -148,11 +137,11 @@ test('saved like is reflected in next show, page-likes and unlike, without notif
 	const count = async () => (await resources.dataSource.query('SELECT count(*)::int AS count FROM backend_internal.notification'))[0].count;
 	const before = await count();
 	expect((await call('pages/like', { pageId })).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await (await call('pages/show', { pageId })).json()).toMatchObject({ isLiked: true, likedCount: 1 });
 	expect(await (await call('i/page-likes', {})).json()).toEqual(expect.arrayContaining([expect.objectContaining({ page: expect.objectContaining({ id: pageId, isLiked: true }) })]));
 	expect((await call('pages/unlike', { pageId })).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await (await call('pages/show', { pageId })).json()).toMatchObject({ isLiked: false, likedCount: 0 });
 	expect(await count()).toBe(before);
 });

@@ -6,15 +6,10 @@ import { readFileSync } from 'node:fs';
 import { MiMeta } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { readMeta } from '../../src/platform/database/meta.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { PublicDocumentSettings } from '../../src/modules/public-documents/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const directory = new URL('../../../../docs/superpowers/compatibility/public-documents/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
@@ -25,29 +20,28 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 const observations = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as {
 	cases: { id: string; responses: { path: string; status: number; contentType: string; cacheControl: string | null; body: string }[] }[];
 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let publisher: Redis;
 let origin: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = corpus.config.url;
-	resources = await connectResources(database.config, createLogger('public-documents-test', () => {}));
-	publisher = new Redis(database.config.redisForPubsub);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = corpus.config.url;
+		},
+	});
+	resources = runtime.resources;
+	publisher = new Redis(runtime.config.redisForPubsub);
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	publisher?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('missing Meta is created with upstream defaults and serves the default manifest', async () => {

@@ -6,35 +6,24 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { Redis } from 'ioredis';
 import { createActorEmojiCache } from '../../src/platform/actor-emoji-cache.js';
 import { MiEmoji, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/public-emojis/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/public-emojis/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('public-emojis-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiEmoji).insert(corpus.rows);
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'viewer', username: 'viewer', usernameLower: 'viewer', token: 'validtoken123456' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 for (const observation of observations.cases) {
@@ -90,7 +79,7 @@ test('existing collection cache retains negative results after insert, unlike so
 });
 
 test('real disconnected Redis fails expired local reads while memory hits and public DB reads remain independent', async () => {
-	const redis = new Redis({ ...database.config.redis, lazyConnect: true, retryStrategy: () => null, maxRetriesPerRequest: 0, enableOfflineQueue: false });
+	const redis = new Redis({ ...runtime.config.redis, lazyConnect: true, retryStrategy: () => null, maxRetriesPerRequest: 0, enableOfflineQueue: false });
 	redis.on('error', () => {});
 	let now = 0;
 	const cache = createActorEmojiCache(resources.dataSource.manager, redis, () => now);

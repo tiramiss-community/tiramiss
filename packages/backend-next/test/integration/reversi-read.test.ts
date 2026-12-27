@@ -7,16 +7,11 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { sourceOnlineStatus } from '../helpers/public-status-source.js';
 import { deferred } from '../helpers/remote-peer.js';
 import { MiReversiGame, MiUser, MiMeta, MiAccessToken, MiEmoji } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/reversi-read/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	users: { id: string; username: string; usernameLower: string; host: null; name: string; lastActiveDate: string; updatedAt: string }[];
@@ -25,37 +20,32 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 	cases: { id: string; endpoint: string; input: object; actor?: string; cache?: boolean; cacheWithoutUsers?: boolean }[];
 };
 const source = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as { emojiCases: { id: string; result: Record<string, string> }[]; cases: { id: string; result?: unknown; error?: { code: string; message?: string; id?: string } }[] };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let origin: string;
 const diagnostics: string[] = [];
 const key = `reversi:game:cache:${corpus.rows[0].id}`;
 const token = (id: string) => id;
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('reversi-read-test', line => {
-		diagnostics.push(line);
-	}));
+	runtime = await startTestRuntime({
+		logger: createLogger('reversi-read-test', line => {
+			diagnostics.push(line);
+		}),
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: token(user.id), lastActiveDate: new Date(user.lastActiveDate), updatedAt: new Date(user.updatedAt) })));
 	await resources.dataSource.getRepository(MiReversiGame).insert(corpus.rows.map(row => ({ ...row, startedAt: row.startedAt && new Date(row.startedAt), endedAt: row.endedAt && new Date(row.endedAt) })));
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	if (resources) {
 		await resources.redis.del(...corpus.rows.map(row => `reversi:game:cache:${row.id}`));
-		await resources.close();
 	}
-	await database?.close();
+	await runtime?.close();
 });
 
 async function request(endpoint: string, input: object, bearer?: string) {
@@ -92,7 +82,7 @@ for (const c of corpus.cases) {
 		}
 		const expected = source.cases.find(row => row.id === c.id)!;
 		const { status, body } = await request(c.endpoint, c.input, c.actor ? token(c.actor) : undefined);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		if (expected.error) {
 			expect(status).toBe(expected.error.code === 'INTERNAL_ERROR' ? 500 : 400);
 			expect(body.error.code).toBe(expected.error.code);
@@ -139,7 +129,7 @@ test('participant onlineStatus matches the pinned user packer in game lists, det
 			const detail = await request('show-game', { gameId: id });
 			expect(detail.status).toBe(200);
 			expect(detail.body.user1.onlineStatus).toBe(expected);
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 			expect(await resources.redis.exists(key)).toBe(1);
 			// Replace the persisted state so the second read can only match via the cached participant.
 			await users.update(user1Id, { lastActiveDate: new Date(now), hideOnlineStatus: expected === 'online' });
@@ -165,12 +155,12 @@ test('matching CRC of cache-only detached row does not require any participant o
 test('DB cache fill uses one-hour TTL and a failed cache write keeps the successful read', async () => {
 	await resources.redis.del(key);
 	expect((await request('show-game', { gameId: corpus.rows[0].id })).status).toBe(200);
-	await drainHttpAppWork(app); expect(await resources.redis.ttl(key)).toBeGreaterThan(3500);
+	await waitForBackgroundWork(runtime); expect(await resources.redis.ttl(key)).toBeGreaterThan(3500);
 	await resources.redis.del(key);
 	const failure = vi.spyOn(resources.redis, 'setex').mockRejectedValueOnce(Error('injected cache write failure'));
 	try {
 		expect((await request('show-game', { gameId: corpus.rows[0].id })).status).toBe(200);
-		await drainHttpAppWork(app); expect(diagnostics.some(line => line.includes('reversi.cache-write-failed'))).toBe(true);
+		await waitForBackgroundWork(runtime); expect(diagnostics.some(line => line.includes('reversi.cache-write-failed'))).toBe(true);
 	} finally {
 		failure.mockRestore();
 	}
@@ -194,14 +184,14 @@ test('throwing cache diagnostics preserve the response and let shutdown drain fi
 		const response = await request('show-game', { gameId: corpus.rows[0].id });
 		expect(response.status).toBe(200);
 		expect(response.body.id).toBe(corpus.rows[0].id);
-		const drain = drainHttpAppWork(app);
+		const drain = waitForBackgroundWork(runtime);
 		releaseWrite();
 		await expect(drain).resolves.toBeUndefined();
 		expect(diagnostic).toHaveBeenCalledWith('reversi.cache-write-failed', expect.objectContaining({ gameId: corpus.rows[0].id }));
 	} finally {
 		releaseWrite();
 		try {
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 		} finally {
 			failure.mockRestore();
 			diagnostic.mockRestore();
@@ -234,7 +224,7 @@ test('all three endpoints are public, accept scopeless apps and suspended users,
 	}
 });
 test('upstream game metadata matches migration/schema and read APIs preserve every stored field', async () => {
-	await assertMigrationsApplied(database.config.database); await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database); await assertSchemaMatches(runtime.config.database);
 	const rows = await resources.dataSource.getRepository(MiReversiGame).find({ order: { id: 'ASC' } });
 	expect(JSON.parse(JSON.stringify(rows))).toEqual(corpus.rows);
 });
