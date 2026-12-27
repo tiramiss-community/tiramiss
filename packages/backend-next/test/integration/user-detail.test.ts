@@ -148,8 +148,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await runtime?.close();
-	await peer?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		await peer?.close();
+	}
 });
 
 function comparable(user: Record<string, unknown>) {
