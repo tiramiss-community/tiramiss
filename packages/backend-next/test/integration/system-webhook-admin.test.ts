@@ -5,26 +5,19 @@
 
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiModerationLog, MiSystemWebhook } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createSystemWebhookStore } from '../../src/platform/database/system-webhooks.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { openInternalEvents } from '../../src/platform/internal-events.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createSystemWebhookCache } from '../../src/platform/system-webhook-cache.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createSystemWebhookSource } from '../helpers/system-webhook-source.js';
-import type { Server } from 'node:http';
 import type { InternalEvent } from '../../src/platform/internal-events.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let url: string;
 let events: Awaited<ReturnType<typeof openInternalEvents>>;
 let peer: ReturnType<typeof createSystemWebhookCache<MiSystemWebhook>>;
@@ -39,16 +32,18 @@ const writeOperations = [
 ] as const;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('system-webhook-admin-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiAccessToken).insert({
 		id: seed.codec.newId(), userId: seed.actors.moderator.id, token: 'system-webhook-token',
 		hash: 'system-webhook-token', permission: ['write:admin:system-webhook'],
 	});
-	events = await openInternalEvents({ subscriberConfig: database.config.redisForPubsub, url: database.config.url, onError: error => {
+	events = await openInternalEvents({ subscriberConfig: runtime.config.redisForPubsub, url: runtime.config.url, onError: error => {
 		throw error;
 	} });
 	events.register({ onInternal(event) {
@@ -57,26 +52,19 @@ beforeAll(async () => {
 		}
 	} });
 	peer = createSystemWebhookCache({ events, readActive: createSystemWebhookStore(resources.dataSource).readActive, clock: () => peerTime });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	await peer?.close();
 	await events?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 beforeEach(async () => {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await resources.dataSource.getRepository(MiSystemWebhook).deleteAll();
 	await resources.dataSource.getRepository(MiModerationLog).clear();
 	peerTime = 0;
@@ -136,7 +124,7 @@ test('listening CRUD matches fixed endpoint callbacks, packer, storage and effec
 	await vi.waitFor(() => expect(received).toHaveLength(5));
 	expect((await call('delete', { id: created.id })).status).toBe(204);
 	await vi.waitFor(async () => expect(await peer.readActive()).toEqual([]));
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await vi.waitFor(() => expect(received).toHaveLength(6));
 	expect(await resources.dataSource.getRepository(MiSystemWebhook).count()).toBe(0);
 	const actualLogs = await readAudit();
@@ -211,7 +199,7 @@ test('secure gate refusal, unsupported method, validation and missing ID error b
 		expect(source.logs).toEqual([]);
 		expect(source.events).toEqual([]);
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(received).toEqual([]);
 	expect(await resources.dataSource.getRepository(MiModerationLog).count()).toBe(0);
 });
@@ -237,7 +225,7 @@ test.each(writeOperations)('denied $operation preserves settings and creates no 
 		expect(response.status).toBe(status);
 		expect((await response.json()).error.code).toBe(code);
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await webhooks.find()).toEqual(before);
 	expect(await readAudit()).toEqual([]);
 	expect(received).toEqual([]);
@@ -272,7 +260,7 @@ test('publisher failure preserves settings and audit, and a peer refreshes after
 			expect(await resources.dataSource.getRepository(MiModerationLog).countBy({ type: 'createSystemWebhook' })).toBe(1);
 		});
 		release();
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await (await call('show', { id: row.id })).json()).toEqual(row);
 		peerTime = 29_999;
 		expect(await peer.readActive()).toEqual([]);
@@ -310,7 +298,7 @@ test.each(writeOperations)('HTTP $operation and notification complete before a r
 			expect(waiting.length).toBeGreaterThan(0);
 		});
 		await lock.commitTransaction();
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await readAudit()).toEqual([]);
 		expect(log).toHaveBeenCalledWith('system-webhook.effect-failed', { effect: type });
 		const stored = json(await webhooks.find());
@@ -322,7 +310,7 @@ test.each(writeOperations)('HTTP $operation and notification complete before a r
 		}
 		await lock.release();
 		await request;
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		await resources.dataSource.query('ALTER TABLE moderation_log DROP CONSTRAINT IF EXISTS system_webhook_audit_test');
 		log.mockRestore();
 	}
@@ -339,7 +327,7 @@ test.each(writeOperations)('failed $operation storage starts neither a notificat
 		const response = await call(operation, input(id));
 		expect(response.status).toBe(500);
 		expect((await response.json()).error.code).toBe('INTERNAL_ERROR');
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await webhooks.find()).toEqual(before);
 		expect(await readAudit()).toEqual([]);
 		expect(received).toEqual([]);
@@ -385,7 +373,7 @@ test('competing HTTP updates lock the row before capturing the audit predecessor
 		}
 		await lock.release();
 		outcomes = await Promise.all(updates);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 	}
 	expect(outcomes.map(response => response.status)).toEqual([200, 200]);
 	const responses = await Promise.all(outcomes.map(response => response.json()));
