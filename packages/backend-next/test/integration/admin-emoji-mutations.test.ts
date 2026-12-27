@@ -81,9 +81,15 @@ beforeEach(async () => {
 
 afterAll(async () => {
 	ws?.terminate();
-	await runtime?.close();
-	await sourceDb?.destroy();
-	await reference?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		try {
+			await sourceDb?.destroy();
+		} finally {
+			await reference?.close();
+		}
+	}
 });
 
 type Operation = Parameters<ReturnType<typeof createEmojiMutationSource>['run']>[0];

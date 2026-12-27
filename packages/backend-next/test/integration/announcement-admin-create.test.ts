@@ -107,10 +107,13 @@ afterAll(async () => {
 	subscriber?.disconnect();
 	await queue?.obliterate({ force: true });
 	await queue?.close();
-	await runtime?.close();
-	if (aclAdmin) {
-		await aclAdmin.acl('DELUSER', queueUser, pubUser);
-		await aclAdmin.quit();
+	try {
+		await runtime?.close();
+	} finally {
+		if (aclAdmin) {
+			await aclAdmin.acl('DELUSER', queueUser, pubUser);
+			await aclAdmin.quit();
+		}
 	}
 });
 

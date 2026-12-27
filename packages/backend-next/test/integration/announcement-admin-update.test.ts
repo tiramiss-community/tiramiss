@@ -99,11 +99,14 @@ afterAll(async () => {
 	await http?.close();
 	await queue?.obliterate({ force: true });
 	await queue?.close();
-	await runtime?.close();
-	if (queueUser && aclAdmin) {
-		await aclAdmin.acl('DELUSER', queueUser);
+	try {
+		await runtime?.close();
+	} finally {
+		if (queueUser && aclAdmin) {
+			await aclAdmin.acl('DELUSER', queueUser);
+		}
+		await aclAdmin?.quit();
 	}
-	await aclAdmin?.quit();
 });
 
 const changedDeadline = deadline.getTime() + 100000;
