@@ -31,7 +31,7 @@
 - [ ] #770: 共通ルータ（`createApiEndpoints`）を呼ぶのは、`composition/http-app.ts` だけ。今は、ほかに66ファイル（`3aeba0cad0`。`composition` 55、`http` 11）。F74 で、今の違反を例外に登録して足す。
 - [ ] #775: `'RATE_LIMIT_EXCEEDED'` を書くのは、`http/api-error.ts` だけ。今は、ほかに23ファイル・30件。F74 で、今の違反を例外に登録して足す。
 - [x] #773: 葉のモジュールの一覧に、`pagination` を足す（`modules/shared` を置き換えたとき）。F30 が、検査（`leafModules`）と一緒に足した。
-- [ ] #774: 葉のモジュールの一覧に、`audit` を足す（記録の型だけにしたとき）。
+- [x] #774: 葉のモジュールの一覧に、`audit` を足す（記録の型だけにしたとき）。F33 が足した。
 - [ ] #776: 葉のモジュールの一覧に、ノートの言葉のモジュール `note-terms` を足す。
 - [ ] #776: 葉のモジュールの一覧に、`hashtag` を足す（一覧の操作を `hashtag-catalog` へ分けたとき。hashtag の PR）。
 - [ ] #772: `modules` の、`access.authorize` が返した Promise を待たない呼び出し（文として置いただけのもの、`void` を付けたものを含む）を、型検査器を使うテストで見つける（5.6）。窓口を作る F42 で足す。
