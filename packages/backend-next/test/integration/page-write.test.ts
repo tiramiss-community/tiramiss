@@ -269,6 +269,29 @@ test('updating without content leaves the stored legacy content as it is', async
 	expect(await pages.findOneByOrFail({ id: 'pagea' })).toMatchObject({ title: 'Changed', content: legacyContent });
 });
 
+test('a legacy number default whose conversion throws is kept, and the Page is displayed', async () => {
+	await storeContent([{ type: 'input', inputType: 'number', default: { toString: 1 } }, { type: 'input', inputType: 'text' }]);
+	const migrated = [{ type: 'numberInput', inputType: 'number', default: { toString: 1 } }, { type: 'textInput', inputType: 'text' }];
+	const response = await request('show', { pageId: 'pagea' }, null);
+	expect(response.status).toBe(200);
+	expect((await response.json()).content).toEqual(migrated);
+	expect((await resources.dataSource.getRepository(MiPage).findOneByOrFail({ id: 'pagea' })).content).toEqual(migrated);
+});
+
+test('a character that jsonb rejects does not fail creation or update when the number conversion drops it', async () => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	const content = [{ type: 'input', inputType: 'number', default: '12\u0000' }];
+	const migrated = [{ type: 'numberInput', inputType: 'number', default: 12 }];
+	const created = await request('create', { ...createPayload, content });
+	expect(created.status).toBe(200);
+	const page = await created.json();
+	expect(page.content).toEqual(migrated);
+	expect((await pages.findOneByOrFail({ id: page.id })).content).toEqual(migrated);
+
+	expect((await request('update', { pageId: 'pagea', content })).status).toBe(204);
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migrated);
+});
+
 test('content of an unexpected shape is created, updated and deleted while only its display fails', async () => {
 	const pages = resources.dataSource.getRepository(MiPage);
 	await error(await request('create', { ...createPayload, content: malformedContent }), 500, 'INTERNAL_ERROR');
@@ -279,6 +302,7 @@ test('content of an unexpected shape is created, updated and deleted while only 
 
 	await storeContent(malformedContent);
 	await error(await request('show', { pageId: 'pagea' }, null), 500, 'INTERNAL_ERROR');
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migratedMalformedContent);
 	expect((await request('delete', { pageId: 'pagea' })).status).toBe(204);
 	expect(await pages.existsBy({ id: 'pagea' })).toBe(false);
 });

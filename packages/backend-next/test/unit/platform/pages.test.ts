@@ -68,10 +68,23 @@ test('migrates nested legacy inputs without changing the original, preserving fa
 
 test('keeps values of an unexpected shape and still migrates the blocks around them', () => {
 	const malformed = [null, 5, 'input', ['input'], { type: 'section', children: 'abc' }, { type: 'section', children: { type: 'input' } }, { type: 'section', children: 3 }];
-	const content = [...malformed, { type: 'section', children: [null, { type: 'input', inputType: 'text' }] }, { type: 'input', inputType: 'number', default: { toString: 1 } }] as PageBlock[];
+	const content = [...malformed, { type: 'section', children: [null, { type: 'input', inputType: 'text' }] }] as PageBlock[];
 	expect(migratePageContent(content).content).toEqual([
-		...malformed, { type: 'section', children: [null, { type: 'textInput', inputType: 'text' }] }, { type: 'numberInput', inputType: 'number', default: { toString: 1 } },
+		...malformed, { type: 'section', children: [null, { type: 'textInput', inputType: 'text' }] },
 	]);
+});
+
+test.each([
+	['12\u0000', 12],
+	['\u000012', null],
+	[['12\u0000'], 12],
+	['12\ud800', 12],
+	['\ud800', null],
+	['abc', null],
+	[{ toString: 1 }, { toString: 1 }],
+])('the legacy number default %j is saved as %j', (value, saved) => {
+	const { content } = migratePageContent([{ type: 'input', inputType: 'number', default: value }]);
+	expect(JSON.parse(JSON.stringify(content))).toEqual([{ type: 'numberInput', inputType: 'number', default: saved }]);
 });
 
 test('migrates a block nested too deeply for structuredClone', () => {
