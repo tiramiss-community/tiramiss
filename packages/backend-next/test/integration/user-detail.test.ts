@@ -9,20 +9,19 @@ import {
 	MiPage, MiPageLike, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserMemo, MiUserNotePining, MiUserProfile, MiUserSecurityKey,
 } from 'backend-upstream/entities';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createUserRelationStore } from '../../src/platform/database/user-relation.js';
 import { createUserMemoReader } from '../../src/platform/database/user-memo.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { plainActor, startRemotePeer } from '../helpers/remote-peer.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import { createPinnedUserDetail, createPinnedNoteHints } from '../helpers/pinned-user-detail.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let peer: Awaited<ReturnType<typeof startRemotePeer>>;
 let reader: ReturnType<typeof createUserDetailReader>;
 let source: ReturnType<typeof createPinnedUserDetail>;
@@ -42,14 +41,17 @@ const privateRole = id(10);
 const missing = id(11);
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
-	peer = await startRemotePeer();
-	database.config.url = 'http://local.test';
-	database.config.outboundHttp.proxy = peer.proxy;
-	resources = await connectResources(database.config, createTestLogger('user-detail'));
+	runtime = await startTestRuntime({
+		logger: createTestLogger('user-detail'),
+		beforeConnect: async config => {
+			await assertMigrationsApplied(config.database);
+			await assertSchemaMatches(config.database);
+			peer = await startRemotePeer();
+			config.url = 'http://local.test';
+			config.outboundHttp.proxy = peer.proxy;
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	const userRepo = db.getRepository(MiUser);
 	const profileRepo = db.getRepository(MiUserProfile);
@@ -107,7 +109,7 @@ beforeAll(async () => {
 		{ id: id(23), userId: local, roleId: publicRole, expiresAt: new Date(now + 1) },
 		{ id: id(24), userId: local, roleId: privateRole },
 	]);
-	reader = createUserDetailReader(resources, database.config);
+	reader = createUserDetailReader(resources, runtime.config);
 	const getRoles = async (id: string) => {
 		const rows = await db.getRepository(MiRoleAssignment).findBy({ userId: id });
 		const roles = await db.getRepository(MiRole).find();
@@ -118,7 +120,7 @@ beforeAll(async () => {
 		: userRepo.findOneBy({ uri });
 
 	source = createPinnedUserDetail({
-		config: { url: database.config.url, host: 'local.test' }, meta,
+		config: { url: runtime.config.url, host: 'local.test' }, meta,
 		usersRepository: userRepo, userProfilesRepository: profileRepo,
 		userSecurityKeysRepository: db.getRepository(MiUserSecurityKey), userNotePiningsRepository: db.getRepository(MiUserNotePining),
 		followingsRepository: db.getRepository(MiFollowing), followRequestsRepository: db.getRepository(MiFollowRequest),
@@ -146,9 +148,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await resources?.close();
-	await peer?.close();
-	await database?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		await peer?.close();
+	}
 });
 
 function comparable(user: Record<string, unknown>) {
@@ -232,7 +236,7 @@ test('movedTo acquisition rolls back the actor when profile persistence fails', 
 	await db.query('CREATE TRIGGER fail_detail_registration BEFORE INSERT ON user_profile FOR EACH ROW EXECUTE FUNCTION fail_detail_registration()');
 	const transactions = vi.spyOn(db, 'transaction');
 	const registration = vi.spyOn(resources.actorInstanceRegistration, 'start');
-	const readDetails = createUserDetailReader(resources, database.config);
+	const readDetails = createUserDetailReader(resources, runtime.config);
 	try {
 		await expect(readDetails.readOne(remote, null, now)).resolves.toMatchObject({ movedTo: null });
 		expect(peer.requests.some(request => request.path === failedPath)).toBe(true);

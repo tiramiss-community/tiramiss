@@ -7,8 +7,6 @@ import { Queue } from 'bullmq';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiInstance, MiMeta, MiUser, MiUserKeypair } from 'backend-upstream/entities';
 import { createDeliverJobHandler } from '../../src/composition/deliver-job.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { DELIVER } from '../../src/platform/job-queue/deliver.js';
@@ -16,14 +14,15 @@ import { signRsaSignature2017 } from '../../src/platform/jsonld-signature.js';
 import { verifyLdSignature } from '../helpers/ld-signature.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { openBusinessJobProducers, openDeliverWorker } from '../helpers/business-jobs.js';
 import { startInboxRecorder } from '../helpers/outbound-http-fakes.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import type { RuntimeConfig } from '../../src/config/types.js';
 import type { InboxRecorder } from '../helpers/outbound-http-fakes.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let inbox: InboxRecorder;
 let publicKeyPem: string;
 const logs: Record<string, unknown>[] = [];
@@ -35,11 +34,10 @@ let inspect: Queue;
 let stopWorker: (() => Promise<void>) | undefined;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('deliver-queue-test', line => {
+	runtime = await startTestRuntime({ logger: createLogger('deliver-queue-test', line => {
 		logs.push(JSON.parse(line));
-	}));
+	}) });
+	resources = runtime.resources;
 	inbox = await startInboxRecorder();
 
 	const pair = await generateRsaKeyPair();
@@ -50,17 +48,16 @@ beforeAll(async () => {
 
 afterAll(async () => {
 	await inbox?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 // 試験ごとに queue の prefix と instance の行を分け、他の試験のジョブ・停止状態を引き継がない。
 beforeEach(async () => {
 	const prefix = `deliver-queue-${randomUUID()}`;
-	config = { ...database.config, redisForJobQueue: { ...database.config.redisForJobQueue, prefix, keyPrefix: `${prefix}:` }, deliverJob: { deliverJobMaxAttempts: 3 } };
+	config = { ...runtime.config, redisForJobQueue: { ...runtime.config.redisForJobQueue, prefix, keyPrefix: `${prefix}:` }, deliverJob: { deliverJobMaxAttempts: 3 } };
 	await resources.dataSource.getRepository(MiInstance).clear();
 	// ioredis は KEYS の pattern に keyPrefix を付けない。
-	const keyPrefix = database.config.redis.keyPrefix!;
+	const keyPrefix = runtime.config.redis.keyPrefix!;
 	for (const key of await resources.redis.keys(`${keyPrefix}kvcache:federatedInstance:*`)) {
 		await resources.redis.del(key.slice(keyPrefix.length));
 	}

@@ -6,13 +6,10 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { MiAnnouncement } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, createMigratedTestDatabase } from '../helpers/runtime.js';
 import { createAnnouncementArchives } from '../../src/modules/announcement/public.js';
 import { createAnnouncementArchiveStore } from '../../src/platform/database/announcement-archive.js';
 import { createBusinessJobDefinitions, createBusinessJobProducers } from '../../src/platform/job-queue/business-jobs.js';
@@ -20,26 +17,24 @@ import { createBusinessJobRuntime } from '../../src/platform/job-queue/runtime.j
 import corpus from '../../../../docs/superpowers/compatibility/announcement-archive/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/announcement-archive/observations.json' with { type: 'json' };
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
 let queue: Queue;
 let control: Redis;
-const logger = createLogger('archive-test', () => {});
 
-async function restoredResources() {
-	const resources = await connectResources(database.config, logger);
+async function restoredRuntime() {
+	const runtime = await connectTestRuntime(database.config);
 	try {
-		await resources.announcementArchives.restore();
-		return resources;
+		await runtime.resources.announcementArchives.restore();
+		return runtime;
 	} catch (error) {
-		await resources.close();
+		await runtime.close();
 		throw error;
 	}
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 	source = await createDataSource(database.config.database).initialize();
 	control = new Redis({ host: database.config.redisForJobQueue.host, port: database.config.redisForJobQueue.port });
 	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
@@ -62,12 +57,12 @@ test('assembled archive restoration restores only active dated announcements and
 		{ id: 'inactive', title: 'Inactive', text: 'Inactive', isActive: false, autoArchiveAt: due },
 		{ id: 'undated', title: 'Undated', text: 'Undated' },
 	]);
-	const resources = await restoredResources();
+	const runtime = await restoredRuntime();
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		const saved = (await queue.getJobs(['waiting', 'delayed'])).filter(job => job.name === 'archiveAnnouncement');
 		expect(saved.map(job => job.data.announcementId).sort()).toEqual(['due', 'future']);
-		stop = await startQueueWorkers(resources, database.config, error => {
+		stop = await startQueueWorkers(runtime.resources, database.config, error => {
 			throw error;
 		});
 		await vi.waitFor(async () => expect(await source.getRepository(MiAnnouncement).findOneByOrFail({ id: 'due' })).toMatchObject({ isActive: false, updatedAt: expect.any(Date) }));
@@ -76,7 +71,7 @@ test('assembled archive restoration restores only active dated announcements and
 		expect(await source.getRepository(MiAnnouncement).findOneByOrFail({ id: 'undated' })).toMatchObject({ isActive: true, updatedAt: null });
 	} finally {
 		await stop?.();
-		await resources.close();
+		await runtime.close();
 	}
 });
 
@@ -93,8 +88,8 @@ test('saved old payloads, changed dates, removed dates and deleted rows complete
 	const originals = await Promise.all(['changed', 'removeddate', 'inactive', 'deleted'].map(announcementId => queue.add('archiveAnnouncement', { announcementId, autoArchiveAt: due.getTime() }, { jobId: `old-${announcementId}` })));
 	const unknown = await queue.add('unimplementedSystemJob', {}, { jobId: 'unknown' });
 	const invalid = await queue.add('archiveAnnouncement', { announcementId: 'changed' }, { jobId: 'invalid' });
-	const resources = await restoredResources();
-	const stop = await startQueueWorkers(resources, database.config, error => {
+	const runtime = await restoredRuntime();
+	const stop = await startQueueWorkers(runtime.resources, database.config, error => {
 		throw error;
 	});
 	try {
@@ -110,7 +105,7 @@ test('saved old payloads, changed dates, removed dates and deleted rows complete
 		expect(await source.getRepository(MiAnnouncement).findOneByOrFail({ id: 'inactive' })).toMatchObject({ isActive: false, updatedAt: null });
 	} finally {
 		await stop();
-		await resources.close();
+		await runtime.close();
 	}
 });
 
@@ -119,7 +114,7 @@ test('future jobs wait, duplicates coalesce, failures can be retried and complet
 	await source.getRepository(MiAnnouncement).createQueryBuilder().delete().execute();
 	const due = new Date(Date.now() + 700);
 	await source.getRepository(MiAnnouncement).insert({ id: 'delayed', title: 'Delayed', text: 'Delayed', autoArchiveAt: due });
-	const resources = await restoredResources();
+	const runtime = await restoredRuntime();
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		const id = `archiveAnnouncement-delayed-${due.getTime()}`;
@@ -127,10 +122,10 @@ test('future jobs wait, duplicates coalesce, failures can be retried and complet
 		expect(job.data).toEqual({ announcementId: 'delayed', autoArchiveAt: due.getTime() });
 		expect(job.opts).toMatchObject({ removeOnComplete: { age: 604800, count: 30 }, removeOnFail: { age: 604800, count: 100 } });
 		expect([0, undefined]).toContain(job.opts.attempts);
-		await resources.announcementArchives.restore();
+		await runtime.resources.announcementArchives.restore();
 		expect((await queue.getJobs(['delayed', 'waiting'])).filter(job => job.name === 'archiveAnnouncement')).toHaveLength(1);
 		await source.query('ALTER TABLE announcement RENAME TO announcement_unavailable');
-		stop = await startQueueWorkers(resources, database.config, error => {
+		stop = await startQueueWorkers(runtime.resources, database.config, error => {
 			throw error;
 		});
 		await vi.waitFor(async () => expect(await job.getState()).toBe('failed'), { timeout: 10000 });
@@ -144,14 +139,14 @@ test('future jobs wait, duplicates coalesce, failures can be retried and complet
 		await stop();
 		stop = undefined;
 		await source.getRepository(MiAnnouncement).update('delayed', { isActive: true });
-		await resources.announcementArchives.restore();
+		await runtime.resources.announcementArchives.restore();
 		expect(await (await queue.getJob(id))!.getState()).toBe('waiting');
 		const again = await queue.getJob(id);
 		expect(again!.attemptsMade).toBe(0);
 	} finally {
 		await stop?.();
 		await source.query('DO $$ BEGIN IF to_regclass(\'announcement_unavailable\') IS NOT NULL THEN ALTER TABLE announcement_unavailable RENAME TO announcement; END IF; END $$');
-		await resources.close();
+		await runtime.close();
 	}
 });
 
@@ -160,15 +155,15 @@ test('concurrent matching jobs update once and later retries preserve updatedAt'
 	await source.getRepository(MiAnnouncement).createQueryBuilder().delete().execute();
 	const due = new Date(Date.now() - 1000);
 	await source.getRepository(MiAnnouncement).insert({ id: 'race', title: 'Race', text: 'Race', autoArchiveAt: due });
-	const resources = await restoredResources();
+	const runtime = await restoredRuntime();
 	try {
-		const outcomes = await Promise.all(Array.from({ length: 5 }, () => resources.announcementArchives.archive('race', due)));
+		const outcomes = await Promise.all(Array.from({ length: 5 }, () => runtime.resources.announcementArchives.archive('race', due)));
 		expect(outcomes.filter(Boolean)).toHaveLength(1);
 		const archived = await source.getRepository(MiAnnouncement).findOneByOrFail({ id: 'race' });
-		expect(await resources.announcementArchives.archive('race', due)).toBe(false);
+		expect(await runtime.resources.announcementArchives.archive('race', due)).toBe(false);
 		expect((await source.getRepository(MiAnnouncement).findOneByOrFail({ id: 'race' })).updatedAt).toEqual(archived.updatedAt);
 	} finally {
-		await resources.close();
+		await runtime.close();
 	}
 });
 
@@ -180,8 +175,8 @@ test('enqueue rejection fails startup and a later normal start restores the rese
 	const client = control;
 	await client.acl('SETUSER', 'default', '-evalsha', '-eval');
 	try {
-		const failed = await restoredResources().then(async resources => {
-			await resources.close();
+		const failed = await restoredRuntime().then(async runtime => {
+			await runtime.close();
 			return false;
 		}, () => true);
 		expect(failed).toBe(true);
@@ -189,11 +184,11 @@ test('enqueue rejection fails startup and a later normal start restores the rese
 	} finally {
 		await client.acl('SETUSER', 'default', '+evalsha', '+eval');
 	}
-	const resources = await restoredResources();
+	const runtime = await restoredRuntime();
 	try {
 		expect(await queue.getJob(`archiveAnnouncement-enqueuefailure-${date.getTime()}`)).toMatchObject({ data: { announcementId: 'enqueuefailure', autoArchiveAt: date.getTime() } });
 	} finally {
-		await resources.close();
+		await runtime.close();
 	}
 });
 
@@ -220,11 +215,11 @@ test('failed saved identity is removed and re-enqueued by the next startup resto
 	await source.getRepository(MiAnnouncement).createQueryBuilder().delete().execute();
 	const date = new Date(Date.now() - 1000);
 	await source.getRepository(MiAnnouncement).insert({ id: 'failedidentity', title: 'Failed', text: 'Failed', autoArchiveAt: date });
-	const resources = await restoredResources();
+	const runtime = await restoredRuntime();
 	let stop: (() => Promise<void>) | undefined;
-	const archive = vi.spyOn(resources.announcementArchives, 'archive').mockRejectedValueOnce(Error('temporary database failure'));
+	const archive = vi.spyOn(runtime.resources.announcementArchives, 'archive').mockRejectedValueOnce(Error('temporary database failure'));
 	try {
-		stop = await startQueueWorkers(resources, database.config, error => {
+		stop = await startQueueWorkers(runtime.resources, database.config, error => {
 			throw error;
 		});
 		const jobId = `archiveAnnouncement-failedidentity-${date.getTime()}`;
@@ -232,10 +227,10 @@ test('failed saved identity is removed and re-enqueued by the next startup resto
 		await stop();
 		stop = undefined;
 		archive.mockRestore();
-		await resources.announcementArchives.restore();
+		await runtime.resources.announcementArchives.restore();
 		expect(await (await queue.getJob(jobId))!.getState()).toBe('waiting');
 		expect((await queue.getJob(jobId))!.attemptsMade).toBe(0);
-		stop = await startQueueWorkers(resources, database.config, error => {
+		stop = await startQueueWorkers(runtime.resources, database.config, error => {
 			throw error;
 		});
 		await vi.waitFor(async () => expect(await (await queue.getJob(jobId))!.getState()).toBe('completed'));
@@ -243,7 +238,7 @@ test('failed saved identity is removed and re-enqueued by the next startup resto
 	} finally {
 		archive.mockRestore();
 		await stop?.();
-		await resources.close();
+		await runtime.close();
 	}
 });
 

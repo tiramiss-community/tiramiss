@@ -5,24 +5,19 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { MiUser, MiUserIp, MiAntenna, MiRole, MiRoleAssignment, MiReversiGame, MiMeta } from 'backend-upstream/entities';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, createMigratedTestDatabase } from '../helpers/runtime.js';
 import { createDailyCleanupSource, scheduleDailyCleanupSource } from '../helpers/daily-cleanup-source.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDailyCleanupStore } from '../../src/platform/database/daily-cleanup.js';
 import { createDailyCleanup } from '../../src/modules/maintenance/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
 let queue: Queue;
 const now = 2000000000000;
-const logger = createLogger('daily-cleanup-test', () => { });
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 	source = await createDataSource(database.config.database).initialize();
 	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
 	await source.getRepository(MiUser).insert([{ id: 'u1', username: 'u1', usernameLower: 'u1' }, { id: 'u2', username: 'u2', usernameLower: 'u2' }]);
@@ -79,7 +74,7 @@ test.each([100, 0, -1])('all four real PG sets match literal upstream with thres
 });
 test('normal Redis scheduler, legacy/versioned payloads, role failure and explicit retry', async () => {
 	await seed();
-	const resources = await connectResources({ ...database.config, deactivateAntennaThreshold: 0 }, logger);
+	const runtime = await connectTestRuntime({ ...database.config, deactivateAntennaThreshold: 0 });
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		const sourceQueue = new Queue('source-system', baseQueueOptions(database.config.redisForJobQueue, 'source-system', 5000));
@@ -95,7 +90,7 @@ test('normal Redis scheduler, legacy/versioned payloads, role failure and explic
 }
   const schedule = (await queue.getJobSchedulers()).find(row => row.name === 'clean')!;
 		expect(schedule).toMatchObject({ name: 'clean', pattern: '0 0 * * *', template: { data: { schemaVersion: 1 }, opts: { removeOnComplete: { age: 604800 }, removeOnFail: { age: 604800 } } } });
-		stop = await startQueueWorkers(resources, database.config, error => {
+		stop = await startQueueWorkers(runtime.resources, database.config, error => {
 			throw error;
 		});
 		const scheduled = (await queue.getJobs(['delayed'])).find(job => job.name === 'clean')!;
@@ -119,7 +114,7 @@ test('normal Redis scheduler, legacy/versioned payloads, role failure and explic
 		expect((await queue.getJob(invalid.id!))?.failedReason).toBe('INVALID_JOB_PAYLOAD');
 	} finally {
 		await stop?.();
-		await resources.close();
+		await runtime.close();
 		await source.query('DROP TRIGGER IF EXISTS daily_cleanup_failure ON role_assignment');
 	}
 });
