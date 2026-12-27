@@ -7,17 +7,12 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiBlocking, MiClip, MiClipFavorite, MiClipNote, MiFollowing, MiMeta, MiMuting, MiNote, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { InputInvalid } from '../../src/modules/access/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createClipReadSource } from '../helpers/clip-read-source.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { ClipReadEndpoint } from '../helpers/clip-read-source.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const epoch = Date.UTC(2026, 0, 20);
@@ -30,10 +25,9 @@ const clips = { public: codec.newId(clipDates.first), private: codec.newId(clipD
 const noteIds: Record<string, string> = {};
 const noteDates: Record<string, number> = {};
 const missing = uid();
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let nextServer: Awaited<ReturnType<typeof listenHttp>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let nextServer: TestHttpApp['server'];
 let sourceServer: ReturnType<typeof createServer>;
 let sourceMeta: MiMeta;
 const manager = () => resources.dataSource.manager;
@@ -62,9 +56,8 @@ async function note(name: string, author: User, extra: Partial<MiNote> = {}, inC
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('clip-read', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const db = manager();
 	for (const [name, id] of Object.entries(users)) {
 		const hosts: Partial<Record<string, string>> = { remote: 'remote.test', blockedHost: 'sub.blocked.test', mutedHost: 'muted.test' };
@@ -146,8 +139,7 @@ beforeAll(async () => {
 		}
 	}).listen(0, '127.0.0.1');
 	await once(sourceServer, 'listening');
-	app = createBackendHttpApp(resources, database.config);
-	nextServer = await listenHttp(app, { port: 0 });
+	nextServer = (await startTestHttpApp(runtime)).server;
 });
 
 afterAll(async () => {
@@ -155,13 +147,8 @@ afterAll(async () => {
 		if (sourceServer) {
 			await new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve()));
 		}
-		if (nextServer) {
-			await closeHttp(nextServer);
-			await drainHttpAppWork(app);
-		}
 	} finally {
-		await resources?.close();
-		await database?.close();
+		await runtime?.close();
 	}
 });
 

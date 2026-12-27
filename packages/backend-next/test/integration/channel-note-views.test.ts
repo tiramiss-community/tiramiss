@@ -7,14 +7,11 @@ import { once } from 'node:events';
 import { serve } from '@hono/node-server';
 import { MiBlocking, MiChannel, MiChannelMuting, MiMeta, MiMuting, MiNote, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { isChannelRelated } from '../../src/modules/channel/note-relation.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createChannelNoteViewsSource, sourceIsChannelRelated } from '../helpers/channel-note-views-source.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const now = Date.UTC(2026, 11, 14);
@@ -27,10 +24,10 @@ const featuredPath = '/api/users/featured-notes';
 const cachePrivate = 'private, max-age=0, must-revalidate';
 const cachePublic = 'public, max-age=3600';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let meta: MiMeta;
-let nextServer: ReturnType<typeof serve>;
+let nextServer: TestHttpApp['server'];
 let sourceServer: ReturnType<typeof serve>;
 let channelId: string;
 let otherChannelId: string;
@@ -127,10 +124,12 @@ async function create(input: object, user: User) {
 beforeAll(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(now);
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = { ...database.config.redis, db: 6 };
-	resources = await connectResources(database.config, createTestLogger('channel-note-views', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForTimelines = { ...config.redis, db: 6 };
+		},
+	});
+	resources = runtime.resources;
 	meta = { ...await resources.meta.fetch() };
 	for (const name of Object.keys(users) as User[]) {
 		const host = name === 'blockedHost' ? 'child.blocked.test' : name === 'remote' ? 'remote.test' : null;
@@ -141,7 +140,7 @@ beforeAll(async () => {
 	await db().getRepository(MiMuting).insert({ id: id(), muterId: users.viewer, muteeId: users.muted });
 	await db().getRepository(MiRenoteMuting).insert({ id: id(), muterId: users.viewer, muteeId: users.owner });
 	await settings({ rootUserId: users.owner, blockedHosts: ['blocked.test'], enableReactionsBuffering: false });
-	nextServer = await listen(createBackendHttpApp(resources, database.config).fetch);
+	nextServer = (await startTestHttpApp(runtime)).server;
 	sourceServer = await listen(createChannelNoteViewsSource(db(), resources.redis, resources.timelinesRedis, codec.newId, codec.createdAtFromId, meta).fetch);
 });
 
@@ -163,9 +162,10 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-	await Promise.all([nextServer, sourceServer].filter(Boolean).map(close));
-	await resources?.close();
-	await database?.close();
+	if (sourceServer) {
+		await close(sourceServer);
+	}
+	await runtime?.close();
 	vi.useRealTimers();
 });
 

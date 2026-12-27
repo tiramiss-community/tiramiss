@@ -2,35 +2,30 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { serve } from '@hono/node-server';
 import { Queue } from 'bullmq';
 import { MiNote, MiUser } from 'backend-upstream/entities';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { noteChartSchemas } from '../../src/platform/database/chart/schema.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import observations from '../../../../docs/superpowers/compatibility/chart-resync/source-observations.json' with { type: 'json' };
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let queue: Queue;
 let stop: (() => Promise<void>) | undefined;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: ReturnType<typeof serve>;
 let url: string;
 const now = Date.UTC(2026, 11, 4, 23, 59);
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	vi.spyOn(Date, 'now').mockReturnValue(now);
-	resources = await connectResources(database.config, createLogger('chart-resync-test', () => { }));
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
+	runtime = await startTestRuntime({
+		beforeConnect: () => {
+			vi.spyOn(Date, 'now').mockReturnValue(now);
+		},
+	});
+	resources = runtime.resources;
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'local', username: 'local', usernameLower: 'local', isDeleted: true },
 		{ id: 'system', username: 'system.actor', usernameLower: 'system.actor', isSuspended: true },
@@ -41,15 +36,9 @@ beforeAll(async () => {
 		{ id: 'private', userId: 'local', userHost: null, visibility: 'specified' },
 		{ id: 'remote-note', userId: 'remote', userHost: 'remote.test', visibility: 'home' },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	await new Promise<void>((resolve, reject) => {
-		server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 }, address => {
-			url = `http://127.0.0.1:${address.port}`;
-			resolve();
-		});
-		server.once('error', reject);
-	});
-	stop = await startQueueWorkers(resources, database.config, error => {
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
+	stop = await startQueueWorkers(resources, runtime.config, error => {
 		throw error;
 	});
 });
@@ -63,22 +52,12 @@ afterAll(async () => {
 	vi.restoreAllMocks();
 	try {
 		await stop?.();
-		if (server) {
-			if ('closeAllConnections' in server) {
-				server.closeAllConnections();
-			}
-			await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-		}
-		if (app) {
-			await drainHttpAppWork(app);
-		}
 	} finally {
 		try {
-			await resources?.close();
+			await runtime?.close();
 		} finally {
 			await queue?.obliterate({ force: true });
 			await queue?.close();
-			await database?.close();
 		}
 	}
 });
