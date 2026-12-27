@@ -31,8 +31,8 @@ export function createInstanceMetadata(ports: {
 		const { host } = instance;
 		const key = `fetchInstanceMetadata:mutex:v2:${host}`;
 		if (!force) {
-			// Source starts legacy cleanup without waiting. Observe its failure without changing lock acquisition.
-			void redis.del(`fetchInstanceMetadata:mutex:${host}`).catch(error => ports.reportFailure(error, { host }));
+			// A failed legacy cleanup must not prevent the acquisition of the current lock.
+			await redis.del(`fetchInstanceMetadata:mutex:${host}`).catch(error => ports.reportFailure(error, { host }));
 			if (await redis.set(key, '1', 'EX', 30, 'GET') === '1') {
 				return;
 			}

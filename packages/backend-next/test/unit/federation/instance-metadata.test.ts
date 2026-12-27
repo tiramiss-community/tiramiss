@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createInstanceMetadata } from '../../../src/platform/instance-metadata.js';
 import type { Redis } from 'ioredis';
 import type { OutboundHttp } from '../../../src/application/outbound-http.js';
@@ -83,4 +83,27 @@ test.each(source.cases as { id: string; input: Record<string, any>; expected: { 
 	}
 	expect({ events, patch: normalized, rejection }).toEqual({ events: fixture.expected.events, patch: fixture.expected.patch, rejection: fixture.expected.rejection });
 	expect(errors).toBe(fixture.expected.errors);
+});
+
+test.each(['succeeds', 'fails'] as const)('waits for the legacy lock deletion and takes the current lock when it %s', async outcome => {
+	const failure = Error('legacy');
+	let finish!: () => void;
+	const del = vi.fn(() => new Promise<number>((resolve, reject) => {
+		finish = () => outcome === 'succeeds' ? resolve(1) : reject(failure);
+	}));
+	const set = vi.fn(async () => '1');
+	const reportFailure = vi.fn();
+	const fetch = createInstanceMetadata({
+		clock: () => 0, reportFailure, redis: { del, set } as unknown as Redis, ledger: {} as InstanceLedger, http: {} as OutboundHttp,
+	});
+
+	const fetching = fetch({ id: 'i', host: 'remote.test' });
+	await new Promise(resolve => setImmediate(resolve));
+	expect(del).toHaveBeenCalledExactlyOnceWith('fetchInstanceMetadata:mutex:remote.test');
+	expect(set).not.toHaveBeenCalled();
+
+	finish();
+	await fetching;
+	expect(set).toHaveBeenCalledExactlyOnceWith('fetchInstanceMetadata:mutex:v2:remote.test', '1', 'EX', 30, 'GET');
+	expect(reportFailure.mock.calls).toEqual(outcome === 'succeeds' ? [] : [[failure, { host: 'remote.test' }]]);
 });
