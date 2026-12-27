@@ -5,18 +5,16 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiChannel, MiMeta, MiNote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createRoleTimelineReader } from '../../src/platform/database/role-timelines.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { NotePostSaveInput } from '../../src/modules/note/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let timeline: Redis;
 let subscriber: Redis;
 const codec = createIdCodec('aidx');
@@ -27,7 +25,7 @@ const events: { channel: string; message: { type: string; body: Record<string, u
 const list = (roleId: string) => timeline.lrange(`list:roleTimeline:${roleId}`, 0, -1);
 
 async function create(input: object = {}) {
-	const response = await app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, text: 'role timeline', localOnly: true, ...input }) });
+	const response = await http.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i: users.alice.token, text: 'role timeline', localOnly: true, ...input }) });
 	expect(response.status, await response.clone().text()).toBe(200);
 	const result = await response.json();
 	await resources.notePostSave.idle();
@@ -46,21 +44,24 @@ async function role(options: Partial<MiRole> = {}, assigned = true, expiresAt: D
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-role`, keyPrefix: `${database.config.redis.prefix}-role:` };
-	resources = await connectResources(database.config, createLogger('role-timeline-test', line => logs.push(line)));
-	timeline = new Redis(database.config.redisForTimelines);
-	subscriber = new Redis(database.config.redisForPubsub);
+	runtime = await startTestRuntime({
+		logger: createLogger('role-timeline-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.redisForTimelines = { ...config.redis, db: 6, prefix: `${config.redis.prefix}-role`, keyPrefix: `${config.redis.prefix}-role:` };
+		},
+	});
+	resources = runtime.resources;
+	timeline = new Redis(runtime.config.redisForTimelines!);
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_channel, payload) => {
 		const event = JSON.parse(payload);
 		if (event.channel?.startsWith('roleTimelineStream:')) {
 			events.push(event);
 		}
 	});
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 
 beforeEach(async () => {
@@ -83,8 +84,7 @@ beforeEach(async () => {
 afterAll(async () => {
 	subscriber?.disconnect();
 	timeline?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each(['public', 'home', 'followers', 'specified'])('ordinary HTTP %s produces full private-role envelope with fanout disabled', async visibility => {
@@ -138,7 +138,7 @@ test('current user facts and existing role update invalidation affect the next p
 	await resources.dataSource.getRepository(MiUser).update(users.alice.id, { isBot: true });
 	const bot = await create();
 	expect(await list(roleId)).toEqual([bot.id]);
-	const response = await app.request('/api/admin/roles/update', { method: 'POST', body: JSON.stringify({ i: users.alice.token, roleId, condFormula: { id: 'condition', type: 'isRemote' } }) });
+	const response = await http.app.request('/api/admin/roles/update', { method: 'POST', body: JSON.stringify({ i: users.alice.token, roleId, condFormula: { id: 'condition', type: 'isRemote' } }) });
 	expect(response.status, await response.clone().text()).toBe(204);
 	const after = await create();
 	expect(await list(roleId)).toEqual([bot.id]);
@@ -196,7 +196,7 @@ test('deletion leaves role IDs and delayed post-save reuses the captured packed 
 		spy.mockRestore();
 	}
 	for (const note of [original, delayed]) {
-		const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
+		const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
 		expect(response.status).toBe(204);
 	}
 	await resources.notePostDelete.idle();

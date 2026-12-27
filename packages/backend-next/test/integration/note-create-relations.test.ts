@@ -5,13 +5,11 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiBlocking, MiChannel, MiDriveFile, MiFollowing, MiMeta, MiNote, MiPoll, MiRole, MiRoleAssignment, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { afterPostSave, createNoteContract } from '../helpers/note-contract.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 interface Fixture {
 	id: string;
@@ -34,9 +32,9 @@ const internalErrors = new Set(['N3-HE-nfkc-expanding']);
 const logLines: string[] = [];
 const metaSetups = { sensitive: { sensitiveWords: ['needle'] }, prohibited: { prohibitedWords: ['forbidden'] } };
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const tokens: Record<string, string> = {};
 
@@ -45,13 +43,13 @@ const idFields = new Set(['id', 'userId', 'noteId', 'replyId', 'renoteId', 'chan
 const timeFields = new Set(['createdAt', 'expiresAt', 'lastNotedAt']);
 
 const { ids, remember, normalize, resolve, prepare } = createNoteContract({
-	idFields, timeFields, origin: () => database.config.url,
+	idFields, timeFields, origin: () => runtime.config.url,
 	create: (input, actor) => call('create', input, actor),
 	settle: () => resources.notePostSave.idle(),
 });
 
 function call(endpoint: 'create' | 'show', input: object, actor: string) {
-	return app.request(`/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: tokens[actor], ...input }) });
+	return http.app.request(`/api/notes/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: tokens[actor], ...input }) });
 }
 
 function sortRecipients(value: unknown, key = ''): unknown {
@@ -98,12 +96,15 @@ async function counters(watch: NonNullable<Fixture['watch']>) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = 'http://127.0.0.1:61167';
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('note-create-relations-test', line => {
-		logLines.push(line);
-	}));
+	runtime = await startTestRuntime({
+		logger: createLogger('note-create-relations-test', line => {
+			logLines.push(line);
+		}),
+		beforeConnect: config => {
+			config.url = 'http://127.0.0.1:61167';
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	await db.getRepository(MiMeta).insert({ id: 'singleton' });
 
@@ -136,7 +137,7 @@ beforeAll(async () => {
 		await db.getRepository(MiBlocking).insert({ id: codec.newId(Date.now()), blockerId: ids[blocker], blockeeId: ids[blockee] });
 	}
 
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 	await prepare('bobPublic', { text: 'bob public' }, 'bob');
 	await prepare('bobOther', { text: 'bob other' }, 'bob');
 	await prepare('bobThreadRoot', { text: 'thread root' }, 'bob');
@@ -161,8 +162,7 @@ beforeAll(async () => {
 	}
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 // 本家 probe と同じ順に送る。

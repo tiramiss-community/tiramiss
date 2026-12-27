@@ -6,22 +6,20 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiAntenna, MiChannel, MiDriveFile, MiFollowing, MiMeta, MiNote, MiUser, MiUserList, MiUserListMembership, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createPostingAntennas } from '../../src/composition/posting-antennas.js';
 import { createNoteWriter } from '../../src/platform/database/note-writer.js';
 import { createNoteAntennaReader } from '../../src/platform/database/note-antennas.js';
 import { createTimelineCache } from '../../src/platform/timeline-cache.js';
 import { createHostRules } from '../../src/modules/federation/public.js';
 import type { NewNote, NotePostSaveInput } from '../../src/modules/note/public.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let timeline: Redis, subscriber: Redis;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -41,7 +39,7 @@ const list = (antennaId: string) => timeline.lrange(`list:antennaTimeline:${ante
 const received = (antennaId: string, noteId: string) => messages.find(value => value.channel === `antennaStream:${antennaId}` && value.message.body.id === noteId)?.message.body;
 
 async function internal(type: string, body: object) {
-	await resources.redis.publish(new URL(database.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
+	await resources.redis.publish(new URL(runtime.config.url).host, JSON.stringify({ channel: 'internal', message: { type, body } }));
 	await vi.waitFor(() => expect(messages.some(value => value.channel === 'internal' && value.message.type === type && JSON.stringify(value.message.body) === JSON.stringify(body))).toBe(true));
 	// Every subscriber receives the event independently; observe the producer cache as the receipt barrier.
 	if (type === 'antennaDeleted') {
@@ -66,7 +64,7 @@ async function antenna(extra: Partial<MiAntenna> = {}) {
 }
 
 async function create(input: object = {}, name = 'alice') {
-	const response = await app.request('/api/notes/create', {
+	const response = await http.app.request('/api/notes/create', {
 		method: 'POST', body: JSON.stringify({
 			i: users[name].token, text: 'Hello', localOnly: true, ...input
 		})
@@ -78,35 +76,38 @@ async function create(input: object = {}, name = 'alice') {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = {
-		...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-tl`, keyPrefix: `${database.config.redis.prefix}-tl:`
-	};
-	const source = await createDataSource(database.config.database).initialize();
-	for (const name of ['alice', 'bob', 'carol', 'remote']) {
-		users[name] = { id: id(), token: `an${name.padEnd(14, '0')}` };
-		await source.getRepository(MiUser).insert({
-			...users[name], lastFetchedAt: name === 'remote' ? new Date() : null, username: name === 'remote' ? 'Other' : name, usernameLower: name === 'remote' ? 'other' : name, host: name === 'remote' ? 'remote.example' : null, uri: name === 'remote' ? 'https://remote.example/users/other' : null
-		});
-		await source.getRepository(MiUserProfile).insert({ userId: users[name].id, url: name === 'remote' ? 'https://remote.example/profile' : null });
-	}
-	await source.getRepository(MiMeta).insert({ id: 'singleton' });
-	// Bootstrap rows prove active filtering before any internal event or first lookup.
-	await source.getRepository(MiAntenna).insert([{
-		id: 'bootstrap-active', userId: users.bob.id, name: 'active', src: 'all', withFile: false, withReplies: true, lastUsedAt: new Date(), isActive: true
-	}, {
-		id: 'bootstrap-inactive', userId: users.bob.id, name: 'inactive', src: 'all', withFile: false, withReplies: true, lastUsedAt: new Date(), isActive: false
-	}]);
-	await source.destroy();
-	resources = await connectResources(database.config, createLogger('antenna-test', line => logs.push(line)));
-	timeline = new Redis(database.config.redisForTimelines);
-	subscriber = new Redis(database.config.redisForPubsub);
+	runtime = await startTestRuntime({
+		logger: createLogger('antenna-test', line => logs.push(line)),
+		beforeConnect: async config => {
+			config.redisForTimelines = {
+				...config.redis, db: 6, prefix: `${config.redis.prefix}-tl`, keyPrefix: `${config.redis.prefix}-tl:`
+			};
+			const source = await createDataSource(config.database).initialize();
+			for (const name of ['alice', 'bob', 'carol', 'remote']) {
+				users[name] = { id: id(), token: `an${name.padEnd(14, '0')}` };
+				await source.getRepository(MiUser).insert({
+					...users[name], lastFetchedAt: name === 'remote' ? new Date() : null, username: name === 'remote' ? 'Other' : name, usernameLower: name === 'remote' ? 'other' : name, host: name === 'remote' ? 'remote.example' : null, uri: name === 'remote' ? 'https://remote.example/users/other' : null
+				});
+				await source.getRepository(MiUserProfile).insert({ userId: users[name].id, url: name === 'remote' ? 'https://remote.example/profile' : null });
+			}
+			await source.getRepository(MiMeta).insert({ id: 'singleton' });
+			// Bootstrap rows prove active filtering before any internal event or first lookup.
+			await source.getRepository(MiAntenna).insert([{
+				id: 'bootstrap-active', userId: users.bob.id, name: 'active', src: 'all', withFile: false, withReplies: true, lastUsedAt: new Date(), isActive: true
+			}, {
+				id: 'bootstrap-inactive', userId: users.bob.id, name: 'inactive', src: 'all', withFile: false, withReplies: true, lastUsedAt: new Date(), isActive: false
+			}]);
+			await source.destroy();
+		},
+	});
+	resources = runtime.resources;
+	timeline = new Redis(runtime.config.redisForTimelines!);
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_topic, encoded) => {
 		messages.push(JSON.parse(encoded));
 	});
-	await subscriber.subscribe(new URL(database.config.url).host);
-	app = createBackendHttpApp(resources, database.config);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
+	http = await startTestHttpApp(runtime);
 });
 beforeEach(async (context) => {
 	await resources.notePostSave.idle();
@@ -127,8 +128,7 @@ beforeEach(async (context) => {
 afterAll(async () => {
 	subscriber?.disconnect();
 	timeline?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test('initial active-only query is lazy and later database-only changes do not replace the resident list', async () => {
 	const note = await create();
@@ -328,7 +328,7 @@ test('post-save captured raw publication remains after immediate deletion, witho
 	} finally {
 		start.mockRestore();
 	}
-	const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
+	const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: users.alice.token, noteId: note.id }) });
 	expect(response.status).toBe(204);
 	resources.notePostSave.start(saved);
 	await resources.notePostSave.idle();
@@ -459,9 +459,9 @@ test('actual Redis subscriber normal close and subscribe rejection release their
 	const { openNoteAntennas } = await import('../../src/platform/note-antennas.js');
 	const reader = createNoteAntennaReader(resources.dataSource.manager);
 	const name = `antenna-close-${id()}`;
-	const subscriberConfig = { ...database.config.redisForPubsub, connectionName: name };
+	const subscriberConfig = { ...runtime.config.redisForPubsub, connectionName: name };
 	const options = {
-		reader, redis: resources.redis, subscriberConfig, url: database.config.url, timeoutMs: 1000, currentTime: Date.now, onError: () => { }
+		reader, redis: resources.redis, subscriberConfig, url: runtime.config.url, timeoutMs: 1000, currentTime: Date.now, onError: () => { }
 	};
 	const opened = await openNoteAntennas(options);
 	expect(String(await resources.redis.client('LIST'))).toContain(`name=${name}`);

@@ -4,16 +4,14 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiInstance, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { NewNote, NoteCreatedSnapshot } from '../../src/modules/note/public.js';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
 const admin = { id: id(), token: 'instance00000001' };
@@ -36,26 +34,24 @@ async function remoteNote(host = 'remote.example'): Promise<NoteCreatedSnapshot>
 
 const count = async (host: string) => (await resources.dataSource.getRepository(MiInstance).findOneBy({ host }))?.notesCount;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
 	// Choose the actual production five-minute deadline while keeping the test itself immediate through close().
 	const old = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
 	try {
-		resources = await connectResources(database.config, createLogger('instance-counts-test', line => logs.push(line)));
+		runtime = await startTestRuntime({ logger: createLogger('instance-counts-test', line => logs.push(line)) });
 	} finally {
 		process.env.NODE_ENV = old;
 	}
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([{ ...admin, username: 'admin', usernameLower: 'admin' }, {
 			id: remote, username: 'remote', usernameLower: 'remote', host: 'remote.example'
 		}]);
 	await resources.dataSource.getRepository(MiUserProfile).insert([{ userId: admin.id }, { userId: remote }]);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', rootUserId: admin.id, enableStatsForFederatedInstances: true });
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test('captured remote post-save registers via real Redis/PG and shutdown flush sums by instance ID without refreshing cached row', async () => {
 	const first = await remoteNote();
@@ -82,7 +78,7 @@ test('real admin HTTP remote delete decrements directly and a failed DELETE reta
 			await resources.dataSource.query('CREATE TRIGGER reject_remote_delete BEFORE DELETE ON note FOR EACH ROW EXECUTE FUNCTION reject_remote_note_delete()');
 		}
 		try {
-			const response = await app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: admin.token, noteId: snapshot.note.id }) });
+			const response = await http.app.request('/api/notes/delete', { method: 'POST', body: JSON.stringify({ i: admin.token, noteId: snapshot.note.id }) });
 			expect(response.status).toBe(fail ? 500 : 204);
 			await resources.notePostDelete.idle();
 			expect(await count('remote.example')).toBe(before! - 1);
