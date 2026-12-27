@@ -21,7 +21,7 @@ export function toPageRow(page: MiPage): PageRow {
 }
 
 function isPageBlock(value: unknown): value is PageBlock {
-	return typeof value === 'object' && value !== null;
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function migrateInputDefault(value: unknown): unknown {
@@ -33,21 +33,23 @@ function migrateInputDefault(value: unknown): unknown {
 	}
 }
 
-export function migratePageContent(original: readonly PageBlock[]): { content: PageBlock[]; migrated: boolean } {
-	// structuredClone rejects nesting that JSON accepts, which would fail a save that has no other reason to fail.
-	const content = JSON.parse(JSON.stringify(original)) as PageBlock[];
-	const pending: unknown[] = [content];
+export function migratePageContent(original: PageBlock[]): { content: PageBlock[]; migrated: boolean } {
+	if (!Array.isArray(original)) {
+		return { content: original, migrated: false };
+	}
+
+	// Copying the whole content would fail on nesting that only a default lost in the conversion contains.
+	const content = [...original];
+	const pending: unknown[][] = [content];
 	let migrated = false;
 
-	while (pending.length > 0) {
-		const blocks = pending.pop();
-		if (!Array.isArray(blocks)) {
-			continue;
-		}
-		for (const block of blocks as unknown[]) {
-			if (!isPageBlock(block)) {
+	for (let blocks = pending.pop(); blocks !== undefined; blocks = pending.pop()) {
+		for (const [index, value] of blocks.entries()) {
+			if (!isPageBlock(value)) {
 				continue;
 			}
+			const block = { ...value };
+			blocks[index] = block;
 			if (block.type === 'input') {
 				if (block.inputType === 'text') {
 					block.type = 'textInput';
@@ -60,7 +62,10 @@ export function migratePageContent(original: readonly PageBlock[]): { content: P
 				}
 				migrated = true;
 			}
-			pending.push(block.children);
+			if (Array.isArray(block.children)) {
+				block.children = [...block.children];
+				pending.push(block.children);
+			}
 		}
 	}
 

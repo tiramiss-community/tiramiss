@@ -93,6 +93,12 @@ test('migrates a block nested too deeply for structuredClone', () => {
 	expect(JSON.stringify(migratePageContent(content).content)).toContain('[{"type":"textInput","inputType":"text"}]');
 });
 
+test('drops nesting too deep for JSON.stringify when it is inside a legacy number default', () => {
+	const depth = 100000;
+	const content = JSON.parse(`[{"type":"input","inputType":"number","default":${'{"0":'.repeat(depth)}1${'}'.repeat(depth)}}]`) as PageBlock[];
+	expect(JSON.stringify(migratePageContent(content).content)).toBe('[{"type":"numberInput","inputType":"number","default":null}]');
+});
+
 test('a display read waits for the write-back, which requires the stored content to be unchanged', async () => {
 	let release!: () => void;
 	const f = await fixture([storedRow('page', legacy)], () => new Promise(resolve => {
