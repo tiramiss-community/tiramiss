@@ -5,7 +5,7 @@
 import { AccessDenied, compileInput, requireCredential } from '../access/public.js';
 import { FlashError, renderFlash } from './public.js';
 import type { AccessRequest } from '../access/public.js';
-import type { PaginationInput } from '../shared/pagination.js';
+import type { PaginationInput } from '../pagination/public.js';
 import type { FlashPorts, FlashRow } from './public.js';
 export type FlashListOperation = 'featured' | 'my' | 'my-likes' | 'search' | 'users';
 export interface FlashListInput extends PaginationInput { limit: number; offset?: number; userId?: string; query?: string; search?: string | null }

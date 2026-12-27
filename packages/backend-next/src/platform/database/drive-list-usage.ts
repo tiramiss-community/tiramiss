@@ -9,7 +9,7 @@ import { readRoleAuthorizationFacts } from './role-authorization-facts.js';
 import { createDriveFileStore, driveStoredFile } from './drive-files.js';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 import type { DriveListPorts, DriveUsageSelection } from '../../modules/drive/list-usage.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
 
 export function createDriveUsageReader(manager: EntityManager) {

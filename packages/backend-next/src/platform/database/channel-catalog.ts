@@ -10,7 +10,7 @@ import { readMeta } from './meta.js';
 import type { EntityManager } from 'typeorm';
 import type { ChannelCatalogPorts } from '../../modules/channel/catalog.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 
 export function createChannelCatalogStore(
 	manager: EntityManager,

@@ -8,7 +8,7 @@ import { Brackets, In } from 'typeorm';
 import { prepareJoinedNotePage } from './joined-note-page.js';
 import { applyBaseNoteFilters } from './note-query-filters.js';
 import type { MiClipReadPorts } from '../../modules/clip/read.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 import type { NoteMediaOptions } from './note-files.js';
 import type { ActorEmojiCache } from '../actor-emoji-cache.js';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';

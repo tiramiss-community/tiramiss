@@ -5,7 +5,7 @@
 import { compileInput, requireCredential } from '../access/public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { ModerationLogEntry } from '../audit/public.js';
-import type { PaginationInput } from '../shared/pagination.js';
+import type { PaginationInput } from '../pagination/public.js';
 
 export interface Ad {
 	id: string;

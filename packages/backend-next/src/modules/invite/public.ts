@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { AccessDenied, compileInput, requireCredential } from '../access/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 export type InviteOperation = 'create' | 'delete' | 'limit' | 'list';
 export interface InviteRow {
 	pendingUserId?: string | null; id: string; code: string; createdById: string | null; usedById: string | null; expiresAt: Date | null; usedAt: Date | null;
