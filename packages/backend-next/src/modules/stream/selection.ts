@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { isPureRenoteView } from '../note-terms/public.js';
 import { object } from './channel.js';
-import { hideStreamNote, noteMuted, noteVisible, pureRenote } from './policy.js';
+import { hideStreamNote, noteMuted, noteVisible } from './policy.js';
 import type { StreamChannelDefinition, StreamPorts, StreamPublication } from './channel.js';
 import type { StreamNote } from './policy.js';
 
@@ -25,7 +26,7 @@ async function selectedNote(note: StreamNote, publication: StreamPublication, po
 		}
 	}
 	const filtered = hideStreamNote(note, facts, ports.now());
-	if (filtered && facts.userId !== null && pureRenote(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
+	if (filtered && facts.userId !== null && isPureRenoteView(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
 		filtered.renote.myReaction = await ports.reaction(filtered.renote);
 	}
 	return filtered;
@@ -102,7 +103,7 @@ export function createSelectionChannel(name: Selection, ports: StreamPorts): Str
 								return;
 							}
 						}
-						if (pureRenote(note) && !(params.withRenotes ?? true)) {
+						if (isPureRenoteView(note) && !(params.withRenotes ?? true)) {
 							return;
 						}
 					} else if (name === 'roleTimeline') {

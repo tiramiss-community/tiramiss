@@ -15,7 +15,7 @@ export { createSignedPostSender } from './signed-post.js';
 export type { SignedPost } from './signed-post.js';
 export { deliverySucceeded, classifyDeliveryFailure } from './delivery-result.js';
 export type { DeliveryFailure } from './delivery-result.js';
-export { isPureRenote, renderApNote, renderNoteActivity, noteAudience } from './note-activity.js';
+export { renderApNote, renderNoteActivity, noteAudience } from './note-activity.js';
 export type { NoteActivityMaterials, NoteActivityNote, ApDocumentFacts, ApDocumentSourceFacts, PreparedApNoteMaterials } from './note-activity.js';
 export { collectInboxes, NoteDeliveryError } from './deliver-recipients.js';
 export type { DeliverRecipe, FollowerInbox, NoteDeliveryErrorCode } from './deliver-recipients.js';

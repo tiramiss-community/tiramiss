@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { normalizeAccount, classifyRemoteUser, recoverRemoteActorConflict, completeRemoteActorRegistration } from '../federation/public.js';
+import { isPureRenote } from '../note-terms/public.js';
 import { NoteCreateError } from './create-contract.js';
 import { parseNoteInput } from './create-input.js';
 import { extractNoteContents } from './extract-contents.js';
@@ -36,11 +37,6 @@ interface CorrectedContents {
 }
 
 const visibilityOrder: NoteVisibility[] = ['public', 'home', 'followers', 'specified'];
-
-// 本家 misc/is-renote.ts の isRenote && !isQuote。
-function isPureRenote(note: RelatedNote): boolean {
-	return note.renoteId !== null && note.text === null && note.cw === null && note.replyId === null && !note.hasPoll && note.fileIds.length === 0;
-}
 
 function narrowVisibility(visibility: NoteVisibility, target: NoteVisibility | undefined): NoteVisibility {
 	return target !== undefined && visibilityOrder.indexOf(target) > visibilityOrder.indexOf(visibility) ? target : visibility;

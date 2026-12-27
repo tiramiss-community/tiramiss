@@ -2,13 +2,14 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { isPureRenoteView } from '../note-terms/public.js';
 import { createReversiChannel, createReversiGameChannel } from './reversi.js';
 import { createClipChannel, createChannelChannel } from './collections.js';
 import { object } from './channel.js';
 import { createTimelineChannel } from './timelines.js';
 import { createSelectionChannel } from './selection.js';
 import { createHashtagChannel } from './hashtag.js';
-import { filterHomeNote, hideStreamNote, instanceMuted, noteMuted, noteVisible, pureRenote } from './policy.js';
+import { filterHomeNote, hideStreamNote, instanceMuted, noteMuted, noteVisible } from './policy.js';
 import type { StreamChannelDefinition, StreamPorts } from './channel.js';
 import type { StreamNote } from './policy.js';
 
@@ -80,7 +81,7 @@ export function createStreamChannelRegistry(ports: StreamPorts): ReadonlyMap<str
 					if (!filtered) {
 						return;
 					}
-					if (pureRenote(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
+					if (isPureRenoteView(filtered) && filtered.renote && Object.keys(filtered.renote.reactions ?? {}).length > 0) {
 						filtered.renote.myReaction = await ports.reaction(filtered.renote);
 					}
 					send('note', filtered);

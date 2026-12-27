@@ -28,3 +28,11 @@ export function planPagination(input: PaginationInput, idFromDate: (date: number
 	}
 	return { ...(sinceId ? { sinceId } : {}), ...(untilId ? { untilId } : {}), order: sinceId && !untilId ? 'ASC' : 'DESC' };
 }
+
+export function planPaginationPerSide(input: PaginationInput, idFromDate: (date: number) => string): PaginationPlan {
+	return planPagination({
+		// 本家のタイムライン系と同じく、空文字のIDは「指定あり」とみなし、日付で補わない。
+		untilId: input.untilId ?? (input.untilDate ? idFromDate(input.untilDate) : undefined),
+		sinceId: input.sinceId ?? (input.sinceDate ? idFromDate(input.sinceDate) : undefined),
+	}, idFromDate);
+}

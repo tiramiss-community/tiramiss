@@ -19,3 +19,22 @@ export function compileInput<T>(schema: object): (input: unknown) => T {
 		return input as T;
 	};
 }
+
+export const idSchema = { type: 'string', format: 'misskey:id' } as const;
+
+export const emptyInputSchema = { type: 'object', properties: {}, required: [] } as const;
+
+export function idInputSchema(name: string) {
+	return { type: 'object', properties: { [name]: idSchema }, required: [name] };
+}
+
+export const cursorProperties = {
+	sinceId: idSchema,
+	untilId: idSchema,
+	sinceDate: { type: 'integer' },
+	untilDate: { type: 'integer' },
+} as const;
+
+export function limitProperty(options: { default: number; maximum: number }) {
+	return { type: 'integer', minimum: 1, maximum: options.maximum, default: options.default };
+}
