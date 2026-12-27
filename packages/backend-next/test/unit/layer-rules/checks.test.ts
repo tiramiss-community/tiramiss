@@ -402,6 +402,64 @@ describe('testImports', () => {
 	});
 });
 
+describe('mockPaths', () => {
+	const check = (code: string, file = 'unit/a.test.ts', exceptions = {}) => lint('mockPaths', `../test/${file}`, code, { exceptions }).messages;
+
+	test.each([
+		['a string', 'vi.mock(\'../../src/platform/a.js\', () => ({}));'],
+		['no factory', 'vi.mock(\'../../src/platform/a.js\');'],
+		['the public.ts of a module', 'vi.mock(\'../../src/modules/role/public.js\');'],
+		['a path without an extension', 'vi.mock(\'../../src/platform/a\');'],
+		['a path that leaves test in a roundabout way', 'vi.mock(\'./../helpers/../../src/platform/a.js\');'],
+		['a path from the package root', 'vi.mock(\'/src/platform/a.js\');'],
+		['a template', 'vi.mock(`../../src/platform/a.js`);'],
+		['a type assertion', 'vi.mock(\'../../src/platform/a.js\' as string);'],
+		['a constant', 'const name = \'../../src/platform/a.js\';\nvi.mock(name);'],
+		['a computed name', 'vi[\'mock\'](\'../../src/platform/a.js\');'],
+		['type arguments', 'vi.mock<typeof import(\'../../src/platform/a.js\')>(\'../../src/platform/a.js\');'],
+		['the other name of vi', 'import { vitest } from \'vitest\';\nvitest.mock(\'../../src/platform/a.js\');'],
+		['vi imported under another name', 'import { vi as mocker } from \'vitest\';\nmocker.mock(\'../../src/platform/a.js\');'],
+		['vi of a namespace import', 'import * as library from \'vitest\';\nlibrary.vi.mock(\'../../src/platform/a.js\');'],
+	])('vi.mock cannot point to src with %s', (_, code) => {
+		expect(check(code)).toHaveLength(1);
+	});
+
+	test.each([
+		['an import of src', 'vi.mock(import(\'../../src/platform/a.js\'), () => ({}));'],
+		['an import of src and its original', 'vi.mock(import(\'../../src/platform/a.js\'), async importOriginal => ({ ...await importOriginal() }));'],
+		['a package', 'vi.mock(\'ioredis\', () => ({}));'],
+		['a scoped package', 'vi.mock(\'@misskey-dev/summaly\', () => ({}));'],
+		['a built-in module', 'vi.mock(\'node:os\', () => ({}));'],
+		['a file under test', 'vi.mock(\'../helpers/a.js\', () => ({}));'],
+		['a directory called src under test', 'vi.mock(\'./src/a.js\', () => ({}));'],
+	])('vi.mock may point to %s', (_, code) => {
+		expect(check(code)).toEqual([]);
+	});
+
+	test('a mock method of something else is outside this check', () => {
+		expect(check('ports.mock(\'../../src/platform/a.js\');\nmock(\'../../src/platform/a.js\');')).toEqual([]);
+	});
+
+	test.each(['integration/a.test.ts', 'processes/a.test.ts', 'helpers/a.ts', 'fixtures/a.mjs'])('%s is checked', file => {
+		expect(check('vi.mock(\'../../src/platform/a.js\');', file)).toHaveLength(1);
+	});
+
+	test('src is outside this check', () => {
+		expect(lint('mockPaths', 'platform/a.ts', 'vi.mock(\'./b.js\');').messages).toEqual([]);
+	});
+
+	test('an exception cannot be registered', () => {
+		const exceptions = { mockPaths: { 'test/unit/a.test.ts': ['platform/a.ts'] } };
+		expect(check('vi.mock(\'../../src/platform/a.js\');', 'unit/a.test.ts', exceptions)).toHaveLength(1);
+	});
+
+	test('the message tells the rule, its number and the document', () => {
+		expect(check('vi.mock(\'../../src/platform/a.js\');')).toEqual([
+			'`vi.mock` で `src` のファイルを指すときは、`vi.mock(import(\'…\'), …)` の形で書きます。`platform/a.ts` のパスを文字列で書けません（規約 8.7。`docs/backend-next/layer-rules/08-test.md`）',
+		]);
+	});
+});
+
 describe('clockAndRandom', () => {
 	test.each(['type Date = string;', 'interface Date { a: string }'])('%s does not hide the global value', declaration => {
 		expect(lint('clockAndRandom', 'modules/role/a.ts', `${declaration}\nDate.now();\nnew Date();`).messages).toHaveLength(2);

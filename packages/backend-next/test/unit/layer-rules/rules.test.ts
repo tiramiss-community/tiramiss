@@ -68,18 +68,19 @@ test('ESLint applies every check to src as an error and keeps the shared import 
 	const eslint = new ESLint({ cwd: packageRoot });
 	const config = await eslint.calculateConfigForFile(path.join(sourceRoot, 'modules/example.ts')) as { rules: Record<string, unknown[]> };
 
-	expect(Object.keys(layerRules.rules)).toEqual(['layers.allow', 'publicEntry', 'moduleDirections', 'leafModules', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows', 'testImports']);
+	expect(Object.keys(layerRules.rules)).toEqual(['layers.allow', 'publicEntry', 'moduleDirections', 'leafModules', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows', 'testImports', 'mockPaths']);
 	for (const name of Object.keys(layerRules.rules)) {
 		expect(config.rules[`layer-rules/${name}`], name).toEqual([2]);
 	}
 	expect(config.rules['no-restricted-imports']).toEqual([2, { paths: [{ name: 'punycode' }] }]);
 });
 
-test.each(['unit/example.test.ts', 'integration/example.test.ts', 'helpers/example.ts', 'helpers/example.mjs', 'fixtures/nested/example.mjs'])('ESLint applies the check of test imports to test/%s as an error', async file => {
+test.each(['unit/example.test.ts', 'integration/example.test.ts', 'helpers/example.ts', 'helpers/example.mjs', 'fixtures/nested/example.mjs'])('ESLint applies the checks of test to test/%s as errors', async file => {
 	const eslint = new ESLint({ cwd: packageRoot });
 	const config = await eslint.calculateConfigForFile(path.join(packageRoot, 'test', file)) as { rules: Record<string, unknown[]> };
 
 	expect(config.rules['layer-rules/testImports']).toEqual([2]);
+	expect(config.rules['layer-rules/mockPaths']).toEqual([2]);
 });
 
 test('ESLint reports a module internal imported by an .mjs helper', async () => {

@@ -120,6 +120,17 @@ function createRequireCall(expression, sourceCode) {
 	return [callee?.name ?? callee?.property?.name, importedName(callee, sourceCode)].includes('createRequire') ? node : undefined;
 }
 
+/** 呼び出す関数が、Vitest の `vi.mock` か。`vitest` は、`vi` と同じものの別の名前。 */
+function isVitestMock(expression, sourceCode) {
+	const callee = unwrap(expression);
+	if (callee.type !== 'MemberExpression' || staticName(callee, sourceCode) !== 'mock') {
+		return false;
+	}
+	const object = unwrap(callee.object);
+	const names = object.type === 'MemberExpression' ? [staticName(object, sourceCode)] : [object.name, importedName(object, sourceCode)];
+	return names.some((name) => ['vi', 'vitest'].includes(name));
+}
+
 /** 呼び出す関数を作った `createRequire` の呼び出しを返す。別の名前で受けたものも含む。 */
 function createRequireOf(expression, sourceCode) {
 	const callee = unwrap(expression);
@@ -953,6 +964,20 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		}, (node) => reportUnresolved(context, node));
 	}, testRoot);
 
+	const mockPaths = defineRule(({ context }) => ({
+		CallExpression(node) {
+			if (!isVitestMock(node.callee, context.sourceCode)) {
+				return;
+			}
+			const specifier = staticString(node.arguments[0], context.sourceCode);
+			// Vitest は、`/src/` で始まるパスを、パッケージのルートからのパスとして読む。
+			const target = specifier === undefined ? undefined : resolveImport(sourceRoot, context.filename, specifier.replace(/^\/src(?=\/)/, () => sourceRoot)).file;
+			if (target !== undefined) {
+				context.report({ node, message: `\`vi.mock\` で \`src\` のファイルを指すときは、\`vi.mock(import('…'), …)\` の形で書きます。\`${target}\` のパスを文字列で書けません${explain(rules.mockPaths.rules)}` });
+			}
+		},
+	}), testRoot);
+
 	return {
 		meta: { name: 'layer-rules' },
 		rules: {
@@ -966,6 +991,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			clockAndRandom,
 			returningRows,
 			testImports,
+			mockPaths,
 		},
 	};
 }
