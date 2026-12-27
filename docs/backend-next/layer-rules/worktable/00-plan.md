@@ -241,7 +241,8 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | F23（#894） | `test/unit` の直下にあって、モジュールの内部を import するテスト10本を、モジュールごとのディレクトリへ移す。すでに公開の入口にある名前を、入口から import する形に替える（4本） | 移す10本と、import を替える4本（`test/unit/federation/remote-user.test.ts`・`test/unit/note/notification-policy.test.ts`・`test/integration/role-update.test.ts`・`test/helpers/local-follow-collections.ts`） | F09 | なし |
 | F24（#900） | テストから `src` の内部への import の検査を入れる。残る違反（7件。第8章の作業表の 8.2）を、例外の一覧に登録する | 検査の設定ファイル、例外の一覧、unit テスト | F23 | なし |
 | F25（#893） | 文字列で `src` のファイルを指す `vi.mock`（20か所）を、`vi.mock(import('…'), …)` の形に替える | `test/unit` と `test/integration` の8本 | F09 | なし |
-| F26 | 文字列で `src` のファイルを指す `vi.mock` を、検査で禁じる | 検査の設定ファイル | F25 | なし |
+| F26（#911） | 文字列で `src` のファイルを指す `vi.mock` を、検査で禁じる | 検査の設定ファイル | F25 | なし |
+| F76 | F26 の検査を、`vi.unmock`・`vi.doMock`・`vi.doUnmock` にも広げる（8.7） | 検査の設定ファイル、その unit テスト | F26 | なし |
 | F27（#902） | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた3ファイルが今のパスにあることの検査、現行の説明に書いた `src`・`test` のパスが実在することの検査（過去の記録にあたる文書を分けて、名前を挙げて外す。10.3）、`test` の `.ts` と `.mjs` に書かれた、backend-next の `built/….js` に対応する `src/….ts` が実在することの検査（変数を含むパスは、ディレクトリの実在だけ。本家の写しの `.txt` は対象外。10.5）を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
 
 F11〜F22 の分け方。`test/integration` のファイルを、起動の形ごとに分ける。複数の形にあてはまるテストは、表の下の行に入れる。
