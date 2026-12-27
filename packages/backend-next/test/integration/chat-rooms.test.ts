@@ -5,19 +5,14 @@
 
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiChatMessage, MiChatRoom, MiChatRoomInvitation, MiChatRoomMembership, MiMeta, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { chatRoomOperations, loadPinnedChatRooms } from '../helpers/pinned-chat-rooms.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import type { RuntimeConfig } from '../../src/config/types.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const pinned = loadPinnedChatRooms();
 const ids = createIdCodec('aidx');
@@ -27,10 +22,8 @@ const tokens = {
 	mod: 'mod0000000000000', moved: 'moved00000000000', suspended: 'suspended0000000', limited: 'limited000000000',
 };
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const rooms = () => resources.dataSource.getRepository(MiChatRoom);
 const memberships = () => resources.dataSource.getRepository(MiChatRoomMembership);
@@ -42,14 +35,15 @@ const unread = (userId: string, roomId: string) => `newRoomChatMessageExists:${u
 const inbox = (userId: string) => `newChatMessagesExists:${userId}`;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('chat-rooms', line => {
-		const entry = JSON.parse(line);
-		if (entry.event === 'chat.room-delete-audit-failed') {
-			auditFailures.push(entry);
-		}
-	}));
+	runtime = await startTestRuntime({
+		logger: createTestLogger('chat-rooms', line => {
+			const entry = JSON.parse(line);
+			if (entry.event === 'chat.room-delete-audit-failed') {
+				auditFailures.push(entry);
+			}
+		}),
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({
 		id, username: id, usernameLower: id, token, movedToUri: id === 'moved' ? 'https://example.org/users/moved' : null,
 		isSuspended: id === 'suspended',
@@ -68,34 +62,23 @@ beforeAll(async () => {
 		{ id: 'readchat', userId: 'owner', token: 'read-chat-test', hash: 'read-chat-test', permission: ['read:chat'] },
 		{ id: 'movedreadchat', userId: 'moved', token: 'moved-read-test', hash: 'moved-read-test', permission: ['read:chat'] },
 	]);
-	app = createProductionApp(database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = serverUrl(server);
+	const http = await startProductionApp();
+	url = http.url;
 });
 
-function createProductionApp(config: RuntimeConfig) {
+function startProductionApp(config?: RuntimeConfig) {
 	const env = process.env.NODE_ENV;
 	try {
 		process.env.NODE_ENV = 'production';
-		return createBackendHttpApp(resources, config);
+		// Not awaited here: the app reads NODE_ENV while it is built, before the first await of the helper.
+		return startTestHttpApp(runtime, { config });
 	} finally {
 		process.env.NODE_ENV = env;
 	}
 }
 
-function serverUrl(listener: Server) {
-	return `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
-}
-
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 type Operation = typeof chatRoomOperations[number];
@@ -113,7 +96,7 @@ function oracle(id: string) {
 	const ownerView = (user: string | { id: string }, viewer?: { id: string }) => {
 		const userId = typeof user === 'string' ? user : user.id;
 		return {
-			id: userId, name: null, username: userId, host: null, avatarUrl: `${database.config.url}/identicon/${userId}@example.test`,
+			id: userId, name: null, username: userId, host: null, avatarUrl: `${runtime.config.url}/identicon/${userId}@example.test`,
 			avatarBlurhash: null, avatarDecorations: [], isBot: false, isCat: false, emojis: {}, onlineStatus: 'unknown',
 			badgeRoles: userId === 'owner' && viewer?.id === 'mod' ? [{ name: 'Private badge', iconUrl: null, displayOrder: 0 }] : [],
 		};
@@ -175,8 +158,8 @@ async function assertRoomError(operation: 'show' | 'update' | 'delete', roomId: 
 }
 
 test('synchronized chat tables match the applied upstream schema', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('HTTP create, show, update, and owned match fixed endpoint and service output for stored rooms', async () => {
@@ -255,7 +238,7 @@ test('show uses viewer membership, mute and even ignored invitations, and distin
 	for (const operation of ['show', 'update', 'delete'] as const) {
 		await assertRoomError(operation, 'absent', 'owner');
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await audit().count()).toBe(auditCount);
 	expect(await rooms().existsBy({ id: roomId })).toBe(true);
 	expect(await memberships().existsBy({ id: 'showmember' })).toBe(true);
@@ -307,7 +290,7 @@ test('moderator delete cascades related rows, clears only member and owner unrea
 			{ flag: '1', rooms: [`room:${roomId}`, 'room:other'].sort() },
 		],
 	});
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(source.moderationLogService.log).toHaveBeenCalledTimes(1);
 	const logs = await audit().find();
 	expect(logs.map(log => ({ actorId: log.userId, type: log.type, info: log.info }))).toStrictEqual(
@@ -328,7 +311,7 @@ test('owner delete succeeds without an audit and a moderator deleting their own 
 		await rooms().insert(row);
 		const previousLogs = await audit().find();
 		expect((await call('delete', { roomId }, tokens[ownerId])).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await rooms().existsBy({ id: roomId })).toBe(false);
 		const newLogs = (await audit().find()).filter(log => !previousLogs.some(previous => previous.id === log.id));
 		expect(source.moderationLogService.log).toHaveBeenCalledTimes(ownerId === 'mod' ? 1 : 0);
@@ -427,7 +410,7 @@ test('a rejected database deletion leaves the room and members, while audit fail
 		await resources.redis.sadd(inbox('member'), `room:${roomId}`);
 
 		expect((await call('delete', { roomId }, tokens.mod)).status).toBe(500);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before);
 		expect(await rooms().existsBy({ id: roomId })).toBe(true);
 		expect(await memberships().existsBy({ id: 'failuremember' })).toBe(true);
@@ -437,7 +420,7 @@ test('a rejected database deletion leaves the room and members, while audit fail
 		await ds.query('DROP TRIGGER reject_chat_room_delete ON chat_room');
 	}
 	expect((await call('delete', { roomId }, tokens.mod)).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before + 1);
 	await ds.query(`
 		CREATE TRIGGER reject_chat_room_audit BEFORE INSERT ON moderation_log
@@ -446,7 +429,7 @@ test('a rejected database deletion leaves the room and members, while audit fail
 	const failureCount = auditFailures.length;
 	try {
 		expect((await call('delete', { roomId: auditFailureRoom }, tokens.mod)).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await rooms().existsBy({ id: auditFailureRoom })).toBe(false);
 		expect(await audit().countBy({ type: 'deleteChatRoom' })).toBe(before + 1);
 		expect(auditFailures.slice(failureCount)).toMatchObject([{
@@ -475,15 +458,13 @@ test('production create charges the guest quota by default and skips it when exp
 	expect(Number(denied.headers.get('retry-after'))).toBeGreaterThan(0);
 	expect(await denied.json()).toHaveProperty('error.code', 'RATE_LIMIT_EXCEEDED');
 
-	const disabledApp = createProductionApp({ ...database.config, enableIpRateLimit: false });
-	const disabled = await listenHttp(disabledApp, { port: 0 });
+	const disabled = await startProductionApp({ ...runtime.config, enableIpRateLimit: false });
 	try {
 		for (let i = 0; i < 11; i++) {
-			expect((await guestCreate(serverUrl(disabled))).status).toBe(401);
+			expect((await guestCreate(disabled.url)).status).toBe(401);
 		}
 	} finally {
-		await closeHttp(disabled);
-		await drainHttpAppWork(disabledApp);
+		await disabled.close();
 	}
 });
 
@@ -547,7 +528,7 @@ test('delete preserves upstream success and moderation audit when an authorized 
 
 		const existing = await audit().countBy({ userId: 'mod', type: 'deleteChatRoom' });
 		expect((await call('delete', { roomId }, tokens.mod)).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await rooms().existsBy({ id: roomId })).toBe(true);
 		expect(await audit().countBy({ userId: 'mod', type: 'deleteChatRoom' })).toBe(existing + 1);
 	} finally {
