@@ -165,7 +165,7 @@ hiddenTagsのNFKC/lowercase完全一致とsensitiveWordsの既存RE2判定は通
 
 最初の一覧取得だけ`isActive=true`を読む。TTL/single-flight/再接続refreshは加えず、本家のcold fetch完了による上書き・並行取得競合を維持する。instance hostのinternal `antennaCreated`はinactiveでも追加、`antennaUpdated`は最初の同IDを置換または追加、`antennaDeleted`は同IDを全除去する。CRUD/import/clean/reactivation等の発行元自体は今回追加しない。通常Redisのfollowing cacheは`kvcache:userFollowings:<ownerId>`へ全followeeの`{withReplies}`をJSONで保存し、Redis30分・memory1分。memoryのread境界はage>60000、3分GCも維持する。internal `follow`で両層を消し、`unfollow`は本家どおり無視する。Redis障害でDBへ縮退しない。
 
-照合はsensitive channel、bot、local作者、reply、specified宛先、followers照会、src/list/account、include/exclude keyword、fileの順。followersでは自己所有でも先にcacheを読み、listは現在membershipを照会する。homeの追加following制限、expression評価、空白trimやアカウントの追加正規化は加えない。keywordsはtext+'\n'+cwへのOR-of-AND部分文字列で、exact-emptyだけ除く。exclude-onlyでもtext/cw双方nullは拒否する。
+照合はsensitive channel、bot、local作者、reply、specified宛先、followers照会、src・list・account、include/exclude keyword、fileの順。followersでは自己所有でも先にcacheを読み、listは現在membershipを照会する。homeの追加following制限、expression評価、空白trimやアカウントの追加正規化は加えない。keywordsはtext+'\n'+cwへのOR-of-AND部分文字列で、exact-emptyだけ除く。exclude-onlyでもtext/cw双方nullは拒否する。
 
 全定義の照合を並行開始し、一つでも失敗すれば全宛先の出力を止め、開始済み照会はsettleする。成功時は定義順に専用timeline Redisの`list:antennaTimeline:<id>`へ既存writerのmax200を渡し、host-topicへ`{channel:'antennaStream:<id>',message:{type:'note',body:rawNote}}`を開始してからpipelineを送る。3分境界、10%trim、古いIDの末尾判定・直接pushを既存writerから再利用する。非同期publication失敗でも後続宛先とpipelineを開始する。同期準備失敗では未送信pipelineを送らず、既開始publicationと古いID更新をdrainする。診断・終了待機・不正JSONの無視は本家detached処理からの運用上の差異。削除purgeや遅延snapshotの取消はしない。
 

@@ -30,7 +30,7 @@ export default [
 		},
 	},
 	{
-		files: ['src/**/*.ts'],
+		files: ['src/**/*.ts', 'test/**/*.{ts,mjs}'],
 		plugins: { 'layer-rules': layerRules },
 		rules: Object.fromEntries(Object.keys(layerRules.rules).map((name) => [`layer-rules/${name}`, 'error'])),
 	},

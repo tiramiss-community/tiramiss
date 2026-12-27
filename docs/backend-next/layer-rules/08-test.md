@@ -33,7 +33,7 @@
 ## integration の起動と待ち合わせ
 
 - **8.3 integration のテストは、起動ヘルパを使って、DB の用意、migration、接続を行う。接続の関数を直接呼ばない。**
-  - ヘルパのファイルは、`test/helpers/runtime.ts`。関数は3つ。DB を作って migration を適用し、接続する `startTestRuntime`。作成済みの DB へ、もう1つ接続する `connectTestRuntime`。アプリの全体を組んで待ち受ける `startTestHttpApp`。ほかに、待機の関数（8.5）の `waitForBackgroundWork` を出す。
+  - ヘルパのファイルは、`test/helpers/runtime.ts`。関数は4つ。DB を作って migration を適用する `createMigratedTestDatabase`。そこから接続まで行う `startTestRuntime`。作成済みの DB へ接続する `connectTestRuntime`。アプリの全体を組んで待ち受ける `startTestHttpApp`。ほかに、待機の関数（8.5）の `waitForBackgroundWork` を出す。
   - 設定の上書きと logger は、ヘルパの引数で渡す。組み立ての差し替え用の引数（3.15）も、ヘルパの引数で渡し、ヘルパが、資源の組を作るときに組み立てへ渡す。資源の組の型も、ヘルパが公開するものを使う。
   - 次のテストは、この決まりの対象にしない。接続そのものを確かめるテスト。`createRuntime` を直接使うテスト。アダプタだけを使うテスト。integration のほか（unit、process、replication、acceptance、fixture）から接続するもの。
   - 生成のときに設定の値を受け取る、共有の部品（3.9）を、違う設定で試すテストは、設定ごとに資源の組を作る。環境変数を替えて試さない。同じ資源の組からアプリを作り直しても、共有の部品の設定は変わらない。
