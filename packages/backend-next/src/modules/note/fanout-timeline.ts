@@ -4,6 +4,7 @@
  */
 
 import { isChannelRelated } from '../channel/note-relation.js';
+import { isPureRenote } from '../note-terms/public.js';
 import type { PaginationPlan } from '../pagination/public.js';
 import type { NoteFacts } from './model.js';
 
@@ -56,8 +57,7 @@ function matchesUser(note: NoteRelations, ids: ReadonlySet<string>) {
 
 function isAllowed(candidate: TimelineCandidate, policy: MiFanoutTimelinePolicy, viewer: ViewerFilters | null, withRenotes: boolean, ignoreAuthorChannelFromMute: boolean) {
 	const { note, userId, replyUserId, renoteUserId, reply, renote, user } = candidate;
-	const pureRenote = note.renoteId !== null && note.text === null && note.cw === null && note.replyId === null && !note.hasPoll && note.fileIds.length === 0;
-	if (pureRenote && (!withRenotes || viewer?.renoteMuted.has(userId))) {
+	if (isPureRenote(note) && (!withRenotes || viewer?.renoteMuted.has(userId))) {
 		return false;
 	}
 	if (viewer) {
