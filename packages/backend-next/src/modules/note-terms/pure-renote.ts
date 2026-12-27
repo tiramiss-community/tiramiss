@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-/** 本家 NoteCreateService.isRenote && !isQuote。本家は作成時の入力で判定するが、判定に使う値はすべて同じ値のまま保存される。 */
+/** 本家 NoteCreateService の isRenote && !isQuote と同じ条件。空白だけの本文は保存のときに `null` になるので、作成の入力ではなく、保存した値を渡す。 */
 export function isPureRenote(note: {
 	renoteId: string | null;
 	text: string | null;
