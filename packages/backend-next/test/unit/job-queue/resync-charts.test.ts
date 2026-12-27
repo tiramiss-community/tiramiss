@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { UnrecoverableError } from 'bullmq';
 import { expect, test, vi } from 'vitest';
 import { createResyncChartsProcessor, resyncChartsSchedule, resyncChartsJob } from '../../../src/platform/job-queue/resync-charts.js';
 import { createLogger } from '../../../src/platform/logger.js';
@@ -22,7 +23,7 @@ test.each([{}, { schemaVersion: 1 }])('accepts the legacy or current empty paylo
 
 test.each([null, [], 1, { schemaVersion: 2 }, { schemaVersion: '1' }, { extra: true }, { schemaVersion: 1, extra: true }])('rejects unsupported payload before reading DB %j', async (data) => {
 	const resync = vi.fn();
-	await expect(createResyncChartsProcessor(resync, logger)(data as never, context)).rejects.toMatchObject({ code: 'INVALID_JOB_PAYLOAD' });
+	await expect(createResyncChartsProcessor(resync, logger)(data as never, context)).rejects.toEqual(new UnrecoverableError('INVALID_JOB_PAYLOAD'));
 	expect(resync).not.toHaveBeenCalled();
 });
 
