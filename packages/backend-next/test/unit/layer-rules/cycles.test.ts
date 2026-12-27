@@ -27,6 +27,7 @@ describe('the edges of a cycle', () => {
 		['import in a type', 'type B = import(\'./b.js\').B;'],
 		['typeof import', 'type B = typeof import(\'./b.js\');'],
 		['require without an extension', 'const b = require(\'./b\');'],
+		['created require under another name', 'import { createRequire as makeRequire } from \'node:module\';\nconst load = makeRequire(import.meta.url);\nload(\'./b.js\');'],
 		['created require', 'const load = createRequire(import.meta.url);\nload(\'./b.js\');'],
 	])('%s makes an edge', (_, code) => {
 		expect(edgesOf({ 'http/a.ts': code, 'http/b.ts': 'import \'./a.js\';' })).toEqual(['files: http/a.ts > http/b.ts', 'files: http/b.ts > http/a.ts']);

@@ -60,12 +60,14 @@ pnpm --filter backend-next... typecheck
 | 変更・確認対象 | 検証 |
 | --- | --- |
 | Policy・UseCaseなど | `pnpm --filter backend-next test`。対象テストを絞り、HTTP・DIなしで振る舞いを確認する |
-| DB・Redis・トランザクション・キャッシュ | 実際の依存先を使う `pnpm --filter backend-next test:integration` |
-| Roleの実トークンHTTP・互換性・保存から次操作への反映 | `pnpm --filter backend-next test:acceptance`。Role HTTP/acceptanceの2ファイルを結合テストから分離 |
+| DB・Redis・トランザクション・キャッシュ | ビルド後に、実際の依存先を使う `pnpm --filter backend-next test:integration` |
+| Roleの実トークンHTTP・互換性・保存から次操作への反映 | ビルド後に `pnpm --filter backend-next test:acceptance`。Role HTTP/acceptanceの2ファイルを結合テストから分離 |
 | 起動・停止・Supervisor・HTTP接続の寿命 | ビルド後に `pnpm --filter backend-next test:process` |
 | 同期・生成処理 | `pnpm --filter backend-upstream test` と `sync:check` |
 | schema・migration | 専用の検証用DBで `migrate` → `check-migrations` → `check-schema` と、該当の結合テスト |
 | 出す前の共通チェック | [ルートの共通チェック](../../AGENTS.md#共通チェック) に従い、変更ファイルのlint・SPDX・localeを確認する |
+
+`test:integration`・`test:acceptance`・`test:process` は、開始の前に `backend-upstream` と `backend-next` の `built` が今の `src` から作ったものかを確かめ、違えば失敗する（層の規約 8.8）。`src` を変えたら、先に `pnpm --filter backend-next... build` を実行する。`test`（unit）が使う `built` は、依存先のパッケージのものだけで、古さは確かめない。
 
 DB・Redisの起動・停止・ポートと設定は [READMEの検証手順](README.md#検証) に従う。Dockerの `misskey-infra` プロジェクトはユーザー用なので使わず、停止・削除もしない。別の専用プロジェクトを使い、本番・既存の開発DBへmigrationやテストを実行しない。
 並行セッションではComposeプロジェクト名と公開ポートも分け、片付けるのは自分が起動したプロジェクトだけにする。ポート変更にはREADMEの `BACKEND_NEXT_TEST_DB_PORT`・`BACKEND_NEXT_TEST_REDIS_PORT` を使う。

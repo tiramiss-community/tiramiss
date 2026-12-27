@@ -38,7 +38,6 @@
 
 | 決まり | まだ無いもの | 今の状態 | 課題 |
 | --- | --- | --- | --- |
-| 4.12 | クエリ文字列を解釈する共通の関数 | クエリ文字列の解釈が、`http` の4か所に手書きされている | #776 |
 | 4.13 | — | `http` と `platform` の間の import は0件。`modules` を `public.ts` を通さずに import するのは21行（F07 の時点） | `public.ts` を通す形にするのは、21行のうち20行が #773。`drive-attached-notes-api.ts` の1行は、#774 が循環を解いてから直す |
 
 基準形の Role（`http/role-api.ts`）も、4.2（操作の型を手書きしている）と 4.4（`handle` の中で `Date.now` を渡す・整形する）をまだ満たしていない。
@@ -60,7 +59,7 @@
 直すときに一緒に変わる共有のテスト（#770）:
 
 - `../test/unit/note/create-api.test.ts`、`../test/unit/chart/api.test.ts`。
-- UseCase を直接呼ぶ5ファイル（`../test/unit/note/` の `create-note`・`delete-note`・`unrenote`、`../test/integration/note-application`、`../test/unit/federation/remote-user`）。
+- UseCase を直接呼ぶ5ファイル（`../test/unit/note/` の `create-note`・`delete-note`・`unrenote`、`../test/integration/note-application.test.ts`、`../test/unit/federation/remote-user.test.ts`）。
 - ログのイベント名を見る `../test/integration/` の `note-create-relations`・`note-hashtags`。
 - 機能ごとの Hono を直接作るテスト（Role など）は、配列を共通ルータに渡す形へ書き換える。
 

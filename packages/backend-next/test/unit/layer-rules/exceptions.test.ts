@@ -18,6 +18,10 @@ test('every registered exception still has its violation', () => {
 		violations.push(...lint(['layers.allow', 'publicEntry', 'moduleDirections', 'entity', 'bannedPackages'], file, read(file)).violations);
 	}
 
+	for (const file of Object.keys(exceptions.testImports).map(name => `../${name}`).filter(name => existsSync(path.join(sourceRoot, name)))) {
+		violations.push(...lint('testImports', file, read(file)).violations);
+	}
+
 	// Type checking is slow, and a file without a registration cannot make one stale.
 	const typedChecks = ['connectionMembers', 'returningRows'] as const;
 	const typed = typedChecks.flatMap(check => Object.keys(exceptions[check])).filter(file => existsSync(path.join(sourceRoot, file)));
