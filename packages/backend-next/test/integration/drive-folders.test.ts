@@ -5,16 +5,12 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiApp, MiDriveFile, MiDriveFolder, MiMeta, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/drive-folders/', import.meta.url);
 interface Folder {
 	id: string;
@@ -54,35 +50,36 @@ const source = JSON.parse(readFileSync(new URL('observations.json', directory), 
 		};
 	}[];
 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let httpApp: ReturnType<typeof createBackendHttpApp>;
-let port: number;
-let baseSubscriber: ReturnType<Awaited<ReturnType<typeof connectResources>>['redis']['duplicate']>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
+let baseSubscriber: ReturnType<RuntimeResources['redis']['duplicate']>;
 const baseEvents: unknown[] = [];
-let subscriber: ReturnType<Awaited<ReturnType<typeof connectResources>>['redis']['duplicate']>;
+let subscriber: ReturnType<RuntimeResources['redis']['duplicate']>;
 const events: unknown[] = [];
 const logs: string[] = [];
 const token = 'native0000000000';
 const folders = () => resources.dataSource.getRepository(MiDriveFolder);
 
 function call(operation: string, input: unknown, auth: string | null = token) {
-	return fetch(`http://127.0.0.1:${port}/api/drive/folders/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth === null ? {} : { Authorization: `Bearer ${auth}` }) }, body: JSON.stringify(input) });
+	return fetch(`${http.url}/api/drive/folders/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth === null ? {} : { Authorization: `Bearer ${auth}` }) }, body: JSON.stringify(input) });
 }
 
 async function settled() {
-	await drainHttpAppWork(httpApp);
+	await waitForBackgroundWork(runtime);
 	// Once publication has finished, each PONG follows its prior subscription messages.
 	await Promise.all([subscriber.ping(), baseSubscriber.ping()]);
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = 'https://folders.example:3000';
-	database.config.redisForPubsub = { ...database.config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	resources = await connectResources(database.config, createLogger('folders-test', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('folders-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.url = 'https://folders.example:3000';
+			config.redisForPubsub = { ...config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert([{ id: 'alice', username: 'alice', usernameLower: 'alice', token }, { id: 'bob', username: 'bob', usernameLower: 'bob' }]);
 	for (const [i, permission] of [[], ['read:drive'], ['write:drive']].entries()) {
@@ -90,7 +87,7 @@ beforeAll(async () => {
 	}
 	await resources.dataSource.getRepository(MiApp).insert({ id: 'app', name: 'folder app', description: '', secret: 'test', permission: ['read:drive'] });
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: 'appToken', userId: 'alice', appId: 'app', token: 'folder-app-access-token', hash: 'folder-app-hash', permission: ['write:drive'] });
-	subscriber = resources.redis.duplicate(database.config.redisForPubsub);
+	subscriber = resources.redis.duplicate(runtime.config.redisForPubsub);
 	subscriber.on('message', (_topic, value) => {
 		events.push(JSON.parse(value));
 	});
@@ -103,23 +100,18 @@ beforeAll(async () => {
 	const env = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
 	try {
-		httpApp = createBackendHttpApp(resources, database.config);
-		server = await listenHttp(httpApp, { port: 0 });
+		http = await startTestHttpApp(runtime);
 	} finally {
 		process.env.NODE_ENV = env;
 	}
-	port = (server.address() as {
-		port: number;
-	}).port;
 });
 afterAll(async () => {
-	if (server?.listening) {
-		await closeHttp(server);
+	try {
+		await subscriber?.quit();
+		await baseSubscriber?.quit();
+	} finally {
+		await runtime?.close();
 	}
-	await subscriber?.quit();
-	await baseSubscriber?.quit();
-	await resources?.close();
-	await database?.close();
 });
 beforeEach(async () => {
 	await settled();
@@ -234,26 +226,18 @@ test('settling waits for a delayed publication before asserting that no event ar
 	}
 });
 test('the default shared Redis configuration also delivers the source drive envelope', async () => {
-	const config = { ...database.config, redisForPubsub: database.config.redis };
-	const defaults = await connectResources(config, createLogger('folders-default', () => { }));
-	const defaultApp = createBackendHttpApp(defaults, config);
-	let defaultServer: Server | undefined;
+	const config = { ...runtime.config, redisForPubsub: runtime.config.redis };
+	const defaults = await connectTestRuntime(config);
 	try {
-		defaultServer = await listenHttp(defaultApp, { port: 0 });
-		const defaultPort = (defaultServer.address() as {
-			port: number;
-		}).port;
-		const response = await fetch(`http://127.0.0.1:${defaultPort}/api/drive/folders/create`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: 'default-pubsub' }) });
+		const defaultHttp = await startTestHttpApp(defaults);
+		const response = await fetch(`${defaultHttp.url}/api/drive/folders/create`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name: 'default-pubsub' }) });
 		expect(response.status).toBe(200);
 		const body = await response.json();
 		await vi.waitFor(() => expect(baseEvents).toContainEqual({ channel: 'driveStream:alice', message: { type: 'folderCreated', body } }));
-		await drainHttpAppWork(defaultApp);
+		await waitForBackgroundWork(defaults);
 		await settled();
 		expect(events).toEqual([]);
 	} finally {
-		if (defaultServer) {
-			await closeHttp(defaultServer);
-		}
 		await defaults.close();
 	}
 });
@@ -306,12 +290,16 @@ test('Redis limiter failure precedes suspension and missing scope', async () => 
 	}
 });
 test('nonproduction create does not consume Redis quota', async () => {
-	const app = createBackendHttpApp(resources, database.config);
-	for (let i = 0; i < 12; i++) {
-		expect((await app.request('/api/drive/folders/create', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' })).status).toBe(200);
+	const nonproduction = await startTestHttpApp(runtime);
+	try {
+		for (let i = 0; i < 12; i++) {
+			expect((await nonproduction.app.request('/api/drive/folders/create', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: '{}' })).status).toBe(200);
+		}
+		await waitForBackgroundWork(runtime);
+		expect(await resources.redis.exists('limit:alice:drive/folders/create')).toBe(0);
+	} finally {
+		await nonproduction.close();
 	}
-	await drainHttpAppWork(app);
-	expect(await resources.redis.exists('limit:alice:drive/folders/create')).toBe(0);
 });
 test('role factor halves quota, factor zero exempts and moderator alone does not exempt', async () => {
 	await resources.dataSource.getRepository(MiRole).insert({ id: 'moderator', name: 'moderator', description: '', isModerator: true, updatedAt: new Date(), lastUsedAt: new Date() });
@@ -362,10 +350,10 @@ test('missing ancestor during read is an internal error without a partial detail
 	}
 });
 test('folder endpoints preserve upstream schema and migration history', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	const before = await resources.dataSource.query('SELECT id, timestamp, name FROM public.migrations ORDER BY id');
-	await migrateDatabase(database.config.database);
+	await migrateDatabase(runtime.config.database);
 	expect(await resources.dataSource.query('SELECT id, timestamp, name FROM public.migrations ORDER BY id')).toEqual(before);
 });
 test('HTTP success does not await publication, and close waits for publication started by an accepted request', async () => {
@@ -393,7 +381,7 @@ test('HTTP success does not await publication, and close waits for publication s
 		const responsePending = call('create', { name: 'slow-publication' });
 		await accepted;
 		let closed = false;
-		closing = closeHttp(server).then(() => {
+		closing = http.close().then(() => {
 			closed = true;
 		});
 		continueWrite();

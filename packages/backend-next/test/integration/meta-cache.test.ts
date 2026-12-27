@@ -5,40 +5,37 @@
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiInstance, MiMeta, MiUser, MiUserKeypair, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createDeliverJobHandler } from '../../src/composition/deliver-job.js';
 import { readMeta } from '../../src/platform/database/meta.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { connectTestRuntime, startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { freePort } from '../helpers/process.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let publisher: Redis;
-let server: Server;
+let http: TestHttpApp;
 let url: string;
 const id = 'metacache001';
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	const port = await freePort(); url = `http://localhost:${port}`; database.config.url = url;
-	resources = await connectResources(database.config, createLogger('meta-cache-test', () => {}));
-	publisher = new Redis(database.config.redisForPubsub);
+	let port!: number;
+	runtime = await startTestRuntime({
+		beforeConnect: async config => {
+			port = await freePort(); url = `http://localhost:${port}`; config.url = url;
+		},
+	});
+	resources = runtime.resources;
+	publisher = new Redis(runtime.config.redisForPubsub);
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'z', federation: 'all', enableStatsForFederatedInstances: false, iconUrl: 'https://old.test/icon.png' });
 	await resources.dataSource.getRepository(MiUser).insert({ id, username: 'instance.actor', usernameLower: 'alice' });
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: id });
 	const pair = await generateRsaKeyPair();
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: id, publicKey: pair.publicKeyPem, privateKey: pair.privateKeyPem });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port });
+	http = await startTestHttpApp(runtime, { config: { ...runtime.config, http: { port } } });
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	publisher?.disconnect(); await resources?.close(); await database?.close();
+	await http?.close();
+	publisher?.disconnect(); await runtime?.close();
 });
 
 async function notify(after: MiMeta) {
@@ -52,7 +49,7 @@ const actor = () => fetch(`${url}/users/${id}`, { headers: { Accept: 'applicatio
 test('warm real HTTP actor/WebFinger and delivery use after notifications instead of current DB', async () => {
 	expect((await discovery()).status).toBe(200); expect((await actor()).status).toBe(200);
 	const send = vi.spyOn(resources.outboundHttp, 'send').mockResolvedValue({} as never);
-	const handler = createDeliverJobHandler(resources, database.config);
+	const handler = createDeliverJobHandler(resources, runtime.config);
 	const job = { user: { id }, to: 'https://remote.test/inbox', content: '{}', digest: 'digest', isSharedInbox: false };
 	try {
 		const original = await resources.meta.fetch();
@@ -95,26 +92,26 @@ test('production periodic reload changes ordinary HTTP after a missed notificati
 	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 	vi.stubEnv('NODE_ENV', 'production');
 	const logger = { info: vi.fn(), error: vi.fn() };
-	const live = await connectResources(database.config, logger);
-	vi.unstubAllEnvs();
-	const liveServer = await listenHttp(createBackendHttpApp(live, database.config), { port: 0 });
-	const livePort = (liveServer.address() as { port: number }).port;
-	const request = () => fetch(`http://127.0.0.1:${livePort}/.well-known/webfinger?resource=alice`);
+	let live: TestRuntime | undefined;
 	try {
+		live = await connectTestRuntime(runtime.config, { logger });
+		vi.unstubAllEnvs();
+		const liveHttp = await startTestHttpApp(live);
+		const request = () => fetch(`${liveHttp.url}/.well-known/webfinger?resource=alice`);
 		expect((await request()).status).toBe(200);
-		const initial = await live.meta.fetch(); await resources.dataSource.query('ALTER TABLE "meta" RENAME TO "meta_cache_fault"');
+		const initial = await live.resources.meta.fetch(); await resources.dataSource.query('ALTER TABLE "meta" RENAME TO "meta_cache_fault"');
 		try {
-			expect((await request()).status).toBe(200); await expect(live.meta.fetch(true)).rejects.toThrow();
+			expect((await request()).status).toBe(200); await expect(live.resources.meta.fetch(true)).rejects.toThrow();
 			await vi.advanceTimersByTimeAsync(300000);
 			await vi.waitFor(() => expect(logger.error).toHaveBeenCalledWith('meta-cache.reload-failed', expect.anything()));
-			expect(await live.meta.fetch()).toEqual(initial);
+			expect(await live.resources.meta.fetch()).toEqual(initial);
 		} finally {
 			await resources.dataSource.query('ALTER TABLE "meta_cache_fault" RENAME TO "meta"');
 		}
 		await resources.dataSource.getRepository(MiMeta).update('z', { federation: 'none' });
 		expect((await request()).status).toBe(200);
 		await vi.advanceTimersByTimeAsync(300000); await vi.waitFor(async () => expect((await request()).status).toBe(403));
-		await closeHttp(liveServer); await live.close(); logger.error.mockClear();
+		await live.close(); logger.error.mockClear();
 		await resources.dataSource.query('ALTER TABLE "meta" RENAME TO "meta_cache_fault"');
 		try {
 			await vi.advanceTimersByTimeAsync(600000); expect(logger.error).not.toHaveBeenCalled();
@@ -122,8 +119,10 @@ test('production periodic reload changes ordinary HTTP after a missed notificati
 			await resources.dataSource.query('ALTER TABLE "meta_cache_fault" RENAME TO "meta"');
 		}
 	} finally {
-		if (liveServer.listening) {
-			await closeHttp(liveServer);
-		} await live.close(); vi.unstubAllEnvs(); vi.useRealTimers();
+		try {
+			await live?.close();
+		} finally {
+			vi.unstubAllEnvs(); vi.useRealTimers();
+		}
 	}
 });
