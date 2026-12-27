@@ -17,7 +17,7 @@ import { openDeliverWorker } from '../helpers/business-jobs.js';
 import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { verifyLdSignature } from '../helpers/ld-signature.js';
 import { startInboxRecorder } from '../helpers/outbound-http-fakes.js';
-import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -36,6 +36,7 @@ const movedReadToken = 'moved-poll-vote-without-scope';
 
 let runtime: TestRuntime;
 let resources: RuntimeResources;
+let http: TestHttpApp;
 let origin: string;
 let inbox: Awaited<ReturnType<typeof startInboxRecorder>>;
 let subscriber: Redis;
@@ -97,7 +98,7 @@ beforeAll(async () => {
 	subscriber = new Redis(runtime.config.redisForPubsub);
 	await subscriber.subscribe(new URL(runtime.config.url).host);
 	subscriber.on('message', (_host, raw) => events.push(JSON.parse(raw)));
-	const http = await startTestHttpApp(runtime);
+	http = await startTestHttpApp(runtime);
 	origin = http.url;
 
 	const connection = { redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger: resources.logger };
@@ -113,15 +114,19 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await resources?.pollVoteEffects.idle();
-	await stopWorker?.();
-	await queue?.obliterate({ force: true });
-	await queue?.close();
-	subscriber?.disconnect();
 	try {
-		await runtime?.close();
+		await http?.close();
 	} finally {
-		await inbox?.close();
+		await resources?.pollVoteEffects.idle();
+		await stopWorker?.();
+		await queue?.obliterate({ force: true });
+		await queue?.close();
+		subscriber?.disconnect();
+		try {
+			await runtime?.close();
+		} finally {
+			await inbox?.close();
+		}
 	}
 });
 

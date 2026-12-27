@@ -156,10 +156,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	if (sourceServer) {
-		await new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve()));
+	try {
+		if (sourceServer) {
+			await new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve()));
+		}
+	} finally {
+		await runtime?.close();
 	}
-	await runtime?.close();
 });
 
 test('direct children and Renotes honor the entry-specific quote predicate and avoid duplicate rows', async () => {
