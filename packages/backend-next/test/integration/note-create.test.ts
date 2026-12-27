@@ -5,22 +5,20 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiApp, MiChannel, MiDriveFile, MiMeta, MiNote, MiPoll, MiUser, MiRole, MiRoleAssignment } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createNoteWriteTransactions } from '../../src/platform/database/note-writer.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { afterPostSave, createNoteContract } from '../helpers/note-contract.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 import type { NoteWrites } from '../../src/modules/note/public.js';
 
 const golden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/observations.json', import.meta.url), 'utf8'));
 const rateGolden = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/rate-observations.json', import.meta.url), 'utf8'));
 const cases = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/note/http-cases.json', import.meta.url), 'utf8'));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const logLines: string[] = [];
 const actors: Record<string, { id: string; token: string; }> = {};
@@ -29,20 +27,23 @@ const idFields = new Set(['id', 'userId', 'replyId', 'renoteId', 'channelId', 'f
 const timeFields = new Set(['createdAt', 'expiresAt']);
 
 const { ids, remember, normalize, resolve: resolveParams, prepare } = createNoteContract({
-	idFields, timeFields, origin: () => database.config.url,
+	idFields, timeFields, origin: () => runtime.config.url,
 	create: (input, actor) => call(input, actors[actor].token),
 	settle: () => resources.notePostSave.idle(),
 });
 
 function call(input: unknown, token: string | null = actors.alice.token, authorization?: string) {
-	return app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify(input && typeof input === 'object' ? { i: token, ...input } : input) });
+	return http.app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify(input && typeof input === 'object' ? { i: token, ...input } : input) });
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = 'http://127.0.0.1:61167';
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('note-create-test', line => logLines.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('note-create-test', line => logLines.push(line)),
+		beforeConnect: config => {
+			config.url = 'http://127.0.0.1:61167';
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	for (const [i, name] of ['alice', 'limited', 'suspended', 'moved', 'bob'].entries()) {
 		const id = remember(name, codec.newId(Date.now() - 100000));
@@ -73,7 +74,7 @@ beforeAll(async () => {
 		await db.getRepository(MiDriveFile).insert({ id: remember(name, codec.newId(Date.now())), userId: ids[owner], md5: '0'.repeat(32), name: `${name}.png`, type: 'image/png', size: 1, storedInternal: false, url: `http://127.0.0.1:63167/files/${name}.png`, properties: {} });
 	}
 	remember('missing', '000000000000000000000000');
-	app = createBackendHttpApp(resources, database.config);
+	http = await startTestHttpApp(runtime);
 
 	// probe（reference-note.e2e.ts の beforeAll）と同じ準備。
 	for (const [name, archived] of [['channel', false], ['archived', true]] as const) {
@@ -86,8 +87,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function savedPoll(noteId: string) {
@@ -134,7 +134,7 @@ test.each(pinned)('%s matches fixed upstream HTTP, saved Note and immediate show
 		const row = await resources.dataSource.getRepository(MiNote).findOneByOrFail({ id: body.createdNote.id });
 		const saved = Object.fromEntries(Object.keys(golden[name].saved).map(key => [key, key === 'poll' ? poll : row[key as keyof MiNote]]));
 		expect(normalize(saved)).toEqual(golden[name].saved);
-		const show = await app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ noteId: row.id, i: actors.alice.token }) });
+		const show = await http.app.request('/api/notes/show', { method: 'POST', body: JSON.stringify({ noteId: row.id, i: actors.alice.token }) });
 		expect(await show.json()).toEqual(afterPostSave(body.createdNote));
 	}
 });
@@ -144,7 +144,7 @@ test('C2-suspended-show and C2-bearer-precedence consume named upstream observat
 		['C2-suspended-show', actors.suspended.token, undefined],
 		['C2-bearer-precedence', actors.invalid.token, `Bearer ${actors.alice.token}`],
 	] as const) {
-		const response = await app.request('/api/notes/show', {
+		const response = await http.app.request('/api/notes/show', {
 			method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) },
 			body: JSON.stringify({ noteId: ids.base, i: token }),
 		});
@@ -169,7 +169,7 @@ test('Bearer precedence, non-string credentials and browser headers', async () =
 	const response = await call({ text: 'headers' });
 	expect(response.headers.get('access-control-allow-origin')).toBe('*');
 	expect(response.headers.get('cache-control')).toBe('private, max-age=0, must-revalidate');
-	const options = await app.request('/api/notes/create', { method: 'OPTIONS', headers: { Origin: 'https://client.test', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' } });
+	const options = await http.app.request('/api/notes/create', { method: 'OPTIONS', headers: { Origin: 'https://client.test', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization,content-type' } });
 	expect(options.status).toBe(204);
 });
 
@@ -194,7 +194,7 @@ test.each([
 	{ text: '@nobody@unknown.example' }, { text: '@probe_alice@127.0.0.1' }, { cw: '@nobody@unknown.example' },
 	{ poll: { choices: ['@nobody@unknown.example', 'b'] } }, { text: '@probe_bob @nobody@unknown.example', visibility: 'specified', visibleUserIds: ['$bob'] },
 ])('a failed remote mention in %j is omitted while its input is saved', async params => {
-	expect(database.config.url).toBe('http://127.0.0.1:61167');
+	expect(runtime.config.url).toBe('http://127.0.0.1:61167');
 	const before = await resources.dataSource.getRepository(MiNote).count();
 	const polls = await resources.dataSource.getRepository(MiPoll).count();
 	const response = await call({ text: 'do not discard input', ...resolveParams(params) as object });
@@ -329,10 +329,11 @@ test('production rate limit consumes invalid input first and precedes suspended/
 	await db.query('UPDATE role SET policies=$1 WHERE id=$2', [{ rateLimitFactor: { useDefault: false, priority: 1, value: 300 } }, roleId]);
 	await db.getRepository(MiRoleAssignment).insert({ id: codec.newId(Date.now()), roleId, userId });
 	resources.roleMaterials.changes.invalidateLocal({ kind: 'role-definitions-changed', roleId });
+	let production: TestHttpApp | undefined;
 	vi.stubEnv('NODE_ENV', 'production');
 	try {
-		const production = createBackendHttpApp(resources, database.config);
-		const request = (i: string) => production.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i }) });
+		production = await startTestHttpApp(runtime);
+		const request = (i: string) => production!.app.request('/api/notes/create', { method: 'POST', body: JSON.stringify({ i }) });
 		const notesBefore = await db.getRepository(MiNote).count();
 		const first = await request(token);
 		expect({ status: first.status, body: await first.json(), wwwAuthenticate: first.headers.get('www-authenticate') }).toEqual(rateGolden['C2-rate-first-invalid']);
@@ -349,6 +350,7 @@ test('production rate limit consumes invalid input first and precedes suspended/
 		expect({ notes: await db.getRepository(MiNote).count() - notesBefore }).toEqual(rateGolden['C2-rate-db-delta']);
 	} finally {
 		vi.unstubAllEnvs();
+		await production?.close();
 	}
 });
 

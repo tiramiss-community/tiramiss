@@ -10,16 +10,11 @@ import { setTimeout } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiMeta, MiModerationLog, MiNote, MiPage, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { createTestLogger } from '../helpers/logger.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 import type { InsertEvent } from 'typeorm';
 
 const tokens: Record<string, string> = {
@@ -60,17 +55,14 @@ interface Source {
 	concurrency: { id: string; statuses: number[]; counts: Record<string, number>; auditContent?: unknown; auditCount: number; pageCount?: number; error?: Record<string, unknown>; responseContent?: unknown; storedContent?: unknown }[];
 }
 let expected: Source;
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const createPayload = corpus.cases[0].input;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('page-write'));
+	runtime = await startTestRuntime({ logger: createTestLogger('page-write') });
+	resources = runtime.resources;
 	const source = resources.dataSource;
 	await source.getRepository(MiMeta).insert({ id: 'singleton' });
 	await source.getRepository(MiUser).insert(['alice', 'bob', 'moderator', 'moved', 'frozen'].map(id => ({
@@ -92,7 +84,7 @@ beforeAll(async () => {
 	const upstream = process.env.BACKEND_NEXT_UPSTREAM_PATH;
 	if (upstream) {
 		const sourceResult = execFileSync(process.execPath, [fileURLToPath(new URL('source-probe.mjs', directory))], {
-			input: JSON.stringify({ database: database.config.database }),
+			input: JSON.stringify({ database: runtime.config.database }),
 			encoding: 'utf8', env: { ...process.env, UPSTREAM_ROOT: upstream }, timeout: 60000,
 		});
 		if (process.env.PAGE_WRITE_WRITE_OBSERVATIONS === '1') {
@@ -102,25 +94,17 @@ beforeAll(async () => {
 		}
 	}
 	expected = JSON.parse(readFileSync(observationPath, 'utf8')) as Source;
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 beforeEach(async () => {
 	const source = resources.dataSource;
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await source.getRepository(MiPage).createQueryBuilder().delete().execute();
 	await source.getRepository(MiModerationLog).createQueryBuilder().delete().execute();
 	const page = { ...corpus.page, updatedAt: new Date(corpus.page.updatedAt) };
@@ -152,8 +136,8 @@ async function error(response: Response, status: number, code: string) {
 }
 
 test('migrations and existing Page schema match in the isolated database', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('the source receipt binds the shared cases and original endpoint authorization metadata', () => {
@@ -546,10 +530,14 @@ test('a real update committed after the create insert changes the pinned reread 
 test('production quotas enforce the pinned create and update limits and keep deletion separate', async () => {
 	const originalOrigin = origin;
 	vi.stubEnv('NODE_ENV', 'production');
-	const quotaApp = createBackendHttpApp(resources, database.config);
-	vi.unstubAllEnvs();
-	const quotaServer = await listenHttp(quotaApp, { port: 0 });
-	origin = `http://127.0.0.1:${(quotaServer.address() as { port: number }).port}`;
+	let starting: Promise<TestHttpApp>;
+	try {
+		starting = startTestHttpApp(runtime);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+	const quota = await starting;
+	origin = quota.url;
 	try {
 		for (let i = 0; i < expected.metadata.create.limit!.max; i++) {
 			await error(await request('create', {}), 400, 'INVALID_PARAM');
@@ -567,7 +555,6 @@ test('production quotas enforce the pinned create and update limits and keep del
 		expect((await request('delete', { pageId: 'pagea' })).status).toBe(204);
 	} finally {
 		origin = originalOrigin;
-		await closeHttp(quotaServer);
-		await drainHttpAppWork(quotaApp);
+		await quota.close();
 	}
 });

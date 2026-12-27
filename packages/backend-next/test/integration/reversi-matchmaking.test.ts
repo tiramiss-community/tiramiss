@@ -8,45 +8,36 @@ import { MiUser, MiUserProfile, MiMeta, MiReversiGame, MiAccessToken } from 'bac
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { openReversiSource } from '../helpers/reversi-matchmaking-source.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let source: Awaited<ReturnType<typeof openReversiSource>>;
-let server: Server;
 const userIds = ['alice', 'bob', 'carol'];
 const token = (id: string) => id.padEnd(['read', 'write'].includes(id) ? 64 : 16, '0');
 const now = Date.now();
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('reversi-matchmaking-test'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(userIds.map(id => ({ id, username: id, usernameLower: id, name: id, token: token(id) })));
 	await resources.dataSource.getRepository(MiUserProfile).insert(userIds.map(userId => ({ userId })));
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	http = await startTestHttpApp(runtime);
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
-	source = await openReversiSource(resources.dataSource, resources.redis, database.config);
+	registerHttpDrain(http.server, streaming.close);
+	source = await openReversiSource(resources.dataSource, resources.redis, runtime.config);
 });
 afterAll(async () => {
 	vi.restoreAllMocks();
 	await source?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 function origin(server: Server) {
@@ -90,9 +81,9 @@ async function client(server: Server, actor: string | null = 'alice', id = 'r') 
 
 async function reset() {
 	await resources.dataSource.getRepository(MiReversiGame).createQueryBuilder().delete().execute();
-	const keys = await resources.redis.keys(`${database.config.redis.keyPrefix}reversi:*`);
+	const keys = await resources.redis.keys(`${runtime.config.redis.keyPrefix}reversi:*`);
 	if (keys.length) {
-		await resources.redis.del(...keys.map(key => key.slice(database.config.redis.keyPrefix!.length)));
+		await resources.redis.del(...keys.map(key => key.slice(runtime.config.redis.keyPrefix!.length)));
 	}
 }
 
@@ -122,7 +113,7 @@ test.each(scenarios)('literal pinned source vs normal HTTP/PG/Redis/WS: %s', asy
 	vi.spyOn(Date, 'now').mockReturnValue(now);
 	const results = [];
 	try {
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			await reset();
 			const clients = await Promise.all(userIds.map(id => client(running, id)));
 			try {
@@ -190,7 +181,7 @@ test.each(scenarios)('literal pinned source vs normal HTTP/PG/Redis/WS: %s', asy
 						await call('match', {}); await resources.redis.expire('reversi:matchAny', 5); await call('match', {});
 						expect(await resources.redis.ttl('reversi:matchAny')).toBeLessThanOrEqual(5); break;
 				}
-				await source.idle(); await drainHttpAppWork(app);
+				await source.idle(); await waitForBackgroundWork(runtime);
 				// Wait for every expected channel event before inspecting payloads.
 				const expectedEvents = {
 					'specific-invite-accept': 2, 'random-match-rules': 1, 'incoming-priority': 2,
@@ -218,7 +209,7 @@ test('cancel after Redis selection retains the pinned non-atomic race outcome', 
 	vi.spyOn(Date, 'now').mockReturnValue(now);
 	const results = [];
 	try {
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			await reset(); await request(running, 'match', {});
 			let selected!: () => void;
 			let release!: () => void;
@@ -256,20 +247,20 @@ test('cancel after Redis selection retains the pinned non-atomic race outcome', 
 test('normal authentication, scope and suspension gates precede matchmaking writes', async () => {
 	await reset();
 	for (const endpoint of ['match', 'cancel-match', 'invitations']) {
-		expect((await request(server, endpoint, {}, null)).status).toBe(401);
-		expect((await request(server, endpoint, {}, 'invalid')).status).toBe(401);
+		expect((await request(http.server, endpoint, {}, null)).status).toBe(401);
+		expect((await request(http.server, endpoint, {}, 'invalid')).status).toBe(401);
 	}
 	await resources.dataSource.getRepository(MiAccessToken).insert([
 		{ id: 'readtoken', userId: 'alice', token: token('read'), hash: token('read'), permission: ['read:account'] },
 		{ id: 'writetoken', userId: 'alice', token: token('write'), hash: token('write'), permission: ['write:account'] },
 	]);
-	expect((await request(server, 'match', {}, 'read')).status).toBe(403);
-	expect((await request(server, 'cancel-match', {}, 'read')).status).toBe(403);
-	expect((await request(server, 'invitations', {}, 'write')).status).toBe(403);
-	expect((await request(server, 'invitations', {}, 'read')).status).toBe(200);
+	expect((await request(http.server, 'match', {}, 'read')).status).toBe(403);
+	expect((await request(http.server, 'cancel-match', {}, 'read')).status).toBe(403);
+	expect((await request(http.server, 'invitations', {}, 'write')).status).toBe(403);
+	expect((await request(http.server, 'invitations', {}, 'read')).status).toBe(200);
 	await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: true });
 	try {
-		expect((await request(server, 'match', {})).status).toBe(403);
+		expect((await request(http.server, 'match', {})).status).toBe(403);
 	} finally {
 		await resources.dataSource.getRepository(MiUser).update('alice', { isSuspended: false });
 	}
@@ -278,21 +269,21 @@ test('normal authentication, scope and suspension gates precede matchmaking writ
 
 test('normal reversi channel isolates users, denies guests and detaches on disconnect and socket close', async () => {
 	await reset();
-	const alice = await client(server);
-	const bob = await client(server, 'bob');
-	const guest = await client(server, null);
+	const alice = await client(http.server);
+	const bob = await client(http.server, 'bob');
+	const guest = await client(http.server, null);
 	try {
 		await vi.waitFor(() => expect(alice.messages).toContainEqual({ type: 'connected', body: { id: 'r' } }));
 		await vi.waitFor(() => expect(bob.messages).toContainEqual({ type: 'connected', body: { id: 'r' } }));
-		await request(server, 'match', { userId: 'alice' }, 'carol');
+		await request(http.server, 'match', { userId: 'alice' }, 'carol');
 		await vi.waitFor(() => expect(alice.messages.some(message => message.body?.type === 'invited')).toBe(true));
 		expect(bob.messages.filter(message => message.type === 'channel')).toHaveLength(0);
 		alice.ws.send(JSON.stringify({ type: 'disconnect', body: { id: 'r' } }));
 		// The following connect ack proves the preceding disconnect was processed.
 		alice.ws.send(JSON.stringify({ type: 'connect', body: { id: 'main', channel: 'main', pong: true } }));
 		await vi.waitFor(() => expect(alice.messages).toContainEqual({ type: 'connected', body: { id: 'main' } }));
-		await request(server, 'match', { userId: 'alice' }, 'bob');
-		await drainHttpAppWork(app);
+		await request(http.server, 'match', { userId: 'alice' }, 'bob');
+		await waitForBackgroundWork(runtime);
 		await resources.redis.publish('example.test', JSON.stringify({ channel: 'broadcast', message: { type: 'barrier', body: {} } }));
 		await vi.waitFor(() => expect(guest.messages.some(message => message.type === 'barrier')).toBe(true));
 		await vi.waitFor(() => expect(alice.messages.some(message => message.type === 'barrier')).toBe(true));
@@ -301,10 +292,10 @@ test('normal reversi channel isolates users, denies guests and detaches on disco
 		await new Promise<void>(resolve => {
 			alice.ws.once('close', () => resolve()); alice.ws.close();
 		});
-		const fresh = await client(server);
+		const fresh = await client(http.server);
 		try {
 			await vi.waitFor(() => expect(fresh.messages.some(message => message.type === 'connected')).toBe(true));
-			await request(server, 'match', { userId: 'alice' }, 'bob');
+			await request(http.server, 'match', { userId: 'alice' }, 'bob');
 			await vi.waitFor(() => expect(fresh.messages.filter(message => message.type === 'channel')).toHaveLength(1));
 			expect(alice.messages.filter(message => message.type === 'channel')).toHaveLength(1);
 		} finally {
@@ -317,16 +308,16 @@ test('normal reversi channel isolates users, denies guests and detaches on disco
 
 test('accepted matches survive cache/publication failures and throwing diagnostics during drain', async () => {
 	await reset();
-	await request(server, 'match', {});
+	await request(http.server, 'match', {});
 	const cache = vi.spyOn(resources.redis, 'setex').mockRejectedValue(new Error('cache unavailable'));
 	const publication = vi.spyOn(resources.postingStream, 'reversi').mockRejectedValue(new Error('publisher unavailable'));
 	const diagnostic = vi.spyOn(resources.logger, 'error').mockImplementation(() => {
 		throw new Error('diagnostic unavailable');
 	});
 	try {
-		const response = await request(server, 'match', {}, 'bob');
+		const response = await request(http.server, 'match', {}, 'bob');
 		expect(response.status).toBe(200);
-		await expect(drainHttpAppWork(app)).resolves.toBeUndefined();
+		await expect(waitForBackgroundWork(runtime)).resolves.toBeUndefined();
 		expect(await resources.dataSource.getRepository(MiReversiGame).count()).toBe(1);
 		expect(diagnostic).toHaveBeenCalledWith('reversi.cache-write-failed', expect.anything());
 		expect(diagnostic).toHaveBeenCalledWith('reversi.publish-failed', expect.anything());
@@ -357,19 +348,19 @@ test('game normalization distinguishes saved identities and leaves unsaved IDs v
 });
 
 test('real Redis ZADD command rejection keeps the pinned pipeline-result behavior', async () => {
-	const account = `${database.config.database.database}_zadd`;
+	const account = `${runtime.config.database.database}_zadd`;
 	await resources.redis.acl('SETUSER', account, 'on', '>comparison-only', '~*', '&*', '+@all', '-zadd');
 	try {
 		for (const input of [{ userId: 'bob' }, {}]) {
 			const results = [];
-			for (const running of [source.server, server]) {
+			for (const running of [source.server, http.server]) {
 				await reset();
 				await resources.redis.auth(account, 'comparison-only');
 				try {
 					const replies = await resources.redis.pipeline().zadd('reversi:probe', now, 'alice').exec();
 					expect(replies?.[0][0]?.message).toMatch(/NOPERM/);
 					results.push(await request(running, 'match', input));
-					await source.idle(); await drainHttpAppWork(app);
+					await source.idle(); await waitForBackgroundWork(runtime);
 					expect(await resources.redis.zcard('reversi:matchAny')).toBe(0);
 					expect(await resources.redis.zcard('reversi:matchSpecific:bob')).toBe(0);
 				} finally {
@@ -391,8 +382,8 @@ test('real Redis disconnect before matchmaking reads rejects source and product 
 		const isolated = resources.redis.duplicate({ retryStrategy: () => null, maxRetriesPerRequest: 0, enableOfflineQueue: false, lazyConnect: true });
 		await isolated.connect();
 		const clientId = await isolated.call('CLIENT', 'ID') as number;
-		const isolatedApp = mode === 'product' ? createBackendHttpApp({ ...resources, redis: isolated }, database.config) : null;
-		const isolatedSource = mode === 'source' ? await openReversiSource(resources.dataSource, isolated, database.config) : null;
+		const isolatedApp = mode === 'product' ? createBackendHttpApp({ ...resources, redis: isolated }, runtime.config) : null;
+		const isolatedSource = mode === 'source' ? await openReversiSource(resources.dataSource, isolated, runtime.config) : null;
 		const isolatedServer = isolatedSource?.server ?? await listenHttp(isolatedApp!, { port: 0 });
 		try {
 			const ended = new Promise<void>(resolve => isolated.once('end', resolve));

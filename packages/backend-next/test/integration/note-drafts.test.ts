@@ -8,21 +8,15 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { MiAccessToken, MiBlocking, MiChannel, MiDriveFile, MiEmoji, MiFollowing, MiMeta, MiNote, MiNoteDraft, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { deferred } from '../helpers/remote-peer.js';
 import corpus from '../../../../docs/superpowers/compatibility/note-drafts/corpus.json' with { type: 'json' };
 import observed from '../../../../docs/superpowers/compatibility/note-drafts/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 import type { DraftOperation } from '../../src/modules/note-draft/public.js';
 
 interface Scenario {
@@ -50,17 +44,15 @@ const otherToken = 'otherdrafttoken1';
 const readToken = 'readdrafttoken123';
 const writeToken = 'writedrafttoken123';
 const queueName = 'postScheduledNote';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let queue: Queue<{ noteDraftId: string }>;
 let url: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('note-drafts-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	await db.getRepository(MiUser).insert([
 		{ id: 'viewer', username: 'viewer', usernameLower: 'viewer', token: viewerToken },
@@ -76,21 +68,16 @@ beforeAll(async () => {
 	await db.getRepository(MiDriveFile).insert(Object.entries(observed.fixtures.fileOwners).map(([id, userId]) => ({
 		id, userId, name: id, md5: '0'.repeat(32), type: 'image/png', size: 1, storedInternal: false, url: `https://example.test/${id}`,
 	})));
-	queue = new Queue(queueName, baseQueueOptions(database.config.redisForJobQueue, queueName, 5000));
+	queue = new Queue(queueName, baseQueueOptions(runtime.config.redisForJobQueue, queueName, 5000));
 	await queue.waitUntilReady();
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	await queue?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(op: DraftOperation, input: object = {}, token: string | null = viewerToken, options: { signal?: AbortSignal; ip?: string } = {}) {
@@ -170,7 +157,7 @@ for (const [index, item] of (corpus.cases as Scenario[]).entries()) {
 					rejectInsert = true;
 				}
 				result = await request(step.op, input, step.user === 'other' ? otherToken : viewerToken);
-				await drainHttpAppWork(app);
+				await waitForBackgroundWork(runtime);
 				queueFailed = errorSpy.mock.calls.some(([event]) => event === 'note-draft.schedule-failed');
 			} finally {
 				errorSpy.mockRestore();
@@ -268,7 +255,7 @@ test('HTTP responds while a reservation write is pending and the drain waits for
 		const { createdDraft } = await response.json();
 		expect(await resources.dataSource.getRepository(MiNoteDraft).findOneBy({ id: createdDraft.id })).toMatchObject({ scheduledAt: new Date(at) });
 		expect(await queue.getDelayed()).toHaveLength(0);
-		idle = drainHttpAppWork(app).then(() => {
+		idle = waitForBackgroundWork(runtime).then(() => {
 			drained = true;
 		});
 		await new Promise(resolve => setImmediate(resolve));
@@ -276,7 +263,7 @@ test('HTTP responds while a reservation write is pending and the drain waits for
 	} finally {
 		gate.resolve();
 		await idle;
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		spy.mockRestore();
 	}
 	expect(await queue.getDelayed()).toHaveLength(1);
@@ -301,12 +288,12 @@ test('editing an inherited draft preserves gone references and renders them as a
 test('production charges independent hourly creation and update limits before scope or input checks', async () => {
 	const meta = resources.dataSource.getRepository(MiMeta);
 	await meta.update('x', { policies: { rateLimitFactor: 300 } as never });
-	let limitedServer: Server | undefined;
+	let limited: TestHttpApp | undefined;
 	const previous = url;
 	try {
 		vi.stubEnv('NODE_ENV', 'production');
-		limitedServer = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-		url = `http://127.0.0.1:${(limitedServer.address() as { port: number }).port}`;
+		limited = await startTestHttpApp(runtime);
+		url = limited.url;
 		expect((await request('create', {}, readToken)).status).toBe(403);
 		expect((await request('update', {})).status).toBe(400);
 		for (const op of ['create', 'update'] as const) {
@@ -319,9 +306,7 @@ test('production charges independent hourly creation and update limits before sc
 	} finally {
 		vi.unstubAllEnvs();
 		url = previous;
-		if (limitedServer) {
-			await closeHttp(limitedServer);
-		}
+		await limited?.close();
 		await meta.update('x', { policies: {} });
 	}
 });
@@ -334,9 +319,8 @@ test('production charges anonymous create and update against independent IP quot
 	vi.stubEnv('NODE_ENV', 'production');
 	try {
 		for (const configured of [true, false]) {
-			const guestApp = createBackendHttpApp(resources, { ...database.config, trustProxy: true, enableIpRateLimit: configured });
-			const guestServer = await listenHttp(guestApp, { port: 0 });
-			url = `http://127.0.0.1:${(guestServer.address() as { port: number }).port}`;
+			const guest = await startTestHttpApp(runtime, { config: { ...runtime.config, trustProxy: true, enableIpRateLimit: configured } });
+			url = guest.url;
 			try {
 				for (const operation of ['create', 'update'] as const) {
 					if (configured) {
@@ -352,7 +336,7 @@ test('production charges anonymous create and update against independent IP quot
 				expect((await request('delete', {}, null, { ip })).status).toBe(401);
 				expect((await request('count', {}, null, { ip })).status).toBe(401);
 			} finally {
-				await closeHttp(guestServer);
+				await guest.close();
 			}
 		}
 	} finally {
@@ -362,8 +346,8 @@ test('production charges anonymous create and update against independent IP quot
 });
 
 test('upstream migration history and registered draft schema match', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('listing saved drafts uses the pinned page selection, credential checks and rendering', async () => {
@@ -471,7 +455,7 @@ test('listing saved drafts uses the pinned page selection, credential checks and
 		const script = fileURLToPath(new URL('../../../../docs/superpowers/compatibility/note-drafts/list-source-probe.mjs', import.meta.url));
 		const compared = JSON.parse(execFileSync(process.execPath, [script], {
 			input: JSON.stringify({
-				config: database.config.database,
+				config: runtime.config.database,
 				cases: cases.map(({ input, actor = { id: 'viewer' }, permission }) => ({ input, actor, permission })),
 			}),
 			encoding: 'utf8',
