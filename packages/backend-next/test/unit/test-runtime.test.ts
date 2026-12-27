@@ -231,25 +231,16 @@ test('a closed runtime rejects an app before building it', async () => {
 	expect(createBackendHttpApp).not.toHaveBeenCalled();
 });
 
-test('a runtime closed while an app starts closes that app before its connection', async () => {
-	const reserved = createServer().listen(0);
-	await once(reserved, 'listening');
-	const { port } = reserved.address() as { port: number };
-	reserved.close();
-	await once(reserved, 'close');
-	const runtime = await startTestRuntime({ beforeConnect: config => {
-		config.http = { port };
-	} });
+test.each([1, 2])('a runtime closed while %i apps start closes them before its connection', async count => {
+	const runtime = await startTestRuntime();
 	steps.length = 0;
 
-	const starting = expect(startTestHttpApp(runtime)).rejects.toThrow('closed while the app was starting');
+	const starting = Array.from({ length: count }, () => startTestHttpApp(runtime));
 	await runtime.close();
-	expect(steps).toEqual(['finish work', 'close resources', 'drop database']);
-	await starting;
-
-	const next = createServer().listen(port);
-	await once(next, 'listening');
-	next.close();
+	expect(steps).toEqual([...Array.from({ length: count }, () => 'finish work'), 'close resources', 'drop database']);
+	for (const { server } of await Promise.all(starting)) {
+		expect(server.listening).toBe(false);
+	}
 });
 
 test.each([false, true])('waiting covers the work of every app on the runtime (first app fails: %s)', async fails => {

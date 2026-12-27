@@ -90,24 +90,20 @@ export async function startTestHttpApp(runtime: TestRuntime, options: {
 
 	// Registered first: a closed runtime refuses here, and one closed during the start waits for it.
 	scope.defer(close);
-	const starting = (async () => {
+	const starting = (async (): Promise<TestHttpApp> => {
 		const app = createBackendHttpApp(options.resources ?? runtime.resources, config, options.queueApi);
+		let server: Server;
 		try {
-			return { app, server: await listenHttp(app, config.http) };
+			server = await listenHttp(app, config.http);
 		} catch (error) {
 			return failAfterCleanup(error, () => drainHttpAppWork(app));
 		}
+		apps.push(app);
+
+		const { port } = server.address() as { port: number };
+		return { app, server, port, url: `http://127.0.0.1:${port}`, close };
 	})();
-
-	const { app, server } = await starting;
-	if (closing) {
-		await closing;
-		throw new Error('The runtime closed while the app was starting');
-	}
-	apps.push(app);
-
-	const { port } = server.address() as { port: number };
-	return { app, server, port, url: `http://127.0.0.1:${port}`, close };
+	return starting;
 }
 
 /**
