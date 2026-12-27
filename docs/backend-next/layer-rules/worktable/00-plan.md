@@ -255,6 +255,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 - 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
 - 起動ヘルパから、待機の関数 `waitForBackgroundWork(runtime)` を出す（8.5。2026-12-27 決定）。中では、渡した資源の組で起動したアプリのすべてについて、今の `drainHttpAppWork(app)` を待つ。追跡も待つ形にするのは、資源の組に追跡を持たせる F29。
 - F11〜F22 は、テストが呼ぶ `drainHttpAppWork(app)` を、`waitForBackgroundWork(runtime)` に替える。同じ資源の組の、1つのアプリの処理だけを待つことを確かめるテストは、今の呼び方のまま残す。
+- `drainHttpAppWork` は、待つだけでなく、IP の記録器を閉じ（`platform/api-ip-log.ts` の `close`）、clip の遅らせた通知のタイマーを取り消す（`modules/clip/updates.ts` の `close`）。`waitForBackgroundWork` は、これを、同じ資源の組のすべてのアプリに行う。待った後に、別のアプリで、IP の記録か、clip の遅らせた通知を確かめるテストは、`drainHttpAppWork(app)` を使う（2026-12-27 の時点で、あてはまるテストは無い）。IP の記録の分は F48 で、clip の分は clip の PR で無くなる。
 
 **追跡（#794）**
 
