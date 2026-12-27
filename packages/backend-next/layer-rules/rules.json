@@ -120,6 +120,7 @@
 		"rules": ["8.2"]
 	},
 	"mockPaths": {
+		"functions": ["mock", "unmock", "doMock", "doUnmock"],
 		"rules": ["8.7"]
 	},
 	"returningRows": {
