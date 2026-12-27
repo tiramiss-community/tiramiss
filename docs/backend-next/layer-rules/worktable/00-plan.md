@@ -190,7 +190,7 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 - 2026-12-20 の `develop` は `3aeba0cad0` で、18コミット先にある（#763〜#765。タイムラインと検索の機能が増えた）。この時点の `src` は671ファイル。`index.ts` と型の宣言の2ファイルを除いた、8つの層の668ファイルを調べた。
 - 章の作業表の数は、PR の一覧を作るときと、実装のときに、数え直す。数え直しで分かっている違い:
   - `isModerator: false` の固定（5.10）は、27か所から28か所に増えた（`isModerator: false` という文字列は、`428651dfa0` で28か所、`3aeba0cad0` で29か所。どちらも、ユーザーがいない場合の評価結果を返す `modules/role/privileges.ts` の1か所を含み、これは固定に数えない）。増えた1か所は `modules/note/list-role-timelines.ts`。UseCase が認可へ渡す直前に `false` を書くファイルは、4から5になった（対応する `readActor` は `platform/database/list-role-timeline-store.ts`）。
-  - 日付から ID への変換の手書き（5.17）は、作業表の3か所のほかに、似た形が少なくとも4か所ある（`modules/note/channel-timeline.ts`・`modules/note/list-role-timelines.ts`・`modules/search/notes.ts`・`modules/emoji/admin.ts`）。本家との対応は確かめていない。共通の関数に置き換えるかは、#776 の実装のときに、1か所ずつ確かめる。
+  - 日付から ID への変換の手書き（5.17）は、作業表の3か所のほかに、似た形が少なくとも4か所ある（`modules/note/channel-timeline.ts`・`modules/note/list-role-timelines.ts`・`modules/search/notes.ts`・`modules/emoji/admin.ts`）。本家の、対応するエンドポイントも、片側ずつ見る形だった（F35 で確かめた）。4か所とも、機能の PR が `planPaginationPerSide` に置き換える。
   - 本文のない Renote の判定の手書き（5.23）のうち、作業表が `note/public-timelines.ts` と書いている1か所は、`3aeba0cad0` では `modules/note/fanout-timeline.ts` にある。
   - コンストラクタの引数に `code` を持つ、`modules` のエラーのクラス（5.13）: `3aeba0cad0` で29個（ログ用のものを含む）。`extends Error` のクラスは70個（作業表は68）。
   - 共有の部品の生成（3.9）: `composition` で `createIdCodec` を呼ぶのは71ファイル（作業表は68）。`platform/connect-resources.ts` の中でも11か所で呼ぶ。
