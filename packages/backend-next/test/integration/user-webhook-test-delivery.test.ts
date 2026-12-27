@@ -9,19 +9,14 @@ import { createServer } from 'node:http';
 import { MiAccessToken, MiWebhook } from 'backend-upstream/entities';
 import { Queue } from 'bullmq';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { USER_WEBHOOK_DELIVER } from '../../src/platform/job-queue/user-webhook.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { IncomingHttpHeaders, Server } from 'node:http';
 import type { StoredUserWebhookJob } from '../../src/platform/job-queue/user-webhook.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const fixture = new URL('../../../../docs/superpowers/compatibility/user-webhook/test-delivery/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', fixture), 'utf8')) as {
@@ -42,11 +37,10 @@ const observations = JSON.parse(readFileSync(new URL('observations.json', fixtur
 	}[];
 };
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let sink: Server;
 let queue: Queue<StoredUserWebhookJob>;
 let apiUrl: string;
@@ -58,15 +52,17 @@ const statuses = new Map([['/retry', 429], ['/failure', 400]]);
 const lifecycleFailure = vi.fn();
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('user-webhook-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiAccessToken).insert({
 		id: seed.codec.newId(), userId: seed.actors.ordinary.id, token: 'scoped-webhook-token', hash: 'scoped-webhook-token', permission: ['read:account'],
 	});
-	const { redisForJobQueue: redis, processes } = database.config;
+	const { redisForJobQueue: redis, processes } = runtime.config;
 	queue = new Queue(USER_WEBHOOK_DELIVER, baseQueueOptions(redis, USER_WEBHOOK_DELIVER, processes.startupTimeoutMs));
 	sink = createServer(async (req, res) => {
 		const chunks: Buffer[] = [];
@@ -81,26 +77,21 @@ beforeAll(async () => {
 	sinkUrl = `http://127.0.0.1:${(sink.address() as { port: number }).port}`;
 
 	initializedAfter = Date.now();
-	app = createBackendHttpApp(resources, database.config);
+	// Awaiting the start here would let the time spent on listening widen the range.
+	const starting = startTestHttpApp(runtime);
 	initializedBefore = Date.now();
-	server = await listenHttp(app, { port: 0 });
-	apiUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await starting;
+	apiUrl = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	await queue?.close();
 	if (sink) {
 		sink.close();
 		await once(sink, 'close');
 	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function call(input: object, token: string | null = seed.actors.ordinary.token, origin = apiUrl) {
@@ -161,7 +152,7 @@ test('matches the fixed test endpoint and delivers exactly one attempt for each 
 		}
 	}
 
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await webhooks.find({ order: { id: 'ASC' } })).toEqual(before);
 	const waiting = await queue.getWaiting();
 	expect(waiting).toHaveLength(7);
@@ -179,7 +170,7 @@ test('matches the fixed test endpoint and delivers exactly one attempt for each 
 		expect(normalizeContent(job.data, earliest)).toEqual(JSON.parse(JSON.stringify(expected.data.content, packExpectedTime)));
 	}
 
-	const stop = await startQueueWorkers(resources, database.config, lifecycleFailure);
+	const stop = await startQueueWorkers(resources, runtime.config, lifecycleFailure);
 	try {
 		await vi.waitFor(async () => {
 			expect(await queue.getJobCounts('completed', 'failed', 'delayed', 'wait', 'active'))
@@ -228,29 +219,26 @@ test('applies secure native authentication before validation and lookup', async 
 		expect(response.status).toBe(status);
 		expect((await response.json()).error.code).toBe(code);
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await queue.count()).toBe(before);
 });
 
 test('counts requests against the source production rate window even when the hook is unknown', async () => {
 	vi.stubEnv('NODE_ENV', 'production');
-	const limited = createBackendHttpApp(resources, database.config);
+	const limited = await startTestHttpApp(runtime);
 	vi.unstubAllEnvs();
-	const listener = await listenHttp(limited, { port: 0 });
 	try {
-		const origin = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
 		const { max } = observations.access.limit;
 		for (let i = 0; i < max; i++) {
-			const result = await call({ webhookId: 'missing', type: 'reaction' }, seed.actors.root.token, origin);
+			const result = await call({ webhookId: 'missing', type: 'reaction' }, seed.actors.root.token, limited.url);
 			expect(result.status).toBe(400);
 			expect((await result.json()).error.code).toBe('NO_SUCH_WEBHOOK');
 		}
-		const result = await call({ webhookId: 'missing', type: 'reaction' }, seed.actors.root.token, origin);
+		const result = await call({ webhookId: 'missing', type: 'reaction' }, seed.actors.root.token, limited.url);
 		expect(result.status).toBe(429);
 		expect((await result.json()).error).toMatchObject({ code: 'RATE_LIMIT_EXCEEDED', id: 'd5826d14-3982-4d2e-8011-b9e9f02499ef' });
 	} finally {
-		await closeHttp(listener);
-		await drainHttpAppWork(limited);
+		await limited.close();
 	}
 });
 
@@ -270,7 +258,7 @@ test('responds before a failed enqueue and drains it without exposing request se
 		expect(response.status).toBe(204);
 		expect(log).not.toHaveBeenCalledWith('user-webhook.test-enqueue-failed', expect.anything());
 		reject(new Error('fixture redis failure'));
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(log).toHaveBeenCalledWith('user-webhook.test-enqueue-failed', { webhookId: id, type: 'note' });
 	} finally {
 		reject?.(new Error('fixture cleanup'));

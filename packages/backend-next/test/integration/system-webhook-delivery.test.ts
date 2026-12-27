@@ -8,25 +8,20 @@ import { createServer } from 'node:http';
 import { MiAccessToken, MiSystemWebhook } from 'backend-upstream/entities';
 import { Queue } from 'bullmq';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
 import { systemWebhookEventTypes } from '../../src/modules/system-webhook/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createPinnedSystemWebhookDelivery } from '../helpers/system-webhook-source.js';
 import type { StoredSystemWebhookJob } from '../../src/platform/job-queue/system-webhook.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let listener: Awaited<ReturnType<typeof listenHttp>>;
+let http: TestHttpApp;
 let queue: Queue<StoredSystemWebhookJob>;
 let httpUrl: string;
 let externalUrl: string;
@@ -48,34 +43,30 @@ const fake = createServer(async (request, response) => {
 });
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('system-webhook-delivery', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createTestLogger('system-webhook-delivery', line => logs.push(line)),
+		beforeConnect: config => {
+			config.outboundHttp.allowedPrivateNetworks = ['127.0.0.0/8'];
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
-	queue = new Queue('systemWebhookDeliver', baseQueueOptions(database.config.redisForJobQueue, 'systemWebhookDeliver', 5000));
-	app = createBackendHttpApp(resources, database.config);
-	listener = await listenHttp(app, { port: 0 });
-	httpUrl = `http://127.0.0.1:${(listener.address() as { port: number }).port}`;
+	queue = new Queue('systemWebhookDeliver', baseQueueOptions(runtime.config.redisForJobQueue, 'systemWebhookDeliver', 5000));
+	http = await startTestHttpApp(runtime);
+	httpUrl = http.url;
 	fake.listen(0, '127.0.0.1');
 	await once(fake, 'listening');
 	externalUrl = `http://127.0.0.1:${(fake.address() as { port: number }).port}`;
 });
 
 afterAll(async () => {
-	if (listener) {
-		await closeHttp(listener);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	if (queue) {
 		await queue.obliterate({ force: true });
 		await queue.close();
 	}
 	fake.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function call(operation: string, input: object, token: string | null = seed.actors.moderator.token) {
@@ -85,7 +76,7 @@ function call(operation: string, input: object, token: string | null = seed.acto
 }
 
 function worker() {
-	return startQueueWorkers(resources, database.config, error => {
+	return startQueueWorkers(resources, runtime.config, error => {
 		throw error;
 	});
 }
@@ -126,12 +117,12 @@ test('usual producer selects subscribed active destinations and sends the captur
 		const [request] = received.filter(item => item.body.eventId === job!.data.eventId);
 		expect(request).toMatchObject({
 			path: '/snapshot', headers: {
-				'user-agent': 'Misskey-Hooks', 'x-misskey-host': new URL(database.config.url).host,
+				'user-agent': 'Misskey-Hooks', 'x-misskey-host': new URL(runtime.config.url).host,
 				'x-misskey-hook-id': target.id, 'x-misskey-hook-secret': target.secret, 'content-type': 'application/json',
 			},
 		});
 		expect(request!.body).toEqual({
-			server: database.config.url, hookId: target.id, eventId: job!.data.eventId,
+			server: runtime.config.url, hookId: target.id, eventId: job!.data.eventId,
 			createdAt: job!.data.createdAt, type: 'userCreated', body: content,
 		});
 		await vi.waitFor(async () => expect(await resources.dataSource.getRepository(MiSystemWebhook).findOneBy({ id: target.id })).toMatchObject({
@@ -273,16 +264,16 @@ test('shutdown waits for a blocked result write while a rejected write leaves de
 
 test('production test endpoint enforces its per-user quota before validation', async () => {
 	vi.stubEnv('NODE_ENV', 'production');
-	const production = createBackendHttpApp(resources, database.config);
+	const production = await startTestHttpApp(runtime);
 	try {
 		for (let index = 0; index < 60; index++) {
-			const response = await production.request('/api/admin/system-webhook/test', {
+			const response = await production.app.request('/api/admin/system-webhook/test', {
 				method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: seed.actors.administrator.token }),
 			});
 			expect(response.status).toBe(400);
 			expect(await response.json()).toHaveProperty('error.code', 'INVALID_PARAM');
 		}
-		const denied = await production.request('/api/admin/system-webhook/test', {
+		const denied = await production.app.request('/api/admin/system-webhook/test', {
 			method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: seed.actors.administrator.token }),
 		});
 		expect(denied.status).toBe(429);
@@ -290,6 +281,6 @@ test('production test endpoint enforces its per-user quota before validation', a
 		expect(denied.headers.get('Retry-After')).not.toBeNull();
 	} finally {
 		vi.unstubAllEnvs();
-		await drainHttpAppWork(production);
+		await production.close();
 	}
 });

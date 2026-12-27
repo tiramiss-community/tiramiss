@@ -4,20 +4,15 @@
  */
 import { MiDriveFile, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { createPinnedUserFeeds } from '../helpers/pinned-user-feeds.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const now = Date.UTC(2026, 10, 1);
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let upstream: Awaited<ReturnType<typeof createPinnedUserFeeds>>;
 let origin: string;
 const meta = { ugcVisibilityForVisitor: 'all' as 'all' | 'local' | 'none', iconUrl: 'https://local.test/icon.png', proxyRemoteFiles: true };
@@ -47,11 +42,13 @@ async function settings(ugc: 'all' | 'local' | 'none') {
 beforeAll(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(now);
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = 'https://local.test';
-	database.config.noteMedia = { mediaProxy: 'https://proxy.test', externalMediaProxyEnabled: true };
-	resources = await connectResources(database.config, createLogger('feeds-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'https://local.test';
+			config.noteMedia = { mediaProxy: 'https://proxy.test', externalMediaProxyEnabled: true };
+		},
+	});
+	resources = runtime.resources;
 	await resources.meta.fetch();
 	await resources.dataSource.getRepository(MiMeta).update('x', meta);
 	await resources.meta.fetch(true);
@@ -92,17 +89,14 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiNote).insert({ id: id(-500), userId: 'alice', renoteId: root, text: 'quote excluded', visibility: 'public' });
 	await resources.dataSource.getRepository(MiNote).insert({ id: id(-3000), userId: 'remote', userHost: 'remote.test', visibility: 'home', text: 'remote note' });
 	upstream = await createPinnedUserFeeds(resources.dataSource, feedConfig, meta);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
 	try {
-		if (server) {
-			await closeHttp(server);
-		}
+		await http?.close();
 		await upstream?.app.close();
-		await resources?.close();
-		await database?.close();
+		await runtime?.close();
 	} finally {
 		vi.useRealTimers();
 	}
@@ -191,12 +185,12 @@ test('feed route accepts one path component and preserves the ordinary unmatched
 
 test('local file-proxy and direct image variants use the same saved Drive URL decision', async () => {
 	await settings('all');
-	await closeHttp(server);
+	await http.close();
 	feedConfig.externalMediaProxyEnabled = false;
-	database.config.noteMedia!.externalMediaProxyEnabled = false;
+	runtime.config.noteMedia!.externalMediaProxyEnabled = false;
 	await resources.dataSource.getRepository(MiDriveFile).update('file2', { isLink: true, webpublicAccessKey: 'web-key' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 	try {
 		for (const enabled of [true, false]) {
 			meta.proxyRemoteFiles = enabled;
@@ -209,11 +203,11 @@ test('local file-proxy and direct image variants use the same saved Drive URL de
 		meta.proxyRemoteFiles = true;
 		await resources.dataSource.getRepository(MiMeta).update('x', { proxyRemoteFiles: true });
 		await resources.meta.fetch(true);
-		await closeHttp(server);
+		await http.close();
 		feedConfig.externalMediaProxyEnabled = true;
-		database.config.noteMedia!.externalMediaProxyEnabled = true;
-		server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-		origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+		runtime.config.noteMedia!.externalMediaProxyEnabled = true;
+		http = await startTestHttpApp(runtime);
+		origin = http.url;
 	}
 });
 
