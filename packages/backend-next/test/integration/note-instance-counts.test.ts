@@ -6,9 +6,10 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiInstance, MiMeta, MiNote, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import { connectTestRuntime, createMigratedTestDatabase, startTestHttpApp } from '../helpers/runtime.js';
 import type { NewNote, NoteCreatedSnapshot } from '../../src/modules/note/public.js';
 import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let runtime: TestRuntime;
 let resources: RuntimeResources;
 let http: TestHttpApp;
@@ -34,11 +35,12 @@ async function remoteNote(host = 'remote.example'): Promise<NoteCreatedSnapshot>
 
 const count = async (host: string) => (await resources.dataSource.getRepository(MiInstance).findOneBy({ host }))?.notesCount;
 beforeAll(async () => {
+	database = await createMigratedTestDatabase();
 	// Choose the actual production five-minute deadline while keeping the test itself immediate through close().
 	const old = process.env.NODE_ENV;
 	process.env.NODE_ENV = 'production';
 	try {
-		runtime = await startTestRuntime({ logger: createLogger('instance-counts-test', line => logs.push(line)) });
+		runtime = await connectTestRuntime(database.config, { logger: createLogger('instance-counts-test', line => logs.push(line)) });
 	} finally {
 		process.env.NODE_ENV = old;
 	}
@@ -51,7 +53,11 @@ beforeAll(async () => {
 	http = await startTestHttpApp(runtime);
 });
 afterAll(async () => {
-	await runtime?.close();
+	try {
+		await runtime?.close();
+	} finally {
+		await database?.close();
+	}
 });
 test('captured remote post-save registers via real Redis/PG and shutdown flush sums by instance ID without refreshing cached row', async () => {
 	const first = await remoteNote();
