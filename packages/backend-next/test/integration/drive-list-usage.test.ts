@@ -4,20 +4,12 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiDriveFolder, MiMeta, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
 let origin: string;
 let folderId: string;
 const files = () => resources.dataSource.getRepository(MiDriveFile);
@@ -27,9 +19,8 @@ async function call(path: string, input: object = {}, token: string | null = see
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('drive-list-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	folderId = seed.codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiDriveFolder).insert({ id: folderId, userId: seed.actors.ordinary.id, name: 'folder' });
@@ -38,19 +29,11 @@ beforeAll(async () => {
 		{ storedInternal: true, id: '0000000200000002', userId: seed.actors.ordinary.id, name: 'c.jpg', type: 'image/jpeg', md5: 'b', size: 30, url: 'https://files/b', isLink: true },
 		{ storedInternal: true, id: '0000000300000003', userId: seed.actors.ordinary.id, name: 'b.txt', type: 'text/plain', md5: 'c', size: 20, url: 'https://files/c', folderId },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test('Drive usage excludes links across folders and returns current Role capacity', async () => {
 	const response = await call('drive');

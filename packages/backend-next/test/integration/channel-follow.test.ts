@@ -12,26 +12,16 @@ import {
 	MiMeta,
 	MiUser,
 } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { createNoteTimelineReader } from '../../src/platform/database/note-timelines.js';
 import { planNoteTimelines } from '../../src/modules/note/public.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { pinnedChannelEndpoint, pinnedChannelPagination } from '../helpers/channel-follow-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let runtime: TestRuntime;
 
-let resources: Awaited<ReturnType<typeof connectResources>>;
-
-let app: ReturnType<typeof createBackendHttpApp>;
-
-let server: Server;
+let resources: RuntimeResources;
 
 let url: string;
 
@@ -40,9 +30,8 @@ const ids = createIdCodec('aidx');
 const token = 'chalicetoken1234';
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('channel-follow'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token: 'channelbobtoken1' },
@@ -64,20 +53,12 @@ beforeAll(async () => {
 			permission: ['read:channels'],
 		},
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 beforeEach(async () => {

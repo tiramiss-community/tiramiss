@@ -5,17 +5,11 @@
 
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiChannel, MiChannelFavorite, MiChannelFollowing, MiChannelMuting, MiDriveFile, MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { pinnedCatalogEndpoint } from '../helpers/channel-catalog-source.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { CatalogEndpoint } from '../helpers/channel-catalog-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const operations = ['search', 'owned', 'my-favorites', 'featured'] as const;
 const ids = createIdCodec('aidx');
@@ -32,17 +26,14 @@ const last = (minutes: number) => new Date(at(minutes));
 const channelIds = Array.from({ length: 18 }, (_, index) => ids.newId(at(index + 1)));
 const [descriptionMatch, nameMatch, literalMatch, wildcardControl, archived, untouched, ...recent] = channelIds;
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const oracle = new Map<CatalogEndpoint, ReturnType<typeof pinnedCatalogEndpoint>>();
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('channel-catalog'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: tokens.alice, movedToUri: 'https://remote.test/users/alice' },
@@ -81,20 +72,12 @@ beforeAll(async () => {
 	for (const operation of operations) {
 		oracle.set(operation, pinnedCatalogEndpoint(operation, manager, ids));
 	}
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = 'http://127.0.0.1:' + (server.address() as { port: number }).port;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 type Actor = keyof typeof tokens;
