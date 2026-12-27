@@ -52,7 +52,7 @@
 | `cycles` | `src` の全体の、import の循環。モジュール単位とファイル単位。型だけの import も数える | テスト | 3.11、5.21 |
 | `entityFlow`（Entity の値の流れ） | Entity の値が、`modules` の関数・ポートへ渡る箇所 | テスト | 5.4、6.2 |
 | `testImports`（テストの import） | `test` から、モジュールの内部への import | ESLint | 8.2 |
-| `mockPaths`（`vi.mock` のパス） | `test` の、`src` のパスを文字列で書いた `vi.mock` | ESLint | 8.7 |
+| `mockPaths`（`vi.mock` などのパス） | `test` の、`src` のパスを文字列で書いた `vi.mock`・`vi.unmock`・`vi.doMock`・`vi.doUnmock` | ESLint | 8.7 |
 | `paths`（動かさないファイルと、文書と `test` に書かれたパス） | 動かさない3ファイルが今のパスにあること。現行の説明に書かれた `src`・`test` のパスが実在すること。`test` の `.ts` と `.mjs` に書かれた、backend-next の `built` のパスに、対応する `src` のファイルが実在すること | テスト | 10.1、10.3、10.5 |
 | 差し替えの反映 | 差し替えの引数のすべてのキーが、組み立ての結果に反映されること | テスト | 3.15 |
 | 設定ファイルの番号 | 設定ファイルに書いた決まりの番号が、この規約に実在すること | テスト | 9.4 |
