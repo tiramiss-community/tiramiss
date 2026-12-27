@@ -248,16 +248,40 @@ describe('readUserKeypair', () => {
 		});
 		const pkcs8 = createPrivateKey(legacy.privateKey).export({ type: 'pkcs8', format: 'pem' }) as string;
 
-		test('is returned and cached as PKCS#8, and the row is rewritten in the background', async () => {
+		test('is returned and cached as PKCS#8, and the row is rewritten before the read finishes', async () => {
 			const userId = await insertKeypair(legacy.publicKey, legacy.privateKey);
 			const read = createUserKeypairReader({ manager: resources.dataSource.manager, redis: resources.redis, logger: resources.logger });
 
 			expect(await read(userId)).toEqual({ publicKeyPem: legacy.publicKey, privateKeyPem: pkcs8 });
 
 			expect(JSON.parse((await rawRedis.get(redisKey(userId)))!)).toEqual({ userId, publicKey: legacy.publicKey, privateKey: pkcs8 });
-			await vi.waitFor(async () => {
-				expect((await resources.dataSource.getRepository(MiUserKeypair).findOneByOrFail({ userId })).privateKey).toBe(pkcs8);
+			expect((await resources.dataSource.getRepository(MiUserKeypair).findOneByOrFail({ userId })).privateKey).toBe(pkcs8);
+		});
+
+		test('does not overwrite a key that was replaced after the read', async () => {
+			const replacement = await generateRsaKeyPair();
+			const userId = await insertKeypair(legacy.publicKey, legacy.privateKey);
+			const keypairs = resources.dataSource.getRepository(MiUserKeypair);
+			const findOneBy = keypairs.findOneBy.bind(keypairs);
+			const readThenReplace = vi.spyOn(keypairs, 'findOneBy').mockImplementationOnce(async where => {
+				const row = await findOneBy(where);
+				await keypairs.update({ userId }, { publicKey: replacement.publicKeyPem, privateKey: replacement.privateKeyPem });
+				return row;
 			});
+			try {
+				const read = createUserKeypairReader({ manager: resources.dataSource.manager, redis: resources.redis, logger: resources.logger });
+				const returned = await read(userId);
+
+				expect(readThenReplace).toHaveBeenCalledOnce();
+				// 失敗の表示に鍵が出ないように、一致したかだけを比べる。
+				expect(returned.privateKeyPem === pkcs8).toBe(true);
+				const stored = await keypairs.findOneByOrFail({ userId });
+				expect(stored.publicKey === replacement.publicKeyPem).toBe(true);
+				expect(stored.privateKey === replacement.privateKeyPem).toBe(true);
+				expect(logLines.some(line => line.includes('user-keypair.upgrade-failed'))).toBe(false);
+			} finally {
+				readThenReplace.mockRestore();
+			}
 		});
 
 		test('a failed rewrite is logged without key material and does not fail the read', async () => {
@@ -271,9 +295,6 @@ describe('readUserKeypair', () => {
 
 				expect(await read(userId)).toEqual({ publicKeyPem: legacy.publicKey, privateKeyPem: pkcs8 });
 
-				await vi.waitFor(() => {
-					expect(logLines.some(line => line.includes('user-keypair.upgrade-failed'))).toBe(true);
-				});
 				const line = logLines.find(item => item.includes('user-keypair.upgrade-failed'))!;
 				expect(JSON.parse(line)).toMatchObject({ level: 'error', userId, error: { name: 'QueryFailedError' } });
 				expect(line).not.toContain('PRIVATE KEY');

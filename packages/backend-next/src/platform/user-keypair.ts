@@ -67,10 +67,13 @@ export function createUserKeypairReader(options: {
 		const upgraded = upgradePkcs1PrivateKeyPem(row.privateKey);
 		if (upgraded !== null) {
 			value.privateKey = upgraded;
-			// 本家と同じく保存を待たない。返す鍵は変換済みなので、保存に失敗しても次の読み込みで再び変換される。
-			void repository.update({ userId }, { privateKey: upgraded }).catch((error: unknown) => {
+			try {
+				// userIdだけを条件にすると、読んだ後に書き換えられた鍵を古い鍵で上書きする。
+				await repository.update({ userId, privateKey: row.privateKey }, { privateKey: upgraded });
+			} catch (error) {
+				// 返す鍵は変換済みなので、読み取りは失敗させない。
 				logger.error('user-keypair.upgrade-failed', { userId, error });
-			});
+			}
 		}
 		return value;
 	};

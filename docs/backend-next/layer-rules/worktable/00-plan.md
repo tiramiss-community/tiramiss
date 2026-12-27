@@ -270,7 +270,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F29 | 資源の組に追跡を1つ持たせ、資源の解放の中で待つ。お知らせの既読の発行を、追跡を使う形に移す。発行を待っているテストの待ち方を、追跡を待つ形に替える（`closeHttp(server)` は、待たずに起動した処理を待たなくなる。待つのは、資源の解放） | `platform/connect-resources.ts`、`platform/announcement-publisher.ts`、`composition/announcements-http.ts`、`test/helpers` の `runtime.ts`（`waitForBackgroundWork` が、追跡も待つ形にする）、`test/integration/announcements.test.ts` と、発行の unit テスト | F28、F17 | なし |
 | F67（#892） | `settleAll` を、`platform/settle-all.ts` から `application` へ移す（6.19、7.1）。全件の完了を待つこと、並びの順で最初の失敗を投げること、成功の値を元の並びで返すことを確かめる unit テストを足す。動きは変えない。再公開は残さない | `application/settle-all.ts`、使っている5ファイル（`platform/database` の `fanout-timeline.ts`・`note-reader.ts`・`streaming.ts`・`user-detail.ts`、`composition/pinned-users-http.ts`）、新しい unit テスト | F09 | なし |
 
-- F29 が移す部品は、連鎖が無いもの。お知らせの既読の発行（`platform/announcement-publisher.ts`）は、発行の Promise をそのまま待つ形で、中から別の処理を起動しない。投票の後の処理（`platform/poll-vote-effects.ts`）は選ばない。配送の中から、変換した鍵の保存（`platform/user-keypair.ts`）を待たずに起動するので、連鎖がある。
+- F29 が移す部品は、連鎖が無いもの。お知らせの既読の発行（`platform/announcement-publisher.ts`）は、発行の Promise をそのまま待つ形で、中から別の処理を起動しない。投票の後の処理（`platform/poll-vote-effects.ts`）は選ばない。決めたときは、配送の中から、変換した鍵の保存（`platform/user-keypair.ts`）を待たずに起動していて、連鎖があった（F57 が、保存を待つ形にした）。
 - 追跡のファイルは `platform/background-work.ts`、追跡を作る関数は `createBackgroundWork`、資源の組に載せるときの名前（F29 から使う）は `backgroundWork`（2026-12-26 決定）。
 - 追跡が返す関数の名前（2026-12-26 決定）: `start`（始める）、`createStarter`（「追跡に登録して始める」関数にして返す）、`startAfter`（一定の時間の後に始める）、`track`（すでに起動した Promise を覚える）、`onClose`（起動元を止める処理を登録する）、`idle`（実行中の処理が無くなるまで待つ）、`close`（終了のときに、起動元を止めて待つ）。始める時点は、`'now'`・`'microtask'`・`'nextTask'` で渡す。
 - F29 が F17 を待つのは、お知らせのテスト（`test/integration/announcements.test.ts`。HTTP のアプリを2つ作る）が起動ヘルパを使う形になってから、待ち方を替えるため。

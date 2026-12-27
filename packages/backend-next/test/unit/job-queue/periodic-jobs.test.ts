@@ -110,7 +110,6 @@ test('remote note cleanup reports a failed progress write without failing the jo
 	const result = await createCleanRemoteNotesProcessor(async progress => {
 		progress?.log('message');
 		progress?.updateProgress(50);
-		await new Promise(resolve => setImmediate(resolve));
 		return cleaned;
 	}, logger)({}, { ...context, rawJob });
 
@@ -122,6 +121,50 @@ test('remote note cleanup reports a failed progress write without failing the jo
 		['error', 'job.progress-failed', { queue: 'system', jobId: 'job', error: progressFailure }],
 		['info', 'remote-notes.cleaned', cleaned],
 	]);
+});
+
+test.each([
+	['completes', 'log'], ['completes', 'progress'], ['fails', 'log'], ['fails', 'progress'],
+] as const)('remote note cleanup that %s waits for every write when the %s write ends first', async (outcome, first) => {
+	const { events, logger } = recorder();
+	const failure = new Error('database');
+	const progressFailure = new Error('progress');
+	let finishLog!: () => void;
+	let failProgress!: () => void;
+	const rawJob = {
+		log: () => new Promise<void>(resolve => {
+			finishLog = resolve;
+		}),
+		updateProgress: () => new Promise<void>((_resolve, reject) => {
+			failProgress = () => reject(progressFailure);
+		}),
+	};
+	const settled = vi.fn();
+	const work = createCleanRemoteNotesProcessor(async progress => {
+		progress?.log('message');
+		progress?.updateProgress(50);
+		if (outcome === 'fails') {
+			throw failure;
+		}
+		return cleaned;
+	}, logger)({}, { ...context, rawJob });
+	void work.then(settled, settled);
+
+	const [endFirst, endLast] = first === 'log' ? [finishLog, failProgress] : [failProgress, finishLog];
+	endFirst();
+	await new Promise(resolve => setImmediate(resolve));
+	const progressFailed = ['error', 'job.progress-failed', { queue: 'system', jobId: 'job', error: progressFailure }];
+	expect(events).toEqual(first === 'log' ? [] : [progressFailed]);
+	expect(settled).not.toHaveBeenCalled();
+
+	endLast();
+	if (outcome === 'fails') {
+		await expect(work).rejects.toBe(failure);
+		expect(events).toEqual([progressFailed, ['error', 'job.failed', expect.objectContaining({ error: failure })]]);
+	} else {
+		expect(await work).toEqual(cleaned);
+		expect(events).toEqual([progressFailed, ['info', 'remote-notes.cleaned', cleaned]]);
+	}
 });
 
 test('periodic jobs do not subscribe to the events of their queue', () => {
