@@ -5,23 +5,17 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Queue, Worker } from 'bullmq';
 import { MiAccessToken, MiAnnouncement, MiAnnouncementRead, MiModerationLog, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions, baseWorkerOptions } from '../../src/platform/job-queue/connection.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createAnnouncementAdminDeleteSource } from '../helpers/announcement-admin-delete-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let queue: Queue;
 let source: ReturnType<typeof createAnnouncementAdminDeleteSource>;
 let url: string;
@@ -57,7 +51,7 @@ async function insert(personal = false, dated = true, active = true, remote = fa
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await queue.obliterate({ force: true });
 	await resources.dataSource.getRepository(MiModerationLog).deleteAll();
 	await resources.dataSource.getRepository(MiAnnouncement).deleteAll();
@@ -65,28 +59,23 @@ async function reset() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, logger);
+	runtime = await startTestRuntime({ logger });
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const scope of ['read', 'write']) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.moderator.id, token: `announcement-delete-${scope}`, hash: `announcement-delete-${scope}`, permission: [`${scope}:admin:announcements`] });
 	}
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
 	source = createAnnouncementAdminDeleteSource(resources.dataSource.manager, queue, seed.codec.newId);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/admin/announcements/delete`;
+	http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/admin/announcements/delete`;
 });
 beforeEach(reset);
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	await queue?.obliterate({ force: true });
 	await queue?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each([[false, true, true, false], [true, true, true, false], [true, true, false, true], [false, false, false, false]])('normal HTTP deletion equals fixed PG/Redis service: personal=%s dated=%s active=%s remote=%s', async (personal, dated, active, remote) => {
@@ -99,7 +88,7 @@ test.each([[false, true, true, false], [true, true, true, false], [true, true, f
 	const response = await request({ id: 'announcement' });
 	expect(response.status).toBe(204);
 	expect(response.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await snapshots()).toEqual(expected);
 	expect(expected.announcements).toEqual([]);
 	expect(expected.reads).toEqual([]);
@@ -112,7 +101,7 @@ test.each([[false, true, true, false], [true, true, true, false], [true, true, f
 test.each(['root', 'administrator', 'moderator'] as const)('%s can delete an undated announcement', async actor => {
 	await insert(false, false);
 	expect((await request({ id: 'announcement' }, seed.actors[actor].token)).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect((await snapshots()).logs).toMatchObject([{ userId: seed.actors[actor].id }]);
 });
 
@@ -142,7 +131,7 @@ test('credential, scope, schema, nonexistent target, GET and repeated delete use
 	expect((await fetch(url)).status).toBe(405);
 	await insert(false, false);
 	expect((await request({ id: 'announcement' }, 'announcement-delete-write')).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await missing();
 	expect((await snapshots()).logs).toHaveLength(1);
 });
@@ -185,7 +174,7 @@ test('actual audit failure preserves HTTP success, deletion and cancellation and
 	await resources.dataSource.query('ALTER TABLE moderation_log ADD CONSTRAINT announcement_audit_failure CHECK (type NOT IN (\'deleteGlobalAnnouncement\', \'deleteUserAnnouncement\'))');
 	try {
 		expect((await request({ id: 'announcement' })).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		const saved = await snapshots();
 		expect(saved.announcements).toEqual([]);
 		expect(saved.reads).toEqual([]);
@@ -215,7 +204,7 @@ test('HTTP completes while only audit writes are blocked, and application drain 
 			const waiting = await resources.dataSource.query('SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query LIKE \'%INSERT INTO%moderation_log%\'');
 			expect(waiting.length).toBeGreaterThan(0);
 		});
-		draining = drainHttpAppWork(app).then(() => {
+		draining = waitForBackgroundWork(runtime).then(() => {
 			drained = true; 
 		});
 		const outcome = await Promise.race([
@@ -239,7 +228,7 @@ test('a locked archive job is retained while deletion and audit succeed, matchin
 	async function run(reference: boolean) {
 		await insert();
 		await (await queue.getJob(jobId('announcement')))!.promote();
-		const worker = new Worker('system', async () => {}, { ...baseWorkerOptions(database.config.redisForJobQueue, 'system', 5000), autorun: false });
+		const worker = new Worker('system', async () => {}, { ...baseWorkerOptions(runtime.config.redisForJobQueue, 'system', 5000), autorun: false });
 		try {
 			const job = await worker.getNextJob('delete-test-lock', { block: false });
 			expect(job?.id).toBe(jobId('announcement'));
@@ -248,7 +237,7 @@ test('a locked archive job is retained while deletion and audit succeed, matchin
 				await source.idle();
 			} else {
 				expect((await request({ id: 'announcement' })).status).toBe(204);
-				await drainHttpAppWork(app);
+				await waitForBackgroundWork(runtime);
 			}
 			expect(await job!.getState()).toBe('active');
 			return snapshots();

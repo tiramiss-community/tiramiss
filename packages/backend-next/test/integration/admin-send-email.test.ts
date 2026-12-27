@@ -6,16 +6,11 @@
 import { readFileSync } from 'node:fs';
 import { MiAccessToken, MiMeta } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { fakeSmtp, fixtureCertificate } from '../helpers/email-fakes.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { SmtpCase } from '../helpers/email-fakes.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const directory = new URL('../../../../docs/superpowers/compatibility/admin-send-email/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as (SmtpCase & {
@@ -28,19 +23,17 @@ const { observations } = JSON.parse(readFileSync(new URL('observations.json', di
 	observations: { id: string; status: number; authenticate: string | null; cacheControl: string | null; body: unknown; smtp: unknown[] }[];
 };
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 let certificate: ReturnType<typeof fixtureCertificate>;
 const mailToken = 'mail-scope-fixture-token';
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('admin-send-email-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiAccessToken).insert({
 		id: seed.codec.newId(),
@@ -54,19 +47,16 @@ beforeAll(async () => {
 		permission: ['write:admin:send-email'],
 	});
 	certificate = fixtureCertificate();
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/admin/send-email`;
+	http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/admin/send-email`;
 });
 
 afterAll(async () => {
 	const errors: unknown[] = [];
 	const cleanup = [
-		() => server ? closeHttp(server) : undefined,
-		() => app ? drainHttpAppWork(app) : undefined,
+		() => http?.close(),
 		() => certificate?.restore(),
-		() => resources?.close(),
-		() => database?.close(),
+		() => runtime?.close(),
 	];
 	for (const release of cleanup) {
 		try {

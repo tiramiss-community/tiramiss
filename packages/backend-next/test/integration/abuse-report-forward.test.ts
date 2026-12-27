@@ -7,31 +7,26 @@ import { createHash } from 'node:crypto';
 import { MiAbuseUserReport, MiAccessToken, MiMeta, MiModerationLog, MiSystemAccount, MiUser, MiUserKeypair } from 'backend-upstream/entities';
 import { Queue } from 'bullmq';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { DELIVER } from '../../src/platform/job-queue/deliver.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createAbuseForwardSource } from '../helpers/abuse-reports-source.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { createTestLogger } from '../helpers/logger.js';
 import { startInboxRecorder } from '../helpers/outbound-http-fakes.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import type { DeliverJob } from '../../src/modules/federation/public.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const permission = 'write:admin:resolve-abuse-user-report';
 const comment = '通報 <report>\nhttps://remote.test/notes/one';
 const uri = 'https://remote.test/users/target';
 const path = '/inbox/target';
 const events: Record<string, unknown>[] = [];
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let inbox: Awaited<ReturnType<typeof startInboxRecorder>>;
-let app: ReturnType<typeof createBackendHttpApp>;
 let queue: Queue<DeliverJob>;
 let source: ReturnType<typeof createAbuseForwardSource>;
 let actors: Awaited<ReturnType<typeof seedRoleHttp>>['actors'];
@@ -45,9 +40,8 @@ const logs = () => resources.dataSource.getRepository(MiModerationLog);
 const users = () => resources.dataSource.getRepository(MiUser);
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('forward-abuse-report', value => events.push(JSON.parse(value))));
+	runtime = await startTestRuntime({ logger: createTestLogger('forward-abuse-report', value => events.push(JSON.parse(value))) });
+	resources = runtime.resources;
 	const seeded = await seedRoleHttp(resources.dataSource);
 	actors = seeded.actors;
 	makeId = () => seeded.codec.newId(Date.now());
@@ -64,12 +58,10 @@ beforeAll(async () => {
 		id: target, host: 'remote.test', username: 'target', usernameLower: 'target', uri,
 		inbox: `${inbox.origin}${path}`, sharedInbox: `${inbox.origin}/inbox/shared`,
 	});
-	queue = new Queue(DELIVER, baseQueueOptions(database.config.redisForJobQueue, DELIVER, 5000));
+	queue = new Queue(DELIVER, baseQueueOptions(runtime.config.redisForJobQueue, DELIVER, 5000));
 	await queue.waitUntilReady();
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	const { port } = server.address() as { port: number };
-	endpoint = `http://127.0.0.1:${port}/api/admin/forward-abuse-user-report`;
+	http = await startTestHttpApp(runtime);
+	endpoint = `${http.url}/api/admin/forward-abuse-user-report`;
 });
 
 beforeEach(async () => {
@@ -80,25 +72,22 @@ beforeEach(async () => {
 		reporterId: actors.ordinary.id, reporterHost: null, comment, moderationNote: 'private note',
 	});
 	before = await reports().findOneByOrFail({ id: reportId });
-	source = createAbuseForwardSource(resources.dataSource.manager, database.config.url, actors.root.id, queue);
+	source = createAbuseForwardSource(resources.dataSource.manager, runtime.config.url, actors.root.id, queue);
 	events.length = 0;
 	inbox.deliveries.length = 0;
 	inbox.respond(path, 202);
 });
 
 afterEach(async () => {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await queue.obliterate({ force: true });
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	await inbox?.close();
 	await queue?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function post(input: object, token: string | null) {
@@ -211,7 +200,7 @@ test('a PostgreSQL failure saving forwarded prevents actor lookup, enqueue and a
 test('Flag delivery uses the system actor and personal inbox, preserves the audit snapshot, and retries with the same bytes', async () => {
 	const response = await post({ reportId }, actors.write.token);
 	expect(response).toEqual({ status: 204, body: undefined });
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	const actual = await pendingJob('waiting');
 	const actualSnapshot = await snapshot();
 	const actor = await resources.dataSource.getRepository(MiSystemAccount).findOneByOrFail({ type: 'actor' });
@@ -219,7 +208,7 @@ test('Flag delivery uses the system actor and personal inbox, preserves the audi
 	const activity = JSON.parse(actual.data.content);
 	expect(activity).toMatchObject({
 		id: expect.stringMatching(/^http:\/\/example\.test\/[0-9a-f-]{36}$/),
-		type: 'Flag', actor: `${database.config.url}/users/${actor.userId}`, object: uri, content: comment,
+		type: 'Flag', actor: `${runtime.config.url}/users/${actor.userId}`, object: uri, content: comment,
 	});
 	expect(Object.keys(activity)).toEqual(['@context', 'type', 'actor', 'content', 'object', 'id']);
 	expect(actual.data).toMatchObject({ user: { id: actor.userId }, to: `${inbox.origin}${path}`, isSharedInbox: false });
@@ -252,7 +241,7 @@ test('Flag delivery uses the system actor and personal inbox, preserves the audi
 	// Use the usual endpoint again for the payload exercised by the worker.
 	await resetForward();
 	inbox.respond(path, 503);
-	const stop = await startQueueWorkers(resources, database.config, error => {
+	const stop = await startQueueWorkers(resources, runtime.config, error => {
 		throw error;
 	});
 	try {
@@ -261,7 +250,7 @@ test('Flag delivery uses the system actor and personal inbox, preserves the audi
 		expect(first.attemptsMade).toBe(1);
 		expect(first.delay).toBeGreaterThanOrEqual(60000);
 		expect(first.delay).toBeLessThanOrEqual(72000);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await snapshot()).toEqual(actualSnapshot);
 		expect(await post({ reportId }, actors.write.token)).toMatchObject({ status: 500 });
 		inbox.respond(path, 202);
@@ -273,7 +262,7 @@ test('Flag delivery uses the system actor and personal inbox, preserves the audi
 		expect(inbox.deliveries.map(item => ({
 			path: item.path, body: item.body, keyId: item.keyId, verified: item.verify(key.publicKey),
 		}))).toEqual(Array.from({ length: 2 }, () => ({
-			path, body: first.data.content, keyId: `${database.config.url}/users/${actor.userId}#main-key`,
+			path, body: first.data.content, keyId: `${runtime.config.url}/users/${actor.userId}#main-key`,
 			verified: { signature: true, digest: true },
 		})));
 		expect(await snapshot()).toEqual(actualSnapshot);
@@ -292,7 +281,7 @@ test('a missing personal inbox is a delivery no-op even with a shared inbox', as
 		expect(expected.audit).toHaveLength(1);
 		await resetForward();
 		expect(await post({ reportId }, actors.moderator.token)).toEqual({ status: 204, body: undefined });
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await snapshot()).toEqual(expected);
 		expect(await queue.getWaitingCount()).toBe(0);
 	} finally {
@@ -313,7 +302,7 @@ test('a real Redis enqueue rejection preserves HTTP success, forwarded and the a
 		expect(expected.audit).toHaveLength(1);
 		await resetForward();
 		expect(await post({ reportId }, actors.moderator.token)).toEqual({ status: 204, body: undefined });
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		expect(await snapshot()).toEqual(expected);
 		expect(events).toContainEqual(expect.objectContaining({ event: 'abuse-report.delivery-enqueue-failed', reportId }));
 		expect(await queue.getWaitingCount()).toBe(0);
@@ -367,7 +356,7 @@ test('both concurrent forwards enqueue distinct Flags and audit the same prior r
 	await resetForward();
 
 	expect(await runConcurrentForwards(() => post({ reportId }, actors.moderator.token))).toEqual(expected);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await snapshot()).toEqual(upstream);
 	const jobs = await queue.getJobs(['waiting']);
 	expect(jobs).toHaveLength(2);
