@@ -4,15 +4,14 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiMeta, MiModerationLog, MiRole, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { startTestRuntime } from '../helpers/runtime.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 let runtime: TestRuntime;
 let resources: RuntimeResources;
-let app: ReturnType<typeof createBackendHttpApp>;
+let app: TestHttpApp['app'];
 let remoteId: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 
@@ -24,7 +23,7 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { federation: 'all' });
 	await resources.meta.fetch(true);
 	await resources.dataSource.getRepository(MiUser).insert({ id: remoteId, username: 'remote', usernameLower: 'remote', host: 'remote.test', uri: 'https://remote.test/users/remote' });
-	app = createBackendHttpApp(resources, runtime.config);
+	app = (await startTestHttpApp(runtime)).app;
 });
 afterAll(async () => {
 	await runtime?.close();
