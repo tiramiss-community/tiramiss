@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: syuilo and misskey-project
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { UnrecoverableError } from 'bullmq';
 import { expect, test, vi } from 'vitest';
 import { createExpiredMutingsProcessor } from '../../../src/platform/job-queue/expired-mutings.js';
 import type { JobHandler } from '@mokurokujs/core';
@@ -26,7 +27,7 @@ test.each([{}, { schemaVersion: 1 }])('processor accepts legacy and current payl
 });
 test.each([null, [], { schemaVersion: 2 }, { extra: true }])('invalid payload %j does not erase rows', async payload => {
 	const erase = vi.fn();
-	await expect(createExpiredMutingsProcessor(erase, { info() {}, error() {} })(payload as Record<string, unknown>, context)).rejects.toMatchObject({ code: 'INVALID_JOB_PAYLOAD' });
+	await expect(createExpiredMutingsProcessor(erase, { info() {}, error() {} })(payload as Record<string, unknown>, context)).rejects.toEqual(new UnrecoverableError('INVALID_JOB_PAYLOAD'));
 	expect(erase).not.toHaveBeenCalled();
 });
 test('DB failure remains a rejection with job identity even when error logging throws', async () => {
