@@ -234,9 +234,9 @@ PR の一覧を作るときに確かめたこと（2026-12-20）:
 | --- | --- | --- | --- | --- |
 | F10 | integration 用の起動ヘルパを `test/helpers` に足す。中では、今の `connectResources` を呼ぶ（`createRuntime` を呼ぶ形に替えるのは F55） | 新しいヘルパ1つと、その unit テスト | F09 | なし |
 | F11〜F22 | integration の153本を、起動ヘルパを使う形に替える。12本の PR に分ける（下の表） | `test/integration` の153本 | F10 | なし |
-| F23 | `test/unit` の直下にあって、モジュールの内部を import するテスト10本を、モジュールごとのディレクトリへ移す。すでに公開の入口にある名前を、入口から import する形に替える（4本） | 移す10本と、import を替える4本（`test/unit/federation/remote-user.test.ts`・`test/unit/note/notification-policy.test.ts`・`test/integration/role-update.test.ts`・`test/helpers/local-follow-collections.ts`） | F09 | なし |
+| F23（#894） | `test/unit` の直下にあって、モジュールの内部を import するテスト10本を、モジュールごとのディレクトリへ移す。すでに公開の入口にある名前を、入口から import する形に替える（4本） | 移す10本と、import を替える4本（`test/unit/federation/remote-user.test.ts`・`test/unit/note/notification-policy.test.ts`・`test/integration/role-update.test.ts`・`test/helpers/local-follow-collections.ts`） | F09 | なし |
 | F24 | テストから `src` の内部への import の検査を入れる。残る違反（7件。第8章の作業表の 8.2）を、例外の一覧に登録する | 検査の設定ファイル、例外の一覧、unit テスト | F23 | なし |
-| F25 | 文字列で `src` のファイルを指す `vi.mock`（20か所）を、`vi.mock(import('…'), …)` の形に替える | `test/unit` と `test/integration` の8本 | F09 | なし |
+| F25（#893） | 文字列で `src` のファイルを指す `vi.mock`（20か所）を、`vi.mock(import('…'), …)` の形に替える | `test/unit` と `test/integration` の8本 | F09 | なし |
 | F26 | 文字列で `src` のファイルを指す `vi.mock` を、検査で禁じる | 検査の設定ファイル | F25 | なし |
 | F27 | ビルドの前に `built` を消す処理、ビルドした成果物（`backend-next` と `backend-upstream` の `built`）の鮮度の検査、動かさないと決めた3ファイルが今のパスにあることの検査、現行の説明に書いた `src`・`test` のパスが実在することの検査（過去の記録にあたる文書を分けて、名前を挙げて外す。10.3）、`test` の `.ts` と `.mjs` に書かれた、backend-next の `built/….js` に対応する `src/….ts` が実在することの検査（変数を含むパスは、ディレクトリの実在だけ。本家の写しの `.txt` は対象外。10.5）を入れる | `packages/backend-next/package.json`、`packages/backend-next/AGENTS.md`、検査のスクリプト、unit テスト | F09 | なし |
 
@@ -250,15 +250,18 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F20・F21 | 資源を複数組作るテスト | 8、7 |
 | F22 | 自分で準備を持つテスト | 5 |
 
+- F27 の検査の設定も、`rules.json` に書く（9.1。2026-12-26 決定）。`paths` に、動かさない3ファイルの一覧と、10.1・10.3・10.5 の番号を置く。`builtFreshness` に、8.8 の番号を置く。過去の記録にあたる文書の名前は、10.3 のとおり、確認のテストに書く。
 - 接続そのものを確かめる7本（`test/integration/resources.test.ts`・`test/integration/health.test.ts`・`test/integration/role-publish-timeout.test.ts`・`test/integration/meta-initialization.test.ts`・`test/integration/database-diagnostics.test.ts`・`test/integration/system-schedulers.test.ts`・`test/integration/database-options.test.ts`）は、替えない。#768 の PR が、接続だけの確認と、組み立ての確認に分ける。
 - 起動ヘルパのファイルは、`test/helpers` の `runtime.ts`（2026-12-26 決定）。3つの関数（規約 8.3）の名前は、DB を作って migration を適用し、接続する関数が `startTestRuntime`、作成済みの DB へもう1つ接続する関数が `connectTestRuntime`、アプリの全体を組んで待ち受ける関数が `startTestHttpApp`。
+- 起動ヘルパから、待機の関数 `waitForBackgroundWork(runtime)` を出す（8.5。2026-12-27 決定）。中では、渡した資源の組で起動したアプリのすべてについて、今の `drainHttpAppWork(app)` を待つ。追跡も待つ形にするのは、資源の組に追跡を持たせる F29。
+- F11〜F22 は、テストが呼ぶ `drainHttpAppWork(app)` を、`waitForBackgroundWork(runtime)` に替える。同じ資源の組の、1つのアプリの処理だけを待つことを確かめるテストは、今の呼び方のまま残す。
 
 **追跡（#794）**
 
 | PR | すること | 触るファイル | 先に要る PR | 挙動の変更 |
 | --- | --- | --- | --- | --- |
-| F28 | 追跡の仕組みを `platform` に作る（6.12〜6.14）。「遅らせて起動する」と、「待つ前に呼ぶ、起動元を止める処理」の登録を含む | `platform` に新しいファイル1つと、その unit テスト | F09 | なし |
-| F29 | 資源の組に追跡を1つ持たせ、資源の解放の中で待つ。お知らせの既読の発行を、追跡を使う形に移す。発行を待っているテストの待ち方を、追跡を待つ形に替える（`closeHttp(server)` は、待たずに起動した処理を待たなくなる。待つのは、資源の解放） | `platform/connect-resources.ts`、`platform/announcement-publisher.ts`、`composition/announcements-http.ts`、`test/integration/announcements.test.ts` と、発行の unit テスト | F28、F17 | なし |
+| F28（#897） | 追跡の仕組みを `platform` に作る（6.12〜6.14）。「遅らせて起動する」と、「待つ前に呼ぶ、起動元を止める処理」の登録を含む | `platform` に新しいファイル1つと、その unit テスト | F09 | なし |
+| F29 | 資源の組に追跡を1つ持たせ、資源の解放の中で待つ。お知らせの既読の発行を、追跡を使う形に移す。発行を待っているテストの待ち方を、追跡を待つ形に替える（`closeHttp(server)` は、待たずに起動した処理を待たなくなる。待つのは、資源の解放） | `platform/connect-resources.ts`、`platform/announcement-publisher.ts`、`composition/announcements-http.ts`、`test/helpers` の `runtime.ts`（`waitForBackgroundWork` が、追跡も待つ形にする）、`test/integration/announcements.test.ts` と、発行の unit テスト | F28、F17 | なし |
 | F67（#892） | `settleAll` を、`platform/settle-all.ts` から `application` へ移す（6.19、7.1）。全件の完了を待つこと、並びの順で最初の失敗を投げること、成功の値を元の並びで返すことを確かめる unit テストを足す。動きは変えない。再公開は残さない | `application/settle-all.ts`、使っている5ファイル（`platform/database` の `fanout-timeline.ts`・`note-reader.ts`・`streaming.ts`・`user-detail.ts`、`composition/pinned-users-http.ts`）、新しい unit テスト | F09 | なし |
 
 - F29 が移す部品は、連鎖が無いもの。お知らせの既読の発行（`platform/announcement-publisher.ts`）は、発行の Promise をそのまま待つ形で、中から別の処理を起動しない。投票の後の処理（`platform/poll-vote-effects.ts`）は選ばない。配送の中から、変換した鍵の保存（`platform/user-keypair.ts`）を待たずに起動するので、連鎖がある。
@@ -297,7 +300,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F62 | 絵文字のキャッシュ（`remote`）の読み方を、6.8 の形にする。挙動の変更だけの PR にする。見つからなかった絵文字を覚えない。キャッシュに無い分は、ホストと名前を配列で渡す1回のクエリで、プライマリから読み、要求した組だけを拾う（今は、ホストごとの条件を並べているので、件数が多いと、クエリの引数の上限を超える）。期待値を変えるテストは、`test/unit/actor-emoji-cache.test.ts` の3本（無いことを12時間覚える確認、読み取りに失敗した後に、無い絵文字が空で返る確認、クエリの条件の形を比べる確認）、`test/integration/actor-emoji-cache.test.ts` の同じ確認、`test/integration/public-emojis.test.ts` の、本家の先読みと違うことの確認。絵文字の表を使えなくして、キャッシュだけで返ることを確かめているテスト（上の integration の2本）は、見つからない絵文字を要求から外す（覚えないので、DB を読みに行って失敗する）。件数の多い組を1回で読めることを確かめるテストを足す。直す文書は、設計書 `docs/superpowers/specs/2026-11-16-actor-emoji-cache-design.md` の3か所（無いことも12時間覚える、ノートの本文とドライブは対象にしない、本家の先読みの読み直しを写さない） | `platform/actor-emoji-cache.ts`、上のテストと文書 | F11〜F22、F63 | 「挙動を変えると決めた箇所」の絵文字の行 |
 | F37 | 生のクエリ文字列を読む、共通の関数を `http` に置く | `http/api-request.ts`、`http/activitypub-follow-collections-api.ts`、`http/activitypub-outbox-api.ts`、`http/url-preview-api.ts` | F09 | なし |
 | F38 | 必須の Redis の接続を作る、共通の関数を `platform` に置く | `platform/connect-resources.ts` | F29 | なし |
-| F39 | 定期ジョブの処理器の枠と、失敗のログを共通にする（6.15）。壊れた入力を、やり直さない失敗に写す処理も、枠に入れる（第6章の作業表「直すときに守ること」） | `platform/job-queue` の7ファイル（`clean-charts.ts`・`clean-remote-notes.ts`・`daily-cleanup.ts`・`expired-mutings.ts`・`resync-charts.ts`・`retention.ts`・`worker-logging.ts`） | F31 | なし |
+| F39 | 定期ジョブの処理器の枠と、失敗のログを共通にする（6.15）。壊れた入力を、やり直さない失敗に写す処理も、枠に入れる（第6章の作業表「直すときに守ること」） | `platform/job-queue` の新しい `processor.ts` と7ファイル（`clean-charts.ts`・`clean-remote-notes.ts`・`daily-cleanup.ts`・`expired-mutings.ts`・`resync-charts.ts`・`retention.ts`・`worker-logging.ts`） | F31 | なし |
 | F40 | 共通の 429 のエラー、エンドポイントのエラーの表と、表を引く共通の関数を作る。監査を待たずに書く共通のポートを作り、追跡につなぐ（40種すべてが、この1つを使う。5.14）。`modules/audit/public.ts` を、公開する名前だけにする（4.5、4.6、5.13、5.14、5.19）。エラーと監査で、2本に分けてよい | `http/api-error.ts`、`modules/access/errors.ts`、`modules/access/public.ts`、`modules/audit/public.ts`、`platform/database/moderation-log.ts` | F29、F33 | なし |
 | F41 | 共通ルータが、リクエストの冒頭で読んだ基準時刻を、定義へ渡す | `http/api-endpoint.ts` | F40 | なし（使う側を替えたときに変わる） |
 | F73 | GET の入力の型変換を、共通ルータから、入力の検証器へ移す（4.4、4.6、5.11）。`getQueryTypes` の宣言を消す | `modules/access` の `input.ts`・`errors.ts`・`public.ts`、`http/api-error.ts`、`http/api-endpoint.ts`、宣言を持つ `http/featured-notes-api.ts`・`composition/instance-read-http.ts`・`modules/federation/instance-read.ts`・`modules/federation/public.ts`、`test/unit/http/api-query.test.ts`、変換の新しい unit テスト | F35、F41 | なし |
@@ -313,10 +316,12 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
 | F60 | Page の内容の、古い種類のブロックの変換（`migratePageContent`）と書き戻しを、`modules/page/read.ts` から、`platform/database` の表示用の読み取りへ移す（6.2）。書き戻しは、その場で待つ。保存されている内容が、読んだときのままの場合だけ書く。移すのは、`pages/show` と詳細表示の1件の読み取り、一覧の2つ（`listPages`・`listLikes`）。Page の作成と更新は、`platform/database/page-write.ts` が、内容を新しい形に変換してから保存する（2026-12-22 決定）。作成の応答は、`insert` が返す行から作り、書き戻さない。`insert` は、今と同じく、保存した後にプライマリから読み直した行を返す（INSERT の結果を返す形に替えるのは、page の PR。6.18）。いいねの操作が使う読み取りは、ID と作者だけを返す別の関数にする。変換は、ブロックの配列の中の、オブジェクトだけをたどり、形の合わない値（配列でない `children` など）は、そのまま残す（変換が、今は成功している保存、更新、削除を、失敗させないため。表示が失敗するのは、今と同じ）。更新と削除がロックして読む行は、内容を変換して返すが、書き戻さない。更新の入力に内容が無いときは、保存されている内容を書き換えない。削除の監査ログに残す行は、保存されている形のまま、別の項目で返す。`load` と `renderPage` の形を直すのは、F64。`modules/page/public.ts` から、変換の関数を外す。ページの待ち合わせを待っている7つの登録（`composition/pages-http.ts` が直接待つ `pages` と、`composition/user-detail.ts` を通して中継している `userMuteList`・`pinnedUsers`・`moderationLogs`・`adminUsers`・`abuseReports`・`userSearch`）から、ページの書き戻しの分を外し、中継だけの5件を消す。自分の処理も待っている2件（いいねの数の更新を待つ `pages`、監査と転送を待つ `abuseReports`）は残す。テストは、追跡ではなく、呼び出しの完了を待つ形にする。確かめること: 書き戻しに失敗しても読めること、読んだ後に更新された内容を書き戻しが上書きしないこと、古い形の内容で作成・更新した Page が新しい形で保存されること、内容の無い更新が保存されている内容を変えないこと、形の合わない値を含む内容の作成・更新・削除、削除の監査の行。参照ノートの件数の更新に失敗したとき、作成では Page が残り、更新と削除では、全体が元に戻ること（今と同じ） | `platform/database/pages.ts`、`platform/database/page-write.ts`、`modules/page/read.ts`、`modules/page/write.ts`、`modules/page/interactions.ts`、`modules/page/public.ts`、`composition/pages-http.ts`、`composition/user-detail.ts`、`composition/http-app.ts`、中継している `composition` の6ファイル、`test/unit/page/read.test.ts`、`test/unit/page/interactions.test.ts`、`test/integration/page-read.test.ts`、`test/integration/page-write.test.ts`、`idle` を直接呼んでいる `test/integration/user-detail.test.ts`・`user-mute-list.test.ts`。 | — | #776 の「待たずに起動していた書き込みを、待つ形に変える」の行と、F57・F60 の行、F60 の行 |
 | F64 | Page の整形の形を直す。`platform/database/pages.ts` の `load` は、作者、添付ファイル、アイキャッチ、いいねの有無を、材料の型で返す（6.5）。`load` が使うサーバーの設定と、作者の表示のロールは、キャッシュから読む（3.23。#789 のうち、Page の表示の分）。`renderPage` は、その材料と、作成日時の値を受け取り、作者とファイルの表示も、`modules` の中で作る（5.15、5.16）。user-detail と page の両方が使うので、先に済ませる | `platform/database/pages.ts`、`modules/page/read.ts`、`modules/page/lists.ts`、`modules/page/write.ts`、`modules/page/public.ts`、`composition/pages-http.ts`、`composition/user-detail.ts`、Page の unit と integration のテスト | F36（作者とノートの読み取りの分）、F60、F61 | 「挙動を変えると決めた箇所」の整形の行、絵文字の行、#789 の行（作者の表示の分） |
 
+- F37 の関数の置き場は、新しい `http/raw-query.ts`、名前は `readRawQuery`（2026-12-26 決定）。URL を受け取り、クエリの全項目を返す。1回だけのキーは文字列、重複したキーは出た順の配列にする。
 - F44 が名前を替えるのは、機能の PR が1つずつ新しい窓口へ移る間、今の形の呼び出しが、そのまま動くようにするため。新しく書くコードは、`authorizeFacts` を使わない。機能の PR は、`authorizeFacts`、`readActor` の手書き、制限のポート、`limitGuest`、認可へ渡す直前に書いている `false` を、まとめて消す。`authorizeFacts` と `limitGuest` の項目そのものは、Z05 で消す。
 - F72 の一覧に無いファイルは、それを使う機能の PR が替える（`platform/timeline-cache.ts` と `platform/database/note-timelines.ts` は、note の段階1）。F72 は、F54 より先に行う。後になるときは、`connect-resources.ts` の1か所（チャートの書き出し）を、F55 が移した先で替える。
 - 認証の失敗に揃える（ユーザーが見つからないとき）のは、F43 の関数へつなぎ替える、各機能の PR（挙動の変更は、その PR に入る）。
 - 機能の PR は、追跡へ移す処理ごとに、今、呼び出し元へ返っている例外が、返るままであることを確かめる（投稿の削除、リモートの投票、通報の転送の、Activity を作る処理を除く。「挙動を変えると決めた箇所」）。
+- F39 の枠のファイルは `platform/job-queue/processor.ts`、枠の関数は `createJobProcessor`、入力の無い定期ジョブの検証の関数は `parsePeriodicJob`（2026-12-27 決定）。書く出来事は、ジョブごとに、ログの関数で渡す。定期ジョブ専用の枠は重ねない。キューのイベントを購読して書く処理は、今の `worker-logging.ts` に置いたままにする。配送の3つのキューの失敗のログは、項目が違う（`maxAttempts`・`ageMs`・`to` がある。連合への配送には、`reason` もある）。この違いを受ける口は、F39 では枠に足さない。配送の処理器を最初に載せ替える機能の PR が足す。
 - F39 の枠は、キューのイベントの購読も受け持つ（6.15）。ログを書く出来事、書く時点、試行回数の数え方が変わらないことを、unit テストで確かめる。
 - F43 の評価の関数は、ポリシーを、最初の1項目を使う時点で、全項目まとめて計算する（5.9）。材料を読んで評価まで行う関数は、時刻を値で受け取る。時計のポートは受け取らない（5.12）。
 - レート制限の部品を、資源の組が持つ1つに替えると、同じ資源の組から、環境変数（`NODE_ENV`）を替えて2つ目のアプリや部品を作っているテストが成り立たなくなる。F71 が、先に、設定ごとに資源の組を作る形へ替える。
