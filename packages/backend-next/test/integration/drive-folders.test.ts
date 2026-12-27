@@ -106,7 +106,6 @@ beforeAll(async () => {
 	}
 });
 afterAll(async () => {
-	await http?.close();
 	await subscriber?.quit();
 	await baseSubscriber?.quit();
 	await runtime?.close();

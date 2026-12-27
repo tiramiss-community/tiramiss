@@ -142,7 +142,12 @@ test('blocked SDK HTTP submission leaves saved HTTP success and drain pending; f
 		expect((await remove(note.id, otherApp)).status).toBe(204);
 		await other.resources.notePostDelete.idle();
 	} finally {
-		held.release(); await other.close(); await gateway.close();
+		held.release();
+		try {
+			await other.close();
+		} finally {
+			await gateway.close();
+		}
 	}
 });
 
@@ -155,7 +160,11 @@ test.each([undefined, 'sqlLike', 'sqlPgroonga'] as const)('HTTP with provider %s
 		await other.resources.notePostSave.idle(); expect((await remove(note.id, otherApp)).status).toBe(204);
 		await other.resources.notePostDelete.idle(); expect(gateway.requests).toEqual([]);
 	} finally {
-		await other.close(); await gateway.close();
+		try {
+			await other.close();
+		} finally {
+			await gateway.close();
+		}
 	}
 });
 

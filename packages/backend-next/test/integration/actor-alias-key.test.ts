@@ -50,11 +50,7 @@ beforeAll(async () => {
 	origin = http.url;
 });
 afterAll(async () => {
-	try {
-		await runtime?.close();
-	} finally {
-		vi.restoreAllMocks();
-	}
+	await runtime?.close(); vi.restoreAllMocks();
 });
 
 async function seed(kind?: string) {
