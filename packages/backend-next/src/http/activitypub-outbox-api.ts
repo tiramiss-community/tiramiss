@@ -5,6 +5,7 @@
 import accepts from 'accepts';
 import { Hono } from 'hono';
 import { apContext } from '../modules/federation/public.js';
+import { readRawQuery } from './raw-query.js';
 import type { Context } from 'hono';
 import type { IncomingMessage } from 'node:http';
 import type { NotePublicationRow, OutboxBounds } from '../modules/federation/public.js';
@@ -12,31 +13,6 @@ import type { Logger } from '../application/logger.js';
 
 const activity = 'application/activity+json; charset=utf-8';
 const ld = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"; charset=utf-8';
-
-function query(url: string): Record<string, string[]> {
-	const result: Record<string, string[]> = {};
-	const decode = (raw: string) => {
-		const value = raw.replace(/\+/g, ' ');
-		try {
-			return decodeURIComponent(value);
-		} catch {
-			return value;
-		}
-	};
-	const start = url.indexOf('?');
-	if (start === -1) {
-		return result;
-	}
-	for (const pair of url.slice(start + 1).split('&')) {
-		const equals = pair.indexOf('=');
-		const key = decode(equals === -1 ? pair : pair.slice(0, equals));
-		if (key !== 'page' && key !== 'since_id' && key !== 'until_id') {
-			continue;
-		}
-		(result[key] ??= []).push(decode(equals === -1 ? '' : pair.slice(equals + 1)));
-	}
-	return result;
-}
 
 function routerError(c: Context, status: 400 | 414) {
 	return c.body(JSON.stringify({ statusCode: status, error: 'Bad Request', message: 'Bad Request' }), status, { 'Content-Type': 'application/json' });
@@ -87,12 +63,12 @@ export function createActivityPubOutboxApi(parts: {
 					responseType(c);
 					return c.body(JSON.stringify({ '@context': apContext, ...await parts.renderActivity(note) }));
 				}
-				const params = query(c.req.url);
-				if (params.since_id && params.since_id.length !== 1 || params.until_id && params.until_id.length !== 1 || params.since_id && params.until_id) {
+				const { page: pageParam, since_id: sinceId, until_id: untilId } = readRawQuery(c.req.url);
+				if (Array.isArray(sinceId) || Array.isArray(untilId) || (sinceId !== undefined && untilId !== undefined)) {
 					return c.body(null, 400);
 				}
-				const page = params.page?.length === 1 && params.page[0] === 'true';
-				const result = await parts.readOutbox(id, page, { sinceId: params.since_id?.[0] ?? null, untilId: params.until_id?.[0] ?? null });
+				const page = pageParam === 'true';
+				const result = await parts.readOutbox(id, page, { sinceId: sinceId ?? null, untilId: untilId ?? null });
 				if (result === null) {
 					return c.body(null, 404);
 				}
