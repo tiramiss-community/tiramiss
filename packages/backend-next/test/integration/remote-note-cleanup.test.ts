@@ -7,11 +7,9 @@ import { Redis } from 'ioredis';
 import { Queue } from 'bullmq';
 import { MiMeta, MiUser, MiNote, MiNoteFavorite, MiNoteReaction, MiUserNotePining } from 'backend-upstream/entities';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createRemoteNoteCleanupStore } from '../../src/platform/database/remote-note-cleanup.js';
 import { createCleanRemoteNotes } from '../../src/modules/maintenance/public.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
+import { connectTestRuntime, createMigratedTestDatabase } from '../helpers/runtime.js';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
 import { createLogger } from '../../src/platform/logger.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
@@ -20,15 +18,14 @@ import observations from '../../../../docs/superpowers/compatibility/remote-note
 
 interface FixtureNote { id: string; local?: boolean; replyId?: string; renoteId?: string; pin?: boolean; favorite?: boolean; localReaction?: boolean; remoteReaction?: boolean; clip?: boolean; page?: boolean }
 interface FixtureCase { id: string; notes: FixtureNote[]; enabled?: boolean; maxDuration?: number; cursor?: string; stopAfterBatch?: boolean; disableAfterBatch?: boolean; timeouts?: number; race?: string }
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
+let database: Awaited<ReturnType<typeof createMigratedTestDatabase>>;
 let source: ReturnType<typeof createDataSource>;
 let redis: Redis;
 let queue: Queue;
 const key = 'cleanRemoteNotes:cursor';
 const logger = createLogger('cleanup-test', () => {});
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
+	database = await createMigratedTestDatabase();
 	source = await createDataSource({ ...database.config.database, extra: { statement_timeout: 50 } }, 30000, logger).initialize();
 	redis = new Redis(database.config.redis);
 	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
@@ -139,13 +136,13 @@ test('normal startup preserves current scheduler keys owned by other handlers an
 	await queue.upsertJobScheduler('tickCharts', { pattern: '55 * * * *' }, { name: 'tickCharts', data: {} });
 	const otherCurrent = (await queue.getJobSchedulers()).find(row => row.key === 'tickCharts');
 	await queue.upsertJobScheduler('other-owner', { pattern: '0 5 * * *' }, { name: 'cleanRemoteNotes' });
-	const resources = await connectResources(database.config, logger);
+	const runtime = await connectTestRuntime(database.config);
 	try {
 		const schedulers = await queue.getJobSchedulers();
 		expect(schedulers.find(row => row.key === 'tickCharts')).toEqual(otherCurrent);
 		expect(schedulers.find(row => row.key === 'other-owner')).toBeUndefined();
 	} finally {
-		await resources.close();
+		await runtime.close();
 		await queue.removeJobScheduler('tickCharts');
 	}
 });
@@ -153,7 +150,8 @@ test('normal startup preserves current scheduler keys owned by other handlers an
 test('normal scheduler emits version1; worker accepts it and pinned empty payloads, rejecting unknown formats before cleanup', async () => {
 	await prepare({ id: 'worker', notes: [] });
 	await source.getRepository(MiMeta).insert({ id: 'x', enableRemoteNotesCleaning: true });
-	const resources = await connectResources(database.config, logger);
+	const runtime = await connectTestRuntime(database.config);
+	const resources = runtime.resources;
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		const scheduler = (await queue.getJobSchedulers()).find(row => row.name === 'cleanRemoteNotes')!;
@@ -189,7 +187,7 @@ test('normal scheduler emits version1; worker accepts it and pinned empty payloa
 		expect(await redis.get(key)).toBe('0');
 		expect(await source.getRepository(MiNote).count()).toBe(1);
 	} finally {
-		await stop?.(); await resources.close();
+		await stop?.(); await runtime.close();
 	}
 });
 
@@ -198,7 +196,8 @@ test('normal worker retains failed batch cursor and accepts an explicit retry af
 	await queue.obliterate({ force: true });
 	await prepare({ id: 'worker-retry', notes: [{ id: '100' }] });
 	await redis.set(key, '0');
-	const resources = await connectResources(database.config, logger);
+	const runtime = await connectTestRuntime(database.config);
+	const resources = runtime.resources;
 	let stop: (() => Promise<void>) | undefined;
 	try {
 		await source.query("CREATE OR REPLACE FUNCTION cleanup_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected'; END $$");
@@ -217,7 +216,7 @@ test('normal worker retains failed batch cursor and accepts an explicit retry af
 		expect(await source.getRepository(MiNote).count()).toBe(0);
 		expect((await queue.getJob(job.id!))?.attemptsMade).toBe(2);
 	} finally {
-		await stop?.(); await resources.close();
+		await stop?.(); await runtime.close();
 		await source.query('DROP TRIGGER IF EXISTS cleanup_failure ON note');
 	}
 });
