@@ -106,9 +106,12 @@ beforeAll(async () => {
 	}
 });
 afterAll(async () => {
-	await subscriber?.quit();
-	await baseSubscriber?.quit();
-	await runtime?.close();
+	try {
+		await subscriber?.quit();
+		await baseSubscriber?.quit();
+	} finally {
+		await runtime?.close();
+	}
 });
 beforeEach(async () => {
 	await settled();
