@@ -7,7 +7,7 @@ import type { AccessFacts, AccessRequest } from '../access/public.js';
 
 export interface PageInteractionPorts {
 	readActor(id: string): Promise<AccessFacts & { movedToUri: string | null }>;
-	findPage(query: { pageId: string }): Promise<{ id: string; userId: string } | null>;
+	findPageOwner(pageId: string): Promise<{ id: string; userId: string } | null>;
 	findLike(pageId: string, userId: string): Promise<{ id: string } | null>;
 	insertLike(row: { id: string; pageId: string; userId: string }): Promise<void>;
 	deleteLike(id: string): Promise<void>;
@@ -36,7 +36,7 @@ export function createPageInteractions(ports: PageInteractionPorts) {
 			}
 			access.authorizeFacts(facts);
 			const { pageId } = input(raw);
-			const page = await ports.findPage({ pageId });
+			const page = await ports.findPageOwner(pageId);
 			if (!page) {
 				throw new PageInteractionError('NO_SUCH_PAGE', operation === 'like' ? 'cc98a8a2-0dc3-4123-b198-62c71df18ed3' : 'a0d41e20-1993-40bd-890e-f6e560ae648e', 'No such page.');
 			}

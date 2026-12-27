@@ -11,7 +11,7 @@ const access = () => createAccessRequest({ requireCredential: true }, { userId: 
 function setup() {
 	const ports: PageInteractionPorts = {
 		readActor: vi.fn().mockResolvedValue({ isSuspended: false, isModerator: false, isAdministrator: false, movedToUri: null }),
-		findPage: vi.fn().mockResolvedValue({ id: 'page', userId: 'alice' }),
+		findPageOwner: vi.fn().mockResolvedValue({ id: 'page', userId: 'alice' }),
 		findLike: vi.fn().mockResolvedValue(null), insertLike: vi.fn().mockResolvedValue(undefined), deleteLike: vi.fn().mockResolvedValue(undefined),
 		changeCount: vi.fn().mockResolvedValue(undefined), countFailed: vi.fn(), newId: () => 'like',
 	};

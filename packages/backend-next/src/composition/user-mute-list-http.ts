@@ -24,7 +24,7 @@ export function createUserMuteListHttp(resources: RuntimeResources, config: Runt
 		createdAtFromId: ids.createdAtFromId,
 		idFromDate: ids.newId,
 	});
-	const app = createApiEndpoints({
+	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(manager, resources.logger),
 		logger: resources.logger,
 		endpoints: (['mute', 'renote-mute'] as const).map(kind => ({
@@ -33,5 +33,4 @@ export function createUserMuteListHttp(resources: RuntimeResources, config: Runt
 			handle: (access, raw) => application.list(kind, access, raw, Date.now),
 		})),
 	});
-	return { app, idle: users.idle };
 }

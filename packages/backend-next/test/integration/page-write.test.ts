@@ -241,6 +241,101 @@ test('moderator deletion records the Page author ID and distinct username', asyn
 	}]);
 });
 
+const legacyContent = [{ type: 'section', children: [{ type: 'input', inputType: 'number', default: '12px' }, { type: 'input', inputType: 'text' }] }, { type: 'note', note: 'notea' }];
+const migratedContent = [{ type: 'section', children: [{ type: 'numberInput', inputType: 'number', default: 12 }, { type: 'textInput', inputType: 'text' }] }, { type: 'note', note: 'notea' }];
+const malformedContent = [{ type: 'section', children: 'abc' }, { type: 'section', children: { a: 1 } }, { type: 'section', children: [null, { type: 'input', inputType: 'text' }] }];
+const migratedMalformedContent = [{ type: 'section', children: 'abc' }, { type: 'section', children: { a: 1 } }, { type: 'section', children: [null, { type: 'textInput', inputType: 'text' }] }];
+
+async function storeContent(content: unknown) {
+	await resources.dataSource.query('UPDATE page SET content = $1 WHERE id = $2', [JSON.stringify(content), 'pagea']);
+}
+
+test('created and updated Pages are stored with legacy blocks already migrated', async () => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	const created = await request('create', { ...createPayload, content: legacyContent });
+	expect(created.status).toBe(200);
+	const page = await created.json();
+	expect(page.content).toEqual(migratedContent);
+	expect((await pages.findOneByOrFail({ id: page.id })).content).toEqual(migratedContent);
+
+	expect((await request('update', { pageId: 'pagea', content: legacyContent })).status).toBe(204);
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migratedContent);
+});
+
+test('updating without content leaves the stored legacy content as it is', async () => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	await storeContent(legacyContent);
+	expect((await request('update', { pageId: 'pagea', title: 'Changed' })).status).toBe(204);
+	expect(await pages.findOneByOrFail({ id: 'pagea' })).toMatchObject({ title: 'Changed', content: legacyContent });
+});
+
+test('a legacy number default whose conversion throws is kept, and the Page is displayed', async () => {
+	await storeContent([{ type: 'input', inputType: 'number', default: { toString: 1 } }, { type: 'input', inputType: 'text' }]);
+	const migrated = [{ type: 'numberInput', inputType: 'number', default: { toString: 1 } }, { type: 'textInput', inputType: 'text' }];
+	const response = await request('show', { pageId: 'pagea' }, null);
+	expect(response.status).toBe(200);
+	expect((await response.json()).content).toEqual(migrated);
+	expect((await resources.dataSource.getRepository(MiPage).findOneByOrFail({ id: 'pagea' })).content).toEqual(migrated);
+});
+
+test('a character that jsonb rejects does not fail creation or update when the number conversion drops it', async () => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	const content = [{ type: 'input', inputType: 'number', default: '12\u0000' }];
+	const migrated = [{ type: 'numberInput', inputType: 'number', default: 12 }];
+	const created = await request('create', { ...createPayload, content });
+	expect(created.status).toBe(200);
+	const page = await created.json();
+	expect(page.content).toEqual(migrated);
+	expect((await pages.findOneByOrFail({ id: page.id })).content).toEqual(migrated);
+
+	expect((await request('update', { pageId: 'pagea', content })).status).toBe(204);
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migrated);
+});
+
+test('content of an unexpected shape is created, updated and deleted while only its display fails', async () => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	await error(await request('create', { ...createPayload, content: malformedContent }), 500, 'INTERNAL_ERROR');
+	expect((await pages.findOneByOrFail({ name: 'new', userId: 'alice' })).content).toEqual(migratedMalformedContent);
+
+	expect((await request('update', { pageId: 'pagea', content: malformedContent })).status).toBe(204);
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migratedMalformedContent);
+
+	await storeContent(malformedContent);
+	await error(await request('show', { pageId: 'pagea' }, null), 500, 'INTERNAL_ERROR');
+	expect((await pages.findOneByOrFail({ id: 'pagea' })).content).toEqual(migratedMalformedContent);
+	expect((await request('delete', { pageId: 'pagea' })).status).toBe(204);
+	expect(await pages.existsBy({ id: 'pagea' })).toBe(false);
+});
+
+test('moderator deletion records the Page exactly as stored, and still counts its Notes down', async () => {
+	await storeContent(legacyContent);
+	const [stored] = await resources.dataSource.query(`SELECT to_jsonb(page) - 'updatedAt' AS value FROM page WHERE id = 'pagea'`) as { value: object }[];
+	const { counts } = await state();
+	expect((await request('delete', { pageId: 'pagea' }, 'moderator')).status).toBe(204);
+	const after = await state();
+	expect(after.audits).toMatchObject([{ type: 'deletePage', info: { page: { ...stored.value, updatedAt: corpus.page.updatedAt } } }]);
+	expect(after.counts).toEqual({ ...counts, notea: counts.notea - 1 });
+});
+
+test('a failed Note count keeps the created Page migrated and rolls back updates and deletions of legacy content', async () => {
+	const source = resources.dataSource;
+	const pages = source.getRepository(MiPage);
+	await storeContent(legacyContent);
+	await source.query(`CREATE FUNCTION page_write_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$`);
+	await source.query('CREATE TRIGGER page_write_failure BEFORE UPDATE ON note FOR EACH ROW EXECUTE FUNCTION page_write_failure()');
+	try {
+		await error(await request('create', { ...createPayload, content: legacyContent }), 500, 'INTERNAL_ERROR');
+		await error(await request('update', { pageId: 'pagea', title: 'Changed', content: [] }), 500, 'INTERNAL_ERROR');
+		await error(await request('delete', { pageId: 'pagea' }), 500, 'INTERNAL_ERROR');
+	} finally {
+		await source.query('DROP TRIGGER page_write_failure ON note');
+		await source.query('DROP FUNCTION page_write_failure()');
+	}
+	expect((await pages.findOneByOrFail({ name: 'new', userId: 'alice' })).content).toEqual(migratedContent);
+	expect(await pages.findOneByOrFail({ id: 'pagea' })).toMatchObject({ title: corpus.page.title, content: legacyContent });
+	expect((await state()).counts).toEqual(corpus.counts);
+});
+
 test('write:pages tokens enforce scope, freeze and move precedence without preventing a moved owner deleting', async () => {
 	await error(await request('create', createPayload, null), 401, 'CREDENTIAL_REQUIRED');
 	await error(await request('create', {}, 'readPages'), 403, 'PERMISSION_DENIED');

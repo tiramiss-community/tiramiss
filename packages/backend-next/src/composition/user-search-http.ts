@@ -49,7 +49,7 @@ export function createUserSearchHttp(resources: RuntimeResources, config: Runtim
 		},
 	});
 
-	const app = createApiEndpoints({
+	return createApiEndpoints({
 		authenticate: createTokenAuthenticator(manager, resources.logger),
 		logger: resources.logger,
 		endpoints: [
@@ -74,6 +74,4 @@ export function createUserSearchHttp(resources: RuntimeResources, config: Runtim
 			},
 		],
 	});
-
-	return { app, idle: detailed.idle };
 }

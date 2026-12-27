@@ -8,12 +8,12 @@ import { MiDriveFile, MiNote, MiPage, MiUser } from 'backend-upstream/entities';
 import { AuthenticationFailed } from '../../modules/access/public.js';
 import { evaluatePolicies, roleAccessFacts, selectApplicableRoles } from '../../modules/role/public.js';
 import { appendModerationLog } from './moderation-log.js';
-import { toPageRow } from './pages.js';
+import { migratePageContent, toPageRow } from './pages.js';
 import { readFromPrimary } from './primary-read.js';
 import { readRoleAuthorizationFacts } from './role-authorization-facts.js';
 import { createTransactionRunner } from './transaction-runner.js';
 import type { DataSource, EntityManager, QueryBuilder } from 'typeorm';
-import type { PageChanges, PageInsert, PageWriteTransaction } from '../../modules/page/public.js';
+import type { PageChanges, PageInsert, PageRow, PageWriteTransaction } from '../../modules/page/public.js';
 
 async function changeNoteCounts(manager: EntityManager, ids: readonly string[], delta: 1 | -1): Promise<void> {
 	if (ids.length > 0) {
@@ -21,11 +21,15 @@ async function changeNoteCounts(manager: EntityManager, ids: readonly string[], 
 	}
 }
 
+function toMigratedPageRow(page: MiPage): PageRow {
+	return { ...toPageRow(page), content: migratePageContent(page.content).content };
+}
+
 function pageValues(query: QueryBuilder<MiPage>, fields: PageInsert | PageChanges) {
 	const { content, variables, ...columns } = fields;
 	// TypeORM's deep partial type cannot represent arbitrary JSONB block values.
 	if (content !== undefined) {
-		query.setParameter('content', JSON.stringify(content));
+		query.setParameter('content', JSON.stringify(migratePageContent(content).content));
 	}
 	if (variables !== undefined) {
 		query.setParameter('variables', JSON.stringify(variables));
@@ -66,13 +70,18 @@ export function createPageWriteStore(source: DataSource, ids: { createdAtFromId(
 			const pages = transaction.getRepository(MiPage);
 			const users = transaction.getRepository(MiUser);
 			return {
-				async lock(id, operation) {
+				async lockForUpdate(id) {
 					assertActive();
-					const page = await pages.findOne({
-						where: { id },
-						lock: { mode: operation === 'update' ? 'for_no_key_update' : 'pessimistic_write' },
-					});
-					return page && { ...toPageRow(page), visibility: page.visibility, visibleUserIds: [...page.visibleUserIds] };
+					const page = await pages.findOne({ where: { id }, lock: { mode: 'for_no_key_update' } });
+					return page && toMigratedPageRow(page);
+				},
+				async lockForDelete(id) {
+					assertActive();
+					const page = await pages.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+					return page && {
+						page: toMigratedPageRow(page),
+						auditPage: { ...toPageRow(page), visibility: page.visibility, visibleUserIds: [...page.visibleUserIds] },
+					};
 				},
 				nameExists(userId, name, exceptId) {
 					assertActive();

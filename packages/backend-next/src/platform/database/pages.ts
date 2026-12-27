@@ -9,7 +9,8 @@ import { createDriveFileStore } from './drive-files.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import type { EntityManager } from 'typeorm';
-import type { PageRow, PagePorts, PageListPorts, PageInteractionPorts } from '../../modules/page/public.js';
+import type { Logger } from '../../application/logger.js';
+import type { PageBlock, PageRow, PagePorts, PageListPorts, PageInteractionPorts } from '../../modules/page/public.js';
 import type { DriveFileFacts, DriveFileMediaOptions } from '../../modules/drive/files-public.js';
 export function toPageRow(page: MiPage): PageRow {
 	return {
@@ -19,7 +20,59 @@ export function toPageRow(page: MiPage): PageRow {
 	};
 }
 
-export function createPageStore(manager: EntityManager, media: DriveFileMediaOptions): Omit<PagePorts, 'writeFailed'> & Omit<PageInteractionPorts, 'newId' | 'countFailed'> & Omit<PageListPorts, 'packMany' | 'idFromDate'> {
+function isPageBlock(value: unknown): value is PageBlock {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function migrateInputDefault(value: unknown): unknown {
+	try {
+		return parseInt(String(value), 10);
+	} catch {
+		// A JSON object can shadow toString with a non-function, and a save accepts such a block.
+		return value;
+	}
+}
+
+export function migratePageContent(original: PageBlock[]): { content: PageBlock[]; migrated: boolean } {
+	if (!Array.isArray(original)) {
+		return { content: original, migrated: false };
+	}
+
+	// Copying the whole content would fail on nesting that only a default lost in the conversion contains.
+	const content = [...original];
+	const pending: unknown[][] = [content];
+	let migrated = false;
+
+	for (let blocks = pending.pop(); blocks !== undefined; blocks = pending.pop()) {
+		for (const [index, value] of blocks.entries()) {
+			if (!isPageBlock(value)) {
+				continue;
+			}
+			const block = { ...value };
+			blocks[index] = block;
+			if (block.type === 'input') {
+				if (block.inputType === 'text') {
+					block.type = 'textInput';
+				}
+				if (block.inputType === 'number') {
+					block.type = 'numberInput';
+					if (block.default) {
+						block.default = migrateInputDefault(block.default);
+					}
+				}
+				migrated = true;
+			}
+			if (Array.isArray(block.children)) {
+				block.children = [...block.children];
+				pending.push(block.children);
+			}
+		}
+	}
+
+	return { content, migrated };
+}
+
+export function createPageStore(manager: EntityManager, logger: Logger, media: DriveFileMediaOptions): PagePorts & Omit<PageInteractionPorts, 'newId' | 'countFailed'> & Omit<PageListPorts, 'packMany' | 'idFromDate'> {
 	const pages = manager.getRepository(MiPage);
 	const files = createDriveFileStore(manager, media);
 	const attachmentFacts = (file: MiDriveFile): DriveFileFacts => ({
@@ -28,11 +81,33 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 		comment: file.comment, uri: file.uri, userHost: file.userHost, isLink: file.isLink,
 		webpublicAccessKey: file.webpublicAccessKey, webpublicUrl: file.webpublicUrl, url: file.url,
 	});
+
+	async function migrateStoredPages(stored: readonly MiPage[]): Promise<PageRow[]> {
+		const migrations = stored.map(page => ({ page, row: toPageRow(page), ...migratePageContent(page.content) }));
+		await Promise.all(migrations.filter(({ migrated }) => migrated).map(async ({ page, content }) => {
+			try {
+				// TypeORM's deep partial type cannot represent arbitrary JSONB block values.
+				await pages.createQueryBuilder().update().set({ content: () => 'CAST(:content AS jsonb)' })
+					.where('id = :id', { id: page.id })
+					// Comparing as text would never match: PostgreSQL spaces the text of jsonb differently from JSON.stringify.
+					.andWhere('content = CAST(:storedContent AS jsonb)')
+					.setParameters({ content: JSON.stringify(content), storedContent: JSON.stringify(page.content) }).execute();
+			} catch (error) {
+				logger.error('page.content-write-failed', { error, pageId: page.id });
+			}
+		}));
+		return migrations.map(({ row, content }) => ({ ...row, content }));
+	}
+
 	return {
 		createdAtFromId: media.createdAtFromId,
 		async readActor(id) {
 			const user = await manager.getRepository(MiUser).findOneByOrFail({ id });
 			return { isSuspended: user.isSuspended, isModerator: false, isAdministrator: false, movedToUri: user.movedToUri };
+		},
+		async findPageOwner(pageId) {
+			const page = await pages.findOne({ where: { id: pageId }, select: { id: true, userId: true } });
+			return page && { id: page.id, userId: page.userId };
 		},
 		findLike: (pageId, userId) => manager.getRepository(MiPageLike).findOneBy({ pageId, userId }),
 		async insertLike(like) {
@@ -63,7 +138,7 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 				}
 				builder.orderBy('page.id', query.pagination.order);
 			}
-			return (await builder.limit(query.limit).getMany()).map(toPageRow);
+			return migrateStoredPages(await builder.limit(query.limit).getMany());
 		},
 		async listLikes(userId, limit, pagination) {
 			const builder = manager.getRepository(MiPageLike).createQueryBuilder('like')
@@ -74,7 +149,9 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 			if (pagination.untilId) {
 				builder.andWhere('like.id < :untilId', { untilId: pagination.untilId });
 			}
-			return (await builder.orderBy('like.id', pagination.order).limit(limit).getMany()).map(like => ({ id: like.id, page: toPageRow(like.page!) }));
+			const likes = await builder.orderBy('like.id', pagination.order).limit(limit).getMany();
+			const likedPages = await migrateStoredPages(likes.map(like => like.page!));
+			return likes.map((like, index) => ({ id: like.id, page: likedPages[index] }));
 		},
 		async findPage(query) {
 			let page: MiPage | null;
@@ -85,12 +162,7 @@ export function createPageStore(manager: EntityManager, media: DriveFileMediaOpt
 				const user = await manager.getRepository(MiUser).findOneBy({ host: IsNull(), usernameLower: query.username.toLowerCase() });
 				page = user ? await pages.findOneBy({ userId: user.id, name: query.name }) : null;
 			}
-			return page ? toPageRow(page) : null;
-		},
-		async writeContent(id, content) {
-			// TypeORM's deep partial type cannot represent arbitrary JSONB block values.
-			await pages.createQueryBuilder().update().set({ content: () => 'CAST(:content AS jsonb)' })
-				.where('id = :id', { id }).setParameter('content', JSON.stringify(content)).execute();
+			return page ? (await migrateStoredPages([page]))[0] : null;
 		},
 		async load(page, attachmentIds, viewerId, now) {
 			const meta = await readMeta(manager);

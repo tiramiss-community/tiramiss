@@ -146,7 +146,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await reader?.idle();
 	await resources?.close();
 	await peer?.close();
 	await database?.close();
@@ -188,6 +187,19 @@ test('roles expire at equality and self sees only the common MFA and count proje
 	}
 	await expect(reader.readOne(missing, null, now)).rejects.toThrow();
 	await expect(reader.readOne(follower, null, now)).rejects.toThrow('profile');
+});
+
+test.each(['readOne', 'readMany'] as const)('%s returns after the legacy content of the pinned page has been written back', async operation => {
+	const pages = resources.dataSource.getRepository(MiPage);
+	const migrated = [{ type: 'textInput', inputType: 'text' }];
+	await pages.update(pageId, { content: () => `'[{"type":"input","inputType":"text"}]'` });
+	try {
+		const [view] = operation === 'readOne' ? [await reader.readOne(local, null, now)] : await reader.readMany([local], null, now);
+		expect(view.pinnedPage).toMatchObject({ id: pageId, content: migrated });
+		expect((await pages.findOneByOrFail({ id: pageId })).content).toEqual(migrated);
+	} finally {
+		await pages.update(pageId, { content: [] });
+	}
 });
 
 test('movedTo acquires a new remote actor, aliases only read persisted users, and missing movedTo is null', async () => {

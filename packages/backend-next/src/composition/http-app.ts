@@ -99,7 +99,6 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const userWebhooks = createUserWebhookHttp(resources, config);
 	const registry = createRegistryHttp(resources, config);
 	const userPins = createUserPinsHttp(resources, config);
-	const userMuteList = createUserMuteListHttp(resources, config);
 	const folders = createDriveFoldersHttp(resources, config);
 	const fileMutations = createDriveFileMutationsHttp(resources, config);
 	const reversi = createReversiHttp(resources, config);
@@ -108,16 +107,12 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 	const gallery = createGalleryHttp(resources, config);
 	const galleryLists = createGalleryListsHttp(resources, config);
 	const announcements = createAnnouncementsHttp(resources, config);
-	const pinnedUsers = createPinnedUsersHttp(resources, config);
 	const adminInvites = createAdminInvitesHttp(resources, config);
 	const adAdmin = createAdAdminHttp(resources, config);
 	const systemWebhookAdmin = createSystemWebhookAdminHttp(resources, config);
 	const avatarDecorationAdmin = createAvatarDecorationAdminHttp(resources, config);
 	const adminEmojis = createAdminEmojisHttp(resources, config);
-	const adminUsers = createAdminUsersHttp(resources, config);
 	const abuseReports = createAbuseReportsHttp(resources, config);
-	const moderationLogs = createModerationLogsHttp(resources, config);
-	const userSearch = createUserSearchHttp(resources, config);
 	const app = new Hono({ getPath: getStaticAssetsPath });
 	if (accessLog) {
 		app.use('*', accessLog.middleware);
@@ -141,7 +136,7 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', registry.app)
 		.route('/', createRoleHttpApp(resources, config))
 		.route('/', createUserMemoHttp(resources, config))
-		.route('/', userSearch.app)
+		.route('/', createUserSearchHttp(resources, config))
 		.route('/', createNoteSearchHttp(resources, config, note.authenticate))
 		.route('/', userPins.app)
 		.route('/', userWebhooks.app)
@@ -159,12 +154,12 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createNoteTranslateHttp(resources, config))
 		.route('/', createHashtagCatalogHttp(resources))
 		.route('/', announcements.app)
-		.route('/', pinnedUsers.app)
+		.route('/', createPinnedUsersHttp(resources, config))
 		.route('/', createUserRelationHttp(resources))
 		.route('/', createChannelMuteHttp(resources))
 		.route('/', createChannelMuteListHttp(resources, config))
 		.route('/', createUserMuteHttp(resources))
-		.route('/', userMuteList.app)
+		.route('/', createUserMuteListHttp(resources, config))
 		.route('/', createDriveFilesHttp(resources, config))
 		.route('/', fileMutations.app)
 		.route('/', pages.app)
@@ -177,8 +172,8 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		.route('/', createUserFeedsHttp(resources, config))
 		.route('/', createActorHttp(resources, config))
 		.route('/', createInstanceAdminHttp(resources))
-		.route('/', moderationLogs.app)
-		.route('/', adminUsers.app)
+		.route('/', createModerationLogsHttp(resources, config))
+		.route('/', createAdminUsersHttp(resources, config))
 		.route('/', abuseReports.app)
 		.route('/', createInstanceReadHttp(resources, config))
 		.route('/', createAdminStatsHttp(resources, config))
@@ -208,7 +203,6 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => antennaRead.idle(),
 		userWebhooks.idle,
 		userPins.idle,
-		userMuteList.idle,
 		() => registry.idle(),
 		() => flash.idle(),
 		() => folders.idle(),
@@ -216,12 +210,9 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		() => reversi.idle(),
 		() => pages.idle(),
 		() => announcements.idle(),
-		() => pinnedUsers.idle(),
 		() => systemWebhookAdmin.idle(),
 		() => avatarDecorationAdmin.idle(),
 		adminEmojis.idle,
-		moderationLogs.idle,
-		adminUsers.idle,
 		abuseReports.idle,
 		() => adAdmin.idle(),
 		() => adminInvites.idle(),
@@ -230,7 +221,6 @@ export function createBackendHttpApp(resources: RuntimeResources, config: Runtim
 		registerHttpAppWork(app, idle);
 	}
 	registerHttpAppWork(app, drafts.idle);
-	registerHttpAppWork(app, userSearch.idle);
 	registerNoteRoutes(app, resources, note);
 	registerHttpAppWork(app, () => clipManagement.idle());
 	app.route('/', createTestControlsHttp(resources, config));

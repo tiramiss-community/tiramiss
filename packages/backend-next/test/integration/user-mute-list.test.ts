@@ -126,7 +126,6 @@ afterAll(async () => {
 	if (server) {
 		await closeHttp(server);
 	}
-	await users?.idle();
 	await resources?.close();
 	await database?.close();
 });
