@@ -5,7 +5,6 @@
 
 import { MiAccessToken, MiAntenna, MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openInternalEvents } from '../../src/platform/internal-events.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
@@ -402,7 +401,7 @@ test('a Date cursor shares the AIDX sequence of a Note created in the same milli
 
 test('an unrepresentable ULID cursor fails before looking up a missing antenna', async () => {
 	const config = { ...runtime.config, id: 'ulid' as const };
-	const ulidApp = createBackendHttpApp(resources, config);
+	const { app: ulidApp } = await startTestHttpApp(runtime, { config });
 	const pinned = createAntennaReadSource(db(), createIdCodec('ulid'), await resources.meta.fetch(), resources.reactionsRedis, resources.timelinesRedis, () => {});
 	for (const server of [pinned, ulidApp]) {
 		const call = (params: object) => server.request('/api/antennas/notes', {
