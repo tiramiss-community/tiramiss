@@ -9,17 +9,16 @@ import { createApRequest } from '../../src/composition/ap-request.js';
 import { createFederationKeys } from '../../src/composition/federation-keys.js';
 import { createOutboundHttpClient } from '../../src/composition/outbound-http.js';
 import { classifyDeliveryFailure } from '../../src/modules/federation/public.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { installFakeDns, startFakeServers } from '../helpers/outbound-http-fakes.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import type { ClientSettings, FakeServers } from '../helpers/outbound-http-fakes.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let keys: ReturnType<typeof createFederationKeys>;
 let servers: FakeServers;
 let restoreDns: () => void;
@@ -39,17 +38,16 @@ function postAs(userId: string) {
 	return async (settings: ClientSettings, url: string, object: unknown, digest: string | undefined) => {
 		const { userAgent, ...outboundHttp } = settings;
 		const http = createOutboundHttpClient({ userAgent, outboundHttp }, { checkPrivateAddress: true });
-		await createApRequest({ keys, http }, database.config).signedPost({ id: userId }, url, object, digest);
+		await createApRequest({ keys, http }, runtime.config).signedPost({ id: userId }, url, object, digest);
 	};
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('ap-request-test', line => {
+	runtime = await startTestRuntime({ logger: createLogger('ap-request-test', line => {
 		logLines.push(line);
-	}));
-	keys = createFederationKeys(resources, database.config);
+	}) });
+	resources = runtime.resources;
+	keys = createFederationKeys(resources, runtime.config);
 	restoreDns = installFakeDns();
 	servers = await startFakeServers();
 });
@@ -57,8 +55,7 @@ beforeAll(async () => {
 afterAll(async () => {
 	await servers?.close();
 	restoreDns?.();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 beforeEach(async () => {
@@ -69,7 +66,7 @@ beforeEach(async () => {
 test('signs with the stored user key so the inbox verifies it with the stored public key', async () => {
 	const pair = await generateRsaKeyPair();
 	const userId = await insertUserWithKeypair('alice', { publicKey: pair.publicKeyPem, privateKey: pair.privateKeyPem });
-	const activity = { type: 'Create', actor: `${database.config.url}/users/${userId}` };
+	const activity = { type: 'Create', actor: `${runtime.config.url}/users/${userId}` };
 
 	const { observation, failure } = await servers.runInbox({ id: 'stored-key', url: '{public}/inbox/202', object: activity }, postAs(userId), pair.publicKeyPem);
 
@@ -78,7 +75,7 @@ test('signs with the stored user key so the inbox verifies it with the stored pu
 	const [received] = observation.received;
 	expect(received.verified).toEqual({ signature: true, digest: true });
 	expect(received.body).toBe(JSON.stringify(activity));
-	expect(received.headers.signature).toContain(`keyId="${database.config.url}/users/${userId}#main-key"`);
+	expect(received.headers.signature).toContain(`keyId="${runtime.config.url}/users/${userId}#main-key"`);
 	expect(logLines.join('\n')).not.toContain('PRIVATE KEY');
 });
 

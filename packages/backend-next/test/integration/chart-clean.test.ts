@@ -5,15 +5,13 @@
 import { Queue } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { startQueueWorkers } from '../../src/composition/queue-workers.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import observations from '../../../../docs/superpowers/compatibility/chart-clean/source-observations.json' with { type: 'json' };
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let queue: Queue;
 let stop: (() => Promise<void>) | undefined;
 const now = observations.now;
@@ -22,12 +20,12 @@ const offsets = [-259201, -259200, -259199, -172800, -86401, -86400, -86399, 0];
 const tables = observations.series.flatMap(series => ['hour', 'day'].map(span => ({ ...series, span, table: (span === 'hour' ? '__chart__' : '__chart_day__') + series.entityName.replace(/[A-Z]/g, char => '_' + char.toLowerCase()) })));
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	vi.spyOn(Date, 'now').mockReturnValue(now);
-	resources = await connectResources(database.config, createLogger('chart-clean-test', () => {}));
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
-	stop = await startQueueWorkers(resources, database.config, error => {
+	runtime = await startTestRuntime({ beforeConnect: () => {
+		vi.spyOn(Date, 'now').mockReturnValue(now);
+	} });
+	resources = runtime.resources;
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
+	stop = await startQueueWorkers(resources, runtime.config, error => {
 		throw error;
 	});
 });
@@ -55,11 +53,10 @@ afterAll(async () => {
 		await stop?.();
 	} finally {
 		try {
-			await resources?.close();
+			await runtime?.close();
 		} finally {
 			await queue?.obliterate({ force: true });
 			await queue?.close();
-			await database?.close();
 		}
 	}
 });

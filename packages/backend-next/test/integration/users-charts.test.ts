@@ -4,26 +4,23 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createUsersCharts } from '../../src/modules/chart/public.js';
 import { createNoteChartStore } from '../../src/platform/database/chart/store.js';
 import { createUserChartCounts } from '../../src/platform/database/user-chart-counts.js';
 import { noteChartSchemas } from '../../src/platform/database/chart/schema.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('users-chart-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 });
 afterAll(async () => {
- await resources?.close(); await database?.close(); 
+	await runtime?.close();
 });
 
 async function clear() {
@@ -33,7 +30,7 @@ await resources.dataSource.getRepository(noteChartSchemas.users[span]).clear();
 }
 
 test('users EntitySchema matches all inherited migrations', async () => {
-	await assertSchemaMatches(database.config.database);
+	await assertSchemaMatches(runtime.config.database);
 });
 
 test('hour/day transitions carry totals, preserve histories and resync counts deleted, suspended and system accounts', async () => {
@@ -106,7 +103,7 @@ test('runtime close flushes users before destroying the database connection', as
 	await clear();
 	resources.noteCharts.users.update({ host: 'remote.test' }, true);
 	await resources.close();
-	const db = createDataSource(database.config.database);
+	const db = createDataSource(runtime.config.database);
 	await db.initialize();
 	try {
 		expect(await db.getRepository(noteChartSchemas.users.hour).find()).toMatchObject([{ ___remote_total: 1 }]);

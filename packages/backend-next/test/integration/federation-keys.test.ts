@@ -8,23 +8,22 @@ import bcrypt from 'bcryptjs';
 import { Redis } from 'ioredis';
 import { MiMeta, MiSystemAccount, MiUsedUsername, MiUser, MiUserKeypair, MiUserProfile } from 'backend-upstream/entities';
 import { createFederationKeys } from '../../src/composition/federation-keys.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createSystemAccountEnsurer } from '../../src/platform/database/system-account.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
 import { createUserKeypairReader } from '../../src/platform/user-keypair.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let rawRedis: Redis;
 const logLines: string[] = [];
 const codec = createIdCodec('aidx');
 
-const redisKey = (userId: string) => `${database.config.redis.prefix}:kvcache:userKeypair:v2:${userId}`;
+const redisKey = (userId: string) => `${runtime.config.redis.prefix}:kvcache:userKeypair:v2:${userId}`;
 
 async function insertLocalUser(username: string): Promise<string> {
 	const id = codec.newId(Date.now());
@@ -44,20 +43,20 @@ async function countRows() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	await assertSchemaMatches(database.config.database);
-	resources = await connectResources(database.config, createLogger('federation-keys-test', line => {
-		logLines.push(line);
-	}));
+	runtime = await startTestRuntime({
+		logger: createLogger('federation-keys-test', line => {
+			logLines.push(line);
+		}),
+		beforeConnect: config => assertSchemaMatches(config.database),
+	});
+	resources = runtime.resources;
 	// キー名をprefix込みで確かめるため、keyPrefixを付けずに接続する。
-	rawRedis = new Redis({ host: database.config.redis.host, port: database.config.redis.port, db: database.config.redis.db });
+	rawRedis = new Redis({ host: runtime.config.redis.host, port: runtime.config.redis.port, db: runtime.config.redis.db });
 });
 
 afterAll(async () => {
 	rawRedis?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 beforeEach(async () => {
@@ -308,7 +307,7 @@ describe('readUserKeypair', () => {
 });
 
 test('the composed functions give a system account whose key signs verifiably once published as SPKI', async () => {
-	const keys = createFederationKeys(resources, database.config);
+	const keys = createFederationKeys(resources, runtime.config);
 
 	const account = await keys.ensureSystemAccount('actor');
 	const pair = await keys.readUserKeypair(account.id);
