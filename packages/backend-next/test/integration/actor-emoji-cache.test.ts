@@ -4,25 +4,20 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiEmoji, MiMeta, MiNote, MiUser, MiUserKeypair, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createActorEmojiCache } from '../../src/platform/actor-emoji-cache.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server, url: string, now = 1000;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp, url: string, now = 1000;
 let cache: ReturnType<typeof createActorEmojiCache>;
 const local = 'emojilocal', remote = 'emojiremote';
 let noteId: string;
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('emoji-cache-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.actorEmojis.close();
 	cache = createActorEmojiCache(resources.dataSource.manager, resources.redis, () => now);
 	resources.actorEmojis = cache;
@@ -39,13 +34,13 @@ beforeAll(async () => {
 	]);
 	noteId = createIdCodec('aidx').newId(Date.now());
 	await resources.dataSource.getRepository(MiNote).insert({ id: noteId, userId: remote, userHost: 'remote.test', text: 'remote actor cache fixture', visibility: 'public' });
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await cache?.close(); await resources?.close(); await database?.close();
+	await http?.close();
+	await cache?.close();
+	await runtime?.close();
 });
 const actor = async () => {
 	const r = await fetch(`${url}/users/${local}`, { headers: { Accept: 'application/activity+json' } }); expect(r.status).toBe(200); return r.json();

@@ -5,17 +5,12 @@
 
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiFollowing, MiModerationLog, MiRole, MiRoleAssignment, MiSignin, MiUser, MiUserIp, MiUserMemo, MiUserProfile, MiUserSecurityKey } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createAdminUsersSource } from '../helpers/admin-users-source.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
 import type { MiAdminUsersEndpoint } from '../helpers/admin-users-source.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const paths = {
 	'find-by-email': 'admin/accounts/find-by-email',
@@ -32,9 +27,8 @@ const scopes = {
 const clock = Date.now();
 const email = 'Reader+Mixed@example.test';
 const access: Record<string, { token: string; actorId: string | null; permissions?: string[] }> = {};
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let actors: Awaited<ReturnType<typeof seedRoleHttp>>['actors'];
 let compareSource: Awaited<ReturnType<typeof createAdminUsersSource>>;
@@ -45,11 +39,13 @@ let activeRoleId: string;
 let ips: { ip: string; createdAt: string }[];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
 	const maxFileSize = 12 * 1024 * 1024 + 1024;
-	database.config.maxFileSize = maxFileSize;
-	resources = await connectResources(database.config, createLogger('admin-users', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.maxFileSize = maxFileSize;
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	const seeded = await seedRoleHttp(db);
 	actors = seeded.actors;
@@ -140,17 +136,13 @@ beforeAll(async () => {
 	access.guest = { token: '', actorId: null };
 	access.wrongScope = { token: actors.readScope.token, actorId: actors.root.id, permissions: ['read:admin:roles'] };
 
-	compareSource = await createAdminUsersSource(db.manager, { url: database.config.url, maxFileSize }, seeded.codec.createdAtFromId);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api`;
+	compareSource = await createAdminUsersSource(db.manager, { url: runtime.config.url, maxFileSize }, seeded.codec.createdAtFromId);
+	const http = await startTestHttpApp(runtime);
+	url = `${http.url}/api`;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function post(name: MiAdminUsersEndpoint, input: object, token: string) {

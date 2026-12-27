@@ -7,23 +7,17 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { MiAccessToken, MiAnnouncement, MiAnnouncementRead, MiModerationLog, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createAnnouncementAdminUpdateSource } from '../helpers/announcement-admin-update-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let queue: Queue;
 let queueUser: string;
 let aclAdmin: Redis;
@@ -65,7 +59,7 @@ async function insert(personal = false, dated = true, active = true, remote = fa
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await queue.obliterate({ force: true });
 	// Redis scripts can leave an unindexed job hash after a denied inner ZADD.
 	await (await queue.getBackend().client).del(queue.toKey(jobId('announcement', new Date(changedDeadline))));
@@ -75,23 +69,25 @@ async function reset() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	queueUser = `announcement-update-${randomUUID()}`;
-	// Only queue connections authenticate as this short-lived, initially unrestricted user.
-	aclAdmin = new Redis({ host: database.config.redis.host, port: database.config.redis.port });
-	await aclAdmin.acl('SETUSER', queueUser, 'on', '>test-only', '~*', '&*', '+@all');
-	database.config.redisForJobQueue = { ...database.config.redis, username: queueUser, password: 'test-only' };
-	resources = await connectResources(database.config, logger);
+	runtime = await startTestRuntime({
+		logger,
+		beforeConnect: async config => {
+			queueUser = `announcement-update-${randomUUID()}`;
+			// Only queue connections authenticate as this short-lived, initially unrestricted user.
+			aclAdmin = new Redis({ host: config.redis.host, port: config.redis.port });
+			await aclAdmin.acl('SETUSER', queueUser, 'on', '>test-only', '~*', '&*', '+@all');
+			config.redisForJobQueue = { ...config.redis, username: queueUser, password: 'test-only' };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	for (const scope of ['read', 'write']) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(), userId: seed.actors.moderator.id, token: `announcement-update-${scope}`, hash: `announcement-update-${scope}`, permission: [`${scope}:admin:announcements`] });
 	}
-	queue = new Queue('system', baseQueueOptions(database.config.redisForJobQueue, 'system', 5000));
+	queue = new Queue('system', baseQueueOptions(runtime.config.redisForJobQueue, 'system', 5000));
 	source = createAnnouncementAdminUpdateSource(resources.dataSource.manager, queue, seed.codec.newId);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}/api/admin/announcements/update`;
+	http = await startTestHttpApp(runtime);
+	url = `${http.url}/api/admin/announcements/update`;
 });
 beforeEach(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
@@ -100,17 +96,17 @@ beforeEach(async () => {
 });
 afterAll(async () => {
 	vi.useRealTimers();
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	await queue?.obliterate({ force: true });
 	await queue?.close();
-	await resources?.close();
-	if (queueUser && aclAdmin) {
-		await aclAdmin.acl('DELUSER', queueUser);
+	try {
+		await runtime?.close();
+	} finally {
+		if (queueUser && aclAdmin) {
+			await aclAdmin.acl('DELUSER', queueUser);
+		}
+		await aclAdmin?.quit();
 	}
-	await aclAdmin?.quit();
-	await database?.close();
 });
 
 const changedDeadline = deadline.getTime() + 100000;
@@ -133,7 +129,7 @@ test.each(edits.flatMap((edit, index) => [false, true].map(personal => ({ edit, 
 	const response = await request(input);
 	expect(response.status).toBe(204);
 	expect(response.headers.get('Cache-Control')).toBe('private, max-age=0, must-revalidate');
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await snapshots()).toEqual(expected);
 	expect(expected.reads).toHaveLength(1);
 	expect(expected.logs).toHaveLength(1);
@@ -148,7 +144,7 @@ test.each(edits.flatMap((edit, index) => [false, true].map(personal => ({ edit, 
 test.each(['root', 'administrator', 'moderator'] as const)('%s may update and keep a nonempty image URL', async actor => {
 	await insert(false, false);
 	expect((await request({ id: 'announcement', imageUrl: 'image' }, seed.actors[actor].token)).status).toBe(204);
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect((await snapshots()).announcements[0].imageUrl).toBe('image');
 });
 
@@ -225,7 +221,7 @@ test('audit write rejection preserves HTTP success, saved row and rescheduled jo
 	await resources.dataSource.query('ALTER TABLE moderation_log ADD CONSTRAINT announcement_update_audit_failure CHECK (type NOT IN (\'updateGlobalAnnouncement\', \'updateUserAnnouncement\'))');
 	try {
 		expect((await request({ id: 'announcement', autoArchiveAt: changedDeadline })).status).toBe(204);
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		const saved = await snapshots();
 		expect(saved.logs).toEqual([]);
 		expect(saved.announcements[0].autoArchiveAt).toBe(new Date(changedDeadline).toISOString());
@@ -253,7 +249,7 @@ test('HTTP completes while only audit writes are blocked, and application drain 
 			const waiting = await resources.dataSource.query('SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = \'Lock\' AND query LIKE \'%INSERT INTO%moderation_log%\'');
 			expect(waiting.length).toBeGreaterThan(0);
 		});
-		draining = drainHttpAppWork(app).then(() => {
+		draining = waitForBackgroundWork(runtime).then(() => {
 			drained = true;
 		});
 		const outcome = await Promise.race([

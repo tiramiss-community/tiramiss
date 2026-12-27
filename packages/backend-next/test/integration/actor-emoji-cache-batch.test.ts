@@ -4,22 +4,16 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiEmoji, MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string, rootId: string;
 const names = Array.from({ length: 10 }, (_, index) => `batch${index}`);
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('emoji-batch-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'z', federation: 'all', ugcVisibilityForVisitor: 'all', enableStatsForFederatedInstances: false });
 	const users = ['batchauthor0', 'batchauthor1', 'batchauthor2'];
 	await resources.dataSource.getRepository(MiUser).insert(users.map(id => ({ id, username: id, usernameLower: id, host: 'batch.test', emojis: [...names] })));
@@ -28,13 +22,11 @@ beforeAll(async () => {
 	for (const index of [2, 1, 0]) {
 		await resources.dataSource.getRepository(MiNote).insert({ id: ids[index], userId: users[index], userHost: 'batch.test', text: 'actor batch fixture', visibility: 'public', ...(index === 0 ? { replyId: ids[1], renoteId: ids[2] } : {}) });
 	}
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 test('one Note read fetches ten shared author emojis once when cold and does no emoji query when warm', async () => {
