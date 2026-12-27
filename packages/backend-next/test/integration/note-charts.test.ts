@@ -46,39 +46,43 @@ test('generated metadata matches the inherited migration schema without DDL', as
 test('real notes/create and notes/delete reach chart APIs only after flush, including specified asymmetry', async () => {
 	await clear();
 	const http = await startTestHttpApp(runtime);
-	const call = (path: string, input: object) => http.app.request('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
-	const created = await call('notes/create', { text: 'chart integration', localOnly: true });
-	expect(created.status).toBe(200);
-	const { createdNote } = await created.json() as { createdNote: { id: string } };
-	await resources.notePostSave.idle();
-	const read = async (user = false) => {
-		const response = await http.app.request(`/api/charts/${user ? 'user/' : ''}notes?span=hour&limit=1${user ? '&userId=' + userId : ''}`);
-		expect(response.status).toBe(200);
-		expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
-		return await response.json() as any;
-	};
-	expect((await read()).local.total).toEqual([0]);
-	await resources.noteCharts.flush();
-	expect((await read()).local.total).toEqual([1]);
-	expect((await read(true)).total).toEqual([1]);
-	const deleted = await call('notes/delete', { noteId: createdNote.id });
-	expect(deleted.status).toBe(204);
-	await resources.notePostDelete.idle();
-	await resources.noteCharts.flush();
-	expect((await read()).local).toMatchObject({ total: [0], inc: [1], dec: [1] });
-	expect((await read(true)).total).toEqual([0]);
-	const specified = await call('notes/create', { text: 'private chart', visibility: 'specified', localOnly: true });
-	expect(specified.status).toBe(200);
-	const specifiedId = (await specified.json() as any).createdNote.id;
-	await resources.notePostSave.idle();
-	await resources.noteCharts.flush();
-	expect((await read()).local.total).toEqual([1]);
-	expect((await read(true)).total).toEqual([0]);
-	await call('notes/delete', { noteId: specifiedId });
-	await resources.notePostDelete.idle();
-	await resources.noteCharts.flush();
-	expect((await read(true)).total).toEqual([-1]);
-	expect(await resources.dataSource.getRepository(MiNote).existsBy({ id: specifiedId })).toBe(false);
+	try {
+		const call = (path: string, input: object) => http.app.request('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
+		const created = await call('notes/create', { text: 'chart integration', localOnly: true });
+		expect(created.status).toBe(200);
+		const { createdNote } = await created.json() as { createdNote: { id: string } };
+		await resources.notePostSave.idle();
+		const read = async (user = false) => {
+			const response = await http.app.request(`/api/charts/${user ? 'user/' : ''}notes?span=hour&limit=1${user ? '&userId=' + userId : ''}`);
+			expect(response.status).toBe(200);
+			expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600');
+			return await response.json() as any;
+		};
+		expect((await read()).local.total).toEqual([0]);
+		await resources.noteCharts.flush();
+		expect((await read()).local.total).toEqual([1]);
+		expect((await read(true)).total).toEqual([1]);
+		const deleted = await call('notes/delete', { noteId: createdNote.id });
+		expect(deleted.status).toBe(204);
+		await resources.notePostDelete.idle();
+		await resources.noteCharts.flush();
+		expect((await read()).local).toMatchObject({ total: [0], inc: [1], dec: [1] });
+		expect((await read(true)).total).toEqual([0]);
+		const specified = await call('notes/create', { text: 'private chart', visibility: 'specified', localOnly: true });
+		expect(specified.status).toBe(200);
+		const specifiedId = (await specified.json() as any).createdNote.id;
+		await resources.notePostSave.idle();
+		await resources.noteCharts.flush();
+		expect((await read()).local.total).toEqual([1]);
+		expect((await read(true)).total).toEqual([0]);
+		await call('notes/delete', { noteId: specifiedId });
+		await resources.notePostDelete.idle();
+		await resources.noteCharts.flush();
+		expect((await read(true)).total).toEqual([-1]);
+		expect(await resources.dataSource.getRepository(MiNote).existsBy({ id: specifiedId })).toBe(false);
+	} finally {
+		await http.close();
+	}
 });
 
 test('independent clients race first creation safely and increment existing histories with clamping', async () => {
@@ -222,25 +226,33 @@ test('deletion uses the persisted note host for global metrics and the author ho
 	const id = codec.newId(Date.now());
 	await resources.dataSource.getRepository(MiNote).insert({ id, userId, userHost: 'historic.remote', visibility: 'specified', text: 'host history', localOnly: true });
 	const http = await startTestHttpApp(runtime);
-	const response = await http.app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, noteId: id }) });
-	expect(response.status).toBe(204);
-	await resources.notePostDelete.idle();
-	await resources.noteCharts.flush();
-	expect(await resources.dataSource.getRepository(noteChartSchemas.notes.hour).find()).toMatchObject([{ ___remote_total: -1, ___local_total: 0 }]);
-	expect(await resources.dataSource.getRepository(noteChartSchemas.perUserNotes.hour).find()).toMatchObject([{ group: userId, ___total: -1 }]);
+	try {
+		const response = await http.app.request('/api/notes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, noteId: id }) });
+		expect(response.status).toBe(204);
+		await resources.notePostDelete.idle();
+		await resources.noteCharts.flush();
+		expect(await resources.dataSource.getRepository(noteChartSchemas.notes.hour).find()).toMatchObject([{ ___remote_total: -1, ___local_total: 0 }]);
+		expect(await resources.dataSource.getRepository(noteChartSchemas.perUserNotes.hour).find()).toMatchObject([{ group: userId, ___total: -1 }]);
+	} finally {
+		await http.close();
+	}
 });
 
 test('resource close drains accepted posting work and flushes before disconnecting PostgreSQL', async () => {
 	await clear();
 	const http = await startTestHttpApp(runtime);
-	const response = await http.app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'shutdown', localOnly: true }) });
-	expect(response.status).toBe(200);
-	await resources.close();
-	const db = createDataSource(runtime.config.database);
-	await db.initialize();
 	try {
-		expect(await db.getRepository(noteChartSchemas.notes.hour).find()).toMatchObject([{ ___local_total: 1, ___local_inc: 1 }]);
+		const response = await http.app.request('/api/notes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'shutdown', localOnly: true }) });
+		expect(response.status).toBe(200);
+		await resources.close();
+		const db = createDataSource(runtime.config.database);
+		await db.initialize();
+		try {
+			expect(await db.getRepository(noteChartSchemas.notes.hour).find()).toMatchObject([{ ___local_total: 1, ___local_inc: 1 }]);
+		} finally {
+			await db.destroy();
+		}
 	} finally {
-		await db.destroy();
+		await http.close();
 	}
 });
