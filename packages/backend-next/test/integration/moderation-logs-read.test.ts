@@ -9,7 +9,7 @@ import {
 } from 'backend-upstream/entities';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createUserDetailReader } from '../../src/composition/user-detail.js';
-import { createModerationLogReader } from '../../src/modules/audit/read.js';
+import { createModerationLogReader } from '../../src/modules/moderation-logs/public.js';
 import { connectResources } from '../../src/platform/connect-resources.js';
 import { createModerationLogStore } from '../../src/platform/database/moderation-log.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';

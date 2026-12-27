@@ -101,9 +101,6 @@
 			"composition/list-role-timelines-http.ts": [
 				"modules/note/list-role-timelines.ts"
 			],
-			"composition/moderation-logs-http.ts": [
-				"modules/audit/read.ts"
-			],
 			"composition/note-search-http.ts": [
 				"modules/search/notes.ts"
 			],
@@ -272,9 +269,6 @@
 			"platform/database/list-role-timeline-store.ts": [
 				"modules/note/list-role-timelines.ts"
 			],
-			"platform/database/moderation-log.ts": [
-				"modules/audit/read.ts"
-			],
 			"platform/database/note-files.ts": [
 				"modules/drive/files-public.ts"
 			],
@@ -402,26 +396,14 @@
 	},
 	"cycles": {
 		"modules": {
-			"audit": [
-				"user-detail"
-			],
 			"drive": [
-				"audit",
 				"note"
 			],
 			"federation": [
-				"audit",
 				"drive"
 			],
 			"note": [
 				"federation"
-			],
-			"role": [
-				"audit"
-			],
-			"user-detail": [
-				"note",
-				"role"
 			]
 		},
 		"files": {
@@ -814,9 +796,6 @@
 		],
 		"test/integration/drive-list-source-http.test.ts": [
 			"modules/drive/list-usage.ts"
-		],
-		"test/integration/moderation-logs-read.test.ts": [
-			"modules/audit/read.ts"
 		],
 		"test/integration/page-read.test.ts": [
 			"modules/drive/files.ts"
