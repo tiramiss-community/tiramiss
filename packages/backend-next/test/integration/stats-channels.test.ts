@@ -272,6 +272,10 @@ test.each(['listen', 'streaming'] as const)('fixture %s setup failure releases a
 					// Throwing before the app exists would leave its cleanup unchecked, so the port is what fails.
 					return startTestHttpApp(target, { ...options, config: { ...target.config, http: { port: 65536 } } })
 						.catch(cause => {
+							// Only the injected failure gets the expected message, so a failed cleanup still fails the test.
+							if (cause.code !== 'ERR_SOCKET_BAD_PORT') {
+								throw cause;
+							}
 							throw new Error('Injected stats fixture listen failure', { cause });
 						});
 				}

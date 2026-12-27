@@ -26,9 +26,10 @@ const stored = () => resources.dataSource.query('SELECT * FROM ONLY public.reset
 const history = () => resources.dataSource.query('SELECT \'public\' AS schema, * FROM public.migrations UNION ALL SELECT \'backend_internal\' AS schema, * FROM backend_internal.migrations ORDER BY schema, id');
 
 beforeAll(async () => {
+	// Started before the migration, which gives it time to accept the connection: the helper does not wait for it.
+	disposableRedis = createDisposableRedis();
 	runtime = await startTestRuntime({
 		beforeConnect: config => {
-			disposableRedis = createDisposableRedis();
 			Object.assign(config.redis, { host: disposableRedis.host, port: disposableRedis.port });
 			config.redisForPubsub = { ...config.redis, db: 2 };
 		},
