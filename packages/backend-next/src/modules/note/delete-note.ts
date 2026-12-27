@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { NoteDeleteError, readDeletionRequest } from './deletion-request.js';
-import { isPureRenote } from '../federation/public.js';
+import { isPureRenote } from '../note-terms/public.js';
 import type { NoteCreateActor } from './create-contract.js';
 import type { NoteActivityNote } from '../federation/public.js';
 

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { hiddenByTime } from '../note/public.js';
+import { isPureRenoteView } from '../note-terms/public.js';
 
 export interface StreamNote extends Record<string, unknown> {
 	id: string;
@@ -50,10 +51,6 @@ export function noteVisible(note: StreamNote, facts: StreamFacts): boolean {
 	return true;
 }
 
-export function pureRenote(note: StreamNote): boolean {
-	return note.renoteId != null && note.text == null && note.cw == null && (note.fileIds?.length ?? 0) === 0 && note.replyId == null && note.poll == null;
-}
-
 export function instanceMuted(note: StreamNote, facts: StreamFacts): boolean {
 	return [note, note.reply, note.renote].some(n => facts.mutedInstances.has(n?.user?.host ?? ''));
 }
@@ -62,7 +59,7 @@ export function noteMuted(note: StreamNote, facts: StreamFacts, directlyViewedCh
 	const related = [note.userId, note.replyUserId ?? note.reply?.userId, note.renoteUserId ?? note.renote?.userId];
 	return instanceMuted(note, facts)
 		|| related.some(id => typeof id === 'string' && (facts.mutedUsers.has(id) || facts.blockingUsers.has(id)))
-		|| (pureRenote(note) && facts.renoteMutedUsers.has(note.user.id))
+		|| (isPureRenoteView(note) && facts.renoteMutedUsers.has(note.user.id))
 		|| [note.channelId, note.renote?.channelId].some(id => id != null && id !== directlyViewedChannel && facts.mutedChannels.has(id));
 }
 
@@ -90,7 +87,7 @@ export function filterHomeNote(note: StreamNote, facts: StreamFacts, params: Rec
 			return false;
 		}
 	}
-	if (pureRenote(note) && note.renote) {
+	if (isPureRenoteView(note) && note.renote) {
 		if (!(params.withRenotes ?? true) || (note.renote.reply && unfollowedPrivateReply(note.renote.reply))) {
 			return false;
 		}
@@ -122,7 +119,7 @@ export function hideStreamNote(note: StreamNote, facts: StreamFacts, now: number
 		chain.push(current);
 	}
 	const hidden = chain.map(n => shouldHide(n, facts, now));
-	if (hidden.some(Boolean) && chain.some(pureRenote)) {
+	if (hidden.some(Boolean) && chain.some(isPureRenoteView)) {
 		return null;
 	}
 	// Each receiver also populates myReaction, so even visible snapshots are private copies.
