@@ -6,20 +6,14 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiEmoji, MiMeta } from 'backend-upstream/entities';
 import corpus from '../../../../docs/superpowers/compatibility/remote-user/local-emoji-object-corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/remote-user/local-emoji-object-observations.json' with { type: 'json' };
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let port: number;
-const request = (path = '/emojis/hello', method = 'GET', accept = 'application/activity+json') => fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let origin: string;
+const request = (path = '/emojis/hello', method = 'GET', accept = 'application/activity+json') => fetch(`${origin}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
 const repository = () => resources.dataSource.getRepository(MiEmoji);
 const expected = (id: string) => observations.cases.find(row => row.id === id)!.expected;
 
@@ -28,12 +22,14 @@ async function seed(extra: QueryDeepPartialEntity<MiEmoji> = {}) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = corpus.defaults.selfUrl;
-	resources = await connectResources(database.config, createLogger('local-emoji-object-test', () => {}));
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	port = (server.address() as { port: number }).port;
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = corpus.defaults.selfUrl;
+		},
+	});
+	resources = runtime.resources;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 beforeEach(async () => {
 	await repository().deleteAll();
@@ -42,11 +38,7 @@ beforeEach(async () => {
 	await resources.meta.fetch(true);
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('ordinary listening HTTP publishes the fixed-source Emoji and leaves stored state unchanged', async () => {

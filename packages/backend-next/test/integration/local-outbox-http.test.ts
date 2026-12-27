@@ -5,23 +5,18 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiMeta, MiNote, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let timeline: Redis;
-let server: Server;
-let port: number;
+let http: TestHttpApp;
+let origin: string;
 const key = (replies = false) => `list:userTimeline${replies ? 'WithReplies' : ''}:alice`;
 const id = (n: number) => `at3hjq77n${String(n).padStart(6, '0')}`;
-const request = (path: string, method = 'GET', accept = 'application/activity+json') => fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
+const request = (path: string, method = 'GET', accept = 'application/activity+json') => fetch(`${origin}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
 interface Page { id: string; totalItems: number; prev?: string; next?: string; orderedItems: { id: string; type: string; object: { id: string; inReplyTo?: string } | string; '@context'?: unknown }[] }
 const page = async (suffix = '') => {
 	const response = await request(`/users/alice/outbox?page=true${suffix}`);
@@ -47,14 +42,16 @@ async function caches(ordinary: string[] = [], replies: string[] = []) {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = 'https://local.example';
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix: `${database.config.redis.prefix}-outbox`, keyPrefix: `${database.config.redis.prefix}-outbox:` };
-	resources = await connectResources(database.config, createLogger('local-outbox-test', () => { }));
-	timeline = new Redis(database.config.redisForTimelines);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	port = (server.address() as { port: number }).port;
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'https://local.example';
+			config.redisForTimelines = { ...config.redis, db: 6, prefix: `${config.redis.prefix}-outbox`, keyPrefix: `${config.redis.prefix}-outbox:` };
+		},
+	});
+	resources = runtime.resources;
+	timeline = new Redis(runtime.config.redisForTimelines!);
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 beforeEach(async () => {
 	await resources.notePostSave.idle();
@@ -71,12 +68,9 @@ beforeEach(async () => {
 	await caches();
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	timeline?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test.each([0, 1, 20, 21, 45])('DB page with %i rows uses stored count, twenty limit and nearest-newer reversal', async count => {
 	await seed(count);
@@ -288,7 +282,7 @@ test('existing listening ordinary/reply posting producer feeds both timelines; G
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { enableFanoutTimeline: true });
 	await resources.meta.fetch(true);
 	const post = async (input: object, token = 'outboxalice00000') => {
-		const response = await fetch(`http://127.0.0.1:${port}/api/notes/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'producer', ...input }) });
+		const response = await fetch(`${origin}/api/notes/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, text: 'producer', ...input }) });
 		expect(response.status).toBe(200);
 		const body = await response.json() as { createdNote: { id: string } };
 		await resources.notePostSave.idle();
@@ -318,7 +312,7 @@ test('existing listening ordinary/reply posting producer feeds both timelines; G
 	} finally {
 		capture.mockRestore();
 	}
-	const deletion = await fetch(`http://127.0.0.1:${port}/api/notes/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'outboxalice00000', noteId: reply }) });
+	const deletion = await fetch(`${origin}/api/notes/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'outboxalice00000', noteId: reply }) });
 	expect(deletion.status).toBe(204);
 	await resources.notePostDelete.idle();
 	expect(await timeline.lrange(key(true), 0, -1)).toContain(reply);

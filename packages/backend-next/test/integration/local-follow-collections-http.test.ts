@@ -4,43 +4,35 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiFollowing, MiMeta, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { followCorpus, followSource } from '../helpers/local-follow-collections.js';
-import type { Server } from 'node:http';
 import type { FollowCollectionCase } from '../helpers/local-follow-collections.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let port: number;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let origin: string;
 
-const request = (path: string, method = 'GET', accept: string | null = 'application/activity+json') => fetch(`http://127.0.0.1:${port}${path}`, {
+const request = (path: string, method = 'GET', accept: string | null = 'application/activity+json') => fetch(`${origin}${path}`, {
 	method, headers: accept === null ? {} : { Accept: accept }, redirect: 'manual',
 });
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = followCorpus.defaults.selfUrl;
-	resources = await connectResources(database.config, createLogger('local-follow-collections-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = followCorpus.defaults.selfUrl;
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).deleteAll();
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await resources.meta.fetch(true);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	port = (server.address() as { port: number }).port;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function seed(c: FollowCollectionCase) {

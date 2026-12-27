@@ -4,38 +4,36 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiInstance, MiModerationLog } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { deferred } from '../helpers/remote-peer.js';
 import { startMetadataPeer, metadataReply, expectedMetadata } from '../helpers/instance-metadata-peer.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 let peer: Awaited<ReturnType<typeof startMetadataPeer>>;
-let server: Server;
 let origin: string;
 let instanceId: string;
 const logs: string[] = [];
 const cacheKey = 'kvcache:federatedInstance:remote.test';
 const lockKey = 'fetchInstanceMetadata:mutex:v2:remote.test';
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	peer = await startMetadataPeer();
-	database.config.outboundHttp.proxy = peer.proxy;
-	resources = await connectResources(database.config, createLogger('instance-admin-test', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('instance-admin-test', line => logs.push(line)),
+		beforeConnect: async config => {
+			peer = await startMetadataPeer();
+			config.outboundHttp.proxy = peer.proxy;
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: seed.codec.newId(Date.now()), userId: seed.actors.root.id, token: 'instance-admin-scope-362', hash: 'instance-admin-hash-362', permission: ['write:admin:federation'] });
 	instanceId = seed.codec.newId(Date.now());
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 beforeEach(async () => {
 	peer.requests.length = 0;
@@ -50,7 +48,11 @@ afterEach(async () => {
  await resources?.instanceAdministration.idle(); vi.restoreAllMocks(); 
 });
 afterAll(async () => {
- await closeHttp(server); await resources?.close(); await peer?.close(); await database?.close(); 
+	try {
+		await runtime?.close();
+	} finally {
+		await peer?.close();
+	}
 });
 
 function post(operation: 'update-instance' | 'refresh-remote-instance-metadata', input: object, token: string | null = seed.actors.moderator.token, bearer?: string) {
