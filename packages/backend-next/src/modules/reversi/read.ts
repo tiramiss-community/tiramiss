@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { compileInput } from '../access/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { AccessRequest } from '../access/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 export interface ReversiRow {
 	id: string; startedAt: Date | null; endedAt: Date | null;
 	isStarted: boolean; isEnded: boolean; user1Id: string; user2Id: string;

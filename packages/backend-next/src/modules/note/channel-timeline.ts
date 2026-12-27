@@ -5,10 +5,10 @@
 
 import { packNotePage } from './pack-note-page.js';
 import { readFanoutTimeline } from './fanout-timeline.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { MiFanoutTimelinePolicy, MiFanoutTimelinePorts } from './fanout-timeline.js';
 import type { NoteFacts, NoteFactsReader } from './model.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 
 export interface MiChannelTimelineInput extends PaginationInput {
 	channelId: string;

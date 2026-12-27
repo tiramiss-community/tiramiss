@@ -4,9 +4,9 @@
  */
 
 import { packJoinedNotePage } from '../note/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { JoinedNotePage } from '../note/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 
 export interface MiFulltextSearchInput extends PaginationInput {
 	query: string;

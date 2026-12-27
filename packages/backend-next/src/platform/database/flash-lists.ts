@@ -8,7 +8,7 @@ import { createHostRules } from '../../modules/federation/public.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import type { DriveFileMediaOptions } from '../../modules/drive/files-public.js';
-import { planPagination } from '../../modules/shared/pagination.js';
+import { planPagination } from '../../modules/pagination/public.js';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 import type { FlashRow } from '../../modules/flash/public.js';
 import type { FlashListPorts } from '../../modules/flash/lists-public.js';

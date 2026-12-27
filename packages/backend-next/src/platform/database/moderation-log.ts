@@ -6,7 +6,7 @@ import { MiModerationLog } from 'backend-upstream/entities';
 import type { EntityManager } from 'typeorm';
 import type { ModerationLogEntry } from '../../modules/audit/public.js';
 import type { ModerationLogInput } from '../../modules/audit/read.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 
 /**
  * moderation_log への唯一の書き込み口。呼び出し元の manager で書くため、トランザクション内外は呼び出し元が決める。

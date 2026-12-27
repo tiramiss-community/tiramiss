@@ -338,7 +338,7 @@ F11〜F22 の分け方。`test/integration` のファイルを、起動の形ご
   - ジョブの失敗のログ: 枠は F39。定期でない5つの処理器（`announcement-archive`・`deliver`・`ended-poll-notification`・`system-webhook`・`user-webhook`）は、それぞれの機能の PR。
   - stream の絞り込み: stream の PR。検索用の文字列の正規化: 関数は hashtag の PR。使う側は、それぞれの機能の PR。
   - webhook の試験用のユーザー: 関数は F63。使う側は、system-webhook と user-webhook の PR。ハッシュタグに追加する SQL: 関数は hashtag の PR。使う側は、note の段階1（`note-hashtags.ts`）と federation の段階1（`user-hashtags.ts`）。リモートユーザーの登録の手順: 手続きを作るのも、2か所の置き換えも、federation の段階1（第5章の作業表「直すときに守ること」）。
-- `modules` の直下のディレクトリのうち、機能の表に無いもの: `shared` は、F30 で無くなる。`access` は、F35・F40・F42・F44・F73 が変える。`audit` は、F33 と F40 が変える。`mfm` は、変えない。
+- `modules` の直下のディレクトリのうち、機能の表に無いもの: `pagination` は、F35 が変える。`access` は、F35・F40・F42・F44・F73 が変える。`audit` は、F33 と F40 が変える。`mfm` は、変えない。
 - F48 は、プロセスの停止が、受け付けた IP の記録の書き込みを待つことを変えない（待つのは、資源の解放の中の追跡になる）。記録器を閉じた後の記録を受け付けないことも保つ（閉じる時点と、タイマーを止める時点は、HTTP の停止から、資源の解放へ移る。HTTP が止まった後は、リクエストが届かないので、記録は始まらない）。記録済みの履歴と、履歴を消すタイマーは、資源の組が持つ（2026-12-20 に決めた。3.3 のとおりで、例外を足さない）。
   - 記録器は、`platform/connect-resources.ts` の組み立ての中で1つ作り、資源の組に載せる（F55 が、組み立てと一緒に `composition/create-runtime.ts` へ移す）。`http-app.ts` は、資源の組から受け取って、ミドルウェアへ渡すだけにする。`http-app.ts` の `ipLog` の待ち合わせの登録は、F48 で消す。
   - タイマーは、追跡に登録する処理を始めないので、追跡の「待つ前に呼ぶ処理」には登録しない。資源の解放のときに止める。worker の資源の組にも、使われない履歴と、`unref` 済みのタイマーができる（3.14 のとおり、役割ごとに資源を減らさない）。

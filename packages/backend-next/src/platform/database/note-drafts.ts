@@ -10,7 +10,7 @@ import { evaluatePolicies, selectApplicableRoles } from '../../modules/role/publ
 import { readMeta } from './meta.js';
 import type { EntityManager } from 'typeorm';
 import type { Draft, DraftContents } from '../../modules/note-draft/public.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 import type { RoleMaterialReader } from '../role-material-cache.js';
 
 export function createNoteDraftStore(manager: EntityManager, roles: RoleMaterialReader, createdAtFromId: (id: string) => number) {

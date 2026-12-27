@@ -4,7 +4,7 @@
  */
 
 import { compileInput } from '../access/public.js';
-import type { PaginationInput } from '../shared/pagination.js';
+import type { PaginationInput } from '../pagination/public.js';
 import type { DraftContents } from './public.js';
 
 interface DraftInput extends Partial<Omit<DraftContents, 'scheduledAt' | 'hasPoll' | 'pollChoices' | 'pollMultiple' | 'pollExpiresAt' | 'pollExpiredAfter'>> {

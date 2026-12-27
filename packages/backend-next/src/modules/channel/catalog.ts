@@ -4,10 +4,10 @@
  */
 
 import { compileInput, requireCredential } from '../access/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { renderChannel } from './public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 import type { ChannelMaterials, ChannelPorts, ChannelRow } from './public.js';
 
 export const channelCatalogOperations = ['search', 'owned', 'my-favorites', 'featured'] as const;

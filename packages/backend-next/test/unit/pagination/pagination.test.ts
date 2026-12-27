@@ -4,8 +4,8 @@
  */
 import { expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { planPagination } from '../../../src/modules/shared/pagination.js';
-import type { PaginationInput, PaginationPlan } from '../../../src/modules/shared/pagination.js';
+import { planPagination } from '../../../src/modules/pagination/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../../../src/modules/pagination/pagination.js';
 
 const observations = JSON.parse(readFileSync(new URL('../../../../../docs/superpowers/compatibility/notes-pagination/observations.json', import.meta.url), 'utf8')) as { cursors: { input: PaginationInput; plan: PaginationPlan }[] };
 test.each(observations.cursors)('pinned QueryService cursor $input', ({ input, plan }) => {

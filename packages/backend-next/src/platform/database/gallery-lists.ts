@@ -6,7 +6,7 @@ import { MiGalleryLike, MiGalleryPost, MiUser, MiEmoji, MiDriveFile } from 'back
 import { In } from 'typeorm';
 import { createHostRules } from '../../modules/federation/public.js';
 import { renderDriveFile } from '../../modules/drive/files-public.js';
-import { planPagination } from '../../modules/shared/pagination.js';
+import { planPagination } from '../../modules/pagination/public.js';
 import { readMeta } from './meta.js';
 import { readNoteAuthors } from './note-authors.js';
 import { driveStoredFile } from './drive-files.js';

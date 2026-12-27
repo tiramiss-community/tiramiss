@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { MiAd } from 'backend-upstream/entities';
-import { planPagination } from '../../modules/shared/pagination.js';
+import { planPagination } from '../../modules/pagination/public.js';
 import type { EntityManager } from 'typeorm';
 import type { AdAdminPorts } from '../../modules/ad/admin.js';
 

@@ -4,11 +4,11 @@
  */
 import { compileInput, requireCredential } from '../access/public.js';
 import { readNotePlan, renderNote } from '../note/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { DriveFileError } from './files.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { NoteFacts, NoteFactsReader } from '../note/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 
 export interface AttachedNotesInput extends PaginationInput {
 	fileId: string;

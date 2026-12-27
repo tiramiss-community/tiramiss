@@ -4,13 +4,13 @@
  */
 
 import { requireCredential } from '../access/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { countInput, draftIdInput, listInput, parseCreateDraft, parseUpdateDraft } from './input.js';
 import { validateDraft } from './validate.js';
 import { DraftError } from './errors.js';
 import type { AccessRequest } from '../access/public.js';
 import type { JsonObject, NoteFacts } from '../note/public.js';
-import type { PaginationPlan } from '../shared/pagination.js';
+import type { PaginationPlan } from '../pagination/public.js';
 import type { RolePolicies } from '../role/public.js';
 
 export { DraftError } from './errors.js';

@@ -4,10 +4,10 @@
  */
 import { AccessDenied, compileInput, requireCredential } from '../access/public.js';
 import { ChannelError, renderChannel } from './public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { ChannelPorts } from './public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 
 export type ChannelFollowOperation = 'follow' | 'unfollow' | 'followed';
 

@@ -169,101 +169,17 @@
 			"http/reversi-read-api.ts": [
 				"modules/reversi/read.ts"
 			],
-			"modules/abuse-reports/public.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/ad/admin.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/announcement/admin-list.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/announcement/public.ts": [
-				"modules/shared/pagination.ts"
-			],
 			"modules/antenna/read.ts": [
-				"modules/note/joined-note-page.ts",
-				"modules/shared/pagination.ts"
-			],
-			"modules/audit/read.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/channel/catalog.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/channel/follow.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/chat/rooms.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/clip/read.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/drive/attached-notes.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/drive/list-usage.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/emoji/admin.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/flash/lists-public.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/gallery/lists-public.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/invite/public.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note-draft/input.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note-draft/public.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note/channel-timeline.ts": [
-				"modules/shared/pagination.ts"
+				"modules/note/joined-note-page.ts"
 			],
 			"modules/note/fanout-timeline.ts": [
-				"modules/channel/note-relation.ts",
-				"modules/shared/pagination.ts"
-			],
-			"modules/note/list-notes.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note/list-role-timelines.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note/public-timelines.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/note/related-notes.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/page/lists.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/reversi/read.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"modules/search/notes.ts": [
-				"modules/shared/pagination.ts"
+				"modules/channel/note-relation.ts"
 			],
 			"modules/user-feeds/public.ts": [
 				"modules/note/visibility.ts"
 			],
-			"modules/user-mute/list.ts": [
-				"modules/shared/pagination.ts"
-			],
-			"platform/database/abuse-reports.ts": [
-				"modules/shared/pagination.ts"
-			],
 			"platform/database/ad-admin.ts": [
-				"modules/ad/admin.ts",
-				"modules/shared/pagination.ts"
+				"modules/ad/admin.ts"
 			],
 			"platform/database/admin-emoji-mutations.ts": [
 				"modules/emoji/admin-mutations.ts"
@@ -285,8 +201,7 @@
 			],
 			"platform/database/channel-catalog.ts": [
 				"modules/channel/catalog.ts",
-				"modules/drive/files-public.ts",
-				"modules/shared/pagination.ts"
+				"modules/drive/files-public.ts"
 			],
 			"platform/database/channel-follow.ts": [
 				"modules/channel/follow.ts"
@@ -310,8 +225,7 @@
 				"modules/clip/membership.ts"
 			],
 			"platform/database/clip-read.ts": [
-				"modules/clip/read.ts",
-				"modules/shared/pagination.ts"
+				"modules/clip/read.ts"
 			],
 			"platform/database/drive-attached-notes.ts": [
 				"modules/drive/attached-notes.ts"
@@ -330,24 +244,21 @@
 			],
 			"platform/database/drive-list-usage.ts": [
 				"modules/drive/files-public.ts",
-				"modules/drive/list-usage.ts",
-				"modules/shared/pagination.ts"
+				"modules/drive/list-usage.ts"
 			],
 			"platform/database/featured-notes.ts": [
 				"modules/note/featured-notes.ts"
 			],
 			"platform/database/flash-lists.ts": [
 				"modules/drive/files-public.ts",
-				"modules/flash/lists-public.ts",
-				"modules/shared/pagination.ts"
+				"modules/flash/lists-public.ts"
 			],
 			"platform/database/flash.ts": [
 				"modules/drive/files-public.ts"
 			],
 			"platform/database/gallery-lists.ts": [
 				"modules/drive/files-public.ts",
-				"modules/gallery/lists-public.ts",
-				"modules/shared/pagination.ts"
+				"modules/gallery/lists-public.ts"
 			],
 			"platform/database/gallery.ts": [
 				"modules/drive/files-public.ts"
@@ -362,11 +273,7 @@
 				"modules/note/list-role-timelines.ts"
 			],
 			"platform/database/moderation-log.ts": [
-				"modules/audit/read.ts",
-				"modules/shared/pagination.ts"
-			],
-			"platform/database/note-drafts.ts": [
-				"modules/shared/pagination.ts"
+				"modules/audit/read.ts"
 			],
 			"platform/database/note-files.ts": [
 				"modules/drive/files-public.ts"
@@ -437,8 +344,7 @@
 		"missingEntries": [
 			"ad",
 			"chat",
-			"reversi",
-			"shared"
+			"reversi"
 		],
 		"entriesWithImplementation": [
 			"abuse-reports",

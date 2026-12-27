@@ -5,11 +5,11 @@
 
 import { compileInput, requireCredential } from '../access/public.js';
 import { packNotePage } from '../note/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { ClipError, renderClip } from './public.js';
 import type { AccessRequest } from '../access/public.js';
 import type { NoteFacts, NoteFactsReader } from '../note/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 import type { ClipPorts, ClipRow, ClipMaterial } from './public.js';
 
 interface MiClipPage extends PaginationInput {

@@ -5,13 +5,13 @@
 
 import { AccessDenied, compileInput, requireCredential } from '../access/public.js';
 import { packJoinedNotePage } from '../note/joined-note-page.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { AntennaError } from './public.js';
 import type { TransactionRunner } from '../../application/transaction.js';
 import type { AntennaRow } from './public.js';
 import type { AccessRequest } from '../access/public.js';
 import type { JoinedNotePage } from '../note/joined-note-page.js';
-import type { PaginationInput } from '../shared/pagination.js';
+import type { PaginationInput } from '../pagination/public.js';
 
 interface AntennaNotesInput extends PaginationInput {
 	antennaId: string;

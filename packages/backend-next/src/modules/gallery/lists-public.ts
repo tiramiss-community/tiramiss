@@ -5,7 +5,7 @@
 import { AccessDenied, compileInput, requireCredential } from '../access/public.js';
 import { GalleryError, renderGallery } from './public.js';
 import type { AccessRequest } from '../access/public.js';
-import type { PaginationInput } from '../shared/pagination.js';
+import type { PaginationInput } from '../pagination/public.js';
 import type { GalleryPorts, GalleryRow } from './public.js';
 export type GalleryListOperation = 'featured' | 'popular' | 'posts' | 'my' | 'likes' | 'users';
 export interface GalleryListInput extends PaginationInput { limit: number; userId?: string; postIds?: string[] }

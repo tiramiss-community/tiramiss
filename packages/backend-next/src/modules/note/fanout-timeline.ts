@@ -4,7 +4,7 @@
  */
 
 import { isChannelRelated } from '../channel/note-relation.js';
-import type { PaginationPlan } from '../shared/pagination.js';
+import type { PaginationPlan } from '../pagination/public.js';
 import type { NoteFacts } from './model.js';
 
 export interface MiFanoutTimelinePolicy {

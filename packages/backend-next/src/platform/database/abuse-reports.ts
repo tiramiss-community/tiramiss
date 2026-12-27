@@ -7,7 +7,7 @@ import { MiAbuseUserReport, MiUser } from 'backend-upstream/entities';
 import { IsNull, Not } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { MiAbuseReportFacts, MiAbuseReportListInput } from '../../modules/abuse-reports/public.js';
-import type { PaginationPlan } from '../../modules/shared/pagination.js';
+import type { PaginationPlan } from '../../modules/pagination/public.js';
 
 export function createAbuseReportStore(manager: EntityManager) {
 	const repository = manager.getRepository(MiAbuseUserReport);

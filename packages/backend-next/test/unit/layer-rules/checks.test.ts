@@ -37,6 +37,8 @@ describe('every way of writing an import', () => {
 		expect(lint('layers.allow', 'http/a.ts', write('../modules/role/public.js')).messages).toEqual([]);
 		expect(lint('publicEntry', 'http/a.ts', write('../modules/role/model.js')).messages).toHaveLength(1);
 		expect(lint('moduleDirections', 'modules/drive/a.ts', write('../note/public.js')).messages).toHaveLength(1);
+		// One form also imports `node:module`, which a leaf cannot do either.
+		expect(lint('leafModules', 'modules/pagination/a.ts', write('../note/public.js')).messages.filter(message => message.includes('`modules/note/public.ts`'))).toHaveLength(1);
 		expect(lint('entity', 'http/a.ts', write('typeorm')).messages).toHaveLength(1);
 		expect(lint('bannedPackages', 'http/a.ts', write('ioredis')).messages).toHaveLength(1);
 	});
@@ -246,6 +248,47 @@ describe('moduleDirections', () => {
 	});
 });
 
+describe('leafModules', () => {
+	const check = (file: string, specifier: string) => lint('leafModules', file, `import type { A } from '${specifier}';`).messages;
+
+	test.each([
+		['another module', '../note/public.js'],
+		['another leaf', '../audit/public.js'],
+		['a module whose name only starts the same', '../pagination-other/public.js'],
+		['application', '../../application/a.js'],
+		['another layer', '../../platform/a.js'],
+		['a package', 'ajv'],
+		['a built-in module', 'node:crypto'],
+		['a built-in module without the prefix', 'crypto'],
+		['a file outside src', '../../../test/helpers/a.js'],
+	])('a leaf cannot import %s', (_, specifier) => {
+		expect(check('modules/pagination/a.ts', specifier)).toHaveLength(1);
+		expect(check('modules/pagination/public.ts', specifier)).toHaveLength(1);
+		expect(check('modules/note/a.ts', specifier)).toEqual([]);
+	});
+
+	test('a leaf imports its own files, and other modules import the leaf', () => {
+		expect(check('modules/pagination/public.ts', './a.js')).toEqual([]);
+		expect(check('modules/pagination/nested/a.ts', '../b.js')).toEqual([]);
+		expect(check('modules/note/a.ts', '../pagination/public.js')).toEqual([]);
+	});
+
+	test('the table names only modules that exist', () => {
+		expect(rules.leafModules.modules.filter((name: string) => !existsSync(path.join(sourceRoot, 'modules', name)))).toEqual([]);
+	});
+
+	test('an exception cannot be registered', () => {
+		const exceptions = { leafModules: { 'modules/pagination/a.ts': ['modules/note/public.ts'] } };
+		expect(lint('leafModules', 'modules/pagination/a.ts', 'import \'../note/public.js\';', { exceptions }).messages).toHaveLength(1);
+	});
+
+	test('the message tells the rule, its number and the document', () => {
+		expect(check('modules/pagination/a.ts', '../note/public.js')).toEqual([
+			'葉のモジュール `pagination` は、自分の外を、型だけでも import できません。`modules/note/public.ts` を import できません（規約 5.23。`docs/backend-next/layer-rules/05-modules.md`）',
+		]);
+	});
+});
+
 describe('entity', () => {
 	test.each([
 		['platform/database/a.ts', 0],
@@ -342,7 +385,7 @@ describe('testImports', () => {
 
 	test('src is outside this check, and test is outside the checks of src', () => {
 		expect(lint('testImports', 'modules/drive/a.ts', 'import \'../role/model.js\';').messages).toEqual([]);
-		expect(lint(['layers.allow', 'publicEntry', 'moduleDirections', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows'], '../test/unit/drive/a.test.ts', 'import \'typeorm\';\nimport \'../../../src/modules/note/model.js\';\nDate.now();').messages).toEqual([]);
+		expect(lint(['layers.allow', 'publicEntry', 'moduleDirections', 'leafModules', 'entity', 'bannedPackages', 'connectionMembers', 'clockAndRandom', 'returningRows'], '../test/unit/drive/a.test.ts', 'import \'typeorm\';\nimport \'../../../src/modules/note/model.js\';\nDate.now();').messages).toEqual([]);
 	});
 
 	test('an exception admits only the registered pair', () => {

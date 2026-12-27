@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 import { compileInput, requireCredential } from '../access/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import { renderDriveFile } from './file-view.js';
 import { renderDriveFolder } from './folders.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 import type { DriveFilePorts, DriveStoredFile } from './files.js';
 import type { DriveFolderRow } from './folders.js';
 

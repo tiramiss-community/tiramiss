@@ -5,11 +5,11 @@
 
 import { compileInput, requireCredential } from '../access/public.js';
 import { apContext } from '../federation/public.js';
-import { planPagination } from '../shared/pagination.js';
+import { planPagination } from '../pagination/public.js';
 import type { AccessFacts, AccessRequest } from '../access/public.js';
 import type { ModerationLogEntry } from '../audit/public.js';
 import type { DeliverOne } from '../federation/public.js';
-import type { PaginationInput, PaginationPlan } from '../shared/pagination.js';
+import type { PaginationInput, PaginationPlan } from '../pagination/public.js';
 import type { MiDetailedUserReader } from '../user-detail/public.js';
 
 /** Actor and target facts already resolved by the local or ActivityPub caller. */

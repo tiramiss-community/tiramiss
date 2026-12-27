@@ -385,6 +385,20 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 		});
 	});
 
+	const leafModules = defineRule(({ context, file }) => {
+		const { modules, rules: numbers } = rules.leafModules;
+		const module = moduleOf(file);
+		if (!modules.includes(module)) {
+			return {};
+		}
+		return importVisitor(context.sourceCode, (node, specifier) => {
+			const target = resolveImport(sourceRoot, context.filename, specifier).file;
+			if (target === undefined || moduleOf(target) !== module) {
+				context.report({ node, message: `葉のモジュール \`${module}\` は、自分の外を、型だけでも import できません。\`${target ?? specifier}\` を import できません${explain(numbers)}` });
+			}
+		});
+	});
+
 	const packageVisitor = (context, visit) => importVisitor(context.sourceCode, (node, specifier) => {
 		const name = resolveImport(sourceRoot, context.filename, specifier).package;
 		if (typeof name === 'string') {
@@ -945,6 +959,7 @@ export function createLayerRulesPlugin({ exceptions: registered = exceptions, on
 			'layers.allow': layersAllow,
 			publicEntry,
 			moduleDirections,
+			leafModules,
 			entity,
 			bannedPackages,
 			connectionMembers,
