@@ -76,7 +76,7 @@
 		"deep-email-validator": "0.1.27",
 		"juice": "12.2.0",
 		"nodemailer": "10.0.14",
-		"sanitize-html": "2.18.0"
+		"sanitize-html": "2.18.2"
 	},
 	"devDependencies": {
 		"@fastify/cors": "11.3.0",
