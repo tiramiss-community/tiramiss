@@ -7,20 +7,18 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
 import { createRoleHttpApp } from '../../src/composition/role-http.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createRoleShowReader } from '../../src/platform/database/role-show.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { user } from '../unit/role/fixtures.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const corpus = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/role-public/corpus.json', import.meta.url), 'utf8'));
 const observations = JSON.parse(readFileSync(new URL('../../../../docs/superpowers/compatibility/role-public/observations.json', import.meta.url), 'utf8'));
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 let server: Server;
 let origin: string;
@@ -28,9 +26,8 @@ let app: ReturnType<typeof createBackendHttpApp>;
 let userId: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('role-public-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	const db = resources.dataSource;
 	await db.getRepository(MiRoleAssignment).clear();
@@ -41,8 +38,8 @@ beforeAll(async () => {
 	await db.getRepository(MiRole).insert(corpus.roles.map((row: object & { updatedAt: string; lastUsedAt: string }) => ({ ...row, updatedAt: new Date(row.updatedAt), lastUsedAt: new Date(row.lastUsedAt) })));
 	await db.getRepository(MiRoleAssignment).insert(corpus.assignments.map((row: { expiresAt: string | null }) => ({ ...row, expiresAt: row.expiresAt === null ? null : new Date(row.expiresAt) })));
 	await db.getRepository(MiAccessToken).update({ userId: seed.actors.readScope.id }, { permission: ['read:account'] });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(createRoleHttpApp(resources, database.config), { port: 0 });
+	app = createBackendHttpApp(resources, runtime.config);
+	server = await listenHttp(createRoleHttpApp(resources, runtime.config), { port: 0 });
 	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 	vi.spyOn(Date, 'now').mockReturnValue(corpus.atMs);
 });
@@ -51,8 +48,7 @@ afterAll(async () => {
 	if (server) {
 		await closeHttp(server);
 	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function inputFor(entry: { input: object; actor: string }) {
