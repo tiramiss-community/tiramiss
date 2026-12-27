@@ -83,15 +83,14 @@ test('public actor create and canonical duplicate both acquire actual HTTPS fiel
 	await post(name); await resources.actorInstanceRegistration.idle();
 	expect(await resources.dataSource.getRepository(MiInstance).findOneByOrFail({ host: 'remote.test' })).toMatchObject({ ...expectedMetadata, usersCount: 1 });
 	// Replace caller composition to get a cold source-compatible ledger, just as a new HTTP process would.
-	// Not runtime.close(): it would also stop the old HTTP app, which stays up until its replacement below.
-	await resources.close();
+	await runtime.close();
 	runtime = await connectTestRuntime(database.config, { logger: createLogger('metadata-test', line => logs.push(line)) });
 	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiInstance).update({ host: 'remote.test' }, { infoUpdatedAt: null, name: null });
 	await resources.redis.del('kvcache:federatedInstance:remote.test');
 	await resources.dataSource.query("CREATE FUNCTION metadata_increment_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.\"usersCount\" <> OLD.\"usersCount\" THEN RAISE EXCEPTION 'increment rejected'; END IF; RETURN NEW; END $$");
 	await resources.dataSource.query('CREATE TRIGGER metadata_increment_fail BEFORE UPDATE ON instance FOR EACH ROW EXECUTE FUNCTION metadata_increment_fail()');
-	await http.close(); http = await startTestHttpApp(runtime); peer.actor.route('local.test', http.port);
+	http = await startTestHttpApp(runtime); peer.actor.route('local.test', http.port);
 	try {
 		await post('alias_' + name); await resources.actorInstanceRegistration.idle();
 		expect(await resources.dataSource.getRepository(MiUser).countBy({ usernameLower: name, host: 'remote.test' })).toBe(1);
