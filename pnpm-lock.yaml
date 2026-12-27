@@ -578,8 +578,8 @@ importers:
         specifier: 4.1.0
         version: 4.1.0
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       sharp:
         specifier: 0.35.5
         version: 0.35.5(@types/node@26.6.4)
@@ -801,24 +801,18 @@ importers:
 
   packages/backend-next:
     dependencies:
-      os-utils:
-        specifier: 0.0.14
-        version: 0.0.14
       '@fastify/proxy-addr':
         specifier: 5.1.1
         version: 5.1.1
       '@fastify/send':
         specifier: 4.1.1
         version: 4.1.1
-      '@misskey-dev/emoji-assets':
-        specifier: 17.0.3
-        version: 17.0.3
-      fluent-ffmpeg:
-        specifier: 2.1.3
-        version: 2.1.3
       '@hono/node-server':
         specifier: 2.1.4
         version: 2.1.4(hono@4.13.13)
+      '@misskey-dev/emoji-assets':
+        specifier: 17.0.3
+        version: 17.0.3
       '@misskey-dev/sharp-read-bmp':
         specifier: 1.3.1
         version: 1.3.1(@types/node@26.6.4)
@@ -831,18 +825,15 @@ importers:
       '@mokurokujs/core':
         specifier: 0.2.0
         version: 0.2.0
+      '@napi-rs/canvas':
+        specifier: 1.0.10
+        version: 1.0.10
       accepts:
         specifier: 1.3.8
         version: 1.3.8
       ajv:
         specifier: 8.20.0
         version: 8.20.0
-      '@napi-rs/canvas':
-        specifier: 1.0.10
-        version: 1.0.10
-      random-seed:
-        specifier: 0.3.0
-        version: 0.3.0
       backend-upstream:
         specifier: workspace:*
         version: link:../backend-upstream
@@ -867,6 +858,9 @@ importers:
       file-type:
         specifier: 22.1.1
         version: 22.1.1(supports-color@10.2.2)
+      fluent-ffmpeg:
+        specifier: 2.1.3
+        version: 2.1.3
       hono:
         specifier: 4.13.13
         version: 4.13.13
@@ -915,30 +909,36 @@ importers:
       nodemailer:
         specifier: 10.0.14
         version: 10.0.14
+      os-utils:
+        specifier: 0.0.14
+        version: 0.0.14
       pg:
         specifier: 8.23.1
         version: 8.23.1
       probe-image-size:
         specifier: 7.4.0
         version: 7.4.0(supports-color@10.2.2)
+      random-seed:
+        specifier: 0.3.0
+        version: 0.3.0
       ratelimiter:
         specifier: 3.4.1
         version: 3.4.1
       re2:
         specifier: 1.27.0
         version: 1.27.0
-      rss-parser:
-        specifier: 3.13.0
-        version: 3.13.0
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
+      rss-parser:
+        specifier: 3.13.0
+        version: 3.13.0
       sanitize-html:
         specifier: 2.18.0
         version: 2.18.0
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       sharp:
         specifier: 0.35.5
         version: 0.35.5(@types/node@26.6.4)
@@ -970,15 +970,12 @@ importers:
       '@kitajs/html':
         specifier: 4.2.13
         version: 4.2.13
-      fastify:
-        specifier: 5.12.5
-        version: 5.12.5
-      '@types/fluent-ffmpeg':
-        specifier: 2.1.28
-        version: 2.1.28
       '@types/accepts':
         specifier: 1.3.7
         version: 1.3.7
+      '@types/fluent-ffmpeg':
+        specifier: 2.1.28
+        version: 2.1.28
       '@types/js-yaml':
         specifier: 4.0.9
         version: 4.0.9
@@ -991,6 +988,9 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+      '@types/random-seed':
+        specifier: 0.3.5
+        version: 0.3.5
       '@types/ratelimiter':
         specifier: 3.4.6
         version: 3.4.6
@@ -1012,9 +1012,9 @@ importers:
       eslint:
         specifier: 9.39.5
         version: 9.39.5(supports-color@10.2.2)
-      '@types/random-seed':
-        specifier: 0.3.5
-        version: 0.3.5
+      fastify:
+        specifier: 5.12.5
+        version: 5.12.5
       typescript:
         specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -8365,6 +8365,11 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
+    engines: {node: '>=10'}
+    hasBin: true
+
   sentry@0.45.0:
     resolution: {integrity: sha512-kgmEbLlC22lL7uneeUm9Sjz65rp5cvwYOMTxXbZCmBum4sbVre/lLT3zTV3kwXHJ9/BM8ZS0/GhZe9Cl1t6WyA==}
     engines: {node: '>=20.0'}
@@ -14640,7 +14645,7 @@ snapshots:
       process-warning: 5.1.0
       rfdc: 1.4.1
       secure-json-parse: 4.1.0
-      semver: 7.8.5
+      semver: 7.8.6
       toad-cache: 3.7.4
 
   fastq@1.20.3:
@@ -16177,7 +16182,7 @@ snapshots:
 
   node-abi@3.96.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   node-abort-controller@3.1.1: {}
 
@@ -17328,6 +17333,8 @@ snapshots:
   semver@7.7.4: {}
 
   semver@7.8.5: {}
+
+  semver@7.8.6: {}
 
   sentry@0.45.0: {}
 
