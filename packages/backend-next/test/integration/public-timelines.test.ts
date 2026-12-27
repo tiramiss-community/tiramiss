@@ -5,17 +5,14 @@
 
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiBlocking, MiChannel, MiChannelMuting, MiMeta, MiMuting, MiNote, MiPoll, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createPublicTimelineSource } from '../helpers/public-timelines-source.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 const codec = createIdCodec('aidx');
 const at = Date.UTC(2026, 0, 20);
 const id = () => codec.newId(at);
@@ -57,7 +54,7 @@ async function lists(values: Record<string, string[]> = {}) {
 }
 
 async function request(timeline: 'local' | 'global', input: unknown, authenticated: boolean) {
-	return app.request(`/api/notes/${timeline}-timeline`, {
+	return http.app.request(`/api/notes/${timeline}-timeline`, {
 		method: 'POST', body: JSON.stringify({ ...input as object, ...(authenticated ? { i: token } : {}) }),
 	});
 }
@@ -76,12 +73,14 @@ async function compare(timeline: 'local' | 'global', input: unknown, authenticat
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	const prefix = `${database.config.redis.prefix}-public-tl`;
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix, keyPrefix: `${prefix}:` };
-	resources = await connectResources(database.config, createTestLogger('public-timelines', () => {}));
-	app = createBackendHttpApp(resources, database.config);
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			const prefix = `${config.redis.prefix}-public-tl`;
+			config.redisForTimelines = { ...config.redis, db: 6, prefix, keyPrefix: `${prefix}:` };
+		},
+	});
+	resources = runtime.resources;
+	http = await startTestHttpApp(runtime);
 	for (const [username, userId] of Object.entries(users)) {
 		const host = ({ remote: 'remote.test', blockedHost: 'sub.blocked.test', mutedHost: 'muted.test' } as Record<string, string>)[username] ?? null;
 		await db().getRepository(MiUser).insert({
@@ -136,8 +135,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each([false, true])('DB path matches both entry points for authenticated=%s', async authenticated => {
@@ -224,7 +222,7 @@ test('role denial precedes LTL option conflict and inputs preserve endpoint-spec
 	expect((await conflict.json()).error.code).toBe('BOTH_WITH_REPLIES_AND_WITH_FILES');
 	expect((await request('local', { allowPartial: 'true' }, false)).status).toBe(400);
 	await compare('global', { ...invalid, allowPartial: 'true' }, false);
-	const invalidCredential = await app.request('/api/notes/local-timeline', { method: 'POST', body: JSON.stringify({ i: 'not-the-token' }) });
+	const invalidCredential = await http.app.request('/api/notes/local-timeline', { method: 'POST', body: JSON.stringify({ i: 'not-the-token' }) });
 	expect((await invalidCredential.json()).error.code).toBe('AUTHENTICATION_FAILED');
 });
 

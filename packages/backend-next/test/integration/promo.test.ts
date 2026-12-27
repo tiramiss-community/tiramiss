@@ -8,24 +8,17 @@ import { MiAccessToken, MiNote, MiPromoNote, MiUser } from 'backend-upstream/ent
 import corpus from '../../../../docs/superpowers/compatibility/promo/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/promo/observations.json' with { type: 'json' };
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('promo-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'author', username: 'author', usernameLower: 'author' },
@@ -36,29 +29,11 @@ beforeAll(async () => {
 		{ id: 'promowrite', userId: seed.actors.moderator.id, token: 'promowriteaccesstoken', hash: 'promowriteaccesstoken', permission: ['write:admin:promo'] },
 		{ id: 'promodenied', userId: seed.actors.moderator.id, token: 'promoreadaccesstoken', hash: 'promoreadaccesstoken', permission: ['read:account'] },
 	]);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	const errors: unknown[] = [];
-	for (const release of [
-		async () => {
-			if (server) {
-				await closeHttp(server);
-			}
-		},
-		async () => resources?.close(),
-		async () => database?.close(),
-	]) {
-		try {
-			await release();
-		} catch (error) {
-			errors.push(error);
-		}
-	}
-	if (errors.length) {
-		throw new AggregateError(errors, 'Promotion test cleanup failed');
-	}
+	await runtime?.close();
 });
 
 async function call(input: unknown, token: string | null = seed.actors.root.token) {
@@ -101,7 +76,7 @@ for (const observation of observations.cases) {
 
 function sourcePg(cases: unknown[], preserve = false) {
 	return JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/promo/source-probe.mjs', import.meta.url)), '--pg'], {
-		input: JSON.stringify({ database: database.config.database, cases, preserve }), encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL',
+		input: JSON.stringify({ database: runtime.config.database, cases, preserve }), encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL',
 	}));
 }
 

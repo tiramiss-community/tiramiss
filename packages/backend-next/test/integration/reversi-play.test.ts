@@ -5,24 +5,19 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { MiUser, MiUserProfile, MiMeta, MiReversiGame } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { Serializer } from 'misskey-reversi';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openReversiSetupSource } from '../helpers/reversi-setup-source.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let source: Awaited<ReturnType<typeof openReversiSetupSource>>;
-let server: Server;
 const token = (id: string) => id.padEnd(16, '0');
 
 async function waitFor(assertion: () => unknown | Promise<unknown>) {
@@ -45,27 +40,21 @@ const map = ['--------', '--------', '--------', '---wb---', '---bw---', '------
 beforeAll(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
 	vi.spyOn(Math, 'random').mockReturnValue(0.9);
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('reversi-play-test'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(['alice', 'bob', 'carol'].map(id => ({ id, username: id, usernameLower: id, name: id, token: token(id) })));
 	await resources.dataSource.getRepository(MiUserProfile).insert(['alice', 'bob', 'carol'].map(userId => ({ userId })));
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	http = await startTestHttpApp(runtime);
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
-	source = await openReversiSetupSource(resources.dataSource, resources.redis, database.config);
+	registerHttpDrain(http.server, streaming.close);
+	source = await openReversiSetupSource(resources.dataSource, resources.redis, runtime.config);
 });
 afterAll(async () => {
 	await source?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 	vi.restoreAllMocks(); vi.useRealTimers();
 });
 
@@ -75,9 +64,9 @@ function origin(server: Server) {
 
 async function reset(options: Partial<MiReversiGame> = {}) {
 	await resources.dataSource.getRepository(MiReversiGame).createQueryBuilder().delete().execute();
-	const keys = await resources.redis.keys(`${database.config.redis.keyPrefix}reversi:*`);
+	const keys = await resources.redis.keys(`${runtime.config.redis.keyPrefix}reversi:*`);
 	if (keys.length) {
-		await resources.redis.del(...keys.map(key => key.slice(database.config.redis.keyPrefix!.length)));
+		await resources.redis.del(...keys.map(key => key.slice(runtime.config.redis.keyPrefix!.length)));
 	}
 	const id = fixedId(now);
 	await resources.dataSource.getRepository(MiReversiGame).insert({ id, user1Id: 'alice', user2Id: 'bob', user1Ready: false, user2Ready: false, isStarted: false, isEnded: false, logs: [], map, bw: 'random', ...options });
@@ -141,7 +130,7 @@ await source.service.get(id);
 for (const withCache of [true, false]) {
 	test(`legal put, wrong turn, duplicate and malformed WS commands; cache initially ${withCache}`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await started({}, withCache); const a = await client(running, id); const b = await client(running, id, 'bob');
 			const outsider = await client(running, id, 'carol'); const guest = await client(running, id, null);
 			try {
@@ -175,7 +164,7 @@ for (const black of [1, 2]) {
 	for (const isLlotheo of [false, true]) {
 		test(`terminal put saves winner, log and CRC; black=${black}, llotheo=${isLlotheo}`, async () => {
 			const results = [];
-			for (const running of [source.server, server]) {
+			for (const running of [source.server, http.server]) {
 				const id = await started({ map: ['bw-'], canPutEverywhere: true, black, isLlotheo });
 				const a = await client(running, id, black === 1 ? 'alice' : 'bob');
 				try {
@@ -201,7 +190,7 @@ for (const black of [1, 2]) {
 for (const black of [1, 2]) {
 	test(`timeout observes Redis expiry and a signed-in spectator can claim it; black=${black}`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await started({ black }); const a = await client(running, id, 'carol'); const guest = await client(running, id, null);
 			try {
 				await a.command('claimTimeIsUp', null);
@@ -233,7 +222,7 @@ async function surrender(running: Server, gameId: string, actor: string) {
 for (const actor of ['alice', 'bob', 'carol']) {
 	test(`surrender HTTP permissions, save, event and retry: ${actor}`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await started(); const a = await client(running, id);
 			try {
 				const response = await surrender(running, id, actor);
@@ -258,7 +247,7 @@ expect(state.row).toMatchObject({ isEnded: true, surrenderedUserId: actor, winne
 
 test('losing active cache restores the last baked DB snapshot and does not recover unbaked moves', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await started(); const a = await client(running, id);
 		try {
 			await a.command('putStone', { pos: 19, id: 'volatile' });
@@ -277,7 +266,7 @@ test('losing active cache restores the last baked DB snapshot and does not recov
 
 test('a missing DB row at terminal put emits the accepted log but cannot fabricate an ended save', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await started({ map: ['bw-'], canPutEverywhere: true }); const a = await client(running, id);
 		const diagnostic = vi.spyOn(resources.logger, 'error');
 		try {
@@ -302,7 +291,7 @@ test('a missing DB row at terminal put emits the accepted log but cannot fabrica
 
 test('surrender can end an unstarted game and ended validation precedes participant validation', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await reset(); const a = await client(running, id);
 		try {
 			const response = await surrender(running, id, 'alice');

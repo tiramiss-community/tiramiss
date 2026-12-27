@@ -5,25 +5,20 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import { MiUser, MiUserProfile, MiMeta, MiReversiGame } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
 import { createReversiSetupStream } from '../../src/composition/reversi-setup-stream.js';
 import { createReversiSetupStore } from '../../src/platform/database/reversi-setup.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { openReversiSetupSource } from '../helpers/reversi-setup-source.js';
 import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let source: Awaited<ReturnType<typeof openReversiSetupSource>>;
-let server: Server;
 const token = (id: string) => id.padEnd(16, '0');
 
 async function waitFor(assertion: () => unknown | Promise<unknown>) {
@@ -70,27 +65,21 @@ beforeAll(async () => {
 			clear(handle);
 		}
 	});
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('reversi-setup-test'));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(['alice', 'bob', 'carol'].map(id => ({ id, username: id, usernameLower: id, name: id, token: token(id) })));
 	await resources.dataSource.getRepository(MiUserProfile).insert(['alice', 'bob', 'carol'].map(userId => ({ userId })));
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	http = await startTestHttpApp(runtime);
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
-	source = await openReversiSetupSource(resources.dataSource, resources.redis, database.config);
+	registerHttpDrain(http.server, streaming.close);
+	source = await openReversiSetupSource(resources.dataSource, resources.redis, runtime.config);
 });
 afterAll(async () => {
 	await source?.close();
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 	vi.restoreAllMocks(); vi.useRealTimers();
 });
 
@@ -101,9 +90,9 @@ function origin(server: Server) {
 async function reset(options: Partial<MiReversiGame> = {}) {
 	timers = []; timerHandles.clear();
 	await resources.dataSource.getRepository(MiReversiGame).createQueryBuilder().delete().execute();
-	const keys = await resources.redis.keys(`${database.config.redis.keyPrefix}reversi:*`);
+	const keys = await resources.redis.keys(`${runtime.config.redis.keyPrefix}reversi:*`);
 	if (keys.length) {
-		await resources.redis.del(...keys.map(key => key.slice(database.config.redis.keyPrefix!.length)));
+		await resources.redis.del(...keys.map(key => key.slice(runtime.config.redis.keyPrefix!.length)));
 	}
 	const id = fixedId(now);
 	await resources.dataSource.getRepository(MiReversiGame).insert({ id, user1Id: 'alice', user2Id: 'bob', user1Ready: false, user2Ready: false, isStarted: false, isEnded: false, logs: [], map, bw: 'random', ...options });
@@ -164,7 +153,7 @@ async function tick() {
 for (const actor of ['alice', 'bob', 'carol', null]) {
 	test(`real WS settings/ready/cancel permission and guest observation: ${actor}`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await reset(); const c = await client(running, id, actor); const guest = await client(running, id, null);
 			try {
 				await c.command('updateSettings', { key: 'bw', value: '2' }, 'channel');
@@ -197,7 +186,7 @@ for (const actor of ['alice', 'bob', 'carol', null]) {
 
 test('both ready start at the delayed recheck, bake settings and publish initial CRC through real WS', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await reset(); const a = await client(running, id); const b = await client(running, id, 'bob');
 		try {
 			await a.command('updateSettings', { key: 'timeLimitForEachTurn', value: 45 });
@@ -225,7 +214,7 @@ test('both ready start at the delayed recheck, bake settings and publish initial
 for (const action of ['unready', 'cancel']) {
 	test(`the ready callback rechecks ${action} immediately before start`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await reset(); const a = await client(running, id); const b = await client(running, id, 'bob');
 			try {
 				await a.command('ready', true);
@@ -251,7 +240,7 @@ for (const action of ['unready', 'cancel']) {
 for (const initialMap of [['b'], ['w'], ['-']]) {
 	test(`a terminal initial board emits ended without started or a turn timer: ${initialMap}`, async () => {
 		const results = [];
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await reset({ map: initialMap, bw: '2' }); const a = await client(running, id); const b = await client(running, id, 'bob');
 			try {
 				await a.command('ready', true);
@@ -269,7 +258,7 @@ for (const initialMap of [['b'], ['w'], ['-']]) {
 }
 
 test('invalid IDs subscribe, malformed settings are ignored, detach and socket close release delivery', async () => {
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await reset(); const a = await client(running, id); const invalid = await client(running, 'missing'); const malformed = await client(running, 42);
 		try {
 			const diagnostic = vi.spyOn(resources.logger, 'error');
@@ -344,7 +333,7 @@ test('outdated cleanup strictly deletes old unstarted rows while retaining bound
 test('real three-second start delay remains attached after a participant disconnects', async () => {
 	captureTimers = false;
 	try {
-		for (const running of [source.server, server]) {
+		for (const running of [source.server, http.server]) {
 			const id = await reset(); const a = await client(running, id); const b = await client(running, id, 'bob');
 			try {
 				await a.command('ready', true);
@@ -368,20 +357,20 @@ test('real three-second start delay remains attached after a participant disconn
 
 test('process close cancels future starts and drains accepted command failures even with broken diagnostics', async () => {
 	const id = await reset();
-	const runtime = createReversiSetupStream(resources, database.config);
-	runtime.command(id, 'alice', 'ready', true);
+	const stream = createReversiSetupStream(resources, runtime.config);
+	stream.command(id, 'alice', 'ready', true);
 	await waitFor(async () => expect((await snapshot(id)).cached?.user1Ready).toBe(true));
-	runtime.command(id, 'bob', 'ready', true);
+	stream.command(id, 'bob', 'ready', true);
 	await waitFor(() => expect(timers).toHaveLength(1));
-	await runtime.close();
+	await stream.close();
 	expect(timers).toHaveLength(0);
 	expect((await snapshot(id)).row!.isStarted).toBe(false);
-	runtime.command(id, 'alice', 'cancel', null);
+	stream.command(id, 'alice', 'cancel', null);
 	expect((await snapshot(id)).row).not.toBeNull();
 	const diagnostic = vi.spyOn(resources.logger, 'error').mockImplementation(() => {
  throw Error('broken diagnostics'); 
 });
-	const failing = createReversiSetupStream(resources, database.config);
+	const failing = createReversiSetupStream(resources, runtime.config);
 	try {
 		failing.command('missing', 'alice', 'ready', true);
 		await expect(failing.close()).resolves.toBeUndefined();
@@ -393,7 +382,7 @@ test('process close cancels future starts and drains accepted command failures e
 
 test('all six settings preserve the pinned value/event contract and remain cache-only before start', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await reset({ noIrregularRules: true }); const a = await client(running, id); const b = await client(running, id, 'bob');
 		try {
 			await b.command('ready', true);
@@ -416,7 +405,7 @@ test('all six settings preserve the pinned value/event contract and remain cache
 
 test('a missing database row at start fails without fabricating a started game from stale cache', async () => {
 	const results = [];
-	for (const running of [source.server, server]) {
+	for (const running of [source.server, http.server]) {
 		const id = await reset(); const a = await client(running, id); const b = await client(running, id, 'bob');
 		const diagnostic = vi.spyOn(resources.logger, 'error');
 		try {

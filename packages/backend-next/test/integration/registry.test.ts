@@ -6,31 +6,27 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiApp, MiRegistryItem, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { Redis } from 'ioredis';
 import { WebSocket } from 'ws';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createTokenAuthenticator } from '../../src/platform/database/authenticate.js';
 import corpus from '../../../../docs/superpowers/compatibility/registry/corpus.json' with { type: 'json' };
 import source from '../../../../docs/superpowers/compatibility/registry/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server, subscriber: Redis, socket: WebSocket;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
+let subscriber: Redis, socket: WebSocket;
 let url: string;
 const events: { userId: string; type: string; body: unknown }[] = [];
 const messages: any[] = [];
 const tokens: Record<string, string> = { alice: 'alicetoken123456', bob: 'bobtoken12345678' };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('registry-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, token, username: id, usernameLower: id })));
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: 'alice' });
 	await resources.dataSource.getRepository(MiApp).insert({ id: 'legacyapp', name: 'registry app', description: 'registry test app', secret: 'not-a-production-secret', permission: ['read:account', 'write:account'], callbackUrl: null });
@@ -39,7 +35,7 @@ beforeAll(async () => {
 		{ id: 'apptwo', userId: 'alice', token: 'app-two-token', hash: 'app-two-hash', permission: ['read:account', 'write:account'] },
 		{ id: 'readonly', userId: 'alice', token: 'read-only-token', hash: 'read-only-hash', permission: ['read:account'] },
 	]);
-	subscriber = new Redis(database.config.redisForPubsub);
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_channel, text) => {
 		const event = JSON.parse(text);
 		if (event.channel?.startsWith('mainStream:') && event.message.type === 'registryUpdated') {
@@ -47,10 +43,10 @@ beforeAll(async () => {
 		}
 	});
 	await subscriber.subscribe('example.test');
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	const streaming = await openPostingWebSocket(server, resources, database.config, () => {});
-	registerHttpDrain(server, streaming.close);
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, () => {});
+	registerHttpDrain(http.server, streaming.close);
+	url = http.url;
 	socket = new WebSocket(`${url.replace('http:', 'ws:')}/streaming?i=${tokens.alice}`);
 	socket.on('message', data => messages.push(JSON.parse(data.toString())));
 	await new Promise<void>((resolve, reject) => {
@@ -66,12 +62,9 @@ beforeAll(async () => {
 });
 afterAll(async () => {
 	socket?.terminate();
-	if (server) {
-		await closeHttp(server);
-	}
+	await http?.close();
 	subscriber?.disconnect();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(operation: string, input: object = {}, token: string | null = tokens.alice) {
@@ -156,8 +149,8 @@ test('auth, permissions, suspension, secure listing, and invalid input cannot sa
 });
 
 test('copied registry entity matches migrated schema and cascades on owner deletion', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await expect(resources.dataSource.getRepository(MiRegistryItem).insert({ id: 'orphan', userId: 'unknown', updatedAt: new Date(), key: 'key', scope: [], domain: null, value: {} })).rejects.toThrow();
 	await resources.dataSource.getRepository(MiUser).delete('bob');
 	expect(await resources.dataSource.getRepository(MiRegistryItem).countBy({ userId: 'bob' })).toBe(0);

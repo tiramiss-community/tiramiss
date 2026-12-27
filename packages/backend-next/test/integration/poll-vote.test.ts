@@ -3,26 +3,21 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { once } from 'node:events';
-import { serve } from '@hono/node-server';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiBlocking, MiFollowing, MiMeta, MiNote, MiPoll, MiPollVote, MiRelay, MiUser, MiUserKeypair } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { createDeliverJobHandler } from '../../src/composition/deliver-job.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createPollEndedReader } from '../../src/platform/database/poll-ended.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { baseQueueOptions } from '../../src/platform/job-queue/connection.js';
 import { DELIVER } from '../../src/platform/job-queue/deliver.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { openDeliverWorker } from '../helpers/business-jobs.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { verifyLdSignature } from '../helpers/ld-signature.js';
 import { startInboxRecorder } from '../helpers/outbound-http-fakes.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const id = () => codec.newId(Date.now());
@@ -39,9 +34,9 @@ const readToken = 'poll-vote-without-scope';
 const writeToken = 'poll-vote-with-scope';
 const movedReadToken = 'moved-poll-vote-without-scope';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let http: TestHttpApp;
 let origin: string;
 let inbox: Awaited<ReturnType<typeof startInboxRecorder>>;
 let subscriber: Redis;
@@ -75,10 +70,12 @@ const vote = (noteId: string, choice: number, token?: string | null) => post('po
 const voted = (noteId: string) => events.filter(event => event.channel === `noteStream:${noteId}`);
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	inbox = await startInboxRecorder();
-	resources = await connectResources(database.config, createLogger('poll-vote-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: async () => {
+			inbox = await startInboxRecorder();
+		},
+	});
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	await db.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await db.getRepository(MiUser).insert([
@@ -98,17 +95,15 @@ beforeAll(async () => {
 	publicKey = keypair.publicKeyPem;
 	await db.getRepository(MiUserKeypair).insert([viewer, author].map(userId => ({ userId, publicKey: publicKey, privateKey: keypair.privateKeyPem })));
 
-	subscriber = new Redis(database.config.redisForPubsub);
-	await subscriber.subscribe(new URL(database.config.url).host);
+	subscriber = new Redis(runtime.config.redisForPubsub);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 	subscriber.on('message', (_host, raw) => events.push(JSON.parse(raw)));
-	const app = createBackendHttpApp(resources, database.config);
-	server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
-	await once(server, 'listening');
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 
-	const connection = { redis: database.config.redisForJobQueue, connectTimeoutMs: 5000, logger: resources.logger };
+	const connection = { redis: runtime.config.redisForJobQueue, connectTimeoutMs: 5000, logger: resources.logger };
 	queue = new Queue(DELIVER, baseQueueOptions(connection.redis, DELIVER, connection.connectTimeoutMs));
-	const handler = createDeliverJobHandler(resources, database.config);
+	const handler = createDeliverJobHandler(resources, runtime.config);
 	const stop = await openDeliverWorker({ ...connection, config: {}, process: handler.process, reportFailure: error => {
 		throw error;
 	} });
@@ -119,15 +114,20 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await new Promise<void>((resolve, reject) => server ? server.close(error => error ? reject(error) : resolve()) : resolve());
-	await resources?.pollVoteEffects.idle();
-	await stopWorker?.();
-	await queue?.obliterate({ force: true });
-	await queue?.close();
-	subscriber?.disconnect();
-	await resources?.close();
-	await inbox?.close();
-	await database?.close();
+	try {
+		await http?.close();
+	} finally {
+		await resources?.pollVoteEffects.idle();
+		await stopWorker?.();
+		await queue?.obliterate({ force: true });
+		await queue?.close();
+		subscriber?.disconnect();
+		try {
+			await runtime?.close();
+		} finally {
+			await inbox?.close();
+		}
+	}
 });
 
 test('checks credentials, suspension, move and scope before accepting a vote', async () => {
@@ -262,7 +262,7 @@ test('delivers remote Create to the personal inbox and retries the same body thr
 		data: { user: { id: viewer }, isSharedInbox: false, to: `${inbox.origin}/inbox/owner` } });
 	expect(delayed.delay).toBeGreaterThanOrEqual(60000);
 	expect(delayed.delay).toBeLessThanOrEqual(72000);
-	const actor = `${database.config.url}/users/${viewer}`;
+	const actor = `${runtime.config.url}/users/${viewer}`;
 	const voteUri = `${actor}#votes/${stored.id}`;
 	const to = ['https://remote.test/users/actor'];
 	expect(JSON.parse(delayed.data.content)).toEqual({
@@ -292,13 +292,13 @@ test('sends a fresh Question Update to followers and the accepted relay for the 
 	const activity = JSON.parse(followers.body);
 	expect(activity).toMatchObject({
 		id: expect.stringContaining(`/users/${author}#updates/`),
-		type: 'Update', actor: `${database.config.url}/users/${author}`,
+		type: 'Update', actor: `${runtime.config.url}/users/${author}`,
 		to: ['https://www.w3.org/ns/activitystreams#Public'],
-		object: { id: `${database.config.url}/notes/${federation}`, type: 'Question', oneOf: [
+		object: { id: `${runtime.config.url}/notes/${federation}`, type: 'Question', oneOf: [
 			{ name: 'a', replies: { totalItems: 0 } }, { name: 'b', replies: { totalItems: 1 } },
 		] },
 	});
-	expect(followers.keyId).toBe(`${database.config.url}/users/${author}#main-key`);
+	expect(followers.keyId).toBe(`${runtime.config.url}/users/${author}#main-key`);
 	expect(followers.verify(publicKey)).toEqual({ signature: true, digest: true });
 	expect(relay.verify(publicKey)).toEqual({ signature: true, digest: true });
 	const { signature, ...relayed } = JSON.parse(relay.body);

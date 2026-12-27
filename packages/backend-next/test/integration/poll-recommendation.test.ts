@@ -5,19 +5,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { serve } from '@hono/node-server';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiBlocking, MiChannel, MiMeta, MiMuting, MiNote, MiPoll, MiPollVote, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/note-http.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const now = Date.parse('2026-11-17T00:00:00.000Z');
 const codec = createIdCodec('aidx');
@@ -52,9 +47,8 @@ async function snapshot() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('poll-recommendation', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	const db = resources.dataSource;
 	await db.getRepository(MiMeta).insert({ id: 'singleton', ugcVisibilityForVisitor: 'none' });
 	await db.getRepository(MiUser).insert([
@@ -87,20 +81,12 @@ beforeAll(async () => {
 		{ id: codec.newId(now), userId: viewer, token: 'poll-no-scope-token', hash: 'poll-no-scope-token', permission: [] },
 	]);
 	vi.spyOn(Date, 'now').mockReturnValue(now);
-	const app = createBackendHttpApp(resources, database.config);
-	server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
-	await new Promise<void>(resolve => server.on('listening', resolve));
-	const address = server.address();
-	if (!address || typeof address === 'string') {
-		throw new Error('no HTTP address');
-	}
-	origin = `http://127.0.0.1:${address.port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
 	vi.restoreAllMocks();
-	await new Promise<void>((resolve, reject) => server ? server.close(error => error ? reject(error) : resolve()) : resolve());
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('filters precede pagination, strict expiry excludes equality, and only the viewer vote/mute excludes', async () => {
@@ -127,7 +113,7 @@ test.skipIf(!process.env.BACKEND_NEXT_UPSTREAM_PATH)('pinned source callback sel
 	const inputs = [{}, { limit: 1 }, { limit: 100 }, { offset: 2, limit: 3 }, { excludeChannels: true, limit: 5 },
 																	{ excludeChannels: false, offset: 4, limit: 1 }, { offset: 110 }, { offset: 10000 }, { offset: -1 }];
 	const result = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('../../../../docs/superpowers/compatibility/poll-recommendation/source-probe.mjs', import.meta.url)), '--pg'], {
-		input: JSON.stringify({ database: database.config.database, now, viewerId: viewer, inputs }), encoding: 'utf8',
+		input: JSON.stringify({ database: runtime.config.database, now, viewerId: viewer, inputs }), encoding: 'utf8',
 	}));
 	const observations = [];
 	for (const item of result.observations) {

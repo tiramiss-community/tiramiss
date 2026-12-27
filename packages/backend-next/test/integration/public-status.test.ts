@@ -5,21 +5,15 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MoreThan } from 'typeorm';
 import { MiMeta, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { countOnlineUsers } from '../../src/platform/database/public-status.js';
 import { readNoteAuthors } from '../../src/platform/database/note-authors.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { publicStatusSource, sourceOnlineStatus } from '../helpers/public-status-source.js';
 import observations from '../../../../docs/superpowers/compatibility/public-status/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const now = observations.now;
 const token = '0123456789abcdef';
@@ -37,23 +31,18 @@ const rows = [
 ];
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('public-status-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(rows.map(row => ({ username: row.id, usernameLower: row.id, ...row })));
 	await resources.dataSource.getRepository(MiMeta).update((await resources.meta.fetch()).id, { enableServerMachineStats: false });
 	await resources.meta.fetch(true);
 	vi.spyOn(Date, 'now').mockReturnValue(now);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
 	vi.restoreAllMocks();
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 const request = (operation: string, input: object = {}) => fetch(`${url}/api/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
 
@@ -69,7 +58,7 @@ test('real PG strict cutoff agrees with the pinned callback, counting remote/sus
 
 test('normal persisted author projection uses the same online/active/hidden boundaries', async () => {
 	const users = await resources.dataSource.getRepository(MiUser).find();
-	const authors = await readNoteAuthors(resources.dataSource.manager, users.map(user => user.id), null, await resources.meta.fetch(), { url: database.config.url, createdAtFromId: () => 0 }, now, new Map());
+	const authors = await readNoteAuthors(resources.dataSource.manager, users.map(user => user.id), null, await resources.meta.fetch(), { url: runtime.config.url, createdAtFromId: () => 0 }, now, new Map());
 	for (const user of users) {
 		expect(authors.get(user.id)!.view.onlineStatus).toBe(sourceOnlineStatus(user, now));
 	}

@@ -7,18 +7,13 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiPage, MiPageLike, MiUser, MiMeta, MiDriveFile, MiAccessToken } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import type { PageRow } from '../../src/modules/page/public.js';
 import type { DriveStoredFile } from '../../src/modules/drive/files.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/page-read/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	users: { id: string; username: string; usernameLower: string; host: string | null }[];
@@ -29,33 +24,30 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 const source = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as {
 	cases: { id: string; expected: { result?: unknown; error?: { code?: string; message?: string; id?: string }; writes: { content: object[]; state: string }[]; persistedContent?: object[] } }[];
 };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const diagnostics: string[] = [];
 const token = (id: string) => `page${id.padEnd(12, '0')}`;
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	database.config.url = 'https://local'; database.config.noteMedia = { mediaProxy: 'https://local/proxy', externalMediaProxyEnabled: false };
-	resources = await connectResources(database.config, createLogger('page-read-http', line => {
-		diagnostics.push(line);
-	}));
+	runtime = await startTestRuntime({
+		logger: createLogger('page-read-http', line => {
+			diagnostics.push(line);
+		}),
+		beforeConnect: config => {
+			config.url = 'https://local';
+			config.noteMedia = { mediaProxy: 'https://local/proxy', externalMediaProxyEnabled: false };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(user => ({ ...user, token: user.host ? null : token(user.id) })));
 	await resources.dataSource.getRepository(MiDriveFile).insert(corpus.files);
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 
 function identity(value: unknown): unknown {
@@ -129,8 +121,8 @@ test('public endpoint rejects invalid tokens and GET is unavailable', async () =
 });
 
 test('PageLike metadata matches applied upstream migrations and public reads accept a token with no scopes', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: 'pagetoken', token: 'page-app-token-without-scopes', hash: 'page-app-token-without-scopes', userId: 'bob', permission: [] });
 	await resources.dataSource.getRepository(MiUser).update('bob', { isSuspended: true });
 	try {
@@ -146,7 +138,7 @@ test('fixed Page modules use the pinned nullish-WHERE setup over real PostgreSQL
 	const ids = ['image-id-missing', 'image-id-null', 'null-id-precedes-name', 'string-children'];
 	const cases = corpus.cases.filter(c => ids.includes(c.id));
 	const output = execFileSync(process.execPath, [new URL('source-probe.mjs', directory).pathname, '--pg'], {
-		input: JSON.stringify({ database: database.config.database, cases }), encoding: 'utf8',
+		input: JSON.stringify({ database: runtime.config.database, cases }), encoding: 'utf8',
 		env: { ...process.env, UPSTREAM_ROOT: process.env.BACKEND_NEXT_UPSTREAM_PATH ?? process.cwd() },
 	});
 	const observed = JSON.parse(output) as { id: string; result: unknown }[];
