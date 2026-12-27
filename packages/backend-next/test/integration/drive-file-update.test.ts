@@ -4,23 +4,17 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiDriveFolder, MiModerationLog, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createDataSource } from '../../src/platform/database/data-source.js';
 import { createDriveFileMutationStore } from '../../src/platform/database/drive-file-update.js';
 import { createPinnedDatabaseSource } from '../helpers/pinned-database-source.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let http: TestHttpApp;
 let origin: string;
 let fileId: string; let otherId: string; let folderId: string; let otherFolderId: string; let unownedId: string;
 let subscriber: ReturnType<typeof resources.redis.duplicate>;
@@ -34,14 +28,18 @@ function call(operation: string, input: unknown, token: string | null = seed.act
 }
 
 async function settled() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await Promise.all([subscriber.ping(), ordinarySubscriber.ping()]);
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	database.config.redisForPubsub = { ...database.config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	resources = await connectResources(database.config, createLogger('file-update-test', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('file-update-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redis, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	const id = () => seed.codec.newId(Date.now());
 	[fileId, otherId, folderId, otherFolderId, unownedId] = [id(), id(), id(), id(), id()];
@@ -49,13 +47,13 @@ beforeAll(async () => {
 	const base = { storedInternal: true, name: 'original.png', type: 'image/png', md5: '0'.repeat(32), size: 1, url: 'https://storage/original', properties: { width: 10, height: 20, orientation: 6 } };
 	await files().insert([{ ...base, id: fileId, userId: seed.actors.ordinary.id }, { ...base, id: otherId, userId: seed.actors.moderator.id }, { ...base, id: unownedId, userId: null }]);
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: id(), userId: seed.actors.ordinary.id, token: 'file-write', hash: 'file-write-hash', permission: ['write:drive'] });
-	subscriber = resources.redis.duplicate(database.config.redisForPubsub); ordinarySubscriber = resources.redis.duplicate();
+	subscriber = resources.redis.duplicate(runtime.config.redisForPubsub); ordinarySubscriber = resources.redis.duplicate();
 	for (const sub of [subscriber, ordinarySubscriber]) {
 		sub.on('message', (_channel: string, message: string) => (sub === subscriber ? events : baseEvents).push(JSON.parse(message)));
 		await sub.subscribe('example.test');
 	}
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 beforeEach(async () => {
 	await settled(); events.length = 0; baseEvents.length = 0;
@@ -64,19 +62,14 @@ beforeEach(async () => {
 	await resources.dataSource.query('UPDATE meta SET policies = $1::jsonb', [JSON.stringify({})]);
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await http?.close();
 	await Promise.all([subscriber?.quit(), ordinarySubscriber?.quit()]);
-	await resources?.close(); await database?.close();
+	await runtime?.close();
 });
 test('pinned ordinary lookup and update pack retain the same slave routing with configured replica pools', async () => {
 	// Both pools point at the isolated test DB: this measures routing, not delayed standby replay.
-	const { host, port, database: name, username, password } = database.config.database;
-	const config = { ...database.config.database, replicas: [{ host, port, database: name, username, password }] };
+	const { host, port, database: name, username, password } = runtime.config.database;
+	const config = { ...runtime.config.database, replicas: [{ host, port, database: name, username, password }] };
 	const upstream = await createPinnedDatabaseSource(config).initialize();
 	let next: ReturnType<typeof createDataSource> | undefined;
 	try {
@@ -87,7 +80,7 @@ test('pinned ordinary lookup and update pack retain the same slave routing with 
 		expect(sourceRouting.mock.calls.map(([mode]) => mode)).toEqual(['slave']);
 		sourceRouting.mockRestore();
 		const nextRouting = vi.spyOn(next, 'createQueryRunner');
-		const store = createDriveFileMutationStore(next.manager, { url: database.config.url, createdAtFromId: seed.codec.createdAtFromId });
+		const store = createDriveFileMutationStore(next.manager, { url: runtime.config.url, createdAtFromId: seed.codec.createdAtFromId });
 		await store.update(fileId, { name: 'committed.png' });
 		expect(nextRouting.mock.results.map(result => result.value.mode)).toEqual(['master']);
 		nextRouting.mockClear();

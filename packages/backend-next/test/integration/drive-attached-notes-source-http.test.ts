@@ -5,14 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiDriveFile, MiEmoji, MiFollowing, MiMeta, MiNote, MiPoll, MiPollVote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import type { Server } from 'node:http';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 const directory = new URL('../../../../docs/superpowers/compatibility/drive-attached-notes/', import.meta.url);
 const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8')) as {
 	users: string[]; files: Pick<MiDriveFile, 'id' | 'userId'>[]; notes: MiNote[]; polls: MiPoll[];
@@ -20,16 +14,13 @@ const corpus = JSON.parse(readFileSync(new URL('corpus.json', directory), 'utf8'
 	cases: { id: string; input: object; actor: string }[];
 };
 const observations = JSON.parse(readFileSync(new URL('observations.json', directory), 'utf8')) as { cases: { id: string; result?: unknown; error?: { code: string; id?: string } }[] };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const token = (actor: string) => `native${actor.padStart(10, '0')}`;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('attached-source-http', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', ugcVisibilityForVisitor: 'all', enableReactionsBuffering: false });
 	await resources.dataSource.getRepository(MiUser).insert(corpus.users.map(username => ({ id: username, username, usernameLower: username, token: token(username), host: username === 'remote' ? 'remote.test' : null, emojis: username === 'remote' ? ['smile'] : [], makeNotesHiddenBefore: username === 'hidden' ? -1 : null, makeNotesFollowersOnlyBefore: username === 'followers' ? -1 : null })));
 	await resources.dataSource.getRepository(MiEmoji).insert({ id: 'emoji', name: 'smile', host: 'remote.test', originalUrl: 'https://remote.test/smile.png', publicUrl: 'https://remote.test/smile.png', type: 'image/png' });
@@ -43,19 +34,11 @@ beforeAll(async () => {
 	}
 	await resources.dataSource.getRepository(MiPoll).insert(corpus.polls.map(poll => ({ ...poll, userId: 'bob', noteVisibility: 'public' })));
 	await resources.dataSource.getRepository(MiPollVote).insert(corpus.votes.map((vote, i) => ({ ...vote, id: `vote${i}` })));
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function normalize(value: unknown): unknown {

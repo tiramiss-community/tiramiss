@@ -5,25 +5,24 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Redis } from 'ioredis';
 import { MiAccessToken, MiClip, MiClipFavorite, MiClipNote, MiMeta, MiNote, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/clip-membership/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/clip-membership/observations.json' with { type: 'json' };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let subscriber: Redis;
 const messages: unknown[] = [];
 const diagnostics = vi.fn();
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, { ...createTestLogger('membership-test', () => {}), error: diagnostics });
+	runtime = await startTestRuntime({
+		logger: { ...createTestLogger('membership-test', () => {}), error: diagnostics },
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	const manager = resources.dataSource.manager;
 	await manager.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
@@ -35,19 +34,18 @@ beforeAll(async () => {
 		{ id: 'favorite', userId: 'alice', token: 'favoritetoken1234', hash: 'favoritetoken1234', permission: ['write:clip-favorite'] },
 	]);
 	await manager.getRepository(MiNote).insert([{ id: 'note', userId: 'alice', visibility: 'public' }, { id: 'hidden', userId: 'bob', visibility: 'specified', visibleUserIds: [] }]);
-	subscriber = new Redis(database.config.redisForPubsub);
+	subscriber = new Redis(runtime.config.redisForPubsub);
 	subscriber.on('message', (_channel, payload) => {
 		const value = JSON.parse(payload);
 		if (value.channel.startsWith('clipStream:')) {
 			messages.push(value);
 		}
 	});
-	await subscriber.subscribe(new URL(database.config.url).host);
+	await subscriber.subscribe(new URL(runtime.config.url).host);
 });
 afterAll(async () => {
 	await subscriber?.quit();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function seed(item = corpus.cases[0]) {
@@ -70,15 +68,13 @@ async function seed(item = corpus.cases[0]) {
 }
 
 async function withHttp(run: (call: (operation: string, input?: object, token?: string | null) => Promise<Response>, idle: () => Promise<void>, url: string) => Promise<void>) {
-	const app = createBackendHttpApp(resources, database.config);
-	const server = await listenHttp(app, { port: 0 });
-	const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	const url = http.url;
 	const call = (operation: string, input: object = {}, token: string | null = 'alicetoken123456') => fetch(`${url}/api/clips/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: token, ...input }) });
 	try {
-		await run(call, () => drainHttpAppWork(app), url);
+		await run(call, () => waitForBackgroundWork(runtime), url);
 	} finally {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
+		await http.close();
 	}
 }
 

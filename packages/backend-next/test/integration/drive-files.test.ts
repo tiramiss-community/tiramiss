@@ -4,20 +4,13 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiDriveFolder, MiRole, MiRoleAssignment, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createTestLogger as createLogger } from '../helpers/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
 let origin: string;
 let fileId: string;
 let folderId: string;
@@ -33,9 +26,13 @@ function call(name: string, input: unknown, token: string | null = seed.actors.o
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase(); await migrateDatabase(database.config.database);
-	database.config.url = 'https://files.example';
-	resources = await connectResources(database.config, createLogger('file-read-test', line => logs.push(line)));
+	runtime = await startTestRuntime({
+		logger: createLogger('file-read-test', line => logs.push(line)),
+		beforeConnect: config => {
+			config.url = 'https://files.example';
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	const id = () => seed.codec.newId(Date.now());
 	[fileId, folderId, parentId, otherId, unownedId] = [id(), id(), id(), id(), id()];
@@ -56,15 +53,11 @@ beforeAll(async () => {
 	] as const) {
 		await resources.dataSource.getRepository(MiAccessToken).insert({ id: id(), userId, token, hash: `${token}-hash`, permission: [...permission] });
 	}
-	app = createBackendHttpApp(resources, database.config); server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} if (app) {
-		await drainHttpAppWork(app);
-	} await resources?.close(); await database?.close(); 
+	await runtime?.close();
 });
 test('ID and three URL variants show owner self/detail/UserLite; no database writes', async () => {
 	const before = await files().find();

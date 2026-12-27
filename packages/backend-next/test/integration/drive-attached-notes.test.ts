@@ -4,43 +4,29 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiAccessToken, MiDriveFile, MiMeta, MiNote, MiRoleAssignment } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
 let origin: string;
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForReactions = { ...database.config.redis, db: 3 };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('attached-notes', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForReactions = { ...config.redis, db: 3 };
+		},
+	});
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { enableReactionsBuffering: true });
 	await resources.dataSource.getRepository(MiDriveFile).insert({ id: '0000000000000001', userId: seed.actors.ordinary.id, storedInternal: true, name: 'file', type: 'image/png', md5: 'md5', size: 1, url: 'https://file' });
 	await resources.dataSource.getRepository(MiNote).insert({ id: '0000000000000002', userId: seed.actors.ordinary.id, text: 'attached', visibility: 'public', fileIds: ['0000000000000001'] });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function call(input: object, token: string | null = seed.actors.ordinary.token) {

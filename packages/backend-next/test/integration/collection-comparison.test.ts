@@ -5,54 +5,40 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiChannel, MiClip, MiMeta, MiUser, MiUserProfile, MiNote, MiChannelMuting } from 'backend-upstream/entities';
 import { WebSocket } from 'ws';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { openPostingWebSocket } from '../../src/composition/posting-websocket.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createTestLogger } from '../helpers/logger.js';
-import { closeHttp, listenHttp, registerHttpDrain } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { registerHttpDrain } from '../../src/processes/http.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import corpus from '../../../../docs/superpowers/compatibility/stream/collections/source-cases.json' with { type: 'json' };
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Awaited<ReturnType<typeof listenHttp>>;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let origin: string;
 const token = (id: string) => id.padEnd(16, '0');
 const sockets: WebSocket[] = [];
 const wait = (assertion: () => unknown) => vi.waitFor(assertion, { timeout: 5000, interval: 10 });
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.redisForPubsub = { ...database.config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('collection-comparison', () => { }));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForPubsub = { ...config.redisForPubsub, port: Number(process.env.BACKEND_NEXT_TEST_PUBSUB_REDIS_PORT ?? 56380) };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', ugcVisibilityForVisitor: 'all' });
 	await resources.dataSource.getRepository(MiUser).insert(['owner', 'viewer', 'author'].map(id => ({ id, username: id, usernameLower: id, token: token(id) })));
 	await resources.dataSource.getRepository(MiUserProfile).insert(['owner', 'viewer', 'author'].map(userId => ({ userId })));
 	await resources.dataSource.getRepository(MiChannel).insert([{ id: 'channel', name: 'channel', userId: 'owner' }, { id: 'other', name: 'other', userId: 'owner', allowRenoteToExternal: true }]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as {
-		port: number;
-	}).port}`;
-	const streaming = await openPostingWebSocket(server, resources, database.config, error => {
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
+	const streaming = await openPostingWebSocket(http.server, resources, runtime.config, error => {
 		throw error;
 	});
-	registerHttpDrain(server, streaming.close);
+	registerHttpDrain(http.server, streaming.close);
 });
 afterAll(async () => {
 	for (const ws of sockets) {
 		ws.terminate();
 	}
-	if (server) {
-		await closeHttp(server);
-	}
-	if (app) {
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 async function call(path: string, input: object, actor = 'owner') {
