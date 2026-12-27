@@ -41,7 +41,7 @@
 		"reflect-metadata": "0.2.2",
 		"js-yaml": "5.4.2",
 		"hono": "4.13.13",
-		"@hono/node-server": "2.1.4",
+		"@hono/node-server": "2.1.6",
 		"inversify": "8.2.3",
 		"ajv": "8.20.0",
 		"ulid": "3.0.2",
