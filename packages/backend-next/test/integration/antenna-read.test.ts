@@ -6,17 +6,14 @@
 import { MiAccessToken, MiAntenna, MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
 import { openInternalEvents } from '../../src/platform/internal-events.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import { closeHttp, listenHttp } from '../../src/processes/http.js';
 import { createAntennaReadSource } from '../helpers/antenna-read-source.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import type { Server } from 'node:http';
 import type { InternalEvent } from '../../src/platform/internal-events.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const ids = createIdCodec('aidx');
 const epoch = Date.UTC(2026, 4, 1);
@@ -36,11 +33,10 @@ const expiredChannel = newId();
 const sensitiveChannel = newId();
 const readToken = 'antenna-read-token';
 const writeToken = 'antenna-write-token';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let unobserve: Awaited<ReturnType<typeof openInternalEvents>>;
-let next: Server;
+let http: TestHttpApp;
 let source: Server;
 const events: InternalEvent[] = [];
 const sourceEvents: InternalEvent[] = [];
@@ -101,12 +97,12 @@ function project(note: NoteView): unknown {
 
 async function compareNotes(input: object, expected: string[]) {
 	const upstream = await request(source, 'notes', { antennaId, ...input });
-	const actual = await request(next, 'notes', { antennaId, ...input });
+	const actual = await request(http.server, 'notes', { antennaId, ...input });
 	expect(upstream.status, JSON.stringify(upstream.body)).toBe(200);
 	expect(actual.status, JSON.stringify(actual.body)).toBe(200);
 	expect(actual.body.map(project)).toEqual(upstream.body.map(project));
 	expect(actual.body.map(({ id }: NoteView) => id)).toEqual(expected.map(rowId));
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 }
 
 async function flushEvents() {
@@ -117,10 +113,12 @@ async function flushEvents() {
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	database.config.url = `http://${database.config.redis.prefix}.test`;
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('antenna-read', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = `http://${config.redis.prefix}.test`;
+		},
+	});
+	resources = runtime.resources;
 	const initial = await resources.meta.fetch();
 	await db().getRepository(MiMeta).update(initial.id, { blockedHosts: ['blocked.test'], enableReactionsBuffering: false });
 	const meta = await resources.meta.fetch(true);
@@ -179,27 +177,22 @@ beforeAll(async () => {
 	}
 	await addNote('nested-muted', 'writer', { renoteId: rowId('quote-muted') });
 
-	unobserve = await openInternalEvents({ subscriberConfig: database.config.redisForPubsub, url: database.config.url, onError(error) {
+	unobserve = await openInternalEvents({ subscriberConfig: runtime.config.redisForPubsub, url: runtime.config.url, onError(error) {
 		throw error;
 	} });
 	unobserve.register({ onInternal(event) {
 		events.push(event);
 	} });
-	app = createBackendHttpApp(resources, database.config);
-	next = await listenHttp(app, { port: 0 });
+	http = await startTestHttpApp(runtime);
 	source = await listenHttp(createAntennaReadSource(db(), ids, meta, resources.reactionsRedis, resources.timelinesRedis, (type, body) => {
 		sourceEvents.push({ type, body: { ...body } });
 	}), { port: 0 });
 });
 
 afterAll(async () => {
-	await Promise.all([next, source].filter(Boolean).map(server => closeHttp(server)));
-	if (app) {
-		await drainHttpAppWork(app);
-	}
+	await Promise.all([http?.close(), source && closeHttp(source)]);
 	await unobserve?.close();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('compares SQL visibility, channel mute dates, suspension, host mute/block, nested filters and packed notes', async () => {
@@ -231,7 +224,7 @@ test('owner miss and deleted antennas expose the same error and leave Redis list
 		for (const operation of ['notes', 'remove-note'] as const) {
 			const input = { antennaId: target, noteId: rowId('first') };
 			const upstream = await request(source, operation, input);
-			expect(await request(next, operation, input)).toEqual(upstream);
+			expect(await request(http.server, operation, input)).toEqual(upstream);
 			expect(upstream).toMatchObject({ status: 400, body: { error: { code: 'NO_SUCH_ANTENNA', id: '850926e0-fd3b-49b6-b69a-b28a5dbd82fe' } } });
 		}
 	}
@@ -242,7 +235,7 @@ test('compares the first Redis occurrence removal, absent candidate, empty list 
 	const first = rowId('first');
 	const seeded = [first, missingNote, rowId('home'), first];
 	const original = await notes().count();
-	for (const server of [source, next]) {
+	for (const server of [source, http.server]) {
 		await antennas().update(antennaId, { isActive: false, lastUsedAt });
 		await setCandidates(seeded);
 		const remove = (noteId: string) => request(server, 'remove-note', { antennaId, noteId });
@@ -264,12 +257,12 @@ test('matches empty-cache activity update and publishes only on reactivation', a
 	sourceEvents.length = 0;
 	await flushEvents();
 	events.length = 0;
-	for (const server of [source, next]) {
+	for (const server of [source, http.server]) {
 		await antennas().update(antennaId, { isActive: false, lastUsedAt });
 		const before = Date.now();
 		for (let index = 0; index < 2; index++) {
 			expect(await request(server, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 		}
 		const row = await antennas().findOneByOrFail({ id: antennaId });
 		expect(row.isActive).toBe(true);
@@ -287,12 +280,12 @@ test('WRONGTYPE is an HTTP failure for both operations, while reads still start 
 	await resources.timelinesRedis.del(key());
 	await resources.timelinesRedis.set(key(), 'bad-key-type');
 	try {
-		for (const server of [source, next]) {
+		for (const server of [source, http.server]) {
 			await antennas().update(antennaId, { isActive: false, lastUsedAt });
 			for (const operation of ['remove-note', 'notes'] as const) {
 				const result = await request(server, operation, { antennaId, noteId: rowId('first') });
 				expect(result).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
-				await drainHttpAppWork(app);
+				await waitForBackgroundWork(runtime);
 				expect((await antennas().findOneByOrFail({ id: antennaId })).isActive).toBe(operation === 'notes');
 				expect(await resources.timelinesRedis.get(key())).toBe('bad-key-type');
 			}
@@ -305,21 +298,21 @@ test('WRONGTYPE is an HTTP failure for both operations, while reads still start 
 test('normal HTTP enforces the separate account scopes and validates parameters before lookup', async () => {
 	for (const [operation, matching, wrong] of [['notes', readToken, writeToken], ['remove-note', writeToken, readToken]] as const) {
 		const params = { antennaId, noteId: rowId('first') };
-		expect(await request(next, operation, params, null)).toMatchObject({ body: { error: { code: 'CREDENTIAL_REQUIRED' } } });
-		expect(await request(next, operation, params, wrong)).toMatchObject({ body: { error: { code: 'PERMISSION_DENIED' } } });
-		expect((await request(next, operation, params, matching)).status).toBe(operation === 'notes' ? 200 : 204);
-		expect(await request(next, operation, { antennaId: '{}' }, matching)).toMatchObject({ status: 400, body: { error: { code: 'INVALID_PARAM' } } });
-		expect(await request(next, operation, params, tokenFor('suspended'))).toMatchObject({ body: { error: { code: 'YOUR_ACCOUNT_SUSPENDED' } } });
+		expect(await request(http.server, operation, params, null)).toMatchObject({ body: { error: { code: 'CREDENTIAL_REQUIRED' } } });
+		expect(await request(http.server, operation, params, wrong)).toMatchObject({ body: { error: { code: 'PERMISSION_DENIED' } } });
+		expect((await request(http.server, operation, params, matching)).status).toBe(operation === 'notes' ? 200 : 204);
+		expect(await request(http.server, operation, { antennaId: '{}' }, matching)).toMatchObject({ status: 400, body: { error: { code: 'INVALID_PARAM' } } });
+		expect(await request(http.server, operation, params, tokenFor('suspended'))).toMatchObject({ body: { error: { code: 'YOUR_ACCOUNT_SUSPENDED' } } });
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await db().getRepository(MiUser).update(actors.owner, { movedToUri: 'https://destination.test/user' });
 	try {
-		for (const server of [source, next]) {
+		for (const server of [source, http.server]) {
 			expect((await request(server, 'notes', { antennaId })).status).toBe(200);
 			expect(await request(server, 'remove-note', { antennaId, noteId: rowId('first') })).toMatchObject({ status: 403, body: { error: { code: 'YOUR_ACCOUNT_MOVED' } } });
 		}
 	} finally {
-		await drainHttpAppWork(app);
+		await waitForBackgroundWork(runtime);
 		await db().getRepository(MiUser).update(actors.owner, { movedToUri: null });
 	}
 });
@@ -331,12 +324,12 @@ test('commits reactivation once with current settings when concurrent reads over
 	const before = Date.now();
 	await db().transaction(async manager => {
 		await manager.getRepository(MiAntenna).update(antennaId, { name: 'Concurrent settings', keywords: [['current']] });
-		const replies = await Promise.all([request(next, 'notes', { antennaId }), request(next, 'notes', { antennaId })]);
+		const replies = await Promise.all([request(http.server, 'notes', { antennaId }), request(http.server, 'notes', { antennaId })]);
 		expect(replies).toEqual([{ status: 200, body: [] }, { status: 200, body: [] }]);
 		await flushEvents();
 		expect(events.some(event => event.type === 'antennaUpdated')).toBe(false);
 	});
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await flushEvents();
 	const current = await antennas().findOneByOrFail({ id: antennaId });
 	expect(current).toMatchObject({ isActive: true, name: 'Concurrent settings', keywords: [['current']] });
@@ -354,8 +347,8 @@ test('an activity-write rejection leaves the accepted read and suppresses public
 	events.length = 0;
 	await db().query('ALTER TABLE antenna ADD CONSTRAINT antenna_read_test_activated CHECK (NOT "isActive") NOT VALID');
 	try {
-		expect(await request(next, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
-		await drainHttpAppWork(app);
+		expect(await request(http.server, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
+		await waitForBackgroundWork(runtime);
 		await flushEvents();
 		expect(events.some(event => event.type === 'antennaUpdated')).toBe(false);
 		expect(await antennas().findOneByOrFail({ id: antennaId })).toMatchObject({ isActive: false, lastUsedAt });
@@ -369,12 +362,11 @@ test('the existing antenna producer receives the reactivation and delivers a lat
 	await antennas().insert({ id: inactive, userId: actors.owner, name: 'Reactivation', src: 'all', withFile: false,
 		keywords: [['activation-probe']], isActive: false, lastUsedAt });
 	expect((await resources.noteAntennas.definitions()).some(row => row.id === inactive)).toBe(false);
-	expect(await request(next, 'notes', { antennaId: inactive })).toEqual({ status: 200, body: [] });
-	await drainHttpAppWork(app);
+	expect(await request(http.server, 'notes', { antennaId: inactive })).toEqual({ status: 200, body: [] });
+	await waitForBackgroundWork(runtime);
 	await expect.poll(async () => (await resources.noteAntennas.definitions()).find(row => row.id === inactive)?.isActive).toBe(true);
 
-	const { port } = next.address() as { port: number };
-	const created = await fetch(`http://127.0.0.1:${port}/api/notes/create`, {
+	const created = await fetch(`${http.url}/api/notes/create`, {
 		method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ i: tokenFor('writer'), text: 'activation-probe', localOnly: true }),
 	});
@@ -389,8 +381,7 @@ test('a Date cursor shares the AIDX sequence of a Note created in the same milli
 	await antennas().insert({
 		id: boundaryAntenna, userId: actors.owner, name: 'Date boundary', src: 'all', withFile: false, lastUsedAt,
 	});
-	const { port } = next.address() as { port: number };
-	const created = await fetch(`http://127.0.0.1:${port}/api/notes/create`, {
+	const created = await fetch(`${http.url}/api/notes/create`, {
 		method: 'POST', headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ i: tokenFor('writer'), text: 'same-millisecond-cursor', localOnly: true }),
 	});
@@ -403,14 +394,14 @@ test('a Date cursor shares the AIDX sequence of a Note created in the same milli
 	await resources.timelinesRedis.rpush(key(boundaryAntenna), createdNote.id, newestSameMillisecond);
 	const date = ids.createdAtFromId(createdNote.id);
 	expect(new Date(date).toISOString()).toBe(createdNote.createdAt);
-	const until = await request(next, 'notes', { antennaId: boundaryAntenna, untilDate: date });
-	const since = await request(next, 'notes', { antennaId: boundaryAntenna, sinceDate: date });
+	const until = await request(http.server, 'notes', { antennaId: boundaryAntenna, untilDate: date });
+	const since = await request(http.server, 'notes', { antennaId: boundaryAntenna, sinceDate: date });
 	expect(until).toMatchObject({ status: 200, body: [{ id: createdNote.id }] });
 	expect(since).toMatchObject({ status: 200, body: [{ id: newestSameMillisecond }] });
 });
 
 test('an unrepresentable ULID cursor fails before looking up a missing antenna', async () => {
-	const config = { ...database.config, id: 'ulid' as const };
+	const config = { ...runtime.config, id: 'ulid' as const };
 	const ulidApp = createBackendHttpApp(resources, config);
 	const pinned = createAntennaReadSource(db(), createIdCodec('ulid'), await resources.meta.fetch(), resources.reactionsRedis, resources.timelinesRedis, () => {});
 	for (const server of [pinned, ulidApp]) {
@@ -443,8 +434,8 @@ test('a rejected activity commit rolls back reactivation and suppresses publicat
 			WHEN (NEW."isActive" AND NOT OLD."isActive")
 			EXECUTE FUNCTION antenna_read_test_reject_commit()`);
 		try {
-			expect(await request(next, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
-			await drainHttpAppWork(app);
+			expect(await request(http.server, 'notes', { antennaId })).toEqual({ status: 200, body: [] });
+			await waitForBackgroundWork(runtime);
 			await flushEvents();
 			expect(events.some(event => event.type === 'antennaUpdated')).toBe(false);
 			expect(await antennas().findOneByOrFail({ id: antennaId })).toMatchObject({ isActive: false, lastUsedAt });

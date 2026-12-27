@@ -4,29 +4,22 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiAccessToken, MiAntenna, MiMeta, MiRole, MiRoleAssignment, MiUser, MiUserList, MiUserProfile } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
 import { configuration, freePort, launch } from '../helpers/process.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
 import corpus from '../../../../docs/superpowers/compatibility/antenna-management/corpus.json' with { type: 'json' };
 import observations from '../../../../docs/superpowers/compatibility/antenna-management/observations.json' with { type: 'json' };
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const input = { name: 'news', src: 'all', keywords: [['hello']], excludeKeywords: [], users: [], caseSensitive: false, withReplies: false, withFile: false };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('antenna-management-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice', token: 'alicetoken123456' },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token: 'bobtoken12345678' },
@@ -38,17 +31,11 @@ beforeAll(async () => {
 		{ id: 'read', userId: 'alice', token: 'readtoken123456789', hash: 'readtoken123456789', permission: ['read:account'] },
 		{ id: 'write', userId: 'alice', token: 'writetoken12345678', hash: 'writetoken12345678', permission: ['write:account'] },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-		await drainHttpAppWork(app);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function request(operation: string, body: object = {}, token: string | null = 'alicetoken123456', host = url) {
@@ -89,13 +76,13 @@ for (const expected of observations.cases) {
 			expect(response.status, JSON.stringify(body)).toBe(item.operation === 'delete' ? 204 : 200);
 			if ('result' in expected) {
 				for (const packed of Array.isArray(body) ? body : [body]) {
-					expect(packed.createdAt).toBe(new Date(createIdCodec(database.config.id).createdAtFromId(packed.id)).toISOString());
+					expect(packed.createdAt).toBe(new Date(createIdCodec(runtime.config.id).createdAtFromId(packed.id)).toISOString());
 				}
 				expect(normalize(body)).toEqual(expected.result);
 			}
 		}
 		if (createdId) {
-			expect(createIdCodec(database.config.id).createdAtFromId(createdId)).toBeGreaterThanOrEqual(before);
+			expect(createIdCodec(runtime.config.id).createdAtFromId(createdId)).toBeGreaterThanOrEqual(before);
 		}
 		const fields = Object.keys(corpus.rows[0]);
 		const actual = actualRows.map(row => Object.fromEntries(fields.map(key => [key, row[key as keyof MiAntenna]])));
@@ -153,7 +140,7 @@ test('publication failure keeps committed changes successful and drain waits for
 		throw Error('publisher unavailable');
 	});
 	const log = vi.fn();
-	const failedApp = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error: log }, publishInternalEvent: publish }, database.config);
+	const failedApp = createBackendHttpApp({ ...resources, logger: { ...resources.logger, error: log }, publishInternalEvent: publish }, runtime.config);
 	await resources.dataSource.getRepository(MiAntenna).createQueryBuilder().delete().execute();
 	const call = (operation: string, body: object) => failedApp.request(`/api/antennas/${operation}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i: 'alicetoken123456', ...body }) });
 	const created = await call('create', input);
@@ -181,12 +168,12 @@ test('publication failure keeps committed changes successful and drain waits for
 
 test('two normal HTTP child processes apply create/update/delete before matching subsequent posts', async () => {
 	await resources.dataSource.getRepository(MiAntenna).createQueryBuilder().delete().execute();
-	const warmId = createIdCodec(database.config.id).newId();
+	const warmId = createIdCodec(runtime.config.id).newId();
 	await resources.dataSource.getRepository(MiAntenna).insert({ id: warmId, userId: 'alice', name: 'warm barrier', src: 'all', keywords: [['barrier']], withReplies: false, withFile: false, lastUsedAt: new Date() });
 	const portA = await freePort();
 	const portB = await freePort();
-	const configA = await configuration({ ...database.config, http: { port: portA } });
-	const configB = await configuration({ ...database.config, http: { port: portB } });
+	const configA = await configuration({ ...runtime.config, http: { port: portA } });
+	const configB = await configuration({ ...runtime.config, http: { port: portB } });
 	const childA = launch('built/entrypoints/http.js', configA.path);
 	const childB = launch('built/entrypoints/http.js', configB.path);
 	const hostA = `http://127.0.0.1:${portA}`;

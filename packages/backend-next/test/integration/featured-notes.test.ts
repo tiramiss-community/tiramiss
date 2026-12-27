@@ -8,13 +8,11 @@ import { serve } from '@hono/node-server';
 import { MiBlocking, MiChannel, MiChannelMuting, MiMeta, MiMuting, MiNote, MiRenoteMuting, MiUser, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createFeaturedRanking } from '../../src/platform/featured-ranking.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
 import { createFeaturedSourceApp, createFeaturedSourceRanking } from '../helpers/featured-notes-source.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
 const epoch = Date.UTC(2023, 0, 1);
 const day = 86400000;
@@ -30,10 +28,10 @@ const global = 'featuredGlobalNotesRanking';
 const channel = `featuredInChannelNotesRanking:${channelId}`;
 const perUser = `featuredPerUserNotesRanking:${users.owner}`;
 const key = (group: string, days: number, offset = 0) => `${group}:${Math.floor((Date.now() - epoch) / (days * day)) + offset}`;
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let meta: MiMeta;
-let nextServer: ReturnType<typeof serve>;
+let http: TestHttpApp;
 let sourceServer: ReturnType<typeof serve>;
 const db = () => resources.dataSource.manager;
 let noteSequence = 0;
@@ -85,7 +83,7 @@ async function request(server: ReturnType<typeof serve>, input: object | string 
 async function compare(input: object | string, expected: string[], user?: User, publicCache = false) {
 	const userToken = user ? token(user) : undefined;
 	const source = await request(sourceServer, input, userToken);
-	const result = await request(nextServer, input, userToken);
+	const result = await request(http.server, input, userToken);
 	expect(source).toEqual({ status: 200, cache: publicCache ? 'public, max-age=3600' : 'private, max-age=0, must-revalidate', body: expected });
 	const rows = result.body as { id: string; text: string | null; isHidden?: boolean; reply?: { id: string }; renote?: { id: string } }[];
 	expect({ ...result, body: rows.map(row => row.id) }).toEqual(source);
@@ -95,10 +93,12 @@ async function compare(input: object | string, expected: string[], user?: User, 
 beforeAll(async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(boundary);
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.redisForTimelines = { ...database.config.redis, db: 6 };
-	resources = await connectResources(database.config, createTestLogger('featured-notes', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.redisForTimelines = { ...config.redis, db: 6 };
+		},
+	});
+	resources = runtime.resources;
 	meta = { ...await resources.meta.fetch() };
 	await db().getRepository(MiMeta).update(meta.id, { blockedHosts: ['blocked.test'], enableReactionsBuffering: false });
 
@@ -120,19 +120,18 @@ beforeEach(async () => {
 	await setting('all');
 	await resources.redis.del(...([[global, 3], [channel, 3], [perUser, 7]] as const).flatMap(([group, days]) =>
 		[-2, -1, 0, 1].map(offset => key(group, days, offset))));
-	nextServer = await listen(createBackendHttpApp(resources, database.config).fetch);
+	http = await startTestHttpApp(runtime);
 	sourceServer = await listen(createFeaturedSourceApp(db(), resources.redis, meta).fetch);
 });
 
 afterEach(async () => {
 	vi.restoreAllMocks();
-	await Promise.all([nextServer, sourceServer].filter(Boolean).map(close));
+	await Promise.all([http?.close(), sourceServer && close(sourceServer)]);
 });
 
 afterAll(async () => {
 	vi.useRealTimers();
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test.each([
@@ -191,7 +190,7 @@ test('public GET and POST apply cursor, ID order, default limit, and response ca
 		[{}, 'wrong-token', 401, 'AUTHENTICATION_FAILED'],
 		[{ i: '' }, undefined, 401, 'AUTHENTICATION_FAILED'],
 	] as const) {
-		for (const server of [sourceServer, nextServer]) {
+		for (const server of [sourceServer, http.server]) {
 			const response = await request(server, input, userToken);
 			expect(response).toMatchObject({ status, body: { error: { code } } });
 		}
@@ -268,7 +267,7 @@ test.each([false, true])('global Redis failure (partial candidates: %s) returns 
 
 	expect(await request(sourceServer, '?limit=2')).toMatchObject({ status: 200, cache: 'public, max-age=3600', body: sourceIds });
 	for (let attempt = 0; attempt < 2; attempt++) {
-		expect(await request(nextServer, '?limit=2')).toMatchObject({
+		expect(await request(http.server, '?limit=2')).toMatchObject({
 			status: 500, cache: 'private, max-age=0, must-revalidate', body: { error: { code: 'INTERNAL_ERROR' } },
 		});
 	}
@@ -277,7 +276,7 @@ test.each([false, true])('global Redis failure (partial candidates: %s) returns 
 	await resources.redis.zadd(key(global, 3), 1, current);
 	await resources.redis.zadd(key(global, 3, -1), 1, previous);
 	expect(await request(sourceServer)).toMatchObject({ status: 200, body: sourceIds });
-	const recovered = await request(nextServer);
+	const recovered = await request(http.server);
 	expect(recovered).toMatchObject({ status: 200, body: [{ id: current }, { id: previous }] });
 	vi.setSystemTime(boundary + 30 * 60 * 1000);
 	await compare({}, [current, previous]);
@@ -288,7 +287,7 @@ test('channel WRONGTYPE and closed transport fail while fixed upstream omits the
 	await resources.redis.set(key(channel, 3), 'wrong type');
 	await resources.redis.zadd(key(channel, 3, -1), 1, live);
 	expect(await request(sourceServer, { channelId })).toMatchObject({ status: 200, body: [live] });
-	expect(await request(nextServer, { channelId })).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
+	expect(await request(http.server, { channelId })).toMatchObject({ status: 500, body: { error: { code: 'INTERNAL_ERROR' } } });
 	await resources.redis.del(key(channel, 3));
 	await compare({ channelId }, [live]);
 
@@ -309,7 +308,7 @@ test('channel WRONGTYPE and closed transport fail while fixed upstream omits the
 	await ended;
 	const servers = [
 		await listen(createFeaturedSourceApp(db(), disconnected, meta).fetch),
-		await listen(createBackendHttpApp({ ...resources, redis: disconnected }, database.config).fetch),
+		await listen(createBackendHttpApp({ ...resources, redis: disconnected }, runtime.config).fetch),
 	];
 	try {
 		expect(await request(servers[0], { channelId })).toMatchObject({ status: 200, body: [] });
@@ -324,7 +323,7 @@ test('normal Renote HTTP producer populates global/channel results and the per-u
 	const original = await addNote('global original');
 	const inChannel = await addNote('channel original', 'owner', { channelId });
 	for (const [originalId, destination] of [[original, undefined], [inChannel, channelId]] as const) {
-		expect(await request(nextServer, { renoteId: originalId, channelId: destination, localOnly: true }, token('viewer'), '/api/notes/create'))
+		expect(await request(http.server, { renoteId: originalId, channelId: destination, localOnly: true }, token('viewer'), '/api/notes/create'))
 			.toMatchObject({ status: 200 });
 		await resources.notePostSave.idle();
 	}
