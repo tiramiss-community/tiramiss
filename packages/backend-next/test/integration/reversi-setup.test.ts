@@ -78,12 +78,9 @@ beforeAll(async () => {
 	source = await openReversiSetupSource(resources.dataSource, resources.redis, runtime.config);
 });
 afterAll(async () => {
-	try {
-		await source?.close();
-		await runtime?.close();
-	} finally {
-		vi.restoreAllMocks(); vi.useRealTimers();
-	}
+	await source?.close();
+	await runtime?.close();
+	vi.restoreAllMocks(); vi.useRealTimers();
 });
 
 function origin(server: Server) {

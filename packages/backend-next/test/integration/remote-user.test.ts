@@ -82,8 +82,9 @@ afterAll(async () => {
 	try {
 		await runtime?.close();
 	} finally {
-		await peer?.close(); vi.unstubAllEnvs(); clock.mockRestore();
+		await peer?.close();
 	}
+	vi.unstubAllEnvs(); clock.mockRestore();
 });
 
 function register(name: string, patch: Record<string, unknown> = {}) {

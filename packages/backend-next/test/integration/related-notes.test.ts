@@ -156,10 +156,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-	await Promise.all([
-		sourceServer && new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve())),
-		http?.close(),
-	]);
+	if (sourceServer) {
+		await new Promise<void>((resolve, reject) => sourceServer.close(error => error ? reject(error) : resolve()));
+	}
 	await runtime?.close();
 });
 
