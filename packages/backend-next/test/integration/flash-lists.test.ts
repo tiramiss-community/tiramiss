@@ -4,41 +4,25 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiFlash, MiFlashLike, MiUser, MiAccessToken } from 'backend-upstream/entities';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { createFlashListStore } from '../../src/platform/database/flash-lists.js';
 import { loadPinnedFlash } from '../helpers/pinned-flash.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const tokens = { alice: 'alicetoken123456', bob: 'bobtoken12345678' };
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('flash-lists-test', () => { }));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert(Object.entries(tokens).map(([id, token]) => ({ id, username: id, usernameLower: id, token })));
 	await resources.dataSource.getRepository(MiAccessToken).insert({ id: 'scope', token: 'readonlytoken', hash: 'readonlytoken', userId: 'bob', permission: ['read:flash'] });
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 }, 120000);
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	} if (resources) {
-		await resources.close();
-	} if (database) {
-		await database.close();
-	}
+	await runtime?.close();
 });
 
 async function request(path: string, input: object = {}, token: string | null = tokens.bob) {
@@ -46,7 +30,7 @@ async function request(path: string, input: object = {}, token: string | null = 
 }
 
 async function reset() {
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	await resources.dataSource.getRepository(MiFlash).deleteAll();
 	const fixtures = [
 		{ id: '00000001aa', title: 'Alpha Beta', summary: 'first', visibility: 'public' as const, likedCount: 3, updatedAt: new Date(1000) },
@@ -173,7 +157,7 @@ test('like and unlike match pinned errors, private access, saved rows and count 
 			} else {
 				expect(response.status).toBe(204);
 			}
-			await drainHttpAppWork(app);
+			await waitForBackgroundWork(runtime);
 			const rows = await resources.dataSource.getRepository(MiFlashLike).find();
 			expect(rows.map(({ flashId, userId }) => ({ flashId, userId }))).toEqual(sourceRows.map(({ flashId, userId }) => ({ flashId, userId })));
 			expect((await resources.dataSource.getRepository(MiFlash).findOneBy({ id: flashId }))?.likedCount).toBe(sourceFlash?.likedCount);
@@ -231,10 +215,10 @@ test('failed save and delete leave count unchanged; count failure retains saved 
 	await resources.dataSource.query(`CREATE FUNCTION reject_flash_count() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'count rejected'; END $$`);
 	await resources.dataSource.query('CREATE TRIGGER reject_flash_count BEFORE UPDATE ON flash FOR EACH ROW EXECUTE FUNCTION reject_flash_count()');
 	try {
-		expect((await request('flash/like', { flashId: '00000001aa' })).status).toBe(204); await drainHttpAppWork(app);
+		expect((await request('flash/like', { flashId: '00000001aa' })).status).toBe(204); await waitForBackgroundWork(runtime);
 		expect(await likes.count()).toBe(1); expect((await flashes.findOneByOrFail({ id: '00000001aa' })).likedCount).toBe(3);
 		expect((await (await request('flash/like', { flashId: '00000001aa' })).json()).error.code).toBe('ALREADY_LIKED');
-		expect((await request('flash/unlike', { flashId: '00000001aa' })).status).toBe(204); await drainHttpAppWork(app);
+		expect((await request('flash/unlike', { flashId: '00000001aa' })).status).toBe(204); await waitForBackgroundWork(runtime);
 		expect(await likes.count()).toBe(0); expect((await flashes.findOneByOrFail({ id: '00000001aa' })).likedCount).toBe(3);
 	} finally {
 		await resources.dataSource.query('DROP TRIGGER reject_flash_count ON flash'); await resources.dataSource.query('DROP FUNCTION reject_flash_count()');
@@ -246,7 +230,7 @@ test('packMany material lookups remain bounded for 100 Flash rows and preserve p
 	const rows = await resources.dataSource.getRepository(MiFlash).find();
 	await resources.dataSource.getRepository(MiFlashLike).insert({ id: 'batchlike', flashId: rows[0].id, userId: 'bob' });
 	const codec = createIdCodec('aidx');
-	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: runtime.config.url, createdAtFromId: codec.createdAtFromId });
 	const logger = resources.dataSource.logger;
 	const previous = logger.logQuery;
 	let queries = 0;
@@ -286,7 +270,7 @@ test('list adapters return plain domain rows and retain joined private Flash dat
 	await resources.dataSource.getRepository(MiFlash).update('00000004aa', { permissions: ['read:account'] });
 	await resources.dataSource.getRepository(MiFlashLike).insert({ id: 'joinedlike', flashId: '00000004aa', userId: 'bob' });
 	const codec = createIdCodec('aidx');
-	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: runtime.config.url, createdAtFromId: codec.createdAtFromId });
 	for (const operation of ['featured', 'my-likes'] as const) {
 		const results = await store.list(operation, { limit: 100 }, 'bob');
 		expect(results.length).toBeGreaterThan(0);
@@ -310,7 +294,7 @@ test('batched my-likes derives current viewer state after selecting joined rows,
 		{ id: 'keptlike', flashId: '00000001aa', userId: 'bob' },
 	]);
 	const codec = createIdCodec('aidx');
-	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: database.config.url, createdAtFromId: codec.createdAtFromId });
+	const store = createFlashListStore(resources.dataSource.manager, codec.newId, { url: runtime.config.url, createdAtFromId: codec.createdAtFromId });
 	const selected = await store.list('my-likes', { limit: 100 }, 'bob');
 	await resources.dataSource.getRepository(MiFlashLike).delete('selectedlike');
 	await resources.dataSource.getRepository(MiFlash).delete('00000004aa');

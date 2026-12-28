@@ -4,30 +4,27 @@
  */
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { MiDriveFile, MiEmoji, MiMeta, MiNote, MiPoll, MiUser, MiUserKeypair, MiUserNotePining, MiUserProfile } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
 import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { assertMigrationsApplied } from '../../src/platform/database/check-migrations.js';
 import { assertSchemaMatches } from '../../src/platform/database/check-schema.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { generateRsaKeyPair } from '../../src/platform/key-pair.js';
-import { listenHttp, closeHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { featuredCorpus, featuredSource } from '../helpers/local-featured.js';
-import type { Server } from 'node:http';
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: Server;
-let port: number;
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let origin: string;
 const note = featuredCorpus.defaults.note;
 const replyId = 'at3hjq77note0002';
 const innerId = 'at3hjq77note0003';
-const get = (path: string, accept = 'application/activity+json', method = 'GET') => fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
+const get = (path: string, accept = 'application/activity+json', method = 'GET') => fetch(`${origin}${path}`, { method, headers: { Accept: accept }, redirect: 'manual' });
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	database.config.url = 'https://local.example';
-	resources = await connectResources(database.config, createLogger('local-featured-test', () => { }));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			config.url = 'https://local.example';
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton', federation: 'all' });
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'alice', username: 'alice', usernameLower: 'alice' });
 	await resources.dataSource.getRepository(MiUserProfile).insert({ userId: 'alice' });
@@ -35,17 +32,11 @@ beforeAll(async () => {
 	await resources.dataSource.getRepository(MiUserKeypair).insert({ userId: 'alice', publicKey: key.publicKeyPem, privateKey: key.privateKeyPem });
 	await resources.dataSource.getRepository(MiNote).insert([{ ...note, id: innerId, text: 'inner' }, { ...note, id: replyId, text: 'reply', replyId: innerId }, { ...note, replyId }]);
 	await resources.dataSource.getRepository(MiUserNotePining).insert([{ id: 'pin002', userId: 'alice', noteId: note.id }, { id: 'pin001', userId: 'alice', noteId: innerId }]);
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	port = (server.address() as {
-		port: number;
-	}).port;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 });
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 test('actor featured URL → saved pins → linked Note GET uses distinct reply depths and preserves rows', async () => {
 	const before = await resources.dataSource.getRepository(MiUserNotePining).find({ order: { id: 'DESC' } });
@@ -133,11 +124,11 @@ test.each([
 	}
 });
 test('synchronized pin Entity uses existing migrations and passes scoped schema check without history rewrite', async () => {
-	await assertMigrationsApplied(database.config.database);
-	await assertSchemaMatches(database.config.database);
+	await assertMigrationsApplied(runtime.config.database);
+	await assertSchemaMatches(runtime.config.database);
 	expect(resources.dataSource.getMetadata(MiUserNotePining).tableName).toBe('user_note_pining');
 	const history = await resources.dataSource.query('SELECT id, timestamp, name FROM public.migrations ORDER BY id');
-	await migrateDatabase(database.config.database);
+	await migrateDatabase(runtime.config.database);
 	expect(await resources.dataSource.query('SELECT id, timestamp, name FROM public.migrations ORDER BY id')).toEqual(history);
 });
 test('stored redirect policy rejects external AP lookup with canonical link while bare LD remains a redirect', async () => {

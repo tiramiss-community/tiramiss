@@ -5,16 +5,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiFollowing, MiInstance, MiMeta } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
 import { createInstanceSource } from '../helpers/instance-read-source.js';
 import type { SourceObservation } from '../helpers/instance-read-source.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const sourceMode = process.env.BACKEND_NEXT_INSTANCE_SOURCE;
 const receipt = new URL('../../../../docs/superpowers/compatibility/instance-read/observations.json', import.meta.url);
@@ -97,16 +92,14 @@ function normalizeObservedOrder({ operation, input }: SourceObservation, body: u
 	return normalized;
 }
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
-let server: Server;
 let origin: string;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createTestLogger('instance-read-test', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiMeta).update('singleton', meta);
 	await resources.dataSource.getRepository(MiInstance).insert(sample.map((row, index) => ({
@@ -138,16 +131,12 @@ beforeAll(async () => {
 			expect(readFileSync(receipt, 'utf8')).toBe(output);
 		}
 	}
-	server = await listenHttp(createBackendHttpApp(resources, database.config), { port: 0 });
-	origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	origin = http.url;
 }, 45_000);
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 function post(operation: string, input: object, actor?: string) {

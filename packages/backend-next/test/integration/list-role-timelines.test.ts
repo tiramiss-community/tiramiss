@@ -3,18 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { once } from 'node:events';
-import { serve } from '@hono/node-server';
 import { MiAccessToken, MiBlocking, MiChannel, MiChannelMuting, MiFollowing, MiMeta, MiMuting, MiNote, MiNoteReaction, MiRenoteMuting, MiRole, MiRoleAssignment, MiUser, MiUserList, MiUserListMembership, MiUserProfile } from 'backend-upstream/entities';
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
-import { createTestLogger } from '../helpers/logger.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { createListRoleTimelineSource } from '../helpers/list-role-timelines-source.js';
 import type { TimelineNoteView } from '../helpers/list-role-timelines-source.js';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
 const codec = createIdCodec('aidx');
 const base = Date.UTC(2026, 0, 20);
@@ -34,9 +29,9 @@ const listKey = `list:userListTimeline:${listId}`;
 const filesKey = `list:userListTimelineWithFiles:${listId}`;
 const roleKey = `list:roleTimeline:${roleId}`;
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let server: ReturnType<typeof serve>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let url: string;
 const db = () => resources.dataSource.manager;
 const notes: Record<string, MiNote> = {};
 let sequence = 0;
@@ -70,8 +65,7 @@ async function settings(values: Partial<MiMeta>) {
 }
 
 async function request(path: string, input: object, credential?: string) {
-	const { port } = server.address() as { port: number };
-	const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
+	const response = await fetch(`${url}/api/${path}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...(credential ? { Authorization: `Bearer ${credential}` } : {}) },
 		body: JSON.stringify(input),
@@ -102,13 +96,15 @@ async function rejectMissing(timeline: Timeline, params: object, code: string, e
 }
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	const prefix = `${database.config.redis.prefix}-list-role-tl`;
-	database.config.redisForTimelines = { ...database.config.redis, db: 6, prefix, keyPrefix: `${prefix}:` };
-	resources = await connectResources(database.config, createTestLogger('list-role-timelines', () => {}));
-	server = serve({ fetch: createBackendHttpApp(resources, database.config).fetch, hostname: '127.0.0.1', port: 0 });
-	await once(server, 'listening');
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			const prefix = `${config.redis.prefix}-list-role-tl`;
+			config.redisForTimelines = { ...config.redis, db: 6, prefix, keyPrefix: `${prefix}:` };
+		},
+	});
+	resources = runtime.resources;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 	for (const name of Object.keys(users) as User[]) {
 		await db().getRepository(MiUser).insert({
 			id: users[name], username: name, usernameLower: name, token: token(name), host: name === 'remote' ? 'remote.test' : null, isSuspended: name === 'suspended',
@@ -169,11 +165,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-	if (server) {
-		await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-	}
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('both routes require read:account credentials and choose authorization before input validation', async () => {

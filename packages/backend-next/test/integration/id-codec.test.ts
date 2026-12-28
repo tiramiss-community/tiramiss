@@ -13,48 +13,44 @@ import { idMethods } from '../../src/application/id-method.js';
 import { loadConfig } from '../../src/config/load-config.js';
 import { createBackendHttpApp } from '../../src/composition/http-app.js';
 import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestRuntime } from '../helpers/runtime.js';
 import observations from '../../../../docs/superpowers/compatibility/id-codec/observations.json' with { type: 'json' };
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let directory: string;
 const token = 'idcodec000000000';
 beforeAll(async () => {
 	directory = await mkdtemp(join(tmpdir(), 'id-codec-config-'));
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	// A client read timeout must retire its connection instead of returning pending protocol state to the pool.
-	database.config.database.extra = { ...database.config.database.extra, query_timeout: 10000, maxUses: 1 };
-	resources = await connectResources(database.config, createLogger('id-codec-test', () => {}));
+	runtime = await startTestRuntime({
+		beforeConnect: config => {
+			// A client read timeout must retire its connection instead of returning pending protocol state to the pool.
+			config.database.extra = { ...config.database.extra, query_timeout: 10000, maxUses: 1 };
+		},
+	});
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiMeta).insert({ id: 'singleton' });
 	await resources.dataSource.getRepository(MiUser).insert({ id: 'alice', username: 'alice', usernameLower: 'alice', token });
 });
 afterAll(async () => {
 	try {
-		await resources?.close();
+		await runtime?.close();
 	} finally {
-		try {
-			await database?.close();
-		} finally {
-			if (directory) {
-				await rm(directory, { recursive: true, force: true });
-			}
+		if (directory) {
+			await rm(directory, { recursive: true, force: true });
 		}
 	}
 });
 
 test.for(idMethods)('YAML %s selection survives HTTP generation, PostgreSQL storage and fresh HTTP read', async (method, context) => {
 	const fixture = observations.cases.find(item => item.method === method && item.label === 'now')!;
-	const db = database.config.database;
+	const db = runtime.config.database;
 	const file = join(directory, `${method}.yml`);
 	await writeFile(file, JSON.stringify({
-		url: database.config.url, port: 3000, id: method.toUpperCase(),
+		url: runtime.config.url, port: 3000, id: method.toUpperCase(),
 		db: { host: db.host, port: db.port, db: db.database, user: db.username, pass: db.password },
-		redis: database.config.redis,
+		redis: runtime.config.redis,
 	}));
 	const config = await loadConfig({ configFile: file, env: {} });
 	expect(config.id).toBe(method);

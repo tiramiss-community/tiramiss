@@ -4,34 +4,29 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiMeta, MiModerationLog, MiRole, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
 import { createIdCodec } from '../../src/platform/id-codec.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime } from '../helpers/runtime.js';
 import { seedRoleHttp } from '../helpers/role-http.js';
+import type { RuntimeResources, TestHttpApp, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
+let app: TestHttpApp['app'];
 let remoteId: string;
 let seed: Awaited<ReturnType<typeof seedRoleHttp>>;
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('http-app-test', () => {}));
-	remoteId = createIdCodec(database.config.id).newId(Date.now());
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
+	remoteId = createIdCodec(runtime.config.id).newId(Date.now());
 	seed = await seedRoleHttp(resources.dataSource);
 	await resources.dataSource.getRepository(MiMeta).update('singleton', { federation: 'all' });
 	await resources.meta.fetch(true);
 	await resources.dataSource.getRepository(MiUser).insert({ id: remoteId, username: 'remote', usernameLower: 'remote', host: 'remote.test', uri: 'https://remote.test/users/remote' });
-	app = createBackendHttpApp(resources, database.config);
+	app = (await startTestHttpApp(runtime)).app;
 });
 afterAll(async () => {
-	await resources?.close();
-	await database?.close();
+	await runtime?.close();
 });
 
 test('canonical root reaches real Actor, Role and Note adapters without queue routes', async () => {

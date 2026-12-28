@@ -4,47 +4,29 @@
  */
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { MiFlash, MiFlashLike, MiUser } from 'backend-upstream/entities';
-import { createBackendHttpApp } from '../../src/composition/http-app.js';
-import { drainHttpAppWork } from '../../src/composition/http-app-work.js';
-import { connectResources } from '../../src/platform/connect-resources.js';
-import { migrateDatabase } from '../../src/platform/database/migrate.js';
-import { createLogger } from '../../src/platform/logger.js';
-import { closeHttp, listenHttp } from '../../src/processes/http.js';
-import { createTestDatabase } from '../helpers/database.js';
+import { startTestHttpApp, startTestRuntime, waitForBackgroundWork } from '../helpers/runtime.js';
 import { loadPinnedFlash } from '../helpers/pinned-flash.js';
-import type { Server } from 'node:http';
+import type { RuntimeResources, TestRuntime } from '../helpers/runtime.js';
 
-let database: Awaited<ReturnType<typeof createTestDatabase>>;
-let resources: Awaited<ReturnType<typeof connectResources>>;
-let app: ReturnType<typeof createBackendHttpApp>;
-let server: Server;
+let runtime: TestRuntime;
+let resources: RuntimeResources;
 let url: string;
 const pinned = loadPinnedFlash();
 const token = 'bobtoken12345678';
 
 beforeAll(async () => {
-	database = await createTestDatabase();
-	await migrateDatabase(database.config.database);
-	resources = await connectResources(database.config, createLogger('flash-unlike-concurrency', () => {}));
+	runtime = await startTestRuntime();
+	resources = runtime.resources;
 	await resources.dataSource.getRepository(MiUser).insert([
 		{ id: 'alice', username: 'alice', usernameLower: 'alice' },
 		{ id: 'bob', username: 'bob', usernameLower: 'bob', token },
 	]);
-	app = createBackendHttpApp(resources, database.config);
-	server = await listenHttp(app, { port: 0 });
-	url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+	const http = await startTestHttpApp(runtime);
+	url = http.url;
 });
 
 afterAll(async () => {
-	if (server) {
-		await closeHttp(server);
-	}
-	if (resources) {
-		await resources.close();
-	}
-	if (database) {
-		await database.close();
-	}
+	await runtime?.close();
 });
 
 async function seed() {
@@ -149,7 +131,7 @@ test('simultaneous unlike preserves pinned successful double-decrement after bot
 			expect(result.value.status).toBe(204);
 		}
 	}
-	await drainHttpAppWork(app);
+	await waitForBackgroundWork(runtime);
 	expect(await state()).toEqual(sourceState);
 	const retry = await request();
 	expect(retry.status).toBe(400);
