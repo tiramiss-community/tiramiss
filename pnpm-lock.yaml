@@ -617,8 +617,8 @@ importers:
         specifier: 3.6.7
         version: 3.6.7(supports-color@8.1.1)
       ws:
-        specifier: 8.22.0
-        version: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+        specifier: 8.23.4
+        version: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       xev:
         specifier: 3.0.2
         version: 3.0.2
@@ -801,24 +801,18 @@ importers:
 
   packages/backend-next:
     dependencies:
-      os-utils:
-        specifier: 0.0.14
-        version: 0.0.14
       '@fastify/proxy-addr':
         specifier: 5.1.1
         version: 5.1.1
       '@fastify/send':
         specifier: 4.1.1
         version: 4.1.1
-      '@misskey-dev/emoji-assets':
-        specifier: 17.0.3
-        version: 17.0.3
-      fluent-ffmpeg:
-        specifier: 2.1.3
-        version: 2.1.3
       '@hono/node-server':
         specifier: 2.1.4
         version: 2.1.4(hono@4.13.13)
+      '@misskey-dev/emoji-assets':
+        specifier: 17.0.3
+        version: 17.0.3
       '@misskey-dev/sharp-read-bmp':
         specifier: 1.3.1
         version: 1.3.1(@types/node@26.6.4)
@@ -831,18 +825,15 @@ importers:
       '@mokurokujs/core':
         specifier: 0.2.0
         version: 0.2.0
+      '@napi-rs/canvas':
+        specifier: 1.0.10
+        version: 1.0.10
       accepts:
         specifier: 1.3.8
         version: 1.3.8
       ajv:
         specifier: 8.20.0
         version: 8.20.0
-      '@napi-rs/canvas':
-        specifier: 1.0.10
-        version: 1.0.10
-      random-seed:
-        specifier: 0.3.0
-        version: 0.3.0
       backend-upstream:
         specifier: workspace:*
         version: link:../backend-upstream
@@ -867,6 +858,9 @@ importers:
       file-type:
         specifier: 22.1.1
         version: 22.1.1(supports-color@10.2.2)
+      fluent-ffmpeg:
+        specifier: 2.1.3
+        version: 2.1.3
       hono:
         specifier: 4.13.13
         version: 4.13.13
@@ -915,24 +909,30 @@ importers:
       nodemailer:
         specifier: 10.0.14
         version: 10.0.14
+      os-utils:
+        specifier: 0.0.14
+        version: 0.0.14
       pg:
         specifier: 8.23.1
         version: 8.23.1
       probe-image-size:
         specifier: 7.4.0
         version: 7.4.0(supports-color@10.2.2)
+      random-seed:
+        specifier: 0.3.0
+        version: 0.3.0
       ratelimiter:
         specifier: 3.4.1
         version: 3.4.1
       re2:
         specifier: 1.27.0
         version: 1.27.0
-      rss-parser:
-        specifier: 3.13.0
-        version: 3.13.0
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
+      rss-parser:
+        specifier: 3.13.0
+        version: 3.13.0
       sanitize-html:
         specifier: 2.18.0
         version: 2.18.0
@@ -958,8 +958,8 @@ importers:
         specifier: 3.0.2
         version: 3.0.2
       ws:
-        specifier: 8.22.0
-        version: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+        specifier: 8.23.4
+        version: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     devDependencies:
       '@fastify/cors':
         specifier: 11.3.0
@@ -970,15 +970,12 @@ importers:
       '@kitajs/html':
         specifier: 4.2.13
         version: 4.2.13
-      fastify:
-        specifier: 5.12.5
-        version: 5.12.5
-      '@types/fluent-ffmpeg':
-        specifier: 2.1.28
-        version: 2.1.28
       '@types/accepts':
         specifier: 1.3.7
         version: 1.3.7
+      '@types/fluent-ffmpeg':
+        specifier: 2.1.28
+        version: 2.1.28
       '@types/js-yaml':
         specifier: 4.0.9
         version: 4.0.9
@@ -991,6 +988,9 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+      '@types/random-seed':
+        specifier: 0.3.5
+        version: 0.3.5
       '@types/ratelimiter':
         specifier: 3.4.6
         version: 3.4.6
@@ -1012,9 +1012,9 @@ importers:
       eslint:
         specifier: 9.39.5
         version: 9.39.5(supports-color@10.2.2)
-      '@types/random-seed':
-        specifier: 0.3.5
-        version: 0.3.5
+      fastify:
+        specifier: 5.12.5
+        version: 5.12.5
       typescript:
         specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -9537,6 +9537,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   wsl-utils@0.1.0:
     resolution: {integrity: sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==}
     engines: {node: '>=18'}
@@ -10321,7 +10333,7 @@ snapshots:
       '@fastify/reply-from': 12.6.5
       fast-querystring: 1.1.2
       fastify-plugin: 6.0.0
-      ws: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -18547,6 +18559,11 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6):
+    optionalDependencies:
+      bufferutil: 4.1.0
+      utf-8-validate: 6.0.6
+
+  ws@8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 6.0.6
